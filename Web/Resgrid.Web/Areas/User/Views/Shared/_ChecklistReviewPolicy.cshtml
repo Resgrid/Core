@@ -1,0 +1,81 @@
+@model Resgrid.Web.Areas.User.Models.Reviews.ChecklistReviewPolicyModel
+@using Resgrid.Model.DepartmentTasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Reviews.Reviews> localizer
+@*
+    Workforce Pro SM11: a checklist's review policy, below its editor. Its own form (not part of the checklist draft): it applies to runs submitted
+    after it is saved, published or not. Shown only while Workforce Pro and Workforce.Reviews are offered.
+*@
+@{
+    var input = Model.Input;
+}
+<div class="ibox float-e-margins" id="checklist-review-policy">
+    <div class="ibox-title"><h5><i class="fa fa-user-circle-o" aria-hidden="true"></i> @localizer["PolicyTitle"]</h5></div>
+    <div class="ibox-content">
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="alert alert-success" role="status"><i class="fa fa-check" aria-hidden="true"></i> @Model.Message</div>
+        }
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <div class="alert alert-danger" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @Model.Error</div>
+        }
+        <p class="text-muted">@localizer["PolicyHelp"]</p>
+        @if (!Model.CanSave)
+        {
+            <div class="alert alert-info" role="status" id="review-policy-read-only"><i class="fa fa-id-badge" aria-hidden="true"></i> @localizer["PolicyReadOnly"]</div>
+        }
+        <form asp-controller="Reviews" asp-action="SavePolicy" asp-route-area="User" method="post" class="review-policy-form" id="review-policy-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="DefinitionId" value="@input.DefinitionId" />
+            <input type="hidden" name="Revision" value="@input.Revision" />
+            <fieldset @(Model.CanSave ? null : "disabled")>
+                <div class="rgw-grid">
+                    <div class="form-group">
+                        <label for="review-policy">@localizer["PolicyLabel"]</label>
+                        <select id="review-policy" name="Policy" class="form-control">
+                            @foreach (var policy in new[] { ChecklistReviewPolicies.None, ChecklistReviewPolicies.FailedOnly, ChecklistReviewPolicies.All })
+                            {
+                                <option value="@((int)policy)" selected="@(input.Policy == (int)policy)">@localizer["Policy" + (int)policy]</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="review-reviewer">@localizer["Reviewer"]</label>
+                        <select id="review-reviewer" name="Reviewer" class="form-control" asp-items="Model.Reviewers"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="review-due">@localizer["DueMinutesLabel"]</label>
+                        <input id="review-due" name="DueMinutes" type="number" min="0" max="43200" step="1" class="form-control" value="@input.DueMinutes" aria-describedby="review-due-help" />
+                        <span class="help-block" id="review-due-help">@localizer["DueMinutesHelp"]</span>
+                    </div>
+                    @if (Model.SignatureAvailable)
+                    {
+                        <div class="form-group">
+                            <label for="review-signature-level">@localizer["SignatureLabel"]</label>
+                            <select id="review-signature-level" name="ApprovalSignatureLevel" class="form-control">
+                                @foreach (var level in new[] { 0, (int)SignatureLevels.Attest, (int)SignatureLevels.StepUp })
+                                {
+                                    <option value="@level" selected="@((input.ApprovalSignatureLevel ?? 0) == level)">@localizer["SignatureLevel" + level]</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    <div class="form-group rgw-wide">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" name="AllowSubmitterReview" value="true" checked="@input.AllowSubmitterReview" aria-describedby="review-submitter-help" />
+                                @localizer["AllowSubmitterLabel"]
+                            </label>
+                            <input type="hidden" name="AllowSubmitterReview" value="false" />
+                        </div>
+                        <span class="help-block" id="review-submitter-help">@localizer["AllowSubmitterHelp"]</span>
+                    </div>
+                </div>
+                <div class="rgw-wizard-actions">
+                    <div class="rgw-wizard-spacer"></div>
+                    <button class="btn btn-primary" type="submit" id="review-policy-save">@localizer["SavePolicy"]</button>
+                </div>
+            </fieldset>
+        </form>
+    </div>
+</div>

@@ -828,6 +828,90 @@ namespace Resgrid.Workers.Framework.Logic
 					}
 					break;
 
+				// Workforce Pro add-on (shifts plan §12.3 "Fix now"): these rows used to save "No Data". Seats carry the member in
+				// TargetUserId (ObjectId); packs and state changes concern the department. Counts, packs, states and dates only.
+				case AuditLogTypes.WorkforceProSeatsChanged:
+					auditLog.Message = await GetWorkforceProSeatAuditMessageAsync(auditEvent, actorName, userProfileService);
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "userId");
+					break;
+				case AuditLogTypes.WorkforceProPacksChanged:
+					auditLog.Message = GetWorkforceProPacksAuditMessage(auditEvent, actorName);
+					auditLog.Data = GetSettingsChangedAuditData(auditEvent.Before, auditEvent.After);
+					break;
+				case AuditLogTypes.WorkforceProStateChanged:
+					auditLog.Message = $"{actorName} changed the Workforce Pro add-on state";
+					auditLog.Data = GetSettingsChangedAuditData(auditEvent.Before, auditEvent.After);
+					break;
+
+				// Workforce Pro SM10 tasks. DepartmentTasksService writes these rows itself; a sender that queues one instead still keeps its
+				// ids, states and audience (never a task's description, notes or comments, which its snapshots leave out).
+				case AuditLogTypes.DepartmentTaskCategoryChanged:
+				case AuditLogTypes.DepartmentTaskReassigned:
+				case AuditLogTypes.DepartmentTaskCancelledByManager:
+				case AuditLogTypes.DepartmentTaskReopened:
+				// Workforce Pro SM11 supervisor review: ids, states and counts; the review comment is ADP-sealed on ChecklistReviewActions
+				// and never part of the event.
+				case AuditLogTypes.ChecklistReviewPolicyChanged:
+				case AuditLogTypes.ChecklistReviewApproved:
+				case AuditLogTypes.ChecklistReviewReturned:
+				case AuditLogTypes.ChecklistReviewsBatchAcknowledged:
+				// Workforce Pro SM10b recurrences and promotion, SM12 shift-log schedules, finalize, reopen and review: ids, windows and states only.
+				case AuditLogTypes.DepartmentTaskRecurrenceChanged:
+				case AuditLogTypes.DepartmentTaskPromoted:
+				case AuditLogTypes.ShiftLogAnchorChanged:
+				case AuditLogTypes.ShiftLogFinalized:
+				case AuditLogTypes.ShiftLogReopened:
+				case AuditLogTypes.ShiftLogReviewed:
+					auditLog.Data = GetSettingsChangedAuditData(auditEvent.Before, auditEvent.After);
+					break;
+
+				// Leave of absence (T0): the sender serializes the whole period; its free-text note is recorded only as changed or not.
+				case AuditLogTypes.MemberLeavePeriodChanged:
+					auditLog.Message = await GetMemberLeaveAuditMessageAsync(auditEvent, actorName, userProfileService);
+					auditLog.Data = GetMemberLeaveAuditData(auditEvent);
+					if (String.IsNullOrWhiteSpace(auditLog.ObjectId))
+						auditLog.ObjectId = SnapshotValue(auditEvent, "UserId");
+					break;
+
+				// Deployment time reports (Phase C): the report snapshot without its entries (DeploymentService.Snapshot).
+				case AuditLogTypes.TimeReportCreated:
+				case AuditLogTypes.TimeReportUpdated:
+				case AuditLogTypes.TimeReportSubmitted:
+				case AuditLogTypes.TimeReportApproved:
+				case AuditLogTypes.TimeReportVoided:
+				case AuditLogTypes.TimeReportBilled:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "DeploymentTimeReportId");
+					break;
+
+				// Member wellness WL0/WL1: the senders' snapshots hold ids, categories, stages, statuses and dates, and name which protected
+				// fields hold a value, never the value. The member the record is about becomes the row's subject.
+				case AuditLogTypes.ResponderExposureRecorded:
+				case AuditLogTypes.ResponderExposureUpdated:
+				case AuditLogTypes.ResponderExposureConfirmed:
+				case AuditLogTypes.ResponderExposureDismissed:
+				case AuditLogTypes.ResponderExposureVoided:
+				case AuditLogTypes.ResponderExposuresExported:
+				case AuditLogTypes.CallExposureFlagChanged:
+				case AuditLogTypes.ResponderScreeningFlagChanged:
+				case AuditLogTypes.ResponderFollowUpChanged:
+				case AuditLogTypes.WellnessSettingsChanged:
+				case AuditLogTypes.ExposureIncidentReported:
+				case AuditLogTypes.ExposureIncidentStageChanged:
+				case AuditLogTypes.ExposureIncidentUpdated:
+				case AuditLogTypes.ExposureIncidentFollowUpChanged:
+				case AuditLogTypes.MemberInjuryReported:
+				case AuditLogTypes.MemberInjuryUpdated:
+				case AuditLogTypes.MemberDutyStatusChanged:
+				case AuditLogTypes.MemberReturnedToDuty:
+				case AuditLogTypes.MemberInjuryVoided:
+				case AuditLogTypes.MedicalClearanceRecorded:
+				case AuditLogTypes.MedicalClearanceVoided:
+				case AuditLogTypes.OshaLogExported:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "id");
+					if (String.IsNullOrWhiteSpace(auditLog.ObjectId))
+						auditLog.ObjectId = SnapshotValue(auditEvent, "user");
+					break;
+
 			} // end switch
 
 			// Fallback so no audit event is ever silently dropped. Any AuditLogTypes value that
@@ -928,6 +1012,124 @@ namespace Resgrid.Workers.Framework.Logic
 			}
 
 			return parts.Any() ? String.Join(", ", parts) : "No Data";
+		}
+
+		/// <summary>
+		/// A snapshot change as <see cref="GetSettingsChangedAuditData"/> lists it, led by the record's id: the diff leaves out what did
+		/// not change, so without the id the row would not say which record (or whose seat) changed.
+		/// </summary>
+		public static string GetSnapshotAuditData(AuditEvent auditEvent, string idKey)
+		{
+			var diff = GetSettingsChangedAuditData(auditEvent.Before, auditEvent.After);
+			var id = SnapshotValue(auditEvent, idKey);
+			if (String.IsNullOrWhiteSpace(id))
+				return diff;
+			if (diff.Split('\n').Any(line => line.StartsWith(idKey + ":", StringComparison.OrdinalIgnoreCase)))
+				return diff;
+
+			return diff == "No Data" ? $"{idKey}: {id}" : $"{idKey}: {id}{Environment.NewLine}{diff}";
+		}
+
+		/// <summary>A top-level value of the event's After snapshot (else its Before), as text; null when neither has it.</summary>
+		public static string SnapshotValue(AuditEvent auditEvent, string key)
+		{
+			foreach (var side in new[] { auditEvent.After, auditEvent.Before })
+			{
+				if (String.IsNullOrWhiteSpace(side))
+					continue;
+				var value = (TryParseJson(side) as JObject)?.GetValue(key, StringComparison.OrdinalIgnoreCase);
+				if (value != null && value.Type != JTokenType.Null && !String.IsNullOrWhiteSpace(value.ToString()))
+					return FormatJsonValue(value);
+			}
+
+			return null;
+		}
+
+		private static async Task<string> MemberNameAsync(string userId, IUserProfileService userProfileService)
+		{
+			if (String.IsNullOrWhiteSpace(userId))
+				return "a member";
+			var profile = await userProfileService.GetProfileByUserIdAsync(userId);
+			var name = profile?.FullName?.AsFirstNameLastName;
+			return String.IsNullOrWhiteSpace(name) ? "a member" : name;
+		}
+
+		/// <summary>"Pat Lee switched Workforce Pro on for Sam Diaz" from the seat service's { enabled, userId } snapshots.</summary>
+		public static async Task<string> GetWorkforceProSeatAuditMessageAsync(AuditEvent auditEvent, string actorName, IUserProfileService userProfileService)
+		{
+			var member = await MemberNameAsync(String.IsNullOrWhiteSpace(auditEvent.TargetUserId) ? SnapshotValue(auditEvent, "userId") : auditEvent.TargetUserId,
+				userProfileService);
+			var enabled = (TryParseJson(auditEvent.After ?? string.Empty) as JObject)?.GetValue("enabled", StringComparison.OrdinalIgnoreCase);
+
+			if (enabled != null && enabled.Type == JTokenType.Boolean)
+				return enabled.Value<bool>() ? $"{actorName} switched Workforce Pro on for {member}" : $"{actorName} switched Workforce Pro off for {member}";
+
+			return $"{actorName} changed the Workforce Pro seat of {member}";
+		}
+
+		/// <summary>"Pat Lee changed the Workforce Pro packs from 1 to 3" from the billing page's { packs, ... } snapshots.</summary>
+		public static string GetWorkforceProPacksAuditMessage(AuditEvent auditEvent, string actorName)
+		{
+			string Packs(string side) => String.IsNullOrWhiteSpace(side) ? null
+				: (TryParseJson(side) as JObject)?.GetValue("packs", StringComparison.OrdinalIgnoreCase)?.ToString();
+
+			var before = Packs(auditEvent.Before);
+			var after = Packs(auditEvent.After);
+			return !String.IsNullOrWhiteSpace(before) && !String.IsNullOrWhiteSpace(after)
+				? $"{actorName} changed the Workforce Pro packs from {before} to {after}"
+				: $"{actorName} changed the Workforce Pro packs";
+		}
+
+		/// <summary>"Pat Lee added a leave of absence for Sam Diaz" (or changed / removed) from MemberLeaveService's period snapshots.</summary>
+		public static async Task<string> GetMemberLeaveAuditMessageAsync(AuditEvent auditEvent, string actorName, IUserProfileService userProfileService)
+		{
+			var member = await MemberNameAsync(String.IsNullOrWhiteSpace(auditEvent.TargetUserId) ? SnapshotValue(auditEvent, "UserId") : auditEvent.TargetUserId,
+				userProfileService);
+
+			if (String.IsNullOrWhiteSpace(auditEvent.Before))
+				return $"{actorName} added a leave of absence for {member}";
+			if (String.IsNullOrWhiteSpace(auditEvent.After))
+				return $"{actorName} removed a leave of absence for {member}";
+			return $"{actorName} changed a leave of absence for {member}";
+		}
+
+		/// <summary>
+		/// The leave period's changes led by its id. The kind is named; the note is free text, so it is recorded only as "(set)" or
+		/// "(changed)", never its words. A side that is not a JSON object is left out rather than recorded verbatim.
+		/// </summary>
+		public static string GetMemberLeaveAuditData(AuditEvent auditEvent)
+		{
+			JObject Read(string side) => String.IsNullOrWhiteSpace(side) ? null : TryParseJson(side) as JObject;
+
+			var before = Read(auditEvent.Before);
+			var after = Read(auditEvent.After);
+			string Note(JObject snapshot) => snapshot?.GetValue("Note", StringComparison.OrdinalIgnoreCase)?.Type == JTokenType.String
+				? snapshot.GetValue("Note", StringComparison.OrdinalIgnoreCase).Value<string>()
+				: null;
+
+			var beforeNote = Note(before);
+			var afterNote = Note(after);
+			void Clean(JObject snapshot, string marker)
+			{
+				if (snapshot == null)
+					return;
+				var note = snapshot.Properties().FirstOrDefault(p => String.Equals(p.Name, "Note", StringComparison.OrdinalIgnoreCase));
+				if (note != null)
+					note.Value = String.IsNullOrWhiteSpace(marker) ? JValue.CreateNull() : new JValue(marker);
+				var kind = snapshot.Properties().FirstOrDefault(p => String.Equals(p.Name, "Kind", StringComparison.OrdinalIgnoreCase));
+				if (kind != null && kind.Value.Type == JTokenType.Integer && Enum.IsDefined(typeof(MemberLeaveKinds), kind.Value.Value<int>()))
+					kind.Value = new JValue(((MemberLeaveKinds)kind.Value.Value<int>()).ToString());
+			}
+
+			Clean(before, String.IsNullOrWhiteSpace(beforeNote) ? null : "(set)");
+			Clean(after, String.IsNullOrWhiteSpace(afterNote) ? null
+				: !String.IsNullOrWhiteSpace(beforeNote) && !String.Equals(beforeNote, afterNote, StringComparison.Ordinal) ? "(changed)" : "(set)");
+
+			return GetSnapshotAuditData(new AuditEvent
+			{
+				Before = before?.ToString(Formatting.None),
+				After = after?.ToString(Formatting.None)
+			}, "MemberLeavePeriodId");
 		}
 
 		private static string GetActorName(string userId, UserProfile profile)

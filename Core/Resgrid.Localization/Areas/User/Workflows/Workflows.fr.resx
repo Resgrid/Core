@@ -1770,4 +1770,55 @@
   <data name="Trigger.AssetServiceFailed" xml:space="preserve">
     <value>Entretien d’équipement non conforme ou équipement manquant</value>
   </data>
+  <data name="Trigger.TaskAssigned" xml:space="preserve">
+    <value>Tâche attribuée</value>
+  </data>
+  <data name="Trigger.TaskOverdue" xml:space="preserve">
+    <value>Tâche en retard</value>
+  </data>
+  <data name="Trigger.TaskCompleted" xml:space="preserve">
+    <value>Tâche terminée</value>
+  </data>
+  <data name="Trigger.TaskVerified" xml:space="preserve">
+    <value>Tâche vérifiée</value>
+  </data>
+  <data name="Trigger.TaskCancelled" xml:space="preserve">
+    <value>Tâche annulée</value>
+  </data>
+  <data name="Trigger.WorkforceProGraceStarted" xml:space="preserve">
+    <value>Période de grâce Workforce Pro commencée</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonLapsed" xml:space="preserve">
+    <value>Workforce Pro expiré</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonReactivated" xml:space="preserve">
+    <value>Workforce Pro réactivé</value>
+  </data>
+  <data name="Trigger.WorkforceProSeatsChanged" xml:space="preserve">
+    <value>Places Workforce Pro modifiées</value>
+  </data>
+  <data name="Trigger.ChecklistReviewRequested" xml:space="preserve">
+    <value>Revue de liste de contrôle demandée</value>
+  </data>
+  <data name="Trigger.ChecklistReviewOverdue" xml:space="preserve">
+    <value>Revue de liste de contrôle en retard</value>
+  </data>
+  <data name="Trigger.ChecklistReviewAcknowledged" xml:space="preserve">
+    <value>Exécution de liste de contrôle validée</value>
+  </data>
+  <data name="Trigger.ChecklistReturned" xml:space="preserve">
+    <value>Exécution de liste de contrôle renvoyée</value>
+  </data>
+  <data name="Trigger.ChecklistApproved" xml:space="preserve">
+    <value>Exécution de liste de contrôle approuvée</value>
+  </data>
+  <data name="Trigger.ShiftLogOpened" xml:space="preserve">
+    <value>Journal de garde ouvert</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverSigned" xml:space="preserve">
+    <value>Passation de garde signée</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
+    <value>Passation de garde confirmée</value>
+  </data>
 </root>

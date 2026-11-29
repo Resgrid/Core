@@ -1,0 +1,360 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
+using Resgrid.Model;
+using Resgrid.Model.Checklists;
+using Resgrid.Model.DepartmentTasks;
+using Resgrid.Model.Repositories;
+using Resgrid.Model.Services;
+using Resgrid.Model.WorkOrders;
+
+namespace Resgrid.Services
+{
+	/// <summary>
+	/// The "My reviews" inbox (§11.5): a read model over each module's own queue. Every lane keeps that module's permission and add-on gate and links
+	/// to the module's page, where the item is handled under the module's own rules; the inbox never writes anything. The inbox itself is a
+	/// Workforce Pro surface (Workforce.Pro offered and Workforce.Reviews on, else 404). The Workforce Pro lanes (checklist runs, task verification,
+	/// shift logs) need the add-on licensed and the acting member's seat; without a seat only the other modules' lanes are built. A lane whose source fails is
+	/// left out of that page (logged), never the whole inbox.
+	/// </summary>
+	public sealed partial class ChecklistReviewService
+	{
+		public const int MaxPerLane = 200;
+
+		public static string ChecklistRunPath(string completionId) => "/User/Checklists/CompletionDetail/" + completionId;
+
+		public async Task<ReviewInbox> GetInboxAsync(DepartmentTaskActor actor, int perLane = 10)
+		{
+			var ctx = await ReadGateAsync(actor);
+			perLane = Math.Clamp(perLane, 1, MaxPerLane);
+			var inbox = new ReviewInbox();
+			var seated = ctx.Licensed && ctx.Seated;
+			var builders = new List<(ReviewInboxLanes Lane, Func<Task<ReviewInboxLaneView>> Build)>();
+			if (seated)
+			{
+				builders.Add((ReviewInboxLanes.ChecklistRuns, () => ChecklistRunsLaneAsync(ctx, perLane)));
+				builders.Add((ReviewInboxLanes.TaskVerification, () => TaskVerificationLaneAsync(ctx, perLane)));
+			}
+			builders.Add((ReviewInboxLanes.RecordsReviews, () => RecordsLaneAsync(ctx, perLane)));
+			builders.Add((ReviewInboxLanes.WorkOrdersAwaitingClose, () => WorkOrdersLaneAsync(ctx, perLane)));
+			builders.Add((ReviewInboxLanes.TrainingSubmissions, () => TrainingLaneAsync(ctx, perLane)));
+			if (seated)
+				builders.Add((ReviewInboxLanes.ShiftLogs, () => ShiftLogsLaneAsync(ctx, perLane)));
+			builders.Add((ReviewInboxLanes.TradeApprovals, () => TradesLaneAsync(ctx, perLane)));
+			builders.Add((ReviewInboxLanes.ApprovalRequests, () => ApprovalsLaneAsync(ctx, perLane)));
+
+			Dictionary<string, string> names = null;
+			foreach (var (lane, build) in builders)
+			{
+				ReviewInboxLaneView view;
+				try { view = await build(); }
+				catch (Exception ex)
+				{
+					Framework.Logging.LogException(ex, $"The {lane} review lane could not be read for department {ctx.DepartmentId}.");
+					continue;
+				}
+				if (view == null) continue;
+				view.Lane = lane;
+				foreach (var item in view.Items) item.Lane = lane;
+				inbox.Lanes.Add(view);
+			}
+
+			// Submitter names in one read (operational: the member's name as the department shows it).
+			var people = inbox.Lanes.SelectMany(l => l.Items).Select(i => i.SubmittedByUserId).Where(u => !string.IsNullOrWhiteSpace(u)).ToList();
+			if (people.Count > 0)
+			{
+				names = await NamesAsync(ctx.DepartmentId, people);
+				foreach (var item in inbox.Lanes.SelectMany(l => l.Items))
+					if (item.SubmittedByUserId != null && names.TryGetValue(item.SubmittedByUserId, out var name)) item.SubmittedByName = name;
+			}
+			return inbox;
+		}
+
+		private static ReviewInboxLaneView Lane(IReadOnlyCollection<ReviewInboxItem> all, int count, int perLane, string morePath) => new ReviewInboxLaneView
+		{
+			Count = count,
+			Items = all.Take(perLane).ToList(),
+			MorePath = count > Math.Min(perLane, all.Count) ? morePath : null
+		};
+
+		private static int CompareDue(DateTime? a, DateTime? b, DateTime? aSubmitted, DateTime? bSubmitted)
+		{
+			if (a.HasValue != b.HasValue) return a.HasValue ? -1 : 1;
+			if (a.HasValue && a.Value != b.Value) return a.Value.CompareTo(b.Value);
+			return Nullable.Compare(aSubmitted, bSubmitted);
+		}
+
+		// ---------------------------------------------------------------- Workforce Pro lanes
+
+		/// <summary>Pending checklist reviews the actor may review: every pending review for a department admin, else the ones whose reviewer rule
+		/// names them (their roles, the group they admin, themselves), never their own runs unless the policy allows it.</summary>
+		private async Task<ReviewInboxLaneView> ChecklistRunsLaneAsync(Ctx ctx, int perLane)
+		{
+			var pending = (int)ChecklistReviewStates.Pending;
+			var candidates = new Dictionary<string, ChecklistReview>(StringComparer.Ordinal);
+			void Add(IEnumerable<ChecklistReview> rows)
+			{
+				foreach (var row in rows ?? Enumerable.Empty<ChecklistReview>())
+					if (row?.DepartmentId == ctx.DepartmentId) candidates[row.Id] = row;
+			}
+			if (ctx.IsAdmin)
+				Add(await _rows.ListAsync<ChecklistReview>(ctx.DepartmentId, new { State = pending }, 0, MemoryCap));
+			else
+			{
+				Add(await _rows.ListAsync<ChecklistReview>(ctx.DepartmentId, new { State = pending, ReviewerKind = (int)ChecklistReviewerKinds.Person, ReviewerId = ctx.UserId }, 0, MemoryCap));
+				if (ctx.RoleIds.Count > 0)
+					Add(await _rows.ListAsync<ChecklistReview>(ctx.DepartmentId, new { State = pending, ReviewerKind = (int)ChecklistReviewerKinds.Role, ReviewerId = ctx.RoleIds.ToArray() }, 0, MemoryCap));
+				if (ctx.IsGroupAdmin && ctx.Group != null)
+					Add(await _rows.ListAsync<ChecklistReview>(ctx.DepartmentId, new
+					{
+						State = pending, ReviewerKind = (int)ChecklistReviewerKinds.GroupAdmins, ReviewerId = ctx.Group.DepartmentGroupId.ToString(CultureInfo.InvariantCulture)
+					}, 0, MemoryCap));
+			}
+			var mine = candidates.Values.Where(r => ChecklistReviewRules.IsOpen(r) && SeparationAllows(ctx, r)).ToList();
+			mine.Sort((a, b) => CompareDue(a.DueOn, b.DueOn, a.SubmittedOn, b.SubmittedOn));
+
+			var now = Now;
+			var items = new List<ReviewInboxItem>();
+			var labels = new Dictionary<string, string>(StringComparer.Ordinal);
+			foreach (var review in mine.Take(perLane))
+			{
+				var key = review.VersionId ?? review.DefinitionId ?? string.Empty;
+				if (!labels.TryGetValue(key, out var checklist)) labels[key] = checklist = await ChecklistNameAsync(ctx.DepartmentId, review.VersionId, review.DefinitionId);
+				var target = await TargetNameAsync(ctx.DepartmentId, review.OccurrenceId);
+				items.Add(new ReviewInboxItem
+				{
+					Id = review.Id, Label = string.Join(" · ", new[] { checklist, target }.Where(s => !string.IsNullOrWhiteSpace(s))), SubmittedByUserId = review.SubmitterUserId,
+					SubmittedOn = review.SubmittedOn, DueOn = review.DueOn, Overdue = review.DueOn.HasValue && review.DueOn.Value <= now, FailedItemCount = review.FailedItemCount,
+					Path = ChecklistRunPath(review.CompletionId)
+				});
+			}
+			return Lane(items, mine.Count, perLane, "/User/Reviews/Index?lane=" + (int)ReviewInboxLanes.ChecklistRuns);
+		}
+
+		/// <summary>The run's target name from its occurrence's snapshot (plaintext metadata of the split row); null when it cannot be read.</summary>
+		private async Task<string> TargetNameAsync(int departmentId, string occurrenceId)
+		{
+			try
+			{
+				if (!Guid.TryParseExact(occurrenceId ?? string.Empty, "D", out _)) return null;
+				var occurrence = await _checklists.GetAsync<ChecklistOccurrence>(departmentId, occurrenceId);
+				if (occurrence?.DepartmentId != departmentId || string.IsNullOrEmpty(occurrence.Content) || ProtectedDataEnvelope.HasEnvelopePrefix(occurrence.Content)) return null;
+				return Decode<ChecklistTarget>(occurrence.Content)?.Name;
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex);
+				return null;
+			}
+		}
+
+		/// <summary>Done tasks in categories that require verification, for a member holding Manage tasks (and the seat), within a locked-to-group
+		/// manager's scope; tasks the actor completed are left out where the category says the verifier must differ. Read straight from the task
+		/// rows (the Tasks service owns every write). Off while Workforce.Tasks is off.</summary>
+		private async Task<ReviewInboxLaneView> TaskVerificationLaneAsync(Ctx ctx, int perLane)
+		{
+			if (!await FlagAsync(FeatureFlagKeys.WorkforceTasks, ctx.DepartmentId)) return null;
+			var rule = await _permissions.GetPermissionByDepartmentTypeAsync(ctx.DepartmentId, PermissionTypes.ManageTasks);
+			// Manage tasks' no-row default is department and group admins (§12.4), the way the Tasks service reads it.
+			var holds = RecordPermissionEvaluation.IsSatisfied(rule?.Action ?? (int)PermissionActions.DepartmentAndGroupAdmins, rule?.Data, ctx.IsAdmin, ctx.IsGroupAdmin, ctx.Roles);
+			if (!holds) return null;
+
+			List<(int Kind, string Id)> scope = null;
+			if (rule?.LockToGroup == true && !ctx.IsAdmin)
+			{
+				scope = new List<(int Kind, string Id)>();
+				if (ctx.Group == null) return Lane(Array.Empty<ReviewInboxItem>(), 0, perLane, null);
+				var groupId = ctx.Group.DepartmentGroupId;
+				scope.Add(((int)DepartmentTaskAudienceKinds.Group, groupId.ToString(CultureInfo.InvariantCulture)));
+				foreach (var member in (await _groups.GetAllMembersForGroupAsync(groupId)) ?? new List<DepartmentGroupMember>())
+					if (member != null && member.DepartmentId == ctx.DepartmentId && !string.IsNullOrWhiteSpace(member.UserId))
+						scope.Add(((int)DepartmentTaskAudienceKinds.Person, member.UserId));
+			}
+
+			var categories = (await _rows.ListAsync<DepartmentTaskCategory>(ctx.DepartmentId, null, 0, 500) ?? new List<DepartmentTaskCategory>())
+				.Where(c => c.RequiresVerification).ToList();
+			var tasks = new List<DepartmentTask>();
+			var count = 0;
+			foreach (var category in categories)
+			{
+				var (rows, total) = await _rows.QueryTasksAsync(ctx.DepartmentId, new[] { (int)DepartmentTaskStates.Done }, scope, null, null, false, category.Id, null, 0, MemoryCap);
+				var own = (rows ?? new List<DepartmentTask>()).Where(t => category.VerifierMustDiffer && Same(t.CompletedByUserId, ctx.UserId)).ToList();
+				count += Math.Max(0, total - own.Count);
+				tasks.AddRange((rows ?? new List<DepartmentTask>()).Except(own));
+			}
+			var now = Now;
+			var items = tasks.OrderBy(t => t.CompletedOn ?? t.UpdatedOn).Select(t => new ReviewInboxItem
+			{
+				Id = t.Id, Label = string.Join(" ", new[] { t.DisplayNumber, t.Title }.Where(s => !string.IsNullOrWhiteSpace(s))), SubmittedByUserId = t.CompletedByUserId,
+				SubmittedOn = t.CompletedOn, DueOn = t.DueOn, Overdue = t.DueOn.HasValue && t.DueOn.Value <= now, Path = "/User/Tasks/View/" + t.Id
+			}).ToList();
+			return Lane(items, count, perLane, "/User/Tasks/Board?State=" + (int)DepartmentTaskStates.Done);
+		}
+
+		/// <summary>Finalized shift logs waiting on the actor's review (SM12, §11.6 "Finalize puts the log in the SM11 inbox"), read through the shift
+		/// log service so its gate holds: Workforce.ShiftLog on, licensed, the acting member's seat, a manager of the log's group (every group for a
+		/// department admin), finalized within the review window and never a log the actor signed off or finalized. Left out while Workforce.ShiftLog
+		/// is off and for a member who reviews no logs. Each item opens the log's page, where it is marked reviewed.</summary>
+		private async Task<ReviewInboxLaneView> ShiftLogsLaneAsync(Ctx ctx, int perLane)
+		{
+			ShiftLogReviewQueue queue;
+			try { queue = await _sources.ShiftLogs.Value.ListAwaitingReviewAsync(ctx.Actor, perLane); }
+			catch (ShiftLogException) { return null; } // the module's own gate (Workforce.ShiftLog off), not a lane failure
+			if (queue == null) return null;
+			var zone = ShiftLogRules.Zone(queue.TimeZoneId);
+			var items = (queue.Logs ?? new List<ShiftLogSummary>()).Where(l => l != null).Select(l => new ReviewInboxItem
+			{
+				Id = l.Id,
+				Label = string.Join(" — ", new[] { l.GroupName, ShiftLogRules.ToLocal(l.WindowStartUtc, zone).ToString("g", CultureInfo.CurrentCulture) }.Where(s => !string.IsNullOrWhiteSpace(s))),
+				SubmittedByUserId = l.FinalizedByUserId, SubmittedOn = l.FinalizedOn, Path = ShiftLogRules.LogPath(l.Id)
+			}).ToList();
+			return Lane(items, Math.Max(queue.Count, items.Count), perLane, ShiftLogRules.AwaitingReviewPath);
+		}
+
+		// ---------------------------------------------------------------- other modules' lanes (their own gates)
+
+		/// <summary>Records waiting on the actor as reviewer (ReadyForReview with ReviewerUserId = the actor), inside the actor's record visibility.
+		/// Free, and only while Records is usable. The records index has no reviewer filter: the visible ReadyForReview records are read (bounded)
+		/// and narrowed here.</summary>
+		private async Task<ReviewInboxLaneView> RecordsLaneAsync(Ctx ctx, int perLane)
+		{
+			var module = await _sources.RecordsCutover.Value.GetModuleStateAsync(ctx.DepartmentId);
+			if (module?.RecordsUsable != true) return null;
+			var visible = await _sources.RecordsAuthorization.Value.GetVisibleGroupIdsAsync(ctx.UserId, ctx.DepartmentId);
+			var rows = await _sources.Records.Value.QueryAsync(ctx.DepartmentId, new RmsRecordQuery
+			{
+				States = new List<int> { (int)RmsRecordState.ReadyForReview }, VisibleGroupIds = visible, ViewerUserId = ctx.UserId, Take = MemoryCap
+			}) ?? new List<RmsRecordSearchProjection>();
+			var mine = rows.Where(r => r != null && r.DepartmentId == ctx.DepartmentId && !r.DeletedOn.HasValue && Same(r.ReviewerUserId, ctx.UserId))
+				.OrderBy(r => r.ModifiedOn).ToList();
+			var items = mine.Select(r => new ReviewInboxItem
+			{
+				Id = r.RmsRecordSearchProjectionId, Label = r.RecordNumber ?? r.DraftReference, SubmittedByUserId = r.AuthorUserId, SubmittedOn = r.ModifiedOn,
+				Path = (r.RecordKind == (int)RmsRecordKind.IncidentReport ? "/User/IncidentReports/Details/" : "/User/Records/Details/") + r.RmsRecordSearchProjectionId
+			}).ToList();
+			return Lane(items, items.Count, perLane, "/User/Records/Index?state=" + (int)RmsRecordState.ReadyForReview);
+		}
+
+		/// <summary>Completed work orders the actor may close (Manage work orders within the order's group), only while maintenance (Readiness Pro)
+		/// is usable. Left out for a member who closes nothing.</summary>
+		private async Task<ReviewInboxLaneView> WorkOrdersLaneAsync(Ctx ctx, int perLane)
+		{
+			if (!await _sources.Readiness.Value.CanUseMaintenanceAsync(ctx.DepartmentId)) return null;
+			var actor = ctx.Checklist;
+			var closer = new Dictionary<int, bool>();
+			async Task<bool> MayClose(int? groupId)
+			{
+				var key = groupId ?? 0;
+				if (!closer.TryGetValue(key, out var allowed)) closer[key] = allowed = await _sources.WorkOrderAuthorization.Value.CanManageAsync(actor, groupId);
+				return allowed;
+			}
+			var orders = new List<WorkOrderSummary>();
+			for (var page = 0; page < 4; page++)
+			{
+				var result = await _sources.WorkOrders.Value.ListAsync(actor, new WorkOrderFilter { Status = WorkOrderStatus.Completed, Page = page });
+				foreach (var order in result?.Items ?? new List<WorkOrderSummary>())
+					if (order != null && order.Status == WorkOrderStatus.Completed && await MayClose(order.GroupId)) orders.Add(order);
+				if (result?.HasMore != true) break;
+			}
+			if (orders.Count == 0 && !await MayClose(null) && !(ctx.Group != null && await MayClose(ctx.Group.DepartmentGroupId))) return null;
+			var now = Now;
+			var items = orders.OrderBy(o => o.DueOn ?? DateTime.MaxValue).ThenBy(o => o.UpdatedOn).Select(o => new ReviewInboxItem
+			{
+				Id = o.Id, Label = string.Join(" ", new[] { o.Number, o.Title }.Where(s => !string.IsNullOrWhiteSpace(s))), SubmittedOn = o.UpdatedOn, DueOn = o.DueOn,
+				Overdue = o.DueOn.HasValue && o.DueOn.Value <= now, Path = "/User/WorkOrders/Detail/" + o.Id
+			}).ToList();
+			return Lane(items, items.Count, perLane, "/User/WorkOrders/Index?Status=" + (int)WorkOrderStatus.Completed);
+		}
+
+		/// <summary>Training to review: members' training hours submissions waiting on the actor as reviewer (Record training completions / training
+		/// management scope, while Training is on) and LMS assessment attempts to grade (Grade assessments, while the LMS flag is on). Left out for
+		/// a member who reviews and grades nothing.</summary>
+		private async Task<ReviewInboxLaneView> TrainingLaneAsync(Ctx ctx, int perLane)
+		{
+			var modules = await _settings.GetDepartmentModuleSettingsAsync(ctx.DepartmentId);
+			var items = new List<ReviewInboxItem>();
+			var count = 0;
+			var reviewer = false;
+			var grader = false;
+			if (modules?.TrainingDisabled != true)
+			{
+				var inbox = await _sources.TrainingSubmissions.Value.GetInboxAsync(new TrainingReviewInboxQuery { DepartmentId = ctx.DepartmentId, ReviewerUserId = ctx.UserId, Take = MaxPerLane });
+				if (inbox?.IsReviewer == true)
+				{
+					reviewer = true;
+					count += inbox.AwaitingCount;
+					items.AddRange((inbox.Items ?? new List<LearningRecord>()).Where(r => r != null && r.DepartmentId == ctx.DepartmentId).Select(r => new ReviewInboxItem
+					{
+						Id = r.LearningRecordId.ToString(CultureInfo.InvariantCulture), Label = r.Title, SubmittedByUserId = r.UserId, SubmittedOn = r.SubmittedOn,
+						Path = "/User/TrainingReviews/Review/" + r.LearningRecordId.ToString(CultureInfo.InvariantCulture)
+					}));
+				}
+			}
+			// The LMS grading queue comes from the LMS layer's lane source (its gate: the LMS flag on and Grade assessments), never from LMS types here.
+			string graderPath = null;
+			foreach (var source in (_sources.LaneSources?.Value ?? Enumerable.Empty<IReviewInboxLaneSource>()).Where(s => s?.Lane == ReviewInboxLanes.TrainingSubmissions))
+			{
+				var part = await source.GetAsync(ctx.DepartmentId, ctx.UserId, MaxPerLane);
+				if (part == null) continue;
+				grader = true;
+				graderPath ??= part.Path;
+				count += part.Count;
+				items.AddRange((part.Items ?? new List<ReviewInboxItem>()).Where(i => i != null));
+			}
+			if (!reviewer && !grader) return null;
+			items = items.OrderBy(i => i.SubmittedOn ?? DateTime.MaxValue).ToList();
+			return Lane(items, Math.Max(count, items.Count), perLane, reviewer ? "/User/TrainingReviews/Index" : graderPath ?? "/User/Courses/Grading");
+		}
+
+		/// <summary>Pending shift trades the actor approves under setting 121 (supervisor scope or an approver role), while Shifts is on. Free; the
+		/// trade is approved on the Shifts approvals page. Left out for a member with no approvals.</summary>
+		private async Task<ReviewInboxLaneView> TradesLaneAsync(Ctx ctx, int perLane)
+		{
+			var modules = await _settings.GetDepartmentModuleSettingsAsync(ctx.DepartmentId);
+			if (modules?.ShiftsDisabled == true) return null;
+			var authority = new ShiftTradeAuthority
+			{
+				UserId = ctx.UserId,
+				Scope = await _sources.Authorization.Value.GetShiftManagementScopeAsync(ctx.UserId, ctx.DepartmentId) ?? ShiftManagementScope.None(),
+				Settings = await _settings.GetShiftTradeApproverSettingsAsync(ctx.DepartmentId) ?? ShiftTradeApproverSettings.Default(),
+				RoleIds = ctx.Roles.Select(r => r.PersonnelRoleId).Distinct().ToList()
+			};
+			if (!authority.HasApprovals) return null;
+			var shifts = ((await _sources.Shifts.Value.GetAllShiftsByDepartmentAsync(ctx.DepartmentId)) ?? new List<Shift>())
+				.Where(s => s != null && s.DepartmentId == ctx.DepartmentId).GroupBy(s => s.ShiftId).ToDictionary(g => g.Key, g => g.First());
+			var items = new List<ReviewInboxItem>();
+			foreach (var trade in (await _sources.Shifts.Value.GetPendingTradesAsync(ctx.DepartmentId)) ?? new List<ShiftSignupTrade>())
+			{
+				var source = trade?.SourceShiftSignup;
+				// Static shift day trades never wait for approval; they have no source signup.
+				if (source == null || !shifts.TryGetValue(source.ShiftId, out var shift) || !authority.IsApprover(shift, source.DepartmentGroupId)) continue;
+				items.Add(new ReviewInboxItem
+				{
+					Id = trade.ShiftSignupTradeId.ToString(CultureInfo.InvariantCulture),
+					Label = shift.Name + " · " + source.ShiftDay.ToString("d", CultureInfo.CurrentCulture),
+					SubmittedByUserId = source.UserId, SubmittedOn = trade.RequestedOn, DueOn = source.ShiftDay, Path = "/User/Shifts/Approvals"
+				});
+			}
+			items = items.OrderBy(i => i.DueOn ?? DateTime.MaxValue).ToList();
+			return Lane(items, items.Count, perLane, "/User/Shifts/Approvals");
+		}
+
+		/// <summary>Approval chain steps waiting on the actor (the generic approvals engine; never the actor's own submissions). Shown only when
+		/// something waits: the engine serves several modules and has no single gate of its own.</summary>
+		private async Task<ReviewInboxLaneView> ApprovalsLaneAsync(Ctx ctx, int perLane)
+		{
+			var waiting = (await _sources.Approvals.Value.GetInboxAsync(ctx.DepartmentId, ctx.UserId)) ?? new List<Model.Approvals.ApprovalInboxItem>();
+			if (waiting.Count == 0) return null;
+			var now = Now;
+			var items = waiting.Where(a => a != null).OrderBy(a => a.ExpiresOn).Select(a => new ReviewInboxItem
+			{
+				Id = a.ApprovalRequestId.ToString(CultureInfo.InvariantCulture),
+				Label = string.Join(" · ", new[] { a.Title, a.StepLabel }.Where(s => !string.IsNullOrWhiteSpace(s))), SubmittedOn = a.SubmittedOn, DueOn = a.ExpiresOn,
+				Overdue = a.Escalated || a.ExpiresOn <= now, Path = "/User/Approvals/Detail/" + a.ApprovalRequestId.ToString(CultureInfo.InvariantCulture)
+			}).ToList();
+			return Lane(items, items.Count, perLane, "/User/Approvals/Index");
+		}
+	}
+}

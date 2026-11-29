@@ -4124,4 +4124,97 @@
   <data name="W.equipment.due.Incomplete" xml:space="preserve">
     <value>Ορισμένες κατηγορίες έχουν πάρα πολλά στοιχεία για να μετρηθούν εδώ. Ανοίξτε την πλήρη λίστα προθεσμιών.</value>
   </data>
+  <data name="W.tasks.mine.Title" xml:space="preserve">
+    <value>Οι εργασίες μου</value>
+  </data>
+  <data name="W.tasks.mine.Description" xml:space="preserve">
+    <value>Οι ανοιχτές εργασίες σας στο Workforce Pro, που σας έχουν ανατεθεί ή περιμένουν στους ρόλους, τις ομάδες και τις μονάδες σας, πρώτα οι εκπρόθεσμες.</value>
+  </data>
+  <data name="W.tasks.mine.Empty" xml:space="preserve">
+    <value>Καμία ανοιχτή εργασία για εσάς.</value>
+  </data>
+  <data name="W.tasks.mine.OpenTasks" xml:space="preserve">
+    <value>Άνοιγμα των εργασιών μου</value>
+  </data>
+  <data name="W.tasks.mine.Untitled" xml:space="preserve">
+    <value>Εργασία χωρίς τίτλο</value>
+  </data>
+  <data name="W.tasks.mine.State1" xml:space="preserve">
+    <value>Ανοιχτή</value>
+  </data>
+  <data name="W.tasks.mine.State2" xml:space="preserve">
+    <value>Σε εξέλιξη</value>
+  </data>
+  <data name="W.tasks.mine.State3" xml:space="preserve">
+    <value>Μπλοκαρισμένη</value>
+  </data>
+  <data name="W.tasks.mine.State4" xml:space="preserve">
+    <value>Ολοκληρωμένη, σε αναμονή επαλήθευσης</value>
+  </data>
+  <data name="W.tasks.mine.State5" xml:space="preserve">
+    <value>Επαληθευμένη</value>
+  </data>
+  <data name="W.tasks.mine.State6" xml:space="preserve">
+    <value>Ακυρωμένη</value>
+  </data>
+  <data name="W.tasks.mine.Priority3" xml:space="preserve">
+    <value>Υψηλή προτεραιότητα</value>
+  </data>
+  <data name="W.tasks.mine.Priority4" xml:space="preserve">
+    <value>Επείγουσα</value>
+  </data>
+  <data name="W.tasks.mine.Unclaimed" xml:space="preserve">
+    <value>Δεν έχει αναληφθεί</value>
+  </data>
+  <data name="W.tasks.mine.OverdueOn" xml:space="preserve">
+    <value>Εκπρόθεσμη από {0}</value>
+  </data>
+  <data name="W.tasks.mine.DueOn" xml:space="preserve">
+    <value>Λήγει {0}</value>
+  </data>
+  <data name="W.tasks.mine.ReadOnly" xml:space="preserve">
+    <value>Μόνο ανάγνωση: το Workforce Pro έληξε</value>
+  </data>
+  <data name="W.tasks.mine.SeeAll" xml:space="preserve">
+    <value>Δείτε όλες τις εργασίες μου</value>
+  </data>
+  <data name="W.tasks.overdue.Title" xml:space="preserve">
+    <value>Πίνακας εργασιών</value>
+  </data>
+  <data name="W.tasks.overdue.Description" xml:space="preserve">
+    <value>Εκπρόθεσμες, μπλοκαρισμένες και χωρίς υπεύθυνο εργασίες σε όλο το τμήμα, καθώς και όσες περιμένουν επαλήθευση. Για διαχειριστές εργασιών.</value>
+  </data>
+  <data name="W.tasks.overdue.ReadOnly" xml:space="preserve">
+    <value>Το Workforce Pro έληξε: ο πίνακας εργασιών δεν είναι διαθέσιμος.</value>
+  </data>
+  <data name="W.tasks.overdue.SeatMissing" xml:space="preserve">
+    <value>Ο πίνακας εργασιών απαιτεί θέση Workforce Pro για εσάς.</value>
+  </data>
+  <data name="W.tasks.overdue.NotManager" xml:space="preserve">
+    <value>Ο πίνακας εργασιών προορίζεται για διαχειριστές εργασιών.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenTasks" xml:space="preserve">
+    <value>Άνοιγμα των εργασιών μου</value>
+  </data>
+  <data name="W.tasks.overdue.Empty" xml:space="preserve">
+    <value>Καμία ανοιχτή εργασία στο τμήμα.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenBoard" xml:space="preserve">
+    <value>Άνοιγμα του πίνακα εργασιών</value>
+  </data>
+  <data name="W.tasks.overdue.Overdue" xml:space="preserve">
+    <value>Εκπρόθεσμες</value>
+  </data>
+  <data name="W.tasks.overdue.Blocked" xml:space="preserve">
+    <value>Μπλοκαρισμένες</value>
+  </data>
+  <data name="W.tasks.overdue.NeedsOwner" xml:space="preserve">
+    <value>Χωρίς υπεύθυνο</value>
+  </data>
+  <data name="W.tasks.overdue.AwaitingVerification" xml:space="preserve">
+    <value>Σε αναμονή επαλήθευσης</value>
+  </data>
+  <data name="W.tasks.overdue.OpenCount" xml:space="preserve">
+    <value>{0} ανοιχτές συνολικά</value>
+  </data>
 </root>

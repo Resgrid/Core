@@ -452,7 +452,41 @@ RecordPermitExpiring = 163,
 		// date, worker 102) or a service event recorded a fail or missing result. Producer "AssetLifecycle" (a readiness producer); payload
 		// AssetLifecycleWorkflowPayload: ids, the requirement code, the result and UTC dates only.
 		AssetServiceDue = 305,
-		AssetServiceFailed = 306
+		AssetServiceFailed = 306,
+
+		// Workforce Pro SM10 Tasks (shifts-scheduling-modernization-plan.md §11.4, §12.2 family F12 "task_event"): a task was assigned
+		// (created for or reassigned to an audience), became overdue (once per task, the sweep), was completed, verified or cancelled.
+		// Raised in process after the change is stored; only while the department's Workforce Pro is licensed. Payload
+		// Events/WorkforceProWorkflowEvents.cs DepartmentTaskWorkflowEvent: ids, the category's name, states, dates and counts; never the
+		// task's title, description, notes or comments.
+		TaskAssigned = 307,
+		TaskOverdue = 308,
+		TaskCompleted = 309,
+		TaskVerified = 310,
+		TaskCancelled = 311,
+
+		// Workforce Pro add-on administration (§12.2 family F15 "workforce_pro_admin"): a failed renewal entered the dunning grace, the
+		// add-on lapsed (read-only) or came back, or member seats were switched on or off (counts only, never who). Raised once per transition.
+		WorkforceProGraceStarted = 312,
+		WorkforceProAddonLapsed = 313,
+		WorkforceProAddonReactivated = 314,
+		WorkforceProSeatsChanged = 315,
+
+		// Workforce Pro SM11 Supervisor review (§12.2 family F13 "checklist_review"): a submitted checklist run needs review, its review
+		// became overdue (once), or a reviewer acknowledged, returned or approved it. Synchronous rail (not the Checklists outbox, whose
+		// whitelist forbids personnel ids). Payload ChecklistReviewWorkflowEvent: ids, states, counts and UTC times; never a comment.
+		ChecklistReviewRequested = 316,
+		ChecklistReviewOverdue = 317,
+		ChecklistReviewAcknowledged = 318,
+		ChecklistReturned = 319,
+		ChecklistApproved = 320,
+
+		// Workforce Pro SM12 Shift log and handover (§12.2 family F14 "shift_log_event"): a crew's shift log was opened (auto-created for its
+		// window or opened by hand), its handover was signed off by the outgoing crew, or acknowledged by the incoming crew. Finalize uses the
+		// Records lifecycle triggers (100-107). Payload ShiftLogWorkflowEvent: ids, kinds, counts and UTC times; never entry text.
+		ShiftLogOpened = 321,
+		ShiftLogHandoverSigned = 322,
+		ShiftLogHandoverAcknowledged = 323
 	}
 
 	public static class WorkflowTriggerEventTypes

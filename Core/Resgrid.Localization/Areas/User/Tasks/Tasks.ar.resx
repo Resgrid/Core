@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Tasks" xml:space="preserve"><value>المهام</value></data>
+  <data name="MyTasks" xml:space="preserve"><value>مهامي</value></data>
+  <data name="Board" xml:space="preserve"><value>اللوحة</value></data>
+  <data name="Categories" xml:space="preserve"><value>الفئات</value></data>
+  <data name="NewTask" xml:space="preserve"><value>مهمة جديدة</value></data>
+  <data name="MyTasksSubtitle" xml:space="preserve"><value>ما أُسند إليك أو ينتظر في أدوارك ومجموعاتك ووحداتك، وما طلبت من الآخرين القيام به.</value></data>
+  <data name="BoardSubtitle" xml:space="preserve"><value>كل المهام المفتوحة في القسم: المتأخرة والمعطلة وتلك التي بلا مسؤول أو بانتظار التحقق.</value></data>
+  <data name="CategoriesSubtitle" xml:space="preserve"><value>تحدد الفئات قواعد الإنجاز والتذكيرات والتصعيد لكل مهمة.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>يلزم Workforce Pro.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>انتهت صلاحية Workforce Pro: المهام للقراءة فقط. لا يزال بإمكانك فتح وقراءة كل مهمة كنت تراها من قبل، ولا يمكن إضافة أو تغيير أي شيء.</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>عرض الإضافة Workforce Pro</value></data>
+  <data name="Grace" xml:space="preserve"><value>تعذّر سداد دفعة Workforce Pro. تستمر المهام في العمل حتى {0} أثناء إعادة محاولة الدفع، وبعد ذلك تصبح للقراءة فقط حتى تُسدَّد الإضافة.</value></data>
+  <data name="SeatMissing" xml:space="preserve"><value>لديك صلاحية إدارة المهام لكن ليس لديك مقعد في Workforce Pro، لذا لا تتوفر لك اللوحة ولا إسناد المهام للآخرين. اطلب من أحد المسؤولين تفعيل Workforce Pro لك.</value></data>
+  <data name="ManageSeats" xml:space="preserve"><value>إدارة مقاعد Workforce Pro</value></data>
+  <data name="BackToMyTasks" xml:space="preserve"><value>العودة إلى مهامي</value></data>
+  <data name="WorkforceProHelp" xml:space="preserve"><value>المهام جزء من الإضافة Workforce Pro.</value></data>
+  <data name="State1" xml:space="preserve"><value>مفتوحة</value></data>
+  <data name="State2" xml:space="preserve"><value>قيد التنفيذ</value></data>
+  <data name="State3" xml:space="preserve"><value>معطلة</value></data>
+  <data name="State4" xml:space="preserve"><value>منجزة</value></data>
+  <data name="State5" xml:space="preserve"><value>تم التحقق منها</value></data>
+  <data name="State6" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="Priority1" xml:space="preserve"><value>منخفضة</value></data>
+  <data name="Priority2" xml:space="preserve"><value>عادية</value></data>
+  <data name="Priority3" xml:space="preserve"><value>عالية</value></data>
+  <data name="Priority4" xml:space="preserve"><value>عاجلة</value></data>
+  <data name="PriorityCategoryDefault" xml:space="preserve"><value>الافتراضي للفئة</value></data>
+  <data name="Audience1" xml:space="preserve"><value>عضو</value></data>
+  <data name="Audience2" xml:space="preserve"><value>دور</value></data>
+  <data name="Audience3" xml:space="preserve"><value>مجموعة</value></data>
+  <data name="Audience4" xml:space="preserve"><value>وحدة</value></data>
+  <data name="Audience5" xml:space="preserve"><value>طاقم</value></data>
+  <data name="Audience6" xml:space="preserve"><value>الطاقم المناوب</value></data>
+  <data name="Myself" xml:space="preserve"><value>أنا</value></data>
+  <data name="People" xml:space="preserve"><value>الأشخاص</value></data>
+  <data name="Roles" xml:space="preserve"><value>الأدوار</value></data>
+  <data name="Groups" xml:space="preserve"><value>المجموعات</value></data>
+  <data name="Units" xml:space="preserve"><value>الوحدات</value></data>
+  <data name="DepartmentAdmins" xml:space="preserve"><value>مسؤولو القسم</value></data>
+  <data name="Source0" xml:space="preserve"><value>أُنشئت يدويًا</value></data>
+  <data name="Source1" xml:space="preserve"><value>بند قائمة تحقق</value></data>
+  <data name="Source2" xml:space="preserve"><value>صف سجل</value></data>
+  <data name="Source3" xml:space="preserve"><value>مخالفة تفتيش</value></data>
+  <data name="Source4" xml:space="preserve"><value>بلاغ</value></data>
+  <data name="Source5" xml:space="preserve"><value>مهمة متكررة</value></data>
+  <data name="Source6" xml:space="preserve"><value>مراقبة حريق</value></data>
+  <data name="Source7" xml:space="preserve"><value>تعطيل منظومة</value></data>
+  <data name="Source8" xml:space="preserve"><value>متابعة العافية</value></data>
+  <data name="Event1" xml:space="preserve"><value>أُنشئت</value></data>
+  <data name="Event2" xml:space="preserve"><value>أُسندت</value></data>
+  <data name="Event3" xml:space="preserve"><value>تم تولّيها</value></data>
+  <data name="Event4" xml:space="preserve"><value>تم التخلي عنها</value></data>
+  <data name="Event5" xml:space="preserve"><value>بدأت</value></data>
+  <data name="Event6" xml:space="preserve"><value>تعطلت</value></data>
+  <data name="Event7" xml:space="preserve"><value>أُزيل التعطيل</value></data>
+  <data name="Event8" xml:space="preserve"><value>تعليق</value></data>
+  <data name="Event9" xml:space="preserve"><value>أُضيف ملف</value></data>
+  <data name="Event10" xml:space="preserve"><value>اكتملت</value></data>
+  <data name="Event11" xml:space="preserve"><value>أُعيدت</value></data>
+  <data name="Event12" xml:space="preserve"><value>تم التحقق منها</value></data>
+  <data name="Event13" xml:space="preserve"><value>أُلغيت</value></data>
+  <data name="Event14" xml:space="preserve"><value>أُعيد فتحها</value></data>
+  <data name="Event15" xml:space="preserve"><value>تغيّر موعد الاستحقاق</value></data>
+  <data name="Event16" xml:space="preserve"><value>أُرسل تذكير</value></data>
+  <data name="Event17" xml:space="preserve"><value>صُعّدت</value></data>
+  <data name="Event18" xml:space="preserve"><value>حُوّلت إلى أمر عمل</value></data>
+  <data name="Event19" xml:space="preserve"><value>أصبح المسؤول غير نشط</value></data>
+  <data name="EventStep" xml:space="preserve"><value>الخطوة {0}</value></data>
+  <data name="Reminder1" xml:space="preserve"><value>يستحق قريبًا</value></data>
+  <data name="Reminder2" xml:space="preserve"><value>يستحق الآن</value></data>
+  <data name="Reminder3" xml:space="preserve"><value>متأخرة</value></data>
+  <data name="Overdue" xml:space="preserve"><value>متأخرة</value></data>
+  <data name="NeedsOwner" xml:space="preserve"><value>تحتاج إلى مسؤول</value></data>
+  <data name="AwaitingVerification" xml:space="preserve"><value>بانتظار التحقق</value></data>
+  <data name="Unclaimed" xml:space="preserve"><value>لم يتولّها أحد</value></data>
+  <data name="NoDueDate" xml:space="preserve"><value>بلا موعد استحقاق</value></data>
+  <data name="NoCategory" xml:space="preserve"><value>بلا فئة</value></data>
+  <data name="LaneMine" xml:space="preserve"><value>المسندة إليّ</value></data>
+  <data name="LaneMyAudiences" xml:space="preserve"><value>أدواري ومجموعاتي ووحداتي</value></data>
+  <data name="LaneMyAudiencesHelp" xml:space="preserve"><value>مهام لم يتولّها أحد لدور أو مجموعة أو وحدة تنتمي إليها. تولَّ واحدة لتتكفّل بها.</value></data>
+  <data name="LaneCreatedByMe" xml:space="preserve"><value>أنشأتها أنا</value></data>
+  <data name="LaneRecordWork" xml:space="preserve"><value>عمل على السجلات</value></data>
+  <data name="LaneRecordWorkHelp" xml:space="preserve"><value>عمل على السجلات مُسند إليك. يُنجَز في السجل نفسه.</value></data>
+  <data name="EmptyMine" xml:space="preserve"><value>لا شيء مُسند إليك الآن.</value></data>
+  <data name="EmptyMyAudiences" xml:space="preserve"><value>لا توجد مهمة لم يتولّها أحد بانتظار أدوارك أو مجموعاتك أو وحداتك.</value></data>
+  <data name="EmptyCreatedByMe" xml:space="preserve"><value>لا شيء مما طلبته من الآخرين لا يزال مفتوحًا.</value></data>
+  <data name="EmptyRecordWork" xml:space="preserve"><value>لا يوجد عمل على السجلات بانتظارك.</value></data>
+  <data name="OpenRecord" xml:space="preserve"><value>فتح السجل</value></data>
+  <data name="ShowingFirst" xml:space="preserve"><value>يُعرض {0} من {1}.</value></data>
+  <data name="Purpose.complete" xml:space="preserve"><value>إكمال</value></data>
+  <data name="Purpose.review" xml:space="preserve"><value>مراجعة</value></data>
+  <data name="Purpose.correct" xml:space="preserve"><value>تصحيح</value></data>
+  <data name="Purpose.attach" xml:space="preserve"><value>إرفاق</value></data>
+  <data name="Purpose.acknowledge" xml:space="preserve"><value>إقرار</value></data>
+  <data name="RecordState1" xml:space="preserve"><value>مفتوح</value></data>
+  <data name="RecordState2" xml:space="preserve"><value>تم الإقرار</value></data>
+  <data name="ColTask" xml:space="preserve"><value>المهمة</value></data>
+  <data name="ColState" xml:space="preserve"><value>الحالة</value></data>
+  <data name="ColPriority" xml:space="preserve"><value>الأولوية</value></data>
+  <data name="ColDue" xml:space="preserve"><value>الاستحقاق</value></data>
+  <data name="ColFor" xml:space="preserve"><value>مُسندة إلى</value></data>
+  <data name="ColOwner" xml:space="preserve"><value>تولّاها</value></data>
+  <data name="ColActions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="ColRecord" xml:space="preserve"><value>السجل</value></data>
+  <data name="ColPurpose" xml:space="preserve"><value>الغرض</value></data>
+  <data name="ColCategory" xml:space="preserve"><value>الفئة</value></data>
+  <data name="ColDueSoon" xml:space="preserve"><value>تذكير قبل الاستحقاق (بالدقائق)</value></data>
+  <data name="OpenWork" xml:space="preserve"><value>العمل المفتوح</value></data>
+  <data name="Filters" xml:space="preserve"><value>عوامل التصفية</value></data>
+  <data name="FilterState" xml:space="preserve"><value>الحالة</value></data>
+  <data name="FilterAllOpen" xml:space="preserve"><value>كل العمل المفتوح</value></data>
+  <data name="FilterCategory" xml:space="preserve"><value>الفئة</value></data>
+  <data name="FilterAnyCategory" xml:space="preserve"><value>أي فئة</value></data>
+  <data name="FilterAudience" xml:space="preserve"><value>لمن</value></data>
+  <data name="FilterAnyAudience" xml:space="preserve"><value>أي جهة</value></data>
+  <data name="FilterOverdueOnly" xml:space="preserve"><value>المتأخرة فقط</value></data>
+  <data name="FilterNeedsOwner" xml:space="preserve"><value>التي تحتاج إلى مسؤول فقط</value></data>
+  <data name="Apply" xml:space="preserve"><value>تطبيق</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>مسح عوامل التصفية</value></data>
+  <data name="EmptyBoard" xml:space="preserve"><value>لا توجد مهمة تطابق عوامل التصفية هذه.</value></data>
+  <data name="NeedsOwnerLimited" xml:space="preserve"><value>مهام بلا مسؤول من بين أول {0} مهمة مفتوحة.</value></data>
+  <data name="Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="PageRange" xml:space="preserve"><value>المهام {0}–{1} من {2}</value></data>
+  <data name="Details" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="Number" xml:space="preserve"><value>الرقم</value></data>
+  <data name="CreatedOn" xml:space="preserve"><value>أُنشئت</value></data>
+  <data name="Source" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Call" xml:space="preserve"><value>البلاغ</value></data>
+  <data name="OpenCall" xml:space="preserve"><value>فتح البلاغ</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>أمر العمل</value></data>
+  <data name="OpenWorkOrder" xml:space="preserve"><value>فتح أمر العمل</value></data>
+  <data name="Verification" xml:space="preserve"><value>التحقق</value></data>
+  <data name="RequiresVerification" xml:space="preserve"><value>تحتاج إلى تحقق بعد إنجازها</value></data>
+  <data name="CompletedBy" xml:space="preserve"><value>أنجزها</value></data>
+  <data name="VerifiedBy" xml:space="preserve"><value>تحقق منها</value></data>
+  <data name="Description" xml:space="preserve"><value>الوصف</value></data>
+  <data name="NoDescription" xml:space="preserve"><value>لا يوجد وصف.</value></data>
+  <data name="Protected" xml:space="preserve"><value>محمي</value></data>
+  <data name="ProtectedNote" xml:space="preserve"><value>يحمي هذا القسم نصوص المهام. افتح البيانات المحمية لقراءة الوصف والملاحظات والتعليقات.</value></data>
+  <data name="ProtectedEdit" xml:space="preserve"><value>افتح البيانات المحمية لتعديل وصف هذه المهمة.</value></data>
+  <data name="Unlock" xml:space="preserve"><value>فتح البيانات المحمية</value></data>
+  <data name="NoteRedacted" xml:space="preserve"><value>ملاحظة محمية</value></data>
+  <data name="Timeline" xml:space="preserve"><value>السجل الزمني</value></data>
+  <data name="NoTimeline" xml:space="preserve"><value>لم يُسجَّل أي شيء بعد.</value></data>
+  <data name="BlockedBecause" xml:space="preserve"><value>معطلة لأن</value></data>
+  <data name="CompletionNote" xml:space="preserve"><value>ملاحظة الإنجاز</value></data>
+  <data name="CancelledBecause" xml:space="preserve"><value>أُلغيت لأن</value></data>
+  <data name="Comment" xml:space="preserve"><value>تعليق</value></data>
+  <data name="AddComment" xml:space="preserve"><value>إضافة تعليق</value></data>
+  <data name="ActionsHeader" xml:space="preserve"><value>ما يمكنك فعله</value></data>
+  <data name="NoActions" xml:space="preserve"><value>لا يمكنك فعل أي شيء في هذه المهمة الآن.</value></data>
+  <data name="Claim" xml:space="preserve"><value>تولَّها</value></data>
+  <data name="Release" xml:space="preserve"><value>تخلَّ عنها</value></data>
+  <data name="Start" xml:space="preserve"><value>ابدأ</value></data>
+  <data name="Block" xml:space="preserve"><value>عطّلها</value></data>
+  <data name="Unblock" xml:space="preserve"><value>أزل التعطيل</value></data>
+  <data name="Complete" xml:space="preserve"><value>أنجِزها</value></data>
+  <data name="Verify" xml:space="preserve"><value>تحقّق منها</value></data>
+  <data name="Return" xml:space="preserve"><value>أعِدها</value></data>
+  <data name="CancelTask" xml:space="preserve"><value>إلغاء المهمة</value></data>
+  <data name="Reopen" xml:space="preserve"><value>أعِد فتحها</value></data>
+  <data name="Reassign" xml:space="preserve"><value>أعِد إسنادها</value></data>
+  <data name="Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="CompleteNoteRequired" xml:space="preserve"><value>ملاحظة الإنجاز (مطلوبة في هذه الفئة)</value></data>
+  <data name="CompleteNoteOptional" xml:space="preserve"><value>ملاحظة الإنجاز (اختيارية)</value></data>
+  <data name="BlockReason" xml:space="preserve"><value>لماذا هي معطلة؟</value></data>
+  <data name="ReturnNote" xml:space="preserve"><value>ما الذي لا يزال يلزم إنجازه؟</value></data>
+  <data name="ReopenNote" xml:space="preserve"><value>لماذا يُعاد فتحها؟</value></data>
+  <data name="CancelNote" xml:space="preserve"><value>لماذا تُلغى؟</value></data>
+  <data name="ReassignTo" xml:space="preserve"><value>أعِد الإسناد إلى</value></data>
+  <data name="ReassignHelp" xml:space="preserve"><value>استخدم «أعِد إسنادها» في صفحة المهمة لتغيير الجهة المعنية بها.</value></data>
+  <data name="EditTask" xml:space="preserve"><value>تعديل المهمة</value></data>
+  <data name="Title" xml:space="preserve"><value>العنوان</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>استبدال الخرطوم المتشقق في العربة 2</value></data>
+  <data name="DescriptionHelp" xml:space="preserve"><value>محمي: يستخدم القسم Advanced Data Protection.</value></data>
+  <data name="DueOnHelp" xml:space="preserve"><value>بتوقيت القسم. اتركه فارغًا إن لم يكن هناك موعد استحقاق.</value></data>
+  <data name="ForSelfOnly" xml:space="preserve"><value>المهام التي تنشئها هنا لك. يمكن لمديري المهام الذين لديهم مقعد في Workforce Pro إسناد المهام للآخرين.</value></data>
+  <data name="Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="NewCategory" xml:space="preserve"><value>فئة جديدة</value></data>
+  <data name="EditCategory" xml:space="preserve"><value>تعديل الفئة</value></data>
+  <data name="EmptyCategories" xml:space="preserve"><value>لا توجد فئات بعد. تُضاف الفئات المضمّنة عند أول استخدام للمهام.</value></data>
+  <data name="ShowArchived" xml:space="preserve"><value>عرض المؤرشفة</value></data>
+  <data name="HideArchived" xml:space="preserve"><value>إخفاء المؤرشفة</value></data>
+  <data name="Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="BadgeColor" xml:space="preserve"><value>لون الشارة</value></data>
+  <data name="SortOrder" xml:space="preserve"><value>ترتيب الفرز</value></data>
+  <data name="DefaultPriority" xml:space="preserve"><value>الأولوية الافتراضية</value></data>
+  <data name="CompletionRules" xml:space="preserve"><value>قواعد الإنجاز</value></data>
+  <data name="RequiresVerificationLabel" xml:space="preserve"><value>تتطلب تحققًا</value></data>
+  <data name="RequiresVerificationHelp" xml:space="preserve"><value>تنتظر المهمة المنجزة حتى يتحقق منها مدير المهام.</value></data>
+  <data name="VerifierMustDiffer" xml:space="preserve"><value>يجب ألا يكون المتحقق هو من أنجزها</value></data>
+  <data name="VerifierDiffersLabel" xml:space="preserve"><value>متحقق مختلف</value></data>
+  <data name="CompletionNoteRequired" xml:space="preserve"><value>ملاحظة الإنجاز مطلوبة</value></data>
+  <data name="NoteRequiredLabel" xml:space="preserve"><value>الملاحظة مطلوبة</value></data>
+  <data name="RemindersAndEscalation" xml:space="preserve"><value>التذكيرات والتصعيد</value></data>
+  <data name="DueSoonMinutes" xml:space="preserve"><value>التذكير قبل الاستحقاق، بالدقائق</value></data>
+  <data name="DueSoonHelp" xml:space="preserve"><value>القيمة 0 لا ترسل تذكيرًا مسبقًا. يُبلَّغ الأعضاء دائمًا عند استحقاق المهمة.</value></data>
+  <data name="Escalation" xml:space="preserve"><value>التصعيد</value></data>
+  <data name="EscalationHelp" xml:space="preserve"><value>حتى خمس خطوات. تُبلغ كل خطوة مرة واحدة عندما تبقى المهمة مفتوحة بعد ذلك العدد من الدقائق من موعد استحقاقها.</value></data>
+  <data name="AfterMinutes" xml:space="preserve"><value>دقائق بعد الاستحقاق</value></data>
+  <data name="Notify" xml:space="preserve"><value>إبلاغ</value></data>
+  <data name="NoStep" xml:space="preserve"><value>بلا خطوة</value></data>
+  <data name="StepNumber" xml:space="preserve"><value>الخطوة {0}</value></data>
+  <data name="ArchivedLabel" xml:space="preserve"><value>مؤرشفة</value></data>
+  <data name="ArchiveCategory" xml:space="preserve"><value>أرشفة هذه الفئة</value></data>
+  <data name="ArchiveHelp" xml:space="preserve"><value>تبقى الفئة المؤرشفة على مهامها لكن لا يمكن اختيارها لمهام جديدة.</value></data>
+  <data name="TaskCreated" xml:space="preserve"><value>أُنشئت المهمة.</value></data>
+  <data name="TaskSaved" xml:space="preserve"><value>حُفظت المهمة.</value></data>
+  <data name="TaskUpdated" xml:space="preserve"><value>حُدّثت المهمة.</value></data>
+  <data name="CommentAdded" xml:space="preserve"><value>أُضيف التعليق.</value></data>
+  <data name="CategorySaved" xml:space="preserve"><value>حُفظت الفئة.</value></data>
+  <data name="ErrorTasksUnavailable" xml:space="preserve"><value>المهام غير متاحة لهذا القسم.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>تحتاج المهام إلى الإضافة Workforce Pro، وما دامت غير مفعّلة تكون المهام للقراءة فقط.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>ليست لديك صلاحية للقيام بذلك.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>يتطلب ذلك مقعدًا في Workforce Pro. اطلب من أحد المسؤولين تفعيله لك.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>لا يستخدم المهام إلا الأعضاء النشطون في القسم.</value></data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve"><value>افتح البيانات المحمية أولًا ثم أعد المحاولة.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>لا يمكن لمن أنجز المهمة أن يتحقق منها.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>غيّر شخص آخر هذه المهمة أولًا. راجعها مجددًا ثم أعد المحاولة.</value></data>
+  <data name="ErrorInvalidTransition" xml:space="preserve"><value>لم تعد المهمة في حالة تسمح بذلك.</value></data>
+  <data name="ErrorNoteRequired" xml:space="preserve"><value>يلزم إدخال ملاحظة لذلك.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>بعض ما أُدخل غير صالح. تحقق منه وأعد المحاولة.</value></data>
+  <data name="ErrorAudienceNotSupported" xml:space="preserve"><value>لا يمكن بعد إسناد المهام إلى هذه الجهة.</value></data>
+  <data name="ErrorAudienceNotFound" xml:space="preserve"><value>تعذّر العثور على هذا العضو أو الدور أو المجموعة أو الوحدة.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>هذا النص طويل جدًا. اختصره ثم أعد المحاولة.</value></data>
+  <data name="ErrorNotInAudience" xml:space="preserve"><value>هذه المهمة ليست لك ولا لأدوارك أو مجموعاتك أو وحداتك.</value></data>
+  <data name="ErrorTaskNotFound" xml:space="preserve"><value>تعذّر العثور على هذه المهمة.</value></data>
+  <data name="ErrorCategoryNotFound" xml:space="preserve"><value>تعذّر العثور على هذه الفئة.</value></data>
+  <data name="ErrorNotFound" xml:space="preserve"><value>تعذّر العثور عليه.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>تعذّر تنفيذ ذلك. أعد المحاولة.</value></data>
+  <data name="NotifyAssignedTitle" xml:space="preserve"><value>أُسندت مهمة: {0}</value></data>
+  <data name="NotifyDueSoonTitle" xml:space="preserve"><value>مهمة يقترب موعدها: {0}</value></data>
+  <data name="NotifyDueTitle" xml:space="preserve"><value>مهمة مستحقة الآن: {0}</value></data>
+  <data name="NotifyOverdueTitle" xml:space="preserve"><value>مهمة متأخرة: {0}</value></data>
+  <data name="NotifyEscalatedTitle" xml:space="preserve"><value>صُعّدت مهمة: {0}</value></data>
+  <data name="NotifyOwnerInactiveTitle" xml:space="preserve"><value>مهمة تحتاج إلى مسؤول: {0}</value></data>
+  <data name="Recurring" xml:space="preserve"><value>المتكررة</value></data>
+  <data name="Reports" xml:space="preserve"><value>التقارير</value></data>
+  <data name="RecurringSubtitle" xml:space="preserve"><value>مهام تتكرر وفق جدول</value></data>
+  <data name="NewRecurrence" xml:space="preserve"><value>مهمة متكررة جديدة</value></data>
+  <data name="HidePaused" xml:space="preserve"><value>إخفاء المتوقفة مؤقتًا</value></data>
+  <data name="ShowPaused" xml:space="preserve"><value>عرض المتوقفة مؤقتًا</value></data>
+  <data name="EmptyRecurring" xml:space="preserve"><value>لا توجد مهام متكررة بعد.</value></data>
+  <data name="Frequency" xml:space="preserve"><value>التكرار</value></data>
+  <data name="Frequency1" xml:space="preserve"><value>كل مناوبة</value></data>
+  <data name="Frequency2" xml:space="preserve"><value>يوميًا</value></data>
+  <data name="Frequency3" xml:space="preserve"><value>أسبوعيًا</value></data>
+  <data name="Frequency4" xml:space="preserve"><value>شهريًا</value></data>
+  <data name="Frequency5" xml:space="preserve"><value>ربع سنويًا</value></data>
+  <data name="Frequency6" xml:space="preserve"><value>كل ستة أشهر</value></data>
+  <data name="Frequency7" xml:space="preserve"><value>سنويًا</value></data>
+  <data name="RecurrenceActive" xml:space="preserve"><value>نشطة</value></data>
+  <data name="RecurrencePausedLabel" xml:space="preserve"><value>متوقفة مؤقتًا</value></data>
+  <data name="ViewRecurrence" xml:space="preserve"><value>عرض</value></data>
+  <data name="RecurrenceTemplate" xml:space="preserve"><value>مهمة متكررة</value></data>
+  <data name="Schedule" xml:space="preserve"><value>الجدول</value></data>
+  <data name="FrequencyHelp" xml:space="preserve"><value>تصبح كل مرة مهمةً قبل موعدها بأسبوع تقريبًا. المرة التي يتم تخطيها لا تُنشأ مجددًا.</value></data>
+  <data name="TimesOfDay" xml:space="preserve"><value>أوقات اليوم</value></data>
+  <data name="TimesOfDayHelp" xml:space="preserve"><value>أوقات بنظام 24 ساعة مفصولة بفواصل (08:00، 17:00). لا تُستخدم مع «كل مناوبة».</value></data>
+  <data name="Weekdays" xml:space="preserve"><value>أيام الأسبوع</value></data>
+  <data name="WeekdaysHelp" xml:space="preserve"><value>للتكرار الأسبوعي. عدم تحديد أي يوم يعني كل يوم.</value></data>
+  <data name="DayOfMonth" xml:space="preserve"><value>يوم الشهر</value></data>
+  <data name="MonthOfYear" xml:space="preserve"><value>الشهر</value></data>
+  <data name="ShiftAnchor" xml:space="preserve"><value>المناوبة</value></data>
+  <data name="NoShiftAnchor" xml:space="preserve"><value>بلا مناوبة</value></data>
+  <data name="ShiftAnchorHelp" xml:space="preserve"><value>لخيار «كل مناوبة»: تُفتح مهمة عند بدء كل يوم من أيام هذه المناوبة.</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>المنطقة الزمنية</value></data>
+  <data name="StartDate" xml:space="preserve"><value>يبدأ في</value></data>
+  <data name="EndDate" xml:space="preserve"><value>ينتهي في</value></data>
+  <data name="DueAfterMinutes" xml:space="preserve"><value>الاستحقاق بعد (بالدقائق)</value></data>
+  <data name="DueAfterMinutesHelp" xml:space="preserve"><value>المدة بعد بدء كل مرة حتى يحين موعد استحقاق المهمة.</value></data>
+  <data name="PauseRecurrence" xml:space="preserve"><value>إيقاف مؤقت</value></data>
+  <data name="ResumeRecurrence" xml:space="preserve"><value>استئناف</value></data>
+  <data name="NextStarts" xml:space="preserve"><value>المرات التالية</value></data>
+  <data name="NoNextStarts" xml:space="preserve"><value>لا توجد مرات في الأسبوع القادم.</value></data>
+  <data name="OpenOccurrences" xml:space="preserve"><value>المرات المفتوحة</value></data>
+  <data name="NoOpenOccurrences" xml:space="preserve"><value>لا توجد مرات مفتوحة.</value></data>
+  <data name="Skip" xml:space="preserve"><value>تخطي</value></data>
+  <data name="StaticShifts" xml:space="preserve"><value>المناوبات الثابتة</value></data>
+  <data name="ShiftDays" xml:space="preserve"><value>المناوبات</value></data>
+  <data name="RecurrenceSaved" xml:space="preserve"><value>تم حفظ المهمة المتكررة.</value></data>
+  <data name="RecurrenceResumed" xml:space="preserve"><value>تم استئناف المهمة المتكررة.</value></data>
+  <data name="RecurrencePaused" xml:space="preserve"><value>تم إيقاف المهمة المتكررة مؤقتًا.</value></data>
+  <data name="OccurrenceSkipped" xml:space="preserve"><value>تم تخطي هذه المرة.</value></data>
+  <data name="WorkOrderStatus0" xml:space="preserve"><value>مطلوب</value></data>
+  <data name="WorkOrderStatus1" xml:space="preserve"><value>مقبول</value></data>
+  <data name="WorkOrderStatus2" xml:space="preserve"><value>مُسند</value></data>
+  <data name="WorkOrderStatus3" xml:space="preserve"><value>قيد التنفيذ</value></data>
+  <data name="WorkOrderStatus4" xml:space="preserve"><value>معلّق</value></data>
+  <data name="WorkOrderStatus5" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="WorkOrderStatus6" xml:space="preserve"><value>مغلق</value></data>
+  <data name="WorkOrderStatus7" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="WorkOrderStatus8" xml:space="preserve"><value>مكرر</value></data>
+  <data name="WorkOrderStatus9" xml:space="preserve"><value>ملغى</value></data>
+  <data name="RecurringTask" xml:space="preserve"><value>مهمة متكررة</value></data>
+  <data name="Signature" xml:space="preserve"><value>التوقيع</value></data>
+  <data name="SignatureLevel1" xml:space="preserve"><value>توقيع</value></data>
+  <data name="SignatureLevel2" xml:space="preserve"><value>توقيع مع التحقق من الهوية</value></data>
+  <data name="Signed" xml:space="preserve"><value>موقَّع</value></data>
+  <data name="Files" xml:space="preserve"><value>الملفات</value></data>
+  <data name="NoFiles" xml:space="preserve"><value>لا توجد ملفات بعد.</value></data>
+  <data name="ProtectedFile" xml:space="preserve"><value>ملف محمي</value></data>
+  <data name="CompletionPhoto" xml:space="preserve"><value>صورة الإنجاز</value></data>
+  <data name="NotScanned" xml:space="preserve"><value>لم يُفحص</value></data>
+  <data name="NotScannedHint" xml:space="preserve"><value>فحص الملفات معطّل لقسمك، لذا حُفظ هذا الملف دون فحص.</value></data>
+  <data name="AttachFile" xml:space="preserve"><value>إرفاق ملف</value></data>
+  <data name="AttachFileHelp" xml:space="preserve"><value>ملف PNG أو JPEG أو PDF حتى 10 ميغابايت. تُعاد حفظ الصور دون تفاصيل الموقع أو الجهاز.</value></data>
+  <data name="AttachNote" xml:space="preserve"><value>تعليق (اختياري)</value></data>
+  <data name="Upload" xml:space="preserve"><value>رفع</value></data>
+  <data name="CompletionPhotoRequiredLabel" xml:space="preserve"><value>صورة (مطلوبة)</value></data>
+  <data name="CompletionPhotoOptional" xml:space="preserve"><value>صورة (اختيارية)</value></data>
+  <data name="UseAttachedPhoto" xml:space="preserve"><value>أو استخدم صورة مرفقة مسبقًا</value></data>
+  <data name="NoAttachedPhoto" xml:space="preserve"><value>لا شيء</value></data>
+  <data name="CompletionPhotoHelp" xml:space="preserve"><value>ملف PNG أو JPEG حتى 10 ميغابايت.</value></data>
+  <data name="CompletionStatement" xml:space="preserve"><value>أقرّ بأنني أنجزت هذه المهمة كما هو مسجّل.</value></data>
+  <data name="SignatureStepUpHelp" xml:space="preserve"><value>سيُطلب منك التحقق من هويتك قبل توقيع المهمة.</value></data>
+  <data name="SignatureAttestHelp" xml:space="preserve"><value>يؤدي الإنجاز إلى توقيع المهمة بحسابك.</value></data>
+  <data name="SignAndComplete" xml:space="preserve"><value>توقيع وإنجاز</value></data>
+  <data name="PromoteToWorkOrder" xml:space="preserve"><value>تحويل إلى أمر عمل</value></data>
+  <data name="PromoteHelp" xml:space="preserve"><value>يُنشئ أمر عمل بعنوان هذه المهمة ووصفها، ثم يغلق المهمة على أنها محوَّلة.</value></data>
+  <data name="PromoteNote" xml:space="preserve"><value>ملاحظة (اختيارية)</value></data>
+  <data name="SkipOccurrence" xml:space="preserve"><value>تخطي هذه المرة</value></data>
+  <data name="SkipNote" xml:space="preserve"><value>السبب (اختياري)</value></data>
+  <data name="FileAdded" xml:space="preserve"><value>تم إرفاق الملف.</value></data>
+  <data name="TaskPromoted" xml:space="preserve"><value>تم تحويل المهمة إلى أمر عمل.</value></data>
+  <data name="Select" xml:space="preserve"><value>تحديد</value></data>
+  <data name="SelectTask" xml:space="preserve"><value>تحديد المهمة</value></data>
+  <data name="BulkActions" xml:space="preserve"><value>إجراء جماعي</value></data>
+  <data name="ChooseAudience" xml:space="preserve"><value>اختر الجهة</value></data>
+  <data name="ApplyToSelected" xml:space="preserve"><value>تطبيق على المحدد</value></data>
+  <data name="BulkHelp" xml:space="preserve"><value>يُطبَّق على المهام المحددة؛ ويتم تخطي المهام التي تغيّرت منذ تحميل اللوحة والإبلاغ عنها.</value></data>
+  <data name="BulkDone" xml:space="preserve"><value>تم تحديث {0} مهمة.</value></data>
+  <data name="BulkFailed" xml:space="preserve"><value>لم يتم تحديث {0} مهمة: {1}</value></data>
+  <data name="CompletionPhotoRequired" xml:space="preserve"><value>يلزم إرفاق صورة للإنجاز</value></data>
+  <data name="CompletionPhotoRequiredHelp" xml:space="preserve"><value>يرفق العضو صورة عند إنجاز المهمة.</value></data>
+  <data name="CompletionSignature" xml:space="preserve"><value>التوقيع للإنجاز</value></data>
+  <data name="SignatureNone" xml:space="preserve"><value>بلا توقيع</value></data>
+  <data name="CompletionSignatureHelp" xml:space="preserve"><value>يطلب التوقيع من العضو التوقيع بحسابه؛ ومع التحقق من الهوية يؤكد هويته أولًا من جديد.</value></data>
+  <data name="PhotoRequiredLabel" xml:space="preserve"><value>صورة مطلوبة</value></data>
+  <data name="SourceTextProtected" xml:space="preserve"><value>نص المصدر محمي، لذلك لم يُنسخ إلى الوصف. افتح البيانات المحمية لنسخه.</value></data>
+  <data name="CreateTask" xml:space="preserve"><value>إنشاء مهمة</value></data>
+  <data name="LinkedTasks" xml:space="preserve"><value>المهام</value></data>
+  <data name="NoLinkedTasks" xml:space="preserve"><value>لا توجد مهام بعد.</value></data>
+  <data name="CompletionReport" xml:space="preserve"><value>إنجاز المهام والمتأخر منها</value></data>
+  <data name="CompletionReportSubtitle" xml:space="preserve"><value>المهام المنجزة والمتأخرة والفائتة حسب المسؤول أو الفئة</value></data>
+  <data name="ReportFrom" xml:space="preserve"><value>من</value></data>
+  <data name="ReportUntil" xml:space="preserve"><value>إلى</value></data>
+  <data name="ReportGroupBy" xml:space="preserve"><value>التجميع حسب</value></data>
+  <data name="DownloadCsv" xml:space="preserve"><value>تنزيل CSV</value></data>
+  <data name="DownloadExcel" xml:space="preserve"><value>تنزيل Excel</value></data>
+  <data name="ReportTruncated" xml:space="preserve"><value>يحتوي النطاق على مهام أكثر مما يقرؤه تقرير واحد؛ وتشمل الأعداد أول 20,000 مهمة.</value></data>
+  <data name="ReportEmpty" xml:space="preserve"><value>لا توجد مهام في هذا النطاق.</value></data>
+  <data name="ReportCreated" xml:space="preserve"><value>أُنشئت</value></data>
+  <data name="ReportDue" xml:space="preserve"><value>مستحقة</value></data>
+  <data name="ReportCompleted" xml:space="preserve"><value>منجزة</value></data>
+  <data name="ReportOnTime" xml:space="preserve"><value>في الموعد</value></data>
+  <data name="ReportLate" xml:space="preserve"><value>متأخرة</value></data>
+  <data name="ReportCancelled" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="ReportAverageHours" xml:space="preserve"><value>متوسط ساعات الإنجاز</value></data>
+  <data name="ReportHelp" xml:space="preserve"><value>يحصي المهام التي أُنشئت أو استحقت أو أُنجزت أو أُلغيت في النطاق. ويحصي «متأخرة» المهام المستحقة في النطاق التي لا تزال مفتوحة. لا تُضمَّن الأوصاف والملاحظات أبدًا.</value></data>
+  <data name="ReportTotal" xml:space="preserve"><value>الإجمالي</value></data>
+  <data name="ReportSheet" xml:space="preserve"><value>المهام</value></data>
+  <data name="ViolationTaskTitle" xml:space="preserve"><value>إجراء تصحيحي للمخالفة {0}</value></data>
+  <data name="CallTaskTitle" xml:space="preserve"><value>متابعة للبلاغ {0}</value></data>
+  <data name="ErrorInvalidFile" xml:space="preserve"><value>لا يمكن استخدام هذا الملف. أرفق ملف PNG أو JPEG أو PDF حتى 10 ميغابايت.</value></data>
+  <data name="ErrorFileRejected" xml:space="preserve"><value>رفض فاحص الملفات هذا الملف.</value></data>
+  <data name="ErrorScanUnavailable" xml:space="preserve"><value>لا يمكن فحص الملفات الآن. حاول مرة أخرى بعد قليل.</value></data>
+  <data name="ErrorFileLimit" xml:space="preserve"><value>وصلت هذه المهمة إلى الحد الأقصى للملفات.</value></data>
+  <data name="ErrorFileNotFound" xml:space="preserve"><value>تعذر العثور على هذا الملف.</value></data>
+  <data name="ErrorIntegrityFailed" xml:space="preserve"><value>فشل هذا الملف في فحص السلامة.</value></data>
+  <data name="ErrorPhotoRequired" xml:space="preserve"><value>تتطلب هذه الفئة صورة لإنجاز المهمة.</value></data>
+  <data name="ErrorSignatureRequired" xml:space="preserve"><value>تتطلب هذه الفئة توقيعك لإنجاز المهمة.</value></data>
+  <data name="ErrorSignatureStepUpRequired" xml:space="preserve"><value>تحقق من هويتك مجددًا لتوقيع هذه المهمة.</value></data>
+  <data name="ErrorSignatureRefused" xml:space="preserve"><value>تعذر تسجيل التوقيع.</value></data>
+  <data name="ErrorSignatureUnavailable" xml:space="preserve"><value>التوقيع غير متاح الآن.</value></data>
+  <data name="ErrorMaintenanceRequired" xml:space="preserve"><value>يتطلب التحويل إلى أمر عمل صيانة Readiness Pro.</value></data>
+  <data name="ErrorWorkOrderUnavailable" xml:space="preserve"><value>تعذر إنشاء أمر العمل.</value></data>
+  <data name="ErrorRecurrenceNotFound" xml:space="preserve"><value>تعذر العثور على هذه المهمة المتكررة.</value></data>
+  <data name="ErrorInvalidSchedule" xml:space="preserve"><value>تحقق من الجدول: الأوقات والأيام والتواريخ والمناوبة.</value></data>
+  <data name="ErrorSourceNotFound" xml:space="preserve"><value>تعذر العثور على هذا المصدر أو أنه غير مرئي لك.</value></data>
+  <data name="ErrorNothingSelected" xml:space="preserve"><value>حدد مهمة واحدة على الأقل.</value></data>
+  <data name="ErrorInvalidRange" xml:space="preserve"><value>اختر نطاقًا زمنيًا لا يتجاوز سنة.</value></data>
+  <data name="ChecklistFailureTaskTitle" xml:space="preserve">
+    <value>{0}: فحص لم ينجح</value>
+  </data>
+  <data name="RecordRowTaskTitle" xml:space="preserve">
+    <value>إجراء تصحيحي من {0}</value>
+  </data>
+  <data name="CalendarInclude" xml:space="preserve">
+    <value>مهامي</value>
+  </data>
+  <data name="TaskReferenceAdopted" xml:space="preserve">
+    <value>فُتحت من هذا الصف؛ تُحفظ مع السجل</value>
+  </data>
+</root>

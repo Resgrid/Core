@@ -1,0 +1,15 @@
+@model int
+@using Resgrid.Model.DepartmentTasks
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@{
+    var priority = Model is >= 1 and <= 4 ? Model : (int)DepartmentTaskPriorities.Normal;
+}
+@if (priority == (int)DepartmentTaskPriorities.Normal)
+{
+    <span>@localizer["Priority" + priority]</span>
+}
+else
+{
+    <span class="label @TaskDisplay.PriorityLabelClass(priority)">@localizer["Priority" + priority]</span>
+}

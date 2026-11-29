@@ -1770,4 +1770,55 @@
   <data name="Trigger.AssetServiceFailed" xml:space="preserve">
     <value>Serwis sprzętu niezaliczony lub brak egzemplarza</value>
   </data>
+  <data name="Trigger.TaskAssigned" xml:space="preserve">
+    <value>Przydzielono zadanie</value>
+  </data>
+  <data name="Trigger.TaskOverdue" xml:space="preserve">
+    <value>Zadanie po terminie</value>
+  </data>
+  <data name="Trigger.TaskCompleted" xml:space="preserve">
+    <value>Zadanie ukończone</value>
+  </data>
+  <data name="Trigger.TaskVerified" xml:space="preserve">
+    <value>Zadanie zweryfikowane</value>
+  </data>
+  <data name="Trigger.TaskCancelled" xml:space="preserve">
+    <value>Zadanie anulowane</value>
+  </data>
+  <data name="Trigger.WorkforceProGraceStarted" xml:space="preserve">
+    <value>Rozpoczęto okres karencji Workforce Pro</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonLapsed" xml:space="preserve">
+    <value>Workforce Pro wygasło</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonReactivated" xml:space="preserve">
+    <value>Ponownie aktywowano Workforce Pro</value>
+  </data>
+  <data name="Trigger.WorkforceProSeatsChanged" xml:space="preserve">
+    <value>Zmieniono miejsca Workforce Pro</value>
+  </data>
+  <data name="Trigger.ChecklistReviewRequested" xml:space="preserve">
+    <value>Poproszono o przegląd listy kontrolnej</value>
+  </data>
+  <data name="Trigger.ChecklistReviewOverdue" xml:space="preserve">
+    <value>Przegląd listy kontrolnej po terminie</value>
+  </data>
+  <data name="Trigger.ChecklistReviewAcknowledged" xml:space="preserve">
+    <value>Potwierdzono wykonanie listy kontrolnej</value>
+  </data>
+  <data name="Trigger.ChecklistReturned" xml:space="preserve">
+    <value>Zwrócono wykonanie listy kontrolnej</value>
+  </data>
+  <data name="Trigger.ChecklistApproved" xml:space="preserve">
+    <value>Zatwierdzono wykonanie listy kontrolnej</value>
+  </data>
+  <data name="Trigger.ShiftLogOpened" xml:space="preserve">
+    <value>Otwarto dziennik zmiany</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverSigned" xml:space="preserve">
+    <value>Przekazanie zmiany podpisane</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
+    <value>Przekazanie zmiany potwierdzone</value>
+  </data>
 </root>

@@ -16,6 +16,10 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.IncidentBackOffice.IncidentBackOffice> incidentBackOfficeLocalizer
 @inject Resgrid.Model.Services.IDispatchAccessService dispatchAccess
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> dispatcherDeskLocalizer
+@inject Resgrid.Model.Services.IWorkforceProAccessService workforceProAccess
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> tasksLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Reviews.Reviews> reviewsLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftLogs.ShiftLogs> shiftLogsLocalizer
 @{
 	// Chat.System flag gates every chat surface (chat, assistant, moderation). When it is off
 	// the nav items are hidden entirely; the API 404s the endpoints regardless.
@@ -66,6 +70,17 @@
 		ClaimsAuthorizationHelper.CanCreateShift() ||
 		await dispatchAccess.CanUseDispatchAsync(ClaimsAuthorizationHelper.GetDepartmentId(), ClaimsAuthorizationHelper.GetUserId()));
 	var onDispatcherDeskPage = Html.IsController("DispatcherDesk");
+	// Workforce Pro SM10 Tasks: the Workforce.Pro flag (WorkforceProRequestGate, no billing call from the navigation) and its
+	// Workforce.Tasks child flag. A lapsed add-on keeps the link: the pages are read-only, they never disappear (D34).
+	var workforceProOffered = await WorkforceProRequestGate.IsOfferedAsync(Context, workforceProAccess, ClaimsAuthorizationHelper.GetDepartmentId());
+	var showTasks = workforceProOffered &&
+		await featureToggleService.IsEnabledAsync(FeatureFlagKeys.WorkforceTasks, ClaimsAuthorizationHelper.GetDepartmentId());
+	// Workforce Pro SM11 My reviews: Workforce.Pro plus its Workforce.Reviews child flag (the inbox decides each lane's own gate).
+	var showReviews = workforceProOffered &&
+		await featureToggleService.IsEnabledAsync(FeatureFlagKeys.WorkforceReviews, ClaimsAuthorizationHelper.GetDepartmentId());
+	// Workforce Pro SM12 shift logs: Workforce.Pro plus its Workforce.ShiftLog child flag.
+	var showShiftLogs = workforceProOffered &&
+		await featureToggleService.IsEnabledAsync(FeatureFlagKeys.WorkforceShiftLog, ClaimsAuthorizationHelper.GetDepartmentId());
 }
 <nav class="navbar-default navbar-static-side module-navigation" role="navigation">
 	<div class="nav-header">
@@ -159,6 +174,24 @@
 			{
 				<li class="@Html.IsSelected(controller: "Shifts")">
 					<a asp-controller="Shifts" asp-action="Index" asp-route-area="User"><i class="fa fa-briefcase"></i> <span class="nav-label" data-i18n="nav.mapping">@(await departmentTerms.NameAsync(DepartmentTerms.Shifts))</span></a>
+				</li>
+			}
+			@if (showTasks)
+			{
+				<li class="@Html.IsSelected(controller: "Tasks")">
+					<a asp-controller="Tasks" asp-action="Index" asp-route-area="User"><i class="fa fa-check-square"></i> <span class="nav-label">@tasksLocalizer["Tasks"]</span></a>
+				</li>
+			}
+			@if (showReviews)
+			{
+				<li class="@Html.IsSelected(controller: "Reviews")">
+					<a asp-controller="Reviews" asp-action="Index" asp-route-area="User"><i class="fa fa-inbox"></i> <span class="nav-label">@reviewsLocalizer["MyReviews"]</span></a>
+				</li>
+			}
+			@if (showShiftLogs)
+			{
+				<li class="@Html.IsSelected(controller: "ShiftLogs")">
+					<a asp-controller="ShiftLogs" asp-action="Index" asp-route-area="User"><i class="fa fa-book"></i> <span class="nav-label">@shiftLogsLocalizer["ShiftLogs"]</span></a>
 				</li>
 			}
 			@if (showRecords)

@@ -41,7 +41,12 @@ namespace Resgrid.Model.Services
 	{
 		Task<WorkforceProSeatSummary> GetSummaryAsync(int departmentId);
 
-		Task<WorkforceProSeatChangeResult> SetSeatAsync(int departmentId, string userId, bool enabled, string actingUserId, CancellationToken cancellationToken = default);
+		/// <summary>
+		/// Switches a member's seat on or off (department administrators only). <paramref name="origin"/> is the request's address and
+		/// client for the audit row (null from a worker).
+		/// </summary>
+		Task<WorkforceProSeatChangeResult> SetSeatAsync(int departmentId, string userId, bool enabled, string actingUserId, AuditOrigin origin = null,
+			CancellationToken cancellationToken = default);
 
 		/// <summary>The fewest packs that still seat every enabled member (a pack decrease never goes below it), never below the floor.</summary>
 		Task<int> GetMinimumPacksAsync(int departmentId);
@@ -66,5 +71,20 @@ namespace Resgrid.Model.Services
 		Task<LmsPackChangeResult> ChangePacksAsync(int departmentId, int packs, int expectedPacks);
 
 		Task<bool> CancelRenewalAsync(int departmentId);
+	}
+
+	/// <summary>
+	/// Announces Workforce Pro add-on transitions once each (shifts plan §12.2 family F15, §12.3 audit WorkforceProStateChanged): a failed
+	/// renewal entering the dunning grace, a lapse to read-only, a reactivation. Run by the Workforce Pro sweep worker; compares the gate's
+	/// current state with WorkforceProAddonStates.LastNotifiedState (compare-and-set) so concurrent sweeps announce a transition once. The
+	/// first observation of a department records its state without announcing it (no backfill).
+	/// </summary>
+	public interface IWorkforceProStateAnnouncer
+	{
+		/// <summary>Announces this department's transition, if any. True when something was announced.</summary>
+		Task<bool> AnnounceAsync(int departmentId, System.Threading.CancellationToken cancellationToken = default);
+
+		/// <summary>Departments with an add-on state row, after <paramref name="afterDepartmentId"/>.</summary>
+		Task<System.Collections.Generic.List<int>> DepartmentsAsync(int afterDepartmentId, int take = 500);
 	}
 }

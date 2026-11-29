@@ -4124,4 +4124,97 @@
   <data name="W.equipment.due.Incomplete" xml:space="preserve">
     <value>Деякі класи мають забагато активів, щоб порахувати їх тут. Відкрийте повний список термінів.</value>
   </data>
+  <data name="W.tasks.mine.Title" xml:space="preserve">
+    <value>Мої завдання</value>
+  </data>
+  <data name="W.tasks.mine.Description" xml:space="preserve">
+    <value>Ваші відкриті завдання Workforce Pro, призначені вам або ті, що чекають у ваших ролях, групах і підрозділах; спершу прострочені.</value>
+  </data>
+  <data name="W.tasks.mine.Empty" xml:space="preserve">
+    <value>Для вас немає відкритих завдань.</value>
+  </data>
+  <data name="W.tasks.mine.OpenTasks" xml:space="preserve">
+    <value>Відкрити мої завдання</value>
+  </data>
+  <data name="W.tasks.mine.Untitled" xml:space="preserve">
+    <value>Завдання без назви</value>
+  </data>
+  <data name="W.tasks.mine.State1" xml:space="preserve">
+    <value>Відкрите</value>
+  </data>
+  <data name="W.tasks.mine.State2" xml:space="preserve">
+    <value>У роботі</value>
+  </data>
+  <data name="W.tasks.mine.State3" xml:space="preserve">
+    <value>Заблоковане</value>
+  </data>
+  <data name="W.tasks.mine.State4" xml:space="preserve">
+    <value>Виконане, очікує перевірки</value>
+  </data>
+  <data name="W.tasks.mine.State5" xml:space="preserve">
+    <value>Перевірене</value>
+  </data>
+  <data name="W.tasks.mine.State6" xml:space="preserve">
+    <value>Скасоване</value>
+  </data>
+  <data name="W.tasks.mine.Priority3" xml:space="preserve">
+    <value>Високий пріоритет</value>
+  </data>
+  <data name="W.tasks.mine.Priority4" xml:space="preserve">
+    <value>Терміново</value>
+  </data>
+  <data name="W.tasks.mine.Unclaimed" xml:space="preserve">
+    <value>Не взято</value>
+  </data>
+  <data name="W.tasks.mine.OverdueOn" xml:space="preserve">
+    <value>Прострочено з {0}</value>
+  </data>
+  <data name="W.tasks.mine.DueOn" xml:space="preserve">
+    <value>Термін {0}</value>
+  </data>
+  <data name="W.tasks.mine.ReadOnly" xml:space="preserve">
+    <value>Лише читання: термін дії Workforce Pro минув</value>
+  </data>
+  <data name="W.tasks.mine.SeeAll" xml:space="preserve">
+    <value>Переглянути всі мої завдання</value>
+  </data>
+  <data name="W.tasks.overdue.Title" xml:space="preserve">
+    <value>Дошка завдань</value>
+  </data>
+  <data name="W.tasks.overdue.Description" xml:space="preserve">
+    <value>Прострочені, заблоковані та завдання без власника в усьому підрозділі, а також ті, що чекають перевірки. Для менеджерів завдань.</value>
+  </data>
+  <data name="W.tasks.overdue.ReadOnly" xml:space="preserve">
+    <value>Термін дії Workforce Pro минув: дошка завдань недоступна.</value>
+  </data>
+  <data name="W.tasks.overdue.SeatMissing" xml:space="preserve">
+    <value>Для дошки завдань вам потрібне місце Workforce Pro.</value>
+  </data>
+  <data name="W.tasks.overdue.NotManager" xml:space="preserve">
+    <value>Дошка завдань призначена для менеджерів завдань.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenTasks" xml:space="preserve">
+    <value>Відкрити мої завдання</value>
+  </data>
+  <data name="W.tasks.overdue.Empty" xml:space="preserve">
+    <value>У підрозділі немає відкритих завдань.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenBoard" xml:space="preserve">
+    <value>Відкрити дошку завдань</value>
+  </data>
+  <data name="W.tasks.overdue.Overdue" xml:space="preserve">
+    <value>Прострочені</value>
+  </data>
+  <data name="W.tasks.overdue.Blocked" xml:space="preserve">
+    <value>Заблоковані</value>
+  </data>
+  <data name="W.tasks.overdue.NeedsOwner" xml:space="preserve">
+    <value>Без власника</value>
+  </data>
+  <data name="W.tasks.overdue.AwaitingVerification" xml:space="preserve">
+    <value>Очікують перевірки</value>
+  </data>
+  <data name="W.tasks.overdue.OpenCount" xml:space="preserve">
+    <value>Усього відкритих: {0}</value>
+  </data>
 </root>

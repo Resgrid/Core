@@ -1,0 +1,143 @@
+@model Resgrid.Web.Areas.User.Models.Tasks.TaskBoardView
+@using Resgrid.Model.DepartmentTasks
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@{
+    ViewBag.Title = "Resgrid | " + localizer["Board"];
+    ViewData["Title"] = localizer["Board"].Value;
+    ViewData["TaskSection"] = "Board";
+    ViewData["Subtitle"] = localizer["BoardSubtitle"].Value;
+    var filter = Model.Filter;
+    var counts = Model.Counts;
+    var first = Model.Page.Total == 0 ? 0 : Model.Page.Skip + 1;
+    var last = Model.Page.Skip + Model.Page.Items.Count;
+    var states = new[] { DepartmentTaskStates.Open, DepartmentTaskStates.InProgress, DepartmentTaskStates.Blocked, DepartmentTaskStates.Done, DepartmentTaskStates.Verified, DepartmentTaskStates.Cancelled };
+    var audiences = new[] { DepartmentTaskAudienceKinds.Person, DepartmentTaskAudienceKinds.Role, DepartmentTaskAudienceKinds.Group, DepartmentTaskAudienceKinds.Unit };
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <nav class="rgw-stat-tiles" aria-label="@localizer["Board"]">
+        <a class="rgw-stat-tile" id="tile-open" asp-action="Board"><div class="rgw-stat-label">@localizer["OpenWork"]</div><div class="rgw-stat-value">@counts.Open</div></a>
+        <a class="rgw-stat-tile" id="tile-overdue" asp-action="Board" asp-route-overdue="true"><div class="rgw-stat-label"><i class="fa fa-clock-o @(counts.Overdue > 0 ? "text-danger" : null)" aria-hidden="true"></i> @localizer["Overdue"]</div><div class="rgw-stat-value @(counts.Overdue > 0 ? "text-danger" : null)">@counts.Overdue</div></a>
+        <a class="rgw-stat-tile" id="tile-blocked" asp-action="Board" asp-route-state="@((int)DepartmentTaskStates.Blocked)"><div class="rgw-stat-label">@localizer["State3"]</div><div class="rgw-stat-value">@counts.Blocked</div></a>
+        <a class="rgw-stat-tile" id="tile-needs-owner" asp-action="Board" asp-route-needsOwner="true"><div class="rgw-stat-label">@localizer["NeedsOwner"]</div><div class="rgw-stat-value">@counts.NeedsOwner</div></a>
+        <a class="rgw-stat-tile" id="tile-awaiting-verification" asp-action="Board" asp-route-state="@((int)DepartmentTaskStates.Done)"><div class="rgw-stat-label">@localizer["AwaitingVerification"]</div><div class="rgw-stat-value">@counts.AwaitingVerification</div></a>
+    </nav>
+
+    <form asp-action="Board" method="get" class="rgw-filter m-t" role="search" aria-label="@localizer["Filters"]">
+        <div class="row">
+            <div class="col-sm-6 col-md-3 form-group">
+                <label for="State">@localizer["FilterState"]</label>
+                <select name="State" id="State" class="form-control">
+                    <option value="">@localizer["FilterAllOpen"]</option>
+                    @foreach (var state in states)
+                    {
+                        <option value="@((int)state)" selected="@(filter.State == (int)state)">@localizer["State" + (int)state]</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-3 form-group">
+                <label for="Category">@localizer["FilterCategory"]</label>
+                <select name="Category" id="Category" class="form-control">
+                    <option value="">@localizer["FilterAnyCategory"]</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id" selected="@(filter.Category == category.Id)">@category.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-3 form-group">
+                <label for="Audience">@localizer["FilterAudience"]</label>
+                <select name="Audience" id="Audience" class="form-control">
+                    <option value="">@localizer["FilterAnyAudience"]</option>
+                    @foreach (var kind in audiences)
+                    {
+                        <option value="@((int)kind)" selected="@(filter.Audience == (int)kind)">@localizer["Audience" + (int)kind]</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-3 form-group">
+                <div class="checkbox m-t-lg">
+                    <label><input type="checkbox" name="Overdue" value="true" checked="@filter.Overdue" /> @localizer["FilterOverdueOnly"]</label>
+                </div>
+                <div class="checkbox">
+                    <label><input type="checkbox" name="NeedsOwner" value="true" checked="@filter.NeedsOwner" /> @localizer["FilterNeedsOwner"]</label>
+                </div>
+            </div>
+        </div>
+        <div class="rgw-filter-actions">
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-filter" aria-hidden="true"></i> @localizer["Apply"]</button>
+            @if (!filter.IsEmpty)
+            {
+                <a asp-action="Board" class="btn btn-white btn-sm"><i class="fa fa-times" aria-hidden="true"></i> @localizer["ClearFilters"]</a>
+            }
+        </div>
+    </form>
+
+    <div class="ibox">
+        <div class="ibox-content">
+            @if (Model.NeedsOwnerScanned.HasValue)
+            {
+                <p class="text-muted">@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["NeedsOwnerLimited"].Value, Model.NeedsOwnerScanned.Value)</p>
+            }
+            @if (Model.Page.Items.Count == 0)
+            {
+                <p class="text-muted">@localizer["EmptyBoard"]</p>
+            }
+            else
+            {
+                @* Bulk reassign and cancel (SM10b): each checked row goes through the single-task path with its own revision; refusals are reported
+                   per code and the rest still apply. *@
+                @if (Model.CanBulk)
+                {
+                <form asp-action="Bulk" method="post" id="task-bulk" class="rgw-filter m-b" aria-label="@localizer["BulkActions"]">
+                    @Html.AntiForgeryToken()
+                    <div class="row">
+                        <div class="col-sm-6 col-md-3 form-group">
+                            <label for="BulkAction">@localizer["BulkActions"]</label>
+                            <select name="BulkAction" id="BulkAction" class="form-control" required>
+                                <option value="reassign">@localizer["Reassign"]</option>
+                                <option value="cancel">@localizer["CancelTask"]</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-md-4 form-group">
+                            <label for="BulkAudience">@localizer["ReassignTo"]</label>
+                            <select name="Audience" id="BulkAudience" class="form-control" asp-items="Model.Audiences">
+                                <option value="">@localizer["ChooseAudience"]</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-12 col-md-5 form-group">
+                            <label for="BulkNote">@localizer["CancelNote"]</label>
+                            <input type="text" name="Note" id="BulkNote" class="form-control" maxlength="@DepartmentTaskRules.TextMaxLength" />
+                        </div>
+                    </div>
+                    <div class="rgw-filter-actions">
+                        <button type="submit" class="btn btn-white btn-sm"><i class="fa fa-check-square-o" aria-hidden="true"></i> @localizer["ApplyToSelected"]</button>
+                        <span class="text-muted small">@localizer["BulkHelp"]</span>
+                    </div>
+                </form>
+                }
+                @await Html.PartialAsync("_TaskTable", new TaskTableView { Items = Model.Page.Items, Caption = localizer["Board"].Value, SelectFormId = Model.CanBulk ? "task-bulk" : null })
+                <div class="rgw-pager">
+                    <span class="text-muted">@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["PageRange"].Value, first, last, Model.Page.Total)</span>
+                    @if (Model.HasPrevious)
+                    {
+                        <a class="btn btn-white btn-sm" asp-action="Board" asp-route-state="@filter.State" asp-route-category="@filter.Category" asp-route-audience="@filter.Audience" asp-route-overdue="@(filter.Overdue ? "true" : null)" asp-route-needsOwner="@(filter.NeedsOwner ? "true" : null)" asp-route-page="@(filter.Page - 1)"><i class="fa fa-chevron-left" aria-hidden="true"></i> @localizer["Previous"]</a>
+                    }
+                    @if (Model.HasNext)
+                    {
+                        <a class="btn btn-white btn-sm" asp-action="Board" asp-route-state="@filter.State" asp-route-category="@filter.Category" asp-route-audience="@filter.Audience" asp-route-overdue="@(filter.Overdue ? "true" : null)" asp-route-needsOwner="@(filter.NeedsOwner ? "true" : null)" asp-route-page="@(filter.Page + 1)">@localizer["Next"] <i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}
+@section Scripts { @await Html.PartialAsync("_Scripts") }

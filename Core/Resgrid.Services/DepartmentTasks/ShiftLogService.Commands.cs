@@ -1,0 +1,323 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
+using Resgrid.Model;
+using Resgrid.Model.DepartmentTasks;
+using Resgrid.Model.Events;
+
+namespace Resgrid.Services
+{
+	public sealed partial class ShiftLogService
+	{
+		public const string DefaultHandoverStatement = "I hand over this shift: the log's entries and activity are complete to the best of my knowledge.";
+
+		// ---------------------------------------------------------------- anchors (licensed, a seated department administrator)
+
+		public async Task<ShiftLogAnchorView> SaveAnchorAsync(DepartmentTaskActor actor, string anchorId, ShiftLogAnchorInput input)
+		{
+			if (input == null) throw Fail(400, "InvalidInput");
+			var ctx = await WriteGateAsync(actor);
+			RequireSeat(ctx);
+			if (!ctx.IsAdmin) throw Fail(403, "PermissionRequired");
+
+			var kind = input.Kind;
+			if (kind == (int)ShiftLogAnchorKinds.Crew) throw Fail(400, "AnchorKindNotSupported");
+			if (kind != (int)ShiftLogAnchorKinds.ShiftGroup && kind != (int)ShiftLogAnchorKinds.DailyGroup) throw Fail(400, "InvalidInput");
+			var group = input.GroupId > 0 ? await _groups.GetGroupByIdAsync(input.GroupId, false) : null;
+			if (group == null || group.DepartmentId != ctx.DepartmentId) throw Fail(400, "GroupNotFound");
+			int? shiftId = null, startMinute = null;
+			if (kind == (int)ShiftLogAnchorKinds.ShiftGroup)
+			{
+				var shift = input.ShiftId.HasValue && input.ShiftId.Value > 0 ? await _shifts.GetShiftByIdAsync(input.ShiftId.Value) : null;
+				if (shift == null || shift.DepartmentId != ctx.DepartmentId) throw Fail(400, "ShiftNotFound");
+				// The group must be one of the shift's groups: its roster is the crew.
+				if (shift.Groups != null && shift.Groups.Count > 0 && !shift.Groups.Any(g => g != null && g.DepartmentGroupId == group.DepartmentGroupId)) throw Fail(400, "GroupNotOnShift");
+				shiftId = shift.ShiftId;
+			}
+			else
+			{
+				if (!input.DailyStartMinute.HasValue || input.DailyStartMinute.Value < 0 || input.DailyStartMinute.Value > 1439) throw Fail(400, "InvalidStartTime");
+				startMinute = input.DailyStartMinute.Value;
+			}
+
+			// The add-on's definition is installed (and published) on first use, by the administrator saving the anchor.
+			await EnsureDefinitionAsync(ctx.DepartmentId, ctx.UserId);
+
+			var now = Now;
+			var saved = await WriteAsync(ctx.DepartmentId, async after =>
+			{
+				var anchors = (await _rows.ListAsync<ShiftLogAnchor>(ctx.DepartmentId, null, 0, 500)) ?? new List<ShiftLogAnchor>();
+				if (input.IsActive && anchors.Any(a => a.IsActive && a.Kind == kind && a.GroupId == group.DepartmentGroupId && a.ShiftId == shiftId && !string.Equals(a.Id, anchorId, StringComparison.OrdinalIgnoreCase)))
+					throw Fail(409, "AnchorExists");
+
+				ShiftLogAnchor anchor;
+				object before = null;
+				if (string.IsNullOrWhiteSpace(anchorId))
+				{
+					anchor = new ShiftLogAnchor
+					{
+						Id = Guid.NewGuid().ToString("D"), DepartmentId = ctx.DepartmentId, CreatedOn = now, CreatedBy = ctx.UserId, Kind = kind, ShiftId = shiftId,
+						GroupId = group.DepartmentGroupId, DailyStartMinute = startMinute, TimeZoneId = ctx.Department?.TimeZone, IsActive = input.IsActive,
+						OpensFromUtc = now, UpdatedOn = now, Revision = 1
+					};
+					await _rows.InsertAsync(anchor);
+				}
+				else
+				{
+					anchor = anchors.FirstOrDefault(a => string.Equals(a.Id, anchorId, StringComparison.OrdinalIgnoreCase)) ?? throw Fail(404, "AnchorNotFound");
+					if (input.Revision != anchor.Revision) throw Fail(409, "Conflict");
+					before = new { anchor.Kind, anchor.ShiftId, anchor.GroupId, anchor.DailyStartMinute, anchor.IsActive, anchor.TimeZoneId };
+					var reshaped = anchor.Kind != kind || anchor.ShiftId != shiftId || anchor.GroupId != group.DepartmentGroupId || anchor.DailyStartMinute != startMinute;
+					// Switched back on, or reshaped: nothing from before now opens (no backfill).
+					if (input.IsActive && (!anchor.IsActive || reshaped)) anchor.OpensFromUtc = now;
+					anchor.Kind = kind; anchor.ShiftId = shiftId; anchor.GroupId = group.DepartmentGroupId; anchor.DailyStartMinute = startMinute; anchor.IsActive = input.IsActive;
+					anchor.TimeZoneId = ctx.Department?.TimeZone ?? anchor.TimeZoneId;
+					var expected = anchor.Revision;
+					anchor.Revision = expected + 1;
+					anchor.UpdatedOn = now;
+					if (!await _rows.UpdateAsync(anchor, expected)) throw Fail(409, "Conflict");
+				}
+				await AuditAsync(ctx.Actor, AuditAnchorChanged, anchor.Id, new
+				{
+					Before = before, After = new { anchor.Kind, anchor.ShiftId, anchor.GroupId, anchor.DailyStartMinute, anchor.IsActive, anchor.TimeZoneId }
+				});
+				return anchor;
+			});
+			return AnchorView(saved, await LabelsAsync(ctx.DepartmentId, new[] { saved }));
+		}
+
+		/// <summary>The department's Shift log definition, installed from the add-on template and published when missing (409 when Records refuses).</summary>
+		private async Task<RmsRecordDefinitionVersion> EnsureDefinitionAsync(int departmentId, string userId)
+		{
+			try
+			{
+				var current = await _definitions.GetCurrentPublishedAsync(departmentId, ShiftLogRules.DefinitionKey);
+				if (current != null) return current;
+				var aggregate = await _definitions.GetAsync(departmentId, ShiftLogRules.DefinitionKey)
+					?? await _definitions.CreateFromAddOnTemplateAsync(departmentId, userId, new RecordDefinitionCreateInput
+					{
+						DefinitionKey = ShiftLogRules.DefinitionKey, Name = "Shift log", Category = "Workforce", TemplateKey = ShiftLogRules.TemplateKey, JurisdictionProfileKey = "generic"
+					});
+				if (aggregate?.Definition == null || aggregate.Definition.IsRetired) throw Fail(409, "RecordsDefinitionUnavailable");
+				var draft = aggregate.Draft;
+				if (draft == null) throw Fail(409, "RecordsDefinitionUnavailable");
+				return await _definitions.PublishAsync(departmentId, userId, ShiftLogRules.DefinitionKey, draft.Version, draft.RowVersion);
+			}
+			catch (ShiftLogException) { throw; }
+			catch (Exception ex) when (ex is UnauthorizedAccessException || ex is ArgumentException || ex is InvalidOperationException)
+			{
+				Framework.Logging.LogException(ex, $"The shift log definition could not be installed for department {departmentId}.");
+				throw Fail(409, "RecordsDefinitionUnavailable");
+			}
+		}
+
+		// ---------------------------------------------------------------- entries and summary (licensed, crew or a seated manager)
+
+		private static void RequireCrewOrSeatedManager(Ctx ctx, ShiftLogLink link)
+		{
+			if (link.RosterUserIds.Contains(ctx.UserId, StringComparer.OrdinalIgnoreCase) || ctx.IsSeatedManagerOf(link.GroupId)) return;
+			if (ctx.IsManagerOf(link.GroupId)) throw Fail(403, "SeatRequired");
+			throw Fail(403, "CrewRequired");
+		}
+
+		public async Task<ShiftLogDetail> AddEntryAsync(DepartmentTaskActor actor, string logId, ShiftLogEntryInput input)
+		{
+			if (input == null) throw Fail(400, "InvalidInput");
+			var (ctx, link, anchor, next) = await VisibleAsync(actor, logId, true);
+			RequireCrewOrSeatedManager(ctx, link);
+			if (link.FinalizedOn != null) throw Fail(409, "LogFinalized");
+			var text = string.IsNullOrWhiteSpace(input.Text) ? null : input.Text.Trim();
+			if (text == null) throw Fail(400, "InvalidInput");
+			if (text.Length > ShiftLogRules.EntryTextMaxLength) throw Fail(400, "TextTooLong");
+			var now = Now;
+			var at = input.TimeUtc.HasValue ? (input.TimeUtc.Value.Kind == DateTimeKind.Local ? input.TimeUtc.Value.ToUniversalTime() : DateTime.SpecifyKind(input.TimeUtc.Value, DateTimeKind.Utc)) : now;
+			var latest = link.WindowEndUtc + ShiftLogRules.EntrySlack < now.AddMinutes(5) ? link.WindowEndUtc + ShiftLogRules.EntrySlack : now.AddMinutes(5);
+			if (at < link.WindowStartUtc - ShiftLogRules.EntrySlack || at > latest) throw Fail(400, "InvalidTime");
+			var category = string.IsNullOrWhiteSpace(input.Category) ? "general" : input.Category.Trim().ToLowerInvariant();
+
+			await SaveValuesAsync(ctx.Department, link, (inputs, aggregate) =>
+			{
+				var rows = EntryRows(aggregate);
+				if (rows.Count >= ShiftLogRules.MaxEntries) throw Fail(409, "TooManyEntries");
+				var rowKey = "e" + Guid.NewGuid().ToString("N").Substring(0, 12);
+				var ordinal = rows.Count == 0 ? 0 : rows.Max(r => r.Ordinal) + 1;
+				inputs.Add(new RecordValueInput { SectionKey = EntriesSection, FieldKey = FieldTime, RowKey = rowKey, Ordinal = ordinal, Value = at.ToString("O", CultureInfo.InvariantCulture), OffsetMinutes = 0 });
+				inputs.Add(new RecordValueInput { SectionKey = EntriesSection, FieldKey = FieldCategory, RowKey = rowKey, Ordinal = ordinal, Value = category });
+				inputs.Add(new RecordValueInput { SectionKey = EntriesSection, FieldKey = FieldText, RowKey = rowKey, Ordinal = ordinal, Value = text });
+				inputs.Add(new RecordValueInput { SectionKey = EntriesSection, FieldKey = FieldAuthor, RowKey = rowKey, Ordinal = ordinal, ReferenceId = ctx.UserId });
+			});
+			return await DetailAsync(ctx, await LinkRowAsync(ctx.DepartmentId, link.Id), anchor, next);
+		}
+
+		public async Task<ShiftLogDetail> SaveHandoverSummaryAsync(DepartmentTaskActor actor, string logId, string summary)
+		{
+			var (ctx, link, anchor, next) = await VisibleAsync(actor, logId, true);
+			RequireCrewOrSeatedManager(ctx, link);
+			if (link.FinalizedOn != null) throw Fail(409, "LogFinalized");
+			if (link.HandoverSignedOn != null) throw Fail(409, "AlreadySigned");
+			var text = string.IsNullOrWhiteSpace(summary) ? null : summary.Trim();
+			if (text != null && text.Length > ShiftLogRules.SummaryMaxLength) throw Fail(400, "TextTooLong");
+			await SaveValuesAsync(ctx.Department, link, (inputs, aggregate) =>
+			{
+				inputs.RemoveAll(i => string.Equals(i.FieldKey, FieldSummary, StringComparison.OrdinalIgnoreCase));
+				// An empty summary clears a readable one; a withheld (sealed, not revealed) one is kept, as Records carries what it could not reveal.
+				inputs.Add(new RecordValueInput { SectionKey = HandoverSection, FieldKey = FieldSummary, Value = text ?? string.Empty });
+			});
+			return await DetailAsync(ctx, await LinkRowAsync(ctx.DepartmentId, link.Id), anchor, next);
+		}
+
+		// ---------------------------------------------------------------- handover (L1 sign-off, incoming acknowledgement)
+
+		public async Task<ShiftLogDetail> SignHandoverAsync(DepartmentTaskActor actor, string logId, SignatureProof proof, string statement)
+		{
+			var (ctx, link, anchor, next) = await VisibleAsync(actor, logId, true);
+			if (proof == null || !Same(proof.UserId, ctx.UserId)) throw Fail(400, "InvalidInput");
+			if (link.FinalizedOn != null) throw Fail(409, "LogFinalized");
+			if (link.HandoverSignedOn != null) throw Fail(409, "AlreadySigned");
+			var lead = await IsCrewLeadAsync(ctx, link);
+			if (!lead && !ctx.IsSeatedManagerOf(link.GroupId)) throw Fail(403, ctx.IsManagerOf(link.GroupId) ? "SeatRequired" : "CrewLeadRequired");
+
+			var aggregate = await RecordOrNullAsync(ctx.DepartmentId, link.RecordId) ?? throw Fail(404, "LogNotFound");
+			if (!IsEditable(aggregate)) throw Fail(409, "LogFinalized");
+			var entries = EntryRows(aggregate).Count;
+			var activity = await DigestViewAsync(link, aggregate, FieldDigest, ShiftLogDigestKinds.Activity);
+			var openTasks = await DigestViewAsync(link, aggregate, FieldOpenTasks, ShiftLogDigestKinds.OpenTasks);
+			var artifact = ShiftLogRules.HandoverArtifact(link, entries, activity?.Fingerprint, ctx.UserId);
+			var text = string.IsNullOrWhiteSpace(statement) ? DefaultHandoverStatement : statement.Trim();
+			if (text.Length > 1000) text = text.Substring(0, 1000);
+
+			var result = await _signatures.SignAsync(new SignatureRequest
+			{
+				DepartmentId = ctx.DepartmentId, Use = SignatureUse.ShiftLogHandover, SubjectId = link.Id, ArtifactSha256 = SignaturePolicy.HashArtifact(artifact), StatementText = text
+			}, proof);
+			if (result?.Succeeded != true) throw Fail(403, "Signature" + (result?.Outcome ?? SignatureOutcomes.InvalidRequest));
+
+			var signed = await WriteAsync(ctx.DepartmentId, async after =>
+			{
+				var row = await LinkRowAsync(ctx.DepartmentId, link.Id);
+				if (row.HandoverSignedOn != null) throw Fail(409, "AlreadySigned");
+				row.HandoverSignedByUserId = ctx.UserId; row.HandoverSignedOn = result.Record.SignedOn == default ? Now : result.Record.SignedOn; row.HandoverSignatureId = result.Record.SignatureRecordId;
+				await SaveLinkAsync(row);
+				after.Add(() => { Publish(ctx.Access, Workflow(row, anchor, ShiftLogWorkflowChanges.HandoverSigned, entries, openTasks?.Sections.Sum(s => s.Count) ?? 0)); return Task.CompletedTask; });
+				return row;
+			});
+			return await DetailAsync(ctx, signed, anchor, next);
+		}
+
+		public async Task<ShiftLogDetail> AcknowledgeHandoverAsync(DepartmentTaskActor actor, string logId)
+		{
+			var (ctx, link, anchor, next) = await VisibleAsync(actor, logId, true);
+			if (link.HandoverSignedOn == null) throw Fail(409, "HandoverNotSigned");
+			if (link.AcknowledgedOn != null) throw Fail(409, "AlreadyAcknowledged");
+			if (Same(link.HandoverSignedByUserId, ctx.UserId)) throw Fail(403, "NextCrewRequired");
+			next ??= await NextCrewAsync(ctx.Department, link, anchor);
+			if (!next.Contains(ctx.UserId, StringComparer.OrdinalIgnoreCase) && !ctx.IsSeatedManagerOf(link.GroupId))
+				throw Fail(403, ctx.IsManagerOf(link.GroupId) ? "SeatRequired" : "NextCrewRequired");
+			var aggregate = await RecordOrNullAsync(ctx.DepartmentId, link.RecordId);
+			var entries = EntryRows(aggregate).Count;
+
+			var acknowledged = await WriteAsync(ctx.DepartmentId, async after =>
+			{
+				var row = await LinkRowAsync(ctx.DepartmentId, link.Id);
+				if (row.AcknowledgedOn != null) throw Fail(409, "AlreadyAcknowledged");
+				row.AcknowledgedByUserId = ctx.UserId; row.AcknowledgedOn = Now;
+				await SaveLinkAsync(row);
+				after.Add(() => { Publish(ctx.Access, Workflow(row, anchor, ShiftLogWorkflowChanges.HandoverAcknowledged, entries, 0)); return Task.CompletedTask; });
+				return row;
+			});
+			return await DetailAsync(ctx, acknowledged, anchor, next);
+		}
+
+		// ---------------------------------------------------------------- finalize and reopen (a seat held by the acting member, D33)
+
+		public async Task<ShiftLogDetail> FinalizeAsync(DepartmentTaskActor actor, string logId)
+		{
+			var (ctx, link, anchor, next) = await VisibleAsync(actor, logId, true);
+			RequireSeat(ctx);
+			if (!ctx.IsManagerOf(link.GroupId) && !await IsCrewLeadAsync(ctx, link)) throw Fail(403, "CrewLeadRequired");
+			var aggregate = await RecordOrNullAsync(ctx.DepartmentId, link.RecordId) ?? throw Fail(404, "LogNotFound");
+			if (IsFinalized(aggregate) || !IsEditable(aggregate)) throw Fail(409, "LogFinalized");
+			var writer = WriterOf(ctx.Department);
+			var amendment = aggregate.Record.AmendsRevisionId != null;
+			try
+			{
+				// The record's computed fields (activity digest, open tasks, crew, handover) are frozen into the revision by Records here.
+				await _records.FinalizeAsync(ctx.DepartmentId, writer, link.RecordId, aggregate.Record.RowVersion, null, amendment ? ReopenReasonCode : null, null);
+			}
+			catch (RecordConcurrencyException) { throw Fail(409, "Conflict"); }
+			catch (RecordTransitionException) { throw Fail(409, "LogFinalized"); }
+			catch (UnauthorizedAccessException) { throw Fail(409, "RecordsWriterUnavailable"); }
+			catch (ArgumentException) { throw Fail(400, "FinalizeInvalid"); }
+
+			var finalized = await WriteAsync(ctx.DepartmentId, async after =>
+			{
+				var row = await LinkRowAsync(ctx.DepartmentId, link.Id);
+				row.FinalizedOn = Now; row.FinalizedByUserId = ctx.UserId;
+				await SaveLinkAsync(row);
+				await AuditAsync(ctx.Actor, AuditFinalized, row.Id, new { LogId = row.Id, row.RecordId, row.AnchorId, row.WindowStartUtc, row.WindowEndUtc, Amendment = amendment });
+				return row;
+			});
+			return await DetailAsync(ctx, finalized, anchor, next);
+		}
+
+		public async Task<ShiftLogDetail> ReopenAsync(DepartmentTaskActor actor, string logId)
+		{
+			var (ctx, link, anchor, next) = await VisibleAsync(actor, logId, true);
+			RequireSeat(ctx);
+			if (!ctx.IsManagerOf(link.GroupId)) throw Fail(403, "PermissionRequired");
+			var aggregate = await RecordOrNullAsync(ctx.DepartmentId, link.RecordId) ?? throw Fail(404, "LogNotFound");
+			if (!IsFinalized(aggregate)) throw Fail(409, "LogNotFinalized");
+			try
+			{
+				await _records.OpenAmendmentAsync(ctx.DepartmentId, WriterOf(ctx.Department), link.RecordId);
+			}
+			catch (RecordTransitionException) { throw Fail(409, "LogNotFinalized"); }
+			catch (UnauthorizedAccessException) { throw Fail(409, "RecordsWriterUnavailable"); }
+
+			var reopened = await WriteAsync(ctx.DepartmentId, async after =>
+			{
+				var row = await LinkRowAsync(ctx.DepartmentId, link.Id);
+				// The review was of the finalized content the amendment now changes: the re-finalized log waits for a new review (the audit keeps the old one).
+				var wasReviewed = row.ReviewedOn != null;
+				row.FinalizedOn = null; row.FinalizedByUserId = null; row.ReviewedOn = null; row.ReviewedByUserId = null;
+				await SaveLinkAsync(row);
+				await AuditAsync(ctx.Actor, AuditReopened, row.Id, new { LogId = row.Id, row.RecordId, row.AnchorId, WasReviewed = wasReviewed });
+				return row;
+			});
+			return await DetailAsync(ctx, reopened, anchor, next);
+		}
+
+		// ---------------------------------------------------------------- supervisor review (§11.5 "My reviews", §11.6)
+
+		public async Task<ShiftLogDetail> MarkReviewedAsync(DepartmentTaskActor actor, string logId, int revision)
+		{
+			var (ctx, link, anchor, next) = await VisibleAsync(actor, logId, true);
+			RequireSeat(ctx);
+			if (!ctx.IsManagerOf(link.GroupId)) throw Fail(403, "PermissionRequired");
+			if (link.FinalizedOn == null) throw Fail(409, "LogNotFinalized");
+			if (link.ReviewedOn != null) throw Fail(409, "AlreadyReviewed");
+			if (IsSignerOrFinalizer(link, ctx.UserId)) throw Fail(403, "SeparationOfDuties");
+			// The link says finalized; the record must agree (not an amendment left open by an interrupted reopen).
+			var aggregate = await RecordOrNullAsync(ctx.DepartmentId, link.RecordId) ?? throw Fail(404, "LogNotFound");
+			if (!IsFinalized(aggregate)) throw Fail(409, "LogNotFinalized");
+			if (revision != link.Revision) throw Fail(409, "Conflict");
+
+			var reviewed = await WriteAsync(ctx.DepartmentId, async after =>
+			{
+				var row = await LinkRowAsync(ctx.DepartmentId, link.Id);
+				if (row.FinalizedOn == null) throw Fail(409, "LogNotFinalized");
+				if (row.ReviewedOn != null) throw Fail(409, "AlreadyReviewed");
+				if (IsSignerOrFinalizer(row, ctx.UserId)) throw Fail(403, "SeparationOfDuties");
+				if (row.Revision != revision) throw Fail(409, "Conflict");
+				row.ReviewedByUserId = ctx.UserId; row.ReviewedOn = Now;
+				await SaveLinkAsync(row);
+				// Ids, window and instants only: never entry text or the handover summary (Records fields).
+				await AuditAsync(ctx.Actor, AuditReviewed, row.Id, new { LogId = row.Id, row.RecordId, row.AnchorId, row.GroupId, row.WindowStartUtc, row.WindowEndUtc, row.FinalizedOn, row.ReviewedOn });
+				return row;
+			});
+			return await DetailAsync(ctx, reviewed, anchor, next);
+		}
+	}
+}

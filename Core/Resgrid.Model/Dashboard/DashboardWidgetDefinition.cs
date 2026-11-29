@@ -126,7 +126,9 @@ namespace Resgrid.Model.Dashboard
 		DeploymentsEnabled = 31,
 		ChatEnabled = 32,
 		/// <summary>IReadinessAccessService.CanUseFireProtectionAsync (flag Readiness.FireWatch + Readiness Pro; Industrial ERT G3).</summary>
-		FireProtectionUsable = 33
+		FireProtectionUsable = 33,
+		/// <summary>Workforce Pro offered (Workforce.Pro flag) and the Workforce.Tasks child flag on; lapse = read-only (shifts plan §11.4).</summary>
+		WorkforceTasksUsable = 34
 	}
 
 	public enum DashboardRoles

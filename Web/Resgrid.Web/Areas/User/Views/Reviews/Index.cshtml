@@ -1,0 +1,133 @@
+@model Resgrid.Web.Areas.User.Models.Reviews.ReviewIndexView
+@using Resgrid.Model.DepartmentTasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Reviews.Reviews> localizer
+@*
+    My reviews (Workforce Pro SM11, shifts plan §11.5): one table per lane the member may see, each item linking to its own module's page,
+    where it is handled under that module's rules. The checklist lane can acknowledge clean runs together; a run with a failed item has no box
+    and is reviewed on its own page. Operational fields only (names, numbers, times), so the page never needs the protected-data grant.
+*@
+@{
+    var time = DepartmentTime.From(ViewData);
+    ViewBag.Title = "Resgrid | " + localizer["MyReviews"];
+    ViewData["Title"] = localizer["MyReviews"].Value;
+    ViewData["Subtitle"] = localizer["MyReviewsSubtitle"].Value;
+    var icons = new Dictionary<ReviewInboxLanes, string>
+    {
+        [ReviewInboxLanes.ChecklistRuns] = "fa-check-square-o", [ReviewInboxLanes.TaskVerification] = "fa-tasks", [ReviewInboxLanes.RecordsReviews] = "fa-folder-open-o",
+        [ReviewInboxLanes.WorkOrdersAwaitingClose] = "fa-wrench", [ReviewInboxLanes.TrainingSubmissions] = "fa-graduation-cap", [ReviewInboxLanes.ShiftLogs] = "fa-book",
+        [ReviewInboxLanes.TradeApprovals] = "fa-exchange", [ReviewInboxLanes.ApprovalRequests] = "fa-gavel"
+    };
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (Model.Lane.HasValue)
+    {
+        <p><a asp-action="Index" class="btn btn-white btn-sm"><i class="fa fa-arrow-left" aria-hidden="true"></i> @localizer["BackToMyReviews"]</a></p>
+    }
+    @if (Model.Inbox.Lanes.Count == 0)
+    {
+        <div class="ibox"><div class="ibox-content text-center m-t-lg m-b-lg" id="reviews-empty">
+            <i class="fa fa-inbox fa-3x text-muted" aria-hidden="true"></i>
+            <h3 class="m-t-sm">@localizer["NoLanes"]</h3>
+        </div></div>
+    }
+    @foreach (var lane in Model.Inbox.Lanes)
+    {
+        var laneName = localizer["Lane" + (int)lane.Lane].Value;
+        var batch = lane.Lane == ReviewInboxLanes.ChecklistRuns && Model.CanWrite && lane.Items.Any(i => i.FailedItemCount == 0);
+        var tableId = "lane-table-" + (int)lane.Lane;
+        <div class="ibox" id="lane-@((int)lane.Lane)">
+            <div class="ibox-title">
+                <h3 class="h5"><i class="fa @(icons.TryGetValue(lane.Lane, out var icon) ? icon : "fa-inbox")" aria-hidden="true"></i> @laneName <span class="badge">@lane.Count</span></h3>
+            </div>
+            <div class="ibox-content">
+                <p class="text-muted">@localizer["LaneHelp" + (int)lane.Lane]</p>
+                @if (lane.Items.Count == 0)
+                {
+                    <p class="text-muted">@localizer["EmptyLane"]</p>
+                }
+                else
+                {
+                    @if (batch)
+                    {
+                        @:<form action="@Url.Action("BatchAcknowledge", "Reviews", new { area = "User" })" method="post" class="review-batch" id="review-batch">
+                        @Html.AntiForgeryToken()
+                    }
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover rgw-table" id="@tableId">
+                            <caption class="sr-only">@laneName</caption>
+                            <thead>
+                                <tr>
+                                    @if (batch) { <th scope="col"><span class="sr-only">@localizer["ColSelect"]</span></th> }
+                                    <th scope="col">@localizer["ColItem"]</th>
+                                    <th scope="col">@localizer["ColSubmittedBy"]</th>
+                                    <th scope="col">@localizer["ColSubmitted"]</th>
+                                    <th scope="col">@localizer["ColDue"]</th>
+                                    <th scope="col"><span class="sr-only">@localizer["ColActions"]</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in lane.Items)
+                                {
+                                    var label = string.IsNullOrWhiteSpace(item.Label) ? laneName : item.Label;
+                                    <tr class="@(item.Overdue ? "danger" : null)">
+                                        @if (batch)
+                                        {
+                                            <td>
+                                                @if (item.FailedItemCount == 0)
+                                                {
+                                                    <input type="checkbox" name="reviewIds" value="@item.Id" id="review-@item.Id" aria-label="@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["SelectRow"].Value, label)" />
+                                                }
+                                            </td>
+                                        }
+                                        <td>
+                                            <a href="@item.Path">@label</a>
+                                            @if (item.FailedItemCount > 0)
+                                            {
+                                                <span class="label label-danger">@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["FailedItems"].Value, item.FailedItemCount)</span>
+                                            }
+                                            @if (item.Overdue)
+                                            {
+                                                <span class="label label-danger"><i class="fa fa-clock-o" aria-hidden="true"></i> @localizer["Overdue"]</span>
+                                            }
+                                        </td>
+                                        <td>@(string.IsNullOrWhiteSpace(item.SubmittedByName) ? "—" : item.SubmittedByName)</td>
+                                        <td>@(item.SubmittedOn.HasValue ? time.Format(item.SubmittedOn) : "—")</td>
+                                        <td>@(item.DueOn.HasValue ? time.Format(item.DueOn) : localizer["NoDueDate"].Value)</td>
+                                        <td class="rgw-row-actions"><a href="@item.Path" class="btn btn-white btn-xs"><i class="fa fa-external-link" aria-hidden="true"></i> @localizer["Open"]</a></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (batch)
+                    {
+                        <div class="rgw-wizard-actions">
+                            <span class="text-muted">@localizer["BatchSkippedHint"]</span>
+                            <div class="rgw-wizard-spacer"></div>
+                            <button type="submit" class="btn btn-primary" id="review-batch-submit">@localizer["AcknowledgeSelected"]</button>
+                        </div>
+                        @:</form>
+                    }
+                    @if (lane.Count > lane.Items.Count)
+                    {
+                        <p class="text-muted m-t-sm">
+                            @string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["ShowingFirst"].Value, lane.Items.Count, lane.Count)
+                            @if (!string.IsNullOrEmpty(lane.MorePath))
+                            {
+                                <a href="@lane.MorePath">@localizer["ShowAll"]</a>
+                            }
+                        </p>
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

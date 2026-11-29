@@ -1,0 +1,36 @@
+@model Resgrid.Web.Areas.User.Models.Tasks.TaskUnavailableView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@*
+    A refused page (403 permission or seat, 402 Workforce Pro required, ...). A module that is not offered never gets here: it answers 404.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + localizer["Tasks"];
+    ViewData["Title"] = localizer["Tasks"].Value;
+    ViewData["TaskSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox"><div class="ibox-content text-center m-t-lg m-b-lg" id="tasks-unavailable">
+        <i class="fa @(Model.StatusCode == 402 ? "fa-lock" : "fa-exclamation-circle") fa-3x text-muted" aria-hidden="true"></i>
+        <h3 class="m-t-sm">@Model.Message</h3>
+        @if (Model.StatusCode == 402) { <p class="text-muted">@localizer["WorkforceProHelp"]</p> }
+        @if (!string.IsNullOrEmpty(Model.UnlockDestination) && !string.IsNullOrEmpty(Model.UnlockId))
+        {
+            <form asp-action="Reopen" method="post" class="task-protected m-t-sm" id="task-unlock">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="destination" value="@Model.UnlockDestination" />
+                <input type="hidden" name="id" value="@Model.UnlockId" />
+                <button type="submit" class="btn btn-primary"><i class="fa fa-unlock-alt" aria-hidden="true"></i> @localizer["Unlock"]</button>
+            </form>
+        }
+        <a asp-action="Index" class="btn btn-white m-t-sm"><i class="fa fa-arrow-left" aria-hidden="true"></i> @localizer["BackToMyTasks"]</a>
+    </div></div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}
+@section Scripts { @await Html.PartialAsync("_Scripts") }

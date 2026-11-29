@@ -19,6 +19,13 @@ namespace Resgrid.Workers.Console.Tasks
 		public int Priority => 1;
 		public ILogger _logger;
 
+		// The pass runs every 5 minutes; anything due before the next pass is picked up now.
+		private static readonly TimeSpan LookAhead = new TimeSpan(0, 5, 30);
+
+		// One pass at a time in this process: with catch-up, a pass overlapping a slow one could see a task the slow pass has not
+		// logged yet and run it twice. A skipped pass costs nothing; the next one catches up.
+		private static int _passRunning;
+
 		public StaffingScheduleTask(ILogger logger)
 		{
 			_logger = logger;
@@ -26,6 +33,12 @@ namespace Resgrid.Workers.Console.Tasks
 
 		public async Task ProcessAsync(Commands.StaffingScheduleCommand command, IQuidjiboProgress progress, CancellationToken cancellationToken)
 		{
+			if (Interlocked.CompareExchange(ref _passRunning, 1, 0) != 0)
+			{
+				_logger.LogInformation("StaffingSchedule::Previous pass still running; this pass is skipped.");
+				return;
+			}
+
 			try
 			{
 				progress.Report(1, $"Starting the {Name} Task");
@@ -42,13 +55,14 @@ namespace Resgrid.Workers.Console.Tasks
 
 				if (allItems != null && allItems.Any())
 				{
-					// Filter only the past items and ones that are 5 minutes 30 seconds in the future
+					// Due now: up to 5 minutes 30 seconds ahead, or passed earlier on the department's local day within the catch-up window
+					// (a missed tick, lock deferral or failed attempt runs late instead of never). allItems has no run logged for that local day.
+					var utcNow = DateTime.UtcNow;
+					var catchUp = TimeSpan.FromMinutes(Math.Max(0, Resgrid.Config.WorkerConfig.ScheduledTaskCatchUpMinutes));
 					var items = (from st in allItems
 								 let department = allDepartments.FirstOrDefault(x => x.DepartmentId == st.DepartmentId)
-								 let runTime = st.WhenShouldJobBeRun(TimeConverterHelper.TimeConverter(DateTime.UtcNow, department))
-								 where
-									 runTime.HasValue && runTime.Value >= TimeConverterHelper.TimeConverter(DateTime.UtcNow, department) &&
-									 runTime.Value <= TimeConverterHelper.TimeConverter(DateTime.UtcNow, department).AddMinutes(5).AddSeconds(30)
+								 let runTime = st.GetDueOccurrence(department, utcNow, LookAhead, catchUp)
+								 where runTime.HasValue
 								 select new
 								 {
 									 ScheduledTask = st,
@@ -89,6 +103,10 @@ namespace Resgrid.Workers.Console.Tasks
 			{
 				Resgrid.Framework.Logging.LogException(ex);
 				_logger.LogError(ex.ToString());
+			}
+			finally
+			{
+				Interlocked.Exchange(ref _passRunning, 0);
 			}
 		}
 	}

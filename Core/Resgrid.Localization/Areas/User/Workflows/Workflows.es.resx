@@ -1791,5 +1791,56 @@
   <data name="Trigger.AssetServiceFailed" xml:space="preserve">
     <value>Mantenimiento de equipo con fallo o faltante</value>
   </data>
+  <data name="Trigger.TaskAssigned" xml:space="preserve">
+    <value>Tarea asignada</value>
+  </data>
+  <data name="Trigger.TaskOverdue" xml:space="preserve">
+    <value>Tarea vencida</value>
+  </data>
+  <data name="Trigger.TaskCompleted" xml:space="preserve">
+    <value>Tarea completada</value>
+  </data>
+  <data name="Trigger.TaskVerified" xml:space="preserve">
+    <value>Tarea verificada</value>
+  </data>
+  <data name="Trigger.TaskCancelled" xml:space="preserve">
+    <value>Tarea cancelada</value>
+  </data>
+  <data name="Trigger.WorkforceProGraceStarted" xml:space="preserve">
+    <value>Periodo de gracia de Workforce Pro iniciado</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonLapsed" xml:space="preserve">
+    <value>Workforce Pro caducado</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonReactivated" xml:space="preserve">
+    <value>Workforce Pro reactivado</value>
+  </data>
+  <data name="Trigger.WorkforceProSeatsChanged" xml:space="preserve">
+    <value>Puestos de Workforce Pro cambiados</value>
+  </data>
+  <data name="Trigger.ChecklistReviewRequested" xml:space="preserve">
+    <value>Revisión de lista de verificación solicitada</value>
+  </data>
+  <data name="Trigger.ChecklistReviewOverdue" xml:space="preserve">
+    <value>Revisión de lista de verificación vencida</value>
+  </data>
+  <data name="Trigger.ChecklistReviewAcknowledged" xml:space="preserve">
+    <value>Ejecución de lista de verificación confirmada</value>
+  </data>
+  <data name="Trigger.ChecklistReturned" xml:space="preserve">
+    <value>Ejecución de lista de verificación devuelta</value>
+  </data>
+  <data name="Trigger.ChecklistApproved" xml:space="preserve">
+    <value>Ejecución de lista de verificación aprobada</value>
+  </data>
+  <data name="Trigger.ShiftLogOpened" xml:space="preserve">
+    <value>Registro de turno abierto</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverSigned" xml:space="preserve">
+    <value>Relevo de turno firmado</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
+    <value>Relevo de turno confirmado</value>
+  </data>
 </root>
 

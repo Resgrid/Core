@@ -35,11 +35,14 @@ namespace Resgrid.Services
 		private readonly IEventAggregator _eventAggregator;
 		private readonly IProtocolVersionFilesRepository _versionFiles;
 		private readonly IStepUpPolicyService _stepUpPolicy;
+		/// <summary>Subject kinds with text ids resolve through their module (Workforce Pro task completions, checklist review approvals).</summary>
+		private readonly Lazy<IEnumerable<ISignatureArtifactSource>> _artifactSources;
 
 		public SignatureService(ISignatureRecordsRepository signatures, IProtocolVersionsRepository versions, IPersonnelCertificationRepository certifications,
 			IUserProfileService profiles, IPersonnelRolesService roles, IEventAggregator eventAggregator, IProtocolVersionFilesRepository versionFiles,
-			IStepUpPolicyService stepUpPolicy)
+			IStepUpPolicyService stepUpPolicy, Lazy<IEnumerable<ISignatureArtifactSource>> artifactSources = null)
 		{
+			_artifactSources = artifactSources;
 			_stepUpPolicy = stepUpPolicy;
 			_versionFiles = versionFiles;
 			_signatures = signatures;
@@ -203,6 +206,23 @@ namespace Resgrid.Services
 		/// <summary>The artifact's hash recomputed from the subject as stored now; null when the subject is gone.</summary>
 		private async Task<string> CurrentHashAsync(SignatureRecord record)
 		{
+			// A kind whose module registered an artifact source (text subject ids, e.g. a task's GUID) is resolved there, never parsed as a number.
+			var source = (_artifactSources?.Value ?? Enumerable.Empty<ISignatureArtifactSource>()).FirstOrDefault(s => s != null && (int)s.Kind == record.SubjectKind);
+			if (source != null)
+			{
+				if (string.IsNullOrWhiteSpace(record.SubjectId) || record.DepartmentId <= 0)
+					return null;
+				try
+				{
+					return await source.CurrentHashAsync(record);
+				}
+				catch (Exception ex) when (!(ex is OperationCanceledException))
+				{
+					Logging.LogException(ex, "A signed subject's artifact could not be recomputed; the signature reads as subject missing.");
+					return null;
+				}
+			}
+
 			if (!int.TryParse(record.SubjectId, NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0)
 				return null;
 

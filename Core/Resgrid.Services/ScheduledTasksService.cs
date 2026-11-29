@@ -265,94 +265,54 @@ namespace Resgrid.Services
 								 select st).ToList();
 			}
 
-			var logs = await _scheduledTaskLogRepository.GetAllLogForDateAsync(DateTime.UtcNow);
+			/* A task runs at most once per DEPARTMENT-LOCAL day (SF-27): its run log counts for the local day it was written on, so
+			 * the dedup no longer resets at UTC midnight, which re-ran a task early in the evening west of UTC (or after midnight east of
+			 * it) and, with catch-up, would run it twice. A local day can span two or three UTC dates, so the logs come from every UTC
+			 * date back to the earliest local midnight among these tasks (an hour earlier for a DST change).
+			 */
+			var localized = tasks.Select(x =>
+			{
+				var department = new Department() { TimeZone = x.DepartmentTimeZone };
+				return (Item: x, Department: department, LocalNow: TimeConverterHelper.TimeConverter(currentTime, department));
+			}).ToList();
 
-			//Logging.LogTrace(string.Format("ScheduledTasksService: Analyzing {0} active tasks.", tasks.Count));
+			var earliestLocalDayStartUtc = currentTime;
+			foreach (var item in localized)
+			{
+				var localDayStartUtc = currentTime - item.LocalNow.TimeOfDay - TimeSpan.FromHours(1);
+				if (localDayStartUtc < earliestLocalDayStartUtc)
+					earliestLocalDayStartUtc = localDayStartUtc;
+			}
 
-			foreach (var scheduledTask in tasks)
+			var logs = new List<ScheduledTaskLog>();
+			for (var utcDate = earliestLocalDayStartUtc.Date; utcDate <= currentTime.Date; utcDate = utcDate.AddDays(1))
+			{
+				var dayLogs = await _scheduledTaskLogRepository.GetAllLogForDateAsync(utcDate);
+
+				if (dayLogs != null)
+					logs.AddRange(dayLogs);
+			}
+
+			var logsByTask = logs.ToLookup(x => x.ScheduledTaskId);
+
+			foreach (var (scheduledTask, department, runDate) in localized)
 			{
 				try
 				{
-					//Logging.LogTrace(string.Format("ScheduledTasksService: ScheduledTask Id: {0}", scheduledTask.ScheduledTaskId));
+					var log = logsByTask[scheduledTask.ScheduledTaskId]
+						.FirstOrDefault(stl => TimeConverterHelper.TimeConverter(stl.RunDate, department).Date == runDate.Date);
 
-					//var department = _departmentsService.GetDepartmentByUserId(scheduledTask.UserId, false);
-					//if (department != null)
-					//{
-					//	//Logging.LogTrace(string.Format("ScheduledTasksService: Department Id: {0}, Name: {1}, TimeZone: {2}",
-					//		department.DepartmentId, department.Name, department.TimeZone));
+					var runTime = scheduledTask.WhenShouldJobBeRun(runDate);
 
-						var runDate = TimeConverterHelper.TimeConverter(currentTime, new Department() { TimeZone = scheduledTask.DepartmentTimeZone });
-						//Logging.LogTrace(string.Format("ScheduledTasksService: Running For Department Localized Time: {0}", runDate));
-
-						///* We need to pull the Log for this schedule. There should only ever be 1 log per ScheduledTask
-					 //* per day, you can't run a scheduled task multiple times per day (at the current time)
-					 //*
-					 //* SJ 6/8/2014: I think a problem here was that we are tracking the log in UTC, but all other work is occuring
-					 //* in a localized DateTime. We were seeing some very strange behavior when UTC ticked past midnight. I've modified
-					 //* the selection below to run on a localized DateTime. Linq to Entities doesn't support time converion, so I broke
-					 //* up the query.
-					 //*/
-						//var logs = _scheduledTaskLogRepository.GetAllLogsForTask(scheduledTask.ScheduledTaskId);
-
-						var log = (from stl in logs
-											 where stl.ScheduledTaskId == scheduledTask.ScheduledTaskId
-											 //let localizedRunDate = TimeConverterHelper.TimeConverter(stl.RunDate, new Department() { TimeZone = scheduledTask.DepartmentTimeZone })
-											 //where localizedRunDate.Day == runDate.Day &&
-											 //		 localizedRunDate.Month == runDate.Month &&
-											 //		 localizedRunDate.Year == runDate.Year
-											 select stl).FirstOrDefault();
-
-						//if (log == null)
-							//Logging.LogTrace("ScheduledTasksService: No previous log");
-						//else
-							//Logging.LogTrace("ScheduledTasksService: Previous Task Log detected.");
-
-						var runTime = scheduledTask.WhenShouldJobBeRun(runDate);
-
-						if (runTime.HasValue)
-						{
-							//Logging.LogTrace(string.Format("ScheduledTasksService: When should Task be run: {0}", runTime));
-
-							if (scheduledTask.AddedOn.HasValue)
-							{
-								//Logging.LogTrace(string.Format("ScheduledTasksService: Schedule task AddedOn has value: {0}",	scheduledTask.AddedOn));
-
-								if (scheduledTask.AddedOn.Value < DateTime.UtcNow)
-								{
-									//Logging.LogTrace(string.Format("ScheduledTasksService: Schedule task AddedOn is less then UtcNow"));
-
-									if (runTime.Value > runDate && log == null)
-										upcomingTasks.Add(scheduledTask);
-									else if (runTime.Value < runDate && log == null)
-										upcomingTasks.Add(scheduledTask);
-								}
-							}
-							else
-							{
-								//Logging.LogTrace(string.Format("ScheduledTasksService: Schedule task AddedOn has no value"));
-
-								if (runTime.Value > runDate && log == null)
-									upcomingTasks.Add(scheduledTask);
-								else if (runTime.Value < runDate && log == null)
-									upcomingTasks.Add(scheduledTask);
-							}
-						}
-						//else
-							//Logging.LogTrace(string.Format("ScheduledTasksService: NO SCHEDULE RUNTIME VALUE DETECTED"));
-					//}
-					//else
-					//{
-					//	Logging.LogError(string.Format("ScheduledTasksService: Cannot find Department for UserId: {0}", scheduledTask.UserId));
-					//}
+					// Not yet run on this local day: the scheduler then decides whether it is due now (ahead, or late within catch-up).
+					if (runTime.HasValue && log == null && (!scheduledTask.AddedOn.HasValue || scheduledTask.AddedOn.Value < DateTime.UtcNow))
+						upcomingTasks.Add(scheduledTask);
 				}
 				catch (Exception ex)
 				{
 					Logging.LogException(ex);
 				}
-
 			}
-
-			//Logging.LogTrace("ScheduledTasksService: Leaving GetUpcomingScheduledTaks");
 
 			return upcomingTasks;
 		}

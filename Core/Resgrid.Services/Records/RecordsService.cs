@@ -529,6 +529,12 @@ namespace Resgrid.Services.Records
 			{
 				await GuardVersionAsync(record, expectedRowVersion, cancellationToken);
 
+				// Computed (ActivityDigest) fields are computed on read while the record is a draft; finalize stores them now so their
+				// references and counts are part of the revision and its checksum (Workforce Pro SM12 shift logs). A value already
+				// stored (an amendment of a finalized log) stays as it was frozen.
+				if (record.RecordType == null)
+					await _typedValues.FreezeComputedValuesAsync(departmentId, recordId, await DefinitionVersionForAsync(record), cancellationToken);
+
 				var draft = await HydrateDraftAsync(record);
 				draft.Protection.RequireRevealed(isAmendment ? "finalize amendment" : "finalize");
 				if (draft.DefinitionVersionRow == null)

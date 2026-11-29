@@ -1,0 +1,25 @@
+@model Resgrid.Web.Areas.User.Models.Reviews.ReviewUnavailableView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Reviews.Reviews> localizer
+@*
+    A refused page (403 seat or permission, 402 Workforce Pro required, ...). A module that is not offered never gets here: it answers 404.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + localizer["MyReviews"];
+    ViewData["Title"] = localizer["MyReviews"].Value;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox"><div class="ibox-content text-center m-t-lg m-b-lg" id="reviews-unavailable">
+        <i class="fa @(Model.StatusCode == 402 ? "fa-lock" : "fa-exclamation-circle") fa-3x text-muted" aria-hidden="true"></i>
+        <h3 class="m-t-sm">@Model.Message</h3>
+        @if (Model.StatusCode == 402) { <p class="text-muted">@localizer["WorkforceProHelp"]</p> }
+        <a asp-action="Index" class="btn btn-white m-t-sm"><i class="fa fa-arrow-left" aria-hidden="true"></i> @localizer["BackToMyReviews"]</a>
+    </div></div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

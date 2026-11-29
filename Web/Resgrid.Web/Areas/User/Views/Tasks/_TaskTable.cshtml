@@ -1,0 +1,102 @@
+@model Resgrid.Web.Areas.User.Models.Tasks.TaskTableView
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@*
+    A list of tasks (a My tasks lane or a board page): operational fields only, so it never needs the protected-data grant.
+    Overdue rows are highlighted red, blocked and ownerless rows amber; the state is always spelled out in a label.
+*@
+@{
+    var time = DepartmentTime.From(ViewData);
+}
+<div class="table-responsive">
+    <table class="table table-striped table-hover rgw-table task-table">
+        @if (!string.IsNullOrEmpty(Model.Caption))
+        {
+            <caption class="sr-only">@Model.Caption</caption>
+        }
+        <thead>
+            <tr>
+                @if (!string.IsNullOrEmpty(Model.SelectFormId)) { <th scope="col"><span class="sr-only">@localizer["Select"]</span></th> }
+                <th scope="col">@localizer["ColTask"]</th>
+                <th scope="col">@localizer["ColState"]</th>
+                <th scope="col">@localizer["ColPriority"]</th>
+                <th scope="col">@localizer["ColDue"]</th>
+                @if (Model.ShowAudience) { <th scope="col">@localizer["ColFor"]</th> }
+                @if (Model.ShowOwner) { <th scope="col">@localizer["ColOwner"]</th> }
+                @if (Model.ClaimButtons) { <th scope="col"><span class="sr-only">@localizer["ColActions"]</span></th> }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var task in Model.Items)
+            {
+                var color = TaskDisplay.SafeColor(task.CategoryColor);
+                <tr class="@TaskDisplay.RowClass(task)">
+                    @if (!string.IsNullOrEmpty(Model.SelectFormId))
+                    {
+                        <td class="task-select">
+                            @if (task.State is >= 1 and <= 3)
+                            {
+                                <input type="checkbox" name="Selected" value="@(task.Id):@task.Revision" form="@Model.SelectFormId" id="select-@task.Id" aria-label="@localizer["SelectTask"] @task.Title" />
+                            }
+                        </td>
+                    }
+                    <td>
+                        <a asp-controller="Tasks" asp-action="View" asp-route-id="@task.Id" asp-route-area="User">
+                            @if (!string.IsNullOrEmpty(task.DisplayNumber)) { <span class="text-muted">@task.DisplayNumber</span> }
+                            @task.Title
+                        </a>
+                        <small class="rgw-sub text-muted">
+                            @if (!string.IsNullOrEmpty(task.CategoryName))
+                            {
+                                <span class="task-category">@if (color != null) { <i class="fa fa-circle" style="color: @color" aria-hidden="true"></i> } @task.CategoryName</span>
+                            }
+                            @if (!string.IsNullOrEmpty(task.SourceLabel))
+                            {
+                                <span> · @task.SourceLabel</span>
+                            }
+                        </small>
+                    </td>
+                    <td>@await Html.PartialAsync("_StateBadges", task)</td>
+                    <td>@await Html.PartialAsync("_Priority", task.Priority)</td>
+                    <td>
+                        @if (task.DueOn.HasValue)
+                        {
+                            <span class="@(task.Overdue ? "text-danger" : null)">@time.Format(task.DueOn)</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">@localizer["NoDueDate"]</span>
+                        }
+                    </td>
+                    @if (Model.ShowAudience)
+                    {
+                        <td>
+                            @if (task.AudienceKind >= 1 && task.AudienceKind <= 6) { <span class="text-muted">@localizer["Audience" + task.AudienceKind]:</span> }
+                            @task.AudienceLabel
+                        </td>
+                    }
+                    @if (Model.ShowOwner)
+                    {
+                        <td>
+                            @if (!string.IsNullOrEmpty(task.ClaimedByName)) { @task.ClaimedByName }
+                            else { <span class="text-muted">@localizer["Unclaimed"]</span> }
+                        </td>
+                    }
+                    @if (Model.ClaimButtons)
+                    {
+                        <td class="rgw-row-actions">
+                            <form asp-controller="Tasks" asp-action="Command" asp-route-area="User" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@task.Id" />
+                                <input type="hidden" name="revision" value="@task.Revision" />
+                                <input type="hidden" name="command" value="claim" />
+                                <input type="hidden" name="returnTo" value="Index" />
+                                <button type="submit" class="btn btn-primary btn-xs"><i class="fa fa-hand-paper-o" aria-hidden="true"></i> @localizer["Claim"]<span class="sr-only">: @task.Title</span></button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

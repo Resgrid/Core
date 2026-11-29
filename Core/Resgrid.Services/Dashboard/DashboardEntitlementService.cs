@@ -221,6 +221,9 @@ namespace Resgrid.Services.Dashboard
 				case DashboardAccessChecks.ChecklistsUsable: return await _readinessAccessService.CanUseChecklistsAsync(departmentId);
 				case DashboardAccessChecks.MaintenanceUsable: return await _readinessAccessService.CanUseMaintenanceAsync(departmentId);
 				case DashboardAccessChecks.FireProtectionUsable: return await _readinessAccessService.CanUseFireProtectionAsync(departmentId);
+				// Workforce Pro SM10 Tasks: the nav's rule (Workforce.Pro offered and its Workforce.Tasks child flag); a lapse is read-only, not hidden.
+				case DashboardAccessChecks.WorkforceTasksUsable:
+					return await _workforceProAccessService.IsOfferedAsync(departmentId) && await _featureToggleService.IsEnabledAsync(FeatureFlagKeys.WorkforceTasks, departmentId);
 				case DashboardAccessChecks.RecordsUsable: return !modules.RecordsDisabled && records.FlagEnabled && records.RecordsUsable;
 				case DashboardAccessChecks.LegacyLogsOnly: return !modules.LogsDisabled && !records.RecordsUsable;
 				case DashboardAccessChecks.InvoicingVisible:

@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Resgrid.Model;
+using Resgrid.Model.DepartmentTasks;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
 
@@ -36,11 +37,17 @@ namespace Resgrid.Services.Records
 		private readonly ICallsService _calls;
 		private readonly IInventoryService _inventory;
 		private readonly IRecordsProtectionService _protection;
+		/// <summary>Computes RmsFieldType.ActivityDigest values (Workforce Pro SM12 shift logs); null where no module registers one.</summary>
+		private readonly Lazy<IRecordActivityDigestSource> _activityDigests;
+		/// <summary>Validates RmsFieldType.TaskReference values (Workforce Pro SM10b tasks); null where no module registers one (every task id is refused).</summary>
+		private readonly Lazy<IRecordTaskReferenceSource> _taskReferences;
 
 		public RecordTypedValuesService(IRmsRecordValuesRepository values, IRmsRecordValueGroupsRepository groups, IRmsRecordAttachmentsRepository attachments,
 			IDepartmentsService departments, IUnitsService units, IDepartmentGroupsService departmentGroups, IContactsService contacts, ICallsService calls, IInventoryService inventory,
-			IRecordsProtectionService protection)
+			IRecordsProtectionService protection, Lazy<IRecordActivityDigestSource> activityDigests = null, Lazy<IRecordTaskReferenceSource> taskReferences = null)
 		{
+			_activityDigests = activityDigests;
+			_taskReferences = taskReferences;
 			_values = values;
 			_groups = groups;
 			_attachments = attachments;
@@ -523,6 +530,26 @@ namespace Resgrid.Services.Records
 					row.ReferenceType = type; row.ReferenceId = id; row.ReferenceSnapshotJson = Snapshot(new { type });
 					return One(row);
 				}
+				case RmsFieldType.TaskReference:
+				{
+					// Workforce Pro SM10b: a task of this department (any state, no add-on gate, so a reference kept after a lapse still saves). The
+					// snapshot is the task's number, which search and PDFs print; pages render the live title and state for members who may see it.
+					var id = (input.ReferenceId ?? value)?.Trim();
+					if (string.IsNullOrEmpty(id) || id.Length > 64) { context.Error(input, "bad_reference", $"'{field.Label ?? field.Key}' must carry the referenced identifier."); return null; }
+					string number = null;
+					if (_taskReferences != null)
+					{
+						try { number = await _taskReferences.Value.TaskNumberAsync(context.DepartmentId, id); }
+						catch (Exception ex) { Framework.Logging.LogException(ex, "A task reference could not be validated."); }
+					}
+					if (number == null) { context.Error(input, "unknown_task", $"'{field.Label ?? field.Key}' must reference a task of this department."); return null; }
+					row.ReferenceType = "task"; row.ReferenceId = id; row.ReferenceSnapshotJson = Snapshot(new { number });
+					return One(row);
+				}
+				case RmsFieldType.ActivityDigest:
+					// Computed by the server from module data (Workforce Pro SM12): never accepted from a client, whatever it posts.
+					context.Error(input, "computed_field", $"'{field.Label ?? field.Key}' is computed by the server and cannot be set.");
+					return null;
 			}
 			context.Error(input, "unsupported_type", $"Field type {field.Type} is not supported on this server.");
 			return null;
@@ -610,6 +637,7 @@ namespace Resgrid.Services.Records
 				throw new ArgumentException(string.Join(" ", context.Issues.Where(i => i.Severity == "error").Select(i => i.Message)));
 
 			await CarryForwardSealedRowsAsync(departmentId, recordId, version, parsed, context.Now);
+			await CarryForwardComputedRowsAsync(departmentId, recordId, version, parsed, context.Now);
 
 			// Seal Protected-classified rows in place for storage; the caller gets its plaintext back afterwards.
 			var snapshots = parsed.Rows.Where(r => r.ProtectionRequired && !r.IsSealed).Select(r => PlaintextSnapshot<RmsRecordValue>.Take(r, RmsProtectedFields.Values)).ToList();
@@ -661,12 +689,98 @@ namespace Resgrid.Services.Records
 			}
 		}
 
+		/// <summary>
+		/// A stored computed (ActivityDigest) row in the draft is a value the server froze (finalize) and an amendment restored: it is never
+		/// posted back, so it is carried into the new draft as it is (a frozen digest stays frozen through an amendment).
+		/// </summary>
+		private async Task CarryForwardComputedRowsAsync(int departmentId, string recordId, RmsRecordDefinitionVersion version, ParsedValues parsed, DateTime now)
+		{
+			var computed = ComputedFields(version?.Schema).Select(f => f.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+			if (computed.Count == 0) return;
+			var existing = (await _values.GetForRecordAsync(departmentId, recordId, null))?.Where(v => v.RmsRecordValueGroupId == null && computed.Contains(v.FieldKey ?? string.Empty)).ToList() ?? new List<RmsRecordValue>();
+			foreach (var row in existing)
+			{
+				if (parsed.Rows.Any(r => string.Equals(r.FieldKey, row.FieldKey, StringComparison.OrdinalIgnoreCase) && r.RmsRecordValueGroupId == null)) continue;
+				row.RmsRecordDefinitionVersionId = version.RmsRecordDefinitionVersionId;
+				row.ModifiedOn = now;
+				parsed.Rows.Add(row);
+			}
+		}
+
+		/// <summary>The computed (ActivityDigest) fields of a schema; only scalar sections carry them.</summary>
+		private static IEnumerable<RecordFieldSchema> ComputedFields(RecordDefinitionSchema schema) =>
+			(schema?.Sections ?? new List<RecordSectionSchema>()).Where(s => !s.Repeating).SelectMany(s => s.Fields).Where(f => f.Type == RmsFieldType.ActivityDigest);
+
+		/// <summary>
+		/// The computed value of one field as a value row (not stored). Reading: null when the source has none or failed (a digest is never a
+		/// reason to fail a read). Freezing: a source with no value freezes an empty digest (so a finalized record never computes again), and
+		/// a failing source fails the finalize rather than freezing nothing.
+		/// </summary>
+		private async Task<RmsRecordValue> ComputeRowAsync(int departmentId, string recordId, RmsRecordDefinitionVersion version, RecordFieldSchema field, DateTime now, bool freezing, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrWhiteSpace(recordId) || (_activityDigests == null && !freezing)) return null;
+			string json = null;
+			if (_activityDigests != null)
+			{
+				try
+				{
+					json = await _activityDigests.Value.ComputeAsync(departmentId, recordId, field.ReferenceType, cancellationToken);
+				}
+				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+				catch (Exception ex) when (!freezing)
+				{
+					Framework.Logging.LogException(ex, $"The computed field {field.Key} of record {recordId} could not be computed.");
+					return null;
+				}
+			}
+			if (string.IsNullOrWhiteSpace(json))
+			{
+				if (!freezing) return null;
+				json = ShiftLogDigest.Serialize(new ShiftLogDigest { Kind = field.ReferenceType, ComputedOn = now });
+			}
+			return new RmsRecordValue
+			{
+				RmsRecordValueId = Guid.NewGuid().ToString(), DepartmentId = departmentId, ProtectionId = Guid.NewGuid().ToString(), RecordId = recordId,
+				RecordKind = (int)RmsRecordKind.Operational, RmsRecordDefinitionVersionId = version.RmsRecordDefinitionVersionId, FieldKey = field.Key, Ordinal = 0,
+				ValueType = (int)RmsFieldType.ActivityDigest, ReferenceType = (field.ReferenceType ?? "digest").Length > 64 ? field.ReferenceType.Substring(0, 64) : field.ReferenceType ?? "digest",
+				ReferenceId = ShiftLogDigest.Fingerprint(json), ReferenceSnapshotJson = json, CreatedOn = now, ModifiedOn = now, RowVersion = 1
+			};
+		}
+
+		public async Task<int> FreezeComputedValuesAsync(int departmentId, string recordId, RmsRecordDefinitionVersion version, CancellationToken cancellationToken = default)
+		{
+			var fields = ComputedFields(version?.Schema).ToList();
+			if (fields.Count == 0) return 0;
+			var stored = (await _values.GetForRecordAsync(departmentId, recordId, null))?.Where(v => v.RmsRecordValueGroupId == null).Select(v => v.FieldKey).ToHashSet(StringComparer.OrdinalIgnoreCase)
+				?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			var now = DateTime.UtcNow;
+			var written = 0;
+			foreach (var field in fields.Where(f => !stored.Contains(f.Key)))
+			{
+				var row = await ComputeRowAsync(departmentId, recordId, version, field, now, true, cancellationToken);
+				if (row == null) continue;
+				await _values.InsertAsync(row, cancellationToken, true);
+				written++;
+			}
+			return written;
+		}
+
 		public async Task<RecordValueSet> HydrateAsync(int departmentId, string recordId, string revisionId, RmsRecordDefinitionVersion version, bool canViewRestricted)
 		{
 			if (version == null) return new RecordValueSet();
 			var groups = (await _groups.GetForRecordAsync(departmentId, recordId, revisionId))?.ToList() ?? new List<RmsRecordValueGroup>();
 			var rows = (await _values.GetForRecordAsync(departmentId, recordId, revisionId))?.ToList() ?? new List<RmsRecordValue>();
 			await RevealSealedAsync(departmentId, rows);
+			if (revisionId == null)
+			{
+				// A draft's computed fields are computed on read until finalize stores them (Workforce Pro SM12 shift logs).
+				var now = DateTime.UtcNow;
+				foreach (var field in ComputedFields(version.Schema).Where(f => !rows.Any(r => r.RmsRecordValueGroupId == null && string.Equals(r.FieldKey, f.Key, StringComparison.OrdinalIgnoreCase))).ToList())
+				{
+					var computed = await ComputeRowAsync(departmentId, recordId, version, field, now, false, CancellationToken.None);
+					if (computed != null) rows.Add(computed);
+				}
+			}
 			var set = Shape(version.Schema, groups, rows, canViewRestricted);
 			set.DefinitionKey = version.DefinitionKey;
 			set.DefinitionVersion = version.Version;
@@ -900,6 +1014,14 @@ namespace Resgrid.Services.Records
 					cell.Display = TimeSpan.FromSeconds(seconds).ToString(seconds >= 86400 ? @"d\.hh\:mm" : @"hh\:mm", CultureInfo.InvariantCulture);
 					break;
 				}
+				case RmsFieldType.ActivityDigest:
+				{
+					// References and counts (JSON in the snapshot column, its SHA-256 as the reference id). The display text lists the counts
+					// and the fingerprint, so a revision's checksum covers every reference without printing module data.
+					cell.ReferenceType = first.ReferenceType; cell.ReferenceId = first.ReferenceId; cell.Value = first.ReferenceSnapshotJson;
+					cell.Display = ShiftLogDigest.Display(ShiftLogDigest.Parse(first.ReferenceSnapshotJson), first.ReferenceId);
+					break;
+				}
 				default:
 				{
 					cell.ReferenceType = first.ReferenceType; cell.ReferenceId = first.ReferenceId; cell.Value = first.ReferenceId;
@@ -925,6 +1047,8 @@ namespace Resgrid.Services.Records
 				var snapshot = JsonConvert.DeserializeObject<Dictionary<string, object>>(row.ReferenceSnapshotJson) ?? new Dictionary<string, object>();
 				if (row.ReferenceType == "signature")
 					return string.Join(" ", new[] { snapshot.TryGetValue("name", out var n) ? n?.ToString() : null, snapshot.TryGetValue("signed_on", out var s) && s != null ? "signed " + Convert.ToDateTime(s, CultureInfo.InvariantCulture).ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture) : null }.Where(x => !string.IsNullOrWhiteSpace(x)));
+				if (row.ReferenceType == "task")
+					return snapshot.TryGetValue("number", out var taskNumber) && !string.IsNullOrWhiteSpace(taskNumber?.ToString()) ? taskNumber.ToString() : row.ReferenceId;
 				if (row.ReferenceType == "call")
 					return string.Join(" ", new[] { snapshot.TryGetValue("number", out var num) ? num?.ToString() : null, snapshot.TryGetValue("name", out var nm) ? nm?.ToString() : null }.Where(x => !string.IsNullOrWhiteSpace(x)));
 				if (row.ReferenceType != null && row.ReferenceType.StartsWith("external:", StringComparison.Ordinal))

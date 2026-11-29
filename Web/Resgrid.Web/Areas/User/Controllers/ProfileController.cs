@@ -66,6 +66,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IEventAggregator _eventAggregator;
 		private readonly IProtectedReadService _protectedReadService;
 		private readonly IBusinessOperationsAccessService _businessOperationsAccess;
+		/// <summary>Workforce Pro SM10b: the scheduled "Task completion and overdue" report is offered to members who hold the Tasks report (Manage tasks).</summary>
+		private readonly IDepartmentTasksService _departmentTasks;
 		private readonly ILimitsService _limitsService;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> _profileLocalizer;
 		private readonly IMfaPolicyService _mfaPolicyService;
@@ -83,8 +85,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IEventAggregator eventAggregator, IProtectedReadService protectedReadService, IBusinessOperationsAccessService businessOperationsAccess,
 			ILimitsService limitsService, IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> profileLocalizer,
 			IMfaPolicyService mfaPolicyService, IMfaEvidenceService mfaEvidenceService, ISsoBrokerService ssoBroker,
-			ISsoReturnTargetRegistry ssoReturnTargets)
+			ISsoReturnTargetRegistry ssoReturnTargets, IDepartmentTasksService departmentTasks = null)
 		{
+			_departmentTasks = departmentTasks;
 			_ssoBroker = ssoBroker;
 			_ssoReturnTargets = ssoReturnTargets;
 			_departmentsService = departmentsService;
@@ -132,13 +135,28 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		#region Reporting
-		private static string ChecklistReportName(ReportTypes type) => (int)type >= 6 && (int)type <= 13 ? Resgrid.Services.InventoryReportDocuments.Title((Resgrid.Model.Inventories.InventoryReportKind)((int)type - 6)) : type == ReportTypes.ChecklistCompliance ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistComplianceReport") : type == ReportTypes.ChecklistMissed ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistMissedReport") : type == ReportTypes.CertificationCompliance ? "Certification Compliance" : type == ReportTypes.ErtManagement ? Resgrid.Services.FireProtectionService.Localized("MrTitle", System.Globalization.CultureInfo.CurrentUICulture) : type.ToString();
+		private static string ChecklistReportName(ReportTypes type) => (int)type >= 6 && (int)type <= 13 ? Resgrid.Services.InventoryReportDocuments.Title((Resgrid.Model.Inventories.InventoryReportKind)((int)type - 6)) : type == ReportTypes.ChecklistCompliance ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistComplianceReport") : type == ReportTypes.ChecklistMissed ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistMissedReport") : type == ReportTypes.CertificationCompliance ? "Certification Compliance" : type == ReportTypes.ErtManagement ? Resgrid.Services.FireProtectionService.Localized("MrTitle", System.Globalization.CultureInfo.CurrentUICulture) : type == ReportTypes.DepartmentTaskCompletion ? Resgrid.Services.DepartmentTasksService.Localized("CompletionReport", "Task completion and overdue", System.Globalization.CultureInfo.CurrentUICulture) : type.ToString();
 		private async Task<SelectList> ChecklistReportTypesAsync(ReportTypes selected)
 		{
 			var businessOperationsEnabled = await _businessOperationsAccess.IsEnabledAsync(DepartmentId);
+			var tasksReport = await CanScheduleTaskReportAsync();
 			return new SelectList(Enum.GetValues<ReportTypes>()
 				.Where(t => !businessOperationsEnabled || t != ReportTypes.Certifications)
+				.Where(t => t != ReportTypes.DepartmentTaskCompletion || tasksReport || t == selected)
 				.Select(t => new { Value = (int)t, Text = ChecklistReportName(t) }), "Value", "Text", (int)selected);
+		}
+
+		/// <summary>Whether the member can read the Tasks report the scheduled delivery sends (Workforce Pro offered with Workforce.Tasks, Manage tasks).
+		/// Delivery re-checks the gate for every run.</summary>
+		private async Task<bool> CanScheduleTaskReportAsync()
+		{
+			if (_departmentTasks == null) return false;
+			try
+			{
+				var access = await _departmentTasks.GetAccessAsync(new Resgrid.Model.DepartmentTasks.DepartmentTaskActor { DepartmentId = DepartmentId, UserId = UserId });
+				return access?.Offered == true && access.HasManagePermission;
+			}
+			catch (Exception ex) { Logging.LogException(ex, "The Tasks report access could not be read for the report schedule picker."); return false; }
 		}
 
 		[HttpGet]
@@ -228,6 +246,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			if (!Enum.IsDefined(model.ReportType)) return BadRequest();
 			if (model.ReportType == ReportTypes.Certifications && await _businessOperationsAccess.IsEnabledAsync(DepartmentId))
+				return NotFound();
+			if (model.ReportType == ReportTypes.DepartmentTaskCompletion && !await CanScheduleTaskReportAsync())
 				return NotFound();
 			model.ReportTypes = await ChecklistReportTypesAsync(model.ReportType);
 
@@ -351,6 +371,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			if (!Enum.IsDefined(model.ReportType)) return BadRequest();
 			if (model.ReportType == ReportTypes.Certifications && await _businessOperationsAccess.IsEnabledAsync(DepartmentId))
+				return NotFound();
+			if (model.ReportType == ReportTypes.DepartmentTaskCompletion && !await CanScheduleTaskReportAsync())
 				return NotFound();
 			model.ReportTypes = await ChecklistReportTypesAsync(model.ReportType);
 

@@ -147,7 +147,9 @@ namespace Resgrid.Web.Areas.User.Models.Security
 		{
 			RecordPermissionCatalog.All, ChecklistPermissionCatalog.All, WorkOrderPermissionCatalog.All, InventoryPermissionCatalog.All,
 			InvoicingPermissionCatalog.All, CertificationPermissionCatalog.All, DeploymentPermissionCatalog.All, WorkforcePermissionCatalog.All,
-			Resgrid.Model.IncidentLogistics.IncidentBackOfficePermissionCatalog.All
+			Resgrid.Model.IncidentLogistics.IncidentBackOfficePermissionCatalog.All,
+			// Workforce Pro (139 Manage tasks, SM10): offered 0, 1, 2, 4 with the group lock; no row means department and group admins.
+			WorkforceProPermissionCatalog.All
 		};
 
 		public static readonly IReadOnlyList<PermissionScreenEntry> All = Fixed

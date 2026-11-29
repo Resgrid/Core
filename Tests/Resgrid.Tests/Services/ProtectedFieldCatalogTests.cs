@@ -138,7 +138,31 @@ namespace Resgrid.Tests.Services
 				("ChecklistCompletions", "Score"), ("ChecklistCompletions", "Passed"), ("ChecklistCompletionItems", "IsFailure"),
 				("CalendarItems", "Title"), ("CalendarItems", "Location"), ("Documents", "Name"), ("Contacts", "CompanyName"),
 				("WorkforceEmployerProfiles", "EddAddress"), ("WorkforceEmployerProfiles", "HeadquartersAddress"),
-				("WorkforceEstablishments", "PhysicalAddress"), ("WorkforceWorkers", "ExternalWorkerKey"), ("WorkforceWorkers", "DisplayLabel")
+				("WorkforceEstablishments", "PhysicalAddress"), ("WorkforceWorkers", "ExternalWorkerKey"), ("WorkforceWorkers", "DisplayLabel"),
+				// Workforce Pro SM10 tasks (§12.5): the title is plaintext metadata as a work order's is; number, category, priority, state,
+				// audience, owner, source and dates run the lists, the sweep and Search. Only Content is private.
+				("DepartmentTasks", "Title"), ("DepartmentTasks", "DisplayNumber"), ("DepartmentTasks", "NumberYear"), ("DepartmentTasks", "NumberSequence"),
+				("DepartmentTasks", "CategoryId"), ("DepartmentTasks", "Priority"), ("DepartmentTasks", "State"), ("DepartmentTasks", "DueOn"),
+				("DepartmentTasks", "AudienceKind"), ("DepartmentTasks", "AudienceId"), ("DepartmentTasks", "ClaimedByUserId"), ("DepartmentTasks", "StartedOn"),
+				("DepartmentTasks", "CompletedByUserId"), ("DepartmentTasks", "CompletedOn"), ("DepartmentTasks", "VerifiedByUserId"), ("DepartmentTasks", "VerifiedOn"),
+				("DepartmentTasks", "CancelledOn"), ("DepartmentTasks", "CancelledByUserId"), ("DepartmentTasks", "CancelKind"), ("DepartmentTasks", "SourceKind"),
+				("DepartmentTasks", "SourceRef"), ("DepartmentTasks", "SourceLabel"), ("DepartmentTasks", "CallId"), ("DepartmentTasks", "RecurrenceId"),
+				("DepartmentTasks", "OccurrenceKey"), ("DepartmentTasks", "PromotedWorkOrderId"), ("DepartmentTasks", "CompletionSignatureId"),
+				("DepartmentTasks", "OverdueRaisedOn"), ("DepartmentTasks", "CreatedBy"),
+				("DepartmentTaskEvents", "TaskId"), ("DepartmentTaskEvents", "Kind"), ("DepartmentTaskEvents", "Step"), ("DepartmentTaskEvents", "FromState"),
+				("DepartmentTaskEvents", "ToState"), ("DepartmentTaskEvents", "SubjectUserId"), ("DepartmentTaskEvents", "Recipients"),
+				("DepartmentTaskCategories", "Name"), ("DepartmentTaskCategories", "EscalationJson"), ("DepartmentTaskCategories", "RequiresVerification"),
+				// SM10b (M0431): a recurrence's title, category, priority, audience and schedule run the sweep; a file's type, size, hash, scan
+				// state and links are metadata. Only the recurrence's Content and the file's Content and Data are private.
+				("DepartmentTaskRecurrences", "Title"), ("DepartmentTaskRecurrences", "CategoryId"), ("DepartmentTaskRecurrences", "Priority"),
+				("DepartmentTaskRecurrences", "AudienceKind"), ("DepartmentTaskRecurrences", "AudienceId"), ("DepartmentTaskRecurrences", "Frequency"),
+				("DepartmentTaskRecurrences", "TimeZoneId"), ("DepartmentTaskRecurrences", "StartDate"), ("DepartmentTaskRecurrences", "EndDate"),
+				("DepartmentTaskRecurrences", "ClockMinutes"), ("DepartmentTaskRecurrences", "Weekdays"), ("DepartmentTaskRecurrences", "DayOfMonth"),
+				("DepartmentTaskRecurrences", "MonthOfYear"), ("DepartmentTaskRecurrences", "DueAfterMinutes"), ("DepartmentTaskRecurrences", "WorkshiftId"),
+				("DepartmentTaskRecurrences", "ShiftId"), ("DepartmentTaskRecurrences", "IsActive"), ("DepartmentTaskRecurrences", "ActiveFromUtc"),
+				("DepartmentTaskRecurrences", "GeneratedThroughUtc"),
+				("DepartmentTaskFiles", "TaskId"), ("DepartmentTaskFiles", "EventId"), ("DepartmentTaskFiles", "Purpose"), ("DepartmentTaskFiles", "ContentType"),
+				("DepartmentTaskFiles", "Size"), ("DepartmentTaskFiles", "Sha256"), ("DepartmentTaskFiles", "ScanState")
 			};
 
 			var boundFieldIds = AdpTableBindings.V1.SelectMany(b => b.Columns).Select(c => c.FieldId).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -181,7 +205,9 @@ namespace Resgrid.Tests.Services
 				"contactpreplans.gatecode", "contactpreplans.occupantsneedingassistancenotes", "contactpreplans.knoxboxlocation",
 				"workforceemployerprofiles.fein", "workforceemployerprofiles.sein", "workforceemployerprofiles.sosnumber",
 				"workforceaffiliatedentities.fein", "workforceaffiliatedentities.sein", "workforceaffiliatedentities.sosnumber",
-				"workforceaffiliatedentities.headquartersaddress", "workforcelaborcontractors.fein"
+				"workforceaffiliatedentities.headquartersaddress", "workforcelaborcontractors.fein",
+				"departmenttasks.content", "departmenttaskevents.content", "checklistreviewactions.content",
+				"departmenttaskrecurrences.content", "departmenttaskfiles.content", "departmenttaskfiles.data"
 			};
 			foreach (var fieldId in stillProtected)
 			{

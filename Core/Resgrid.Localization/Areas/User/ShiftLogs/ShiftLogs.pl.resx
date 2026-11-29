@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ShiftLogs" xml:space="preserve"><value>Dzienniki zmian</value></data>
+  <data name="ShiftLog" xml:space="preserve"><value>Dziennik zmiany</value></data>
+  <data name="Logs" xml:space="preserve"><value>Dzienniki</value></data>
+  <data name="Anchors" xml:space="preserve"><value>Harmonogram dzienników</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Bieżące i ostatnie dzienniki zmian Twoich zespołów: aktywność, wpisy i przekazanie.</value></data>
+  <data name="AnchorsSubtitle" xml:space="preserve"><value>Kiedy otwierają się dzienniki zmian: jeden dziennik na dzień zmiany na grupę lub codzienna godzina dla grupy.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Wymagany Workforce Pro.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Workforce Pro wygasł: dzienniki zmian są tylko do odczytu. Każdy dziennik można nadal otworzyć i przeczytać; niczego nie można dodać ani zmienić.</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Zobacz dodatek Workforce Pro</value></data>
+  <data name="Grace" xml:space="preserve"><value>Płatność za Workforce Pro nie powiodła się. Dzienniki zmian działają do {0}, gdy płatność jest ponawiana; potem są tylko do odczytu, dopóki dodatek nie zostanie opłacony.</value></data>
+  <data name="EmptyLogs" xml:space="preserve"><value>Brak dzienników zmian. Dziennik otwiera się sam, gdy zaczyna się zmiana.</value></data>
+  <data name="NoAnchors" xml:space="preserve"><value>Harmonogram dzienników nie jest jeszcze ustawiony.</value></data>
+  <data name="SetUpAnchors" xml:space="preserve"><value>Ustaw harmonogram dzienników</value></data>
+  <data name="Current" xml:space="preserve"><value>Bieżący</value></data>
+  <data name="Window" xml:space="preserve"><value>Okno zmiany</value></data>
+  <data name="Group" xml:space="preserve"><value>Grupa</value></data>
+  <data name="Shift" xml:space="preserve"><value>Zmiana</value></data>
+  <data name="Crew" xml:space="preserve"><value>Zespół</value></data>
+  <data name="State" xml:space="preserve"><value>Stan</value></data>
+  <data name="State1" xml:space="preserve"><value>Otwarty</value></data>
+  <data name="State2" xml:space="preserve"><value>Przekazanie podpisane</value></data>
+  <data name="State3" xml:space="preserve"><value>Przekazanie potwierdzone</value></data>
+  <data name="State4" xml:space="preserve"><value>Zakończony</value></data>
+  <data name="Open" xml:space="preserve"><value>Otwórz</value></data>
+  <data name="OpenCurrent" xml:space="preserve"><value>Otwórz bieżący dziennik</value></data>
+  <data name="Activity" xml:space="preserve"><value>Aktywność</value></data>
+  <data name="ActivityFrozen" xml:space="preserve"><value>Zamrożone przy zakończeniu dziennika.</value></data>
+  <data name="ActivityLive" xml:space="preserve"><value>Obliczane z danych modułów dla okna zmiany; zostaje zamrożone przy zakończeniu dziennika.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>niedostępne</value></data>
+  <data name="SourceCalls" xml:space="preserve"><value>Zgłoszenia</value></data>
+  <data name="SourceUnitStatusChanges" xml:space="preserve"><value>Zmiany statusu jednostek</value></data>
+  <data name="SourceUnitsOutOfService" xml:space="preserve"><value>Jednostki wyłączone z eksploatacji</value></data>
+  <data name="SourceChecklistsDone" xml:space="preserve"><value>Wykonane kontrole</value></data>
+  <data name="SourceChecklistsMissed" xml:space="preserve"><value>Pominięte kontrole</value></data>
+  <data name="SourceTasksDone" xml:space="preserve"><value>Wykonane zadania</value></data>
+  <data name="SourceTasksOverdue" xml:space="preserve"><value>Zaległe zadania</value></data>
+  <data name="SourceTrainingSessions" xml:space="preserve"><value>Sesje szkoleniowe</value></data>
+  <data name="SourceInventoryUsage" xml:space="preserve"><value>Zużyte zapasy</value></data>
+  <data name="SourceWorkOrdersOpened" xml:space="preserve"><value>Otwarte zlecenia pracy</value></data>
+  <data name="SourceWorkOrdersClosed" xml:space="preserve"><value>Zamknięte zlecenia pracy</value></data>
+  <data name="SourceTasksOpen" xml:space="preserve"><value>Otwarte zadania</value></data>
+  <data name="Entries" xml:space="preserve"><value>Wpisy</value></data>
+  <data name="EmptyEntries" xml:space="preserve"><value>Brak wpisów.</value></data>
+  <data name="AddEntry" xml:space="preserve"><value>Dodaj wpis</value></data>
+  <data name="EntryTime" xml:space="preserve"><value>Czas</value></data>
+  <data name="EntryCategory" xml:space="preserve"><value>Kategoria</value></data>
+  <data name="EntryText" xml:space="preserve"><value>Wpis</value></data>
+  <data name="EntryAuthor" xml:space="preserve"><value>Autor</value></data>
+  <data name="Withheld" xml:space="preserve"><value>Chronione: otwórz rekord w Records, aby go odblokować.</value></data>
+  <data name="Handover" xml:space="preserve"><value>Przekazanie</value></data>
+  <data name="HandoverSummary" xml:space="preserve"><value>Podsumowanie przekazania</value></data>
+  <data name="SaveSummary" xml:space="preserve"><value>Zapisz podsumowanie</value></data>
+  <data name="OpenTasks" xml:space="preserve"><value>Przenoszone otwarte zadania</value></data>
+  <data name="OpenTasksHelp" xml:space="preserve"><value>Otwarte zadania zespołu pozostają otwarte; następny zespół widzi je tutaj.</value></data>
+  <data name="OutgoingSignoff" xml:space="preserve"><value>Podpis zespołu schodzącego</value></data>
+  <data name="IncomingAck" xml:space="preserve"><value>Potwierdzenie zespołu przejmującego</value></data>
+  <data name="NotSigned" xml:space="preserve"><value>Jeszcze niepodpisane.</value></data>
+  <data name="NotAcknowledged" xml:space="preserve"><value>Jeszcze niepotwierdzone.</value></data>
+  <data name="SignedBy" xml:space="preserve"><value>Podpisane przez {0}, {1}</value></data>
+  <data name="AcknowledgedBy" xml:space="preserve"><value>Potwierdzone przez {0}, {1}</value></data>
+  <data name="SignHandover" xml:space="preserve"><value>Podpisz przekazanie</value></data>
+  <data name="SignStatement" xml:space="preserve"><value>Przekazuję tę zmianę: wpisy i aktywność dziennika są kompletne według mojej najlepszej wiedzy.</value></data>
+  <data name="Acknowledge" xml:space="preserve"><value>Potwierdź przekazanie</value></data>
+  <data name="Finalize" xml:space="preserve"><value>Zakończ dziennik</value></data>
+  <data name="FinalizeConfirm" xml:space="preserve"><value>Zakończyć ten dziennik? Jego aktywność zostanie zamrożona i nie będzie można dodawać wpisów.</value></data>
+  <data name="Reopen" xml:space="preserve"><value>Otwórz ponownie dziennik</value></data>
+  <data name="OpenInRecords" xml:space="preserve"><value>Otwórz w Records</value></data>
+  <data name="Kind" xml:space="preserve"><value>Otwiera się</value></data>
+  <data name="Kind1" xml:space="preserve"><value>W każdy dzień zmiany danej zmiany</value></data>
+  <data name="Kind2" xml:space="preserve"><value>Codziennie o ustalonej godzinie</value></data>
+  <data name="DailyStart" xml:space="preserve"><value>Codzienna godzina rozpoczęcia</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Strefa czasowa</value></data>
+  <data name="Active" xml:space="preserve"><value>Aktywny</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Nieaktywny</value></data>
+  <data name="SaveAnchor" xml:space="preserve"><value>Zapisz</value></data>
+  <data name="NewAnchor" xml:space="preserve"><value>Dodaj do harmonogramu</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edytuj</value></data>
+  <data name="Saved" xml:space="preserve"><value>Zapisano.</value></data>
+  <data name="EntryAdded" xml:space="preserve"><value>Dodano wpis.</value></data>
+  <data name="HandoverSigned" xml:space="preserve"><value>Przekazanie podpisane.</value></data>
+  <data name="HandoverAcknowledged" xml:space="preserve"><value>Przekazanie potwierdzone.</value></data>
+  <data name="LogFinalizedMessage" xml:space="preserve"><value>Dziennik zakończony.</value></data>
+  <data name="LogReopenedMessage" xml:space="preserve"><value>Dziennik ponownie otwarty.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Nie udało się tego wykonać.</value></data>
+  <data name="ErrorShiftLogUnavailable" xml:space="preserve"><value>Dzienniki zmian nie są dostępne dla tej jednostki.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Tylko aktywni członkowie jednostki mogą to zrobić.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Do tego wymagany jest Workforce Pro.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Potrzebujesz do tego miejsca Workforce Pro. Poproś administratora o włączenie Workforce Pro dla Ciebie.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Nie masz do tego uprawnień.</value></data>
+  <data name="ErrorCrewRequired" xml:space="preserve"><value>Tylko zespół dziennika lub kierownik może to zrobić.</value></data>
+  <data name="ErrorCrewLeadRequired" xml:space="preserve"><value>Tylko dowódca zespołu lub kierownik może to zrobić.</value></data>
+  <data name="ErrorNextCrewRequired" xml:space="preserve"><value>Tylko następny zespół może potwierdzić to przekazanie.</value></data>
+  <data name="ErrorLogNotFound" xml:space="preserve"><value>Nie znaleziono dziennika zmiany.</value></data>
+  <data name="ErrorAnchorNotFound" xml:space="preserve"><value>Nie znaleziono tego harmonogramu.</value></data>
+  <data name="ErrorLogFinalized" xml:space="preserve"><value>Ten dziennik jest zakończony.</value></data>
+  <data name="ErrorLogNotFinalized" xml:space="preserve"><value>Ten dziennik nie jest zakończony.</value></data>
+  <data name="ErrorAlreadySigned" xml:space="preserve"><value>Przekazanie jest już podpisane.</value></data>
+  <data name="ErrorAlreadyAcknowledged" xml:space="preserve"><value>Przekazanie jest już potwierdzone.</value></data>
+  <data name="ErrorHandoverNotSigned" xml:space="preserve"><value>Przekazanie nie jest jeszcze podpisane.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Sprawdź wprowadzone wartości.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Tekst jest za długi.</value></data>
+  <data name="ErrorInvalidTime" xml:space="preserve"><value>Czas musi mieścić się w zmianie i nie może być w przyszłości.</value></data>
+  <data name="ErrorTooManyEntries" xml:space="preserve"><value>Ten dziennik ma już maksymalną liczbę wpisów.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Ktoś inny zmienił ten dziennik w tym samym czasie. Spróbuj ponownie.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>Wybierz grupę tej jednostki.</value></data>
+  <data name="ErrorShiftNotFound" xml:space="preserve"><value>Wybierz zmianę tej jednostki.</value></data>
+  <data name="ErrorGroupNotOnShift" xml:space="preserve"><value>Grupa nie należy do grup tej zmiany.</value></data>
+  <data name="ErrorInvalidStartTime" xml:space="preserve"><value>Wpisz codzienną godzinę rozpoczęcia (hh:mm).</value></data>
+  <data name="ErrorAnchorExists" xml:space="preserve"><value>Ta grupa ma już ten harmonogram.</value></data>
+  <data name="ErrorAnchorKindNotSupported" xml:space="preserve"><value>Harmonogramy według zespołów nie są jeszcze dostępne.</value></data>
+  <data name="ErrorRecordsDefinitionUnavailable" xml:space="preserve"><value>Nie udało się skonfigurować typu rekordu Dziennik zmiany w Records. Sprawdź, czy Records jest aktywny i czy możesz zarządzać definicjami rekordów.</value></data>
+  <data name="ErrorRecordsWriterUnavailable" xml:space="preserve"><value>Records odrzucił zmianę. Sprawdź, czy administrator zarządzający jednostką jest ustawiony i aktywny.</value></data>
+  <data name="ErrorFinalizeInvalid" xml:space="preserve"><value>Dziennika nie można jeszcze zakończyć: każdy wpis wymaga czasu, kategorii i tekstu.</value></data>
+  <data name="ErrorNoCurrentWindow" xml:space="preserve"><value>Żadna zmiana z tego harmonogramu nie trwa teraz.</value></data>
+  <data name="ErrorAnchorInactive" xml:space="preserve"><value>Ten harmonogram jest wyłączony.</value></data>
+  <data name="ErrorSignature" xml:space="preserve"><value>Nie udało się zapisać podpisu.</value></data>
+  <data name="AwaitingReview" xml:space="preserve"><value>Oczekuje na sprawdzenie</value></data>
+  <data name="AwaitingReviewSubtitle" xml:space="preserve"><value>Zakończone dzienniki z ostatnich 14 dni, które czekają na Twoje sprawdzenie.</value></data>
+  <data name="NoneAwaitingReview" xml:space="preserve"><value>Żaden zakończony dziennik nie czeka na Twoje sprawdzenie.</value></data>
+  <data name="FinalizedOn" xml:space="preserve"><value>Zakończono</value></data>
+  <data name="Review" xml:space="preserve"><value>Sprawdzenie</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Sprawdzone przez {0}, {1}</value></data>
+  <data name="NotReviewed" xml:space="preserve"><value>Jeszcze niesprawdzone</value></data>
+  <data name="MarkReviewed" xml:space="preserve"><value>Oznacz jako sprawdzone</value></data>
+  <data name="MarkReviewedHelp" xml:space="preserve"><value>Potwierdza, że przeczytałeś(-aś) ten zakończony dziennik. Sam dziennik się nie zmienia.</value></data>
+  <data name="LogReviewedMessage" xml:space="preserve"><value>Dziennik oznaczono jako sprawdzony.</value></data>
+  <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Ten dziennik został już sprawdzony.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Ten dziennik musi sprawdzić inny kierownik: to Ty podpisałeś(-aś) jego przekazanie lub go zakończyłeś(-aś).</value></data>
+</root>

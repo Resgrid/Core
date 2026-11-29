@@ -186,6 +186,14 @@ namespace Resgrid.Providers.Bus
 			_eventAggregator.AddListener<LmsSponsorshipWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 			_eventAggregator.AddListener<MutualAidCountersignWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 			_eventAggregator.AddListener<RecordDeploymentPartnerWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// Workforce Pro (shifts plan §12.2): F12 task_event (307-311) and F15 workforce_pro_admin (312-315). Produced with SendMessage
+			// after the change is stored; ids, category names, states, dates and counts only (never task text).
+			_eventAggregator.AddListener<DepartmentTaskWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			_eventAggregator.AddListener<WorkforceProAdminWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// SM11 F13 checklist_review (316-320), same rules.
+			_eventAggregator.AddListener<ChecklistReviewWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// SM12 F14 shift_log_event (321-323), same rules.
+			_eventAggregator.AddListener<ShiftLogWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 
 			// Records (RMS) lifecycle triggers 100-107 arrive through the DomainEventOutbox dispatcher (post-commit in
 			// the producing process, or worker command 40's sweep), never straight from the Records transaction

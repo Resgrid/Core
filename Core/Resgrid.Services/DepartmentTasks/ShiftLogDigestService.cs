@@ -1,0 +1,457 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Resgrid.Model;
+using Resgrid.Model.Checklists;
+using Resgrid.Model.DepartmentTasks;
+using Resgrid.Model.Repositories;
+using Resgrid.Model.Services;
+using Resgrid.Model.WorkOrders;
+
+namespace Resgrid.Services
+{
+	/// <summary>
+	/// Workforce Pro SM12 shift-log digests (shifts plan §11.6, §11.2 item 3): for a log's window and crew/group, the calls for the group's
+	/// units or station, unit status changes and units out of service, checklist runs done and missed for the group's targets, SM10 tasks
+	/// done and overdue for the crew, training sessions with the crew enrolled, inventory used by the group, and work orders opened and closed
+	/// (Readiness Pro only). References and counts only (ids and times), never module text; each line opens the live item under that module's
+	/// own permission. Each source runs behind its own try/catch: a failing source is "unavailable", never a failed log. A source whose module
+	/// gate is off at compute time is left out. Also the Records seam for the definition's computed fields (<see cref="IRecordActivityDigestSource"/>).
+	/// </summary>
+	public sealed class ShiftLogDigestService : IShiftLogDigestService, IRecordActivityDigestSource
+	{
+		/// <summary>The most module rows one source reads for a window (calls, occurrences, orders, transactions).</summary>
+		public const int SourceCap = 2000;
+		/// <summary>The most lines a page shows per section (the count is always the true count).</summary>
+		public const int ViewLinesPerSection = 50;
+
+		private static readonly int[] OpenWork = { (int)DepartmentTaskStates.Open, (int)DepartmentTaskStates.InProgress, (int)DepartmentTaskStates.Blocked };
+		private static readonly int[] DoneStates = { (int)DepartmentTaskStates.Done, (int)DepartmentTaskStates.Verified };
+
+		private readonly IWorkforceRowRepository _rows;
+		private readonly IWorkforceProAccessService _workforcePro;
+		private readonly IFeatureToggleService _flags;
+		private readonly ICallsService _calls;
+		private readonly IUnitsService _units;
+		private readonly IUnitStatesService _unitStates;
+		private readonly IDepartmentsService _departments;
+		private readonly IChecklistRepository _checklists;
+		private readonly IWorkOrderRepository _workOrders;
+		private readonly IReadinessAccessService _readiness;
+		private readonly ILmsAccessService _lms;
+		/// <summary>Training sessions come from the LMS layer's source (the digest never takes course types).</summary>
+		private readonly Lazy<IShiftLogTrainingSource> _training;
+		private readonly IInventoryService _inventory;
+		private readonly TimeProvider _clock;
+
+		public ShiftLogDigestService(IWorkforceRowRepository rows, IWorkforceProAccessService workforcePro, IFeatureToggleService flags, ICallsService calls, IUnitsService units,
+			IUnitStatesService unitStates, IDepartmentsService departments, IChecklistRepository checklists, IWorkOrderRepository workOrders, IReadinessAccessService readiness,
+			ILmsAccessService lms, Lazy<IShiftLogTrainingSource> training, IInventoryService inventory, TimeProvider clock = null)
+		{
+			_rows = rows; _workforcePro = workforcePro; _flags = flags; _calls = calls; _units = units; _unitStates = unitStates; _departments = departments;
+			_checklists = checklists; _workOrders = workOrders; _readiness = readiness; _lms = lms; _training = training; _inventory = inventory;
+			_clock = clock ?? TimeProvider.System;
+		}
+
+		private DateTime Now => _clock.GetUtcNow().UtcDateTime;
+
+		private static bool Same(string a, string b) => !string.IsNullOrWhiteSpace(a) && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+		private static string Text(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+		private static bool InWindow(DateTime? value, DateTime start, DateTime end) => value.HasValue && value.Value >= start && value.Value < end;
+
+		// ---------------------------------------------------------------- Records seam
+
+		public async Task<string> ComputeAsync(int departmentId, string recordId, string digestKind, CancellationToken cancellationToken = default)
+		{
+			if (departmentId <= 0 || string.IsNullOrWhiteSpace(recordId) || recordId.Length > 64 || !ShiftLogDigestKinds.All.Contains(digestKind ?? string.Empty)) return null;
+			// Reads need the add-on offered (a lapse leaves logs readable, D34); the child flag off hides the module, the record keeps its stored values.
+			var access = await _workforcePro.GetAccessAsync(departmentId);
+			if (access?.Offered != true) return null;
+			var link = (await _rows.ListAsync<ShiftLogLink>(departmentId, new { RecordId = recordId }, 0, 1))?.FirstOrDefault();
+			if (link == null) return null;
+			return ShiftLogDigest.Serialize(await ComputeAsync(link, digestKind, cancellationToken));
+		}
+
+		// ---------------------------------------------------------------- compute
+
+		private sealed class Context
+		{
+			public ShiftLogLink Link { get; init; }
+			public DateTime Start => Link.WindowStartUtc;
+			public DateTime End => Link.WindowEndUtc;
+			public HashSet<int> UnitIds { get; init; } = new HashSet<int>();
+			public HashSet<string> Crew { get; init; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		}
+
+		public async Task<ShiftLogDigest> ComputeAsync(ShiftLogLink link, string kind, CancellationToken cancellationToken = default)
+		{
+			if (link == null) throw new ArgumentNullException(nameof(link));
+			var digest = new ShiftLogDigest { Kind = kind, WindowStartUtc = link.WindowStartUtc, WindowEndUtc = link.WindowEndUtc, ComputedOn = Now };
+			switch (kind)
+			{
+				case ShiftLogDigestKinds.Crew:
+					digest.Sources.Add(Capped(ShiftLogDigestSources.Crew, link.RosterUserIds.Select(u => new ShiftLogDigestReference { Id = u, UserId = u })));
+					return digest;
+				case ShiftLogDigestKinds.HandoverSignoff:
+					digest.Sources.Add(Capped(ShiftLogDigestSources.HandoverSignoff, link.HandoverSignedOn == null ? Enumerable.Empty<ShiftLogDigestReference>() : new[]
+					{
+						new ShiftLogDigestReference { Id = link.HandoverSignatureId?.ToString(CultureInfo.InvariantCulture), At = link.HandoverSignedOn, UserId = link.HandoverSignedByUserId }
+					}));
+					return digest;
+				case ShiftLogDigestKinds.HandoverAcknowledgement:
+					digest.Sources.Add(Capped(ShiftLogDigestSources.HandoverAcknowledgement, link.AcknowledgedOn == null ? Enumerable.Empty<ShiftLogDigestReference>() : new[]
+					{
+						new ShiftLogDigestReference { Id = link.Id, At = link.AcknowledgedOn, UserId = link.AcknowledgedByUserId }
+					}));
+					return digest;
+			}
+
+			var context = new Context { Link = link, Crew = new HashSet<string>(link.RosterUserIds, StringComparer.OrdinalIgnoreCase) };
+			try
+			{
+				foreach (var unit in (await _units.GetAllUnitsForGroupAsync(link.GroupId)) ?? new List<Unit>())
+					if (unit != null && unit.DepartmentId == link.DepartmentId && !unit.IsDeleted) context.UnitIds.Add(unit.UnitId);
+			}
+			catch (Exception ex) { Framework.Logging.LogException(ex, $"Shift log digest: units of group {link.GroupId} could not be read."); }
+
+			if (kind == ShiftLogDigestKinds.OpenTasks)
+			{
+				if (await TasksOnAsync(link.DepartmentId))
+					digest.Sources.Add(await SourceAsync(ShiftLogDigestSources.TasksOpen, () => OpenTasksAsync(context)));
+				return digest;
+			}
+			if (kind != ShiftLogDigestKinds.Activity) return digest;
+
+			digest.Sources.Add(await SourceAsync(ShiftLogDigestSources.Calls, () => CallsAsync(context)));
+			var statuses = await UnitStatusesAsync(context);
+			digest.Sources.Add(statuses.Changes);
+			digest.Sources.Add(statuses.OutOfService);
+			if (await GateAsync(() => _readiness.CanUseChecklistsAsync(link.DepartmentId)))
+			{
+				var checks = await ChecklistsAsync(context);
+				digest.Sources.Add(checks.Done);
+				digest.Sources.Add(checks.Missed);
+			}
+			if (await TasksOnAsync(link.DepartmentId))
+			{
+				digest.Sources.Add(await SourceAsync(ShiftLogDigestSources.TasksDone, () => TasksDoneAsync(context)));
+				digest.Sources.Add(await SourceAsync(ShiftLogDigestSources.TasksOverdue, () => TasksOverdueAsync(context)));
+			}
+			if (await GateAsync(() => _lms.IsFlagEnabledAsync(link.DepartmentId)))
+				digest.Sources.Add(await SourceAsync(ShiftLogDigestSources.TrainingSessions, () => TrainingAsync(context)));
+			digest.Sources.Add(await SourceAsync(ShiftLogDigestSources.InventoryUsage, () => InventoryAsync(context)));
+			// Work orders are Readiness Pro (maintenance): only with the add-on at compute time.
+			if (await GateAsync(() => _readiness.CanUseMaintenanceAsync(link.DepartmentId)))
+			{
+				var orders = await WorkOrdersAsync(context);
+				digest.Sources.Add(orders.Opened);
+				digest.Sources.Add(orders.Closed);
+			}
+			return digest;
+		}
+
+		/// <summary>A module gate read at compute time; a failing gate reads as off (the source is left out, as when the module is off).</summary>
+		private static async Task<bool> GateAsync(Func<Task<bool>> gate)
+		{
+			try { return await gate(); }
+			catch (Exception ex) { Framework.Logging.LogException(ex, "Shift log digest: a module gate could not be read."); return false; }
+		}
+
+		private Task<bool> TasksOnAsync(int departmentId) => GateAsync(async () => (await _flags.EvaluateFreshAsync(FeatureFlagKeys.WorkforceTasks, departmentId))?.IsEnabled == true);
+
+		private static ShiftLogDigestSource Capped(string key, IEnumerable<ShiftLogDigestReference> references)
+		{
+			var list = (references ?? Enumerable.Empty<ShiftLogDigestReference>()).Where(r => r != null && !string.IsNullOrWhiteSpace(r.Id))
+				.GroupBy(r => (r.Id, r.ParentId)).Select(g => g.First())
+				.OrderBy(r => r.At ?? DateTime.MaxValue).ThenBy(r => r.Id, StringComparer.Ordinal).ToList();
+			return new ShiftLogDigestSource { Key = key, Count = list.Count, References = list.Take(ShiftLogDigest.MaxReferencesPerSource).ToList() };
+		}
+
+		private static ShiftLogDigestSource Unavailable(string key) => new ShiftLogDigestSource { Key = key, Unavailable = true };
+
+		private static async Task<ShiftLogDigestSource> SourceAsync(string key, Func<Task<IEnumerable<ShiftLogDigestReference>>> read)
+		{
+			try { return Capped(key, await read()); }
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, $"Shift log digest: source {key} is unavailable.");
+				return Unavailable(key);
+			}
+		}
+
+		private async Task<IEnumerable<ShiftLogDigestReference>> CallsAsync(Context context)
+		{
+			var calls = ((await _calls.GetAllCallsByDepartmentDateRangeAsync(context.Link.DepartmentId, context.Start, context.End)) ?? new List<Call>())
+				.Where(c => c != null && c.DepartmentId == context.Link.DepartmentId && !c.IsDeleted && InWindow(c.LoggedOn, context.Start, context.End))
+				.Take(SourceCap).ToList();
+			var references = new List<ShiftLogDigestReference>();
+			foreach (var call in calls)
+			{
+				var full = call.UnitDispatches == null && call.GroupDispatches == null
+					? await _calls.PopulateCallData(call, false, false, false, true, true, false, false, false, false) ?? call
+					: call;
+				var forGroup = (full.GroupDispatches ?? new List<CallDispatchGroup>()).Any(d => d != null && d.DepartmentGroupId == context.Link.GroupId)
+					|| (full.UnitDispatches ?? new List<CallDispatchUnit>()).Any(d => d != null && context.UnitIds.Contains(d.UnitId));
+				if (forGroup) references.Add(new ShiftLogDigestReference { Id = Text(call.CallId), At = call.LoggedOn });
+			}
+			return references;
+		}
+
+		private async Task<(ShiftLogDigestSource Changes, ShiftLogDigestSource OutOfService)> UnitStatusesAsync(Context context)
+		{
+			try
+			{
+				var changes = new List<ShiftLogDigestReference>();
+				var outOfService = new List<ShiftLogDigestReference>();
+				foreach (var unitId in context.UnitIds.OrderBy(u => u))
+				{
+					var states = ((await _unitStates.GetAllStatesForUnitInDateRangeAsync(unitId, context.Start, context.End)) ?? new List<UnitState>())
+						.Where(s => s != null && s.UnitId == unitId && InWindow(s.Timestamp, context.Start, context.End)).OrderBy(s => s.Timestamp).ToList();
+					changes.AddRange(states.Select(s => new ShiftLogDigestReference { Id = Text(s.UnitStateId), ParentId = Text(unitId), At = s.Timestamp }));
+					var down = states.FirstOrDefault(s => s.State == (int)UnitStateTypes.OutOfService);
+					if (down != null) outOfService.Add(new ShiftLogDigestReference { Id = Text(unitId), At = down.Timestamp });
+				}
+				return (Capped(ShiftLogDigestSources.UnitStatusChanges, changes), Capped(ShiftLogDigestSources.UnitsOutOfService, outOfService));
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, "Shift log digest: unit statuses are unavailable.");
+				return (Unavailable(ShiftLogDigestSources.UnitStatusChanges), Unavailable(ShiftLogDigestSources.UnitsOutOfService));
+			}
+		}
+
+		/// <summary>The group's checklist targets: the group (station) itself, its units and the crew.</summary>
+		private static bool IsGroupTarget(Context context, int targetType, string targetId)
+		{
+			if (string.IsNullOrWhiteSpace(targetId)) return false;
+			switch ((ChecklistTargetType)targetType)
+			{
+				case ChecklistTargetType.Group: return targetId == Text(context.Link.GroupId);
+				case ChecklistTargetType.Unit: return int.TryParse(targetId, NumberStyles.None, CultureInfo.InvariantCulture, out var unitId) && context.UnitIds.Contains(unitId);
+				case ChecklistTargetType.Personnel: return context.Crew.Contains(targetId);
+				default: return false;
+			}
+		}
+
+		private async Task<(ShiftLogDigestSource Done, ShiftLogDigestSource Missed)> ChecklistsAsync(Context context)
+		{
+			try
+			{
+				var occurrences = new List<ChecklistOccurrence>();
+				for (var skip = 0; skip < SourceCap; skip += 500)
+				{
+					var page = (await _checklists.ReportOccurrencesAsync(context.Link.DepartmentId, context.Start, context.End, skip)) ?? new List<ChecklistOccurrence>();
+					occurrences.AddRange(page);
+					if (page.Count < 500) break;
+				}
+				var mine = occurrences.Where(o => o != null && o.DepartmentId == context.Link.DepartmentId && IsGroupTarget(context, o.TargetType, o.TargetId)).ToList();
+				var done = mine.Where(o => o.State == (int)ChecklistOccurrenceState.Submitted)
+					.Select(o => new ShiftLogDigestReference { Id = o.Id, ParentId = o.CompletionId, At = o.PeriodStartUtc ?? o.CreatedOn });
+				var missed = mine.Where(o => o.State == (int)ChecklistOccurrenceState.Missed)
+					.Select(o => new ShiftLogDigestReference { Id = o.Id, At = o.MissedOn ?? o.WindowEndUtc ?? o.PeriodStartUtc });
+				return (Capped(ShiftLogDigestSources.ChecklistsDone, done), Capped(ShiftLogDigestSources.ChecklistsMissed, missed));
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, "Shift log digest: checklists are unavailable.");
+				return (Unavailable(ShiftLogDigestSources.ChecklistsDone), Unavailable(ShiftLogDigestSources.ChecklistsMissed));
+			}
+		}
+
+		/// <summary>The crew's task audiences: each crew member, the group and its units.</summary>
+		private static List<(int Kind, string Id)> Audiences(Context context)
+		{
+			var audiences = context.Crew.Select(u => ((int)DepartmentTaskAudienceKinds.Person, u)).ToList();
+			audiences.Add(((int)DepartmentTaskAudienceKinds.Group, Text(context.Link.GroupId)));
+			audiences.AddRange(context.UnitIds.Select(u => ((int)DepartmentTaskAudienceKinds.Unit, Text(u))));
+			return audiences;
+		}
+
+		private async Task<List<DepartmentTask>> CrewTasksAsync(Context context, IReadOnlyCollection<int> states, DateTime? dueBefore)
+		{
+			var (items, _) = await _rows.QueryTasksAsync(context.Link.DepartmentId, states, Audiences(context), null, null, false, null, dueBefore, 0, SourceCap);
+			var tasks = (items ?? new List<DepartmentTask>()).ToList();
+			// Shared tasks a crew member claimed are the crew's too.
+			foreach (var member in context.Crew)
+			{
+				var (claimed, _) = await _rows.QueryTasksAsync(context.Link.DepartmentId, states, null, member, null, false, null, dueBefore, 0, SourceCap);
+				tasks.AddRange(claimed ?? new List<DepartmentTask>());
+			}
+			return tasks.Where(t => t != null && t.DepartmentId == context.Link.DepartmentId).GroupBy(t => t.Id, StringComparer.Ordinal).Select(g => g.First()).ToList();
+		}
+
+		private async Task<IEnumerable<ShiftLogDigestReference>> TasksDoneAsync(Context context) =>
+			(await CrewTasksAsync(context, DoneStates, null)).Where(t => InWindow(t.CompletedOn, context.Start, context.End))
+				.Select(t => new ShiftLogDigestReference { Id = t.Id, At = t.CompletedOn, UserId = t.CompletedByUserId });
+
+		/// <summary>Open crew tasks already due at the window's end (or now, while the window runs).</summary>
+		private async Task<IEnumerable<ShiftLogDigestReference>> TasksOverdueAsync(Context context)
+		{
+			var cutoff = Now < context.End ? Now : context.End;
+			return (await CrewTasksAsync(context, OpenWork, cutoff)).Where(t => t.DueOn.HasValue && t.DueOn.Value <= cutoff)
+				.Select(t => new ShiftLogDigestReference { Id = t.Id, At = t.DueOn });
+		}
+
+		private async Task<IEnumerable<ShiftLogDigestReference>> OpenTasksAsync(Context context) =>
+			(await CrewTasksAsync(context, OpenWork, null)).Select(t => new ShiftLogDigestReference { Id = t.Id, At = t.DueOn });
+
+		private async Task<IEnumerable<ShiftLogDigestReference>> TrainingAsync(Context context)
+		{
+			if (context.Crew.Count == 0 || _training == null) return Enumerable.Empty<ShiftLogDigestReference>();
+			return (await _training.Value.SessionsForCrewAsync(context.Link.DepartmentId, context.Start, context.End, context.Crew.ToList(), SourceCap))
+				?? new List<ShiftLogDigestReference>();
+		}
+
+		private async Task<IEnumerable<ShiftLogDigestReference>> InventoryAsync(Context context) =>
+			((await _inventory.GetAllTransactionsForDepartmentAsync(context.Link.DepartmentId)) ?? new List<Inventory>())
+				.Where(i => i != null && i.DepartmentId == context.Link.DepartmentId && i.Amount < 0 && InWindow(i.TimeStamp, context.Start, context.End)
+					&& (i.GroupId == context.Link.GroupId || i.UnitId.HasValue && context.UnitIds.Contains(i.UnitId.Value)))
+				.Take(SourceCap).Select(i => new ShiftLogDigestReference { Id = Text(i.InventoryId), ParentId = i.UnitId.HasValue ? Text(i.UnitId.Value) : null, At = i.TimeStamp });
+
+		private async Task<(ShiftLogDigestSource Opened, ShiftLogDigestSource Closed)> WorkOrdersAsync(Context context)
+		{
+			try
+			{
+				var scope = new WorkOrderReadScope { All = true };
+				var opened = new Dictionary<string, WorkOrder>(StringComparer.Ordinal);
+				var queries = new List<WorkOrderReportQuery> { new WorkOrderReportQuery { FromUtc = context.Start, UntilUtc = context.End, GroupId = context.Link.GroupId } };
+				queries.AddRange(context.UnitIds.Select(u => new WorkOrderReportQuery { FromUtc = context.Start, UntilUtc = context.End, UnitId = u }));
+				foreach (var query in queries)
+				{
+					for (var page = 0; page < SourceCap / 500; page++)
+					{
+						var rows = (await _workOrders.ReportOrdersAsync(context.Link.DepartmentId, scope, query, 500)) ?? new List<WorkOrder>();
+						foreach (var row in rows.Where(r => r != null && r.DepartmentId == context.Link.DepartmentId)) opened[row.Id] = row;
+						if (rows.Count < 500) break;
+						query.AfterId = rows[rows.Count - 1].Id;
+					}
+				}
+				var closed = new Dictionary<string, WorkOrder>(StringComparer.Ordinal);
+				var filters = new List<WorkOrderFilter> { new WorkOrderFilter { Status = WorkOrderStatus.Closed, GroupId = context.Link.GroupId } };
+				filters.AddRange(context.UnitIds.Select(u => new WorkOrderFilter { Status = WorkOrderStatus.Closed, UnitId = u }));
+				foreach (var filter in filters)
+				{
+					for (var page = 0; page < 10; page++)
+					{
+						filter.Page = page;
+						var rows = (await _workOrders.ListAsync(context.Link.DepartmentId, scope, filter)) ?? new List<WorkOrder>();
+						foreach (var row in rows.Where(r => r != null && r.DepartmentId == context.Link.DepartmentId && InWindow(r.ClosedOn, context.Start, context.End))) closed[row.Id] = row;
+						// Newest first: once a page is entirely older than the window nothing later can be in it.
+						if (rows.Count == 0 || rows.All(r => r.ClosedOn.HasValue && r.ClosedOn.Value < context.Start && r.UpdatedOn < context.Start)) break;
+					}
+				}
+				return (Capped(ShiftLogDigestSources.WorkOrdersOpened, opened.Values.Select(o => new ShiftLogDigestReference { Id = o.Id, At = o.CreatedOn })),
+					Capped(ShiftLogDigestSources.WorkOrdersClosed, closed.Values.Select(o => new ShiftLogDigestReference { Id = o.Id, At = o.ClosedOn })));
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, "Shift log digest: work orders are unavailable.");
+				return (Unavailable(ShiftLogDigestSources.WorkOrdersOpened), Unavailable(ShiftLogDigestSources.WorkOrdersClosed));
+			}
+		}
+
+		// ---------------------------------------------------------------- view
+
+		/// <summary>The live item's page for a reference (opens under that module's own permission).</summary>
+		public static string PathFor(string source, ShiftLogDigestReference reference)
+		{
+			if (reference == null || string.IsNullOrWhiteSpace(reference.Id)) return null;
+			var id = Uri.EscapeDataString(reference.Id);
+			switch (source)
+			{
+				case ShiftLogDigestSources.Calls: return "/User/Dispatch/ViewCall?callId=" + id;
+				case ShiftLogDigestSources.UnitStatusChanges: return string.IsNullOrWhiteSpace(reference.ParentId) ? null : "/User/Units/ViewEvents?unitId=" + Uri.EscapeDataString(reference.ParentId);
+				case ShiftLogDigestSources.UnitsOutOfService: return "/User/Units/ViewEvents?unitId=" + id;
+				case ShiftLogDigestSources.ChecklistsDone:
+				case ShiftLogDigestSources.ChecklistsMissed: return "/User/ChecklistsScheduling/Occurrence/" + id;
+				case ShiftLogDigestSources.TasksDone:
+				case ShiftLogDigestSources.TasksOverdue:
+				case ShiftLogDigestSources.TasksOpen: return "/User/Tasks/View/" + id;
+				case ShiftLogDigestSources.TrainingSessions: return "/User/LmsClasses/Session/" + id;
+				case ShiftLogDigestSources.InventoryUsage: return "/User/Inventory/Index";
+				case ShiftLogDigestSources.WorkOrdersOpened:
+				case ShiftLogDigestSources.WorkOrdersClosed: return "/User/WorkOrders/Detail/" + id;
+				default: return null;
+			}
+		}
+
+		public async Task<ShiftLogDigestView> ViewAsync(int departmentId, string recordId, ShiftLogDigest digest, bool frozen)
+		{
+			var view = new ShiftLogDigestView { RecordId = recordId, Frozen = frozen };
+			if (digest == null) return view;
+			var json = ShiftLogDigest.Serialize(digest);
+			view.Kind = digest.Kind; view.WindowStartUtc = digest.WindowStartUtc; view.WindowEndUtc = digest.WindowEndUtc; view.ComputedOn = digest.ComputedOn;
+			view.Fingerprint = ShiftLogDigest.Fingerprint(json);
+
+			var labels = await LabelsAsync(departmentId, digest);
+			foreach (var source in digest.Sources ?? new List<ShiftLogDigestSource>())
+			{
+				var section = new ShiftLogDigestSection { Source = source.Key, Count = source.Count, Unavailable = source.Unavailable };
+				foreach (var reference in (source.References ?? new List<ShiftLogDigestReference>()).Take(ViewLinesPerSection))
+				{
+					labels.TryGetValue(source.Key + "|" + reference.Id, out var label);
+					if (label == null && !string.IsNullOrWhiteSpace(reference.ParentId)) labels.TryGetValue("unit|" + reference.ParentId, out label);
+					section.Lines.Add(new ShiftLogDigestLine
+					{
+						Source = source.Key, Id = reference.Id, Time = reference.At, UserId = reference.UserId, Path = PathFor(source.Key, reference),
+						Label = label ?? (reference.UserId != null && labels.TryGetValue("user|" + reference.UserId, out var name) ? name : reference.Id)
+					});
+				}
+				view.Sections.Add(section);
+			}
+			return view;
+		}
+
+		/// <summary>Live labels for a page (never stored): call numbers, unit names, task numbers and titles, work order numbers, member names.</summary>
+		private async Task<Dictionary<string, string>> LabelsAsync(int departmentId, ShiftLogDigest digest)
+		{
+			var labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			IEnumerable<ShiftLogDigestReference> Of(params string[] keys) => (digest.Sources ?? new List<ShiftLogDigestSource>())
+				.Where(s => keys.Contains(s.Key)).SelectMany(s => (s.References ?? new List<ShiftLogDigestReference>()).Take(ViewLinesPerSection));
+			try
+			{
+				if (Of(ShiftLogDigestSources.UnitStatusChanges, ShiftLogDigestSources.UnitsOutOfService, ShiftLogDigestSources.InventoryUsage).Any())
+					foreach (var unit in (await _units.GetUnitsForDepartmentAsync(departmentId)) ?? new List<Unit>())
+						if (unit != null) { labels["unit|" + Text(unit.UnitId)] = unit.Name; labels[ShiftLogDigestSources.UnitsOutOfService + "|" + Text(unit.UnitId)] = unit.Name; }
+
+				foreach (var reference in Of(ShiftLogDigestSources.Calls))
+					if (int.TryParse(reference.Id, NumberStyles.None, CultureInfo.InvariantCulture, out var callId))
+					{
+						var call = await _calls.GetCallByIdAsync(callId);
+						if (call != null && call.DepartmentId == departmentId) labels[ShiftLogDigestSources.Calls + "|" + reference.Id] = string.IsNullOrWhiteSpace(call.Number) ? reference.Id : call.Number;
+					}
+
+				var taskKeys = new[] { ShiftLogDigestSources.TasksDone, ShiftLogDigestSources.TasksOverdue, ShiftLogDigestSources.TasksOpen };
+				var taskIds = Of(taskKeys).Select(r => r.Id).Distinct(StringComparer.Ordinal).ToList();
+				if (taskIds.Count > 0)
+					foreach (var task in (await _rows.GetManyAsync<DepartmentTask>(departmentId, taskIds)) ?? new List<DepartmentTask>())
+						foreach (var key in taskKeys) labels[key + "|" + task.Id] = string.Join(" ", new[] { task.DisplayNumber, task.Title }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+				foreach (var reference in Of(ShiftLogDigestSources.WorkOrdersOpened, ShiftLogDigestSources.WorkOrdersClosed).GroupBy(r => r.Id).Select(g => g.First()))
+				{
+					var order = await _workOrders.GetAsync<WorkOrder>(departmentId, reference.Id, false);
+					if (order != null && order.DepartmentId == departmentId)
+					{
+						labels[ShiftLogDigestSources.WorkOrdersOpened + "|" + order.Id] = order.DisplayNumber;
+						labels[ShiftLogDigestSources.WorkOrdersClosed + "|" + order.Id] = order.DisplayNumber;
+					}
+				}
+
+				if ((digest.Sources ?? new List<ShiftLogDigestSource>()).Any(s => (s.References ?? new List<ShiftLogDigestReference>()).Any(r => r.UserId != null)))
+					foreach (var person in (await _departments.GetAllPersonnelNamesForDepartmentAsync(departmentId)) ?? new List<PersonName>())
+						if (person != null && !string.IsNullOrWhiteSpace(person.UserId)) labels["user|" + person.UserId] = person.Name;
+			}
+			catch (Exception ex)
+			{
+				// Labels are a convenience; the ids and links still show.
+				Framework.Logging.LogException(ex, "Shift log digest: labels could not be read.");
+			}
+			return labels;
+		}
+	}
+}

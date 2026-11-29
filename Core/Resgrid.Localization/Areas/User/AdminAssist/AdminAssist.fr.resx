@@ -10631,4 +10631,136 @@
   <data name="RuleNext.watch-without-watcher" xml:space="preserve">
     <value>Ouvrez la surveillance et affectez un surveillant, ou annulez-la si elle n’est plus nécessaire.</value>
   </data>
+  <data name="Permission.ManageTasks" xml:space="preserve">
+    <value>Gérer les tâches</value>
+  </data>
+  <data name="PermissionHelp.ManageTasks" xml:space="preserve">
+    <value>Qui peut créer des tâches pour d'autres, réattribuer, annuler ou rouvrir les tâches d'autres membres, vérifier les tâches terminées et gérer le tableau des tâches (Workforce Pro ; le membre a aussi besoin d'une place Workforce Pro). Sans paramètre, les administrateurs du département et des groupes. Les membres créent des tâches pour eux-mêmes et terminent celles qui leur sont confiées sans cette autorisation.</value>
+  </data>
+  <data name="Feature.tasks" xml:space="preserve">
+    <value>Tâches</value>
+  </data>
+  <data name="FeaturePurpose.tasks" xml:space="preserve">
+    <value>Donnez aux suites à donner un responsable et une échéance, et suivez-les jusqu’à leur réalisation.</value>
+  </data>
+  <data name="FeatureSetup.tasks" xml:space="preserve">
+    <value>Activez Workforce.Tasks, puis créez une tâche pour vous ou pour un rôle.</value>
+  </data>
+  <data name="Feature.task-board" xml:space="preserve">
+    <value>Tableau des tâches</value>
+  </data>
+  <data name="FeaturePurpose.task-board" xml:space="preserve">
+    <value>Consultez au même endroit les tâches ouvertes, en retard, bloquées et sans responsable, et réattribuez-les ou annulez-les en masse.</value>
+  </data>
+  <data name="FeatureSetup.task-board" xml:space="preserve">
+    <value>Donnez à vos officiers « Gérer les tâches » et une place Workforce Pro, puis ouvrez le tableau.</value>
+  </data>
+  <data name="Feature.task-categories" xml:space="preserve">
+    <value>Catégories de tâches</value>
+  </data>
+  <data name="FeaturePurpose.task-categories" xml:space="preserve">
+    <value>Définissez comment chaque type de tâche est terminé : vérification, note, photo ou signature, et qui est prévenu en cas de retard.</value>
+  </data>
+  <data name="FeatureSetup.task-categories" xml:space="preserve">
+    <value>Passez en revue les quatre catégories de départ et activez la vérification pour les mesures correctives.</value>
+  </data>
+  <data name="Feature.task-recurring" xml:space="preserve">
+    <value>Tâches récurrentes</value>
+  </data>
+  <data name="FeaturePurpose.task-recurring" xml:space="preserve">
+    <value>Ouvrez la même tâche selon un calendrier ou au début de chaque garde, une semaine à l’avance, sans que personne ne la crée.</value>
+  </data>
+  <data name="FeatureSetup.task-recurring" xml:space="preserve">
+    <value>Créez une tâche récurrente pour une vérification hebdomadaire de la caserne et choisissez pour qui elle est.</value>
+  </data>
+  <data name="Feature.task-promote-work-order" xml:space="preserve">
+    <value>Transformer des tâches en bons de travail</value>
+  </data>
+  <data name="FeaturePurpose.task-promote-work-order" xml:space="preserve">
+    <value>Quand une tâche s’avère être une réparation, transférez-la dans la maintenance Readiness Pro avec ses détails et gardez le lien.</value>
+  </data>
+  <data name="FeatureSetup.task-promote-work-order" xml:space="preserve">
+    <value>Avec Readiness Pro, ouvrez une tâche depuis le tableau et choisissez « Transformer en bon de travail ».</value>
+  </data>
+  <data name="Rule.tasks-overdue-unowned" xml:space="preserve">
+    <value>Tâches en retard sans responsable</value>
+  </data>
+  <data name="RuleWhy.tasks-overdue-unowned" xml:space="preserve">
+    <value>Une tâche en retard que personne n’a prise, ou dont le responsable est parti, ne se fera pas toute seule.</value>
+  </data>
+  <data name="RuleNext.tasks-overdue-unowned" xml:space="preserve">
+    <value>Ouvrez le tableau, filtrez « Sans responsable » et réattribuez-les.</value>
+  </data>
+  <data name="Rule.tasks-corrective-verification" xml:space="preserve">
+    <value>Mesures correctives clôturées sans vérification</value>
+  </data>
+  <data name="RuleWhy.tasks-corrective-verification" xml:space="preserve">
+    <value>Les tâches issues d’infractions d’inspection ou de contrôles échoués utilisent une catégorie sans vérification : personne d’autre ne contrôle la correction.</value>
+  </data>
+  <data name="RuleNext.tasks-corrective-verification" xml:space="preserve">
+    <value>Activez « Vérification obligatoire » pour ces catégories.</value>
+  </data>
+  <data name="Feature.checklist-review-policy" xml:space="preserve">
+    <value>Politique de revue des listes de contrôle</value>
+  </data>
+  <data name="FeaturePurpose.checklist-review-policy" xml:space="preserve">
+    <value>Choisissez quelles exécutions soumises un superviseur examine (seulement celles en échec ou toutes), qui les examine, dans quel délai et si l'approbation est signée.</value>
+  </data>
+  <data name="FeatureSetup.checklist-review-policy" xml:space="preserve">
+    <value>Ouvrez une liste de contrôle, définissez sa politique de revue et choisissez le rôle, le groupe ou la personne qui examine.</value>
+  </data>
+  <data name="Feature.my-reviews" xml:space="preserve">
+    <value>Mes revues</value>
+  </data>
+  <data name="FeaturePurpose.my-reviews" xml:space="preserve">
+    <value>Une seule boîte pour tout ce qui vous attend : exécutions de listes de contrôle, vérification des tâches, revues Records, bons de travail à clore, formations à noter, journaux de quart et approbations.</value>
+  </data>
+  <data name="FeatureSetup.my-reviews" xml:space="preserve">
+    <value>Donnez à vos réviseurs un siège Workforce Pro, puis ouvrez Mes revues.</value>
+  </data>
+  <data name="Feature.review-batch-acknowledge" xml:space="preserve">
+    <value>Prise de connaissance groupée</value>
+  </data>
+  <data name="FeaturePurpose.review-batch-acknowledge" xml:space="preserve">
+    <value>Prenez connaissance de nombreuses exécutions sans échec en une fois ; les exécutions comportant un élément en échec restent toujours à examiner une par une.</value>
+  </data>
+  <data name="FeatureSetup.review-batch-acknowledge" xml:space="preserve">
+    <value>Dans Mes revues, sélectionnez les exécutions sans échec et prenez-en connaissance ensemble.</value>
+  </data>
+  <data name="Feature.checklist-correction-runs" xml:space="preserve">
+    <value>Exécutions de correction</value>
+  </data>
+  <data name="FeaturePurpose.checklist-correction-runs" xml:space="preserve">
+    <value>Renvoyez une exécution avec un commentaire pour que la personne qui l'a soumise la corrige dans une nouvelle exécution, préremplie et liée à l'originale, qui reste exactement telle que soumise.</value>
+  </data>
+  <data name="FeatureSetup.checklist-correction-runs" xml:space="preserve">
+    <value>Renvoyez une exécution depuis son panneau de revue ; la personne qui l'a soumise lance la correction depuis l'avis.</value>
+  </data>
+  <data name="Feature.shift-log-schedules" xml:space="preserve">
+    <value>Planifications des journaux de quart</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-schedules" xml:space="preserve">
+    <value>Ouvrez automatiquement un journal de quart pour chaque jour de quart ou chaque jour d'un groupe, avec l'équipe issue du tableau de service.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-schedules" xml:space="preserve">
+    <value>Ajoutez une planification de journal pour un quart et un groupe, ou une planification quotidienne, et activez Workforce.ShiftLog.</value>
+  </data>
+  <data name="Feature.shift-log-handover" xml:space="preserve">
+    <value>Relève du journal de quart</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-handover" xml:space="preserve">
+    <value>L'équipe sortante signe la relève avec les tâches ouvertes reportées, et l'équipe entrante en prend connaissance.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-handover" xml:space="preserve">
+    <value>En fin de quart, ouvrez le journal, vérifiez la relève et signez-la.</value>
+  </data>
+  <data name="Feature.shift-log-digest" xml:space="preserve">
+    <value>Synthèse d'activité du journal de quart</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-digest" xml:space="preserve">
+    <value>Voyez comptés dans le journal les appels, changements d'état des unités, contrôles, tâches, formations et bons de travail du quart, figés à la finalisation.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
+    <value>Ouvrez un journal de quart en cours pour voir sa synthèse ; finalisez-le en fin de quart.</value>
+  </data>
 </root>

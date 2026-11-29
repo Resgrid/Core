@@ -1793,5 +1793,56 @@
   <data name="Trigger.AssetServiceFailed" xml:space="preserve">
     <value>Αποτυχημένη συντήρηση ή απουσία εξοπλισμού</value>
   </data>
+  <data name="Trigger.TaskAssigned" xml:space="preserve">
+    <value>Ανατέθηκε εργασία</value>
+  </data>
+  <data name="Trigger.TaskOverdue" xml:space="preserve">
+    <value>Εργασία εκπρόθεσμη</value>
+  </data>
+  <data name="Trigger.TaskCompleted" xml:space="preserve">
+    <value>Η εργασία ολοκληρώθηκε</value>
+  </data>
+  <data name="Trigger.TaskVerified" xml:space="preserve">
+    <value>Η εργασία επαληθεύτηκε</value>
+  </data>
+  <data name="Trigger.TaskCancelled" xml:space="preserve">
+    <value>Η εργασία ακυρώθηκε</value>
+  </data>
+  <data name="Trigger.WorkforceProGraceStarted" xml:space="preserve">
+    <value>Ξεκίνησε η περίοδος χάριτος του Workforce Pro</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonLapsed" xml:space="preserve">
+    <value>Το Workforce Pro έληξε</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonReactivated" xml:space="preserve">
+    <value>Το Workforce Pro ενεργοποιήθηκε ξανά</value>
+  </data>
+  <data name="Trigger.WorkforceProSeatsChanged" xml:space="preserve">
+    <value>Οι θέσεις Workforce Pro άλλαξαν</value>
+  </data>
+  <data name="Trigger.ChecklistReviewRequested" xml:space="preserve">
+    <value>Ζητήθηκε αναθεώρηση λίστας ελέγχου</value>
+  </data>
+  <data name="Trigger.ChecklistReviewOverdue" xml:space="preserve">
+    <value>Η αναθεώρηση λίστας ελέγχου είναι εκπρόθεσμη</value>
+  </data>
+  <data name="Trigger.ChecklistReviewAcknowledged" xml:space="preserve">
+    <value>Η εκτέλεση λίστας ελέγχου επιβεβαιώθηκε</value>
+  </data>
+  <data name="Trigger.ChecklistReturned" xml:space="preserve">
+    <value>Η εκτέλεση λίστας ελέγχου επιστράφηκε</value>
+  </data>
+  <data name="Trigger.ChecklistApproved" xml:space="preserve">
+    <value>Η εκτέλεση λίστας ελέγχου εγκρίθηκε</value>
+  </data>
+  <data name="Trigger.ShiftLogOpened" xml:space="preserve">
+    <value>Άνοιξε το ημερολόγιο βάρδιας</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverSigned" xml:space="preserve">
+    <value>Η παράδοση βάρδιας υπογράφηκε</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
+    <value>Η παράδοση βάρδιας επιβεβαιώθηκε</value>
+  </data>
 </root>
 

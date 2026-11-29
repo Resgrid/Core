@@ -138,7 +138,26 @@ namespace Resgrid.Services.Records
 		// Authoring
 		// ------------------------------------------------------------------------------------------------
 
-		public async Task<RecordDefinitionAggregate> CreateAsync(int departmentId, string userId, RecordDefinitionCreateInput input, CancellationToken cancellationToken = default)
+		public Task<RecordDefinitionAggregate> CreateAsync(int departmentId, string userId, RecordDefinitionCreateInput input, CancellationToken cancellationToken = default)
+			=> CreateCoreAsync(departmentId, userId, input, false, cancellationToken);
+
+		/// <summary>
+		/// Creates a definition from an add-on template (RecordTemplateCatalog.AddOnPacks, e.g. the Workforce Pro shift log): never offered in the
+		/// template catalog and not clonable through <see cref="CreateAsync"/>, so the add-on's own service installs it after its gate. The
+		/// template's floors (locked classifications, protected-data policies) bind the department definition as for any pack clone.
+		/// </summary>
+		public Task<RecordDefinitionAggregate> CreateFromAddOnTemplateAsync(int departmentId, string userId, RecordDefinitionCreateInput input, CancellationToken cancellationToken = default)
+			=> CreateCoreAsync(departmentId, userId, input, true, cancellationToken);
+
+		private static RecordTemplateRendering RenderAddOn(RecordDefinitionCreateInput input)
+		{
+			var template = RecordTemplateCatalog.FindAddOn(input.TemplateKey);
+			if (template == null) return null;
+			var profile = RecordTemplateCatalog.FindProfile("generic");
+			return RecordTemplatePacksService.Render(template, profile, "generic", string.IsNullOrWhiteSpace(input.Locale) ? profile.DefaultLocale : input.Locale.Trim());
+		}
+
+		private async Task<RecordDefinitionAggregate> CreateCoreAsync(int departmentId, string userId, RecordDefinitionCreateInput input, bool addOn, CancellationToken cancellationToken)
 		{
 			if (input == null) throw new ArgumentNullException(nameof(input));
 			await RequireManageAsync(userId, departmentId);
@@ -154,7 +173,7 @@ namespace Resgrid.Services.Records
 			string templateKey = null, profileKey = null;
 			if (!string.IsNullOrWhiteSpace(input.TemplateKey))
 			{
-				var rendering = await _templates.RenderAsync(input.TemplateKey, input.JurisdictionProfileKey ?? "generic", input.Locale);
+				var rendering = addOn ? RenderAddOn(input) : await _templates.RenderAsync(input.TemplateKey, input.JurisdictionProfileKey ?? "generic", input.Locale);
 				if (rendering == null) throw new ArgumentException($"'{input.TemplateKey}' is not a product template.", nameof(input));
 				templateKey = rendering.Template.Key;
 				profileKey = rendering.ProfileKey;
@@ -390,6 +409,11 @@ namespace Resgrid.Services.Records
 						issues.Add(RecordDefinitionIssue.Error(fieldPath, "not_filterable", $"'{field.Key}' ({field.Type}) cannot be filtered or sorted."));
 					if (field.Searchable && (field.Type == RmsFieldType.Attachment || field.Type == RmsFieldType.Signature))
 						issues.Add(RecordDefinitionIssue.Error(fieldPath, "not_searchable", $"'{field.Key}' ({field.Type}) cannot be searched."));
+					// A computed field (Workforce Pro SM12) is the server's: never required of an author, never in a repeating row, never a
+					// filter, sort, search or Workflow value (its references are only meaningful through the module that computes them).
+					if (field.Type == RmsFieldType.ActivityDigest && (section.Repeating || field.Required || field.RequiredToFinalize || field.Searchable || field.Filterable || field.Sortable
+						|| field.Groupable || field.Aggregatable || field.WorkflowExposed || field.Rules.Count > 0 || string.IsNullOrWhiteSpace(field.ReferenceType)))
+						issues.Add(RecordDefinitionIssue.Error(fieldPath, "computed_field", $"'{field.Key}' is computed by the server: it needs a kind and cannot repeat, be required, have rules, or be searched, filtered, sorted, grouped, aggregated or Workflow-exposed."));
 				}
 			}
 

@@ -89,6 +89,13 @@ namespace Resgrid.Model
 
 		public DateTime UpdatedOn { get; set; }
 
+		/// <summary>
+		/// The <see cref="WorkforceProSubscriptionStates"/> value the Workforce Pro sweep last announced (workflow family F15, audit
+		/// WorkforceProStateChanged; shifts plan §12.2), so each grace, lapse and reactivation is raised once. Null: nothing announced yet
+		/// (the first sweep records the current state without raising). Added by the SM10 tasks migration.
+		/// </summary>
+		public int? LastNotifiedState { get; set; }
+
 		[NotMapped]
 		[JsonIgnore]
 		public object IdValue
@@ -255,6 +262,17 @@ namespace Resgrid.Model
 		{
 			EnsureWritable();
 			if (!HoldsSeat(subjectUserId))
+				throw new WorkforceProAccessException(WorkforceProCodes.SeatRequired);
+		}
+
+		/// <summary>
+		/// Refuses unless offered, licensed and the ACTING member holds a seat (D33, shifts plan §11.3): managing others (assign, reassign,
+		/// verify, review, run a board, configure). Unlike <see cref="EnsureWritableFor"/>, which checks the seat of the member a record is about.
+		/// </summary>
+		public void EnsureSeatedActor(string actorUserId)
+		{
+			EnsureWritable();
+			if (!HoldsSeat(actorUserId))
 				throw new WorkforceProAccessException(WorkforceProCodes.SeatRequired);
 		}
 

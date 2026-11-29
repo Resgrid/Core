@@ -3530,4 +3530,91 @@
   <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
     <value>Service på utrustning registrerad</value>
   </data>
+  <data name="AuditLogTypeDepartmentTaskCategoryChanged" xml:space="preserve">
+    <value>Uppgiftskategori ändrad</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReassigned" xml:space="preserve">
+    <value>Uppgift omtilldelad</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskCancelledByManager" xml:space="preserve">
+    <value>Uppgift avbruten av ansvarig</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReopened" xml:space="preserve">
+    <value>Uppgift återöppnad</value>
+  </data>
+  <data name="AuditLogTypeWorkforceProStateChanged" xml:space="preserve">
+    <value>Workforce Pro-status ändrad</value>
+  </data>
+  <data name="PermWorkforceProSectionHeader" xml:space="preserve">
+    <value>Workforce Pro</value>
+  </data>
+  <data name="PermWorkforceProSectionNote" xml:space="preserve">
+    <value>Behörigheterna gäller bara medan avdelningens tillägg Workforce Pro är aktivt, och medlemmen behöver också en Workforce Pro-plats.</value>
+  </data>
+  <data name="PermRecordsManageTasksLabel" xml:space="preserve">
+    <value>Hantera uppgifter</value>
+  </data>
+  <data name="PermRecordsManageTasksNote" xml:space="preserve">
+    <value>Skapa uppgifter åt andra, omtilldela, avbryta eller återöppna andras uppgifter, verifiera slutförda uppgifter och sköta uppgiftstavlan (Workforce Pro; medlemmen behöver också en Workforce Pro-plats). Utan behörigheten skapar medlemmar uppgifter åt sig själva och slutför uppgifter som de har fått.</value>
+  </data>
+  <data name="AuditLogsDateFromLabel" xml:space="preserve">
+    <value>Från</value>
+  </data>
+  <data name="AuditLogsDateToLabel" xml:space="preserve">
+    <value>Till</value>
+  </data>
+  <data name="AuditLogsExportCsv" xml:space="preserve">
+    <value>Exportera CSV</value>
+  </data>
+  <data name="AuditLogsFilterHelp" xml:space="preserve">
+    <value>Filtrera på granskningstyp och datum (avdelningens tid). Exportera CSV laddar ned upp till 50 000 poster som matchar filtren, nyaste först.</value>
+  </data>
+  <data name="AuditLogsColumnId" xml:space="preserve">
+    <value>Gransknings-ID</value>
+  </data>
+  <data name="AuditLogsColumnTimestampUtc" xml:space="preserve">
+    <value>Tidsstämpel (UTC)</value>
+  </data>
+  <data name="AuditLogsColumnUserId" xml:space="preserve">
+    <value>Användar-ID</value>
+  </data>
+  <data name="AuditLogsColumnTargetUserId" xml:space="preserve">
+    <value>Berörd användares ID</value>
+  </data>
+  <data name="AuditLogsColumnIpAddress" xml:space="preserve">
+    <value>IP-adress</value>
+  </data>
+  <data name="AuditLogsColumnData" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewPolicyChanged" xml:space="preserve">
+    <value>Granskningsregel för checklista ändrad</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewApproved" xml:space="preserve">
+    <value>Checklistkörning godkänd</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewReturned" xml:space="preserve">
+    <value>Checklistkörning returnerad för rättelse</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewsBatchAcknowledged" xml:space="preserve">
+    <value>Checklistkörningar kvitterade</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskRecurrenceChanged" xml:space="preserve">
+    <value>Återkommande uppgift ändrad</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskPromoted" xml:space="preserve">
+    <value>Uppgift omvandlad till arbetsorder</value>
+  </data>
+  <data name="AuditLogTypeShiftLogAnchorChanged" xml:space="preserve">
+    <value>Schema för skiftlogg ändrat</value>
+  </data>
+  <data name="AuditLogTypeShiftLogFinalized" xml:space="preserve">
+    <value>Skiftlogg slutförd</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReopened" xml:space="preserve">
+    <value>Skiftlogg öppnad igen</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
+    <value>Skiftlogg granskad</value>
+  </data>
 </root>

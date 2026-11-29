@@ -1,0 +1,55 @@
+@model Resgrid.Web.Areas.User.Models.Tasks.TaskLinksView
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@*
+    The tasks linked to a source page (Workforce Pro SM10b): an inspection violation's row or a call. Rendered by the DepartmentTaskLinks view component
+    only while the Tasks module is offered; the "Create task" link shows while the add-on is licensed. Operational fields only.
+*@
+@{
+    // A source page may not carry the department time context (Dispatch): the due date then shows as a plain UTC date.
+    var time = ViewData["DepartmentTime"] as DepartmentTime;
+    var linked = Model.Linked;
+    Func<DateTime?, string> due = value => time != null ? time.Format(value) : value?.ToString("yyyy-MM-dd HH:mm 'UTC'", System.Globalization.CultureInfo.InvariantCulture);
+}
+@if (Model.Compact)
+{
+    <div class="task-links small" data-source-kind="@Model.SourceKind">
+        @foreach (var task in linked.Items)
+        {
+            <div><a asp-controller="Tasks" asp-action="View" asp-route-area="User" asp-route-id="@task.Id"><i class="fa fa-check-square-o" aria-hidden="true"></i> @task.DisplayNumber</a> <span class="label @TaskDisplay.StateLabelClass(task.State)">@localizer["State" + task.State]</span></div>
+        }
+        @if (linked.CanCreate)
+        {
+            <a asp-controller="Tasks" asp-action="New" asp-route-area="User" asp-route-sourceKind="@Model.SourceKind" asp-route-sourceRef="@Model.SourceRef" class="btn btn-white btn-xs m-t-xs"><i class="fa fa-plus" aria-hidden="true"></i> @localizer["CreateTask"]</a>
+        }
+    </div>
+}
+else
+{
+    <div class="ibox float-e-margins" id="@(Model.SourceKind == (int)Resgrid.Model.DepartmentTasks.DepartmentTaskSourceKinds.ChecklistItem ? "checklist-tasks" : "call-tasks")">
+        <div class="ibox-title"><h5>@localizer["LinkedTasks"]</h5></div>
+        <div class="ibox-content">
+            @if (linked.Items.Count == 0)
+            {
+                <p class="text-muted">@localizer["NoLinkedTasks"]</p>
+            }
+            else
+            {
+                <ul class="list-unstyled">
+                    @foreach (var task in linked.Items)
+                    {
+                        <li class="m-b-xs">
+                            <a asp-controller="Tasks" asp-action="View" asp-route-area="User" asp-route-id="@task.Id">@task.DisplayNumber @task.Title</a>
+                            <span class="label @TaskDisplay.StateLabelClass(task.State)">@localizer["State" + task.State]</span>
+                            @if (task.DueOn.HasValue) { <small class="@(task.Overdue ? "text-danger" : "text-muted")">@due(task.DueOn)</small> }
+                        </li>
+                    }
+                </ul>
+            }
+            @if (linked.CanCreate)
+            {
+                <a asp-controller="Tasks" asp-action="New" asp-route-area="User" asp-route-sourceKind="@Model.SourceKind" asp-route-sourceRef="@Model.SourceRef" class="btn btn-white btn-sm" id="call-create-task"><i class="fa fa-plus" aria-hidden="true"></i> @localizer["CreateTask"]</a>
+            }
+        </div>
+    </div>
+}

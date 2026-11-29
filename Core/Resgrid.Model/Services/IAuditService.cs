@@ -22,5 +22,11 @@ namespace Resgrid.Model.Services
 		/// <param name="page">1-based page number.</param>
 		/// <param name="pageSize">Page size.</param>
 		Task<List<AuditLog>> GetAuditLogsForDepartmentPagedAsync(int departmentId, DateTime startDate, DateTime endDate, AuditLogTypes? logType, int page, int pageSize);
+
+		/// <summary>
+		/// Counts the audit logs <see cref="GetAuditLogsForDepartmentPagedAsync"/> pages through, with the same window normalization
+		/// (an unset start is the earliest SQL date; an unset end, or one before the start, is now).
+		/// </summary>
+		Task<int> GetAuditLogsCountForDepartmentAsync(int departmentId, DateTime startDate, DateTime endDate, AuditLogTypes? logType);
 	}
 }

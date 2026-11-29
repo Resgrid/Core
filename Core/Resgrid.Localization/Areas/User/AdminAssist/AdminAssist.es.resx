@@ -10631,4 +10631,136 @@
   <data name="RuleNext.watch-without-watcher" xml:space="preserve">
     <value>Abra la vigilancia y asigne un vigilante, o cancélela si ya no es necesaria.</value>
   </data>
+  <data name="Permission.ManageTasks" xml:space="preserve">
+    <value>Gestionar tareas</value>
+  </data>
+  <data name="PermissionHelp.ManageTasks" xml:space="preserve">
+    <value>Quién puede crear tareas para otros, reasignar, cancelar o reabrir tareas de otros, verificar tareas completadas y gestionar el tablero de tareas (Workforce Pro; el miembro también necesita un puesto de Workforce Pro). Sin configuración, los administradores del departamento y de los grupos. Los miembros crean tareas para sí mismos y completan las que se les asignan sin este permiso.</value>
+  </data>
+  <data name="Feature.tasks" xml:space="preserve">
+    <value>Tareas</value>
+  </data>
+  <data name="FeaturePurpose.tasks" xml:space="preserve">
+    <value>Asigne a las tareas pendientes un responsable y una fecha límite, y sígalas hasta completarlas.</value>
+  </data>
+  <data name="FeatureSetup.tasks" xml:space="preserve">
+    <value>Active Workforce.Tasks y cree una tarea para usted o para un rol.</value>
+  </data>
+  <data name="Feature.task-board" xml:space="preserve">
+    <value>Tablero de tareas</value>
+  </data>
+  <data name="FeaturePurpose.task-board" xml:space="preserve">
+    <value>Vea en un solo lugar las tareas abiertas, vencidas, bloqueadas y sin responsable, y reasígnelas o cancélelas en bloque.</value>
+  </data>
+  <data name="FeatureSetup.task-board" xml:space="preserve">
+    <value>Conceda a sus mandos «Gestionar tareas» y una plaza de Workforce Pro, y abra el tablero.</value>
+  </data>
+  <data name="Feature.task-categories" xml:space="preserve">
+    <value>Categorías de tareas</value>
+  </data>
+  <data name="FeaturePurpose.task-categories" xml:space="preserve">
+    <value>Defina cómo se completa cada tipo de tarea: verificación, nota, foto o firma, y a quién se avisa cuando se retrasa.</value>
+  </data>
+  <data name="FeatureSetup.task-categories" xml:space="preserve">
+    <value>Revise las cuatro categorías iniciales y active la verificación para las acciones correctivas.</value>
+  </data>
+  <data name="Feature.task-recurring" xml:space="preserve">
+    <value>Tareas recurrentes</value>
+  </data>
+  <data name="FeaturePurpose.task-recurring" xml:space="preserve">
+    <value>Abra la misma tarea según un horario o al inicio de cada turno, con una semana de antelación, sin que nadie la cree.</value>
+  </data>
+  <data name="FeatureSetup.task-recurring" xml:space="preserve">
+    <value>Cree una tarea recurrente para una revisión semanal de la estación y elija a quién va dirigida.</value>
+  </data>
+  <data name="Feature.task-promote-work-order" xml:space="preserve">
+    <value>Convertir tareas en órdenes de trabajo</value>
+  </data>
+  <data name="FeaturePurpose.task-promote-work-order" xml:space="preserve">
+    <value>Cuando una tarea resulta ser una reparación, llévela al mantenimiento de Readiness Pro con sus datos y conserve el vínculo.</value>
+  </data>
+  <data name="FeatureSetup.task-promote-work-order" xml:space="preserve">
+    <value>Con Readiness Pro, abra una tarea del tablero y elija «Convertir en orden de trabajo».</value>
+  </data>
+  <data name="Rule.tasks-overdue-unowned" xml:space="preserve">
+    <value>Tareas vencidas sin responsable</value>
+  </data>
+  <data name="RuleWhy.tasks-overdue-unowned" xml:space="preserve">
+    <value>Una tarea vencida que nadie ha tomado, o cuyo responsable se ha ido, no se completará sola.</value>
+  </data>
+  <data name="RuleNext.tasks-overdue-unowned" xml:space="preserve">
+    <value>Abra el tablero, filtre «Necesita responsable» y reasígnelas.</value>
+  </data>
+  <data name="Rule.tasks-corrective-verification" xml:space="preserve">
+    <value>Acciones correctivas cerradas sin verificación</value>
+  </data>
+  <data name="RuleWhy.tasks-corrective-verification" xml:space="preserve">
+    <value>Las tareas de infracciones de inspección o controles fallidos usan una categoría sin verificación, así que nadie más comprueba la corrección.</value>
+  </data>
+  <data name="RuleNext.tasks-corrective-verification" xml:space="preserve">
+    <value>Active «Requiere verificación» en esas categorías.</value>
+  </data>
+  <data name="Feature.checklist-review-policy" xml:space="preserve">
+    <value>Política de revisión de listas de verificación</value>
+  </data>
+  <data name="FeaturePurpose.checklist-review-policy" xml:space="preserve">
+    <value>Elija qué ejecuciones enviadas de listas de verificación revisa un supervisor (solo las fallidas o todas), quién las revisa, en qué plazo y si la aprobación se firma.</value>
+  </data>
+  <data name="FeatureSetup.checklist-review-policy" xml:space="preserve">
+    <value>Abra una lista de verificación, defina su política de revisión y elija el rol, grupo o persona que revisa.</value>
+  </data>
+  <data name="Feature.my-reviews" xml:space="preserve">
+    <value>Mis revisiones</value>
+  </data>
+  <data name="FeaturePurpose.my-reviews" xml:space="preserve">
+    <value>Una sola bandeja para todo lo que espera por usted: ejecuciones de listas de verificación, verificación de tareas, revisiones de Records, órdenes de trabajo por cerrar, formación por calificar, registros de turno y aprobaciones.</value>
+  </data>
+  <data name="FeatureSetup.my-reviews" xml:space="preserve">
+    <value>Dé a sus revisores un puesto de Workforce Pro y abra Mis revisiones.</value>
+  </data>
+  <data name="Feature.review-batch-acknowledge" xml:space="preserve">
+    <value>Reconocimiento en lote</value>
+  </data>
+  <data name="FeaturePurpose.review-batch-acknowledge" xml:space="preserve">
+    <value>Reconozca de una vez muchas ejecuciones sin fallos; las ejecuciones con un elemento fallido siempre quedan para una revisión individual.</value>
+  </data>
+  <data name="FeatureSetup.review-batch-acknowledge" xml:space="preserve">
+    <value>En Mis revisiones, seleccione las ejecuciones sin fallos y reconózcalas juntas.</value>
+  </data>
+  <data name="Feature.checklist-correction-runs" xml:space="preserve">
+    <value>Ejecuciones de corrección</value>
+  </data>
+  <data name="FeaturePurpose.checklist-correction-runs" xml:space="preserve">
+    <value>Devuelva una ejecución con un comentario para que quien la envió la corrija en una nueva ejecución, prellenada y vinculada a la original, que queda exactamente como se envió.</value>
+  </data>
+  <data name="FeatureSetup.checklist-correction-runs" xml:space="preserve">
+    <value>Devuelva una ejecución desde su panel de revisión; quien la envió inicia la corrección desde el aviso.</value>
+  </data>
+  <data name="Feature.shift-log-schedules" xml:space="preserve">
+    <value>Programaciones de registros de turno</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-schedules" xml:space="preserve">
+    <value>Abra automáticamente un registro de turno para cada día de turno o cada día de un grupo, con la dotación del cuadrante.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-schedules" xml:space="preserve">
+    <value>Añada una programación de registro de turno para un turno y grupo, o una diaria, y active Workforce.ShiftLog.</value>
+  </data>
+  <data name="Feature.shift-log-handover" xml:space="preserve">
+    <value>Relevo en el registro de turno</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-handover" xml:space="preserve">
+    <value>La dotación saliente firma el relevo con las tareas abiertas que se traspasan, y la dotación entrante lo reconoce.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-handover" xml:space="preserve">
+    <value>Al final del turno, abra el registro, revise el relevo y fírmelo.</value>
+  </data>
+  <data name="Feature.shift-log-digest" xml:space="preserve">
+    <value>Resumen de actividad del registro de turno</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-digest" xml:space="preserve">
+    <value>Vea contados en el registro los avisos, cambios de estado de unidades, comprobaciones, tareas, formación y órdenes de trabajo del turno, congelados al finalizarlo.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
+    <value>Abra un registro de turno en curso para ver su resumen; finalícelo al terminar el turno.</value>
+  </data>
 </root>

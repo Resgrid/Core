@@ -1,6 +1,8 @@
 @using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.Records.RecordDetailView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftLogs.ShiftLogs> shiftLogLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> taskLocalizer
 @{
     var time = new DepartmentTime(Model.Department);
 	// Definition-driven values on the detail page (RMS-1B): rendered against the pinned version's labels; restricted
@@ -9,13 +11,23 @@
 	var layout = Model.DefinitionLayout;
 	var sections = values == null ? new List<RecordValueSectionSet>() : (layout == null ? values.Sections : layout.OrderedSectionKeys(values.Sections.Select(s => s.SectionKey)).Select(k => values.Section(k)).Where(s => s != null).ToList());
 	bool Visible(RecordValueCell c) => layout == null || layout.IsFieldVisible(c.FieldKey);
+	// Workforce Pro SM10b: a TaskReference cell links the live task for a viewer who may see it (the stored number otherwise).
+	// An empty cell shows the newest task opened from its row (the editor stores it on the next save).
+	Resgrid.Model.DepartmentTasks.DepartmentTaskSummary TaskOf(RecordValueCell c)
+	{
+		var refs = Model.TaskReferences;
+		if (c == null || c.Type != RmsFieldType.TaskReference || c.Withheld || refs == null) return null;
+		if (!string.IsNullOrWhiteSpace(c.ReferenceId)) return refs.Tasks.TryGetValue(c.ReferenceId, out var held) ? held : null;
+		var rowRef = refs.RowRef(Model.Aggregate.DefinitionVersionRow?.Schema?.FindSection(c.SectionKey), c.RowKey ?? c.GroupId);
+		return rowRef != null && refs.RowTasks.TryGetValue(rowRef, out var opened) ? opened : null;
+	}
 	string Cell(RecordValueCell c) => c == null || c.Display == null ? "-" : (c.Withheld || (c.Classification == RmsFieldClassification.Restricted && !Model.CanViewRestricted)) ? localizer["WithheldField"].Value : c.Type == RmsFieldType.DateTime ? time.Format(time.Parse(c.Value)) : c.Display;
 }
 @if (values != null)
 {
 	foreach (var sec in sections)
 	{
-		var rows = sec.Rows.Where(r => r.Cells.Any(c => c.Display != null && Visible(c))).ToList();
+		var rows = sec.Rows.Where(r => r.Cells.Any(c => (c.Display != null || TaskOf(c) != null) && Visible(c))).ToList();
 		if (rows.Count == 0 && sec.Repeating) { continue; }
 		<div class="ibox">
 			<div class="ibox-title"><h5><i class="fa fa-list-alt"></i> @(layout?.HeadingFor(sec.SectionKey, sec.Label) ?? sec.Label)</h5></div>
@@ -25,7 +37,7 @@
 					<dl class="dl-horizontal">
 						@foreach (var cell in sec.Rows.SelectMany(r => r.Cells).Where(Visible))
 						{
-							<dt>@cell.Label</dt><dd><span style="white-space:pre-wrap">@Cell(cell)</span></dd>
+							<dt>@cell.Label</dt><dd>@if (TaskOf(cell) is { } linkedTask) { <a href="@Url.Action("View", "Tasks", new { area = "User", id = linkedTask.Id })">@linkedTask.DisplayNumber @linkedTask.Title</a> <span class="label @Resgrid.Web.Areas.User.Models.Tasks.TaskDisplay.StateLabelClass(linkedTask.State)">@taskLocalizer["State" + linkedTask.State]</span> } else { <span style="white-space:pre-wrap">@Cell(cell)</span> }@if (cell.Type == RmsFieldType.ActivityDigest && (cell.ReferenceType ?? string.Empty).StartsWith("shift-log.", StringComparison.Ordinal)) { <br /><a href="@Url.Action("Record", "ShiftLogs", new { area = "User", id = Model.Aggregate.Record.RmsOperationalRecordId })" class="small"><i class="fa fa-book" aria-hidden="true"></i> @shiftLogLocalizer["ShiftLog"]</a> }</dd>
 						}
 					</dl>
 				}
@@ -38,7 +50,7 @@
 							<tbody>
 								@foreach (var row in rows)
 								{
-									<tr><td>@(row.Ordinal + 1)</td>@foreach (var cell in row.Cells.Where(Visible)) { <td style="white-space:pre-wrap">@Cell(cell)</td> }</tr>
+									<tr><td>@(row.Ordinal + 1)</td>@foreach (var cell in row.Cells.Where(Visible)) { if (TaskOf(cell) is { } rowTask) { <td><a href="@Url.Action("View", "Tasks", new { area = "User", id = rowTask.Id })">@rowTask.DisplayNumber @rowTask.Title</a> <span class="label @Resgrid.Web.Areas.User.Models.Tasks.TaskDisplay.StateLabelClass(rowTask.State)">@taskLocalizer["State" + rowTask.State]</span></td> } else { <td style="white-space:pre-wrap">@Cell(cell)</td> } }</tr>
 								}
 							</tbody>
 						</table>

@@ -90,7 +90,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			WorkforceProSeatChangeResult result;
 			try
 			{
-				result = await _seats.SetSeatAsync(DepartmentId, userId, enabled, UserId, cancellationToken);
+				result = await _seats.SetSeatAsync(DepartmentId, userId, enabled, UserId, Origin(), cancellationToken);
 			}
 			catch (Exception ex)
 			{
@@ -102,6 +102,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Forbid();
 			Report(result);
 			return RedirectToAction(nameof(Index));
+		}
+
+		/// <summary>
+		/// Where the request came from, for the seat's audit row. IpAddressHelper throws when the caller has no address; the audit row
+		/// then records none rather than the seat change failing.
+		/// </summary>
+		private AuditOrigin Origin()
+		{
+			string ip = null;
+			try { ip = IpAddressHelper.GetRequestIP(Request, true); }
+			catch (Exception) { }
+
+			return new AuditOrigin { IpAddress = ip, UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}".Trim() };
 		}
 
 		private void Report(WorkforceProSeatChangeResult result)

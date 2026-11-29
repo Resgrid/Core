@@ -10631,4 +10631,136 @@
   <data name="RuleNext.watch-without-watcher" xml:space="preserve">
     <value>Відкрийте чергування та призначте чергового або скасуйте його, якщо воно більше не потрібне.</value>
   </data>
+  <data name="Permission.ManageTasks" xml:space="preserve">
+    <value>Керування завданнями</value>
+  </data>
+  <data name="PermissionHelp.ManageTasks" xml:space="preserve">
+    <value>Хто може створювати завдання для інших, перепризначати, скасовувати або повторно відкривати чужі завдання, перевіряти виконані завдання й вести дошку завдань (Workforce Pro; учасникові також потрібне місце Workforce Pro). Без налаштування — адміністратори підрозділу та груп. Учасники створюють завдання для себе й виконують доручені їм завдання без цього дозволу.</value>
+  </data>
+  <data name="Feature.tasks" xml:space="preserve">
+    <value>Завдання</value>
+  </data>
+  <data name="FeaturePurpose.tasks" xml:space="preserve">
+    <value>Призначайте подальшій роботі відповідального й строк та доводьте її до кінця.</value>
+  </data>
+  <data name="FeatureSetup.tasks" xml:space="preserve">
+    <value>Увімкніть Workforce.Tasks, потім створіть завдання для себе або для ролі.</value>
+  </data>
+  <data name="Feature.task-board" xml:space="preserve">
+    <value>Дошка завдань</value>
+  </data>
+  <data name="FeaturePurpose.task-board" xml:space="preserve">
+    <value>Бачте відкриті, прострочені, заблоковані та завдання без відповідального в одному місці й перепризначайте чи скасовуйте їх групою.</value>
+  </data>
+  <data name="FeatureSetup.task-board" xml:space="preserve">
+    <value>Надайте офіцерам право «Керування завданнями» та місце Workforce Pro, потім відкрийте дошку.</value>
+  </data>
+  <data name="Feature.task-categories" xml:space="preserve">
+    <value>Категорії завдань</value>
+  </data>
+  <data name="FeaturePurpose.task-categories" xml:space="preserve">
+    <value>Визначте, як завершується кожен вид завдань: перевірка, примітка, фото чи підпис, і кого повідомляти про запізнення.</value>
+  </data>
+  <data name="FeatureSetup.task-categories" xml:space="preserve">
+    <value>Перегляньте чотири початкові категорії та ввімкніть перевірку для коригувальних дій.</value>
+  </data>
+  <data name="Feature.task-recurring" xml:space="preserve">
+    <value>Повторювані завдання</value>
+  </data>
+  <data name="FeaturePurpose.task-recurring" xml:space="preserve">
+    <value>Відкривайте те саме завдання за розкладом або на початку кожної зміни, за тиждень наперед, без ручного створення.</value>
+  </data>
+  <data name="FeatureSetup.task-recurring" xml:space="preserve">
+    <value>Створіть повторюване завдання для щотижневої перевірки станції та виберіть, для кого воно.</value>
+  </data>
+  <data name="Feature.task-promote-work-order" xml:space="preserve">
+    <value>Перетворення завдань на робочі замовлення</value>
+  </data>
+  <data name="FeaturePurpose.task-promote-work-order" xml:space="preserve">
+    <value>Коли завдання виявляється ремонтом, перенесіть його з деталями до обслуговування Readiness Pro і збережіть зв’язок.</value>
+  </data>
+  <data name="FeatureSetup.task-promote-work-order" xml:space="preserve">
+    <value>Маючи Readiness Pro, відкрийте завдання з дошки й виберіть «Перетворити на робоче замовлення».</value>
+  </data>
+  <data name="Rule.tasks-overdue-unowned" xml:space="preserve">
+    <value>Прострочені завдання без відповідального</value>
+  </data>
+  <data name="RuleWhy.tasks-overdue-unowned" xml:space="preserve">
+    <value>Прострочене завдання, яке ніхто не взяв або відповідальний за яке пішов, саме себе не виконає.</value>
+  </data>
+  <data name="RuleNext.tasks-overdue-unowned" xml:space="preserve">
+    <value>Відкрийте дошку, відфільтруйте «Потрібен відповідальний» і перепризначте їх.</value>
+  </data>
+  <data name="Rule.tasks-corrective-verification" xml:space="preserve">
+    <value>Коригувальні дії закриваються без перевірки</value>
+  </data>
+  <data name="RuleWhy.tasks-corrective-verification" xml:space="preserve">
+    <value>Завдання з порушень інспекцій або невдалих перевірок мають категорію без перевірки, тож виправлення ніхто інший не перевіряє.</value>
+  </data>
+  <data name="RuleNext.tasks-corrective-verification" xml:space="preserve">
+    <value>Увімкніть «Потрібна перевірка» для цих категорій.</value>
+  </data>
+  <data name="Feature.checklist-review-policy" xml:space="preserve">
+    <value>Політика перевірки чек-листів</value>
+  </data>
+  <data name="FeaturePurpose.checklist-review-policy" xml:space="preserve">
+    <value>Виберіть, які подані виконання чек-листів перевіряє керівник (лише невдалі або всі), хто перевіряє, до якого терміну і чи підписується затвердження.</value>
+  </data>
+  <data name="FeatureSetup.checklist-review-policy" xml:space="preserve">
+    <value>Відкрийте чек-лист, задайте його політику перевірки та виберіть роль, групу чи особу, що перевіряє.</value>
+  </data>
+  <data name="Feature.my-reviews" xml:space="preserve">
+    <value>Мої перевірки</value>
+  </data>
+  <data name="FeaturePurpose.my-reviews" xml:space="preserve">
+    <value>Одна скринька для всього, що чекає на вас: виконання чек-листів, перевірка завдань, перевірки Records, наряди на закриття, навчання для оцінювання, журнали змін і затвердження.</value>
+  </data>
+  <data name="FeatureSetup.my-reviews" xml:space="preserve">
+    <value>Надайте перевіряльникам місце Workforce Pro, потім відкрийте Мої перевірки.</value>
+  </data>
+  <data name="Feature.review-batch-acknowledge" xml:space="preserve">
+    <value>Групове підтвердження</value>
+  </data>
+  <data name="FeaturePurpose.review-batch-acknowledge" xml:space="preserve">
+    <value>Підтверджуйте багато бездоганних виконань чек-листів одразу; виконання з невдалим пунктом завжди лишаються для окремої перевірки.</value>
+  </data>
+  <data name="FeatureSetup.review-batch-acknowledge" xml:space="preserve">
+    <value>У Моїх перевірках виберіть бездоганні виконання та підтвердьте їх разом.</value>
+  </data>
+  <data name="Feature.checklist-correction-runs" xml:space="preserve">
+    <value>Виправні виконання</value>
+  </data>
+  <data name="FeaturePurpose.checklist-correction-runs" xml:space="preserve">
+    <value>Поверніть виконання з коментарем, щоб автор виправив його в новому виконанні, попередньо заповненому та пов'язаному з оригіналом, який лишається точно таким, як був поданий.</value>
+  </data>
+  <data name="FeatureSetup.checklist-correction-runs" xml:space="preserve">
+    <value>Поверніть виконання з його панелі перевірки; автор починає виправлення зі сповіщення.</value>
+  </data>
+  <data name="Feature.shift-log-schedules" xml:space="preserve">
+    <value>Розклади журналів змін</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-schedules" xml:space="preserve">
+    <value>Автоматично відкривайте журнал зміни для кожного дня зміни або кожного дня групи, з екіпажем із графіка.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-schedules" xml:space="preserve">
+    <value>Додайте розклад журналу для зміни та групи або щоденний і ввімкніть Workforce.ShiftLog.</value>
+  </data>
+  <data name="Feature.shift-log-handover" xml:space="preserve">
+    <value>Передача зміни в журналі</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-handover" xml:space="preserve">
+    <value>Екіпаж, що змінюється, підписує передачу з перенесеними відкритими завданнями, а екіпаж, що заступає, її підтверджує.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-handover" xml:space="preserve">
+    <value>Наприкінці зміни відкрийте журнал, перегляньте передачу та підпишіть її.</value>
+  </data>
+  <data name="Feature.shift-log-digest" xml:space="preserve">
+    <value>Підсумок активності журналу зміни</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-digest" xml:space="preserve">
+    <value>Переглядайте в журналі підраховані виклики, зміни статусу підрозділів, перевірки, завдання, навчання та наряди за зміну, зафіксовані під час завершення.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
+    <value>Відкрийте поточний журнал зміни, щоб побачити підсумок; завершіть його наприкінці зміни.</value>
+  </data>
 </root>

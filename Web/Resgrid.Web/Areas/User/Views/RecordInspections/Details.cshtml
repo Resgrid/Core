@@ -134,6 +134,8 @@
 											<button class="btn btn-xs btn-default">@L["Transition"]</button>
 										</form>
 									}
+									@* Workforce Pro SM10b: the tasks linked to this violation and "Create task" (nothing while Tasks is off). *@
+									@await Component.InvokeAsync("DepartmentTaskLinks", new { sourceKind = 3, sourceRef = v.RmsViolationId, compact = true })
 								</td>
 							</tr>
 						}

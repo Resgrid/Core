@@ -1770,4 +1770,55 @@
   <data name="Trigger.AssetServiceFailed" xml:space="preserve">
     <value>Manutenzione attrezzatura non superata o bene mancante</value>
   </data>
+  <data name="Trigger.TaskAssigned" xml:space="preserve">
+    <value>Attività assegnata</value>
+  </data>
+  <data name="Trigger.TaskOverdue" xml:space="preserve">
+    <value>Attività scaduta</value>
+  </data>
+  <data name="Trigger.TaskCompleted" xml:space="preserve">
+    <value>Attività completata</value>
+  </data>
+  <data name="Trigger.TaskVerified" xml:space="preserve">
+    <value>Attività verificata</value>
+  </data>
+  <data name="Trigger.TaskCancelled" xml:space="preserve">
+    <value>Attività annullata</value>
+  </data>
+  <data name="Trigger.WorkforceProGraceStarted" xml:space="preserve">
+    <value>Periodo di tolleranza di Workforce Pro iniziato</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonLapsed" xml:space="preserve">
+    <value>Workforce Pro scaduto</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonReactivated" xml:space="preserve">
+    <value>Workforce Pro riattivato</value>
+  </data>
+  <data name="Trigger.WorkforceProSeatsChanged" xml:space="preserve">
+    <value>Posti Workforce Pro modificati</value>
+  </data>
+  <data name="Trigger.ChecklistReviewRequested" xml:space="preserve">
+    <value>Revisione della lista di controllo richiesta</value>
+  </data>
+  <data name="Trigger.ChecklistReviewOverdue" xml:space="preserve">
+    <value>Revisione della lista di controllo scaduta</value>
+  </data>
+  <data name="Trigger.ChecklistReviewAcknowledged" xml:space="preserve">
+    <value>Esecuzione della lista di controllo confermata</value>
+  </data>
+  <data name="Trigger.ChecklistReturned" xml:space="preserve">
+    <value>Esecuzione della lista di controllo restituita</value>
+  </data>
+  <data name="Trigger.ChecklistApproved" xml:space="preserve">
+    <value>Esecuzione della lista di controllo approvata</value>
+  </data>
+  <data name="Trigger.ShiftLogOpened" xml:space="preserve">
+    <value>Registro del turno aperto</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverSigned" xml:space="preserve">
+    <value>Passaggio di consegne firmato</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
+    <value>Passaggio di consegne confermato</value>
+  </data>
 </root>

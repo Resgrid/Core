@@ -13,51 +13,56 @@ var resgrid;
                 var successfulHtml = textRenderer.display(strings.successful);
                 var failedHtml = textRenderer.display(strings.failed);
                 var viewHtml = textRenderer.display(strings.view);
+                var exportLink = $('#auditLogExport');
+                var exportBase = exportLink.attr('href');
+
+                // The server pages, filters (type, department-local days) and orders newest first, so the table neither sorts nor
+                // searches on its own: every draw asks for one page of the filtered rows.
+                function filters() {
+                    return {
+                        type: $('#auditLogTypeFilter').val() || '',
+                        from: $('#auditLogDateFrom').val() || '',
+                        to: $('#auditLogDateTo').val() || ''
+                    };
+                }
+
+                function refreshExportLink() {
+                    exportLink.attr('href', exportBase + '?' + $.param(filters()));
+                }
+
                 var table = $("#auditLogsList").DataTable({
+                    serverSide: true,
+                    processing: true,
+                    searching: false,
+                    ordering: false,
                     ajax: {
                         url: resgrid.absoluteBaseUrl + '/User/Security/GetAuditLogsList',
-                        dataSrc: ''
+                        type: 'GET',
+                        data: function (request) {
+                            var current = filters();
+                            return {
+                                draw: request.draw,
+                                start: request.start,
+                                length: request.length,
+                                type: current.type,
+                                from: current.from,
+                                to: current.to
+                            };
+                        }
                     },
                     pageLength: 50,
-                    order: [[1, 'desc']],
+                    lengthMenu: [25, 50, 100],
                     language: strings.table,
-                    initComplete: function () {
-                        var api = this.api();
-                        var typeColumn = api.column('auditType:name');
-                        var typeFilter = $('#auditLogTypeFilter');
-
-                        typeColumn.data().unique().sort().each(function (type) {
-                            if (type) {
-                                $('<option>').val(type).text(type).appendTo(typeFilter);
-                            }
-                        });
-                    },
                     columns: [
                         {
                             data: 'AuditLogId',
                             title: '',
-                            orderable: false,
-                            searchable: false,
                             render: function (data) {
                                 return '<input type="checkbox" id="selectAuditLog_' + data + '" name="selectAuditLog_' + data + '" />';
                             }
                         },
-                        {
-                            data: 'Timestamp',
-                            title: strings.columns.timestamp,
-                            render: function (data, type, row) {
-                                if (type === 'sort' || type === 'type') {
-                                    return row.TimestampSort == null ? -1 : row.TimestampSort;
-                                }
-
-                                if (type === 'display' || type === 'filter') {
-                                    return textRenderer[type](data);
-                                }
-
-                                return data;
-                            }
-                        },
-                        { data: 'Type', name: 'auditType', title: strings.columns.type, render: textRenderer },
+                        { data: 'Timestamp', title: strings.columns.timestamp, render: textRenderer },
+                        { data: 'Type', title: strings.columns.type, render: textRenderer },
                         { data: 'Name', title: strings.columns.loggedBy, render: textRenderer },
                         {
                             data: 'Successful',
@@ -69,28 +74,15 @@ var resgrid;
                                         : '<span class="label label-danger">' + failedHtml + '</span>';
                                 }
 
-                                if (type === 'filter') {
-                                    return data ? strings.successful : strings.failed;
-                                }
-
-                                return data ? 1 : 0;
+                                return data ? strings.successful : strings.failed;
                             }
                         },
                         { data: 'Message', title: strings.columns.message, render: textRenderer },
                         {
-                            data: 'SearchTerms',
-                            title: strings.columns.searchTerms,
-                            visible: false,
-                            searchable: true,
-                            orderable: false
-                        },
-                        {
                             data: 'AuditLogId',
                             title: strings.columns.actions,
-                            orderable: false,
-                            searchable: false,
                             render: function (data) {
-                                return '<a class="btn btn-sm btn-primary" href="' + resgrid.absoluteBaseUrl + '/User/Security/ViewAudit?auditLogId=' + data + '">' + viewHtml + '</a>';
+                                return '<a class="btn btn-sm btn-primary" href="' + resgrid.absoluteBaseUrl + '/User/Security/ViewAudit?auditLogId=' + encodeURIComponent(data) + '">' + viewHtml + '</a>';
                             }
                         }
                     ]
@@ -104,12 +96,13 @@ var resgrid;
                     $('#auditLogsList tbody :checkbox').prop('checked', this.checked);
                 });
 
-                $('#auditLogTypeFilter').on('change', function () {
-                    var selectedType = $.fn.dataTable.util.escapeRegex($(this).val());
-                    table.column('auditType:name')
-                        .search(selectedType ? '^' + selectedType + '$' : '', true, false)
-                        .draw();
+                $('#auditLogTypeFilter, #auditLogDateFrom, #auditLogDateTo').on('change', function () {
+                    refreshExportLink();
+                    // Back to the first page of the new filter.
+                    table.ajax.reload(null, true);
                 });
+
+                refreshExportLink();
             });
         })(audits = security.audits || (security.audits = {}));
     })(security = resgrid.security || (resgrid.security = {}));

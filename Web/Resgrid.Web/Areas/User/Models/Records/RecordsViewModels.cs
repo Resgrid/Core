@@ -240,6 +240,8 @@ namespace Resgrid.Web.Areas.User.Models.Records
 	/// <summary>Record detail with the history panel (RMS plan section 4.8).</summary>
 	public class RecordDetailView : RecordsBaseView
 	{
+		/// <summary>Workforce Pro SM10b: the live tasks behind TaskReference cells (the stored number shows when the viewer cannot see one).</summary>
+		public RecordTaskReferencesView TaskReferences { get; set; } = new RecordTaskReferencesView();
 		public RecordAggregate Aggregate { get; set; }
 		public Department Department { get; set; }
 		public Dictionary<string, string> PersonnelNames { get; set; } = new Dictionary<string, string>();

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ShiftLogs" xml:space="preserve"><value>Skiftloggar</value></data>
+  <data name="ShiftLog" xml:space="preserve"><value>Skiftlogg</value></data>
+  <data name="Logs" xml:space="preserve"><value>Loggar</value></data>
+  <data name="Anchors" xml:space="preserve"><value>Loggschema</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Era besättningars aktuella och senaste skiftloggar: aktivitet, poster och överlämning.</value></data>
+  <data name="AnchorsSubtitle" xml:space="preserve"><value>När skiftloggar öppnas: en logg per skiftdag och skiftgrupp, eller en daglig tid per grupp.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Workforce Pro krävs.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Workforce Pro har gått ut: skiftloggar är skrivskyddade. Alla loggar kan fortfarande öppnas och läsas; inget kan läggas till eller ändras.</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Visa tillägget Workforce Pro</value></data>
+  <data name="Grace" xml:space="preserve"><value>En betalning för Workforce Pro misslyckades. Skiftloggar fungerar till {0} medan betalningen görs om; därefter blir de skrivskyddade tills tillägget är betalt.</value></data>
+  <data name="EmptyLogs" xml:space="preserve"><value>Inga skiftloggar ännu. En logg öppnas av sig själv när skiftet börjar.</value></data>
+  <data name="NoAnchors" xml:space="preserve"><value>Inget loggschema har konfigurerats ännu.</value></data>
+  <data name="SetUpAnchors" xml:space="preserve"><value>Konfigurera loggschemat</value></data>
+  <data name="Current" xml:space="preserve"><value>Aktuell</value></data>
+  <data name="Window" xml:space="preserve"><value>Skiftperiod</value></data>
+  <data name="Group" xml:space="preserve"><value>Grupp</value></data>
+  <data name="Shift" xml:space="preserve"><value>Skift</value></data>
+  <data name="Crew" xml:space="preserve"><value>Besättning</value></data>
+  <data name="State" xml:space="preserve"><value>Status</value></data>
+  <data name="State1" xml:space="preserve"><value>Öppen</value></data>
+  <data name="State2" xml:space="preserve"><value>Överlämning signerad</value></data>
+  <data name="State3" xml:space="preserve"><value>Överlämning kvitterad</value></data>
+  <data name="State4" xml:space="preserve"><value>Slutförd</value></data>
+  <data name="Open" xml:space="preserve"><value>Öppna</value></data>
+  <data name="OpenCurrent" xml:space="preserve"><value>Öppna den aktuella loggen</value></data>
+  <data name="Activity" xml:space="preserve"><value>Aktivitet</value></data>
+  <data name="ActivityFrozen" xml:space="preserve"><value>Låst när loggen slutfördes.</value></data>
+  <data name="ActivityLive" xml:space="preserve"><value>Beräknas från moduldata för skiftperioden; låses när loggen slutförs.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>inte tillgänglig</value></data>
+  <data name="SourceCalls" xml:space="preserve"><value>Larm</value></data>
+  <data name="SourceUnitStatusChanges" xml:space="preserve"><value>Statusändringar för enheter</value></data>
+  <data name="SourceUnitsOutOfService" xml:space="preserve"><value>Enheter ur tjänst</value></data>
+  <data name="SourceChecklistsDone" xml:space="preserve"><value>Utförda kontroller</value></data>
+  <data name="SourceChecklistsMissed" xml:space="preserve"><value>Missade kontroller</value></data>
+  <data name="SourceTasksDone" xml:space="preserve"><value>Utförda uppgifter</value></data>
+  <data name="SourceTasksOverdue" xml:space="preserve"><value>Försenade uppgifter</value></data>
+  <data name="SourceTrainingSessions" xml:space="preserve"><value>Utbildningstillfällen</value></data>
+  <data name="SourceInventoryUsage" xml:space="preserve"><value>Förbrukat lager</value></data>
+  <data name="SourceWorkOrdersOpened" xml:space="preserve"><value>Öppnade arbetsordrar</value></data>
+  <data name="SourceWorkOrdersClosed" xml:space="preserve"><value>Stängda arbetsordrar</value></data>
+  <data name="SourceTasksOpen" xml:space="preserve"><value>Öppna uppgifter</value></data>
+  <data name="Entries" xml:space="preserve"><value>Poster</value></data>
+  <data name="EmptyEntries" xml:space="preserve"><value>Inga poster ännu.</value></data>
+  <data name="AddEntry" xml:space="preserve"><value>Lägg till post</value></data>
+  <data name="EntryTime" xml:space="preserve"><value>Tid</value></data>
+  <data name="EntryCategory" xml:space="preserve"><value>Kategori</value></data>
+  <data name="EntryText" xml:space="preserve"><value>Post</value></data>
+  <data name="EntryAuthor" xml:space="preserve"><value>Författare</value></data>
+  <data name="Withheld" xml:space="preserve"><value>Skyddat: öppna posten i Records för att låsa upp den.</value></data>
+  <data name="Handover" xml:space="preserve"><value>Överlämning</value></data>
+  <data name="HandoverSummary" xml:space="preserve"><value>Sammanfattning av överlämning</value></data>
+  <data name="SaveSummary" xml:space="preserve"><value>Spara sammanfattning</value></data>
+  <data name="OpenTasks" xml:space="preserve"><value>Överförda öppna uppgifter</value></data>
+  <data name="OpenTasksHelp" xml:space="preserve"><value>Besättningens öppna uppgifter förblir öppna; nästa besättning ser dem här.</value></data>
+  <data name="OutgoingSignoff" xml:space="preserve"><value>Signering av avgående besättning</value></data>
+  <data name="IncomingAck" xml:space="preserve"><value>Kvittens av tillträdande besättning</value></data>
+  <data name="NotSigned" xml:space="preserve"><value>Inte signerad ännu.</value></data>
+  <data name="NotAcknowledged" xml:space="preserve"><value>Inte kvitterad ännu.</value></data>
+  <data name="SignedBy" xml:space="preserve"><value>Signerad av {0} {1}</value></data>
+  <data name="AcknowledgedBy" xml:space="preserve"><value>Kvitterad av {0} {1}</value></data>
+  <data name="SignHandover" xml:space="preserve"><value>Signera överlämningen</value></data>
+  <data name="SignStatement" xml:space="preserve"><value>Jag lämnar över detta skift: loggens poster och aktivitet är fullständiga så vitt jag vet.</value></data>
+  <data name="Acknowledge" xml:space="preserve"><value>Kvittera överlämningen</value></data>
+  <data name="Finalize" xml:space="preserve"><value>Slutför loggen</value></data>
+  <data name="FinalizeConfirm" xml:space="preserve"><value>Slutföra den här loggen? Aktiviteten låses och inga fler poster kan läggas till.</value></data>
+  <data name="Reopen" xml:space="preserve"><value>Öppna loggen igen</value></data>
+  <data name="OpenInRecords" xml:space="preserve"><value>Öppna i Records</value></data>
+  <data name="Kind" xml:space="preserve"><value>Öppnas</value></data>
+  <data name="Kind1" xml:space="preserve"><value>Varje skiftdag i ett skift</value></data>
+  <data name="Kind2" xml:space="preserve"><value>Dagligen vid en fast tid</value></data>
+  <data name="DailyStart" xml:space="preserve"><value>Daglig starttid</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Tidszon</value></data>
+  <data name="Active" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inaktiv</value></data>
+  <data name="SaveAnchor" xml:space="preserve"><value>Spara</value></data>
+  <data name="NewAnchor" xml:space="preserve"><value>Lägg till i loggschemat</value></data>
+  <data name="Edit" xml:space="preserve"><value>Redigera</value></data>
+  <data name="Saved" xml:space="preserve"><value>Sparat.</value></data>
+  <data name="EntryAdded" xml:space="preserve"><value>Posten har lagts till.</value></data>
+  <data name="HandoverSigned" xml:space="preserve"><value>Överlämningen är signerad.</value></data>
+  <data name="HandoverAcknowledged" xml:space="preserve"><value>Överlämningen är kvitterad.</value></data>
+  <data name="LogFinalizedMessage" xml:space="preserve"><value>Loggen är slutförd.</value></data>
+  <data name="LogReopenedMessage" xml:space="preserve"><value>Loggen är öppnad igen.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Det gick inte att utföra.</value></data>
+  <data name="ErrorShiftLogUnavailable" xml:space="preserve"><value>Skiftloggar är inte tillgängliga för den här organisationen.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Endast aktiva medlemmar i organisationen kan göra detta.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Workforce Pro krävs för detta.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Du behöver en Workforce Pro-plats för detta. Be en administratör att slå på Workforce Pro åt dig.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Du har inte behörighet för detta.</value></data>
+  <data name="ErrorCrewRequired" xml:space="preserve"><value>Endast loggens besättning eller en chef kan göra detta.</value></data>
+  <data name="ErrorCrewLeadRequired" xml:space="preserve"><value>Endast besättningsledaren eller en chef kan göra detta.</value></data>
+  <data name="ErrorNextCrewRequired" xml:space="preserve"><value>Endast nästa besättning kan kvittera den här överlämningen.</value></data>
+  <data name="ErrorLogNotFound" xml:space="preserve"><value>Skiftloggen hittades inte.</value></data>
+  <data name="ErrorAnchorNotFound" xml:space="preserve"><value>Loggschemat hittades inte.</value></data>
+  <data name="ErrorLogFinalized" xml:space="preserve"><value>Den här loggen är slutförd.</value></data>
+  <data name="ErrorLogNotFinalized" xml:space="preserve"><value>Den här loggen är inte slutförd.</value></data>
+  <data name="ErrorAlreadySigned" xml:space="preserve"><value>Överlämningen är redan signerad.</value></data>
+  <data name="ErrorAlreadyAcknowledged" xml:space="preserve"><value>Överlämningen är redan kvitterad.</value></data>
+  <data name="ErrorHandoverNotSigned" xml:space="preserve"><value>Överlämningen är inte signerad ännu.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Kontrollera de angivna värdena.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Texten är för lång.</value></data>
+  <data name="ErrorInvalidTime" xml:space="preserve"><value>Tiden måste ligga inom skiftet och inte i framtiden.</value></data>
+  <data name="ErrorTooManyEntries" xml:space="preserve"><value>Den här loggen har redan maximalt antal poster.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Någon annan ändrade loggen samtidigt. Försök igen.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>Välj en grupp i den här organisationen.</value></data>
+  <data name="ErrorShiftNotFound" xml:space="preserve"><value>Välj ett skift i den här organisationen.</value></data>
+  <data name="ErrorGroupNotOnShift" xml:space="preserve"><value>Gruppen är inte en av skiftets grupper.</value></data>
+  <data name="ErrorInvalidStartTime" xml:space="preserve"><value>Ange en daglig starttid (hh:mm).</value></data>
+  <data name="ErrorAnchorExists" xml:space="preserve"><value>Den här gruppen har redan det loggschemat.</value></data>
+  <data name="ErrorAnchorKindNotSupported" xml:space="preserve"><value>Loggscheman per besättning är inte tillgängliga ännu.</value></data>
+  <data name="ErrorRecordsDefinitionUnavailable" xml:space="preserve"><value>Posttypen Skiftlogg kunde inte konfigureras i Records. Kontrollera att Records är aktivt och att du får hantera postdefinitioner.</value></data>
+  <data name="ErrorRecordsWriterUnavailable" xml:space="preserve"><value>Records avvisade ändringen. Kontrollera att organisationens ansvariga administratör är angiven och aktiv.</value></data>
+  <data name="ErrorFinalizeInvalid" xml:space="preserve"><value>Loggen kan inte slutföras ännu: varje post behöver tid, kategori och text.</value></data>
+  <data name="ErrorNoCurrentWindow" xml:space="preserve"><value>Inget skift i det här schemat pågår just nu.</value></data>
+  <data name="ErrorAnchorInactive" xml:space="preserve"><value>Det här loggschemat är avstängt.</value></data>
+  <data name="ErrorSignature" xml:space="preserve"><value>Signaturen kunde inte registreras.</value></data>
+  <data name="AwaitingReview" xml:space="preserve"><value>Väntar på granskning</value></data>
+  <data name="AwaitingReviewSubtitle" xml:space="preserve"><value>Slutförda loggar från de senaste 14 dagarna som väntar på din granskning.</value></data>
+  <data name="NoneAwaitingReview" xml:space="preserve"><value>Inga slutförda loggar väntar på din granskning.</value></data>
+  <data name="FinalizedOn" xml:space="preserve"><value>Slutförd</value></data>
+  <data name="Review" xml:space="preserve"><value>Granskning</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Granskad av {0} {1}</value></data>
+  <data name="NotReviewed" xml:space="preserve"><value>Inte granskad än</value></data>
+  <data name="MarkReviewed" xml:space="preserve"><value>Markera som granskad</value></data>
+  <data name="MarkReviewedHelp" xml:space="preserve"><value>Bekräftar att du har läst den här slutförda loggen. Själva loggen ändras inte.</value></data>
+  <data name="LogReviewedMessage" xml:space="preserve"><value>Loggen är markerad som granskad.</value></data>
+  <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Den här loggen är redan granskad.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>En annan chef måste granska den här loggen: du signerade överlämningen eller slutförde loggen.</value></data>
+</root>

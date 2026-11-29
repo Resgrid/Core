@@ -1,0 +1,195 @@
+@model Resgrid.Web.Areas.User.Models.ShiftLogs.ShiftLogPageView
+@using Resgrid.Model.DepartmentTasks
+@using Resgrid.Web.Areas.User.Models.ShiftLogs
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftLogs.ShiftLogs> localizer
+@{
+    var time = DepartmentTime.From(ViewData);
+    var detail = Model.Detail;
+    var log = detail.Log;
+    var can = detail.Can ?? new ShiftLogPermissions();
+    string Name(string userId) => string.IsNullOrWhiteSpace(userId) ? null : detail.Names.TryGetValue(userId, out var name) && !string.IsNullOrWhiteSpace(name) ? name : userId;
+    ViewBag.Title = "Resgrid | " + localizer["ShiftLog"];
+    ViewData["Title"] = localizer["ShiftLog"].Value + " · " + (log.GroupName ?? string.Empty);
+    ViewData["ShiftLogSection"] = "Index";
+    ViewData["Subtitle"] = time.Format(log.WindowStartUtc) + " – " + time.Format(log.WindowEndUtc) + (string.IsNullOrEmpty(log.ShiftName) ? string.Empty : " · " + log.ShiftName);
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page" id="shift-log" data-log-id="@log.Id">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="ibox" id="shift-log-activity">
+                <div class="ibox-title"><h3 class="h5"><i class="fa fa-bar-chart" aria-hidden="true"></i> @localizer["Activity"]</h3></div>
+                <div class="ibox-content">@await Html.PartialAsync("_Digest", detail.Activity)</div>
+            </div>
+
+            <div class="ibox" id="shift-log-entries">
+                <div class="ibox-title"><h3 class="h5"><i class="fa fa-list" aria-hidden="true"></i> @localizer["Entries"] <span class="badge">@detail.Entries.Count</span></h3></div>
+                <div class="ibox-content">
+                    @if (detail.Entries.Count == 0)
+                    {
+                        <p class="text-muted">@localizer["EmptyEntries"]</p>
+                    }
+                    else
+                    {
+                        <table class="table table-striped table-condensed">
+                            <caption class="sr-only">@localizer["Entries"]</caption>
+                            <thead><tr><th>@localizer["EntryTime"]</th><th>@localizer["EntryCategory"]</th><th>@localizer["EntryText"]</th><th>@localizer["EntryAuthor"]</th></tr></thead>
+                            <tbody>
+                                @foreach (var entry in detail.Entries.OrderBy(e => e.TimeUtc))
+                                {
+                                    <tr>
+                                        <td>@time.Format(entry.TimeUtc)</td>
+                                        <td>@(entry.CategoryLabel ?? entry.Category)</td>
+                                        <td style="white-space:pre-wrap">@if (entry.TextWithheld) { <span class="text-muted"><i class="fa fa-lock" aria-hidden="true"></i> @localizer["Withheld"]</span> } else { @entry.Text }</td>
+                                        <td>@(entry.AuthorName ?? Name(entry.AuthorUserId))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    @if (can.CanAddEntry)
+                    {
+                        <form asp-controller="ShiftLogs" asp-action="AddEntry" asp-route-area="User" method="post" class="form-horizontal m-t-md" id="shift-log-add-entry">
+                            <input type="hidden" name="id" value="@log.Id" />
+                            <div class="form-group">
+                                <label class="col-sm-2 control-label" for="entry-time">@localizer["EntryTime"]</label>
+                                <div class="col-sm-4"><input type="datetime-local" class="form-control" id="entry-time" name="time" value="@time.Now.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture)" /></div>
+                                <label class="col-sm-2 control-label" for="entry-category">@localizer["EntryCategory"]</label>
+                                <div class="col-sm-4">
+                                    <select class="form-control" id="entry-category" name="category">
+                                        @foreach (var category in detail.Categories) { <option value="@category.Key">@category.Value</option> }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-2 control-label" for="entry-text">@localizer["EntryText"]</label>
+                                <div class="col-sm-10"><textarea class="form-control" id="entry-text" name="text" rows="3" maxlength="@ShiftLogRules.EntryTextMaxLength" required></textarea></div>
+                            </div>
+                            <div class="form-group"><div class="col-sm-offset-2 col-sm-10"><button type="submit" class="btn btn-primary">@localizer["AddEntry"]</button></div></div>
+                        </form>
+                    }
+                </div>
+            </div>
+
+            <div class="ibox" id="shift-log-handover">
+                <div class="ibox-title"><h3 class="h5"><i class="fa fa-exchange" aria-hidden="true"></i> @localizer["Handover"]</h3></div>
+                <div class="ibox-content">
+                    <h4 class="h5">@localizer["HandoverSummary"]</h4>
+                    @if (can.CanEditSummary)
+                    {
+                        <form asp-controller="ShiftLogs" asp-action="SaveSummary" asp-route-area="User" method="post" id="shift-log-summary">
+                            <input type="hidden" name="id" value="@log.Id" />
+                            <textarea class="form-control" name="summary" rows="4" maxlength="@ShiftLogRules.SummaryMaxLength" aria-label="@localizer["HandoverSummary"]">@detail.HandoverSummary</textarea>
+                            <button type="submit" class="btn btn-default btn-sm m-t-xs">@localizer["SaveSummary"]</button>
+                        </form>
+                    }
+                    else if (detail.SummaryWithheld)
+                    {
+                        <p class="text-muted"><i class="fa fa-lock" aria-hidden="true"></i> @localizer["Withheld"]</p>
+                    }
+                    else
+                    {
+                        <p style="white-space:pre-wrap">@(string.IsNullOrEmpty(detail.HandoverSummary) ? "-" : detail.HandoverSummary)</p>
+                    }
+
+                    <h4 class="h5 m-t-md">@localizer["OpenTasks"]</h4>
+                    <p class="text-muted small">@localizer["OpenTasksHelp"]</p>
+                    @await Html.PartialAsync("_Digest", detail.OpenTasks)
+
+                    <h4 class="h5 m-t-md">@localizer["OutgoingSignoff"]</h4>
+                    @if (log.HandoverSignedOn.HasValue)
+                    {
+                        <p id="shift-log-signed">@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["SignedBy"].Value, Name(log.HandoverSignedByUserId), time.Format(log.HandoverSignedOn))</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted">@localizer["NotSigned"]</p>
+                        @if (can.CanSignHandover)
+                        {
+                            <form asp-controller="ShiftLogs" asp-action="Sign" asp-route-area="User" method="post" id="shift-log-sign">
+                                <input type="hidden" name="id" value="@log.Id" />
+                                <p class="small">@Model.Statement</p>
+                                <button type="submit" class="btn btn-primary btn-sm">@localizer["SignHandover"]</button>
+                            </form>
+                        }
+                    }
+
+                    <h4 class="h5 m-t-md">@localizer["IncomingAck"]</h4>
+                    @if (log.AcknowledgedOn.HasValue)
+                    {
+                        <p id="shift-log-acknowledged">@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["AcknowledgedBy"].Value, Name(log.AcknowledgedByUserId), time.Format(log.AcknowledgedOn))</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted">@localizer["NotAcknowledged"]</p>
+                        @if (can.CanAcknowledge)
+                        {
+                            <form asp-controller="ShiftLogs" asp-action="Acknowledge" asp-route-area="User" method="post" id="shift-log-acknowledge">
+                                <input type="hidden" name="id" value="@log.Id" />
+                                <button type="submit" class="btn btn-primary btn-sm">@localizer["Acknowledge"]</button>
+                            </form>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="ibox">
+                <div class="ibox-title"><h3 class="h5">@localizer["ShiftLog"]</h3></div>
+                <div class="ibox-content">
+                    <dl class="dl-horizontal">
+                        <dt>@localizer["State"]</dt><dd>@localizer["State" + log.State]</dd>
+                        <dt>@localizer["Group"]</dt><dd>@log.GroupName</dd>
+                        @if (!string.IsNullOrEmpty(log.ShiftName)) { <dt>@localizer["Shift"]</dt><dd>@log.ShiftName</dd> }
+                        <dt>@localizer["Window"]</dt><dd>@time.Format(log.WindowStartUtc) – @time.Format(log.WindowEndUtc)</dd>
+                        @if (log.FinalizedOn.HasValue)
+                        {
+                            <dt>@localizer["Review"]</dt>
+                            <dd id="shift-log-review">
+                                @if (log.ReviewedOn.HasValue)
+                                {
+                                    <span>@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["ReviewedBy"].Value, Name(log.ReviewedByUserId), time.Format(log.ReviewedOn))</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">@localizer["NotReviewed"]</span>
+                                }
+                            </dd>
+                        }
+                    </dl>
+                    <h4 class="h5">@localizer["Crew"] <span class="badge">@detail.CrewUserIds.Count</span></h4>
+                    <ul class="list-unstyled">
+                        @foreach (var member in detail.CrewUserIds) { <li>@Name(member)</li> }
+                    </ul>
+                    <p><a asp-controller="Records" asp-action="Details" asp-route-area="User" asp-route-id="@log.RecordId">@localizer["OpenInRecords"]</a></p>
+                    @if (can.CanFinalize)
+                    {
+                        <form asp-controller="ShiftLogs" asp-action="Finalize" asp-route-area="User" method="post" id="shift-log-finalize" onsubmit="return confirm('@JsEncoder.Encode(localizer["FinalizeConfirm"].Value)');">
+                            <input type="hidden" name="id" value="@log.Id" />
+                            <button type="submit" class="btn btn-warning">@localizer["Finalize"]</button>
+                        </form>
+                    }
+                    @if (can.CanMarkReviewed)
+                    {
+                        <form asp-controller="ShiftLogs" asp-action="MarkReviewed" asp-route-area="User" method="post" id="shift-log-mark-reviewed" class="m-t-sm">
+                            <input type="hidden" name="id" value="@log.Id" />
+                            <input type="hidden" name="revision" value="@log.Revision" />
+                            <p class="small text-muted">@localizer["MarkReviewedHelp"]</p>
+                            <button type="submit" class="btn btn-primary">@localizer["MarkReviewed"]</button>
+                        </form>
+                    }
+                    @if (can.CanReopen)
+                    {
+                        <form asp-controller="ShiftLogs" asp-action="Reopen" asp-route-area="User" method="post" id="shift-log-reopen" class="m-t-sm">
+                            <input type="hidden" name="id" value="@log.Id" />
+                            <button type="submit" class="btn btn-default">@localizer["Reopen"]</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -4124,4 +4124,97 @@
   <data name="W.equipment.due.Incomplete" xml:space="preserve">
     <value>تحتوي بعض الفئات على أصول أكثر من أن تُحصى هنا. افتح قائمة الاستحقاق الكاملة.</value>
   </data>
+  <data name="W.tasks.mine.Title" xml:space="preserve">
+    <value>مهامي</value>
+  </data>
+  <data name="W.tasks.mine.Description" xml:space="preserve">
+    <value>مهامك المفتوحة في Workforce Pro، المسندة إليك أو المنتظرة في أدوارك ومجموعاتك ووحداتك، والمتأخرة أولًا.</value>
+  </data>
+  <data name="W.tasks.mine.Empty" xml:space="preserve">
+    <value>لا توجد مهمة مفتوحة لك.</value>
+  </data>
+  <data name="W.tasks.mine.OpenTasks" xml:space="preserve">
+    <value>فتح مهامي</value>
+  </data>
+  <data name="W.tasks.mine.Untitled" xml:space="preserve">
+    <value>مهمة بلا عنوان</value>
+  </data>
+  <data name="W.tasks.mine.State1" xml:space="preserve">
+    <value>مفتوحة</value>
+  </data>
+  <data name="W.tasks.mine.State2" xml:space="preserve">
+    <value>قيد التنفيذ</value>
+  </data>
+  <data name="W.tasks.mine.State3" xml:space="preserve">
+    <value>معطلة</value>
+  </data>
+  <data name="W.tasks.mine.State4" xml:space="preserve">
+    <value>منجزة، بانتظار التحقق</value>
+  </data>
+  <data name="W.tasks.mine.State5" xml:space="preserve">
+    <value>تم التحقق منها</value>
+  </data>
+  <data name="W.tasks.mine.State6" xml:space="preserve">
+    <value>ملغاة</value>
+  </data>
+  <data name="W.tasks.mine.Priority3" xml:space="preserve">
+    <value>أولوية عالية</value>
+  </data>
+  <data name="W.tasks.mine.Priority4" xml:space="preserve">
+    <value>عاجلة</value>
+  </data>
+  <data name="W.tasks.mine.Unclaimed" xml:space="preserve">
+    <value>لم يتولّها أحد</value>
+  </data>
+  <data name="W.tasks.mine.OverdueOn" xml:space="preserve">
+    <value>متأخرة منذ {0}</value>
+  </data>
+  <data name="W.tasks.mine.DueOn" xml:space="preserve">
+    <value>تستحق {0}</value>
+  </data>
+  <data name="W.tasks.mine.ReadOnly" xml:space="preserve">
+    <value>للقراءة فقط: انتهت صلاحية Workforce Pro</value>
+  </data>
+  <data name="W.tasks.mine.SeeAll" xml:space="preserve">
+    <value>عرض كل مهامي</value>
+  </data>
+  <data name="W.tasks.overdue.Title" xml:space="preserve">
+    <value>لوحة المهام</value>
+  </data>
+  <data name="W.tasks.overdue.Description" xml:space="preserve">
+    <value>المهام المتأخرة والمعطلة والتي بلا مسؤول في القسم كله، وتلك التي تنتظر التحقق. لمديري المهام.</value>
+  </data>
+  <data name="W.tasks.overdue.ReadOnly" xml:space="preserve">
+    <value>انتهت صلاحية Workforce Pro: لوحة المهام غير متاحة.</value>
+  </data>
+  <data name="W.tasks.overdue.SeatMissing" xml:space="preserve">
+    <value>تتطلب لوحة المهام أن يكون لديك مقعد في Workforce Pro.</value>
+  </data>
+  <data name="W.tasks.overdue.NotManager" xml:space="preserve">
+    <value>لوحة المهام مخصصة لمديري المهام.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenTasks" xml:space="preserve">
+    <value>فتح مهامي</value>
+  </data>
+  <data name="W.tasks.overdue.Empty" xml:space="preserve">
+    <value>لا توجد مهمة مفتوحة في القسم.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenBoard" xml:space="preserve">
+    <value>فتح لوحة المهام</value>
+  </data>
+  <data name="W.tasks.overdue.Overdue" xml:space="preserve">
+    <value>متأخرة</value>
+  </data>
+  <data name="W.tasks.overdue.Blocked" xml:space="preserve">
+    <value>معطلة</value>
+  </data>
+  <data name="W.tasks.overdue.NeedsOwner" xml:space="preserve">
+    <value>بلا مسؤول</value>
+  </data>
+  <data name="W.tasks.overdue.AwaitingVerification" xml:space="preserve">
+    <value>بانتظار التحقق</value>
+  </data>
+  <data name="W.tasks.overdue.OpenCount" xml:space="preserve">
+    <value>{0} مفتوحة إجمالًا</value>
+  </data>
 </root>

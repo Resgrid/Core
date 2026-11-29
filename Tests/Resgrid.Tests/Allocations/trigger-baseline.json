@@ -294,5 +294,22 @@
   "FireWatchRoundMissed": 303,
   "FireWatchClosed": 304,
   "AssetServiceDue": 305,
-  "AssetServiceFailed": 306
+  "AssetServiceFailed": 306,
+  "TaskAssigned": 307,
+  "TaskOverdue": 308,
+  "TaskCompleted": 309,
+  "TaskVerified": 310,
+  "TaskCancelled": 311,
+  "WorkforceProGraceStarted": 312,
+  "WorkforceProAddonLapsed": 313,
+  "WorkforceProAddonReactivated": 314,
+  "WorkforceProSeatsChanged": 315,
+  "ChecklistReviewRequested": 316,
+  "ChecklistReviewOverdue": 317,
+  "ChecklistReviewAcknowledged": 318,
+  "ChecklistReturned": 319,
+  "ChecklistApproved": 320,
+  "ShiftLogOpened": 321,
+  "ShiftLogHandoverSigned": 322,
+  "ShiftLogHandoverAcknowledged": 323
 }

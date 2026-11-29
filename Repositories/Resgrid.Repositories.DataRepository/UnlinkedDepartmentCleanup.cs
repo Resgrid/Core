@@ -41,6 +41,8 @@ namespace Resgrid.Repositories.DataRepository
 			"ContentAudienceChanges", "MemberLeavePeriods", "MemberPinnedItems", "SignatureRecords", "ProtocolCategories", "TrainingCompletionRecordings", "LearningRecordReviewEvents", "TrainingReviewDigests", "LearningRecords",
 			"LearningRecordFiles", "LearningRecordBackfills", "CategoryCreditMappings", "LmsCertificateTemplates", "TrainingCategories",
 			"LmsMemberSeats", "LmsAddonLapses", "LmsAddonStates", "WorkforceProSeats", "WorkforceProAddonStates",
+			"DepartmentTaskFiles", "DepartmentTaskRecurrences", "DepartmentTaskEvents", "DepartmentTasks", "DepartmentTaskCategories", "ChecklistReviewActions", "ChecklistReviews", "ChecklistReviewPolicies",
+			"ShiftLogLinks", "ShiftLogAnchors",
 			"FireImpairmentNotifications", "FireImpairmentIntervals", "FireImpairmentSystems", "FireImpairments", "FireWatchEvents", "FireWatchRounds",
 			"FireWatchCheckpoints", "FireWatchWatchers", "FireWatches", "FireWatchTypes", "ReadinessLabels",
 			"AssetServiceEvents", "AssetRequirementStates", "AssetRouteRuns", "AssetServiceRequirements", "AssetClasses",
@@ -194,6 +196,13 @@ namespace Resgrid.Repositories.DataRepository
 
 			// Workforce Pro seats and add-on state (M0422, M0423; the member wellness records themselves are RMS rows, purged by the RMS cleanup)
 			await Delete("WorkforceProSeats", "WorkforceProAddonStates");
+			// Workforce Pro SM10 tasks (M0428): the timeline, the tasks and their categories; no foreign keys
+			// SM10b (M0431): the files on tasks and the recurring templates go first
+			await Delete("DepartmentTaskFiles", "DepartmentTaskRecurrences", "DepartmentTaskEvents", "DepartmentTasks", "DepartmentTaskCategories");
+			// Workforce Pro SM11 supervisor review (M0429): the append-only review log, the reviews and the per-checklist policies; no foreign keys
+			await Delete("ChecklistReviewActions", "ChecklistReviews", "ChecklistReviewPolicies");
+			// Workforce Pro SM12 shift logs (M0430): the record links, then the anchors; the log records are RMS rows, purged by the RMS cleanup
+			await Delete("ShiftLogLinks", "ShiftLogAnchors");
 
 			// Industrial ERT fire protection (M0424, M0425) and scan labels (M0426); no foreign keys
 			await Delete("FireImpairmentNotifications", "FireImpairmentIntervals", "FireImpairmentSystems", "FireImpairments");

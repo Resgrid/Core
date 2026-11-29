@@ -1,0 +1,6 @@
+@* The protected-data grant this page was rendered with, carried by a form so the next request is revealed too (the Records *Revealed pattern). *@
+@if (ViewBag.ProtectedGrant is string grant && !string.IsNullOrWhiteSpace(grant))
+{
+    <input type="hidden" name="__ResgridProtectedGrant" value="@grant" />
+    <input type="hidden" name="__ResgridProtectedGrantExpiresOn" value="@(((DateTime?)ViewBag.GrantExpiresOn)?.ToString("o", System.Globalization.CultureInfo.InvariantCulture))" />
+}

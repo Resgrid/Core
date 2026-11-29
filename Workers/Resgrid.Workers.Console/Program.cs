@@ -618,6 +618,17 @@ namespace Resgrid.Workers.Console
 					Cron.MinuteIntervals(60),
 					stoppingToken);
 
+				// Worker ID 103: Workforce Pro sweep (shifts plan §11.7, SM10a Tasks), every 5 minutes. Task due-soon, due and overdue reminders
+				// and each category's escalation rungs (once each, through the task events), TaskOverdue once and owners that became inactive;
+				// then the add-on state announcer (dunning grace, lapse to read-only, reactivation; once each). Starts from the departments with
+				// an open task due within the horizon and those with an add-on state row; departments that are not licensed or have
+				// Workforce.Tasks off are skipped before any task query, and nothing is backfilled.
+				_logger.Log(LogLevel.Information, "Scheduling Workforce Pro Sweep");
+				await Client.ScheduleAsync("Workforce Pro Sweep",
+					new Commands.WorkforceProSweepCommand(103),
+					Cron.MinuteIntervals(5),
+					stoppingToken);
+
 				// Worker ID 98: Training T5 standards (M0392-M0394). Unpacks queued SCORM / cmi5 packages into the LMS media store (a stale
 				// claim goes back to the queue), delivers due xAPI statements to each department's LRS with retry and backoff, and purges
 				// delivered statements, expired launch sessions and AGS tokens. Due-work queries only; no department sweep, no billing gate (R-L9).

@@ -1,0 +1,493 @@
+using System;
+using System.Data.Common;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Dapper;
+using FluentAssertions;
+using FluentMigrator;
+using FluentMigrator.Runner;
+using FluentMigrator.Runner.Initialization;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using Npgsql;
+using NUnit.Framework;
+using Resgrid.Config;
+using Resgrid.Model;
+using Resgrid.Model.DepartmentTasks;
+using Resgrid.Model.Repositories.Connection;
+using Resgrid.Model.Repositories.Queries;
+using Resgrid.Providers.Migrations.Migrations;
+using Resgrid.Providers.MigrationsPg.Migrations;
+using Resgrid.Repositories.DataRepository;
+using Resgrid.Repositories.DataRepository.Configs;
+using Resgrid.Repositories.DataRepository.Servers.PostgreSql;
+using Resgrid.Repositories.DataRepository.Servers.SqlServer;
+using Resgrid.Repositories.DataRepository.Transactions;
+
+namespace Resgrid.Tests.Repositories
+{
+	/// <summary>
+	/// Real-database checks of M0428 (Workforce Pro SM10 tasks), WorkforceRowRepository and the add-on state's LastNotifiedState
+	/// compare-and-set on SQL Server and PostgreSQL (disposable databases; skipped unless RESGRID_CHECKLIST_SQLSERVER/POSTGRES_TEST_CONNECTION,
+	/// or RESGRID_ADP_SQLSERVER/POSTGRES_TEST_CONNECTION, is set to a server-level connection): generic filters with the citext member ids,
+	/// optimistic revisions, append-only events, department isolation, the task list's order and total, the sweep's lists, task numbering,
+	/// the one-task-per-occurrence index, sent reminder steps and department cleanup.
+	/// </summary>
+	[TestFixture(DatabaseTypes.SqlServer), TestFixture(DatabaseTypes.Postgres), NonParallelizable]
+	public class DepartmentTasksDatabaseTests
+	{
+		private const string DatabasePrefix = "department_tasks_";
+		private const string UserA = "7a1c8b52-6f3e-4d5b-9c1a-1b2c3d4e5f60";
+		private const string UserB = "8b2d9c63-7e4f-4e6c-8d2b-2c3d4e5f6a71";
+		private readonly DatabaseTypes _type;
+		private DatabaseTypes _previous;
+		private string _master, _connection, _database;
+		private bool _created, _configured;
+		private ServiceProvider _runner;
+		private int _sequence;
+
+		public DepartmentTasksDatabaseTests(DatabaseTypes type) { _type = type; }
+		private bool IsPostgres => _type == DatabaseTypes.Postgres;
+		private string Q(string name) => IsPostgres ? name.ToLowerInvariant() : "[" + name + "]";
+		private DbConnection Connect(string connection) => IsPostgres ? new NpgsqlConnection(connection) : new SqlConnection(connection);
+		private SqlConfiguration Configuration() => IsPostgres ? new PostgreSqlConfiguration() : new SqlServerConfiguration();
+		private IConnectionProvider Connections()
+		{
+			var provider = new Mock<IConnectionProvider>(); provider.Setup(p => p.Create()).Returns(() => Connect(_connection)); return provider.Object;
+		}
+		private WorkforceRowRepository Repository(IUnitOfWork uow) => new(Connections(), Configuration(), uow, Mock.Of<IQueryFactory>());
+		private WorkforceProAddonStatesRepository States() => new(Connections(), Configuration(), Mock.Of<IUnitOfWork>(), Mock.Of<IQueryFactory>());
+		private IMigration Tasks() => IsPostgres ? new M0428_AddDepartmentTasksPg() : new M0428_AddDepartmentTasks();
+
+		[OneTimeSetUp]
+		public async Task CreateOnlyAnIsolatedDatabase()
+		{
+			var configured = Environment.GetEnvironmentVariable(IsPostgres ? "RESGRID_CHECKLIST_POSTGRES_TEST_CONNECTION" : "RESGRID_CHECKLIST_SQLSERVER_TEST_CONNECTION");
+			if (string.IsNullOrWhiteSpace(configured))
+				configured = Environment.GetEnvironmentVariable(IsPostgres ? "RESGRID_ADP_POSTGRES_TEST_CONNECTION" : "RESGRID_ADP_SQLSERVER_TEST_CONNECTION");
+			if (string.IsNullOrWhiteSpace(configured)) Assert.Ignore("Set the checklist or ADP test connection for " + _type + " to enable disposable department task database tests.");
+			if (IsPostgres)
+			{
+				var builder = new NpgsqlConnectionStringBuilder(configured);
+				if (!string.IsNullOrEmpty(builder.Database) && builder.Database != "postgres" && builder.Database != "template1") throw new InvalidOperationException("Department task tests require a PostgreSQL administrative database connection.");
+				builder.Database = "postgres"; builder.IncludeErrorDetail = false; _master = builder.ConnectionString;
+				AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+			}
+			else
+			{
+				var builder = new SqlConnectionStringBuilder(configured);
+				if (!string.IsNullOrEmpty(builder.InitialCatalog) && !string.Equals(builder.InitialCatalog, "master", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Department task tests require a SQL Server master connection.");
+				builder.InitialCatalog = "master"; _master = builder.ConnectionString;
+			}
+			_previous = DataConfig.DatabaseType; _configured = true; DataConfig.DatabaseType = _type;
+			_database = DatabasePrefix + Guid.NewGuid().ToString("N");
+			await using (var master = Connect(_master)) { await master.ExecuteAsync("CREATE DATABASE " + _database); _created = true; }
+			_connection = IsPostgres ? new NpgsqlConnectionStringBuilder(_master) { Database = _database }.ConnectionString
+				: new SqlConnectionStringBuilder(_master) { InitialCatalog = _database }.ConnectionString;
+			await using (var db = Connect(_connection))
+			{
+				var text = IsPostgres ? "varchar" : "nvarchar";
+				var boolean = IsPostgres ? "boolean" : "bit";
+				if (IsPostgres)
+				{
+					await db.OpenAsync(); await db.ExecuteAsync("CREATE EXTENSION IF NOT EXISTS citext;");
+					await ((NpgsqlConnection)db).ReloadTypesAsync();
+				}
+				// The department lock reads Departments and M0428 seeds a feature flag: minimal stand-ins so the pair applies on its own.
+				await db.ExecuteAsync($@"CREATE TABLE {Q("Departments")} ({Q("DepartmentId")} int PRIMARY KEY);
+INSERT INTO {Q("Departments")} VALUES(77),(88),(99);
+CREATE TABLE {Q("FeatureFlags")} ({Q("FeatureFlagId")} int {(IsPostgres ? "GENERATED BY DEFAULT AS IDENTITY" : "IDENTITY(1,1)")} PRIMARY KEY, {Q("FlagKey")} {text}(256) NOT NULL, {Q("Name")} {text}(256), {Q("Description")} {text}(1000), {Q("Category")} {text}(128), {Q("IsEnabledGlobally")} {boolean} NOT NULL);");
+			}
+			var source = new Mock<IMigrationSource>(); source.Setup(s => s.GetMigrations()).Returns(new IMigration[]
+			{
+				IsPostgres ? new M0423_AddWorkforceProAddonStatesPg() : new M0423_AddWorkforceProAddonStates(),
+				Tasks()
+			});
+			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
+			{
+				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer(); r.WithGlobalConnectionString(_connection);
+			}).AddSingleton(source.Object).BuildServiceProvider();
+			_runner.GetRequiredService<IMigrationRunner>().MigrateUp();
+		}
+
+		[SetUp]
+		public async Task ClearRows()
+		{
+			if (_connection == null) return;
+			await using var db = Connect(_connection);
+			// Only this fixture's tables (M0423, M0428): later slices add WorkforceTables entries whose tables their own fixtures create.
+			foreach (var table in new[] { "DepartmentTaskCategories", "DepartmentTasks", "DepartmentTaskEvents", "WorkforceProAddonStates" })
+				await db.ExecuteAsync("DELETE FROM " + Q(table));
+		}
+
+		[OneTimeTearDown]
+		public async Task RemoveOnlyThisFixturesDatabase()
+		{
+			_runner?.Dispose(); if (_configured) DataConfig.DatabaseType = _previous;
+			if (!_created) return;
+			if (!_database.StartsWith(DatabasePrefix, StringComparison.Ordinal) || !Guid.TryParseExact(_database.Substring(DatabasePrefix.Length), "N", out _)) throw new InvalidOperationException("Unexpected department task fixture database name.");
+			if (IsPostgres) NpgsqlConnection.ClearAllPools(); else SqlConnection.ClearAllPools();
+			await using var master = Connect(_master);
+			await master.ExecuteAsync(IsPostgres ? "DROP DATABASE " + _database + " WITH (FORCE)"
+				: "ALTER DATABASE " + _database + " SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE " + _database);
+		}
+
+		private async Task WriteAsync(Func<WorkforceRowRepository, Task> work, int department = 77)
+		{
+			using var uow = new UnitOfWork(Connections()); var repository = Repository(uow);
+			await uow.CreateOrGetConnectionAsync(); await repository.LockDepartmentAsync(department);
+			try { await work(repository); uow.CommitChanges(); } catch { uow.DiscardChanges(); throw; }
+		}
+
+		private async Task<int> CountAsync(string table, int department)
+		{
+			await using var db = Connect(_connection);
+			return await db.ExecuteScalarAsync<int>($"SELECT COUNT(1) FROM {Q(table)} WHERE {Q("DepartmentId")} = @D", new { D = department });
+		}
+
+		private static DateTime At(int minutes) => new DateTime(2026, 11, 28, 8, 0, 0, DateTimeKind.Utc).AddMinutes(minutes);
+
+		private DepartmentTask NewTask(int department, DepartmentTaskStates state, int? dueMinute, int createdMinute,
+			DepartmentTaskAudienceKinds audience = DepartmentTaskAudienceKinds.Role, string audienceId = "5", string claimedBy = null, int year = 2026, int? sequence = null)
+		{
+			var number = sequence ?? Interlocked.Increment(ref _sequence);
+			return new DepartmentTask
+			{
+				Id = Guid.NewGuid().ToString("D"), DepartmentId = department, CreatedOn = At(createdMinute), CreatedBy = UserA, NumberYear = year, NumberSequence = number,
+				DisplayNumber = "TK-" + year + "-" + number.ToString("0000"), Title = "Task " + createdMinute, State = (int)state, DueOn = dueMinute.HasValue ? At(dueMinute.Value) : null,
+				AudienceKind = (int)audience, AudienceId = audienceId, ClaimedByUserId = claimedBy, UpdatedOn = At(createdMinute)
+			};
+		}
+
+		private static DepartmentTaskEvent NewEvent(int department, string taskId, DepartmentTaskEventKinds kind, int step, int minute, string note = null) => new DepartmentTaskEvent
+		{
+			Id = Guid.NewGuid().ToString("D"), DepartmentId = department, CreatedOn = At(minute), CreatedBy = UserA, TaskId = taskId, Kind = (int)kind, Step = step,
+			Content = note == null ? null : "{\"Note\":\"" + note + "\"}"
+		};
+
+		[Test]
+		public async Task The_flag_is_seeded_off_and_the_add_on_state_gains_its_notified_column()
+		{
+			await using var db = Connect(_connection);
+			(await db.ExecuteScalarAsync<int>($"SELECT COUNT(1) FROM {Q("FeatureFlags")} WHERE {Q("FlagKey")} = 'Workforce.Tasks' AND {Q("Category")} = 'Workforce' AND {Q("IsEnabledGlobally")} = {(IsPostgres ? "false" : "0")}"))
+				.Should().Be(1);
+			var column = IsPostgres
+				? "SELECT COUNT(1) FROM information_schema.columns WHERE table_name = 'workforceproaddonstates' AND column_name = 'lastnotifiedstate' AND is_nullable = 'YES'"
+				: "SELECT COUNT(1) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'WorkforceProAddonStates' AND COLUMN_NAME = 'LastNotifiedState' AND IS_NULLABLE = 'YES'";
+			(await db.ExecuteScalarAsync<int>(column)).Should().Be(1);
+		}
+
+		[Test]
+		public async Task Rows_round_trip_with_equality_null_in_and_case_insensitive_member_filters_inside_one_department()
+		{
+			var category = new DepartmentTaskCategory
+			{
+				Id = Guid.NewGuid().ToString("D"), DepartmentId = 77, CreatedOn = At(0), CreatedBy = UserA, Name = "Corrective action", Color = "#ed5565", SortOrder = 1,
+				RequiresVerification = true, CompletionNoteRequired = true, EscalationJson = "[{\"AfterMinutes\":60,\"TargetKind\":0}]", UpdatedOn = At(0)
+			};
+			var task = NewTask(77, DepartmentTaskStates.InProgress, 30, 1, DepartmentTaskAudienceKinds.Person, UserA, UserA);
+			task.CategoryId = category.Id; task.StartedOn = At(2); task.SourceKind = (int)DepartmentTaskSourceKinds.Call; task.SourceRef = "12"; task.SourceLabel = "Call 26-0012";
+			task.CallId = 12; task.Content = "{\"Description\":\"Replace the hose\"}"; task.Priority = (int)DepartmentTaskPriorities.Urgent;
+			var open = NewTask(77, DepartmentTaskStates.Open, null, 2);
+			var other = NewTask(88, DepartmentTaskStates.InProgress, 30, 3, DepartmentTaskAudienceKinds.Person, UserA, UserA);
+			await WriteAsync(async r => { await r.InsertAsync(category); await r.InsertAsync(task); await r.InsertAsync(open); });
+			await WriteAsync(r => r.InsertAsync(other), 88);
+			await WriteAsync(async r =>
+			{
+				var storedCategory = await r.GetAsync<DepartmentTaskCategory>(77, category.Id);
+				storedCategory.VerifierMustDiffer.Should().BeTrue(); storedCategory.RequiresVerification.Should().BeTrue(); storedCategory.DueSoonMinutes.Should().Be(60);
+				storedCategory.CompletionSignatureLevel.Should().BeNull(); storedCategory.EscalationJson.Should().Be(category.EscalationJson); storedCategory.Revision.Should().Be(1);
+				var stored = await r.GetAsync<DepartmentTask>(77, task.Id);
+				stored.Should().BeEquivalentTo(task, o => o.Excluding(t => t.IdValue));
+				(await r.GetAsync<DepartmentTask>(77, other.Id)).Should().BeNull("another department's row never reads");
+				(await r.GetAsync<DepartmentTask>(77, null)).Should().BeNull();
+				(await r.GetManyAsync<DepartmentTask>(77, new[] { task.Id, open.Id, other.Id, "missing", null })).Select(t => t.Id).Should().BeEquivalentTo(new[] { task.Id, open.Id });
+				(await r.GetManyAsync<DepartmentTask>(77, Array.Empty<string>())).Should().BeEmpty();
+				(await r.ListAsync<DepartmentTask>(77, new { State = new[] { DepartmentTaskStates.Open, DepartmentTaskStates.Blocked } })).Select(t => t.Id).Should().Equal(open.Id);
+				(await r.ListAsync<DepartmentTask>(77, new { StartedOn = (DateTime?)null })).Select(t => t.Id).Should().Equal(open.Id);
+				(await r.ListAsync<DepartmentTask>(77, new { ClaimedByUserId = UserA.ToUpperInvariant() })).Select(t => t.Id).Should().Equal(new[] { task.Id }, "member ids compare case-insensitively on both engines");
+				(await r.ListAsync<DepartmentTask>(77, new { AudienceId = new[] { UserA.ToUpperInvariant(), "5" } })).Should().HaveCount(2);
+				(await r.ListAsync<DepartmentTask>(77, null, 0, 500, newestFirst: true)).First().Id.Should().Be(open.Id);
+				(await r.CountAsync<DepartmentTask>(77, new { CategoryId = category.Id })).Should().Be(1);
+				(await r.ListAsync<DepartmentTask>(77, new { State = Array.Empty<int>() })).Should().BeEmpty();
+				await FluentActions.Awaiting(() => r.ListAsync<DepartmentTask>(77, new { DropTable = 1 })).Should().ThrowAsync<ArgumentException>();
+				await FluentActions.Awaiting(() => r.ListAsync<DepartmentTask>(77, new { DepartmentId = 88 })).Should().ThrowAsync<ArgumentException>();
+			});
+		}
+
+		[Test]
+		public async Task Revisions_guard_updates_and_timeline_events_refuse_update_and_delete()
+		{
+			var task = NewTask(77, DepartmentTaskStates.Open, 30, 1);
+			await WriteAsync(r => r.InsertAsync(task));
+			task.Revision = 2; task.State = (int)DepartmentTaskStates.InProgress; task.ClaimedByUserId = UserB;
+			await WriteAsync(async r => (await r.UpdateAsync(task, 1)).Should().BeTrue());
+			task.Revision = 3; task.State = (int)DepartmentTaskStates.Done;
+			await WriteAsync(async r => (await r.UpdateAsync(task, 1)).Should().BeFalse("the stored revision is 2: the other claimant won"));
+			await WriteAsync(async r =>
+			{
+				var stored = await r.GetAsync<DepartmentTask>(77, task.Id);
+				stored.Revision.Should().Be(2); stored.State.Should().Be((int)DepartmentTaskStates.InProgress); stored.ClaimedByUserId.Should().Be(UserB);
+			});
+			var created = NewEvent(77, task.Id, DepartmentTaskEventKinds.Claimed, 0, 2, "on it");
+			await WriteAsync(r => r.InsertAsync(created));
+			await WriteAsync(async r =>
+			{
+				var stored = await r.GetAsync<DepartmentTaskEvent>(77, created.Id);
+				stored.Content.Should().Be(created.Content); stored.CreatedOn.Should().Be(At(2));
+				await FluentActions.Awaiting(() => r.UpdateAsync(stored)).Should().ThrowAsync<InvalidOperationException>();
+				await FluentActions.Awaiting(() => r.DeleteAsync<DepartmentTaskEvent>(77, created.Id)).Should().ThrowAsync<InvalidOperationException>();
+				(await r.DeleteAsync<DepartmentTask>(88, task.Id)).Should().Be(0, "another department cannot delete the row");
+				(await r.DeleteAsync<DepartmentTask>(77, task.Id)).Should().Be(1);
+			});
+		}
+
+		[Test]
+		public async Task The_task_list_orders_soonest_due_first_with_undated_last_and_counts_the_whole_match()
+		{
+			var a = NewTask(77, DepartmentTaskStates.Open, 60, 1);
+			a.CategoryId = "cat-1";
+			var b = NewTask(77, DepartmentTaskStates.InProgress, 30, 2, DepartmentTaskAudienceKinds.Person, UserA, UserA);
+			var c = NewTask(77, DepartmentTaskStates.Blocked, null, 3, DepartmentTaskAudienceKinds.Group, "9");
+			c.CreatedBy = UserB;
+			var d = NewTask(77, DepartmentTaskStates.Done, null, 4, claimedBy: UserB);
+			var e = NewTask(77, DepartmentTaskStates.Verified, 10, 5);
+			var f = NewTask(77, DepartmentTaskStates.Cancelled, 5, 6);
+			var g = NewTask(77, DepartmentTaskStates.Open, 30, 7);
+			var elsewhere = NewTask(88, DepartmentTaskStates.Open, 1, 8);
+			await WriteAsync(async r => { foreach (var t in new[] { a, b, c, d, e, f, g }) await r.InsertAsync(t); });
+			await WriteAsync(r => r.InsertAsync(elsewhere), 88);
+
+			await WriteAsync(async r =>
+			{
+				async Task Expect(Task<(System.Collections.Generic.List<DepartmentTask> Items, int Total)> query, int total, params DepartmentTask[] expected)
+				{
+					var (items, count) = await query;
+					count.Should().Be(total);
+					items.Select(t => t.Title).Should().Equal(expected.Select(t => t.Title));
+				}
+
+				// Open work and Done by default: due 30 (newest created first), due 60, then undated newest created first.
+				await Expect(r.QueryTasksAsync(77, null, null, null, null, false, null, null, 0, 50), 5, g, b, a, d, c);
+				await Expect(r.QueryTasksAsync(77, null, null, null, null, false, null, null, 1, 2), 5, b, a);
+				await Expect(r.QueryTasksAsync(77, null, null, null, null, false, null, null, 10, 2), 5);
+				await Expect(r.QueryTasksAsync(77, new[] { (int)DepartmentTaskStates.Verified, (int)DepartmentTaskStates.Cancelled }, null, null, null, false, null, null, 0, 50), 2, f, e);
+				await Expect(r.QueryTasksAsync(77, Array.Empty<int>(), null, null, null, false, null, null, 0, 50), 0);
+				await Expect(r.QueryTasksAsync(77, null, new[] { ((int)DepartmentTaskAudienceKinds.Role, "5") }, null, null, false, null, null, 0, 50), 3, g, a, d);
+				await Expect(r.QueryTasksAsync(77, null, new[] { ((int)DepartmentTaskAudienceKinds.Role, "5"), ((int)DepartmentTaskAudienceKinds.Person, UserA.ToUpperInvariant()) },
+					null, null, false, null, null, 0, 50), 4, g, b, a, d);
+				await Expect(r.QueryTasksAsync(77, null, Array.Empty<(int, string)>(), null, null, false, null, null, 0, 50), 0);
+				await Expect(r.QueryTasksAsync(77, null, null, UserA.ToUpperInvariant(), null, false, null, null, 0, 50), 1, b);
+				await Expect(r.QueryTasksAsync(77, null, null, null, UserB.ToUpperInvariant(), false, null, null, 0, 50), 1, c);
+				await Expect(r.QueryTasksAsync(77, null, null, null, null, true, null, null, 0, 50), 3, g, a, c);
+				await Expect(r.QueryTasksAsync(77, null, null, null, null, false, "cat-1", null, 0, 50), 1, a);
+				await Expect(r.QueryTasksAsync(77, null, null, null, null, false, null, At(30), 0, 50), 2, g, b);
+				await FluentActions.Awaiting(() => r.QueryTasksAsync(77, null, null, null, null, false, null, null, -1, 50)).Should().ThrowAsync<ArgumentException>();
+			});
+		}
+
+		[Test]
+		public async Task The_sweep_lists_open_tasks_due_by_the_horizon_and_their_departments()
+		{
+			var soon = NewTask(77, DepartmentTaskStates.Open, 10, 1);
+			var later = NewTask(77, DepartmentTaskStates.Blocked, 100, 2);
+			await WriteAsync(async r =>
+			{
+				await r.InsertAsync(soon); await r.InsertAsync(later);
+				await r.InsertAsync(NewTask(77, DepartmentTaskStates.Done, 5, 3));
+				await r.InsertAsync(NewTask(77, DepartmentTaskStates.Open, null, 4));
+			});
+			await WriteAsync(r => r.InsertAsync(NewTask(88, DepartmentTaskStates.InProgress, 20, 5)), 88);
+			await WriteAsync(r => r.InsertAsync(NewTask(99, DepartmentTaskStates.Verified, 1, 6)), 99);
+			await WriteAsync(async r =>
+			{
+				(await r.DueTasksAsync(77, At(50))).Select(t => t.Id).Should().Equal(soon.Id);
+				(await r.DueTasksAsync(77, At(200))).Select(t => t.Id).Should().Equal(soon.Id, later.Id);
+				(await r.DueTasksAsync(77, At(200), 1)).Select(t => t.Id).Should().Equal(soon.Id);
+				(await r.DepartmentsWithDueTasksAsync(At(50), 0)).Should().Equal(77, 88);
+				(await r.DepartmentsWithDueTasksAsync(At(50), 77)).Should().Equal(88);
+				(await r.DepartmentsWithDueTasksAsync(At(50), 0, 1)).Should().Equal(77);
+				(await r.DepartmentsWithDueTasksAsync(At(6), 0)).Should().BeEmpty("Done and Verified tasks are not open work");
+			});
+		}
+
+		[Test]
+		public async Task Task_numbers_continue_per_department_and_year_and_never_repeat()
+		{
+			await WriteAsync(async r => (await r.NextTaskNumberAsync(77, 2026)).Should().Be(1));
+			await WriteAsync(async r =>
+			{
+				foreach (var sequence in new[] { 1, 2, 7 })
+					await r.InsertAsync(NewTask(77, DepartmentTaskStates.Open, null, sequence, sequence: sequence));
+				await r.InsertAsync(NewTask(77, DepartmentTaskStates.Open, null, 9, year: 2025, sequence: 40));
+			});
+			await WriteAsync(r => r.InsertAsync(NewTask(88, DepartmentTaskStates.Open, null, 10, sequence: 100)), 88);
+			await WriteAsync(async r =>
+			{
+				(await r.NextTaskNumberAsync(77, 2026)).Should().Be(8);
+				(await r.NextTaskNumberAsync(77, 2025)).Should().Be(41);
+				(await r.NextTaskNumberAsync(77, 2027)).Should().Be(1);
+				(await r.NextTaskNumberAsync(88, 2026)).Should().Be(101);
+			});
+			await FluentActions.Awaiting(() => WriteAsync(r => r.InsertAsync(NewTask(77, DepartmentTaskStates.Open, null, 11, sequence: 7))))
+				.Should().ThrowAsync<DbException>("a task number is unique in the department's year");
+		}
+
+		[Test]
+		public async Task A_recurrence_occurrence_makes_one_task_and_unrecurring_tasks_are_unconstrained()
+		{
+			var recurrence = Guid.NewGuid().ToString("D");
+			DepartmentTask Occurrence(string key, int minute)
+			{
+				var task = NewTask(77, DepartmentTaskStates.Open, minute, minute);
+				task.SourceKind = (int)DepartmentTaskSourceKinds.Recurrence; task.RecurrenceId = recurrence; task.OccurrenceKey = key;
+				return task;
+			}
+			await WriteAsync(async r =>
+			{
+				await r.InsertAsync(Occurrence("2026-11-28", 1));
+				await r.InsertAsync(Occurrence("2026-11-29", 2));
+				await r.InsertAsync(NewTask(77, DepartmentTaskStates.Open, null, 3));
+				await r.InsertAsync(NewTask(77, DepartmentTaskStates.Open, null, 4));
+			});
+			await FluentActions.Awaiting(() => WriteAsync(r => r.InsertAsync(Occurrence("2026-11-28", 5)))).Should().ThrowAsync<DbException>();
+			(await CountAsync("DepartmentTasks", 77)).Should().Be(4);
+		}
+
+		[Test]
+		public async Task The_timeline_reads_oldest_first_and_sent_steps_list_each_reminder_and_rung_once()
+		{
+			var first = NewTask(77, DepartmentTaskStates.Open, 10, 1);
+			var second = NewTask(77, DepartmentTaskStates.Open, 10, 2);
+			var elsewhere = NewTask(88, DepartmentTaskStates.Open, 10, 3);
+			await WriteAsync(async r =>
+			{
+				await r.InsertAsync(first); await r.InsertAsync(second);
+				await r.InsertAsync(NewEvent(77, first.Id, DepartmentTaskEventKinds.Commented, 0, 5, "check the coupling"));
+				await r.InsertAsync(NewEvent(77, first.Id, DepartmentTaskEventKinds.Created, 0, 1));
+				await r.InsertAsync(NewEvent(77, first.Id, DepartmentTaskEventKinds.ReminderSent, (int)DepartmentTaskReminderSteps.DueSoon, 2));
+				await r.InsertAsync(NewEvent(77, first.Id, DepartmentTaskEventKinds.ReminderSent, (int)DepartmentTaskReminderSteps.Due, 3));
+				await r.InsertAsync(NewEvent(77, first.Id, DepartmentTaskEventKinds.Escalated, 1, 4));
+				await r.InsertAsync(NewEvent(77, second.Id, DepartmentTaskEventKinds.ReminderSent, (int)DepartmentTaskReminderSteps.DueSoon, 6));
+				await r.InsertAsync(NewEvent(77, second.Id, DepartmentTaskEventKinds.ReminderSent, (int)DepartmentTaskReminderSteps.DueSoon, 7));
+			});
+			await WriteAsync(async r =>
+			{
+				await r.InsertAsync(elsewhere);
+				await r.InsertAsync(NewEvent(88, elsewhere.Id, DepartmentTaskEventKinds.ReminderSent, (int)DepartmentTaskReminderSteps.Overdue, 8));
+			}, 88);
+			await WriteAsync(async r =>
+			{
+				var timeline = await r.EventsForTaskAsync(77, first.Id);
+				timeline.Select(x => (DepartmentTaskEventKinds)x.Kind).Should().Equal(DepartmentTaskEventKinds.Created, DepartmentTaskEventKinds.ReminderSent,
+					DepartmentTaskEventKinds.ReminderSent, DepartmentTaskEventKinds.Escalated, DepartmentTaskEventKinds.Commented);
+				timeline.Last().Content.Should().Contain("check the coupling");
+				(await r.EventsForTaskAsync(77, first.Id, 2)).Should().HaveCount(2);
+				(await r.EventsForTaskAsync(88, first.Id)).Should().BeEmpty("another department never reads the timeline");
+				(await r.SentStepsAsync(77, new[] { first.Id, second.Id, elsewhere.Id })).Should().BeEquivalentTo(new[]
+				{
+					(first.Id, (int)DepartmentTaskEventKinds.ReminderSent, 1), (first.Id, (int)DepartmentTaskEventKinds.ReminderSent, 2),
+					(first.Id, (int)DepartmentTaskEventKinds.Escalated, 1), (second.Id, (int)DepartmentTaskEventKinds.ReminderSent, 1)
+				});
+				(await r.SentStepsAsync(77, Array.Empty<string>())).Should().BeEmpty();
+			});
+		}
+
+		[Test]
+		public async Task The_last_notified_state_is_set_once_per_transition_and_the_gate_save_never_clears_it()
+		{
+			var states = States();
+			(await states.TrySetLastNotifiedStateAsync(4201, null, 1)).Should().BeFalse("no state row yet");
+			await states.SaveForDepartmentAsync(new WorkforceProAddonState { DepartmentId = 4201, Packs = 2, UpdatedOn = At(0) });
+			await states.SaveForDepartmentAsync(new WorkforceProAddonState { DepartmentId = 4202, Packs = 1, UpdatedOn = At(0) });
+			(await states.GetForDepartmentAsync(4201)).LastNotifiedState.Should().BeNull();
+
+			(await states.TrySetLastNotifiedStateAsync(4201, null, 1)).Should().BeTrue("the first sweep records the state");
+			(await states.TrySetLastNotifiedStateAsync(4201, null, 2)).Should().BeFalse("another sweep already recorded it");
+			(await states.TrySetLastNotifiedStateAsync(4201, 2, 3)).Should().BeFalse("the stored state is 1");
+			(await states.TrySetLastNotifiedStateAsync(4201, 1, 2)).Should().BeTrue();
+			(await states.GetForDepartmentAsync(4201)).LastNotifiedState.Should().Be(2);
+			(await states.GetForDepartmentAsync(4202)).LastNotifiedState.Should().BeNull("only that department's row changed");
+
+			var row = await states.GetForDepartmentAsync(4201);
+			row.Packs = 3; row.LastNotifiedState = null; row.UpdatedOn = At(10);
+			await states.SaveForDepartmentAsync(row);
+			var saved = await states.GetForDepartmentAsync(4201);
+			saved.Packs.Should().Be(3); saved.LastNotifiedState.Should().Be(2, "only the compare-and-set writes it");
+
+			(await states.DepartmentIdsAsync(0)).Should().Equal(4201, 4202);
+			(await states.DepartmentIdsAsync(4201)).Should().Equal(4202);
+			(await states.DepartmentIdsAsync(0, 1)).Should().Equal(4201);
+		}
+
+		[Test]
+		public async Task Department_cleanup_removes_the_task_tables_for_that_department_only()
+		{
+			foreach (var department in new[] { 77, 88 })
+			{
+				var task = NewTask(department, DepartmentTaskStates.Open, 10, 1);
+				await WriteAsync(async r =>
+				{
+					await r.InsertAsync(new DepartmentTaskCategory { Id = Guid.NewGuid().ToString("D"), DepartmentId = department, CreatedOn = At(0), Name = "Maintenance", UpdatedOn = At(0) });
+					await r.InsertAsync(task);
+					await r.InsertAsync(NewEvent(department, task.Id, DepartmentTaskEventKinds.Created, 0, 1));
+				}, department);
+			}
+			await using (var db = Connect(_connection))
+			{
+				await db.OpenAsync();
+				await using var transaction = await db.BeginTransactionAsync();
+				await UnlinkedDepartmentCleanup.DeleteWithinTransactionAsync(db, transaction, 77, _type);
+				await transaction.CommitAsync();
+			}
+			// The task tables (M0428); the review tables of M0429 are checked by ChecklistReviewsDatabaseTests.
+			foreach (var table in new[] { "DepartmentTaskCategories", "DepartmentTasks", "DepartmentTaskEvents" })
+			{
+				(await CountAsync(table, 77)).Should().Be(0, table);
+				(await CountAsync(table, 88)).Should().Be(1, table);
+			}
+		}
+
+		[Test]
+		public async Task The_migration_reruns_as_a_no_op_rolls_back_and_applies_again()
+		{
+			var runner = _runner.GetRequiredService<IMigrationRunner>();
+			runner.Up(Tasks());
+			await using (var db = Connect(_connection))
+				(await db.ExecuteScalarAsync<int>($"SELECT COUNT(1) FROM {Q("FeatureFlags")} WHERE {Q("FlagKey")} = 'Workforce.Tasks'")).Should().Be(1);
+
+			runner.Down(Tasks());
+			await using (var db = Connect(_connection))
+			{
+				var tables = IsPostgres
+					? "SELECT COUNT(1) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('departmenttaskcategories', 'departmenttasks', 'departmenttaskevents')"
+					: "SELECT COUNT(1) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME IN ('DepartmentTaskCategories', 'DepartmentTasks', 'DepartmentTaskEvents')";
+				(await db.ExecuteScalarAsync<int>(tables)).Should().Be(0);
+				var column = IsPostgres
+					? "SELECT COUNT(1) FROM information_schema.columns WHERE table_name = 'workforceproaddonstates' AND column_name = 'lastnotifiedstate'"
+					: "SELECT COUNT(1) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'WorkforceProAddonStates' AND COLUMN_NAME = 'LastNotifiedState'";
+				(await db.ExecuteScalarAsync<int>(column)).Should().Be(0);
+				(await db.ExecuteScalarAsync<int>($"SELECT COUNT(1) FROM {Q("FeatureFlags")} WHERE {Q("FlagKey")} = 'Workforce.Tasks'")).Should().Be(0);
+			}
+
+			runner.Up(Tasks());
+			await WriteAsync(r => r.InsertAsync(NewTask(77, DepartmentTaskStates.Open, 10, 1)));
+			(await CountAsync("DepartmentTasks", 77)).Should().Be(1);
+		}
+	}
+
+	/// <summary>The M0428 pair agrees with the model without a database.</summary>
+	[TestFixture]
+	public class DepartmentTasksMigrationContractTests
+	{
+		[Test]
+		public void Both_dialects_take_the_same_number_and_seed_the_tasks_flag()
+		{
+			M0428_AddDepartmentTasks.FlagKey.Should().Be(FeatureFlagKeys.WorkforceTasks).And.Be(M0428_AddDepartmentTasksPg.FlagKey);
+			((MigrationAttribute)Attribute.GetCustomAttribute(typeof(M0428_AddDepartmentTasks), typeof(MigrationAttribute))).Version.Should().Be(428);
+			((MigrationAttribute)Attribute.GetCustomAttribute(typeof(M0428_AddDepartmentTasksPg), typeof(MigrationAttribute))).Version.Should().Be(428);
+		}
+	}
+}

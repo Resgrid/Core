@@ -31,6 +31,12 @@ namespace Resgrid.Model.Services
 
 		Task<int> DeleteDraftAsync(int departmentId, string recordId, CancellationToken cancellationToken = default);
 
+		/// <summary>
+		/// Stores the working draft's computed (ActivityDigest) values that are not stored yet, computed now (finalize, inside the caller's
+		/// transaction, before the revision is written): the references and counts then become part of the revision and its checksum.
+		/// </summary>
+		Task<int> FreezeComputedValuesAsync(int departmentId, string recordId, RmsRecordDefinitionVersion version, CancellationToken cancellationToken = default);
+
 		/// <summary>Searchable, non-protected, non-restricted text for the search projection (RMS plan section 5.10).</summary>
 		string ToSearchText(RecordDefinitionSchema schema, RecordValueSet values);
 

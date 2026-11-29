@@ -51,7 +51,19 @@ namespace Resgrid.Model
 		CountrySubdivision = 21,
 		CallReference = 22,
 		InventoryReference = 23,
-		ChecklistWorkOrderReference = 24
+		ChecklistWorkOrderReference = 24,
+		/// <summary>
+		/// Workforce Pro SM10b: a Workforce Pro task (the cell holds the task id, validated to be a task of the same department, with the task's
+		/// number as its snapshot). Pages render the task's live number, title and state with a link for members who may see it; search and PDFs
+		/// print the number. The field is free template content: without Workforce Pro the cell stays empty and shows no "Create task".
+		/// </summary>
+		TaskReference = 25,
+		/// <summary>
+		/// Workforce Pro SM12: a read-only, server-computed field (the shift log's activity digest, open tasks carried, handover sign-off and
+		/// acknowledgement, crew; the kind is the field's ReferenceType). Never accepted from input: while the record is a draft the value is
+		/// computed on read, at finalize it is stored as references and counts (JSON, no module text) and becomes part of the revision.
+		/// </summary>
+		ActivityDigest = 26
 	}
 
 	/// <summary>Field classification (RMS plan section 5.9.2). Restricted gates on RecordRestricted_View; Protected is sealed under ADP once cataloged.</summary>

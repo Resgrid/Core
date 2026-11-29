@@ -4124,4 +4124,97 @@
   <data name="W.equipment.due.Incomplete" xml:space="preserve">
     <value>Certaines classes comptent trop d’équipements pour être comptées ici. Ouvrez la liste complète des échéances.</value>
   </data>
+  <data name="W.tasks.mine.Title" xml:space="preserve">
+    <value>Mes tâches</value>
+  </data>
+  <data name="W.tasks.mine.Description" xml:space="preserve">
+    <value>Vos tâches Workforce Pro ouvertes, qui vous sont attribuées ou attendent dans vos rôles, groupes et unités, les retards en premier.</value>
+  </data>
+  <data name="W.tasks.mine.Empty" xml:space="preserve">
+    <value>Aucune tâche ouverte pour vous.</value>
+  </data>
+  <data name="W.tasks.mine.OpenTasks" xml:space="preserve">
+    <value>Ouvrir mes tâches</value>
+  </data>
+  <data name="W.tasks.mine.Untitled" xml:space="preserve">
+    <value>Tâche sans titre</value>
+  </data>
+  <data name="W.tasks.mine.State1" xml:space="preserve">
+    <value>Ouverte</value>
+  </data>
+  <data name="W.tasks.mine.State2" xml:space="preserve">
+    <value>En cours</value>
+  </data>
+  <data name="W.tasks.mine.State3" xml:space="preserve">
+    <value>Bloquée</value>
+  </data>
+  <data name="W.tasks.mine.State4" xml:space="preserve">
+    <value>Terminée, en attente de vérification</value>
+  </data>
+  <data name="W.tasks.mine.State5" xml:space="preserve">
+    <value>Vérifiée</value>
+  </data>
+  <data name="W.tasks.mine.State6" xml:space="preserve">
+    <value>Annulée</value>
+  </data>
+  <data name="W.tasks.mine.Priority3" xml:space="preserve">
+    <value>Priorité haute</value>
+  </data>
+  <data name="W.tasks.mine.Priority4" xml:space="preserve">
+    <value>Urgente</value>
+  </data>
+  <data name="W.tasks.mine.Unclaimed" xml:space="preserve">
+    <value>Non prise en charge</value>
+  </data>
+  <data name="W.tasks.mine.OverdueOn" xml:space="preserve">
+    <value>En retard depuis {0}</value>
+  </data>
+  <data name="W.tasks.mine.DueOn" xml:space="preserve">
+    <value>Échéance {0}</value>
+  </data>
+  <data name="W.tasks.mine.ReadOnly" xml:space="preserve">
+    <value>Lecture seule : Workforce Pro a expiré</value>
+  </data>
+  <data name="W.tasks.mine.SeeAll" xml:space="preserve">
+    <value>Voir toutes mes tâches</value>
+  </data>
+  <data name="W.tasks.overdue.Title" xml:space="preserve">
+    <value>Tableau des tâches</value>
+  </data>
+  <data name="W.tasks.overdue.Description" xml:space="preserve">
+    <value>Tâches en retard, bloquées et sans responsable de tout le service, et celles en attente de vérification. Pour les gestionnaires de tâches.</value>
+  </data>
+  <data name="W.tasks.overdue.ReadOnly" xml:space="preserve">
+    <value>Workforce Pro a expiré : le tableau des tâches n'est pas disponible.</value>
+  </data>
+  <data name="W.tasks.overdue.SeatMissing" xml:space="preserve">
+    <value>Le tableau des tâches nécessite une licence Workforce Pro pour vous.</value>
+  </data>
+  <data name="W.tasks.overdue.NotManager" xml:space="preserve">
+    <value>Le tableau des tâches est réservé aux gestionnaires de tâches.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenTasks" xml:space="preserve">
+    <value>Ouvrir mes tâches</value>
+  </data>
+  <data name="W.tasks.overdue.Empty" xml:space="preserve">
+    <value>Aucune tâche ouverte dans le service.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenBoard" xml:space="preserve">
+    <value>Ouvrir le tableau des tâches</value>
+  </data>
+  <data name="W.tasks.overdue.Overdue" xml:space="preserve">
+    <value>En retard</value>
+  </data>
+  <data name="W.tasks.overdue.Blocked" xml:space="preserve">
+    <value>Bloquées</value>
+  </data>
+  <data name="W.tasks.overdue.NeedsOwner" xml:space="preserve">
+    <value>Sans responsable</value>
+  </data>
+  <data name="W.tasks.overdue.AwaitingVerification" xml:space="preserve">
+    <value>En attente de vérification</value>
+  </data>
+  <data name="W.tasks.overdue.OpenCount" xml:space="preserve">
+    <value>{0} ouvertes au total</value>
+  </data>
 </root>

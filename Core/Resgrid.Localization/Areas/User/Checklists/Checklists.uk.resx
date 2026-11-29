@@ -755,4 +755,37 @@
     <value>Допомагає вести облік для: {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CreateTaskOnFail" xml:space="preserve">
+    <value>Відкрити завдання Workforce Pro у разі невдачі</value>
+  </data>
+  <data name="TaskCategory" xml:space="preserve">
+    <value>Категорія завдання</value>
+  </data>
+  <data name="TaskCategoryNone" xml:space="preserve">
+    <value>Без категорії</value>
+  </data>
+  <data name="TaskCategoryUnavailable" xml:space="preserve">
+    <value>Більше не доступно</value>
+  </data>
+  <data name="TaskAudience" xml:space="preserve">
+    <value>Завдання для</value>
+  </data>
+  <data name="TaskAudienceSubmitter" xml:space="preserve">
+    <value>Учасник, який подав виконання</value>
+  </data>
+  <data name="TaskAudienceChecklistAssignee" xml:space="preserve">
+    <value>Призначений виконавець чек-листа</value>
+  </data>
+  <data name="TaskAudienceRole" xml:space="preserve">
+    <value>Роль</value>
+  </data>
+  <data name="TaskAudienceRoleId" xml:space="preserve">
+    <value>Роль</value>
+  </data>
+  <data name="TaskFailureHelp" xml:space="preserve">
+    <value>Невдала відповідь відкриває одне завдання з приміткою відповіді як приватним описом, поки Workforce Pro активний. Для виконань, поданих без нього, нічого не відкривається.</value>
+  </data>
+  <data name="TaskAudienceRoleRequired" xml:space="preserve">
+    <value>Виберіть роль, для якої призначено завдання.</value>
+  </data>
 </root>

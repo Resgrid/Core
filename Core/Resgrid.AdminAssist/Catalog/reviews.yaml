@@ -1,0 +1,246 @@
+{
+  "Version": "2026.09.25.2",
+  "Areas": [],
+  "Settings": [],
+  "Capabilities": [
+    {
+      "Id": "checklist-review-policy",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.checklist-review-policy",
+      "PurposeKey": "FeaturePurpose.checklist-review-policy",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.checklist-review-policy",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "Checklists",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Reviews"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        },
+        {
+          "Kind": "module",
+          "Id": "Checklists"
+        },
+        {
+          "Kind": "permission",
+          "Id": "ManageChecklists"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/supervisor-review/#set-a-review-policy"
+    },
+    {
+      "Id": "my-reviews",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.my-reviews",
+      "PurposeKey": "FeaturePurpose.my-reviews",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.my-reviews",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "Reviews",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Reviews"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/supervisor-review/#my-reviews"
+    },
+    {
+      "Id": "review-batch-acknowledge",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.review-batch-acknowledge",
+      "PurposeKey": "FeaturePurpose.review-batch-acknowledge",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.review-batch-acknowledge",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "Reviews",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Reviews"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/supervisor-review/#batch-acknowledge"
+    },
+    {
+      "Id": "checklist-correction-runs",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.checklist-correction-runs",
+      "PurposeKey": "FeaturePurpose.checklist-correction-runs",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.checklist-correction-runs",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "Reviews",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Reviews"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        },
+        {
+          "Kind": "module",
+          "Id": "Checklists"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/supervisor-review/#correction-runs"
+    },
+    {
+      "Id": "shift-log-schedules",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.shift-log-schedules",
+      "PurposeKey": "FeaturePurpose.shift-log-schedules",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.shift-log-schedules",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "ShiftLogs",
+        "Action": "Anchors"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.ShiftLog"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/shift-logs/#set-up-the-log-schedule"
+    },
+    {
+      "Id": "shift-log-handover",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.shift-log-handover",
+      "PurposeKey": "FeaturePurpose.shift-log-handover",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.shift-log-handover",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "ShiftLogs",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.ShiftLog"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/shift-logs/#handover"
+    },
+    {
+      "Id": "shift-log-digest",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.shift-log-digest",
+      "PurposeKey": "FeaturePurpose.shift-log-digest",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.shift-log-digest",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "ShiftLogs",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.ShiftLog"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/shift-logs/#the-activity-summary"
+    }
+  ],
+  "Rules": [],
+  "Packs": [],
+  "Articles": []
+}

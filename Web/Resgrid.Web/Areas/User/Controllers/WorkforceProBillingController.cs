@@ -190,6 +190,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 								Type = AuditLogTypes.WorkforceProPacksChanged,
 								Before = JsonConvert.SerializeObject(new { packs = current, monthly = quote.CurrentMonthly }),
 								After = JsonConvert.SerializeObject(new { packs, monthly = quote.NextMonthly, scheduledFor = packs > current ? null : status.PaidThroughUtc, chargedNow = result.AmountChargedNow }),
+								// The department's pack quantity: no member is the subject, so TargetUserId stays empty.
+								IpAddress = RequestIp(),
+								UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}".Trim(),
+								ServerName = Environment.MachineName,
 								Successful = true
 							});
 						}
@@ -203,6 +207,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			return RedirectToAction(nameof(Index), new { result = outcome });
+		}
+
+		/// <summary>The caller's address for the audit row; null when it cannot be read (the pack change has already been made).</summary>
+		private string RequestIp()
+		{
+			try { return Resgrid.Web.Helpers.IpAddressHelper.GetRequestIP(Request, true); }
+			catch (Exception) { return null; }
 		}
 	}
 }

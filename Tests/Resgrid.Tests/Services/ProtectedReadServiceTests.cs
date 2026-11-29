@@ -415,7 +415,15 @@ namespace Resgrid.Tests.Services
 				// SignatureRequestSigner.ExternalNameForDisplay (REDACTED without a grant) and never decrypted by the unattended evidence.
 				"CallProtocols", "SignatureRequestSigners", "SignatureRecords", "SignatureCaptures",
 				// Step-through notes (M0403, catalog v39): read with ContentProtectedFields.StepNotes in ProtocolStepThroughService.RevealNotesAsync.
-				"CallProtocolStepNotes"
+				"CallProtocolStepNotes",
+				// Workforce Pro SM10 tasks (M0428, catalog v40): task and timeline Content use WorkforceTables.Fields<T>() through the
+				// generic protected resolver. Categories are configuration and unbound.
+				"DepartmentTasks", "DepartmentTaskEvents",
+				// Workforce Pro SM11 review comments (catalog v40): ChecklistReviewActions Content through WorkforceTables.Fields<T>().
+				"ChecklistReviewActions",
+				// Workforce Pro SM10b (M0431, catalog v40): the recurrence's and a file's Content through WorkforceTables.Fields<T>(), a file's
+				// Data through ResolveRecordsBinaryForReadAsync (departmenttaskfiles.data) in DepartmentTasksService.GetFileAsync.
+				"DepartmentTaskRecurrences", "DepartmentTaskFiles"
 			};
 			// Incident Back Office, catalogs v34-v36: read through IncidentProtectionSeam with the generated
 			// IncidentBackOfficeProtectedFields accessor map of each table (IIncidentLedgerService<T>.GetAsync with reveal).

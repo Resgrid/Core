@@ -3530,4 +3530,91 @@
   <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
     <value>Обслуговування одиниці майна зареєстровано</value>
   </data>
+  <data name="AuditLogTypeDepartmentTaskCategoryChanged" xml:space="preserve">
+    <value>Категорію завдання змінено</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReassigned" xml:space="preserve">
+    <value>Завдання перепризначено</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskCancelledByManager" xml:space="preserve">
+    <value>Завдання скасовано керівником</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReopened" xml:space="preserve">
+    <value>Завдання знову відкрито</value>
+  </data>
+  <data name="AuditLogTypeWorkforceProStateChanged" xml:space="preserve">
+    <value>Стан Workforce Pro змінено</value>
+  </data>
+  <data name="PermWorkforceProSectionHeader" xml:space="preserve">
+    <value>Workforce Pro</value>
+  </data>
+  <data name="PermWorkforceProSectionNote" xml:space="preserve">
+    <value>Ці дозволи діють лише тоді, коли доповнення Workforce Pro підрозділу активне, і учасникові також потрібне місце Workforce Pro.</value>
+  </data>
+  <data name="PermRecordsManageTasksLabel" xml:space="preserve">
+    <value>Керування завданнями</value>
+  </data>
+  <data name="PermRecordsManageTasksNote" xml:space="preserve">
+    <value>Створення завдань для інших, перепризначення, скасування або повторне відкриття чужих завдань, перевірка виконаних завдань і ведення дошки завдань (Workforce Pro; учасникові також потрібне місце Workforce Pro). Без цього дозволу учасники створюють завдання для себе й виконують доручені їм завдання.</value>
+  </data>
+  <data name="AuditLogsDateFromLabel" xml:space="preserve">
+    <value>З</value>
+  </data>
+  <data name="AuditLogsDateToLabel" xml:space="preserve">
+    <value>По</value>
+  </data>
+  <data name="AuditLogsExportCsv" xml:space="preserve">
+    <value>Експорт CSV</value>
+  </data>
+  <data name="AuditLogsFilterHelp" xml:space="preserve">
+    <value>Фільтруйте за типом аудиту та датою (час підрозділу). «Експорт CSV» завантажує до 50 000 відповідних записів, від найновіших.</value>
+  </data>
+  <data name="AuditLogsColumnId" xml:space="preserve">
+    <value>ID аудиту</value>
+  </data>
+  <data name="AuditLogsColumnTimestampUtc" xml:space="preserve">
+    <value>Позначка часу (UTC)</value>
+  </data>
+  <data name="AuditLogsColumnUserId" xml:space="preserve">
+    <value>ID користувача</value>
+  </data>
+  <data name="AuditLogsColumnTargetUserId" xml:space="preserve">
+    <value>ID користувача, якого це стосується</value>
+  </data>
+  <data name="AuditLogsColumnIpAddress" xml:space="preserve">
+    <value>IP-адреса</value>
+  </data>
+  <data name="AuditLogsColumnData" xml:space="preserve">
+    <value>Дані</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewPolicyChanged" xml:space="preserve">
+    <value>Правило перевірки контрольного списку змінено</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewApproved" xml:space="preserve">
+    <value>Проходження контрольного списку затверджено</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewReturned" xml:space="preserve">
+    <value>Проходження контрольного списку повернуто на виправлення</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewsBatchAcknowledged" xml:space="preserve">
+    <value>Проходження контрольних списків підтверджено</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskRecurrenceChanged" xml:space="preserve">
+    <value>Повторюване завдання змінено</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskPromoted" xml:space="preserve">
+    <value>Завдання перетворено на наряд</value>
+  </data>
+  <data name="AuditLogTypeShiftLogAnchorChanged" xml:space="preserve">
+    <value>Розклад журналу зміни змінено</value>
+  </data>
+  <data name="AuditLogTypeShiftLogFinalized" xml:space="preserve">
+    <value>Журнал зміни завершено</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReopened" xml:space="preserve">
+    <value>Журнал зміни відкрито знову</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
+    <value>Журнал зміни переглянуто</value>
+  </data>
 </root>

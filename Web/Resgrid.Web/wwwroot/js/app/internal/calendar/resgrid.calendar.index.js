@@ -28,7 +28,7 @@ var resgrid;
                     dayMaxEvents: true,   // show "+N more" when too many events
                     events: {
                         url: resgrid.absoluteBaseUrl + '/User/Calendar/GetV2CalendarEntriesForCal',
-                        extraParams: function () { return { includeChecklists: document.getElementById('include-checklists')?.checked === true }; },
+                        extraParams: function () { return { includeChecklists: document.getElementById('include-checklists')?.checked === true, includeTasks: document.getElementById('include-tasks')?.checked === true }; },
                         failure: function () {
                             console.error('Failed to load calendar events.');
                         }
@@ -57,6 +57,8 @@ var resgrid;
 
                 calendarInstance.render();
                 document.getElementById('include-checklists')?.addEventListener('change', function () { calendarInstance.refetchEvents(); });
+                // Workforce Pro: the member's due tasks (only rendered while Tasks is offered).
+                document.getElementById('include-tasks')?.addEventListener('change', function () { calendarInstance.refetchEvents(); });
                 // Scheduled calls (Calls -> Scheduled Calls calendar feed): a second source, only fetched while the box is ticked.
                 document.getElementById('include-scheduled-calls')?.addEventListener('change', function () {
                     var source = calendarInstance.getEventSourceById('scheduledCalls');

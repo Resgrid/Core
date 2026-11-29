@@ -102,7 +102,9 @@ namespace Resgrid.Services.Records
 			try
 			{
 				if (string.IsNullOrWhiteSpace(userId)) return false;
-				var descriptor = RecordPermissionCatalog.Get(permissionType);
+				// Records descriptors first (unchanged); the Workforce Pro catalog's (Manage tasks) are evaluated by the same rule, with their
+				// own no-row default (department and group admins), so a dashboard gate can name them.
+				var descriptor = RecordPermissionCatalog.Get(permissionType) ?? WorkforceProPermissionCatalog.Get(permissionType);
 				if (descriptor == null) return false;
 				var member = await _departmentsService.GetDepartmentMemberAsync(userId, departmentId, true);
 				if (member == null || member.IsDeleted || member.IsDisabled.GetValueOrDefault()) return false;

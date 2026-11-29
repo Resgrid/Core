@@ -485,6 +485,98 @@ namespace Resgrid.Model.Events
 					V("State", "string", "Requested, Signed, Declined or Lapsed", "Requested"),
 					V("ActorUserId", "string", "The member who caused it (empty for the scheduled worker)", Officer),
 					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			// Workforce Pro (shifts plan §12.2), payloads in Events/WorkforceProWorkflowEvents.cs.
+			new ContentWorkflowFamily("task_event", typeof(DepartmentTaskWorkflowEvent), "AssigneeUserId",
+				"Assigned, Overdue, Completed, Verified or Cancelled",
+				Map((WorkflowTriggerEventType.TaskAssigned, "Assigned"), (WorkflowTriggerEventType.TaskOverdue, "Overdue"),
+					(WorkflowTriggerEventType.TaskCompleted, "Completed"), (WorkflowTriggerEventType.TaskVerified, "Verified"),
+					(WorkflowTriggerEventType.TaskCancelled, "Cancelled")),
+				new[]
+				{
+					V("TaskId", "string", "Task ID", "3f2b1a4b-8e1c-4d7a-9c2d-7a904f3eb1d2"),
+					V("TaskNumber", "string", "The task's number as issued", "TSK-2026-000012"),
+					V("CategoryId", "string", "Category ID", "9c2d7a90-4f3e-4b1d-a26c-5a4e3f2b1a4b"),
+					V("CategoryName", "string", "The category's name", "Corrective action"),
+					V("Priority", "string", "Low, Normal, High or Urgent", "High"),
+					V("State", "string", "Open, InProgress, Blocked, Done, Verified or Cancelled", "Open"),
+					V("AudienceKind", "string", "Person, Role, Group or Unit", "Role"),
+					V("AudienceId", "string", "The member's user ID, or the role, group or unit ID", "12"),
+					V("AssigneeUserId", "string", "The member the task is with (empty for an unclaimed shared task)", Member),
+					V("DueOn", "datetime", "When it is due (UTC)", SampleDay.AddDays(1)),
+					V("SourceKind", "string", "Manual, ChecklistItem, RecordRow, InspectionViolation, Call or Recurrence", "Manual"),
+					V("SourceId", "string", "The source's ID (a checklist run, record, violation or call)", null),
+					V("CallId", "int", "The call it came from (0 when none)", 0),
+					V("WorkOrderId", "string", "Cancelled as Promoted: the work order it became", null),
+					V("RecurrenceId", "string", "The recurrence that created it", null),
+					V("CancelKind", "string", "Cancelled: Cancelled, Skipped or Promoted", null),
+					V("ActorUserId", "string", "The member who caused it (empty for the scheduled worker)", Officer),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			new ContentWorkflowFamily("checklist_review", typeof(ChecklistReviewWorkflowEvent), "ForUserId",
+				"Requested, Overdue, Acknowledged, Returned or Approved",
+				Map((WorkflowTriggerEventType.ChecklistReviewRequested, "Requested"), (WorkflowTriggerEventType.ChecklistReviewOverdue, "Overdue"),
+					(WorkflowTriggerEventType.ChecklistReviewAcknowledged, "Acknowledged"), (WorkflowTriggerEventType.ChecklistReturned, "Returned"),
+					(WorkflowTriggerEventType.ChecklistApproved, "Approved")),
+				new[]
+				{
+					V("ReviewId", "string", "Review ID", "5a4e3f2b-1a4b-4e8c-9d7a-904f3eb1d26c"),
+					V("CompletionId", "string", "The checklist run (completion) ID", "7a904f3e-b1d2-4c5a-8e3f-2b1a4b8e1c2d"),
+					V("DefinitionId", "string", "The checklist ID", "1a4b8e1c-2d7a-4904-af3e-b1d26c5a4e3f"),
+					V("VersionId", "string", "The checklist version ID", null),
+					V("OccurrenceId", "string", "The scheduled occurrence ID (empty for an on-demand run)", null),
+					V("ReviewState", "string", "Pending, Acknowledged, Returned or Approved", "Pending"),
+					V("ReviewPolicy", "string", "FailedOnly or All", "FailedOnly"),
+					V("ForUserId", "string", "The member it concerns: the reviewer when requested or overdue, the submitter otherwise", Member),
+					V("ReviewerUserId", "string", "The member who reviewed (empty while pending)", null),
+					V("SubmitterUserId", "string", "The member who submitted the run", Member),
+					V("ReviewDueOn", "datetime", "When the review is due (UTC)", SampleDay.AddHours(4)),
+					V("FailedItemCount", "int", "Failed items on the run", 1),
+					V("CorrectsCompletionId", "string", "A correction run: the returned run it corrects", null),
+					V("SignatureLevel", "int", "Approved: signature level (0 none, 1 attest, 2 step-up)", 0),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			new ContentWorkflowFamily("shift_log_event", typeof(ShiftLogWorkflowEvent), "SignedByUserId",
+				"Opened, HandoverSigned or HandoverAcknowledged",
+				Map((WorkflowTriggerEventType.ShiftLogOpened, "Opened"), (WorkflowTriggerEventType.ShiftLogHandoverSigned, "HandoverSigned"),
+					(WorkflowTriggerEventType.ShiftLogHandoverAcknowledged, "HandoverAcknowledged")),
+				new[]
+				{
+					V("RecordId", "string", "The log's record ID", "2b1a4b8e-1c2d-47a9-84f3-eb1d26c5a4e3"),
+					V("AnchorId", "string", "The log schedule (anchor) ID", "6c5a4e3f-2b1a-4b8e-9c2d-7a904f3eb1d2"),
+					V("AnchorKind", "string", "ShiftGroup or DailyGroup", "ShiftGroup"),
+					V("ShiftId", "int", "Shift ID (0 for a daily group log)", 12),
+					V("ShiftDayId", "int", "Shift day ID (0 for a daily group log)", 340),
+					V("GroupId", "int", "Group ID", 4),
+					V("WindowStart", "datetime", "The log's window start (UTC)", SampleDay),
+					V("WindowEnd", "datetime", "The log's window end (UTC)", SampleDay.AddHours(12)),
+					V("EntryCount", "int", "Log entries so far", 3),
+					V("OpenTasksCarried", "int", "Open tasks carried over at handover", 1),
+					V("SignedByUserId", "string", "The member who signed the handover off (empty when opened)", Member),
+					V("AcknowledgedByUserId", "string", "The member who acknowledged the handover", null),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			new ContentWorkflowFamily("workforce_pro_admin", typeof(WorkforceProAdminWorkflowEvent), "UserId",
+				"GraceStarted, AddonLapsed, AddonReactivated or SeatsChanged",
+				Map((WorkflowTriggerEventType.WorkforceProGraceStarted, "GraceStarted"), (WorkflowTriggerEventType.WorkforceProAddonLapsed, "AddonLapsed"),
+					(WorkflowTriggerEventType.WorkforceProAddonReactivated, "AddonReactivated"), (WorkflowTriggerEventType.WorkforceProSeatsChanged, "SeatsChanged")),
+				new[]
+				{
+					V("LapseReason", "string", "Lapsed: RenewalCancelled, PaymentFailed, Refunded or Unknown", "PaymentFailed"),
+					V("LapsedSince", "datetime", "When the lapse began (UTC)", SampleDay.AddDays(-2)),
+					V("PaidThrough", "datetime", "The add-on's paid-through date (UTC)", SampleDay.AddDays(-9)),
+					V("GraceEndsOn", "datetime", "Grace started: when the dunning grace ends (UTC)", null),
+					V("Packs", "int", "Seat packs in force", 2),
+					V("PreviousPacks", "int", "The packs before (0 when not read)", 0),
+					V("SeatsAdded", "int", "Seats changed: member seats switched on (a count, never who)", 3),
+					V("SeatsRemoved", "int", "Seats changed: member seats switched off (a count, never who)", 0),
+					V("EnabledSeats", "int", "Seats changed: member seats in use afterwards (0 when not read)", 18),
+					V("UserId", "string", "The admin who changed the seats (empty otherwise)", null),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
 				})
 		};
 

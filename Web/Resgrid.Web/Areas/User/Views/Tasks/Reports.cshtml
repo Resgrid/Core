@@ -1,0 +1,118 @@
+@model Resgrid.Web.Areas.User.Models.Tasks.TaskReportView
+@using Resgrid.Model.DepartmentTasks
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@*
+    "Task completion and overdue" (Workforce Pro SM10b, ReportTypes.DepartmentTaskCompletion): per owner or category for a date range, with CSV
+    and Excel downloads. Counts only: the report never reads a task's description, notes or comments.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + localizer["Reports"];
+    ViewData["Title"] = localizer["CompletionReport"].Value;
+    ViewData["TaskSection"] = "Reports";
+    ViewData["Subtitle"] = localizer["CompletionReportSubtitle"].Value;
+    var filter = Model.Filter;
+    var report = Model.Report;
+    var byCategory = filter.GroupBy == (int)DepartmentTaskReportGroupings.Category;
+    var from = filter.From?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+    var until = filter.Until?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <form asp-action="Reports" method="get" class="rgw-filter" role="search" aria-label="@localizer["Filters"]">
+        <div class="row">
+            <div class="col-sm-6 col-md-3 form-group">
+                <label for="From">@localizer["ReportFrom"]</label>
+                <input type="date" name="From" id="From" class="form-control" value="@from" required />
+            </div>
+            <div class="col-sm-6 col-md-3 form-group">
+                <label for="Until">@localizer["ReportUntil"]</label>
+                <input type="date" name="Until" id="Until" class="form-control" value="@until" required />
+            </div>
+            <div class="col-sm-6 col-md-3 form-group">
+                <label for="GroupBy">@localizer["ReportGroupBy"]</label>
+                <select name="GroupBy" id="GroupBy" class="form-control">
+                    <option value="1" selected="@(!byCategory)">@localizer["ColOwner"]</option>
+                    <option value="2" selected="@byCategory">@localizer["ColCategory"]</option>
+                </select>
+            </div>
+        </div>
+        <div class="rgw-filter-actions">
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-filter" aria-hidden="true"></i> @localizer["Apply"]</button>
+            <a asp-action="ReportExport" asp-route-from="@from" asp-route-until="@until" asp-route-groupBy="@filter.GroupBy" asp-route-format="csv" class="btn btn-white btn-sm" id="report-csv"><i class="fa fa-file-text-o" aria-hidden="true"></i> @localizer["DownloadCsv"]</a>
+            <a asp-action="ReportExport" asp-route-from="@from" asp-route-until="@until" asp-route-groupBy="@filter.GroupBy" asp-route-format="xlsx" class="btn btn-white btn-sm" id="report-xlsx"><i class="fa fa-file-excel-o" aria-hidden="true"></i> @localizer["DownloadExcel"]</a>
+        </div>
+    </form>
+
+    <div class="ibox m-t">
+        <div class="ibox-content">
+            @if (report.Truncated)
+            {
+                <p class="text-warning" role="status"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @localizer["ReportTruncated"]</p>
+            }
+            @if (report.Rows.Count == 0)
+            {
+                <p class="text-muted">@localizer["ReportEmpty"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table" id="task-report">
+                        <caption class="sr-only">@localizer["CompletionReport"]</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">@localizer[byCategory ? "ColCategory" : "ColOwner"]</th>
+                                <th scope="col" class="text-right">@localizer["ReportCreated"]</th>
+                                <th scope="col" class="text-right">@localizer["ReportDue"]</th>
+                                <th scope="col" class="text-right">@localizer["ReportCompleted"]</th>
+                                <th scope="col" class="text-right">@localizer["ReportOnTime"]</th>
+                                <th scope="col" class="text-right">@localizer["ReportLate"]</th>
+                                <th scope="col" class="text-right">@localizer["Overdue"]</th>
+                                <th scope="col" class="text-right">@localizer["ReportCancelled"]</th>
+                                <th scope="col" class="text-right">@localizer["ReportAverageHours"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in report.Rows)
+                            {
+                                <tr class="@(row.Overdue > 0 ? "warning" : null)">
+                                    <th scope="row">@row.Label</th>
+                                    <td class="text-right">@row.Created</td>
+                                    <td class="text-right">@row.Due</td>
+                                    <td class="text-right">@row.Completed</td>
+                                    <td class="text-right">@row.CompletedOnTime</td>
+                                    <td class="text-right">@row.CompletedLate</td>
+                                    <td class="text-right @(row.Overdue > 0 ? "text-danger" : null)">@row.Overdue</td>
+                                    <td class="text-right">@row.Cancelled</td>
+                                    <td class="text-right">@(row.AverageHoursToComplete?.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) ?? "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th scope="row">@report.Total.Label</th>
+                                <td class="text-right"><strong>@report.Total.Created</strong></td>
+                                <td class="text-right"><strong>@report.Total.Due</strong></td>
+                                <td class="text-right"><strong>@report.Total.Completed</strong></td>
+                                <td class="text-right"><strong>@report.Total.CompletedOnTime</strong></td>
+                                <td class="text-right"><strong>@report.Total.CompletedLate</strong></td>
+                                <td class="text-right"><strong>@report.Total.Overdue</strong></td>
+                                <td class="text-right"><strong>@report.Total.Cancelled</strong></td>
+                                <td class="text-right"><strong>@(report.Total.AverageHoursToComplete?.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) ?? "-")</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <p class="text-muted small">@localizer["ReportHelp"]</p>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}
+@section Scripts { @await Html.PartialAsync("_Scripts") }

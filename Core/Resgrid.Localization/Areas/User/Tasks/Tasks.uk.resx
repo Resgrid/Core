@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Tasks" xml:space="preserve"><value>Завдання</value></data>
+  <data name="MyTasks" xml:space="preserve"><value>Мої завдання</value></data>
+  <data name="Board" xml:space="preserve"><value>Дошка</value></data>
+  <data name="Categories" xml:space="preserve"><value>Категорії</value></data>
+  <data name="NewTask" xml:space="preserve"><value>Нове завдання</value></data>
+  <data name="MyTasksSubtitle" xml:space="preserve"><value>Те, що призначено вам або чекає у ваших ролях, групах і підрозділах, і те, що ви доручили іншим.</value></data>
+  <data name="BoardSubtitle" xml:space="preserve"><value>Усі відкриті завдання підрозділу: прострочені, заблоковані, без власника або ті, що чекають на перевірку.</value></data>
+  <data name="CategoriesSubtitle" xml:space="preserve"><value>Категорії задають правила завершення, нагадування та ескалацію кожного завдання.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Потрібен Workforce Pro.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Термін дії Workforce Pro минув: завдання доступні лише для читання. Ви й надалі можете відкривати й читати кожне завдання, яке бачили раніше; нічого не можна додати чи змінити.</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Переглянути доповнення Workforce Pro</value></data>
+  <data name="Grace" xml:space="preserve"><value>Платіж за Workforce Pro не пройшов. Завдання працюють до {0}, поки платіж повторюється; після цього вони стануть доступними лише для читання, доки доповнення не буде оплачено.</value></data>
+  <data name="SeatMissing" xml:space="preserve"><value>Ви маєте дозвіл «Керування завданнями», але не маєте місця Workforce Pro, тож дошка й призначення завдань іншим вам недоступні. Попросіть адміністратора увімкнути для вас Workforce Pro.</value></data>
+  <data name="ManageSeats" xml:space="preserve"><value>Керувати місцями Workforce Pro</value></data>
+  <data name="BackToMyTasks" xml:space="preserve"><value>Назад до моїх завдань</value></data>
+  <data name="WorkforceProHelp" xml:space="preserve"><value>Завдання входять до доповнення Workforce Pro.</value></data>
+  <data name="State1" xml:space="preserve"><value>Відкрите</value></data>
+  <data name="State2" xml:space="preserve"><value>У роботі</value></data>
+  <data name="State3" xml:space="preserve"><value>Заблоковане</value></data>
+  <data name="State4" xml:space="preserve"><value>Виконане</value></data>
+  <data name="State5" xml:space="preserve"><value>Перевірене</value></data>
+  <data name="State6" xml:space="preserve"><value>Скасоване</value></data>
+  <data name="Priority1" xml:space="preserve"><value>Низький</value></data>
+  <data name="Priority2" xml:space="preserve"><value>Звичайний</value></data>
+  <data name="Priority3" xml:space="preserve"><value>Високий</value></data>
+  <data name="Priority4" xml:space="preserve"><value>Терміновий</value></data>
+  <data name="PriorityCategoryDefault" xml:space="preserve"><value>За замовчуванням категорії</value></data>
+  <data name="Audience1" xml:space="preserve"><value>Учасник</value></data>
+  <data name="Audience2" xml:space="preserve"><value>Роль</value></data>
+  <data name="Audience3" xml:space="preserve"><value>Група</value></data>
+  <data name="Audience4" xml:space="preserve"><value>Підрозділ</value></data>
+  <data name="Audience5" xml:space="preserve"><value>Екіпаж</value></data>
+  <data name="Audience6" xml:space="preserve"><value>Черговий екіпаж</value></data>
+  <data name="Myself" xml:space="preserve"><value>Я</value></data>
+  <data name="People" xml:space="preserve"><value>Люди</value></data>
+  <data name="Roles" xml:space="preserve"><value>Ролі</value></data>
+  <data name="Groups" xml:space="preserve"><value>Групи</value></data>
+  <data name="Units" xml:space="preserve"><value>Підрозділи</value></data>
+  <data name="DepartmentAdmins" xml:space="preserve"><value>Адміністратори підрозділу</value></data>
+  <data name="Source0" xml:space="preserve"><value>Створено вручну</value></data>
+  <data name="Source1" xml:space="preserve"><value>Пункт контрольного списку</value></data>
+  <data name="Source2" xml:space="preserve"><value>Рядок запису</value></data>
+  <data name="Source3" xml:space="preserve"><value>Порушення з інспекції</value></data>
+  <data name="Source4" xml:space="preserve"><value>Виклик</value></data>
+  <data name="Source5" xml:space="preserve"><value>Повторюване завдання</value></data>
+  <data name="Source6" xml:space="preserve"><value>Пожежне чергування</value></data>
+  <data name="Source7" xml:space="preserve"><value>Виведення з роботи</value></data>
+  <data name="Source8" xml:space="preserve"><value>Подальший супровід добробуту</value></data>
+  <data name="Event1" xml:space="preserve"><value>Створено</value></data>
+  <data name="Event2" xml:space="preserve"><value>Призначено</value></data>
+  <data name="Event3" xml:space="preserve"><value>Взято</value></data>
+  <data name="Event4" xml:space="preserve"><value>Звільнено</value></data>
+  <data name="Event5" xml:space="preserve"><value>Розпочато</value></data>
+  <data name="Event6" xml:space="preserve"><value>Заблоковано</value></data>
+  <data name="Event7" xml:space="preserve"><value>Розблоковано</value></data>
+  <data name="Event8" xml:space="preserve"><value>Коментар</value></data>
+  <data name="Event9" xml:space="preserve"><value>Додано файл</value></data>
+  <data name="Event10" xml:space="preserve"><value>Завершено</value></data>
+  <data name="Event11" xml:space="preserve"><value>Повернуто</value></data>
+  <data name="Event12" xml:space="preserve"><value>Перевірено</value></data>
+  <data name="Event13" xml:space="preserve"><value>Скасовано</value></data>
+  <data name="Event14" xml:space="preserve"><value>Знову відкрито</value></data>
+  <data name="Event15" xml:space="preserve"><value>Змінено термін</value></data>
+  <data name="Event16" xml:space="preserve"><value>Надіслано нагадування</value></data>
+  <data name="Event17" xml:space="preserve"><value>Ескальовано</value></data>
+  <data name="Event18" xml:space="preserve"><value>Перетворено на наряд</value></data>
+  <data name="Event19" xml:space="preserve"><value>Власник став неактивним</value></data>
+  <data name="EventStep" xml:space="preserve"><value>Крок {0}</value></data>
+  <data name="Reminder1" xml:space="preserve"><value>Скоро термін</value></data>
+  <data name="Reminder2" xml:space="preserve"><value>Термін настав</value></data>
+  <data name="Reminder3" xml:space="preserve"><value>Прострочено</value></data>
+  <data name="Overdue" xml:space="preserve"><value>Прострочено</value></data>
+  <data name="NeedsOwner" xml:space="preserve"><value>Потрібен власник</value></data>
+  <data name="AwaitingVerification" xml:space="preserve"><value>Очікує перевірки</value></data>
+  <data name="Unclaimed" xml:space="preserve"><value>Не взято</value></data>
+  <data name="NoDueDate" xml:space="preserve"><value>Без терміну</value></data>
+  <data name="NoCategory" xml:space="preserve"><value>Без категорії</value></data>
+  <data name="LaneMine" xml:space="preserve"><value>Призначені мені</value></data>
+  <data name="LaneMyAudiences" xml:space="preserve"><value>Мої ролі, групи й підрозділи</value></data>
+  <data name="LaneMyAudiencesHelp" xml:space="preserve"><value>Не взяті завдання для ролі, групи чи підрозділу, до яких ви належите. Візьміть одне, щоб виконати його.</value></data>
+  <data name="LaneCreatedByMe" xml:space="preserve"><value>Створені мною</value></data>
+  <data name="LaneRecordWork" xml:space="preserve"><value>Робота із записами</value></data>
+  <data name="LaneRecordWorkHelp" xml:space="preserve"><value>Призначена вам робота із записами. Вона виконується в самому записі.</value></data>
+  <data name="EmptyMine" xml:space="preserve"><value>Наразі вам нічого не призначено.</value></data>
+  <data name="EmptyMyAudiences" xml:space="preserve"><value>Жодне не взяте завдання не чекає на ваші ролі, групи чи підрозділи.</value></data>
+  <data name="EmptyCreatedByMe" xml:space="preserve"><value>Ніщо з того, що ви доручили іншим, не залишилося відкритим.</value></data>
+  <data name="EmptyRecordWork" xml:space="preserve"><value>Жодна робота із записами на вас не чекає.</value></data>
+  <data name="OpenRecord" xml:space="preserve"><value>Відкрити запис</value></data>
+  <data name="ShowingFirst" xml:space="preserve"><value>Показано {0} з {1}.</value></data>
+  <data name="Purpose.complete" xml:space="preserve"><value>Заповнити</value></data>
+  <data name="Purpose.review" xml:space="preserve"><value>Переглянути</value></data>
+  <data name="Purpose.correct" xml:space="preserve"><value>Виправити</value></data>
+  <data name="Purpose.attach" xml:space="preserve"><value>Долучити</value></data>
+  <data name="Purpose.acknowledge" xml:space="preserve"><value>Підтвердити</value></data>
+  <data name="RecordState1" xml:space="preserve"><value>Відкрите</value></data>
+  <data name="RecordState2" xml:space="preserve"><value>Підтверджено</value></data>
+  <data name="ColTask" xml:space="preserve"><value>Завдання</value></data>
+  <data name="ColState" xml:space="preserve"><value>Стан</value></data>
+  <data name="ColPriority" xml:space="preserve"><value>Пріоритет</value></data>
+  <data name="ColDue" xml:space="preserve"><value>Термін</value></data>
+  <data name="ColFor" xml:space="preserve"><value>Для</value></data>
+  <data name="ColOwner" xml:space="preserve"><value>Взяв</value></data>
+  <data name="ColActions" xml:space="preserve"><value>Дії</value></data>
+  <data name="ColRecord" xml:space="preserve"><value>Запис</value></data>
+  <data name="ColPurpose" xml:space="preserve"><value>Мета</value></data>
+  <data name="ColCategory" xml:space="preserve"><value>Категорія</value></data>
+  <data name="ColDueSoon" xml:space="preserve"><value>Нагадування до терміну (хвилини)</value></data>
+  <data name="OpenWork" xml:space="preserve"><value>Відкрита робота</value></data>
+  <data name="Filters" xml:space="preserve"><value>Фільтри</value></data>
+  <data name="FilterState" xml:space="preserve"><value>Стан</value></data>
+  <data name="FilterAllOpen" xml:space="preserve"><value>Уся відкрита робота</value></data>
+  <data name="FilterCategory" xml:space="preserve"><value>Категорія</value></data>
+  <data name="FilterAnyCategory" xml:space="preserve"><value>Будь-яка категорія</value></data>
+  <data name="FilterAudience" xml:space="preserve"><value>Для кого</value></data>
+  <data name="FilterAnyAudience" xml:space="preserve"><value>Будь-хто</value></data>
+  <data name="FilterOverdueOnly" xml:space="preserve"><value>Лише прострочені</value></data>
+  <data name="FilterNeedsOwner" xml:space="preserve"><value>Лише без власника</value></data>
+  <data name="Apply" xml:space="preserve"><value>Застосувати</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Скинути фільтри</value></data>
+  <data name="EmptyBoard" xml:space="preserve"><value>Жодне завдання не відповідає цим фільтрам.</value></data>
+  <data name="NeedsOwnerLimited" xml:space="preserve"><value>Завдання без власника серед перших {0} відкритих завдань.</value></data>
+  <data name="Previous" xml:space="preserve"><value>Попередня</value></data>
+  <data name="Next" xml:space="preserve"><value>Наступна</value></data>
+  <data name="PageRange" xml:space="preserve"><value>Завдання {0}–{1} з {2}</value></data>
+  <data name="Details" xml:space="preserve"><value>Подробиці</value></data>
+  <data name="Number" xml:space="preserve"><value>Номер</value></data>
+  <data name="CreatedOn" xml:space="preserve"><value>Створено</value></data>
+  <data name="Source" xml:space="preserve"><value>Джерело</value></data>
+  <data name="Call" xml:space="preserve"><value>Виклик</value></data>
+  <data name="OpenCall" xml:space="preserve"><value>Відкрити виклик</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>Наряд</value></data>
+  <data name="OpenWorkOrder" xml:space="preserve"><value>Відкрити наряд</value></data>
+  <data name="Verification" xml:space="preserve"><value>Перевірка</value></data>
+  <data name="RequiresVerification" xml:space="preserve"><value>Потребує перевірки після виконання</value></data>
+  <data name="CompletedBy" xml:space="preserve"><value>Завершив</value></data>
+  <data name="VerifiedBy" xml:space="preserve"><value>Перевірив</value></data>
+  <data name="Description" xml:space="preserve"><value>Опис</value></data>
+  <data name="NoDescription" xml:space="preserve"><value>Без опису.</value></data>
+  <data name="Protected" xml:space="preserve"><value>Захищено</value></data>
+  <data name="ProtectedNote" xml:space="preserve"><value>Цей підрозділ захищає текст завдань. Розблокуйте захищені дані, щоб прочитати опис, нотатки й коментарі.</value></data>
+  <data name="ProtectedEdit" xml:space="preserve"><value>Розблокуйте захищені дані, щоб змінити опис цього завдання.</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Розблокувати захищені дані</value></data>
+  <data name="NoteRedacted" xml:space="preserve"><value>Захищена нотатка</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Хронологія</value></data>
+  <data name="NoTimeline" xml:space="preserve"><value>Ще нічого не записано.</value></data>
+  <data name="BlockedBecause" xml:space="preserve"><value>Заблоковано, тому що</value></data>
+  <data name="CompletionNote" xml:space="preserve"><value>Нотатка про завершення</value></data>
+  <data name="CancelledBecause" xml:space="preserve"><value>Скасовано, тому що</value></data>
+  <data name="Comment" xml:space="preserve"><value>Коментар</value></data>
+  <data name="AddComment" xml:space="preserve"><value>Додати коментар</value></data>
+  <data name="ActionsHeader" xml:space="preserve"><value>Що ви можете зробити</value></data>
+  <data name="NoActions" xml:space="preserve"><value>Наразі ви нічого не можете зробити з цим завданням.</value></data>
+  <data name="Claim" xml:space="preserve"><value>Взяти</value></data>
+  <data name="Release" xml:space="preserve"><value>Звільнити</value></data>
+  <data name="Start" xml:space="preserve"><value>Почати</value></data>
+  <data name="Block" xml:space="preserve"><value>Заблокувати</value></data>
+  <data name="Unblock" xml:space="preserve"><value>Розблокувати</value></data>
+  <data name="Complete" xml:space="preserve"><value>Завершити</value></data>
+  <data name="Verify" xml:space="preserve"><value>Перевірити</value></data>
+  <data name="Return" xml:space="preserve"><value>Повернути</value></data>
+  <data name="CancelTask" xml:space="preserve"><value>Скасувати завдання</value></data>
+  <data name="Reopen" xml:space="preserve"><value>Відкрити знову</value></data>
+  <data name="Reassign" xml:space="preserve"><value>Перепризначити</value></data>
+  <data name="Edit" xml:space="preserve"><value>Редагувати</value></data>
+  <data name="CompleteNoteRequired" xml:space="preserve"><value>Нотатка про завершення (обов'язкова для цієї категорії)</value></data>
+  <data name="CompleteNoteOptional" xml:space="preserve"><value>Нотатка про завершення (необов'язково)</value></data>
+  <data name="BlockReason" xml:space="preserve"><value>Чому його заблоковано?</value></data>
+  <data name="ReturnNote" xml:space="preserve"><value>Що ще потрібно зробити?</value></data>
+  <data name="ReopenNote" xml:space="preserve"><value>Чому його відкривають знову?</value></data>
+  <data name="CancelNote" xml:space="preserve"><value>Чому його скасовують?</value></data>
+  <data name="ReassignTo" xml:space="preserve"><value>Кому перепризначити</value></data>
+  <data name="ReassignHelp" xml:space="preserve"><value>Щоб змінити, для кого завдання, скористайтеся «Перепризначити» на його сторінці.</value></data>
+  <data name="EditTask" xml:space="preserve"><value>Редагувати завдання</value></data>
+  <data name="Title" xml:space="preserve"><value>Назва</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Замінити тріснутий рукав на машині 2</value></data>
+  <data name="DescriptionHelp" xml:space="preserve"><value>Захищено: підрозділ використовує Advanced Data Protection.</value></data>
+  <data name="DueOnHelp" xml:space="preserve"><value>У часовому поясі підрозділу. Залиште порожнім, якщо терміну немає.</value></data>
+  <data name="ForSelfOnly" xml:space="preserve"><value>Завдання, які ви створюєте тут, ваші. Менеджери завдань із місцем Workforce Pro можуть призначати завдання іншим.</value></data>
+  <data name="Save" xml:space="preserve"><value>Зберегти</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="NewCategory" xml:space="preserve"><value>Нова категорія</value></data>
+  <data name="EditCategory" xml:space="preserve"><value>Редагувати категорію</value></data>
+  <data name="EmptyCategories" xml:space="preserve"><value>Категорій ще немає. Вбудовані категорії додаються під час першого використання завдань.</value></data>
+  <data name="ShowArchived" xml:space="preserve"><value>Показати архівні</value></data>
+  <data name="HideArchived" xml:space="preserve"><value>Сховати архівні</value></data>
+  <data name="Name" xml:space="preserve"><value>Назва</value></data>
+  <data name="BadgeColor" xml:space="preserve"><value>Колір позначки</value></data>
+  <data name="SortOrder" xml:space="preserve"><value>Порядок</value></data>
+  <data name="DefaultPriority" xml:space="preserve"><value>Пріоритет за замовчуванням</value></data>
+  <data name="CompletionRules" xml:space="preserve"><value>Правила завершення</value></data>
+  <data name="RequiresVerificationLabel" xml:space="preserve"><value>Потребує перевірки</value></data>
+  <data name="RequiresVerificationHelp" xml:space="preserve"><value>Виконане завдання чекає, доки менеджер завдань його перевірить.</value></data>
+  <data name="VerifierMustDiffer" xml:space="preserve"><value>Перевіряти не може той, хто виконав</value></data>
+  <data name="VerifierDiffersLabel" xml:space="preserve"><value>Інший перевіряючий</value></data>
+  <data name="CompletionNoteRequired" xml:space="preserve"><value>Потрібна нотатка про завершення</value></data>
+  <data name="NoteRequiredLabel" xml:space="preserve"><value>Нотатка обов'язкова</value></data>
+  <data name="RemindersAndEscalation" xml:space="preserve"><value>Нагадування та ескалація</value></data>
+  <data name="DueSoonMinutes" xml:space="preserve"><value>Нагадування до терміну, за скільки хвилин</value></data>
+  <data name="DueSoonHelp" xml:space="preserve"><value>0 — без попереднього нагадування. Про настання терміну учасників повідомляють завжди.</value></data>
+  <data name="Escalation" xml:space="preserve"><value>Ескалація</value></data>
+  <data name="EscalationHelp" xml:space="preserve"><value>До п'яти кроків. Кожен крок повідомляє один раз, якщо завдання все ще відкрите через стільки хвилин після терміну.</value></data>
+  <data name="AfterMinutes" xml:space="preserve"><value>Хвилин після терміну</value></data>
+  <data name="Notify" xml:space="preserve"><value>Повідомити</value></data>
+  <data name="NoStep" xml:space="preserve"><value>Без кроку</value></data>
+  <data name="StepNumber" xml:space="preserve"><value>Крок {0}</value></data>
+  <data name="ArchivedLabel" xml:space="preserve"><value>В архіві</value></data>
+  <data name="ArchiveCategory" xml:space="preserve"><value>Архівувати цю категорію</value></data>
+  <data name="ArchiveHelp" xml:space="preserve"><value>Архівна категорія залишається у своїх завданнях, але її не можна обрати для нових.</value></data>
+  <data name="TaskCreated" xml:space="preserve"><value>Завдання створено.</value></data>
+  <data name="TaskSaved" xml:space="preserve"><value>Завдання збережено.</value></data>
+  <data name="TaskUpdated" xml:space="preserve"><value>Завдання оновлено.</value></data>
+  <data name="CommentAdded" xml:space="preserve"><value>Коментар додано.</value></data>
+  <data name="CategorySaved" xml:space="preserve"><value>Категорію збережено.</value></data>
+  <data name="ErrorTasksUnavailable" xml:space="preserve"><value>Завдання недоступні для цього підрозділу.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Для завдань потрібне доповнення Workforce Pro. Поки воно неактивне, завдання доступні лише для читання.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>У вас немає дозволу на цю дію.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Для цього потрібне місце Workforce Pro. Попросіть адміністратора увімкнути його для вас.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Користуватися завданнями можуть лише активні учасники підрозділу.</value></data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve"><value>Спочатку розблокуйте захищені дані, а потім повторіть спробу.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Той, хто виконав завдання, не може його перевірити.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Хтось інший змінив це завдання раніше. Перегляньте його ще раз і повторіть спробу.</value></data>
+  <data name="ErrorInvalidTransition" xml:space="preserve"><value>Завдання вже не в стані, який це дозволяє.</value></data>
+  <data name="ErrorNoteRequired" xml:space="preserve"><value>Для цього потрібна нотатка.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Частина введених даних недійсна. Перевірте їх і повторіть спробу.</value></data>
+  <data name="ErrorAudienceNotSupported" xml:space="preserve"><value>Завдання поки не можна призначати цим адресатам.</value></data>
+  <data name="ErrorAudienceNotFound" xml:space="preserve"><value>Цього учасника, роль, групу чи підрозділ не знайдено.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Цей текст задовгий. Скоротіть його й повторіть спробу.</value></data>
+  <data name="ErrorNotInAudience" xml:space="preserve"><value>Це завдання не для вас і не для ваших ролей, груп і підрозділів.</value></data>
+  <data name="ErrorTaskNotFound" xml:space="preserve"><value>Це завдання не знайдено.</value></data>
+  <data name="ErrorCategoryNotFound" xml:space="preserve"><value>Цю категорію не знайдено.</value></data>
+  <data name="ErrorNotFound" xml:space="preserve"><value>Не знайдено.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Не вдалося це зробити. Повторіть спробу.</value></data>
+  <data name="NotifyAssignedTitle" xml:space="preserve"><value>Призначено завдання: {0}</value></data>
+  <data name="NotifyDueSoonTitle" xml:space="preserve"><value>Скоро термін завдання: {0}</value></data>
+  <data name="NotifyDueTitle" xml:space="preserve"><value>Настав термін завдання: {0}</value></data>
+  <data name="NotifyOverdueTitle" xml:space="preserve"><value>Прострочене завдання: {0}</value></data>
+  <data name="NotifyEscalatedTitle" xml:space="preserve"><value>Завдання ескальовано: {0}</value></data>
+  <data name="NotifyOwnerInactiveTitle" xml:space="preserve"><value>Завданню потрібен власник: {0}</value></data>
+  <data name="Recurring" xml:space="preserve"><value>Повторювані</value></data>
+  <data name="Reports" xml:space="preserve"><value>Звіти</value></data>
+  <data name="RecurringSubtitle" xml:space="preserve"><value>Завдання, що повторюються за розкладом</value></data>
+  <data name="NewRecurrence" xml:space="preserve"><value>Нове повторюване завдання</value></data>
+  <data name="HidePaused" xml:space="preserve"><value>Приховати призупинені</value></data>
+  <data name="ShowPaused" xml:space="preserve"><value>Показати призупинені</value></data>
+  <data name="EmptyRecurring" xml:space="preserve"><value>Повторюваних завдань ще немає.</value></data>
+  <data name="Frequency" xml:space="preserve"><value>Повторення</value></data>
+  <data name="Frequency1" xml:space="preserve"><value>Кожна зміна</value></data>
+  <data name="Frequency2" xml:space="preserve"><value>Щодня</value></data>
+  <data name="Frequency3" xml:space="preserve"><value>Щотижня</value></data>
+  <data name="Frequency4" xml:space="preserve"><value>Щомісяця</value></data>
+  <data name="Frequency5" xml:space="preserve"><value>Щокварталу</value></data>
+  <data name="Frequency6" xml:space="preserve"><value>Кожні пів року</value></data>
+  <data name="Frequency7" xml:space="preserve"><value>Щороку</value></data>
+  <data name="RecurrenceActive" xml:space="preserve"><value>Активне</value></data>
+  <data name="RecurrencePausedLabel" xml:space="preserve"><value>Призупинене</value></data>
+  <data name="ViewRecurrence" xml:space="preserve"><value>Переглянути</value></data>
+  <data name="RecurrenceTemplate" xml:space="preserve"><value>Повторюване завдання</value></data>
+  <data name="Schedule" xml:space="preserve"><value>Розклад</value></data>
+  <data name="FrequencyHelp" xml:space="preserve"><value>Кожне повторення стає завданням приблизно за тиждень наперед. Пропущене повторення більше не створюється.</value></data>
+  <data name="TimesOfDay" xml:space="preserve"><value>Час доби</value></data>
+  <data name="TimesOfDayHelp" xml:space="preserve"><value>Час у 24-годинному форматі через кому (08:00, 17:00). Не використовується для «Кожна зміна».</value></data>
+  <data name="Weekdays" xml:space="preserve"><value>Дні тижня</value></data>
+  <data name="WeekdaysHelp" xml:space="preserve"><value>Для «Щотижня». Якщо нічого не вибрано — щодня.</value></data>
+  <data name="DayOfMonth" xml:space="preserve"><value>День місяця</value></data>
+  <data name="MonthOfYear" xml:space="preserve"><value>Місяць</value></data>
+  <data name="ShiftAnchor" xml:space="preserve"><value>Зміна</value></data>
+  <data name="NoShiftAnchor" xml:space="preserve"><value>Без зміни</value></data>
+  <data name="ShiftAnchorHelp" xml:space="preserve"><value>Для «Кожна зміна»: завдання відкривається на початку кожного дня цієї зміни.</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Часовий пояс</value></data>
+  <data name="StartDate" xml:space="preserve"><value>Починається</value></data>
+  <data name="EndDate" xml:space="preserve"><value>Закінчується</value></data>
+  <data name="DueAfterMinutes" xml:space="preserve"><value>Строк через (хвилин)</value></data>
+  <data name="DueAfterMinutesHelp" xml:space="preserve"><value>Через скільки часу після початку кожного повторення настає строк завдання.</value></data>
+  <data name="PauseRecurrence" xml:space="preserve"><value>Призупинити</value></data>
+  <data name="ResumeRecurrence" xml:space="preserve"><value>Відновити</value></data>
+  <data name="NextStarts" xml:space="preserve"><value>Наступні повторення</value></data>
+  <data name="NoNextStarts" xml:space="preserve"><value>Повторень на наступному тижні немає.</value></data>
+  <data name="OpenOccurrences" xml:space="preserve"><value>Відкриті повторення</value></data>
+  <data name="NoOpenOccurrences" xml:space="preserve"><value>Відкритих повторень немає.</value></data>
+  <data name="Skip" xml:space="preserve"><value>Пропустити</value></data>
+  <data name="StaticShifts" xml:space="preserve"><value>Постійні зміни</value></data>
+  <data name="ShiftDays" xml:space="preserve"><value>Зміни</value></data>
+  <data name="RecurrenceSaved" xml:space="preserve"><value>Повторюване завдання збережено.</value></data>
+  <data name="RecurrenceResumed" xml:space="preserve"><value>Повторюване завдання відновлено.</value></data>
+  <data name="RecurrencePaused" xml:space="preserve"><value>Повторюване завдання призупинено.</value></data>
+  <data name="OccurrenceSkipped" xml:space="preserve"><value>Повторення пропущено.</value></data>
+  <data name="WorkOrderStatus0" xml:space="preserve"><value>Запитано</value></data>
+  <data name="WorkOrderStatus1" xml:space="preserve"><value>Прийнято</value></data>
+  <data name="WorkOrderStatus2" xml:space="preserve"><value>Призначено</value></data>
+  <data name="WorkOrderStatus3" xml:space="preserve"><value>Виконується</value></data>
+  <data name="WorkOrderStatus4" xml:space="preserve"><value>Призупинено</value></data>
+  <data name="WorkOrderStatus5" xml:space="preserve"><value>Завершено</value></data>
+  <data name="WorkOrderStatus6" xml:space="preserve"><value>Закрито</value></data>
+  <data name="WorkOrderStatus7" xml:space="preserve"><value>Відхилено</value></data>
+  <data name="WorkOrderStatus8" xml:space="preserve"><value>Дублікат</value></data>
+  <data name="WorkOrderStatus9" xml:space="preserve"><value>Скасовано</value></data>
+  <data name="RecurringTask" xml:space="preserve"><value>Повторюване завдання</value></data>
+  <data name="Signature" xml:space="preserve"><value>Підпис</value></data>
+  <data name="SignatureLevel1" xml:space="preserve"><value>Підпис</value></data>
+  <data name="SignatureLevel2" xml:space="preserve"><value>Підпис із перевіркою особи</value></data>
+  <data name="Signed" xml:space="preserve"><value>Підписано</value></data>
+  <data name="Files" xml:space="preserve"><value>Файли</value></data>
+  <data name="NoFiles" xml:space="preserve"><value>Файлів ще немає.</value></data>
+  <data name="ProtectedFile" xml:space="preserve"><value>Захищений файл</value></data>
+  <data name="CompletionPhoto" xml:space="preserve"><value>Фото виконання</value></data>
+  <data name="NotScanned" xml:space="preserve"><value>Не перевірено</value></data>
+  <data name="NotScannedHint" xml:space="preserve"><value>Перевірку файлів для вашого підрозділу вимкнено, тому файл збережено без перевірки.</value></data>
+  <data name="AttachFile" xml:space="preserve"><value>Прикріпити файл</value></data>
+  <data name="AttachFileHelp" xml:space="preserve"><value>PNG, JPEG або PDF до 10 МБ. Фото зберігаються повторно без даних про місце та пристрій.</value></data>
+  <data name="AttachNote" xml:space="preserve"><value>Коментар (необов’язково)</value></data>
+  <data name="Upload" xml:space="preserve"><value>Завантажити</value></data>
+  <data name="CompletionPhotoRequiredLabel" xml:space="preserve"><value>Фото (обов’язково)</value></data>
+  <data name="CompletionPhotoOptional" xml:space="preserve"><value>Фото (необов’язково)</value></data>
+  <data name="UseAttachedPhoto" xml:space="preserve"><value>Або використайте вже прикріплене фото</value></data>
+  <data name="NoAttachedPhoto" xml:space="preserve"><value>Немає</value></data>
+  <data name="CompletionPhotoHelp" xml:space="preserve"><value>PNG або JPEG до 10 МБ.</value></data>
+  <data name="CompletionStatement" xml:space="preserve"><value>Я виконав це завдання, як зазначено.</value></data>
+  <data name="SignatureStepUpHelp" xml:space="preserve"><value>Перед підписанням завдання вас попросять підтвердити особу.</value></data>
+  <data name="SignatureAttestHelp" xml:space="preserve"><value>Завершення підписує завдання вашим обліковим записом.</value></data>
+  <data name="SignAndComplete" xml:space="preserve"><value>Підписати й завершити</value></data>
+  <data name="PromoteToWorkOrder" xml:space="preserve"><value>Перетворити на робоче замовлення</value></data>
+  <data name="PromoteHelp" xml:space="preserve"><value>Створює робоче замовлення з назвою та описом цього завдання, а потім закриває завдання як перетворене.</value></data>
+  <data name="PromoteNote" xml:space="preserve"><value>Примітка (необов’язково)</value></data>
+  <data name="SkipOccurrence" xml:space="preserve"><value>Пропустити це повторення</value></data>
+  <data name="SkipNote" xml:space="preserve"><value>Причина (необов’язково)</value></data>
+  <data name="FileAdded" xml:space="preserve"><value>Файл прикріплено.</value></data>
+  <data name="TaskPromoted" xml:space="preserve"><value>Завдання перетворено на робоче замовлення.</value></data>
+  <data name="Select" xml:space="preserve"><value>Вибрати</value></data>
+  <data name="SelectTask" xml:space="preserve"><value>Вибрати завдання</value></data>
+  <data name="BulkActions" xml:space="preserve"><value>Групова дія</value></data>
+  <data name="ChooseAudience" xml:space="preserve"><value>Виберіть кому</value></data>
+  <data name="ApplyToSelected" xml:space="preserve"><value>Застосувати до вибраних</value></data>
+  <data name="BulkHelp" xml:space="preserve"><value>Застосовується до позначених завдань; ті, що змінилися після завантаження дошки, пропускаються з повідомленням.</value></data>
+  <data name="BulkDone" xml:space="preserve"><value>Оновлено завдань: {0}.</value></data>
+  <data name="BulkFailed" xml:space="preserve"><value>Не оновлено завдань: {0}. {1}</value></data>
+  <data name="CompletionPhotoRequired" xml:space="preserve"><value>Для завершення потрібне фото</value></data>
+  <data name="CompletionPhotoRequiredHelp" xml:space="preserve"><value>Учасник прикріплює фото під час завершення завдання.</value></data>
+  <data name="CompletionSignature" xml:space="preserve"><value>Підпис для завершення</value></data>
+  <data name="SignatureNone" xml:space="preserve"><value>Без підпису</value></data>
+  <data name="CompletionSignatureHelp" xml:space="preserve"><value>Підпис вимагає підписати обліковим записом; із перевіркою особи учасник спершу ще раз підтверджує, хто він.</value></data>
+  <data name="PhotoRequiredLabel" xml:space="preserve"><value>Потрібне фото</value></data>
+  <data name="SourceTextProtected" xml:space="preserve"><value>Текст джерела захищений, тому його не скопійовано в опис. Розблокуйте захищені дані, щоб скопіювати його.</value></data>
+  <data name="CreateTask" xml:space="preserve"><value>Створити завдання</value></data>
+  <data name="LinkedTasks" xml:space="preserve"><value>Завдання</value></data>
+  <data name="NoLinkedTasks" xml:space="preserve"><value>Завдань ще немає.</value></data>
+  <data name="CompletionReport" xml:space="preserve"><value>Виконання та прострочення завдань</value></data>
+  <data name="CompletionReportSubtitle" xml:space="preserve"><value>Виконані, запізнілі та прострочені завдання за відповідальним або категорією</value></data>
+  <data name="ReportFrom" xml:space="preserve"><value>З</value></data>
+  <data name="ReportUntil" xml:space="preserve"><value>По</value></data>
+  <data name="ReportGroupBy" xml:space="preserve"><value>Групувати за</value></data>
+  <data name="DownloadCsv" xml:space="preserve"><value>Завантажити CSV</value></data>
+  <data name="DownloadExcel" xml:space="preserve"><value>Завантажити Excel</value></data>
+  <data name="ReportTruncated" xml:space="preserve"><value>Діапазон містить більше завдань, ніж читає один звіт; підрахунок охоплює перші 20 000.</value></data>
+  <data name="ReportEmpty" xml:space="preserve"><value>У цьому діапазоні завдань немає.</value></data>
+  <data name="ReportCreated" xml:space="preserve"><value>Створено</value></data>
+  <data name="ReportDue" xml:space="preserve"><value>Зі строком</value></data>
+  <data name="ReportCompleted" xml:space="preserve"><value>Виконано</value></data>
+  <data name="ReportOnTime" xml:space="preserve"><value>Вчасно</value></data>
+  <data name="ReportLate" xml:space="preserve"><value>Із запізненням</value></data>
+  <data name="ReportCancelled" xml:space="preserve"><value>Скасовано</value></data>
+  <data name="ReportAverageHours" xml:space="preserve"><value>Середній час виконання (год)</value></data>
+  <data name="ReportHelp" xml:space="preserve"><value>Рахує завдання, створені, зі строком, виконані або скасовані в діапазоні. «Прострочені» — завдання зі строком у діапазоні, які ще відкриті. Описи та примітки ніколи не включаються.</value></data>
+  <data name="ReportTotal" xml:space="preserve"><value>Разом</value></data>
+  <data name="ReportSheet" xml:space="preserve"><value>Завдання</value></data>
+  <data name="ViolationTaskTitle" xml:space="preserve"><value>Коригувальна дія щодо порушення {0}</value></data>
+  <data name="CallTaskTitle" xml:space="preserve"><value>Подальші дії за викликом {0}</value></data>
+  <data name="ErrorInvalidFile" xml:space="preserve"><value>Цей файл не можна використати. Прикріпіть PNG, JPEG або PDF до 10 МБ.</value></data>
+  <data name="ErrorFileRejected" xml:space="preserve"><value>Сканер файлів відхилив цей файл.</value></data>
+  <data name="ErrorScanUnavailable" xml:space="preserve"><value>Зараз неможливо перевірити файли. Спробуйте трохи згодом.</value></data>
+  <data name="ErrorFileLimit" xml:space="preserve"><value>Це завдання вже має максимальну кількість файлів.</value></data>
+  <data name="ErrorFileNotFound" xml:space="preserve"><value>Файл не знайдено.</value></data>
+  <data name="ErrorIntegrityFailed" xml:space="preserve"><value>Файл не пройшов перевірку цілісності.</value></data>
+  <data name="ErrorPhotoRequired" xml:space="preserve"><value>Ця категорія вимагає фото для завершення завдання.</value></data>
+  <data name="ErrorSignatureRequired" xml:space="preserve"><value>Ця категорія вимагає вашого підпису для завершення завдання.</value></data>
+  <data name="ErrorSignatureStepUpRequired" xml:space="preserve"><value>Ще раз підтвердьте особу, щоб підписати це завдання.</value></data>
+  <data name="ErrorSignatureRefused" xml:space="preserve"><value>Не вдалося записати підпис.</value></data>
+  <data name="ErrorSignatureUnavailable" xml:space="preserve"><value>Підписання зараз недоступне.</value></data>
+  <data name="ErrorMaintenanceRequired" xml:space="preserve"><value>Перетворення на робоче замовлення потребує обслуговування Readiness Pro.</value></data>
+  <data name="ErrorWorkOrderUnavailable" xml:space="preserve"><value>Не вдалося створити робоче замовлення.</value></data>
+  <data name="ErrorRecurrenceNotFound" xml:space="preserve"><value>Повторюване завдання не знайдено.</value></data>
+  <data name="ErrorInvalidSchedule" xml:space="preserve"><value>Перевірте розклад: час, дні, дати та зміну.</value></data>
+  <data name="ErrorSourceNotFound" xml:space="preserve"><value>Джерело не знайдено або воно вам недоступне.</value></data>
+  <data name="ErrorNothingSelected" xml:space="preserve"><value>Виберіть принаймні одне завдання.</value></data>
+  <data name="ErrorInvalidRange" xml:space="preserve"><value>Виберіть діапазон дат не довше року.</value></data>
+  <data name="ChecklistFailureTaskTitle" xml:space="preserve">
+    <value>{0}: перевірку не пройдено</value>
+  </data>
+  <data name="RecordRowTaskTitle" xml:space="preserve">
+    <value>Коригувальна дія з {0}</value>
+  </data>
+  <data name="CalendarInclude" xml:space="preserve">
+    <value>Мої завдання</value>
+  </data>
+  <data name="TaskReferenceAdopted" xml:space="preserve">
+    <value>відкрито з цього рядка; зберігається із записом</value>
+  </data>
+</root>

@@ -10631,4 +10631,136 @@
   <data name="RuleNext.watch-without-watcher" xml:space="preserve">
     <value>افتح الحراسة وعيّن حارسًا، أو ألغها إذا لم تعد مطلوبة.</value>
   </data>
+  <data name="Permission.ManageTasks" xml:space="preserve">
+    <value>إدارة المهام</value>
+  </data>
+  <data name="PermissionHelp.ManageTasks" xml:space="preserve">
+    <value>من يمكنه إنشاء مهام للآخرين، وإعادة إسناد مهام الآخرين أو إلغاؤها أو إعادة فتحها، والتحقق من المهام المكتملة، وإدارة لوحة المهام (Workforce Pro؛ يحتاج العضو أيضًا إلى مقعد Workforce Pro). بدون إعداد: مسؤولو القسم والمجموعات. ينشئ الأعضاء مهامًا لأنفسهم وينجزون المهام المسندة إليهم دون هذه الصلاحية.</value>
+  </data>
+  <data name="Feature.tasks" xml:space="preserve">
+    <value>المهام</value>
+  </data>
+  <data name="FeaturePurpose.tasks" xml:space="preserve">
+    <value>امنح أعمال المتابعة مسؤولًا وموعد استحقاق، وتابعها حتى الإنجاز.</value>
+  </data>
+  <data name="FeatureSetup.tasks" xml:space="preserve">
+    <value>فعّل Workforce.Tasks، ثم أنشئ مهمة لنفسك أو لدور.</value>
+  </data>
+  <data name="Feature.task-board" xml:space="preserve">
+    <value>لوحة المهام</value>
+  </data>
+  <data name="FeaturePurpose.task-board" xml:space="preserve">
+    <value>اعرض المهام المفتوحة والمتأخرة والمعطلة وغير المسندة في مكان واحد، وأعد إسنادها أو ألغها دفعة واحدة.</value>
+  </data>
+  <data name="FeatureSetup.task-board" xml:space="preserve">
+    <value>امنح ضباطك صلاحية إدارة المهام ومقعدًا في Workforce Pro، ثم افتح اللوحة.</value>
+  </data>
+  <data name="Feature.task-categories" xml:space="preserve">
+    <value>فئات المهام</value>
+  </data>
+  <data name="FeaturePurpose.task-categories" xml:space="preserve">
+    <value>حدد كيفية إنجاز كل نوع من المهام: التحقق أو ملاحظة أو صورة أو توقيع، ومن يُبلَّغ عند التأخر.</value>
+  </data>
+  <data name="FeatureSetup.task-categories" xml:space="preserve">
+    <value>راجع الفئات الأربع الأولية وفعّل التحقق للإجراءات التصحيحية.</value>
+  </data>
+  <data name="Feature.task-recurring" xml:space="preserve">
+    <value>المهام المتكررة</value>
+  </data>
+  <data name="FeaturePurpose.task-recurring" xml:space="preserve">
+    <value>افتح المهمة نفسها وفق جدول أو عند بدء كل مناوبة، قبل أسبوع، دون أن يُنشئها أحد.</value>
+  </data>
+  <data name="FeatureSetup.task-recurring" xml:space="preserve">
+    <value>أنشئ مهمة متكررة لفحص أسبوعي للمحطة واختر الجهة المسؤولة عنها.</value>
+  </data>
+  <data name="Feature.task-promote-work-order" xml:space="preserve">
+    <value>تحويل المهام إلى أوامر عمل</value>
+  </data>
+  <data name="FeaturePurpose.task-promote-work-order" xml:space="preserve">
+    <value>عندما يتبيّن أن المهمة إصلاح، انقلها إلى صيانة Readiness Pro مع تفاصيلها واحتفظ بالرابط.</value>
+  </data>
+  <data name="FeatureSetup.task-promote-work-order" xml:space="preserve">
+    <value>مع Readiness Pro، افتح مهمة من اللوحة واختر «تحويل إلى أمر عمل».</value>
+  </data>
+  <data name="Rule.tasks-overdue-unowned" xml:space="preserve">
+    <value>مهام متأخرة بلا مسؤول</value>
+  </data>
+  <data name="RuleWhy.tasks-overdue-unowned" xml:space="preserve">
+    <value>المهمة المتأخرة التي لم يتولّها أحد، أو غادر مسؤولها، لن تُنجز من تلقاء نفسها.</value>
+  </data>
+  <data name="RuleNext.tasks-overdue-unowned" xml:space="preserve">
+    <value>افتح اللوحة، وصفِّ حسب «بحاجة إلى مسؤول»، وأعد إسنادها.</value>
+  </data>
+  <data name="Rule.tasks-corrective-verification" xml:space="preserve">
+    <value>إجراءات تصحيحية تُغلق دون تحقق</value>
+  </data>
+  <data name="RuleWhy.tasks-corrective-verification" xml:space="preserve">
+    <value>تستخدم المهام الناتجة عن مخالفات التفتيش أو الفحوصات الفاشلة فئة لا تتطلب التحقق، لذا لا يتحقق أحد آخر من الإصلاح.</value>
+  </data>
+  <data name="RuleNext.tasks-corrective-verification" xml:space="preserve">
+    <value>فعّل «يتطلب التحقق» لهذه الفئات.</value>
+  </data>
+  <data name="Feature.checklist-review-policy" xml:space="preserve">
+    <value>سياسة مراجعة قوائم التحقق</value>
+  </data>
+  <data name="FeaturePurpose.checklist-review-policy" xml:space="preserve">
+    <value>اختر تنفيذات قوائم التحقق المقدّمة التي يراجعها المشرف (الفاشلة فقط أو الكل)، ومن يراجعها، وموعدها، وما إذا كانت الموافقة موقّعة.</value>
+  </data>
+  <data name="FeatureSetup.checklist-review-policy" xml:space="preserve">
+    <value>افتح قائمة تحقق، واضبط سياسة المراجعة فيها، واختر الدور أو المجموعة أو الشخص المراجِع.</value>
+  </data>
+  <data name="Feature.my-reviews" xml:space="preserve">
+    <value>مراجعاتي</value>
+  </data>
+  <data name="FeaturePurpose.my-reviews" xml:space="preserve">
+    <value>صندوق واحد لكل ما ينتظرك: تنفيذات قوائم التحقق، والتحقق من المهام، ومراجعات السجلات، وأوامر العمل المطلوب إغلاقها، والتدريب المطلوب تقييمه، وسجلات المناوبات، والموافقات.</value>
+  </data>
+  <data name="FeatureSetup.my-reviews" xml:space="preserve">
+    <value>امنح المراجعين مقعد Workforce Pro، ثم افتح مراجعاتي.</value>
+  </data>
+  <data name="Feature.review-batch-acknowledge" xml:space="preserve">
+    <value>إقرار جماعي</value>
+  </data>
+  <data name="FeaturePurpose.review-batch-acknowledge" xml:space="preserve">
+    <value>أقرّ بعدة تنفيذات سليمة لقوائم التحقق دفعة واحدة؛ أما التنفيذات التي فيها بند فاشل فتبقى دائمًا لمراجعة فردية.</value>
+  </data>
+  <data name="FeatureSetup.review-batch-acknowledge" xml:space="preserve">
+    <value>في مراجعاتي، حدّد التنفيذات السليمة وأقرّ بها معًا.</value>
+  </data>
+  <data name="Feature.checklist-correction-runs" xml:space="preserve">
+    <value>تنفيذات التصحيح</value>
+  </data>
+  <data name="FeaturePurpose.checklist-correction-runs" xml:space="preserve">
+    <value>أعد التنفيذ مع تعليق ليصحّحه مقدّمه في تنفيذ جديد معبّأ مسبقًا ومرتبط بالأصل، الذي يبقى كما قُدّم تمامًا.</value>
+  </data>
+  <data name="FeatureSetup.checklist-correction-runs" xml:space="preserve">
+    <value>أعد التنفيذ من لوحة مراجعته؛ ويبدأ مقدّمه التصحيح من الإشعار.</value>
+  </data>
+  <data name="Feature.shift-log-schedules" xml:space="preserve">
+    <value>جداول سجلات المناوبات</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-schedules" xml:space="preserve">
+    <value>افتح سجل مناوبة تلقائيًا لكل يوم مناوبة أو لكل يوم لمجموعة، مع الطاقم من جدول المناوبات.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-schedules" xml:space="preserve">
+    <value>أضف جدول سجل مناوبة لمناوبة ومجموعة، أو جدولًا يوميًا، وفعّل Workforce.ShiftLog.</value>
+  </data>
+  <data name="Feature.shift-log-handover" xml:space="preserve">
+    <value>تسليم سجل المناوبة</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-handover" xml:space="preserve">
+    <value>يوقّع الطاقم المغادر على التسليم مع المهام المفتوحة المنقولة، ويقرّ به الطاقم القادم.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-handover" xml:space="preserve">
+    <value>في نهاية المناوبة، افتح السجل وراجع التسليم ووقّع عليه.</value>
+  </data>
+  <data name="Feature.shift-log-digest" xml:space="preserve">
+    <value>ملخص نشاط سجل المناوبة</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-digest" xml:space="preserve">
+    <value>اطّلع على بلاغات المناوبة وتغييرات حالة الوحدات والفحوصات والمهام والتدريب وأوامر العمل معدودةً في السجل، وتُجمَّد عند اعتماده نهائيًا.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
+    <value>افتح سجل مناوبة جاريًا لترى ملخصه، واعتمده نهائيًا في نهاية المناوبة.</value>
+  </data>
 </root>

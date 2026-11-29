@@ -119,7 +119,26 @@ namespace Resgrid.Model
 		/// Round 10 (A3): a department admin accepting a Department Link (e-Sign §20 "Department Links", L2). SubjectId is the DepartmentLinkId.
 		/// Appended; renumber on merge if taken.
 		/// </summary>
-		DepartmentLinkAcceptance = 28
+		DepartmentLinkAcceptance = 28,
+
+		/// <summary>
+		/// Workforce Pro SM12: the outgoing crew's L1 sign-off of a shift log handover. SubjectId is the ShiftLogLink id. Appended; renumber on
+		/// merge if taken.
+		/// </summary>
+		ShiftLogHandover = 29,
+
+		/// <summary>
+		/// Workforce Pro SM10b: the completer's signature on a task whose category asks for one (L1 attest or L2 step-up). SubjectId is the
+		/// DepartmentTask id. Appended (29 was taken by ShiftLogHandover); renumber on merge if taken.
+		/// </summary>
+		DepartmentTaskCompletion = 30,
+
+		/// <summary>
+		/// Workforce Pro SM11: a supervisor's approval of a checklist run under a review policy that asks for a signature (L1 attest or L2
+		/// step-up, intent Review), bound to the approval artifact (the review, the run and its submission hash). SubjectId is the ChecklistReview
+		/// id. Appended; renumber on merge if taken.
+		/// </summary>
+		ChecklistReview = 31
 	}
 
 	/// <summary>What the signer means by signing (SignatureRecords.Intent). Persisted: append only.</summary>
@@ -347,6 +366,26 @@ namespace Resgrid.Model
 		/// (the floor is the level), so it is not listed in <see cref="All"/>.
 		/// </summary>
 		public static readonly SignatureUse DepartmentLinkAcceptance = new SignatureUse("department-link-acceptance", SignatureSubjectKinds.DepartmentLinkAcceptance, SignatureIntents.Accept, SignatureLevels.StepUp, "department-link-acceptance/1");
+
+		/// <summary>
+		/// Workforce Pro SM12: the outgoing crew's handover sign-off on a shift log (§11.6): L1 attest, bound to the handover artifact (ids,
+		/// window, entry count, digest fingerprint). Not department-configurable, so it is not listed in <see cref="All"/>.
+		/// </summary>
+		public static readonly SignatureUse ShiftLogHandover = new SignatureUse("shift-log-handover", SignatureSubjectKinds.ShiftLogHandover, SignatureIntents.Attest, SignatureLevels.Attest, "shift-log-handover/1");
+
+		/// <summary>
+		/// Workforce Pro SM10b: completing a task whose category asks for a signature: L1 attest floor; the category raises it to L2 (passed as the
+		/// request's DepartmentLevel). Bound to the completion artifact (task, number, completer, files). Configured per category, so it is not in
+		/// <see cref="All"/>.
+		/// </summary>
+		public static readonly SignatureUse DepartmentTaskCompletion = new SignatureUse("department-task-completion", SignatureSubjectKinds.DepartmentTaskCompletion, SignatureIntents.Attest, SignatureLevels.Attest, "department-task-completion/1");
+
+		/// <summary>
+		/// Workforce Pro SM11: a reviewer approving a checklist run whose review policy asks for a signature: L1 attest floor; the policy's
+		/// ApprovalSignatureLevel raises it to L2 (passed as the request's DepartmentLevel). Intent Review, bound to the approval artifact (review,
+		/// run, submission hash). Configured per review policy, so it is not in <see cref="All"/>.
+		/// </summary>
+		public static readonly SignatureUse ChecklistReview = new SignatureUse("checklist-review-approval", SignatureSubjectKinds.ChecklistReview, SignatureIntents.Review, SignatureLevels.Attest, "checklist-review-approval/1");
 
 		public static IReadOnlyList<SignatureUse> All { get; } = new[] { ProtocolApproval, ProtocolReviewStamp, CertificationVerification, ReadAndSign, CourseApproval, ProtocolTranslationApproval, ChecklistWitness };
 

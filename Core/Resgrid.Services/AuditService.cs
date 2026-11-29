@@ -50,17 +50,31 @@ namespace Resgrid.Services
 			var safePage = page < 1 ? 1 : page;
 			var safePageSize = pageSize < 1 ? 1 : (pageSize > 1000 ? 1000 : pageSize);
 
-			// Normalize the time window so callers that leave a bound unset (DateTime.MinValue) don't
-			// crash or silently return nothing. Floor the inclusive start at the SQL datetime minimum,
-			// and default the exclusive end to "now" when it is unset or precedes the start.
-			var safeStart = startDate < (DateTime)SqlDateTime.MinValue ? (DateTime)SqlDateTime.MinValue : startDate;
-			var safeEnd = (endDate == default(DateTime) || endDate < safeStart) ? DateTime.UtcNow : endDate;
+			var (safeStart, safeEnd) = Window(startDate, endDate);
 
 			var logs = await _auditLogsRepository.GetAuditLogsForDepartmentPagedAsync(departmentId, safeStart, safeEnd, (int?)logType, safePage, safePageSize);
 			var display = new List<AuditLog>();
-			foreach (var log in logs)
+			foreach (var log in logs ?? Enumerable.Empty<AuditLog>())
 				display.Add(await DisplayAsync(log));
 			return display;
+		}
+
+		public async Task<int> GetAuditLogsCountForDepartmentAsync(int departmentId, DateTime startDate, DateTime endDate, AuditLogTypes? logType)
+		{
+			var (safeStart, safeEnd) = Window(startDate, endDate);
+			return await _auditLogsRepository.GetAuditLogsCountForDepartmentAsync(departmentId, safeStart, safeEnd, (int?)logType);
+		}
+
+		/// <summary>
+		/// Normalizes the time window so callers that leave a bound unset (DateTime.MinValue) don't crash or silently return nothing:
+		/// the inclusive start is floored at the SQL datetime minimum, and the exclusive end defaults to "now" when it is unset or
+		/// precedes the start. The count and the pages share it, so the total always matches the pages.
+		/// </summary>
+		private static (DateTime Start, DateTime End) Window(DateTime startDate, DateTime endDate)
+		{
+			var safeStart = startDate < (DateTime)SqlDateTime.MinValue ? (DateTime)SqlDateTime.MinValue : startDate;
+			var safeEnd = (endDate == default(DateTime) || endDate < safeStart) ? DateTime.UtcNow : endDate;
+			return (safeStart, safeEnd);
 		}
 
 		private Task<AuditLog> DisplayAsync(AuditLog log)
@@ -612,6 +626,36 @@ namespace Resgrid.Services
 					return "Asset Lifecycle Changed";
 				case AuditLogTypes.AssetServiceRecorded:
 					return "Asset Service Recorded";
+				case AuditLogTypes.DepartmentTaskCategoryChanged:
+					return "Task Category Changed";
+				case AuditLogTypes.DepartmentTaskReassigned:
+					return "Task Reassigned";
+				case AuditLogTypes.DepartmentTaskCancelledByManager:
+					return "Task Cancelled By Manager";
+				case AuditLogTypes.DepartmentTaskReopened:
+					return "Task Reopened";
+				case AuditLogTypes.WorkforceProStateChanged:
+					return "Workforce Pro State Changed";
+				case AuditLogTypes.ChecklistReviewPolicyChanged:
+					return "Checklist Review Policy Changed";
+				case AuditLogTypes.ChecklistReviewApproved:
+					return "Checklist Run Approved";
+				case AuditLogTypes.ChecklistReviewReturned:
+					return "Checklist Run Returned For Correction";
+				case AuditLogTypes.ChecklistReviewsBatchAcknowledged:
+					return "Checklist Runs Acknowledged";
+				case AuditLogTypes.DepartmentTaskRecurrenceChanged:
+					return "Recurring Task Changed";
+				case AuditLogTypes.DepartmentTaskPromoted:
+					return "Task Promoted To Work Order";
+				case AuditLogTypes.ShiftLogAnchorChanged:
+					return "Shift Log Schedule Changed";
+				case AuditLogTypes.ShiftLogFinalized:
+					return "Shift Log Finalized";
+				case AuditLogTypes.ShiftLogReopened:
+					return "Shift Log Reopened";
+				case AuditLogTypes.ShiftLogReviewed:
+					return "Shift Log Reviewed";
 				case AuditLogTypes.AdminAssistReviewChanged:
 					return "Admin Assist Review Changed";
 				case AuditLogTypes.DepartmentSettingsChanged:

@@ -74,6 +74,10 @@
         const form = document.getElementById('checklist-editor'); if (!form) return;
         const model = JSON.parse(document.getElementById('checklist-form-data').textContent);
         const root = document.getElementById('checklist-builder');
+        // Workforce Pro SM10b: the failed-item task options (rendered only while Workforce Pro and Workforce.Tasks are offered).
+        const taskNode = document.getElementById('checklist-task-options');
+        const taskOptions = taskNode ? JSON.parse(taskNode.textContent) : {};
+        const tasksAvailable = root.dataset.tasksAvailable === 'true' && taskOptions.Available === true;
         const freshItem = () => ({ Id: crypto.randomUUID(), Name: '', Type: 0, Required: true, Critical: false, AllowNotApplicable: false, RequireNoteOnFail: true, RequirePhotoOnFail: false, Weight: 1, PassingValue: 'true', Options: [] });
         function render() {
             root.replaceChildren();
@@ -123,6 +127,24 @@
                         if (model.TargetType === 1 || model.TargetType === 5) field(readinessToggles, 'SetUnitStateOnFail', item, 'SetUnitStateOnFail', 'checkbox');
                         if (model.TargetType === 5) field(readinessToggles, 'HoldAssetOnFail', item, 'HoldAssetOnFail', 'checkbox');
                         el('p', tr('ReadinessFailureHelp'), box).className = 'help-block';
+                    }
+
+                    if (tasksAvailable || item.CreateTaskOnFail) {
+                        field(toggles, 'CreateTaskOnFail', item, 'CreateTaskOnFail', 'checkbox').addEventListener('change', render);
+                    }
+                    if (item.CreateTaskOnFail) {
+                        if (item.TaskAudience == null) item.TaskAudience = 0;
+                        const tasks = grid(box);
+                        const categories = [['', 'TaskCategoryNone']].concat((taskOptions.Categories || []).map(c => [c.Id, c.Name, false]));
+                        if (item.TaskCategoryId && !categories.some(c => c[0] === item.TaskCategoryId)) categories.push([item.TaskCategoryId, 'TaskCategoryUnavailable']);
+                        field(tasks, 'TaskCategory', item, 'TaskCategoryId', 'text', categories);
+                        field(tasks, 'TaskAudience', item, 'TaskAudience', 'number', [[0, 'TaskAudienceSubmitter'], [1, 'TaskAudienceChecklistAssignee'], [2, 'TaskAudienceRole']]).addEventListener('change', render);
+                        if (item.TaskAudience === 2) {
+                            const roles = [['', '']].concat((taskOptions.Roles || []).map(r => [r.Id, r.Name, false]));
+                            if (item.TaskAudienceRoleId && !roles.some(r => r[0] === item.TaskAudienceRoleId)) roles.push([item.TaskAudienceRoleId, 'TaskCategoryUnavailable']);
+                            field(tasks, 'TaskAudienceRoleId', item, 'TaskAudienceRoleId', 'text', roles);
+                        }
+                        el('p', tr('TaskFailureHelp'), box).className = 'help-block';
                     }
 
                     const answer = grid(box);

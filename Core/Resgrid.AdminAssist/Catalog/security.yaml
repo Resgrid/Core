@@ -1636,6 +1636,38 @@
       "Availability": "available"
     },
     {
+      "Id": "permission.ManageTasks",
+      "AreaId": "security",
+      "LabelKey": "Permission.ManageTasks",
+      "HelpKey": "PermissionHelp.ManageTasks",
+      "Binding": "PermissionTypes.ManageTasks",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-11-28T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.ManageTasks",
+      "DefaultValue": "No permission row: department and group admins; no group lock",
+      "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); group lock offered (a group admin or role holder then manages only their own groups' tasks)",
+      "EvidenceSource": "WorkforceProPermissionCatalog → ClaimsLogic.AddRecordClaims (DepartmentTasks:Update, navigation only) and DepartmentTasksService, which also requires an offered and licensed Workforce Pro add-on and a Workforce Pro seat held by the acting member (D33), on the MVC Tasks pages and the v4 Tasks API. Members create tasks for themselves and claim, start and complete tasks given to them without it",
+      "Availability": "available"
+    },
+    {
       "Id": "permission.CreateDocument",
       "AreaId": "security",
       "LabelKey": "Permission.CreateDocument",
@@ -8516,6 +8548,17 @@
       "Body": "Record Inventory Usage. Allows recording consumables used from a location the member can reach (a consumption), on the web or in the Resgrid app, for example gloves and absorbent used on a spill call. Adjust inventory also covers it. Controlled substances keep their own permission and witness. With no saved rule every member may.",
       "SourcePath": "docs/admin-assist/settings-reference.md",
       "Anchor": "permission-recordinventoryusage",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-11-28T00:00:00Z"
+    },
+    {
+      "Id": "permission.ManageTasks",
+      "Locale": "en",
+      "TitleKey": "Permission.ManageTasks",
+      "Body": "Manage Tasks. Allows creating tasks for others, reassigning, cancelling or reopening others' tasks, verifying completed tasks and running the task board. Part of Workforce Pro: the member also needs a Workforce Pro seat. Members create tasks for themselves and claim, start and complete tasks given to them without it. With no saved rule department and group admins may; with the group lock a group admin manages only their own groups' tasks.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-managetasks",
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-11-28T00:00:00Z"

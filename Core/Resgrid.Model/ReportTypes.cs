@@ -24,6 +24,9 @@ namespace Resgrid.Model
 		IncidentDailyCost = 16,
 		/// <summary>Industrial ERT G11 MR2 (Readiness Pro, registry 17): the ERT management report: checks done and missed, work orders,
 		/// impairments and fire watches, equipment service due. Counts only, so the scheduled PDF carries no names or protected values.</summary>
-		ErtManagement = 17
+		ErtManagement = 17,
+		/// <summary>Workforce Pro SM10b (registry 18): task completion and overdue by owner or category for a date range, CSV and Excel from
+		/// the Tasks module's Reports tab. Operational fields only (no description, notes or comments).</summary>
+		DepartmentTaskCompletion = 18
 	}
 }

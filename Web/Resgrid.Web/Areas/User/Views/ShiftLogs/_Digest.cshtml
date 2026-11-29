@@ -1,0 +1,51 @@
+@model Resgrid.Model.DepartmentTasks.ShiftLogDigestView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftLogs.ShiftLogs> localizer
+@*
+    One digest (references and counts, Workforce Pro SM12): a count per source with its lines; each line opens the live item under that
+    module's own permission. "Unavailable" marks a source that could not be read; a frozen digest is the one stored at finalize.
+*@
+@{
+    var time = DepartmentTime.From(ViewData);
+    string SourceLabel(string key)
+    {
+        var name = "Source" + string.Concat((key ?? string.Empty).Split('-').Select(p => p.Length == 0 ? p : char.ToUpperInvariant(p[0]) + p.Substring(1)));
+        var text = localizer[name];
+        return text.ResourceNotFound ? key : text.Value;
+    }
+}
+@if (Model == null || Model.Sections.Count == 0)
+{
+    <p class="text-muted">-</p>
+}
+else
+{
+    <p class="text-muted small">@(Model.Frozen ? localizer["ActivityFrozen"] : localizer["ActivityLive"])</p>
+    <dl class="dl-horizontal shift-log-digest">
+        @foreach (var part in Model.Sections)
+        {
+            <dt>@SourceLabel(part.Source)</dt>
+            <dd data-digest-source="@part.Source">
+                @if (part.Unavailable)
+                {
+                    <span class="text-warning">@localizer["Unavailable"]</span>
+                }
+                else
+                {
+                    <strong>@part.Count</strong>
+                    @if (part.Lines.Count > 0)
+                    {
+                        <ul class="list-unstyled m-b-none">
+                            @foreach (var line in part.Lines)
+                            {
+                                <li>
+                                    @if (!string.IsNullOrEmpty(line.Path)) { <a href="@line.Path">@line.Label</a> } else { @line.Label }
+                                    @if (line.Time.HasValue) { <small class="text-muted">@time.Format(line.Time)</small> }
+                                </li>
+                            }
+                        </ul>
+                    }
+                }
+            </dd>
+        }
+    </dl>
+}

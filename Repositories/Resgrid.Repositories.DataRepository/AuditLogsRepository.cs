@@ -87,5 +87,58 @@ namespace Resgrid.Repositories.DataRepository
 				throw;
 			}
 		}
+
+		public async Task<int> GetAuditLogsCountForDepartmentAsync(int departmentId, DateTime startDate, DateTime endDate, int? logType)
+		{
+			try
+			{
+				var countFunction = new Func<DbConnection, Task<int>>(async x =>
+				{
+					var dynamicParameters = new DynamicParametersExtension();
+					dynamicParameters.Add("DepartmentId", departmentId);
+					// The same DateTime2 bounds as the paged query, so the total always matches the pages.
+					dynamicParameters.Add("StartDate", startDate, DbType.DateTime2);
+					dynamicParameters.Add("EndDate", endDate, DbType.DateTime2);
+
+					string query;
+					if (logType.HasValue)
+					{
+						dynamicParameters.Add("LogType", logType.Value);
+						query = _queryFactory.GetQuery<SelectAuditLogsCountForDepartmentByTypeQuery>();
+					}
+					else
+					{
+						query = _queryFactory.GetQuery<SelectAuditLogsCountForDepartmentQuery>();
+					}
+
+					// COUNT(*) is an int on SQL Server and a bigint on PostgreSQL.
+					var count = await x.ExecuteScalarAsync<long>(sql: query, param: dynamicParameters, transaction: _unitOfWork.Transaction);
+					return count > int.MaxValue ? int.MaxValue : (int)count;
+				});
+
+				DbConnection conn = null;
+				if (_unitOfWork?.Connection == null)
+				{
+					using (conn = _connectionProvider.Create())
+					{
+						await conn.OpenAsync();
+
+						return await countFunction(conn);
+					}
+				}
+				else
+				{
+					conn = _unitOfWork.CreateOrGetConnection();
+
+					return await countFunction(conn);
+				}
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, extraMessage: $"GetAuditLogsCountForDepartmentAsync DepartmentId: {departmentId}");
+
+				throw;
+			}
+		}
 	}
 }

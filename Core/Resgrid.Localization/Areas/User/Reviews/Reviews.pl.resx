@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Acknowledge" xml:space="preserve"><value>Potwierdź</value></data>
+  <data name="AcknowledgeSelected" xml:space="preserve"><value>Potwierdź zaznaczone</value></data>
+  <data name="Action1" xml:space="preserve"><value>Poproszono o przegląd</value></data>
+  <data name="Action2" xml:space="preserve"><value>Potwierdzono</value></data>
+  <data name="Action3" xml:space="preserve"><value>Zwrócono do poprawy</value></data>
+  <data name="Action4" xml:space="preserve"><value>Zatwierdzono</value></data>
+  <data name="Action5" xml:space="preserve"><value>Wysłano przypomnienie</value></data>
+  <data name="Action6" xml:space="preserve"><value>Eskalowano</value></data>
+  <data name="Action7" xml:space="preserve"><value>Przesłano wypełnienie poprawkowe</value></data>
+  <data name="Action8" xml:space="preserve"><value>Po terminie</value></data>
+  <data name="AllowSubmitterHelp" xml:space="preserve"><value>Domyślnie wyłączone: wypełnienie przegląda ktoś inny niż członek, który je przesłał.</value></data>
+  <data name="AllowSubmitterLabel" xml:space="preserve"><value>Osoba przesyłająca może przejrzeć własne wypełnienie</value></data>
+  <data name="Approve" xml:space="preserve"><value>Zatwierdź</value></data>
+  <data name="ApproveNeedsSignature" xml:space="preserve"><value>Ta lista kontrolna wymaga podpisu zatwierdzenia: najpierw podpisz, a potem zatwierdź z otrzymanym podpisem.</value></data>
+  <data name="BackToMyReviews" xml:space="preserve"><value>Wróć do moich przeglądów</value></data>
+  <data name="BatchAcknowledged" xml:space="preserve"><value>Potwierdzono wypełnienia: {0}.</value></data>
+  <data name="BatchSkippedHint" xml:space="preserve"><value>Wypełnienia z niezaliczoną pozycją przegląda się pojedynczo, na ich własnej stronie.</value></data>
+  <data name="ColActions" xml:space="preserve"><value>Działania</value></data>
+  <data name="ColDue" xml:space="preserve"><value>Termin</value></data>
+  <data name="ColItem" xml:space="preserve"><value>Pozycja</value></data>
+  <data name="ColSelect" xml:space="preserve"><value>Zaznacz</value></data>
+  <data name="ColSubmitted" xml:space="preserve"><value>Przesłano</value></data>
+  <data name="ColSubmittedBy" xml:space="preserve"><value>Przesłane przez</value></data>
+  <data name="ColWhat" xml:space="preserve"><value>Co</value></data>
+  <data name="ColWhen" xml:space="preserve"><value>Kiedy</value></data>
+  <data name="ColWho" xml:space="preserve"><value>Kto</value></data>
+  <data name="ContinueCorrection" xml:space="preserve"><value>Kontynuuj wypełnienie poprawkowe</value></data>
+  <data name="CorrectionRun" xml:space="preserve"><value>Wypełnienie poprawkowe</value></data>
+  <data name="CorrectsRun" xml:space="preserve"><value>Poprawia</value></data>
+  <data name="DueMinutesHelp" xml:space="preserve"><value>0 oznacza brak terminu. Przegląd po terminie zostaje oznaczony, a przeglądający są powiadamiani raz.</value></data>
+  <data name="DueMinutesLabel" xml:space="preserve"><value>Termin przeglądu (minuty)</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Termin przeglądu</value></data>
+  <data name="EmptyLane" xml:space="preserve"><value>Nic tu nie czeka.</value></data>
+  <data name="FailedItems" xml:space="preserve"><value>Niezaliczone: {0}</value></data>
+  <data name="FailedItemsLabel" xml:space="preserve"><value>Niezaliczone pozycje</value></data>
+  <data name="FormerMember" xml:space="preserve"><value>Były członek</value></data>
+  <data name="GroupAdminsOf" xml:space="preserve"><value>Administratorzy grupy {0}</value></data>
+  <data name="Lane1" xml:space="preserve"><value>Wypełnienia list kontrolnych</value></data>
+  <data name="Lane2" xml:space="preserve"><value>Weryfikacja zadań</value></data>
+  <data name="Lane3" xml:space="preserve"><value>Przeglądy rejestrów</value></data>
+  <data name="Lane4" xml:space="preserve"><value>Zlecenia pracy do zamknięcia</value></data>
+  <data name="Lane5" xml:space="preserve"><value>Zgłoszenia szkoleń</value></data>
+  <data name="Lane6" xml:space="preserve"><value>Dzienniki zmian</value></data>
+  <data name="Lane7" xml:space="preserve"><value>Zatwierdzanie zamian</value></data>
+  <data name="Lane8" xml:space="preserve"><value>Prośby o zatwierdzenie</value></data>
+  <data name="LaneHelp1" xml:space="preserve"><value>Przesłane wypełnienia list kontrolnych czekające na Twój przegląd. Wypełnienia bez błędów można potwierdzić razem; wypełnienie z niezaliczoną pozycją przegląda się na jego własnej stronie.</value></data>
+  <data name="LaneHelp2" xml:space="preserve"><value>Ukończone zadania w kategoriach wymagających weryfikacji.</value></data>
+  <data name="LaneHelp3" xml:space="preserve"><value>Rejestry przesłane do Twojego przeglądu.</value></data>
+  <data name="LaneHelp4" xml:space="preserve"><value>Ukończone zlecenia pracy, które możesz zamknąć.</value></data>
+  <data name="LaneHelp5" xml:space="preserve"><value>Godziny szkoleń do przejrzenia i podejścia do testów do ocenienia.</value></data>
+  <data name="LaneHelp6" xml:space="preserve"><value>Zamknięte dzienniki zmian do przeczytania.</value></data>
+  <data name="LaneHelp7" xml:space="preserve"><value>Zamiany zmian czekające na Twoje zatwierdzenie.</value></data>
+  <data name="LaneHelp8" xml:space="preserve"><value>Etapy zatwierdzania czekające na Ciebie.</value></data>
+  <data name="ManageSeats" xml:space="preserve"><value>Zarządzaj licencjami Workforce Pro</value></data>
+  <data name="MyReviews" xml:space="preserve"><value>Moje przeglądy</value></data>
+  <data name="MyReviewsSubtitle" xml:space="preserve"><value>Wszystko, co czeka na Twój przegląd lub zatwierdzenie, z odnośnikiem do strony, na której się to załatwia.</value></data>
+  <data name="NoDueDate" xml:space="preserve"><value>Brak terminu</value></data>
+  <data name="NoLanes" xml:space="preserve"><value>Nic nie czeka na Twój przegląd.</value></data>
+  <data name="Note" xml:space="preserve"><value>Komentarz</value></data>
+  <data name="NoteHelp" xml:space="preserve"><value>Opcjonalny przy potwierdzeniu lub zatwierdzeniu; wymagany przy zwrocie wypełnienia. Widzi go osoba, która je przesłała.</value></data>
+  <data name="NothingAcknowledged" xml:space="preserve"><value>Nie potwierdzono żadnego wypełnienia: pomija się te z niezaliczoną pozycją oraz te, których nie możesz przeglądać.</value></data>
+  <data name="Open" xml:space="preserve"><value>Otwórz</value></data>
+  <data name="Overdue" xml:space="preserve"><value>Po terminie</value></data>
+  <data name="PanelTitle" xml:space="preserve"><value>Przegląd przełożonego</value></data>
+  <data name="Policy0" xml:space="preserve"><value>Bez przeglądu</value></data>
+  <data name="Policy1" xml:space="preserve"><value>Wypełnienia z niezaliczoną pozycją</value></data>
+  <data name="Policy2" xml:space="preserve"><value>Każde wypełnienie</value></data>
+  <data name="PolicyHelp" xml:space="preserve"><value>Przegląd przełożonego w Workforce Pro: wybierz, które przesłane wypełnienia przegląda przełożony i kto je przegląda. Zmiana dotyczy wypełnień przesłanych później; nie trzeba ponownie publikować listy kontrolnej.</value></data>
+  <data name="PolicyLabel" xml:space="preserve"><value>Przegląd</value></data>
+  <data name="PolicyReadOnly" xml:space="preserve"><value>Do zmiany zasad przeglądu potrzebny jest Workforce Pro i Twoja własna licencja Workforce Pro.</value></data>
+  <data name="PolicySaved" xml:space="preserve"><value>Zapisano zasady przeglądu.</value></data>
+  <data name="PolicyTitle" xml:space="preserve"><value>Zasady przeglądu</value></data>
+  <data name="ProtectedNote" xml:space="preserve"><value>Chronione</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Workforce Pro wygasł: przegląd przełożonego jest tylko do odczytu. Przeglądy można nadal otwierać i czytać; niczego nie można przejrzeć ani zmienić.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Wymagany Workforce Pro.</value></data>
+  <data name="Redacted" xml:space="preserve"><value>Komentarze są chronione: odblokuj dane chronione, aby je przeczytać.</value></data>
+  <data name="Return" xml:space="preserve"><value>Zwróć do poprawy</value></data>
+  <data name="ReviewRecorded" xml:space="preserve"><value>Zapisano przegląd.</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Przejrzane przez</value></data>
+  <data name="Reviewer" xml:space="preserve"><value>Przeglądający</value></data>
+  <data name="ReviewerChoose" xml:space="preserve"><value>Wybierz przeglądającego</value></data>
+  <data name="ReviewerGroups" xml:space="preserve"><value>Administratorzy grup</value></data>
+  <data name="ReviewerKind1" xml:space="preserve"><value>Rola: {0}</value></data>
+  <data name="ReviewerKind2" xml:space="preserve"><value>Administratorzy grupy {0}</value></data>
+  <data name="ReviewerKind3" xml:space="preserve"><value>{0}</value></data>
+  <data name="ReviewerKind4" xml:space="preserve"><value>Dowódca zastępu: {0}</value></data>
+  <data name="ReviewerPeople" xml:space="preserve"><value>Osoby</value></data>
+  <data name="ReviewerRoles" xml:space="preserve"><value>Role</value></data>
+  <data name="ReviewerUnavailable" xml:space="preserve"><value>Już niedostępny</value></data>
+  <data name="RunReturned" xml:space="preserve"><value>Wypełnienie zwrócono do poprawy. Osoba, która je przesłała, została powiadomiona.</value></data>
+  <data name="SavePolicy" xml:space="preserve"><value>Zapisz zasady przeglądu</value></data>
+  <data name="SeatMissing" xml:space="preserve"><value>Nie masz licencji Workforce Pro, więc przeglądy list kontrolnych i weryfikacja zadań nie są tu wyświetlane. Poproś administratora o włączenie Workforce Pro dla Ciebie.</value></data>
+  <data name="SeatNeeded" xml:space="preserve"><value>Do przeglądania potrzebujesz własnej licencji Workforce Pro.</value></data>
+  <data name="SelectRow" xml:space="preserve"><value>Zaznacz {0}</value></data>
+  <data name="SeparationNote" xml:space="preserve"><value>To Ty przesłałeś to wypełnienie, więc przegląda je ktoś inny.</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Pokaż wszystko</value></data>
+  <data name="ShowingFirst" xml:space="preserve"><value>Wyświetlono {0} z {1}.</value></data>
+  <data name="SignatureLabel" xml:space="preserve"><value>Podpis zatwierdzenia</value></data>
+  <data name="SignatureLevel0" xml:space="preserve"><value>Brak</value></data>
+  <data name="SignatureLevel1" xml:space="preserve"><value>Poświadczenie (L1)</value></data>
+  <data name="SignatureLevel2" xml:space="preserve"><value>Dodatkowa weryfikacja (L2)</value></data>
+  <data name="SignatureReference" xml:space="preserve"><value>Podpis</value></data>
+  <data name="StartCorrection" xml:space="preserve"><value>Rozpocznij wypełnienie poprawkowe</value></data>
+  <data name="StartCorrectionHelp" xml:space="preserve"><value>To wypełnienie zwrócono do poprawy. Rozpocznij wypełnienie poprawkowe: otworzy się z Twoimi odpowiedziami, a oba wypełnienia pozostaną powiązane. To wypełnienie i jego odpowiedzi się nie zmieniają.</value></data>
+  <data name="State1" xml:space="preserve"><value>Czeka na przegląd</value></data>
+  <data name="State2" xml:space="preserve"><value>Potwierdzono</value></data>
+  <data name="State3" xml:space="preserve"><value>Zwrócono do poprawy</value></data>
+  <data name="State4" xml:space="preserve"><value>Zatwierdzono</value></data>
+  <data name="System" xml:space="preserve"><value>Resgrid</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Historia przeglądu</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Zobacz dodatek Workforce Pro</value></data>
+  <data name="ViewRun" xml:space="preserve"><value>Otwórz wypełnienie</value></data>
+  <data name="WorkforceProHelp" xml:space="preserve"><value>Przegląd przełożonego jest częścią dodatku Workforce Pro.</value></data>
+  <data name="NotifyChecklistFallback" xml:space="preserve"><value>Lista kontrolna</value></data>
+  <data name="NotifyOverdueTitle" xml:space="preserve"><value>Przegląd listy kontrolnej po terminie: {0}</value></data>
+  <data name="NotifyRequestedTitle" xml:space="preserve"><value>Wypełnienie listy kontrolnej do przeglądu: {0}</value></data>
+  <data name="NotifyReturnedTitle" xml:space="preserve"><value>Wypełnienie listy kontrolnej zwrócone do poprawy: {0}</value></data>
+  <data name="ErrorChecklistNotFound" xml:space="preserve"><value>Nie znaleziono listy kontrolnej.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Ktoś zmienił ten przegląd. Odśwież i spróbuj ponownie.</value></data>
+  <data name="ErrorCorrectionUnavailable" xml:space="preserve"><value>Nie udało się rozpocząć wypełnienia poprawkowego. Lista kontrolna mogła zostać wycofana.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Nie udało się zrealizować żądania.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Niektóre wartości są nieprawidłowe.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Nie jesteś aktywnym członkiem tej jednostki.</value></data>
+  <data name="ErrorNoteRequired" xml:space="preserve"><value>Aby zwrócić wypełnienie, wymagany jest komentarz.</value></data>
+  <data name="ErrorNothingSelected" xml:space="preserve"><value>Zaznacz co najmniej jedno wypełnienie.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Nie jesteś przeglądającym dla tej pozycji.</value></data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve"><value>Odblokuj dane chronione, aby zapisać komentarz.</value></data>
+  <data name="ErrorReviewClosed" xml:space="preserve"><value>To wypełnienie zostało już przejrzane.</value></data>
+  <data name="ErrorReviewNotFound" xml:space="preserve"><value>Nie znaleziono przeglądu.</value></data>
+  <data name="ErrorReviewNotReturned" xml:space="preserve"><value>To wypełnienie nie zostało zwrócone do poprawy.</value></data>
+  <data name="ErrorReviewerNotFound" xml:space="preserve"><value>Wybierz przeglądającego z tej jednostki.</value></data>
+  <data name="ErrorReviewerNotSupported" xml:space="preserve"><value>Dowódcy zastępów jako przeglądający nie są jeszcze dostępni.</value></data>
+  <data name="ErrorReviewsUnavailable" xml:space="preserve"><value>Przegląd przełożonego jest niedostępny.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Do tego potrzebujesz własnej licencji Workforce Pro.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>To Ty przesłałeś to wypełnienie, więc musi je przejrzeć ktoś inny.</value></data>
+  <data name="ErrorSignatureInvalid" xml:space="preserve"><value>Podpis nie pasuje do tego przeglądu.</value></data>
+  <data name="ErrorSignatureRequired" xml:space="preserve"><value>Ta lista kontrolna wymaga podpisu zatwierdzenia: podpisz przed zatwierdzeniem.</value></data>
+  <data name="ErrorSignatureUnavailable" xml:space="preserve"><value>Podpisy zatwierdzenia nie są jeszcze dostępne.</value></data>
+  <data name="ErrorSubmitterOnly" xml:space="preserve"><value>Tylko członek, który przesłał wypełnienie, może rozpocząć jego poprawę.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Komentarz jest za długi.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>Zaznacz naraz najwyżej 200 wypełnień.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Do tego wymagany jest Workforce Pro.</value></data>
+  <data name="ApprovalStatement" xml:space="preserve">
+    <value>Sprawdziłem(-am) to wykonanie listy kontrolnej i zatwierdzam je w przesłanej postaci.</value>
+  </data>
+  <data name="ApprovalSignatureAttestHelp" xml:space="preserve">
+    <value>Zatwierdzenie podpisuje przegląd Twoim kontem.</value>
+  </data>
+  <data name="ApprovalSignatureStepUpHelp" xml:space="preserve">
+    <value>Przed podpisaniem zatwierdzenia zostaniesz poproszony o potwierdzenie tożsamości.</value>
+  </data>
+  <data name="SignAndApprove" xml:space="preserve">
+    <value>Podpisz i zatwierdź</value>
+  </data>
+  <data name="ErrorSignatureStepUpRequired" xml:space="preserve">
+    <value>Potwierdź ponownie swoją tożsamość, aby podpisać to zatwierdzenie.</value>
+  </data>
+  <data name="ErrorSignatureRefused" xml:space="preserve">
+    <value>Nie udało się zapisać podpisu. Spróbuj ponownie.</value>
+  </data>
+</root>

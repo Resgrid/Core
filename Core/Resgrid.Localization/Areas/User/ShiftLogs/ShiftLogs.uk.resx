@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ShiftLogs" xml:space="preserve"><value>Журнали змін</value></data>
+  <data name="ShiftLog" xml:space="preserve"><value>Журнал зміни</value></data>
+  <data name="Logs" xml:space="preserve"><value>Журнали</value></data>
+  <data name="Anchors" xml:space="preserve"><value>Розклад журналів</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Поточні та останні журнали змін ваших екіпажів: активність, записи та передача.</value></data>
+  <data name="AnchorsSubtitle" xml:space="preserve"><value>Коли відкриваються журнали змін: один журнал на день зміни для групи або щоденний час для групи.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Потрібен Workforce Pro.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Термін Workforce Pro минув: журнали змін лише для читання. Кожен журнал і надалі можна відкрити й прочитати; нічого не можна додати чи змінити.</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Переглянути доповнення Workforce Pro</value></data>
+  <data name="Grace" xml:space="preserve"><value>Платіж за Workforce Pro не пройшов. Журнали змін працюють до {0}, поки платіж повторюється; потім вони стануть лише для читання, доки доповнення не оплачено.</value></data>
+  <data name="EmptyLogs" xml:space="preserve"><value>Журналів змін ще немає. Журнал відкривається сам, коли починається зміна.</value></data>
+  <data name="NoAnchors" xml:space="preserve"><value>Розклад журналів ще не налаштовано.</value></data>
+  <data name="SetUpAnchors" xml:space="preserve"><value>Налаштувати розклад журналів</value></data>
+  <data name="Current" xml:space="preserve"><value>Поточний</value></data>
+  <data name="Window" xml:space="preserve"><value>Період зміни</value></data>
+  <data name="Group" xml:space="preserve"><value>Група</value></data>
+  <data name="Shift" xml:space="preserve"><value>Зміна</value></data>
+  <data name="Crew" xml:space="preserve"><value>Екіпаж</value></data>
+  <data name="State" xml:space="preserve"><value>Стан</value></data>
+  <data name="State1" xml:space="preserve"><value>Відкритий</value></data>
+  <data name="State2" xml:space="preserve"><value>Передачу підписано</value></data>
+  <data name="State3" xml:space="preserve"><value>Передачу підтверджено</value></data>
+  <data name="State4" xml:space="preserve"><value>Завершено</value></data>
+  <data name="Open" xml:space="preserve"><value>Відкрити</value></data>
+  <data name="OpenCurrent" xml:space="preserve"><value>Відкрити поточний журнал</value></data>
+  <data name="Activity" xml:space="preserve"><value>Активність</value></data>
+  <data name="ActivityFrozen" xml:space="preserve"><value>Зафіксовано під час завершення журналу.</value></data>
+  <data name="ActivityLive" xml:space="preserve"><value>Обчислюється з даних модулів за період зміни; фіксується під час завершення журналу.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>недоступно</value></data>
+  <data name="SourceCalls" xml:space="preserve"><value>Виклики</value></data>
+  <data name="SourceUnitStatusChanges" xml:space="preserve"><value>Зміни статусу підрозділів</value></data>
+  <data name="SourceUnitsOutOfService" xml:space="preserve"><value>Підрозділи поза службою</value></data>
+  <data name="SourceChecklistsDone" xml:space="preserve"><value>Виконані перевірки</value></data>
+  <data name="SourceChecklistsMissed" xml:space="preserve"><value>Пропущені перевірки</value></data>
+  <data name="SourceTasksDone" xml:space="preserve"><value>Виконані завдання</value></data>
+  <data name="SourceTasksOverdue" xml:space="preserve"><value>Прострочені завдання</value></data>
+  <data name="SourceTrainingSessions" xml:space="preserve"><value>Навчальні заняття</value></data>
+  <data name="SourceInventoryUsage" xml:space="preserve"><value>Використаний інвентар</value></data>
+  <data name="SourceWorkOrdersOpened" xml:space="preserve"><value>Відкриті робочі замовлення</value></data>
+  <data name="SourceWorkOrdersClosed" xml:space="preserve"><value>Закриті робочі замовлення</value></data>
+  <data name="SourceTasksOpen" xml:space="preserve"><value>Відкриті завдання</value></data>
+  <data name="Entries" xml:space="preserve"><value>Записи</value></data>
+  <data name="EmptyEntries" xml:space="preserve"><value>Записів ще немає.</value></data>
+  <data name="AddEntry" xml:space="preserve"><value>Додати запис</value></data>
+  <data name="EntryTime" xml:space="preserve"><value>Час</value></data>
+  <data name="EntryCategory" xml:space="preserve"><value>Категорія</value></data>
+  <data name="EntryText" xml:space="preserve"><value>Запис</value></data>
+  <data name="EntryAuthor" xml:space="preserve"><value>Автор</value></data>
+  <data name="Withheld" xml:space="preserve"><value>Захищено: відкрийте запис у Records, щоб розблокувати його.</value></data>
+  <data name="Handover" xml:space="preserve"><value>Передача</value></data>
+  <data name="HandoverSummary" xml:space="preserve"><value>Підсумок передачі</value></data>
+  <data name="SaveSummary" xml:space="preserve"><value>Зберегти підсумок</value></data>
+  <data name="OpenTasks" xml:space="preserve"><value>Відкриті завдання, що передаються</value></data>
+  <data name="OpenTasksHelp" xml:space="preserve"><value>Відкриті завдання екіпажу залишаються відкритими; наступний екіпаж бачить їх тут.</value></data>
+  <data name="OutgoingSignoff" xml:space="preserve"><value>Підпис екіпажу, що здає зміну</value></data>
+  <data name="IncomingAck" xml:space="preserve"><value>Підтвердження екіпажу, що приймає зміну</value></data>
+  <data name="NotSigned" xml:space="preserve"><value>Ще не підписано.</value></data>
+  <data name="NotAcknowledged" xml:space="preserve"><value>Ще не підтверджено.</value></data>
+  <data name="SignedBy" xml:space="preserve"><value>Підписав(-ла) {0}, {1}</value></data>
+  <data name="AcknowledgedBy" xml:space="preserve"><value>Підтвердив(-ла) {0}, {1}</value></data>
+  <data name="SignHandover" xml:space="preserve"><value>Підписати передачу</value></data>
+  <data name="SignStatement" xml:space="preserve"><value>Я передаю цю зміну: записи й активність журналу повні, наскільки мені відомо.</value></data>
+  <data name="Acknowledge" xml:space="preserve"><value>Підтвердити передачу</value></data>
+  <data name="Finalize" xml:space="preserve"><value>Завершити журнал</value></data>
+  <data name="FinalizeConfirm" xml:space="preserve"><value>Завершити цей журнал? Його активність буде зафіксовано, і додавати записи більше не можна буде.</value></data>
+  <data name="Reopen" xml:space="preserve"><value>Повторно відкрити журнал</value></data>
+  <data name="OpenInRecords" xml:space="preserve"><value>Відкрити в Records</value></data>
+  <data name="Kind" xml:space="preserve"><value>Відкривається</value></data>
+  <data name="Kind1" xml:space="preserve"><value>Кожного дня зміни певної зміни</value></data>
+  <data name="Kind2" xml:space="preserve"><value>Щодня у визначений час</value></data>
+  <data name="DailyStart" xml:space="preserve"><value>Щоденний час початку</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Часовий пояс</value></data>
+  <data name="Active" xml:space="preserve"><value>Активний</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Неактивний</value></data>
+  <data name="SaveAnchor" xml:space="preserve"><value>Зберегти</value></data>
+  <data name="NewAnchor" xml:space="preserve"><value>Додати до розкладу</value></data>
+  <data name="Edit" xml:space="preserve"><value>Редагувати</value></data>
+  <data name="Saved" xml:space="preserve"><value>Збережено.</value></data>
+  <data name="EntryAdded" xml:space="preserve"><value>Запис додано.</value></data>
+  <data name="HandoverSigned" xml:space="preserve"><value>Передачу підписано.</value></data>
+  <data name="HandoverAcknowledged" xml:space="preserve"><value>Передачу підтверджено.</value></data>
+  <data name="LogFinalizedMessage" xml:space="preserve"><value>Журнал завершено.</value></data>
+  <data name="LogReopenedMessage" xml:space="preserve"><value>Журнал повторно відкрито.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Не вдалося це виконати.</value></data>
+  <data name="ErrorShiftLogUnavailable" xml:space="preserve"><value>Журнали змін недоступні для цього підрозділу.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Це можуть робити лише активні члени підрозділу.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Для цього потрібен Workforce Pro.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Для цього потрібне місце Workforce Pro. Попросіть адміністратора увімкнути Workforce Pro для вас.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>У вас немає дозволу на це.</value></data>
+  <data name="ErrorCrewRequired" xml:space="preserve"><value>Це може зробити лише екіпаж журналу або керівник.</value></data>
+  <data name="ErrorCrewLeadRequired" xml:space="preserve"><value>Це може зробити лише старший екіпажу або керівник.</value></data>
+  <data name="ErrorNextCrewRequired" xml:space="preserve"><value>Лише наступний екіпаж може підтвердити цю передачу.</value></data>
+  <data name="ErrorLogNotFound" xml:space="preserve"><value>Журнал зміни не знайдено.</value></data>
+  <data name="ErrorAnchorNotFound" xml:space="preserve"><value>Цей розклад журналів не знайдено.</value></data>
+  <data name="ErrorLogFinalized" xml:space="preserve"><value>Цей журнал завершено.</value></data>
+  <data name="ErrorLogNotFinalized" xml:space="preserve"><value>Цей журнал не завершено.</value></data>
+  <data name="ErrorAlreadySigned" xml:space="preserve"><value>Передачу вже підписано.</value></data>
+  <data name="ErrorAlreadyAcknowledged" xml:space="preserve"><value>Передачу вже підтверджено.</value></data>
+  <data name="ErrorHandoverNotSigned" xml:space="preserve"><value>Передачу ще не підписано.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Перевірте введені значення.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Текст задовгий.</value></data>
+  <data name="ErrorInvalidTime" xml:space="preserve"><value>Час має бути в межах зміни й не в майбутньому.</value></data>
+  <data name="ErrorTooManyEntries" xml:space="preserve"><value>Цей журнал уже містить максимальну кількість записів.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Хтось інший змінив цей журнал одночасно. Спробуйте ще раз.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>Виберіть групу цього підрозділу.</value></data>
+  <data name="ErrorShiftNotFound" xml:space="preserve"><value>Виберіть зміну цього підрозділу.</value></data>
+  <data name="ErrorGroupNotOnShift" xml:space="preserve"><value>Група не входить до груп зміни.</value></data>
+  <data name="ErrorInvalidStartTime" xml:space="preserve"><value>Введіть щоденний час початку (hh:mm).</value></data>
+  <data name="ErrorAnchorExists" xml:space="preserve"><value>Ця група вже має такий розклад журналів.</value></data>
+  <data name="ErrorAnchorKindNotSupported" xml:space="preserve"><value>Розклади за екіпажами ще недоступні.</value></data>
+  <data name="ErrorRecordsDefinitionUnavailable" xml:space="preserve"><value>Не вдалося налаштувати тип запису «Журнал зміни» в Records. Перевірте, що Records активний і що ви можете керувати визначеннями записів.</value></data>
+  <data name="ErrorRecordsWriterUnavailable" xml:space="preserve"><value>Records відхилив зміну. Перевірте, що головного адміністратора підрозділу призначено і він активний.</value></data>
+  <data name="ErrorFinalizeInvalid" xml:space="preserve"><value>Журнал ще не можна завершити: кожен запис має містити час, категорію й текст.</value></data>
+  <data name="ErrorNoCurrentWindow" xml:space="preserve"><value>Зараз не триває жодна зміна за цим розкладом.</value></data>
+  <data name="ErrorAnchorInactive" xml:space="preserve"><value>Цей розклад журналів вимкнено.</value></data>
+  <data name="ErrorSignature" xml:space="preserve"><value>Не вдалося зареєструвати підпис.</value></data>
+  <data name="AwaitingReview" xml:space="preserve"><value>Очікує перегляду</value></data>
+  <data name="AwaitingReviewSubtitle" xml:space="preserve"><value>Завершені журнали за останні 14 днів, що очікують на ваш перегляд.</value></data>
+  <data name="NoneAwaitingReview" xml:space="preserve"><value>Немає завершених журналів, що очікують на ваш перегляд.</value></data>
+  <data name="FinalizedOn" xml:space="preserve"><value>Завершено</value></data>
+  <data name="Review" xml:space="preserve"><value>Перегляд</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Переглянув(-ла) {0}, {1}</value></data>
+  <data name="NotReviewed" xml:space="preserve"><value>Ще не переглянуто</value></data>
+  <data name="MarkReviewed" xml:space="preserve"><value>Позначити як переглянутий</value></data>
+  <data name="MarkReviewedHelp" xml:space="preserve"><value>Підтверджує, що ви прочитали цей завершений журнал. Сам журнал не змінюється.</value></data>
+  <data name="LogReviewedMessage" xml:space="preserve"><value>Журнал позначено як переглянутий.</value></data>
+  <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Цей журнал уже переглянуто.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Цей журнал має переглянути інший керівник: ви підписали його передачу або завершили його.</value></data>
+</root>

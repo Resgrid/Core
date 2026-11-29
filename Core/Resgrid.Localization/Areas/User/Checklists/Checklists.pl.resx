@@ -755,4 +755,37 @@
     <value>Wspiera prowadzenie dokumentacji dla: {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CreateTaskOnFail" xml:space="preserve">
+    <value>Utwórz zadanie Workforce Pro w razie niepowodzenia</value>
+  </data>
+  <data name="TaskCategory" xml:space="preserve">
+    <value>Kategoria zadania</value>
+  </data>
+  <data name="TaskCategoryNone" xml:space="preserve">
+    <value>Bez kategorii</value>
+  </data>
+  <data name="TaskCategoryUnavailable" xml:space="preserve">
+    <value>Już niedostępne</value>
+  </data>
+  <data name="TaskAudience" xml:space="preserve">
+    <value>Zadanie dla</value>
+  </data>
+  <data name="TaskAudienceSubmitter" xml:space="preserve">
+    <value>Członek, który przesłał wykonanie</value>
+  </data>
+  <data name="TaskAudienceChecklistAssignee" xml:space="preserve">
+    <value>Osoba przypisana do listy kontrolnej</value>
+  </data>
+  <data name="TaskAudienceRole" xml:space="preserve">
+    <value>Rola</value>
+  </data>
+  <data name="TaskAudienceRoleId" xml:space="preserve">
+    <value>Rola</value>
+  </data>
+  <data name="TaskFailureHelp" xml:space="preserve">
+    <value>Nieudana odpowiedź tworzy jedno zadanie z notatką odpowiedzi jako prywatnym opisem, gdy Workforce Pro jest aktywny. Dla wykonań przesłanych bez niego nic nie jest tworzone.</value>
+  </data>
+  <data name="TaskAudienceRoleRequired" xml:space="preserve">
+    <value>Wybierz rolę, dla której jest zadanie.</value>
+  </data>
 </root>

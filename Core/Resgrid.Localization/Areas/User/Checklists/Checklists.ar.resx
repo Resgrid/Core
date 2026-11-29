@@ -755,4 +755,37 @@
     <value>يدعم حفظ السجلات لـ: {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CreateTaskOnFail" xml:space="preserve">
+    <value>فتح مهمة Workforce Pro عند الإخفاق</value>
+  </data>
+  <data name="TaskCategory" xml:space="preserve">
+    <value>فئة المهمة</value>
+  </data>
+  <data name="TaskCategoryNone" xml:space="preserve">
+    <value>بلا فئة</value>
+  </data>
+  <data name="TaskCategoryUnavailable" xml:space="preserve">
+    <value>لم يعد متاحًا</value>
+  </data>
+  <data name="TaskAudience" xml:space="preserve">
+    <value>المهمة لـ</value>
+  </data>
+  <data name="TaskAudienceSubmitter" xml:space="preserve">
+    <value>العضو الذي قدّم التنفيذ</value>
+  </data>
+  <data name="TaskAudienceChecklistAssignee" xml:space="preserve">
+    <value>المكلَّف بقائمة التحقق</value>
+  </data>
+  <data name="TaskAudienceRole" xml:space="preserve">
+    <value>دور</value>
+  </data>
+  <data name="TaskAudienceRoleId" xml:space="preserve">
+    <value>الدور</value>
+  </data>
+  <data name="TaskFailureHelp" xml:space="preserve">
+    <value>تفتح الإجابة غير الناجحة مهمة واحدة، وتكون ملاحظة الإجابة وصفها الخاص، ما دام Workforce Pro مفعّلًا. لا يُفتح شيء للتنفيذات المقدّمة من دونه.</value>
+  </data>
+  <data name="TaskAudienceRoleRequired" xml:space="preserve">
+    <value>اختر الدور الذي تخصّه المهمة.</value>
+  </data>
 </root>

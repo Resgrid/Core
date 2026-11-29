@@ -28,7 +28,7 @@
                 <input type="hidden" name="id" value="@Model.Id" />
                 <input type="hidden" name="revision" value="@Model.Revision" />
                 <input type="hidden" name="formJson" />
-                <div id="checklist-builder" data-assets-available="@Model.AssetsAvailable.ToString().ToLowerInvariant()"></div>
+                <div id="checklist-builder" data-assets-available="@Model.AssetsAvailable.ToString().ToLowerInvariant()" data-tasks-available="@Model.TaskOptions.Available.ToString().ToLowerInvariant()"></div>
                 <div class="rgw-wizard-actions">
                     <div class="rgw-wizard-spacer"></div>
                     <a class="btn btn-white" asp-action="Index">@localizer["Close"]</a>
@@ -36,9 +36,16 @@
                 </div>
             </form>
 
+            <script id="checklist-task-options" type="application/json">@Html.Raw(JsonConvert.SerializeObject(Model.TaskOptions, new JsonSerializerSettings { StringEscapeHandling = StringEscapeHandling.EscapeHtml }))</script>
             <script id="checklist-form-data" type="application/json">@Html.Raw(JsonConvert.SerializeObject(Model.Form, new JsonSerializerSettings { StringEscapeHandling = StringEscapeHandling.EscapeHtml }))</script>
         </div>
     </div>
+
+    @* Workforce Pro SM11: the checklist's review policy (its own form; renders nothing unless Workforce Pro and Workforce.Reviews are on). *@
+    @if (!string.IsNullOrEmpty(Model.Id))
+    {
+        @await Component.InvokeAsync("ChecklistReviewPolicy", new { definitionId = Model.Id })
+    }
 </div>
 
 @section Styles {

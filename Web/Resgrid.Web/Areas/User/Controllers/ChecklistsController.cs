@@ -30,8 +30,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Checklists.Checklists> _strings;
 		private readonly Lazy<IWorkShiftsService> _workshifts;
 		private readonly IDepartmentJurisdictionService _jurisdictions;
-		public ChecklistsController(IChecklistTemplateService templates, IChecklistsService checklists, IReadinessAccessService access, IProtectedGrantContext grant, IDepartmentDataProtectionService protection, IStringLocalizer<Resgrid.Localization.Areas.User.Checklists.Checklists> strings, Lazy<IWorkShiftsService> workshifts = null, IDepartmentJurisdictionService jurisdictions = null)
-		{ _templates = templates; _checklists = checklists; _access = access; _grant = grant; _protection = protection; _strings = strings; _workshifts = workshifts; _jurisdictions = jurisdictions; }
+		/// <summary>Workforce Pro SM10b: the task categories a failed item's task may take (and whether Tasks is offered at all).</summary>
+		private readonly IDepartmentTasksService _tasks;
+		public ChecklistsController(IChecklistTemplateService templates, IChecklistsService checklists, IReadinessAccessService access, IProtectedGrantContext grant, IDepartmentDataProtectionService protection, IStringLocalizer<Resgrid.Localization.Areas.User.Checklists.Checklists> strings, Lazy<IWorkShiftsService> workshifts = null, IDepartmentJurisdictionService jurisdictions = null, IDepartmentTasksService tasks = null)
+		{ _tasks = tasks; _templates = templates; _checklists = checklists; _access = access; _grant = grant; _protection = protection; _strings = strings; _workshifts = workshifts; _jurisdictions = jurisdictions; }
 		private ChecklistActor Actor => new ChecklistActor { DepartmentId = DepartmentId, UserId = UserId, GrantToken = _grant.GrantToken };
 		private Task<bool> _checklistsEnabled;
 		private Task<bool> ChecklistsEnabledAsync() => _checklistsEnabled ??= _access.CanUseChecklistsAsync(DepartmentId);
@@ -89,7 +91,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (template == null) return NotFound();
 				form = ChecklistForm.FromTemplate(template, assetsAvailable);
 			}
-			return View("Edit", new ChecklistEditView { Form = form, AssetsAvailable = assetsAvailable });
+			return View("Edit", new ChecklistEditView { Form = form, AssetsAvailable = assetsAvailable, TaskOptions = await TaskOptionsAsync() });
 		}
 		[HttpGet, Authorize(Policy = ResgridResources.Checklist_Update)]
 		public async Task<IActionResult> Edit(string id)
@@ -97,7 +99,28 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await _checklists.CanManageAsync(Actor)) return Forbid();
 			if (!await ChecklistsEnabledAsync()) return NotFound();
 			var row = await _checklists.GetDefinitionAsync(Actor, id);
-			return View("Edit", new ChecklistEditView { AssetsAvailable = await _checklists.AssetTargetsAvailableAsync(Actor), Id = id, Revision = row.Definition.Revision, Form = row.Form });
+			return View("Edit", new ChecklistEditView { AssetsAvailable = await _checklists.AssetTargetsAvailableAsync(Actor), Id = id, Revision = row.Definition.Revision, Form = row.Form, TaskOptions = await TaskOptionsAsync() });
+		}
+		/// <summary>The failed-item task options for the builder: offered only while Workforce Pro and Workforce.Tasks are (any failure reads as not offered).</summary>
+		private async Task<ChecklistTaskOptionsView> TaskOptionsAsync()
+		{
+			var options = new ChecklistTaskOptionsView();
+			if (_tasks == null) return options;
+			try
+			{
+				var actor = new Resgrid.Model.DepartmentTasks.DepartmentTaskActor { DepartmentId = DepartmentId, UserId = UserId, GrantToken = _grant.GrantToken };
+				if ((await _tasks.GetAccessAsync(actor))?.Offered != true) return options;
+				options.Available = true;
+				options.Categories = ((await _tasks.GetCategoriesAsync(actor)) ?? new System.Collections.Generic.List<Resgrid.Model.DepartmentTasks.DepartmentTaskCategory>())
+					.Where(c => c != null && !c.IsArchived).OrderBy(c => c.SortOrder).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)
+					.Select(c => new ChecklistTaskOption { Id = c.Id, Name = c.Name }).ToList();
+				options.Roles = ((await _checklists.AssignmentChoicesAsync(Actor)) ?? new System.Collections.Generic.List<ChecklistAssignmentChoice>())
+					.Where(c => c != null && c.Type == (int)ChecklistAssignmentType.Role).OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)
+					.Select(c => new ChecklistTaskOption { Id = c.Id, Name = c.Name }).ToList();
+			}
+			catch (Resgrid.Model.DepartmentTasks.DepartmentTaskException) { return new ChecklistTaskOptionsView(); }
+			catch (ChecklistException) { /* roles unavailable: the Role audience lists none */ }
+			return options;
 		}
 		[HttpPost, ValidateAntiForgeryToken, Authorize(Policy = ResgridResources.Checklist_Update)]
 		public async Task<IActionResult> SaveDefinition(string id, int revision, string formJson)

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Acknowledge" xml:space="preserve"><value>إقرار</value></data>
+  <data name="AcknowledgeSelected" xml:space="preserve"><value>الإقرار بالمحدد</value></data>
+  <data name="Action1" xml:space="preserve"><value>طُلبت المراجعة</value></data>
+  <data name="Action2" xml:space="preserve"><value>تم الإقرار</value></data>
+  <data name="Action3" xml:space="preserve"><value>أُعيد للتصحيح</value></data>
+  <data name="Action4" xml:space="preserve"><value>تمت الموافقة</value></data>
+  <data name="Action5" xml:space="preserve"><value>أُرسل تذكير</value></data>
+  <data name="Action6" xml:space="preserve"><value>تم التصعيد</value></data>
+  <data name="Action7" xml:space="preserve"><value>أُرسلت عملية التصحيح</value></data>
+  <data name="Action8" xml:space="preserve"><value>متأخرة</value></data>
+  <data name="AllowSubmitterHelp" xml:space="preserve"><value>معطل افتراضيًا: يراجع عملية التنفيذ شخص غير العضو الذي أرسلها.</value></data>
+  <data name="AllowSubmitterLabel" xml:space="preserve"><value>يجوز للمُرسِل مراجعة عملية التنفيذ الخاصة به</value></data>
+  <data name="Approve" xml:space="preserve"><value>موافقة</value></data>
+  <data name="ApproveNeedsSignature" xml:space="preserve"><value>تتطلب قائمة التحقق هذه توقيع موافقة: وقّع أولًا ثم وافق باستخدام التوقيع الناتج.</value></data>
+  <data name="BackToMyReviews" xml:space="preserve"><value>العودة إلى مراجعاتي</value></data>
+  <data name="BatchAcknowledged" xml:space="preserve"><value>تم الإقرار بـ {0} من عمليات التنفيذ.</value></data>
+  <data name="BatchSkippedHint" xml:space="preserve"><value>تُراجَع عمليات التنفيذ التي بها عنصر فاشل واحدة تلو الأخرى في صفحتها.</value></data>
+  <data name="ColActions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="ColDue" xml:space="preserve"><value>الاستحقاق</value></data>
+  <data name="ColItem" xml:space="preserve"><value>العنصر</value></data>
+  <data name="ColSelect" xml:space="preserve"><value>تحديد</value></data>
+  <data name="ColSubmitted" xml:space="preserve"><value>تاريخ الإرسال</value></data>
+  <data name="ColSubmittedBy" xml:space="preserve"><value>أرسله</value></data>
+  <data name="ColWhat" xml:space="preserve"><value>ماذا</value></data>
+  <data name="ColWhen" xml:space="preserve"><value>الوقت</value></data>
+  <data name="ColWho" xml:space="preserve"><value>مَن</value></data>
+  <data name="ContinueCorrection" xml:space="preserve"><value>متابعة عملية التصحيح</value></data>
+  <data name="CorrectionRun" xml:space="preserve"><value>عملية التصحيح</value></data>
+  <data name="CorrectsRun" xml:space="preserve"><value>يصحّح</value></data>
+  <data name="DueMinutesHelp" xml:space="preserve"><value>0 يعني بلا موعد. تُعلَّم المراجعة المتأخرة ويُبلَّغ مراجعوها مرة واحدة.</value></data>
+  <data name="DueMinutesLabel" xml:space="preserve"><value>موعد المراجعة خلال (دقائق)</value></data>
+  <data name="DueOn" xml:space="preserve"><value>موعد المراجعة</value></data>
+  <data name="EmptyLane" xml:space="preserve"><value>لا يوجد شيء في الانتظار هنا.</value></data>
+  <data name="FailedItems" xml:space="preserve"><value>{0} فاشلة</value></data>
+  <data name="FailedItemsLabel" xml:space="preserve"><value>العناصر الفاشلة</value></data>
+  <data name="FormerMember" xml:space="preserve"><value>عضو سابق</value></data>
+  <data name="GroupAdminsOf" xml:space="preserve"><value>مسؤولو {0}</value></data>
+  <data name="Lane1" xml:space="preserve"><value>عمليات تنفيذ قوائم التحقق</value></data>
+  <data name="Lane2" xml:space="preserve"><value>التحقق من المهام</value></data>
+  <data name="Lane3" xml:space="preserve"><value>مراجعات السجلات</value></data>
+  <data name="Lane4" xml:space="preserve"><value>أوامر عمل بانتظار الإغلاق</value></data>
+  <data name="Lane5" xml:space="preserve"><value>تقديمات التدريب</value></data>
+  <data name="Lane6" xml:space="preserve"><value>سجلات المناوبات</value></data>
+  <data name="Lane7" xml:space="preserve"><value>الموافقة على التبديلات</value></data>
+  <data name="Lane8" xml:space="preserve"><value>طلبات الموافقة</value></data>
+  <data name="LaneHelp1" xml:space="preserve"><value>عمليات تنفيذ قوائم التحقق المرسلة التي تنتظر مراجعتك. يمكن الإقرار بالعمليات السليمة معًا؛ أما العملية التي بها عنصر فاشل فتُراجَع في صفحتها.</value></data>
+  <data name="LaneHelp2" xml:space="preserve"><value>مهام مكتملة في فئات تتطلب التحقق.</value></data>
+  <data name="LaneHelp3" xml:space="preserve"><value>سجلات أُرسلت لمراجعتك.</value></data>
+  <data name="LaneHelp4" xml:space="preserve"><value>أوامر عمل مكتملة يمكنك إغلاقها.</value></data>
+  <data name="LaneHelp5" xml:space="preserve"><value>ساعات تدريب لمراجعتها ومحاولات تقييم لتصحيحها.</value></data>
+  <data name="LaneHelp6" xml:space="preserve"><value>سجلات مناوبات مكتملة للقراءة.</value></data>
+  <data name="LaneHelp7" xml:space="preserve"><value>تبديلات مناوبات تنتظر موافقتك.</value></data>
+  <data name="LaneHelp8" xml:space="preserve"><value>خطوات موافقة تنتظرك.</value></data>
+  <data name="ManageSeats" xml:space="preserve"><value>إدارة مقاعد Workforce Pro</value></data>
+  <data name="MyReviews" xml:space="preserve"><value>مراجعاتي</value></data>
+  <data name="MyReviewsSubtitle" xml:space="preserve"><value>كل ما ينتظر مراجعتك أو موافقتك، مع رابط إلى الصفحة التي يُعالَج فيها.</value></data>
+  <data name="NoDueDate" xml:space="preserve"><value>بلا موعد استحقاق</value></data>
+  <data name="NoLanes" xml:space="preserve"><value>لا يوجد ما ينتظر مراجعتك.</value></data>
+  <data name="Note" xml:space="preserve"><value>التعليق</value></data>
+  <data name="NoteHelp" xml:space="preserve"><value>اختياري عند الإقرار أو الموافقة؛ ومطلوب لإعادة عملية التنفيذ. يراه المُرسِل.</value></data>
+  <data name="NothingAcknowledged" xml:space="preserve"><value>لم يتم الإقرار بأي عملية تنفيذ: تُتخطى العمليات التي بها عنصر فاشل والعمليات التي لا يمكنك مراجعتها.</value></data>
+  <data name="Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Overdue" xml:space="preserve"><value>متأخرة</value></data>
+  <data name="PanelTitle" xml:space="preserve"><value>مراجعة المشرف</value></data>
+  <data name="Policy0" xml:space="preserve"><value>بلا مراجعة</value></data>
+  <data name="Policy1" xml:space="preserve"><value>عمليات التنفيذ التي بها عنصر فاشل</value></data>
+  <data name="Policy2" xml:space="preserve"><value>كل عمليات التنفيذ</value></data>
+  <data name="PolicyHelp" xml:space="preserve"><value>مراجعة المشرف في Workforce Pro: اختر عمليات التنفيذ المرسلة التي يراجعها المشرف ومن يراجعها. يسري التغيير على العمليات المرسلة بعده، ولا يتطلب إعادة نشر قائمة التحقق.</value></data>
+  <data name="PolicyLabel" xml:space="preserve"><value>المراجعة</value></data>
+  <data name="PolicyReadOnly" xml:space="preserve"><value>يتطلب تغيير سياسة المراجعة Workforce Pro ومقعدًا خاصًا بك فيه.</value></data>
+  <data name="PolicySaved" xml:space="preserve"><value>حُفظت سياسة المراجعة.</value></data>
+  <data name="PolicyTitle" xml:space="preserve"><value>سياسة المراجعة</value></data>
+  <data name="ProtectedNote" xml:space="preserve"><value>محمي</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>انتهت صلاحية Workforce Pro: مراجعة المشرف للقراءة فقط. لا يزال بالإمكان فتح المراجعات وقراءتها، لكن لا يمكن مراجعة أي شيء أو تغييره.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>يلزم Workforce Pro.</value></data>
+  <data name="Redacted" xml:space="preserve"><value>التعليقات محمية: افتح البيانات المحمية لقراءتها.</value></data>
+  <data name="Return" xml:space="preserve"><value>إعادة للتصحيح</value></data>
+  <data name="ReviewRecorded" xml:space="preserve"><value>سُجلت المراجعة.</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>راجعه</value></data>
+  <data name="Reviewer" xml:space="preserve"><value>المراجِع</value></data>
+  <data name="ReviewerChoose" xml:space="preserve"><value>اختر مراجِعًا</value></data>
+  <data name="ReviewerGroups" xml:space="preserve"><value>مسؤولو المجموعات</value></data>
+  <data name="ReviewerKind1" xml:space="preserve"><value>الدور: {0}</value></data>
+  <data name="ReviewerKind2" xml:space="preserve"><value>مسؤولو {0}</value></data>
+  <data name="ReviewerKind3" xml:space="preserve"><value>{0}</value></data>
+  <data name="ReviewerKind4" xml:space="preserve"><value>قائد الطاقم: {0}</value></data>
+  <data name="ReviewerPeople" xml:space="preserve"><value>الأشخاص</value></data>
+  <data name="ReviewerRoles" xml:space="preserve"><value>الأدوار</value></data>
+  <data name="ReviewerUnavailable" xml:space="preserve"><value>لم يعد متاحًا</value></data>
+  <data name="RunReturned" xml:space="preserve"><value>أُعيدت عملية التنفيذ للتصحيح وتم إبلاغ المُرسِل.</value></data>
+  <data name="SavePolicy" xml:space="preserve"><value>حفظ سياسة المراجعة</value></data>
+  <data name="SeatMissing" xml:space="preserve"><value>ليس لديك مقعد في Workforce Pro، لذلك لا تظهر هنا مراجعات قوائم التحقق والتحقق من المهام. اطلب من أحد المسؤولين تفعيل Workforce Pro لك.</value></data>
+  <data name="SeatNeeded" xml:space="preserve"><value>تتطلب المراجعة مقعدًا خاصًا بك في Workforce Pro.</value></data>
+  <data name="SelectRow" xml:space="preserve"><value>تحديد {0}</value></data>
+  <data name="SeparationNote" xml:space="preserve"><value>أنت من أرسل عملية التنفيذ هذه، لذا يراجعها شخص آخر.</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>عرض الكل</value></data>
+  <data name="ShowingFirst" xml:space="preserve"><value>يُعرض {0} من {1}.</value></data>
+  <data name="SignatureLabel" xml:space="preserve"><value>توقيع الموافقة</value></data>
+  <data name="SignatureLevel0" xml:space="preserve"><value>بلا توقيع</value></data>
+  <data name="SignatureLevel1" xml:space="preserve"><value>إقرار (L1)</value></data>
+  <data name="SignatureLevel2" xml:space="preserve"><value>تحقق إضافي (L2)</value></data>
+  <data name="SignatureReference" xml:space="preserve"><value>التوقيع</value></data>
+  <data name="StartCorrection" xml:space="preserve"><value>بدء عملية التصحيح</value></data>
+  <data name="StartCorrectionHelp" xml:space="preserve"><value>أُعيدت عملية التنفيذ هذه للتصحيح. ابدأ عملية تصحيح: تُفتح وإجاباتك معبأة، وتبقى العمليتان مرتبطتين. لا تتغير هذه العملية ولا إجاباتها.</value></data>
+  <data name="State1" xml:space="preserve"><value>بانتظار المراجعة</value></data>
+  <data name="State2" xml:space="preserve"><value>تم الإقرار</value></data>
+  <data name="State3" xml:space="preserve"><value>أُعيد للتصحيح</value></data>
+  <data name="State4" xml:space="preserve"><value>تمت الموافقة</value></data>
+  <data name="System" xml:space="preserve"><value>Resgrid</value></data>
+  <data name="Timeline" xml:space="preserve"><value>سجل المراجعة</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>عرض الإضافة Workforce Pro</value></data>
+  <data name="ViewRun" xml:space="preserve"><value>فتح عملية التنفيذ</value></data>
+  <data name="WorkforceProHelp" xml:space="preserve"><value>مراجعة المشرف جزء من الإضافة Workforce Pro.</value></data>
+  <data name="NotifyChecklistFallback" xml:space="preserve"><value>قائمة تحقق</value></data>
+  <data name="NotifyOverdueTitle" xml:space="preserve"><value>مراجعة قائمة تحقق متأخرة: {0}</value></data>
+  <data name="NotifyRequestedTitle" xml:space="preserve"><value>عملية تنفيذ قائمة تحقق للمراجعة: {0}</value></data>
+  <data name="NotifyReturnedTitle" xml:space="preserve"><value>أُعيدت عملية تنفيذ قائمة التحقق للتصحيح: {0}</value></data>
+  <data name="ErrorChecklistNotFound" xml:space="preserve"><value>تعذر العثور على قائمة التحقق.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>غيّر شخص ما هذه المراجعة. أعد التحميل وحاول مرة أخرى.</value></data>
+  <data name="ErrorCorrectionUnavailable" xml:space="preserve"><value>تعذر بدء عملية التصحيح. ربما أُوقفت قائمة التحقق.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>تعذر إكمال الطلب.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>بعض القيم غير صالحة.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>لست عضوًا نشطًا في هذه الإدارة.</value></data>
+  <data name="ErrorNoteRequired" xml:space="preserve"><value>يلزم تعليق لإعادة عملية التنفيذ.</value></data>
+  <data name="ErrorNothingSelected" xml:space="preserve"><value>حدد عملية تنفيذ واحدة على الأقل.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>لست مراجِعًا لهذا العنصر.</value></data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve"><value>افتح البيانات المحمية لحفظ تعليق.</value></data>
+  <data name="ErrorReviewClosed" xml:space="preserve"><value>تمت مراجعة عملية التنفيذ هذه بالفعل.</value></data>
+  <data name="ErrorReviewNotFound" xml:space="preserve"><value>تعذر العثور على المراجعة.</value></data>
+  <data name="ErrorReviewNotReturned" xml:space="preserve"><value>لم تُعد عملية التنفيذ هذه للتصحيح.</value></data>
+  <data name="ErrorReviewerNotFound" xml:space="preserve"><value>اختر مراجِعًا من هذه الإدارة.</value></data>
+  <data name="ErrorReviewerNotSupported" xml:space="preserve"><value>المراجِعون من قادة الطواقم غير متاحين بعد.</value></data>
+  <data name="ErrorReviewsUnavailable" xml:space="preserve"><value>مراجعة المشرف غير متاحة.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>يتطلب هذا مقعدًا خاصًا بك في Workforce Pro.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>أنت من أرسل عملية التنفيذ هذه، لذا يجب أن يراجعها شخص آخر.</value></data>
+  <data name="ErrorSignatureInvalid" xml:space="preserve"><value>التوقيع لا يطابق هذه المراجعة.</value></data>
+  <data name="ErrorSignatureRequired" xml:space="preserve"><value>تتطلب قائمة التحقق هذه توقيع موافقة: وقّع قبل الموافقة.</value></data>
+  <data name="ErrorSignatureUnavailable" xml:space="preserve"><value>تواقيع الموافقة غير متاحة بعد.</value></data>
+  <data name="ErrorSubmitterOnly" xml:space="preserve"><value>لا يمكن بدء التصحيح إلا للعضو الذي أرسل عملية التنفيذ.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>التعليق طويل جدًا.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>حدد 200 عملية تنفيذ كحد أقصى في كل مرة.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>يلزم Workforce Pro لهذا الإجراء.</value></data>
+  <data name="ApprovalStatement" xml:space="preserve">
+    <value>راجعتُ تنفيذ قائمة التحقق هذا وأوافق عليه كما قُدّم.</value>
+  </data>
+  <data name="ApprovalSignatureAttestHelp" xml:space="preserve">
+    <value>الموافقة توقّع المراجعة بحسابك.</value>
+  </data>
+  <data name="ApprovalSignatureStepUpHelp" xml:space="preserve">
+    <value>سيُطلب منك التحقق من هويتك قبل توقيع الموافقة.</value>
+  </data>
+  <data name="SignAndApprove" xml:space="preserve">
+    <value>وقّع ووافق</value>
+  </data>
+  <data name="ErrorSignatureStepUpRequired" xml:space="preserve">
+    <value>تحقق من هويتك مرة أخرى لتوقيع هذه الموافقة.</value>
+  </data>
+  <data name="ErrorSignatureRefused" xml:space="preserve">
+    <value>تعذّر تسجيل التوقيع. حاول مرة أخرى.</value>
+  </data>
+</root>

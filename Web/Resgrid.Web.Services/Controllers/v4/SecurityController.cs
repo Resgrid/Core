@@ -25,13 +25,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IPersonnelRolesService _personnelRolesService;
 		private readonly IUserProfileService _userProfileService;
 		private readonly INovuProvider _novuProvider;
+		private readonly IDepartmentTasksService _departmentTasksService;
 
 		/// <summary>
 		/// Operations to perform against the security sub-system
 		/// </summary>
 		public SecurityController(IDepartmentsService departmentsService, IDepartmentGroupsService departmentGroupsService,
 			IPermissionsService permissionsService, IPersonnelRolesService personnelRolesService, IUserProfileService userProfileService,
-			INovuProvider novuProvider)
+			INovuProvider novuProvider, IDepartmentTasksService departmentTasksService)
 		{
 			_departmentsService = departmentsService;
 			_departmentGroupsService = departmentGroupsService;
@@ -39,6 +40,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			_personnelRolesService = personnelRolesService;
 			_userProfileService = userProfileService;
 			_novuProvider = novuProvider;
+			_departmentTasksService = departmentTasksService;
 		}
 		#endregion Members and Constructors
 
@@ -124,11 +126,36 @@ namespace Resgrid.Web.Services.Controllers.v4
 			result.Data.CanLoginToCommandApp = _permissionsService.IsUserAllowed(commandAppLoginPermission, result.Data.IsAdmin, isGroupAdmin, roles);
 			result.Data.CanViewCommandBoards = _permissionsService.IsUserAllowed(viewCommandBoardsPermission, result.Data.IsAdmin, isGroupAdmin, roles);
 
+			await SetWorkforceProRightsAsync(result.Data);
+
 			result.PageSize = 1;
 			result.Status = ResponseHelper.Success;
 			ResponseHelper.PopulateV4ResponseData(result);
 
 			return result;
+		}
+
+		/// <summary>
+		/// Workforce Pro navigation rights (shifts plan §12.4 rule 7) from the Tasks module access. Fails closed: any error reads as not
+		/// offered, no seat, cannot manage, and never fails the rights call the apps sign in with.
+		/// </summary>
+		private async Task SetWorkforceProRightsAsync(DepartmentRightsResultData data)
+		{
+			try
+			{
+				var access = await _departmentTasksService.GetAccessAsync(new Resgrid.Model.DepartmentTasks.DepartmentTaskActor { DepartmentId = DepartmentId, UserId = UserId });
+				data.TasksOffered = access?.Offered == true;
+				data.HoldsWorkforceProSeat = data.TasksOffered && access.HoldsSeat;
+				data.CanManageTasks = data.TasksOffered && access.CanManage;
+			}
+			catch (System.Exception ex)
+			{
+				if (!(ex is Resgrid.Model.DepartmentTasks.DepartmentTaskException))
+					Resgrid.Framework.Logging.LogException(ex, "Security/GetCurrentUsersRights: the Workforce Pro task access could not be read; failing closed.");
+				data.TasksOffered = false;
+				data.HoldsWorkforceProSeat = false;
+				data.CanManageTasks = false;
+			}
 		}
 	}
 }

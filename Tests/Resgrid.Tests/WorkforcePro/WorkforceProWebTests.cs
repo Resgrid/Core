@@ -140,7 +140,7 @@ namespace Resgrid.Tests.WorkforcePro
 				EnabledUserIds = new HashSet<string>(new[] { "member-user" }, StringComparer.OrdinalIgnoreCase),
 				LicensedUserIds = new HashSet<string>(new[] { "member-user" }, StringComparer.OrdinalIgnoreCase)
 			});
-			seats.Setup(s => s.SetSeatAsync(DepartmentId, "other-user", true, UserId, It.IsAny<CancellationToken>()))
+			seats.Setup(s => s.SetSeatAsync(DepartmentId, "other-user", true, UserId, It.IsNotNull<AuditOrigin>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync(new WorkforceProSeatChangeResult { Outcome = WorkforceProSeatOutcomes.SeatsFull, PacksNeeded = 1, Summary = new WorkforceProSeatSummary { State = WorkforceProSubscriptionStates.Active, PurchasedPacks = 1, PackSize = 25 } });
 			var departments = new Mock<IDepartmentsService>();
 			departments.Setup(d => d.GetActiveMemberUserIdsAsync(DepartmentId)).ReturnsAsync(new HashSet<string>(new[] { "member-user", "other-user" }, StringComparer.OrdinalIgnoreCase));

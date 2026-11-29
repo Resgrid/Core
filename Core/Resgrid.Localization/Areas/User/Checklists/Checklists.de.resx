@@ -755,4 +755,37 @@
     <value>Unterstützt die Dokumentation für: {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CreateTaskOnFail" xml:space="preserve">
+    <value>Bei Nichtbestehen eine Workforce-Pro-Aufgabe eröffnen</value>
+  </data>
+  <data name="TaskCategory" xml:space="preserve">
+    <value>Aufgabenkategorie</value>
+  </data>
+  <data name="TaskCategoryNone" xml:space="preserve">
+    <value>Keine Kategorie</value>
+  </data>
+  <data name="TaskCategoryUnavailable" xml:space="preserve">
+    <value>Nicht mehr verfügbar</value>
+  </data>
+  <data name="TaskAudience" xml:space="preserve">
+    <value>Aufgabe für</value>
+  </data>
+  <data name="TaskAudienceSubmitter" xml:space="preserve">
+    <value>Das Mitglied, das die Durchführung eingereicht hat</value>
+  </data>
+  <data name="TaskAudienceChecklistAssignee" xml:space="preserve">
+    <value>Die der Checkliste zugewiesene Person</value>
+  </data>
+  <data name="TaskAudienceRole" xml:space="preserve">
+    <value>Eine Rolle</value>
+  </data>
+  <data name="TaskAudienceRoleId" xml:space="preserve">
+    <value>Rolle</value>
+  </data>
+  <data name="TaskFailureHelp" xml:space="preserve">
+    <value>Eine nicht bestandene Antwort eröffnet eine Aufgabe mit der Notiz der Antwort als privater Beschreibung, solange Workforce Pro aktiv ist. Für Durchführungen ohne Workforce Pro wird nichts eröffnet.</value>
+  </data>
+  <data name="TaskAudienceRoleRequired" xml:space="preserve">
+    <value>Wählen Sie die Rolle, für die die Aufgabe bestimmt ist.</value>
+  </data>
 </root>

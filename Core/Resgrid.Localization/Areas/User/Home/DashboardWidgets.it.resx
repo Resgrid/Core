@@ -4124,4 +4124,97 @@
   <data name="W.equipment.due.Incomplete" xml:space="preserve">
     <value>Alcune classi hanno troppi beni per essere contate qui. Apri l’elenco completo delle scadenze.</value>
   </data>
+  <data name="W.tasks.mine.Title" xml:space="preserve">
+    <value>Le mie attività</value>
+  </data>
+  <data name="W.tasks.mine.Description" xml:space="preserve">
+    <value>Le tue attività Workforce Pro aperte, assegnate a te o in attesa nei tuoi ruoli, gruppi e unità, prima quelle scadute.</value>
+  </data>
+  <data name="W.tasks.mine.Empty" xml:space="preserve">
+    <value>Nessuna attività aperta per te.</value>
+  </data>
+  <data name="W.tasks.mine.OpenTasks" xml:space="preserve">
+    <value>Apri le mie attività</value>
+  </data>
+  <data name="W.tasks.mine.Untitled" xml:space="preserve">
+    <value>Attività senza titolo</value>
+  </data>
+  <data name="W.tasks.mine.State1" xml:space="preserve">
+    <value>Aperta</value>
+  </data>
+  <data name="W.tasks.mine.State2" xml:space="preserve">
+    <value>In corso</value>
+  </data>
+  <data name="W.tasks.mine.State3" xml:space="preserve">
+    <value>Bloccata</value>
+  </data>
+  <data name="W.tasks.mine.State4" xml:space="preserve">
+    <value>Completata, in attesa di verifica</value>
+  </data>
+  <data name="W.tasks.mine.State5" xml:space="preserve">
+    <value>Verificata</value>
+  </data>
+  <data name="W.tasks.mine.State6" xml:space="preserve">
+    <value>Annullata</value>
+  </data>
+  <data name="W.tasks.mine.Priority3" xml:space="preserve">
+    <value>Priorità alta</value>
+  </data>
+  <data name="W.tasks.mine.Priority4" xml:space="preserve">
+    <value>Urgente</value>
+  </data>
+  <data name="W.tasks.mine.Unclaimed" xml:space="preserve">
+    <value>Non presa in carico</value>
+  </data>
+  <data name="W.tasks.mine.OverdueOn" xml:space="preserve">
+    <value>Scaduta dal {0}</value>
+  </data>
+  <data name="W.tasks.mine.DueOn" xml:space="preserve">
+    <value>Scade {0}</value>
+  </data>
+  <data name="W.tasks.mine.ReadOnly" xml:space="preserve">
+    <value>Sola lettura: Workforce Pro è scaduto</value>
+  </data>
+  <data name="W.tasks.mine.SeeAll" xml:space="preserve">
+    <value>Vedi tutte le mie attività</value>
+  </data>
+  <data name="W.tasks.overdue.Title" xml:space="preserve">
+    <value>Bacheca delle attività</value>
+  </data>
+  <data name="W.tasks.overdue.Description" xml:space="preserve">
+    <value>Attività scadute, bloccate e senza responsabile in tutto il dipartimento, e quelle in attesa di verifica. Per i gestori delle attività.</value>
+  </data>
+  <data name="W.tasks.overdue.ReadOnly" xml:space="preserve">
+    <value>Workforce Pro è scaduto: la bacheca delle attività non è disponibile.</value>
+  </data>
+  <data name="W.tasks.overdue.SeatMissing" xml:space="preserve">
+    <value>La bacheca delle attività richiede una tua licenza Workforce Pro.</value>
+  </data>
+  <data name="W.tasks.overdue.NotManager" xml:space="preserve">
+    <value>La bacheca delle attività è per i gestori delle attività.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenTasks" xml:space="preserve">
+    <value>Apri le mie attività</value>
+  </data>
+  <data name="W.tasks.overdue.Empty" xml:space="preserve">
+    <value>Nessuna attività aperta nel dipartimento.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenBoard" xml:space="preserve">
+    <value>Apri la bacheca delle attività</value>
+  </data>
+  <data name="W.tasks.overdue.Overdue" xml:space="preserve">
+    <value>Scadute</value>
+  </data>
+  <data name="W.tasks.overdue.Blocked" xml:space="preserve">
+    <value>Bloccate</value>
+  </data>
+  <data name="W.tasks.overdue.NeedsOwner" xml:space="preserve">
+    <value>Senza responsabile</value>
+  </data>
+  <data name="W.tasks.overdue.AwaitingVerification" xml:space="preserve">
+    <value>In attesa di verifica</value>
+  </data>
+  <data name="W.tasks.overdue.OpenCount" xml:space="preserve">
+    <value>{0} aperte in tutto</value>
+  </data>
 </root>

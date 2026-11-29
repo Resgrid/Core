@@ -1,6 +1,6 @@
 ﻿@using Resgrid.Model
 @using Resgrid.Web.Helpers
-@model Resgrid.Web.Areas.User.Models.Units.UnitsIndexView
+@model Resgrid.Web.Areas.User.Models.Security.AuditLogsView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Security.Security> localizer
 @{
   ViewBag.Title = "Resgrid | " + localizer["AuditLogsButton"];
@@ -34,16 +34,34 @@
           </div>
           <div class="ibox-content">
             <div class="row m-b-md">
-              <div class="col-md-5">
+              <div class="col-md-4">
                 <label for="auditLogTypeFilter">@localizer["AuditLogsTypeFilterLabel"]</label>
                 <select id="auditLogTypeFilter" class="form-control">
                   <option value="">@localizer["AuditLogsTypeFilterAll"]</option>
+                  @foreach (var type in Model.Types)
+                  {
+                    <option value="@type.Value">@type.Text</option>
+                  }
                 </select>
               </div>
-              <div class="col-md-7">
-                <p class="help-block m-t-lg">
-                  @localizer["AuditLogsSearchHelp"]
-                </p>
+              <div class="col-md-2 col-sm-6">
+                <label for="auditLogDateFrom">@localizer["AuditLogsDateFromLabel"]</label>
+                <input type="date" id="auditLogDateFrom" class="form-control" />
+              </div>
+              <div class="col-md-2 col-sm-6">
+                <label for="auditLogDateTo">@localizer["AuditLogsDateToLabel"]</label>
+                <input type="date" id="auditLogDateTo" class="form-control" />
+              </div>
+              <div class="col-md-4">
+                <label class="hidden-xs hidden-sm">&nbsp;</label>
+                <div>
+                  <a id="auditLogExport" class="btn btn-default" href="@Url.Action("ExportAuditLogs", "Security", new { area = "User" })"><i class="fa fa-download"></i> @localizer["AuditLogsExportCsv"]</a>
+                </div>
+              </div>
+            </div>
+            <div class="row m-b-md">
+              <div class="col-xs-12">
+                <p class="help-block">@localizer["AuditLogsFilterHelp"]</p>
               </div>
             </div>
             <div class="table-responsive">
@@ -67,7 +85,6 @@
         loggedBy = localizer["AuditLogsColumnLoggedBy"].Value,
         result = localizer["AuditLogsColumnResult"].Value,
         message = localizer["AuditLogsColumnMessage"].Value,
-        searchTerms = localizer["AuditLogsColumnSearchTerms"].Value,
         actions = localizer["AuditLogsColumnActions"].Value
       },
       successful = localizer["AuditLogsResultSuccessful"].Value,
@@ -76,9 +93,8 @@
       // Passed straight to DataTables as its "language" option.
       table = new
       {
-        search = localizer["AuditLogsSearchLabel"].Value,
-        searchPlaceholder = localizer["AuditLogsSearchPlaceholder"].Value,
         info = localizer["AuditLogsTableInfo"].Value,
+        processing = localizer["AuditLogsTableLoading"].Value,
         infoEmpty = localizer["AuditLogsTableInfoEmpty"].Value,
         infoFiltered = localizer["AuditLogsTableInfoFiltered"].Value,
         lengthMenu = localizer["AuditLogsTableLengthMenu"].Value,

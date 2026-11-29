@@ -879,7 +879,7 @@ namespace Resgrid.Services.Records
 					F("action_required", "Action required", RmsFieldType.LongText, true), F("owner", "Owner", RmsFieldType.Person, false, true),
 					F("owner_position", "Owner position", RmsFieldType.ShortText), F("due_on", "Due on", RmsFieldType.Date, true),
 					Select("status", "Status", true, true, "Open", "In progress", "Blocked", "Closed", "Cancelled"),
-					F("work_order", "Work order", RmsFieldType.ChecklistWorkOrderReference)),
+					F("work_order", "Work order", RmsFieldType.ChecklistWorkOrderReference), F("task", "Task", RmsFieldType.TaskReference, false, true)),
 				Section("closure", "Closure",
 					F("closure_note", "Closure note", RmsFieldType.LongText), F("closed_on", "Closed on", RmsFieldType.DateTime),
 					F("closed_by", "Closed by", RmsFieldType.Person, false, true), F("evidence", "Closure evidence", RmsFieldType.Attachment),

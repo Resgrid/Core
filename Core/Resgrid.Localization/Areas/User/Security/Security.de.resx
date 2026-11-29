@@ -3530,4 +3530,91 @@
   <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
     <value>Gerätewartung erfasst</value>
   </data>
+  <data name="AuditLogTypeDepartmentTaskCategoryChanged" xml:space="preserve">
+    <value>Aufgabenkategorie geändert</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReassigned" xml:space="preserve">
+    <value>Aufgabe neu zugewiesen</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskCancelledByManager" xml:space="preserve">
+    <value>Aufgabe von Verantwortlichen abgebrochen</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReopened" xml:space="preserve">
+    <value>Aufgabe wieder geöffnet</value>
+  </data>
+  <data name="AuditLogTypeWorkforceProStateChanged" xml:space="preserve">
+    <value>Workforce-Pro-Status geändert</value>
+  </data>
+  <data name="PermWorkforceProSectionHeader" xml:space="preserve">
+    <value>Workforce Pro</value>
+  </data>
+  <data name="PermWorkforceProSectionNote" xml:space="preserve">
+    <value>Diese Berechtigungen gelten nur, solange die Erweiterung Workforce Pro der Abteilung aktiv ist, und das Mitglied braucht außerdem einen Workforce-Pro-Platz.</value>
+  </data>
+  <data name="PermRecordsManageTasksLabel" xml:space="preserve">
+    <value>Aufgaben verwalten</value>
+  </data>
+  <data name="PermRecordsManageTasksNote" xml:space="preserve">
+    <value>Aufgaben für andere erstellen, Aufgaben anderer neu zuweisen, abbrechen oder wieder öffnen, erledigte Aufgaben prüfen und die Aufgabentafel führen (Workforce Pro; das Mitglied braucht außerdem einen Workforce-Pro-Platz). Ohne diese Berechtigung erstellen Mitglieder Aufgaben für sich selbst und erledigen ihnen übertragene Aufgaben.</value>
+  </data>
+  <data name="AuditLogsDateFromLabel" xml:space="preserve">
+    <value>Von</value>
+  </data>
+  <data name="AuditLogsDateToLabel" xml:space="preserve">
+    <value>Bis</value>
+  </data>
+  <data name="AuditLogsExportCsv" xml:space="preserve">
+    <value>CSV exportieren</value>
+  </data>
+  <data name="AuditLogsFilterHelp" xml:space="preserve">
+    <value>Nach Audit-Typ und Datum (Zeit der Abteilung) filtern. „CSV exportieren“ lädt bis zu 50.000 passende Einträge herunter, die neuesten zuerst.</value>
+  </data>
+  <data name="AuditLogsColumnId" xml:space="preserve">
+    <value>Audit-ID</value>
+  </data>
+  <data name="AuditLogsColumnTimestampUtc" xml:space="preserve">
+    <value>Zeitstempel (UTC)</value>
+  </data>
+  <data name="AuditLogsColumnUserId" xml:space="preserve">
+    <value>Benutzer-ID</value>
+  </data>
+  <data name="AuditLogsColumnTargetUserId" xml:space="preserve">
+    <value>ID des betroffenen Benutzers</value>
+  </data>
+  <data name="AuditLogsColumnIpAddress" xml:space="preserve">
+    <value>IP-Adresse</value>
+  </data>
+  <data name="AuditLogsColumnData" xml:space="preserve">
+    <value>Daten</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewPolicyChanged" xml:space="preserve">
+    <value>Prüfregel der Checkliste geändert</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewApproved" xml:space="preserve">
+    <value>Checklistendurchlauf freigegeben</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewReturned" xml:space="preserve">
+    <value>Checklistendurchlauf zur Korrektur zurückgegeben</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewsBatchAcknowledged" xml:space="preserve">
+    <value>Checklistendurchläufe bestätigt</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskRecurrenceChanged" xml:space="preserve">
+    <value>Wiederkehrende Aufgabe geändert</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskPromoted" xml:space="preserve">
+    <value>Aufgabe in Arbeitsauftrag umgewandelt</value>
+  </data>
+  <data name="AuditLogTypeShiftLogAnchorChanged" xml:space="preserve">
+    <value>Zeitplan des Schichtprotokolls geändert</value>
+  </data>
+  <data name="AuditLogTypeShiftLogFinalized" xml:space="preserve">
+    <value>Schichtprotokoll abgeschlossen</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReopened" xml:space="preserve">
+    <value>Schichtprotokoll wieder geöffnet</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
+    <value>Schichtprotokoll geprüft</value>
+  </data>
 </root>

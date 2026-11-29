@@ -755,4 +755,37 @@
     <value>Ayuda a llevar registros para: {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CreateTaskOnFail" xml:space="preserve">
+    <value>Abrir una tarea de Workforce Pro si falla</value>
+  </data>
+  <data name="TaskCategory" xml:space="preserve">
+    <value>Categoría de la tarea</value>
+  </data>
+  <data name="TaskCategoryNone" xml:space="preserve">
+    <value>Sin categoría</value>
+  </data>
+  <data name="TaskCategoryUnavailable" xml:space="preserve">
+    <value>Ya no está disponible</value>
+  </data>
+  <data name="TaskAudience" xml:space="preserve">
+    <value>Tarea para</value>
+  </data>
+  <data name="TaskAudienceSubmitter" xml:space="preserve">
+    <value>El miembro que envió la ejecución</value>
+  </data>
+  <data name="TaskAudienceChecklistAssignee" xml:space="preserve">
+    <value>El asignado de la lista de verificación</value>
+  </data>
+  <data name="TaskAudienceRole" xml:space="preserve">
+    <value>Un rol</value>
+  </data>
+  <data name="TaskAudienceRoleId" xml:space="preserve">
+    <value>Rol</value>
+  </data>
+  <data name="TaskFailureHelp" xml:space="preserve">
+    <value>Una respuesta fallida abre una tarea, con la nota de la respuesta como descripción privada, mientras Workforce Pro esté activo. No se abre nada para las ejecuciones enviadas sin él.</value>
+  </data>
+  <data name="TaskAudienceRoleRequired" xml:space="preserve">
+    <value>Elija el rol al que va dirigida la tarea.</value>
+  </data>
 </root>

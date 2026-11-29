@@ -1195,6 +1195,8 @@
                     </div>
                 </div>
             </div>
+            @* Workforce Pro SM10b: the tasks linked to this call and "Create task" (nothing while Tasks is off). *@
+            @await Component.InvokeAsync("DepartmentTaskLinks", new { sourceKind = 4, sourceRef = Model.Call.CallId.ToString(System.Globalization.CultureInfo.InvariantCulture) })
             @if (Model.Call.CheckInTimersEnabled)
             {
             <div class="ibox float-e-margins">

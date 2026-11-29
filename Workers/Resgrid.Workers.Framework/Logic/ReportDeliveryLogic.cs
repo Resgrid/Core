@@ -92,6 +92,27 @@ namespace Resgrid.Workers.Framework.Logic
 				}
 				catch (Exception ex) { Logging.LogError($"ERT management report delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "ERT management report delivery failed."); }
 			}
+			// Workforce Pro SM10b (18): "Task completion and overdue", the managers' report by owner, counts only. The Tasks report gate is applied to the
+			// subscriber (Workforce Pro offered with Workforce.Tasks, Manage tasks, a seat while licensed); one who no longer passes it is skipped, logged.
+			if (item?.ScheduledTask?.Data == ((int)ReportTypes.DepartmentTaskCompletion).ToString())
+			{
+				try
+				{
+					if (item.Department?.DepartmentId != item.ScheduledTask.DepartmentId || !ConfigHelper.CanTransmit(item.ScheduledTask.DepartmentId)) return Tuple.Create(false, "Task report delivery is unavailable.");
+					using var scope = Bootstrapper.GetKernel().BeginLifetimeScope();
+					var notification = await scope.Resolve<IDepartmentTaskScheduledReportService>().BuildScheduledAsync(item.ScheduledTask);
+					await _emailService.SendReportDeliveryAsync(notification, item.ScheduledTask.DepartmentId, $"{SystemBehaviorConfig.ResgridBaseUrl}/User/Tasks/Reports", notification.Subject);
+					await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask);
+					return Tuple.Create(true, "");
+				}
+				catch (Resgrid.Model.DepartmentTasks.DepartmentTaskException ex) when (ex.StatusCode is 402 or 403 or 404)
+				{
+					// Not offered, the module off, or the subscriber lost Manage tasks or the seat: log the occurrence so it is not retried.
+					await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask);
+					return Tuple.Create(true, "Task report skipped: " + ex.Code);
+				}
+				catch (Exception ex) { Logging.LogError($"Task report delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "Task report delivery failed."); }
+			}
 			// Only a static PDF notice and authenticated link leave the system. No checklist data is emailed.
 			if (item?.ScheduledTask?.Data is "4" or "5")
 			{

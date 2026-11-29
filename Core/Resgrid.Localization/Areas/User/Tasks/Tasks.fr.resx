@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Tasks" xml:space="preserve"><value>Tâches</value></data>
+  <data name="MyTasks" xml:space="preserve"><value>Mes tâches</value></data>
+  <data name="Board" xml:space="preserve"><value>Tableau de bord</value></data>
+  <data name="Categories" xml:space="preserve"><value>Catégories</value></data>
+  <data name="NewTask" xml:space="preserve"><value>Nouvelle tâche</value></data>
+  <data name="MyTasksSubtitle" xml:space="preserve"><value>Ce qui vous est attribué ou attend dans vos rôles, groupes et unités, et ce que vous avez demandé à d'autres.</value></data>
+  <data name="BoardSubtitle" xml:space="preserve"><value>Toutes les tâches ouvertes du service : en retard, bloquées, sans responsable ou en attente de vérification.</value></data>
+  <data name="CategoriesSubtitle" xml:space="preserve"><value>Les catégories fixent les règles d'achèvement, les rappels et l'escalade de chaque tâche.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Workforce Pro requis.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Workforce Pro a expiré : les tâches sont en lecture seule. Vous pouvez toujours ouvrir et lire chaque tâche accessible auparavant ; rien ne peut être ajouté ni modifié.</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Voir le module Workforce Pro</value></data>
+  <data name="Grace" xml:space="preserve"><value>Un paiement Workforce Pro a échoué. Les tâches fonctionnent jusqu'au {0} pendant la nouvelle tentative de paiement ; ensuite elles passent en lecture seule jusqu'au paiement du module.</value></data>
+  <data name="SeatMissing" xml:space="preserve"><value>Vous avez l'autorisation Gérer les tâches mais pas de licence Workforce Pro : le tableau de bord et l'attribution de tâches à d'autres ne vous sont pas accessibles. Demandez à un administrateur d'activer Workforce Pro pour vous.</value></data>
+  <data name="ManageSeats" xml:space="preserve"><value>Gérer les licences Workforce Pro</value></data>
+  <data name="BackToMyTasks" xml:space="preserve"><value>Retour à mes tâches</value></data>
+  <data name="WorkforceProHelp" xml:space="preserve"><value>Les tâches font partie du module Workforce Pro.</value></data>
+  <data name="State1" xml:space="preserve"><value>Ouverte</value></data>
+  <data name="State2" xml:space="preserve"><value>En cours</value></data>
+  <data name="State3" xml:space="preserve"><value>Bloquée</value></data>
+  <data name="State4" xml:space="preserve"><value>Terminée</value></data>
+  <data name="State5" xml:space="preserve"><value>Vérifiée</value></data>
+  <data name="State6" xml:space="preserve"><value>Annulée</value></data>
+  <data name="Priority1" xml:space="preserve"><value>Basse</value></data>
+  <data name="Priority2" xml:space="preserve"><value>Normale</value></data>
+  <data name="Priority3" xml:space="preserve"><value>Haute</value></data>
+  <data name="Priority4" xml:space="preserve"><value>Urgente</value></data>
+  <data name="PriorityCategoryDefault" xml:space="preserve"><value>Valeur par défaut de la catégorie</value></data>
+  <data name="Audience1" xml:space="preserve"><value>Membre</value></data>
+  <data name="Audience2" xml:space="preserve"><value>Rôle</value></data>
+  <data name="Audience3" xml:space="preserve"><value>Groupe</value></data>
+  <data name="Audience4" xml:space="preserve"><value>Unité</value></data>
+  <data name="Audience5" xml:space="preserve"><value>Équipage</value></data>
+  <data name="Audience6" xml:space="preserve"><value>Équipe de garde</value></data>
+  <data name="Myself" xml:space="preserve"><value>Moi-même</value></data>
+  <data name="People" xml:space="preserve"><value>Personnes</value></data>
+  <data name="Roles" xml:space="preserve"><value>Rôles</value></data>
+  <data name="Groups" xml:space="preserve"><value>Groupes</value></data>
+  <data name="Units" xml:space="preserve"><value>Unités</value></data>
+  <data name="DepartmentAdmins" xml:space="preserve"><value>Administrateurs du service</value></data>
+  <data name="Source0" xml:space="preserve"><value>Créée manuellement</value></data>
+  <data name="Source1" xml:space="preserve"><value>Élément de liste de contrôle</value></data>
+  <data name="Source2" xml:space="preserve"><value>Ligne de registre</value></data>
+  <data name="Source3" xml:space="preserve"><value>Infraction relevée en inspection</value></data>
+  <data name="Source4" xml:space="preserve"><value>Appel</value></data>
+  <data name="Source5" xml:space="preserve"><value>Tâche récurrente</value></data>
+  <data name="Source6" xml:space="preserve"><value>Surveillance incendie</value></data>
+  <data name="Source7" xml:space="preserve"><value>Mise hors service</value></data>
+  <data name="Source8" xml:space="preserve"><value>Suivi bien-être</value></data>
+  <data name="Event1" xml:space="preserve"><value>Créée</value></data>
+  <data name="Event2" xml:space="preserve"><value>Attribuée</value></data>
+  <data name="Event3" xml:space="preserve"><value>Prise en charge</value></data>
+  <data name="Event4" xml:space="preserve"><value>Libérée</value></data>
+  <data name="Event5" xml:space="preserve"><value>Commencée</value></data>
+  <data name="Event6" xml:space="preserve"><value>Bloquée</value></data>
+  <data name="Event7" xml:space="preserve"><value>Débloquée</value></data>
+  <data name="Event8" xml:space="preserve"><value>Commentaire</value></data>
+  <data name="Event9" xml:space="preserve"><value>Fichier ajouté</value></data>
+  <data name="Event10" xml:space="preserve"><value>Achevée</value></data>
+  <data name="Event11" xml:space="preserve"><value>Renvoyée</value></data>
+  <data name="Event12" xml:space="preserve"><value>Vérifiée</value></data>
+  <data name="Event13" xml:space="preserve"><value>Annulée</value></data>
+  <data name="Event14" xml:space="preserve"><value>Rouverte</value></data>
+  <data name="Event15" xml:space="preserve"><value>Échéance modifiée</value></data>
+  <data name="Event16" xml:space="preserve"><value>Rappel envoyé</value></data>
+  <data name="Event17" xml:space="preserve"><value>Escaladée</value></data>
+  <data name="Event18" xml:space="preserve"><value>Transformée en bon de travail</value></data>
+  <data name="Event19" xml:space="preserve"><value>Le responsable est devenu inactif</value></data>
+  <data name="EventStep" xml:space="preserve"><value>Étape {0}</value></data>
+  <data name="Reminder1" xml:space="preserve"><value>Échéance proche</value></data>
+  <data name="Reminder2" xml:space="preserve"><value>Échéance atteinte</value></data>
+  <data name="Reminder3" xml:space="preserve"><value>En retard</value></data>
+  <data name="Overdue" xml:space="preserve"><value>En retard</value></data>
+  <data name="NeedsOwner" xml:space="preserve"><value>Sans responsable</value></data>
+  <data name="AwaitingVerification" xml:space="preserve"><value>En attente de vérification</value></data>
+  <data name="Unclaimed" xml:space="preserve"><value>Non prise en charge</value></data>
+  <data name="NoDueDate" xml:space="preserve"><value>Sans échéance</value></data>
+  <data name="NoCategory" xml:space="preserve"><value>Aucune catégorie</value></data>
+  <data name="LaneMine" xml:space="preserve"><value>Qui me sont attribuées</value></data>
+  <data name="LaneMyAudiences" xml:space="preserve"><value>Mes rôles, groupes et unités</value></data>
+  <data name="LaneMyAudiencesHelp" xml:space="preserve"><value>Tâches non prises en charge pour un rôle, un groupe ou une unité dont vous faites partie. Prenez-en une pour vous en occuper.</value></data>
+  <data name="LaneCreatedByMe" xml:space="preserve"><value>Créées par moi</value></data>
+  <data name="LaneRecordWork" xml:space="preserve"><value>Travail sur les registres</value></data>
+  <data name="LaneRecordWorkHelp" xml:space="preserve"><value>Travail sur les registres qui vous est attribué. Il se fait dans le registre lui-même.</value></data>
+  <data name="EmptyMine" xml:space="preserve"><value>Rien ne vous est attribué pour le moment.</value></data>
+  <data name="EmptyMyAudiences" xml:space="preserve"><value>Aucune tâche non prise en charge n'attend vos rôles, groupes ou unités.</value></data>
+  <data name="EmptyCreatedByMe" xml:space="preserve"><value>Rien de ce que vous avez demandé à d'autres n'est encore ouvert.</value></data>
+  <data name="EmptyRecordWork" xml:space="preserve"><value>Aucun travail sur les registres ne vous attend.</value></data>
+  <data name="OpenRecord" xml:space="preserve"><value>Ouvrir le registre</value></data>
+  <data name="ShowingFirst" xml:space="preserve"><value>{0} sur {1} affichées.</value></data>
+  <data name="Purpose.complete" xml:space="preserve"><value>Compléter</value></data>
+  <data name="Purpose.review" xml:space="preserve"><value>Relire</value></data>
+  <data name="Purpose.correct" xml:space="preserve"><value>Corriger</value></data>
+  <data name="Purpose.attach" xml:space="preserve"><value>Joindre</value></data>
+  <data name="Purpose.acknowledge" xml:space="preserve"><value>Accuser réception</value></data>
+  <data name="RecordState1" xml:space="preserve"><value>Ouvert</value></data>
+  <data name="RecordState2" xml:space="preserve"><value>Pris en compte</value></data>
+  <data name="ColTask" xml:space="preserve"><value>Tâche</value></data>
+  <data name="ColState" xml:space="preserve"><value>État</value></data>
+  <data name="ColPriority" xml:space="preserve"><value>Priorité</value></data>
+  <data name="ColDue" xml:space="preserve"><value>Échéance</value></data>
+  <data name="ColFor" xml:space="preserve"><value>Pour</value></data>
+  <data name="ColOwner" xml:space="preserve"><value>Prise en charge par</value></data>
+  <data name="ColActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="ColRecord" xml:space="preserve"><value>Registre</value></data>
+  <data name="ColPurpose" xml:space="preserve"><value>Objet</value></data>
+  <data name="ColCategory" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="ColDueSoon" xml:space="preserve"><value>Rappel avant échéance (minutes)</value></data>
+  <data name="OpenWork" xml:space="preserve"><value>Travail ouvert</value></data>
+  <data name="Filters" xml:space="preserve"><value>Filtres</value></data>
+  <data name="FilterState" xml:space="preserve"><value>État</value></data>
+  <data name="FilterAllOpen" xml:space="preserve"><value>Tout le travail ouvert</value></data>
+  <data name="FilterCategory" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="FilterAnyCategory" xml:space="preserve"><value>Toutes les catégories</value></data>
+  <data name="FilterAudience" xml:space="preserve"><value>Pour qui</value></data>
+  <data name="FilterAnyAudience" xml:space="preserve"><value>N'importe qui</value></data>
+  <data name="FilterOverdueOnly" xml:space="preserve"><value>En retard uniquement</value></data>
+  <data name="FilterNeedsOwner" xml:space="preserve"><value>Sans responsable uniquement</value></data>
+  <data name="Apply" xml:space="preserve"><value>Appliquer</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Effacer les filtres</value></data>
+  <data name="EmptyBoard" xml:space="preserve"><value>Aucune tâche ne correspond à ces filtres.</value></data>
+  <data name="NeedsOwnerLimited" xml:space="preserve"><value>Tâches sans responsable parmi les {0} premières tâches ouvertes.</value></data>
+  <data name="Previous" xml:space="preserve"><value>Précédent</value></data>
+  <data name="Next" xml:space="preserve"><value>Suivant</value></data>
+  <data name="PageRange" xml:space="preserve"><value>Tâches {0} à {1} sur {2}</value></data>
+  <data name="Details" xml:space="preserve"><value>Détails</value></data>
+  <data name="Number" xml:space="preserve"><value>Numéro</value></data>
+  <data name="CreatedOn" xml:space="preserve"><value>Créée</value></data>
+  <data name="Source" xml:space="preserve"><value>Origine</value></data>
+  <data name="Call" xml:space="preserve"><value>Appel</value></data>
+  <data name="OpenCall" xml:space="preserve"><value>Ouvrir l'appel</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>Bon de travail</value></data>
+  <data name="OpenWorkOrder" xml:space="preserve"><value>Ouvrir le bon de travail</value></data>
+  <data name="Verification" xml:space="preserve"><value>Vérification</value></data>
+  <data name="RequiresVerification" xml:space="preserve"><value>À vérifier une fois terminée</value></data>
+  <data name="CompletedBy" xml:space="preserve"><value>Achevée par</value></data>
+  <data name="VerifiedBy" xml:space="preserve"><value>Vérifiée par</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="NoDescription" xml:space="preserve"><value>Aucune description.</value></data>
+  <data name="Protected" xml:space="preserve"><value>Protégé</value></data>
+  <data name="ProtectedNote" xml:space="preserve"><value>Ce service protège le texte des tâches. Déverrouillez les données protégées pour lire la description, les notes et les commentaires.</value></data>
+  <data name="ProtectedEdit" xml:space="preserve"><value>Déverrouillez les données protégées pour modifier la description de cette tâche.</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Déverrouiller les données protégées</value></data>
+  <data name="NoteRedacted" xml:space="preserve"><value>Note protégée</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Historique</value></data>
+  <data name="NoTimeline" xml:space="preserve"><value>Rien n'a encore été enregistré.</value></data>
+  <data name="BlockedBecause" xml:space="preserve"><value>Bloquée parce que</value></data>
+  <data name="CompletionNote" xml:space="preserve"><value>Note d'achèvement</value></data>
+  <data name="CancelledBecause" xml:space="preserve"><value>Annulée parce que</value></data>
+  <data name="Comment" xml:space="preserve"><value>Commentaire</value></data>
+  <data name="AddComment" xml:space="preserve"><value>Ajouter un commentaire</value></data>
+  <data name="ActionsHeader" xml:space="preserve"><value>Ce que vous pouvez faire</value></data>
+  <data name="NoActions" xml:space="preserve"><value>Vous ne pouvez rien faire sur cette tâche pour le moment.</value></data>
+  <data name="Claim" xml:space="preserve"><value>Prendre en charge</value></data>
+  <data name="Release" xml:space="preserve"><value>Libérer</value></data>
+  <data name="Start" xml:space="preserve"><value>Commencer</value></data>
+  <data name="Block" xml:space="preserve"><value>Bloquer</value></data>
+  <data name="Unblock" xml:space="preserve"><value>Débloquer</value></data>
+  <data name="Complete" xml:space="preserve"><value>Terminer</value></data>
+  <data name="Verify" xml:space="preserve"><value>Vérifier</value></data>
+  <data name="Return" xml:space="preserve"><value>Renvoyer</value></data>
+  <data name="CancelTask" xml:space="preserve"><value>Annuler la tâche</value></data>
+  <data name="Reopen" xml:space="preserve"><value>Rouvrir</value></data>
+  <data name="Reassign" xml:space="preserve"><value>Réattribuer</value></data>
+  <data name="Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="CompleteNoteRequired" xml:space="preserve"><value>Note d'achèvement (exigée par cette catégorie)</value></data>
+  <data name="CompleteNoteOptional" xml:space="preserve"><value>Note d'achèvement (facultative)</value></data>
+  <data name="BlockReason" xml:space="preserve"><value>Pourquoi est-elle bloquée ?</value></data>
+  <data name="ReturnNote" xml:space="preserve"><value>Que reste-t-il à faire ?</value></data>
+  <data name="ReopenNote" xml:space="preserve"><value>Pourquoi est-elle rouverte ?</value></data>
+  <data name="CancelNote" xml:space="preserve"><value>Pourquoi est-elle annulée ?</value></data>
+  <data name="ReassignTo" xml:space="preserve"><value>Réattribuer à</value></data>
+  <data name="ReassignHelp" xml:space="preserve"><value>Utilisez Réattribuer sur la page de la tâche pour changer son destinataire.</value></data>
+  <data name="EditTask" xml:space="preserve"><value>Modifier la tâche</value></data>
+  <data name="Title" xml:space="preserve"><value>Titre</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Remplacer le tuyau fissuré de l'engin 2</value></data>
+  <data name="DescriptionHelp" xml:space="preserve"><value>Protégée : le service utilise Advanced Data Protection.</value></data>
+  <data name="DueOnHelp" xml:space="preserve"><value>Dans le fuseau horaire du service. Laissez vide pour ne pas fixer d'échéance.</value></data>
+  <data name="ForSelfOnly" xml:space="preserve"><value>Les tâches que vous créez ici sont les vôtres. Les gestionnaires de tâches avec une licence Workforce Pro peuvent en attribuer à d'autres.</value></data>
+  <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="NewCategory" xml:space="preserve"><value>Nouvelle catégorie</value></data>
+  <data name="EditCategory" xml:space="preserve"><value>Modifier la catégorie</value></data>
+  <data name="EmptyCategories" xml:space="preserve"><value>Aucune catégorie pour l'instant. Les catégories intégrées sont ajoutées à la première utilisation des tâches.</value></data>
+  <data name="ShowArchived" xml:space="preserve"><value>Afficher les archivées</value></data>
+  <data name="HideArchived" xml:space="preserve"><value>Masquer les archivées</value></data>
+  <data name="Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="BadgeColor" xml:space="preserve"><value>Couleur du badge</value></data>
+  <data name="SortOrder" xml:space="preserve"><value>Ordre de tri</value></data>
+  <data name="DefaultPriority" xml:space="preserve"><value>Priorité par défaut</value></data>
+  <data name="CompletionRules" xml:space="preserve"><value>Règles d'achèvement</value></data>
+  <data name="RequiresVerificationLabel" xml:space="preserve"><value>Vérification requise</value></data>
+  <data name="RequiresVerificationHelp" xml:space="preserve"><value>Une tâche terminée attend qu'un gestionnaire de tâches la vérifie.</value></data>
+  <data name="VerifierMustDiffer" xml:space="preserve"><value>Le vérificateur ne peut pas être la personne qui l'a terminée</value></data>
+  <data name="VerifierDiffersLabel" xml:space="preserve"><value>Vérificateur distinct</value></data>
+  <data name="CompletionNoteRequired" xml:space="preserve"><value>Une note d'achèvement est obligatoire</value></data>
+  <data name="NoteRequiredLabel" xml:space="preserve"><value>Note obligatoire</value></data>
+  <data name="RemindersAndEscalation" xml:space="preserve"><value>Rappels et escalade</value></data>
+  <data name="DueSoonMinutes" xml:space="preserve"><value>Rappel avant échéance, en minutes</value></data>
+  <data name="DueSoonHelp" xml:space="preserve"><value>0 n'envoie aucun rappel préalable. Les membres sont toujours prévenus à l'échéance.</value></data>
+  <data name="Escalation" xml:space="preserve"><value>Escalade</value></data>
+  <data name="EscalationHelp" xml:space="preserve"><value>Jusqu'à cinq étapes. Chaque étape prévient une fois lorsqu'une tâche est encore ouverte autant de minutes après son échéance.</value></data>
+  <data name="AfterMinutes" xml:space="preserve"><value>Minutes après l'échéance</value></data>
+  <data name="Notify" xml:space="preserve"><value>Prévenir</value></data>
+  <data name="NoStep" xml:space="preserve"><value>Aucune étape</value></data>
+  <data name="StepNumber" xml:space="preserve"><value>Étape {0}</value></data>
+  <data name="ArchivedLabel" xml:space="preserve"><value>Archivée</value></data>
+  <data name="ArchiveCategory" xml:space="preserve"><value>Archiver cette catégorie</value></data>
+  <data name="ArchiveHelp" xml:space="preserve"><value>Une catégorie archivée reste sur ses tâches mais ne peut plus être choisie pour de nouvelles.</value></data>
+  <data name="TaskCreated" xml:space="preserve"><value>Tâche créée.</value></data>
+  <data name="TaskSaved" xml:space="preserve"><value>Tâche enregistrée.</value></data>
+  <data name="TaskUpdated" xml:space="preserve"><value>Tâche mise à jour.</value></data>
+  <data name="CommentAdded" xml:space="preserve"><value>Commentaire ajouté.</value></data>
+  <data name="CategorySaved" xml:space="preserve"><value>Catégorie enregistrée.</value></data>
+  <data name="ErrorTasksUnavailable" xml:space="preserve"><value>Les tâches ne sont pas disponibles pour ce service.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Les tâches nécessitent le module Workforce Pro. Tant qu'il n'est pas actif, elles sont en lecture seule.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Vous n'avez pas l'autorisation de faire cela.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Cela nécessite une licence Workforce Pro. Demandez à un administrateur de l'activer pour vous.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Seuls les membres actifs du service peuvent utiliser les tâches.</value></data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve"><value>Déverrouillez d'abord les données protégées, puis réessayez.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>La personne qui a terminé une tâche ne peut pas la vérifier.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Quelqu'un d'autre a modifié cette tâche avant vous. Consultez-la de nouveau et réessayez.</value></data>
+  <data name="ErrorInvalidTransition" xml:space="preserve"><value>La tâche n'est plus dans un état qui le permet.</value></data>
+  <data name="ErrorNoteRequired" xml:space="preserve"><value>Une note est nécessaire pour cela.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Une partie de la saisie n'est pas valide. Vérifiez-la et réessayez.</value></data>
+  <data name="ErrorAudienceNotSupported" xml:space="preserve"><value>Les tâches ne peuvent pas encore être attribuées à ce destinataire.</value></data>
+  <data name="ErrorAudienceNotFound" xml:space="preserve"><value>Ce membre, rôle, groupe ou cette unité est introuvable.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Ce texte est trop long. Raccourcissez-le et réessayez.</value></data>
+  <data name="ErrorNotInAudience" xml:space="preserve"><value>Cette tâche ne vous concerne pas, ni vos rôles, groupes et unités.</value></data>
+  <data name="ErrorTaskNotFound" xml:space="preserve"><value>Cette tâche est introuvable.</value></data>
+  <data name="ErrorCategoryNotFound" xml:space="preserve"><value>Cette catégorie est introuvable.</value></data>
+  <data name="ErrorNotFound" xml:space="preserve"><value>Introuvable.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>L'opération n'a pas abouti. Réessayez.</value></data>
+  <data name="NotifyAssignedTitle" xml:space="preserve"><value>Tâche attribuée : {0}</value></data>
+  <data name="NotifyDueSoonTitle" xml:space="preserve"><value>Tâche bientôt à échéance : {0}</value></data>
+  <data name="NotifyDueTitle" xml:space="preserve"><value>Tâche à échéance : {0}</value></data>
+  <data name="NotifyOverdueTitle" xml:space="preserve"><value>Tâche en retard : {0}</value></data>
+  <data name="NotifyEscalatedTitle" xml:space="preserve"><value>Tâche escaladée : {0}</value></data>
+  <data name="NotifyOwnerInactiveTitle" xml:space="preserve"><value>Tâche sans responsable : {0}</value></data>
+  <data name="Recurring" xml:space="preserve"><value>Récurrentes</value></data>
+  <data name="Reports" xml:space="preserve"><value>Rapports</value></data>
+  <data name="RecurringSubtitle" xml:space="preserve"><value>Tâches qui se répètent selon un calendrier</value></data>
+  <data name="NewRecurrence" xml:space="preserve"><value>Nouvelle tâche récurrente</value></data>
+  <data name="HidePaused" xml:space="preserve"><value>Masquer les tâches en pause</value></data>
+  <data name="ShowPaused" xml:space="preserve"><value>Afficher les tâches en pause</value></data>
+  <data name="EmptyRecurring" xml:space="preserve"><value>Aucune tâche récurrente pour l’instant.</value></data>
+  <data name="Frequency" xml:space="preserve"><value>Répétition</value></data>
+  <data name="Frequency1" xml:space="preserve"><value>Chaque garde</value></data>
+  <data name="Frequency2" xml:space="preserve"><value>Quotidienne</value></data>
+  <data name="Frequency3" xml:space="preserve"><value>Hebdomadaire</value></data>
+  <data name="Frequency4" xml:space="preserve"><value>Mensuelle</value></data>
+  <data name="Frequency5" xml:space="preserve"><value>Trimestrielle</value></data>
+  <data name="Frequency6" xml:space="preserve"><value>Tous les six mois</value></data>
+  <data name="Frequency7" xml:space="preserve"><value>Annuelle</value></data>
+  <data name="RecurrenceActive" xml:space="preserve"><value>Activée</value></data>
+  <data name="RecurrencePausedLabel" xml:space="preserve"><value>En pause</value></data>
+  <data name="ViewRecurrence" xml:space="preserve"><value>Voir</value></data>
+  <data name="RecurrenceTemplate" xml:space="preserve"><value>Tâche récurrente</value></data>
+  <data name="Schedule" xml:space="preserve"><value>Calendrier</value></data>
+  <data name="FrequencyHelp" xml:space="preserve"><value>Chaque occurrence devient une tâche environ une semaine à l’avance. Une occurrence ignorée n’est jamais recréée.</value></data>
+  <data name="TimesOfDay" xml:space="preserve"><value>Heures de la journée</value></data>
+  <data name="TimesOfDayHelp" xml:space="preserve"><value>Heures sur 24 h, séparées par des virgules (08:00, 17:00). Non utilisé pour « Chaque garde ».</value></data>
+  <data name="Weekdays" xml:space="preserve"><value>Jours de la semaine</value></data>
+  <data name="WeekdaysHelp" xml:space="preserve"><value>Pour « Hebdomadaire ». Aucune case cochée signifie tous les jours.</value></data>
+  <data name="DayOfMonth" xml:space="preserve"><value>Jour du mois</value></data>
+  <data name="MonthOfYear" xml:space="preserve"><value>Mois</value></data>
+  <data name="ShiftAnchor" xml:space="preserve"><value>Garde</value></data>
+  <data name="NoShiftAnchor" xml:space="preserve"><value>Aucune garde</value></data>
+  <data name="ShiftAnchorHelp" xml:space="preserve"><value>Pour « Chaque garde » : une tâche s’ouvre au début de chaque jour de cette garde.</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Fuseau horaire</value></data>
+  <data name="StartDate" xml:space="preserve"><value>Commence le</value></data>
+  <data name="EndDate" xml:space="preserve"><value>Se termine le</value></data>
+  <data name="DueAfterMinutes" xml:space="preserve"><value>Échéance après (minutes)</value></data>
+  <data name="DueAfterMinutesHelp" xml:space="preserve"><value>Délai après le début de chaque occurrence avant l’échéance de la tâche.</value></data>
+  <data name="PauseRecurrence" xml:space="preserve"><value>Mettre en pause</value></data>
+  <data name="ResumeRecurrence" xml:space="preserve"><value>Reprendre</value></data>
+  <data name="NextStarts" xml:space="preserve"><value>Prochaines occurrences</value></data>
+  <data name="NoNextStarts" xml:space="preserve"><value>Aucune occurrence la semaine prochaine.</value></data>
+  <data name="OpenOccurrences" xml:space="preserve"><value>Occurrences ouvertes</value></data>
+  <data name="NoOpenOccurrences" xml:space="preserve"><value>Aucune occurrence ouverte.</value></data>
+  <data name="Skip" xml:space="preserve"><value>Ignorer</value></data>
+  <data name="StaticShifts" xml:space="preserve"><value>Gardes fixes</value></data>
+  <data name="ShiftDays" xml:space="preserve"><value>Gardes</value></data>
+  <data name="RecurrenceSaved" xml:space="preserve"><value>La tâche récurrente a été enregistrée.</value></data>
+  <data name="RecurrenceResumed" xml:space="preserve"><value>La tâche récurrente a repris.</value></data>
+  <data name="RecurrencePaused" xml:space="preserve"><value>La tâche récurrente a été mise en pause.</value></data>
+  <data name="OccurrenceSkipped" xml:space="preserve"><value>L’occurrence a été ignorée.</value></data>
+  <data name="WorkOrderStatus0" xml:space="preserve"><value>Demandé</value></data>
+  <data name="WorkOrderStatus1" xml:space="preserve"><value>Accepté</value></data>
+  <data name="WorkOrderStatus2" xml:space="preserve"><value>Attribué</value></data>
+  <data name="WorkOrderStatus3" xml:space="preserve"><value>En cours</value></data>
+  <data name="WorkOrderStatus4" xml:space="preserve"><value>En attente</value></data>
+  <data name="WorkOrderStatus5" xml:space="preserve"><value>Terminé</value></data>
+  <data name="WorkOrderStatus6" xml:space="preserve"><value>Clôturé</value></data>
+  <data name="WorkOrderStatus7" xml:space="preserve"><value>Refusé</value></data>
+  <data name="WorkOrderStatus8" xml:space="preserve"><value>Doublon</value></data>
+  <data name="WorkOrderStatus9" xml:space="preserve"><value>Annulé</value></data>
+  <data name="RecurringTask" xml:space="preserve"><value>Tâche récurrente</value></data>
+  <data name="Signature" xml:space="preserve"><value>Signature</value></data>
+  <data name="SignatureLevel1" xml:space="preserve"><value>Signature</value></data>
+  <data name="SignatureLevel2" xml:space="preserve"><value>Signature avec vérification d’identité</value></data>
+  <data name="Signed" xml:space="preserve"><value>Signée</value></data>
+  <data name="Files" xml:space="preserve"><value>Fichiers</value></data>
+  <data name="NoFiles" xml:space="preserve"><value>Aucun fichier pour l’instant.</value></data>
+  <data name="ProtectedFile" xml:space="preserve"><value>Fichier protégé</value></data>
+  <data name="CompletionPhoto" xml:space="preserve"><value>Photo d’achèvement</value></data>
+  <data name="NotScanned" xml:space="preserve"><value>Non analysé</value></data>
+  <data name="NotScannedHint" xml:space="preserve"><value>L’analyse des fichiers est désactivée pour votre service ; ce fichier a donc été enregistré sans analyse.</value></data>
+  <data name="AttachFile" xml:space="preserve"><value>Joindre un fichier</value></data>
+  <data name="AttachFileHelp" xml:space="preserve"><value>Un PNG, JPEG ou PDF jusqu’à 10 Mo. Les photos sont réenregistrées sans données de lieu ni d’appareil.</value></data>
+  <data name="AttachNote" xml:space="preserve"><value>Commentaire (facultatif)</value></data>
+  <data name="Upload" xml:space="preserve"><value>Téléverser</value></data>
+  <data name="CompletionPhotoRequiredLabel" xml:space="preserve"><value>Photo (obligatoire)</value></data>
+  <data name="CompletionPhotoOptional" xml:space="preserve"><value>Photo (facultative)</value></data>
+  <data name="UseAttachedPhoto" xml:space="preserve"><value>Ou utilisez une photo déjà jointe</value></data>
+  <data name="NoAttachedPhoto" xml:space="preserve"><value>Aucune</value></data>
+  <data name="CompletionPhotoHelp" xml:space="preserve"><value>Un PNG ou JPEG jusqu’à 10 Mo.</value></data>
+  <data name="CompletionStatement" xml:space="preserve"><value>J’ai effectué cette tâche comme indiqué.</value></data>
+  <data name="SignatureStepUpHelp" xml:space="preserve"><value>Il vous sera demandé de confirmer votre identité avant la signature de la tâche.</value></data>
+  <data name="SignatureAttestHelp" xml:space="preserve"><value>Terminer la tâche la signe avec votre compte.</value></data>
+  <data name="SignAndComplete" xml:space="preserve"><value>Signer et terminer</value></data>
+  <data name="PromoteToWorkOrder" xml:space="preserve"><value>Transformer en bon de travail</value></data>
+  <data name="PromoteHelp" xml:space="preserve"><value>Crée un bon de travail avec le titre et la description de cette tâche, puis clôt la tâche comme transformée.</value></data>
+  <data name="PromoteNote" xml:space="preserve"><value>Note (facultative)</value></data>
+  <data name="SkipOccurrence" xml:space="preserve"><value>Ignorer cette occurrence</value></data>
+  <data name="SkipNote" xml:space="preserve"><value>Motif (facultatif)</value></data>
+  <data name="FileAdded" xml:space="preserve"><value>Le fichier a été joint.</value></data>
+  <data name="TaskPromoted" xml:space="preserve"><value>La tâche a été transformée en bon de travail.</value></data>
+  <data name="Select" xml:space="preserve"><value>Sélectionner</value></data>
+  <data name="SelectTask" xml:space="preserve"><value>Sélectionner la tâche</value></data>
+  <data name="BulkActions" xml:space="preserve"><value>Action groupée</value></data>
+  <data name="ChooseAudience" xml:space="preserve"><value>Choisir qui</value></data>
+  <data name="ApplyToSelected" xml:space="preserve"><value>Appliquer à la sélection</value></data>
+  <data name="BulkHelp" xml:space="preserve"><value>S’applique aux tâches cochées ; celles modifiées depuis le chargement du tableau sont ignorées et signalées.</value></data>
+  <data name="BulkDone" xml:space="preserve"><value>{0} tâches ont été mises à jour.</value></data>
+  <data name="BulkFailed" xml:space="preserve"><value>{0} tâches n’ont pas été mises à jour : {1}</value></data>
+  <data name="CompletionPhotoRequired" xml:space="preserve"><value>Une photo est obligatoire pour terminer</value></data>
+  <data name="CompletionPhotoRequiredHelp" xml:space="preserve"><value>Le membre joint une photo en terminant la tâche.</value></data>
+  <data name="CompletionSignature" xml:space="preserve"><value>Signature pour terminer</value></data>
+  <data name="SignatureNone" xml:space="preserve"><value>Aucune signature</value></data>
+  <data name="CompletionSignatureHelp" xml:space="preserve"><value>La signature demande au membre de signer avec son compte ; avec vérification d’identité, il confirme d’abord à nouveau qui il est.</value></data>
+  <data name="PhotoRequiredLabel" xml:space="preserve"><value>Photo obligatoire</value></data>
+  <data name="SourceTextProtected" xml:space="preserve"><value>Le texte de la source est protégé et n’a donc pas été copié dans la description. Déverrouillez les données protégées pour le copier.</value></data>
+  <data name="CreateTask" xml:space="preserve"><value>Créer une tâche</value></data>
+  <data name="LinkedTasks" xml:space="preserve"><value>Tâches</value></data>
+  <data name="NoLinkedTasks" xml:space="preserve"><value>Aucune tâche pour l’instant.</value></data>
+  <data name="CompletionReport" xml:space="preserve"><value>Tâches terminées et en retard</value></data>
+  <data name="CompletionReportSubtitle" xml:space="preserve"><value>Tâches terminées, tardives et en retard par responsable ou catégorie</value></data>
+  <data name="ReportFrom" xml:space="preserve"><value>Du</value></data>
+  <data name="ReportUntil" xml:space="preserve"><value>Au</value></data>
+  <data name="ReportGroupBy" xml:space="preserve"><value>Regrouper par</value></data>
+  <data name="DownloadCsv" xml:space="preserve"><value>Télécharger en CSV</value></data>
+  <data name="DownloadExcel" xml:space="preserve"><value>Télécharger en Excel</value></data>
+  <data name="ReportTruncated" xml:space="preserve"><value>La période contient plus de tâches qu’un rapport n’en lit ; les totaux portent sur les 20 000 premières.</value></data>
+  <data name="ReportEmpty" xml:space="preserve"><value>Aucune tâche sur cette période.</value></data>
+  <data name="ReportCreated" xml:space="preserve"><value>Créées</value></data>
+  <data name="ReportDue" xml:space="preserve"><value>Échues</value></data>
+  <data name="ReportCompleted" xml:space="preserve"><value>Terminées</value></data>
+  <data name="ReportOnTime" xml:space="preserve"><value>À temps</value></data>
+  <data name="ReportLate" xml:space="preserve"><value>En retard</value></data>
+  <data name="ReportCancelled" xml:space="preserve"><value>Annulées</value></data>
+  <data name="ReportAverageHours" xml:space="preserve"><value>Heures moyennes jusqu’à l’achèvement</value></data>
+  <data name="ReportHelp" xml:space="preserve"><value>Compte les tâches créées, échues, terminées ou annulées sur la période. « En retard » compte les tâches échues sur la période encore ouvertes. Les descriptions et notes ne sont jamais incluses.</value></data>
+  <data name="ReportTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="ReportSheet" xml:space="preserve"><value>Tâches</value></data>
+  <data name="ViolationTaskTitle" xml:space="preserve"><value>Mesure corrective pour l’infraction {0}</value></data>
+  <data name="CallTaskTitle" xml:space="preserve"><value>Suivi de l’appel {0}</value></data>
+  <data name="ErrorInvalidFile" xml:space="preserve"><value>Ce fichier ne peut pas être utilisé. Joignez un PNG, JPEG ou PDF jusqu’à 10 Mo.</value></data>
+  <data name="ErrorFileRejected" xml:space="preserve"><value>L’analyseur de fichiers a refusé ce fichier.</value></data>
+  <data name="ErrorScanUnavailable" xml:space="preserve"><value>Les fichiers ne peuvent pas être analysés pour le moment. Réessayez sous peu.</value></data>
+  <data name="ErrorFileLimit" xml:space="preserve"><value>Cette tâche a atteint le nombre maximal de fichiers.</value></data>
+  <data name="ErrorFileNotFound" xml:space="preserve"><value>Ce fichier est introuvable.</value></data>
+  <data name="ErrorIntegrityFailed" xml:space="preserve"><value>Ce fichier a échoué au contrôle d’intégrité.</value></data>
+  <data name="ErrorPhotoRequired" xml:space="preserve"><value>Cette catégorie exige une photo pour terminer la tâche.</value></data>
+  <data name="ErrorSignatureRequired" xml:space="preserve"><value>Cette catégorie exige votre signature pour terminer la tâche.</value></data>
+  <data name="ErrorSignatureStepUpRequired" xml:space="preserve"><value>Confirmez de nouveau votre identité pour signer cette tâche.</value></data>
+  <data name="ErrorSignatureRefused" xml:space="preserve"><value>La signature n’a pas pu être enregistrée.</value></data>
+  <data name="ErrorSignatureUnavailable" xml:space="preserve"><value>La signature n’est pas disponible pour le moment.</value></data>
+  <data name="ErrorMaintenanceRequired" xml:space="preserve"><value>La transformation en bon de travail nécessite la maintenance Readiness Pro.</value></data>
+  <data name="ErrorWorkOrderUnavailable" xml:space="preserve"><value>Le bon de travail n’a pas pu être créé.</value></data>
+  <data name="ErrorRecurrenceNotFound" xml:space="preserve"><value>Cette tâche récurrente est introuvable.</value></data>
+  <data name="ErrorInvalidSchedule" xml:space="preserve"><value>Vérifiez le calendrier : heures, jours, dates et garde.</value></data>
+  <data name="ErrorSourceNotFound" xml:space="preserve"><value>Cette source est introuvable ou ne vous est pas visible.</value></data>
+  <data name="ErrorNothingSelected" xml:space="preserve"><value>Sélectionnez au moins une tâche.</value></data>
+  <data name="ErrorInvalidRange" xml:space="preserve"><value>Choisissez une période d’un an au maximum.</value></data>
+  <data name="ChecklistFailureTaskTitle" xml:space="preserve">
+    <value>{0} : contrôle échoué</value>
+  </data>
+  <data name="RecordRowTaskTitle" xml:space="preserve">
+    <value>Action corrective issue de {0}</value>
+  </data>
+  <data name="CalendarInclude" xml:space="preserve">
+    <value>Mes tâches</value>
+  </data>
+  <data name="TaskReferenceAdopted" xml:space="preserve">
+    <value>ouverte depuis cette ligne ; enregistrée avec le dossier</value>
+  </data>
+</root>

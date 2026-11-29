@@ -1,0 +1,98 @@
+@model Resgrid.Web.Areas.User.Models.ShiftLogs.ShiftLogAnchorsView
+@using Resgrid.Model.DepartmentTasks
+@using Resgrid.Web.Areas.User.Models.ShiftLogs
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftLogs.ShiftLogs> localizer
+@{
+    var time = DepartmentTime.From(ViewData);
+    ViewBag.Title = "Resgrid | " + localizer["Anchors"];
+    ViewData["Title"] = localizer["Anchors"].Value;
+    ViewData["ShiftLogSection"] = "Anchors";
+    ViewData["Subtitle"] = localizer["AnchorsSubtitle"].Value;
+    var form = Model.Form;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-title"><h3 class="h5"><i class="fa fa-calendar" aria-hidden="true"></i> @localizer["Anchors"]</h3></div>
+        <div class="ibox-content">
+            @if (Model.Anchors.Count == 0)
+            {
+                <p class="text-muted">@localizer["NoAnchors"]</p>
+            }
+            else
+            {
+                <table class="table table-striped table-condensed" id="shift-log-anchors">
+                    <caption class="sr-only">@localizer["Anchors"]</caption>
+                    <thead><tr><th>@localizer["Group"]</th><th>@localizer["Kind"]</th><th>@localizer["TimeZone"]</th><th>@localizer["State"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var anchor in Model.Anchors)
+                        {
+                            <tr>
+                                <td>@anchor.GroupName</td>
+                                <td>@localizer["Kind" + anchor.Kind] @(anchor.Kind == (int)ShiftLogAnchorKinds.ShiftGroup ? anchor.ShiftName : ShiftLogAnchorForm.Clock(anchor.DailyStartMinute))</td>
+                                <td>@anchor.TimeZoneId</td>
+                                <td>@(anchor.IsActive ? localizer["Active"] : localizer["Inactive"])</td>
+                                <td class="text-right">
+                                    @if (Model.CanManage) { <a asp-controller="ShiftLogs" asp-action="Anchors" asp-route-area="User" asp-route-id="@anchor.Id" class="btn btn-xs btn-default">@localizer["Edit"]</a> }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    @if (Model.CanManage)
+    {
+        <div class="ibox">
+            <div class="ibox-title"><h3 class="h5">@(string.IsNullOrEmpty(form.Id) ? localizer["NewAnchor"] : localizer["Edit"])</h3></div>
+            <div class="ibox-content">
+                <form asp-controller="ShiftLogs" asp-action="SaveAnchor" asp-route-area="User" method="post" class="form-horizontal" id="shift-log-anchor-form">
+                    <input type="hidden" name="Id" value="@form.Id" />
+                    <input type="hidden" name="Revision" value="@form.Revision" />
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="anchor-group">@localizer["Group"]</label>
+                        <div class="col-sm-9">
+                            <select class="form-control" id="anchor-group" name="GroupId" required>
+                                <option value=""></option>
+                                @foreach (var group in Model.Groups) { <option value="@group.Value" selected="@group.Selected">@group.Text</option> }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="anchor-kind">@localizer["Kind"]</label>
+                        <div class="col-sm-9">
+                            <select class="form-control" id="anchor-kind" name="Kind">
+                                <option value="@((int)ShiftLogAnchorKinds.ShiftGroup)" selected="@(form.Kind == (int)ShiftLogAnchorKinds.ShiftGroup)">@localizer["Kind1"]</option>
+                                <option value="@((int)ShiftLogAnchorKinds.DailyGroup)" selected="@(form.Kind == (int)ShiftLogAnchorKinds.DailyGroup)">@localizer["Kind2"]</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="anchor-shift">@localizer["Shift"]</label>
+                        <div class="col-sm-9">
+                            <select class="form-control" id="anchor-shift" name="ShiftId">
+                                <option value=""></option>
+                                @foreach (var shift in Model.Shifts) { <option value="@shift.Value" selected="@shift.Selected">@shift.Text</option> }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="anchor-start">@localizer["DailyStart"]</label>
+                        <div class="col-sm-4"><input type="time" class="form-control" id="anchor-start" name="DailyStart" value="@form.DailyStart" /></div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-sm-offset-3 col-sm-9">
+                            <label class="checkbox-inline"><input type="checkbox" name="IsActive" value="true" checked="@form.IsActive" /> @localizer["Active"]</label>
+                            <input type="hidden" name="IsActive" value="false" />
+                        </div>
+                    </div>
+                    <div class="form-group"><div class="col-sm-offset-3 col-sm-9"><button type="submit" class="btn btn-primary">@localizer["SaveAnchor"]</button></div></div>
+                </form>
+            </div>
+        </div>
+    }
+</div>

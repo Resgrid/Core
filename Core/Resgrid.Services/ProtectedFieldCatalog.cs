@@ -820,6 +820,19 @@ namespace Resgrid.Services
 					calls ? PermissionTypes.ViewProtectedCallData : PermissionTypes.ViewProtectedOperationalData,
 					PermissionTypes.EditProtectedCallData, Resgrid.Model.ContentProtectedFields.CatalogVersion));
 			}
+
+			// Workforce Pro SM10 tasks (catalog 40, M0428; shifts plan §12.5): a task's Content (description, completion, block and cancel
+			// notes) and a timeline event's Content (a comment, a return reason) are free text about people, wholly private JSON sealed like a
+			// work order's Content. Title, number, category, priority, state, audience, source and dates are operational.
+			foreach (var table in Resgrid.Model.DepartmentTasks.WorkforceTables.All.Values.Where(Resgrid.Model.DepartmentTasks.WorkforceTables.ProtectedContent.Contains))
+				list.Add(new ProtectedFieldDefinition(table.ToLowerInvariant() + ".content", OperationalFamily, table, "Content", ProtectedFieldStorageKind.Text,
+					ProtectedFieldClassification.Sensitive, PermissionTypes.ViewProtectedOperationalData, PermissionTypes.EditProtectedCallData,
+					Resgrid.Model.DepartmentTasks.WorkforceTables.TasksCatalogVersion));
+			// SM10b (M0431, same catalog 40): a recurrence's Content (the template description) joins through the loop above; a task file is
+			// wholly private like a work order's: its name in Content (above) and its bytes here.
+			list.Add(new ProtectedFieldDefinition(Resgrid.Model.DepartmentTasks.WorkforceTables.FileDataFieldId, OperationalFamily, "DepartmentTaskFiles", "Data", ProtectedFieldStorageKind.Binary,
+				ProtectedFieldClassification.Sensitive, PermissionTypes.ViewProtectedOperationalData, PermissionTypes.EditProtectedCallData,
+				Resgrid.Model.DepartmentTasks.WorkforceTables.TasksCatalogVersion));
 			return list;
 		}
 	}

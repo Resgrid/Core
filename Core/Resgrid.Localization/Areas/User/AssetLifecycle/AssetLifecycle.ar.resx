@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="EquipmentService" xml:space="preserve"><value>صيانة المعدات</value></data>
+  <data name="IndexSubtitle" xml:space="preserve"><value>متطلبات الصيانة ومواعيد استحقاقها لطفايات الحريق ومعدات الحماية من الحريق الأخرى في الموقع</value></data>
+  <data name="Classes" xml:space="preserve"><value>فئات المعدات</value></data>
+  <data name="NoClasses" xml:space="preserve"><value>لا توجد فئات معدات بعد. أضف فئة من إعداد مسبق.</value></data>
+  <data name="AddClass" xml:space="preserve"><value>إضافة فئة معدات</value></data>
+  <data name="Preset" xml:space="preserve"><value>إعداد مسبق</value></data>
+  <data name="InventoryItems" xml:space="preserve"><value>أصناف المخزون</value></data>
+  <data name="InventoryItemsHelp" xml:space="preserve"><value>كل أصل ذي رقم تسلسلي من هذه الأصناف ينتمي إلى الفئة. اضغط مع الاستمرار على Ctrl أو Cmd لاختيار عدة أصناف.</value></data>
+  <data name="ItemCount" xml:space="preserve"><value>{0} صنف</value></data>
+  <data name="RequirementCount" xml:space="preserve"><value>{0} متطلب</value></data>
+  <data name="ItemCountOne" xml:space="preserve"><value>{0} صنف</value></data>
+  <data name="RequirementCountOne" xml:space="preserve"><value>{0} متطلب</value></data>
+  <data name="DueList" xml:space="preserve"><value>المستحق والمتأخر</value></data>
+  <data name="NothingDue" xml:space="preserve"><value>لا يوجد شيء مستحق أو متأخر أو فاشل.</value></data>
+  <data name="DueHelp" xml:space="preserve"><value>لا يُحتسب المتطلب لأصل ما إلا بعد أن يؤكد أحدهم أنه ينطبق عليه؛ ولا تظهر المتطلبات غير المؤكدة أبدًا على أنها مستحقة.</value></data>
+  <data name="DueMore" xml:space="preserve"><value>يُعرض أول {0} من {1} إدخالًا مستحقًا. افتح فئة لرؤية جميع أصولها.</value></data>
+  <data name="Asset" xml:space="preserve"><value>الأصل</value></data>
+  <data name="Assets" xml:space="preserve"><value>الأصول</value></data>
+  <data name="Location" xml:space="preserve"><value>الموقع</value></data>
+  <data name="Requirement" xml:space="preserve"><value>المتطلب</value></data>
+  <data name="Requirements" xml:space="preserve"><value>متطلبات الصيانة</value></data>
+  <data name="NextDue" xml:space="preserve"><value>الاستحقاق التالي</value></data>
+  <data name="Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Truncated" xml:space="preserve"><value>تُعرض أول 2000 أصل فقط.</value></data>
+  <data name="Register" xml:space="preserve"><value>سجل المعدات (CSV)</value></data>
+  <data name="NoAssets" xml:space="preserve"><value>لا توجد أصول ذات أرقام تسلسلية من هذه الأصناف بعد.</value></data>
+  <data name="Select" xml:space="preserve"><value>تحديد</value></data>
+  <data name="Unconfirmed" xml:space="preserve"><value>غير مؤكد</value></data>
+  <data name="NotApplicable" xml:space="preserve"><value>لا ينطبق</value></data>
+  <data name="NoDateYet" xml:space="preserve"><value>لا يوجد تاريخ بعد</value></data>
+  <data name="ConfirmFor" xml:space="preserve"><value>التأكيد للأصول المحددة:</value></data>
+  <data name="Applies" xml:space="preserve"><value>ينطبق</value></data>
+  <data name="AnchorOn" xml:space="preserve"><value>التصنيع أو آخر اختبار</value></data>
+  <data name="LastServiceOn" xml:space="preserve"><value>آخر صيانة</value></data>
+  <data name="ConfirmSelected" xml:space="preserve"><value>تأكيد</value></data>
+  <data name="ConfirmHelp" xml:space="preserve"><value>استخدم التاريخ المدون على الملصق أو البطاقة. تحتاج الدورة المحسوبة من التصنيع (مثل الاختبار الهيدروستاتيكي) إلى تاريخ التصنيع أو تاريخ آخر اختبار.</value></data>
+  <data name="ContractorImport" xml:space="preserve"><value>استيراد صيانات المقاول</value></data>
+  <data name="ImportHelp" xml:space="preserve"><value>ملف CSV بصف عناوين: asset (الوسم أو الرقم التسلسلي)، service (رمز المتطلب)، date (yyyy-mm-dd)، result (pass, fail, serviced, replaced, missing)، vendor، technician، tag number. راجع المعاينة أولًا ثم استورد الصفوف الصالحة.</value></data>
+  <data name="ImportFile" xml:space="preserve"><value>ملف CSV</value></data>
+  <data name="ImportPaste" xml:space="preserve"><value>أو الصق الصفوف</value></data>
+  <data name="ImportPreview" xml:space="preserve"><value>معاينة</value></data>
+  <data name="ImportCommit" xml:space="preserve"><value>استيراد {0} صف</value></data>
+  <data name="ImportSummary" xml:space="preserve"><value>{0} صف جاهز، و{1} بها مشكلات.</value></data>
+  <data name="Line" xml:space="preserve"><value>السطر</value></data>
+  <data name="PerformedOn" xml:space="preserve"><value>تاريخ التنفيذ</value></data>
+  <data name="Result" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Problem" xml:space="preserve"><value>المشكلة</value></data>
+  <data name="StartRoute" xml:space="preserve"><value>بدء مسار</value></data>
+  <data name="RouteHelp" xml:space="preserve"><value>طبّق متطلبًا واحدًا على جميع أصول هذه الفئة في موقع واحد وسجّل كل نتيجة في جلسة واحدة.</value></data>
+  <data name="AllLocations" xml:space="preserve"><value>جميع المواقع</value></data>
+  <data name="Every" xml:space="preserve"><value>كل {0} {1}</value></data>
+  <data name="EveryOneDays" xml:space="preserve"><value>كل يوم</value></data>
+  <data name="EveryOneMonths" xml:space="preserve"><value>كل شهر</value></data>
+  <data name="EveryOneYears" xml:space="preserve"><value>كل سنة</value></data>
+  <data name="Inactive" xml:space="preserve"><value>غير نشط</value></data>
+  <data name="AddRequirement" xml:space="preserve"><value>إضافة متطلب</value></data>
+  <data name="ClassSettings" xml:space="preserve"><value>إعدادات الفئة</value></data>
+  <data name="Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Kind" xml:space="preserve"><value>النوع</value></data>
+  <data name="Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Code" xml:space="preserve"><value>الرمز</value></data>
+  <data name="CodeHelp" xml:space="preserve"><value>رمز قصير يستخدمه استيراد المقاول، مثل annual, 6-year أو hydro-5.</value></data>
+  <data name="Interval" xml:space="preserve"><value>الفاصل الزمني</value></data>
+  <data name="Basis" xml:space="preserve"><value>الاستحقاق من</value></data>
+  <data name="Performer" xml:space="preserve"><value>المنفذ</value></data>
+  <data name="LeadDays" xml:space="preserve"><value>أيام الإشعار قبل الاستحقاق</value></data>
+  <data name="AssetNotInAnyClass" xml:space="preserve"><value>صنف هذا الأصل لا ينتمي إلى أي فئة معدات.</value></data>
+  <data name="ServiceHistory" xml:space="preserve"><value>سجل الصيانة</value></data>
+  <data name="NoHistory" xml:space="preserve"><value>لم تُسجل أي صيانة بعد.</value></data>
+  <data name="Vendor" xml:space="preserve"><value>شركة الصيانة</value></data>
+  <data name="Technician" xml:space="preserve"><value>الفني</value></data>
+  <data name="TagNumber" xml:space="preserve"><value>رقم البطاقة</value></data>
+  <data name="Source" xml:space="preserve"><value>المصدر</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>أمر العمل</value></data>
+  <data name="RecordService" xml:space="preserve"><value>تسجيل صيانة</value></data>
+  <data name="Other" xml:space="preserve"><value>أخرى</value></data>
+  <data name="CreateWorkOrderOnFail" xml:space="preserve"><value>إنشاء أمر عمل عند الفشل أو الفقدان</value></data>
+  <data name="Record" xml:space="preserve"><value>تسجيل</value></data>
+  <data name="Route" xml:space="preserve"><value>المسار</value></data>
+  <data name="RouteProgress" xml:space="preserve"><value>سُجل {0} من {1}، وفشل {2}، ومفقود {3}</value></data>
+  <data name="RouteCompleted" xml:space="preserve"><value>اكتمل المسار في {0}.</value></data>
+  <data name="RouteRunHelp" xml:space="preserve"><value>سجّل كل أصل عند الوصول إليه. لا ينشئ الفشل أمر عمل هنا؛ افتح الأصل لإنشاء أمر.</value></data>
+  <data name="Recorded" xml:space="preserve"><value>مسجل</value></data>
+  <data name="CompleteRoute" xml:space="preserve"><value>إكمال المسار</value></data>
+  <data name="ResultPass" xml:space="preserve"><value>ناجح</value></data>
+  <data name="ResultFail" xml:space="preserve"><value>فاشل</value></data>
+  <data name="ResultServiced" xml:space="preserve"><value>تمت صيانته</value></data>
+  <data name="ResultReplaced" xml:space="preserve"><value>تم استبداله</value></data>
+  <data name="ResultRelocated" xml:space="preserve"><value>تم نقله</value></data>
+  <data name="ResultMissing" xml:space="preserve"><value>مفقود</value></data>
+  <data name="ResultNotApplicable" xml:space="preserve"><value>لا ينطبق</value></data>
+  <data name="StatusUnknown" xml:space="preserve"><value>غير مؤكد</value></data>
+  <data name="StatusOk" xml:space="preserve"><value>سليم</value></data>
+  <data name="StatusDueSoon" xml:space="preserve"><value>يستحق قريبًا</value></data>
+  <data name="StatusOverdue" xml:space="preserve"><value>متأخر</value></data>
+  <data name="StatusFailed" xml:space="preserve"><value>فاشل</value></data>
+  <data name="KindExtinguisher" xml:space="preserve"><value>طفايات حريق محمولة</value></data>
+  <data name="KindHoseCabinet" xml:space="preserve"><value>خزائن الخراطيم والأنابيب الرأسية</value></data>
+  <data name="KindFireDoor" xml:space="preserve"><value>أبواب مقاومة للحريق</value></data>
+  <data name="KindEmergencyLighting" xml:space="preserve"><value>إضاءة الطوارئ</value></data>
+  <data name="KindEyewashShower" xml:space="preserve"><value>محطات غسل العيون ودشات الطوارئ</value></data>
+  <data name="KindAed" xml:space="preserve"><value>أجهزة إزالة الرجفان الآلية (AED)</value></data>
+  <data name="KindSpillKit" xml:space="preserve"><value>أطقم احتواء الانسكابات</value></data>
+  <data name="KindGasDetector" xml:space="preserve"><value>كواشف غاز محمولة</value></data>
+  <data name="KindScba" xml:space="preserve"><value>أجهزة التنفس الذاتي</value></data>
+  <data name="KindOther" xml:space="preserve"><value>معدات أخرى</value></data>
+  <data name="UnitDays" xml:space="preserve"><value>أيام</value></data>
+  <data name="UnitMonths" xml:space="preserve"><value>أشهر</value></data>
+  <data name="UnitYears" xml:space="preserve"><value>سنوات</value></data>
+  <data name="BasisFromLastService" xml:space="preserve"><value>آخر صيانة</value></data>
+  <data name="BasisFromAnchor" xml:space="preserve"><value>التصنيع أو آخر اختبار (دورة ثابتة)</value></data>
+  <data name="PerformerMember" xml:space="preserve"><value>عضو</value></data>
+  <data name="PerformerContractor" xml:space="preserve"><value>مقاول</value></data>
+  <data name="SourceManual" xml:space="preserve"><value>إدخال يدوي</value></data>
+  <data name="SourceRoute" xml:space="preserve"><value>مسار</value></data>
+  <data name="SourceCsvImport" xml:space="preserve"><value>استيراد المقاول</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>تعذر إكمال الطلب.</value></data>
+  <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>لم يتم العثور على فئة المعدات.</value></data>
+  <data name="ErrorAssetNotFound" xml:space="preserve"><value>لم يتم العثور على الأصل.</value></data>
+  <data name="ErrorAssetNotInClass" xml:space="preserve"><value>الأصل لا ينتمي إلى فئة المعدات هذه.</value></data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve"><value>الأصل ليس في موقع هذا المسار.</value></data>
+  <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>يحمل أكثر من أصل هذا الوسم أو الرقم التسلسلي.</value></data>
+  <data name="ErrorFutureTime" xml:space="preserve"><value>لا يمكن أن يكون التاريخ في المستقبل.</value></data>
+  <data name="ErrorImportEmpty" xml:space="preserve"><value>الاستيراد فارغ أو كبير جدًا.</value></data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve"><value>يحتوي الاستيراد على أكثر من 5000 صف. قسّمه إلى ملفات أصغر.</value></data>
+  <data name="ErrorRegisterTooLarge" xml:space="preserve"><value>تضم هذه الفئة أكثر من 20000 أصل، وهذا أكثر مما يتسع له سجل واحد. وزّع عناصرها على فئات أصغر.</value></data>
+  <data name="ErrorAlreadyRecorded" xml:space="preserve"><value>سُجّل بالفعل في استيراد سابق.</value></data>
+  <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>يجب أن يحتوي صف العناوين على الأعمدة asset و service و date.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>محتوى النموذج غير صالح.</value></data>
+  <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>الصيانة غير مفعلة لهذا القسم.</value></data>
+  <data name="ErrorPerformedOnInvalid" xml:space="preserve"><value>تاريخ الصيانة مفقود أو غير صالح.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>ليست لديك صلاحية للقيام بذلك.</value></data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve"><value>يتطلب هذا Readiness Pro.</value></data>
+  <data name="ErrorRequirementCodeTaken" xml:space="preserve"><value>يستخدم متطلب آخر في هذه الفئة هذا الرمز بالفعل.</value></data>
+  <data name="ErrorRequirementNotFound" xml:space="preserve"><value>لم يتم العثور على المتطلب.</value></data>
+  <data name="ErrorResultInvalid" xml:space="preserve"><value>النتيجة ليست إحدى القيم pass أو fail أو serviced أو replaced أو missing.</value></data>
+  <data name="ErrorRouteCompleted" xml:space="preserve"><value>المسار مكتمل بالفعل.</value></data>
+  <data name="ErrorRouteHasNoAssets" xml:space="preserve"><value>لا توجد أصول من هذه الفئة في ذلك الموقع.</value></data>
+  <data name="ErrorRouteNotFound" xml:space="preserve"><value>لم يتم العثور على المسار.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>أحد الحقول النصية طويل جدًا.</value></data>
+  <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>لا يمكنك عرض أصناف المخزون هذه.</value></data>
+  <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>تعذرت قراءة المخزون.</value></data>
+  <data name="ErrorImportInventoryTooLarge" xml:space="preserve"><value>تحتوي هذه الفئة على أصول أكثر مما يمكن للاستيراد مطابقته (20,000). قسّم الفئة قبل الاستيراد.</value></data>
+  <data name="ErrorCsvUnterminated" xml:space="preserve"><value>حقل بين علامتي اقتباس غير مغلق، لذلك لم يُقرأ هذا الصف.</value></data>
+  <data name="ImportPreviewChanged" xml:space="preserve"><value>تغيّر نص الاستيراد منذ المعاينة. راجع المعاينة الجديدة ثم استورد.</value></data>
+  <data name="ImportNothingCommitted" xml:space="preserve"><value>لم يُستورد شيء: لم يعد أي صف صالحًا. راجع المشكلات أدناه.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>استُورد {0} من الصفوف؛ {1} مسجّلة مسبقًا، و{2} مرفوضة.</value></data>
+  <data name="ImportPreviewShown" xml:space="preserve"><value>تُعرض أول 500 صف وكل صف به مشكلة ({0} صفًا في الملف).</value></data>
+  <data name="ItemNotListed" xml:space="preserve"><value>{0} (غير موجود في قائمة العناصر)</value></data>
+  <data name="DueIncomplete" xml:space="preserve"><value>تحتوي بعض الفئات على أصول أكثر مما تقرأه هذه القائمة، لذا قد لا تعرض كل الأصول المستحقة. افتح فئة لرؤية جميع أصولها.</value></data>
+  <data name="WorkOrderNotCreated" xml:space="preserve"><value>تم تسجيل النتيجة، لكن تعذّر إنشاء أمر العمل التصحيحي الخاص بها.</value></data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve"><value>إنشاء أمر عمل</value></data>
+  <data name="RecordNotAllowed" xml:space="preserve"><value>يتطلب تسجيل الخدمة Readiness Pro وصلاحية إدارة أوامر العمل أو تعديل المخزون.</value></data>
+  <data name="RouteNoRequirement" xml:space="preserve"><value>لا تحتوي هذه الفئة على متطلب نشط يؤديه الأعضاء، لذا لا يمكن بدء مسار.</value></data>
+  <data name="RouteRecordedResults" xml:space="preserve"><value>يعرض هذا المسار المكتمل النتيجة التي سجّلها لكل أصل.</value></data>
+  <data name="ErrorRecordingChanged" xml:space="preserve"><value>تم حفظ هذا النموذج من قبل ببيانات أخرى. أعد تحميل الأصل لتسجيل خدمة أخرى.</value></data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve"><value>يمكن أن تشمل الجولة 2000 أصل على الأكثر. اختر موقعًا يضم أصولًا أقل.</value></data>
+  <data name="RouteTruncated" xml:space="preserve"><value>يضم هذا الموقع الآن أكثر من 2000 أصل، لذا تُعرض أول 2000 فقط ولا يمكن إكمال الجولة. ابدأ جولة لموقع أصغر.</value></data>
+  <data name="ErrorCsvMalformed" xml:space="preserve"><value>توجد علامة اقتباس في غير موضعها في هذا الصف (لا يجوز أن تحيط إلا بحقل كامل)، لذا لم تتم قراءة الصف.</value></data>
+  <data name="ErrorAssetChanged" xml:space="preserve"><value>لم تعد هذه العلامة أو الرقم التسلسلي تشير إلى الأصل الذي أشارت إليه في المعاينة، لذا لم تتم كتابة الصف. أعد معاينة الملف.</value></data>
+  <data name="DuePage" xml:space="preserve"><value>الإدخالات المستحقة {0}–{1} من {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="IntervalUnit" xml:space="preserve"><value>وحدة الفاصل الزمني</value></data>
+  <data name="ImportPreviewAll" xml:space="preserve"><value>عرض الصفوف الصالحة الأخرى ({0})</value></data>
+</root>

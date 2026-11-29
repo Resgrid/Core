@@ -117,6 +117,8 @@ namespace Resgrid.Model.Services
 		Task<bool> IsModuleEnabledAsync(int departmentId);
 		Task<List<RmsPermitType>> GetTypesAsync(int departmentId, string userId, bool includeInactive);
 		Task<RmsPermitType> SaveTypeAsync(int departmentId, string userId, RmsPermitType input, CancellationToken cancellationToken = default);
+		/// <summary>As <see cref="SaveTypeAsync"/>, keeping the fire watch type link stored in the row the save loads (for callers with no such field).</summary>
+		Task<RmsPermitType> SaveTypeKeepingWatchLinkAsync(int departmentId, string userId, RmsPermitType input, CancellationToken cancellationToken = default);
 		Task<List<RmsPermit>> ListAsync(int departmentId, string userId, RmsPermitQuery query);
 		Task<int> CountAsync(int departmentId, string userId, RmsPermitQuery query);
 		Task<PermitAggregate> GetAsync(int departmentId, string userId, string permitId);
@@ -125,6 +127,8 @@ namespace Resgrid.Model.Services
 		Task<RmsPermit> TransitionAsync(int departmentId, string userId, string permitId, RmsPermitState target, string reason, DateTime? effectiveOn, DateTime? expiresOn, CancellationToken cancellationToken = default);
 		Task<RmsPlanReview> RecordPlanReviewAsync(int departmentId, string userId, string permitId, RmsPlanReviewOutcome outcome, string comments, CancellationToken cancellationToken = default);
 		Task<RmsPermit> RecordFeePaidAsync(int departmentId, string userId, string permitId, decimal amount, string invoiceReference, CancellationToken cancellationToken = default);
+		/// <summary>Hot work (G3): when the work on an issued permit ended (set once); the post-work fire watch clock starts there.</summary>
+		Task<RmsPermit> RecordWorkCompletedAsync(int departmentId, string userId, string permitId, DateTime completedOnUtc, CancellationToken cancellationToken = default);
 		/// <summary>Expires issued permits past ExpiresOn and raises trigger 163 once per permit within the notice window.</summary>
 		Task<(int Expired, int Notified)> SweepExpiryAsync(int departmentId, DateTime utcNow, int noticeDays, CancellationToken cancellationToken = default);
 	}

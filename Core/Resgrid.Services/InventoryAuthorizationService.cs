@@ -36,7 +36,9 @@ namespace Resgrid.Services
 			var rule = await _permissions.GetPermissionByDepartmentTypeAsync(actor.DepartmentId, type);
 			if (rule == null && (type == PermissionTypes.TransferInventory || type == PermissionTypes.IssueInventory))
 				rule = await _permissions.GetPermissionByDepartmentTypeAsync(actor.DepartmentId, PermissionTypes.AdjustInventory);
-			if (!RecordPermissionEvaluation.IsSatisfied(rule?.Action ?? (int)PermissionActions.DepartmentAdminsOnly, rule?.Data, admin, group?.IsUserGroupAdmin(actor.UserId) == true,
+			// Record usage (138, ERT-D8) is open to every member until a department saves a rule; every other inventory right is admins only.
+			var noRow = type == PermissionTypes.RecordInventoryUsage ? (int)PermissionActions.Everyone : (int)PermissionActions.DepartmentAdminsOnly;
+			if (!RecordPermissionEvaluation.IsSatisfied(rule?.Action ?? noRow, rule?.Data, admin, group?.IsUserGroupAdmin(actor.UserId) == true,
 				await _roles.GetRolesForUserAsync(actor.UserId, actor.DepartmentId)) || !admin && rule?.LockToGroup == true && (!groupId.HasValue || groupId != group?.DepartmentGroupId))
 				throw new InventoryException(403, "PermissionRequired");
 		}

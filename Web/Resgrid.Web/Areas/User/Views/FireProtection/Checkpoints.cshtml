@@ -1,0 +1,59 @@
+@model Resgrid.Web.Areas.User.Models.FireProtection.FireCheckpointLabelsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> localizer
+@{
+    ViewBag.Title = "Resgrid | " + localizer["CheckpointLabels"];
+    ViewData["FireSection"] = "Checkpoints";
+    ViewData["Title"] = localizer["CheckpointLabels"].Value;
+    ViewData["Subtitle"] = localizer["CheckpointLabelsSubtitle"].Value;
+    ViewData["FireError"] = Model.Error;
+    var baseUrl = (Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/');
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (Model.CanManage)
+    {
+        <div class="ibox d-print-none hidden-print">
+            <div class="ibox-content">
+                <form asp-action="CreateCheckpoint" method="post" class="form-inline">
+                    <label for="caption">@localizer["NewCheckpointLabel"]</label>
+                    <input name="caption" id="caption" class="form-control" maxlength="200" required placeholder="@localizer["CheckpointPlaceholder"]" />
+                    <button type="submit" class="btn btn-primary">@localizer["CreateLabel"]</button>
+                    <button type="button" class="btn btn-white" onclick="window.print()"><i class="fa fa-print" aria-hidden="true"></i> @localizer["PrintLabels"]</button>
+                </form>
+                <p class="text-muted m-t-sm">@localizer["CheckpointLabelsHelp"]</p>
+            </div>
+        </div>
+    }
+    @if (Model.Labels.Count == 0)
+    {
+        <p class="text-muted">@localizer["NoCheckpointLabels"]</p>
+    }
+    <div class="row">
+        @foreach (var label in Model.Labels)
+        {
+            var retired = label.RetiredOn.HasValue;
+            <div class="col-xs-6 col-sm-4 col-md-3 m-b-md @(retired ? "hidden-print" : null)">
+                <div class="ibox"><div class="ibox-content text-center">
+                    @if (!retired)
+                    {
+                        <img src="@WebQrCode.DataUrl(baseUrl + "/r/" + label.Code)" alt="@localizer["QrAlt"] @label.Code" style="width: 160px; height: 160px;" />
+                    }
+                    <h4 class="m-t-sm">@label.Caption</h4>
+                    <p class="font-bold" style="letter-spacing: 2px;">@label.Code</p>
+                    @if (retired) { <span class="label label-default">@localizer["Retired"]</span> }
+                    else if (Model.CanManage)
+                    {
+                        <form asp-action="RetireCheckpoint" method="post" class="hidden-print"><input type="hidden" name="id" value="@label.Id" /><button type="submit" class="btn btn-xs btn-white">@localizer["RetireLabel"]</button></form>
+                    }
+                </div></div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

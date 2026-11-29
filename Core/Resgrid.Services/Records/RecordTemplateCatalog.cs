@@ -21,6 +21,10 @@ namespace Resgrid.Services.Records
 		public string ReleaseNotes { get; set; }
 		public List<RmsSourceProvenance> Sources { get; set; } = new List<RmsSourceProvenance>();
 		public List<RecordTemplateDefinition> Definitions { get; set; } = new List<RecordTemplateDefinition>();
+		/// <summary>G8 CA1: where the pack applies ("CA", "CA-ON"...), or null for a generic pack (<see cref="TemplateJurisdictions"/>).</summary>
+		public string Jurisdiction { get; set; }
+		/// <summary>G8 CA2: what a jurisdiction pack is paraphrased from, with the edition where known; null for Resgrid-authored generic content.</summary>
+		public string Basis { get; set; }
 	}
 
 	/// <summary>
@@ -105,7 +109,11 @@ namespace Resgrid.Services.Records
 
 		// ---- packs ------------------------------------------------------------------------------------
 
-		public static readonly IReadOnlyList<RecordTemplatePack> Packs = new List<RecordTemplatePack>
+		/// <summary>The published packs (and, while <see cref="Resgrid.Config.ContentPacksConfig.ShowUnreviewedPacks"/> is on, the jurisdiction packs awaiting review).</summary>
+		public static IReadOnlyList<RecordTemplatePack> Packs => Resgrid.Config.ContentPacksConfig.ShowUnreviewedPacks ? WithUnreviewed : Published;
+
+		/// <summary>The packs that ship published; the only ones mirrored into the product-scope tables.</summary>
+		internal static readonly IReadOnlyList<RecordTemplatePack> Published = new List<RecordTemplatePack>
 		{
 			LaunchPack(),
 			CertPack(),
@@ -119,11 +127,32 @@ namespace Resgrid.Services.Records
 			IncidentSupportPack()
 		};
 
+		/// <summary>G8 CA2 (decision ERT-D10): jurisdiction packs written but not yet signed off by a reviewer (RecordTemplateCatalog.Jurisdictions.cs).</summary>
+		public static IReadOnlyList<RecordTemplatePack> PendingReview { get; } = BuildPendingReview();
+		private static readonly IReadOnlyList<RecordTemplatePack> WithUnreviewed = Published.Concat(PendingReview).ToList();
+
+		/// <summary>G8 CA2: true when the pack has not been signed off by a reviewer yet.</summary>
+		public static bool IsUnreviewed(RecordTemplatePack pack) => pack != null && PendingReview.Any(p => p.Key == pack.Key);
+
 		public static IEnumerable<RecordTemplateDefinition> AllTemplates => Packs.SelectMany(p => p.Definitions);
 
 		public static RecordTemplateDefinition Find(string key) => AllTemplates.FirstOrDefault(t => string.Equals(t.Key, key, StringComparison.OrdinalIgnoreCase));
 
+		/// <summary>
+		/// A template by key from the published and the pending packs alike. Only for a department definition that already names the
+		/// template (its pack floors and provenance stay in force after unreviewed packs are hidden again); offering and cloning use <see cref="Find"/>.
+		/// </summary>
+		public static RecordTemplateDefinition FindAny(string key) => Published.Concat(PendingReview).SelectMany(p => p.Definitions)
+			.FirstOrDefault(t => string.Equals(t.Key, key, StringComparison.OrdinalIgnoreCase));
+
 		public static RecordTemplatePack PackOf(string templateKey) => Packs.FirstOrDefault(p => p.Definitions.Any(d => string.Equals(d.Key, templateKey, StringComparison.OrdinalIgnoreCase)));
+
+		/// <summary>
+		/// The pack that carries a template, from the published and the pending packs alike. Pairs with <see cref="FindAny"/>: provenance and the
+		/// preview label of a definition that already names the template must not vanish when unreviewed packs are hidden again.
+		/// </summary>
+		public static RecordTemplatePack PackOfAny(string templateKey) => Published.Concat(PendingReview)
+			.FirstOrDefault(p => p.Definitions.Any(d => string.Equals(d.Key, templateKey, StringComparison.OrdinalIgnoreCase)));
 
 		public static RmsJurisdictionProfileVersion FindProfile(string key) => Profiles.FirstOrDefault(p => string.Equals(p.ProfileKey, key, StringComparison.OrdinalIgnoreCase));
 

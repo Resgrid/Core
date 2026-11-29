@@ -1,0 +1,105 @@
+@model Resgrid.Web.Areas.User.Models.FireProtection.FireWatchStartView
+@using Resgrid.Model.FireProtection
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> localizer
+@{
+    ViewBag.Title = "Resgrid | " + localizer["StartWatch"];
+    ViewData["FireSection"] = "Watches";
+    ViewData["Title"] = localizer["StartWatch"].Value;
+    ViewData["Subtitle"] = string.IsNullOrEmpty(Model.Context) ? localizer["StartWatchSubtitle"].Value : localizer["WatchSource" + Model.Input.Source].Value + " · " + Model.Context;
+    ViewData["FireError"] = Model.Error;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (Model.Types.Count == 0)
+    {
+        <div class="alert alert-warning"><i class="fa fa-info-circle" aria-hidden="true"></i> @localizer["NoWatchTypes"] <a asp-action="WatchTypes">@localizer["WatchTypes"]</a></div>
+    }
+    else
+    {
+        <form asp-action="StartWatch" method="post" class="form-horizontal">
+            <input type="hidden" asp-for="Input.RequestId" />
+            <input type="hidden" asp-for="Input.Source" />
+            <input type="hidden" asp-for="Input.RmsPermitId" />
+            <input type="hidden" asp-for="Input.FireImpairmentId" />
+            <input type="hidden" asp-for="Input.CallId" />
+            <div class="ibox">
+                <div class="ibox-content">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="Input_FireWatchTypeId">@localizer["WatchType"]</label>
+                        <div class="col-sm-9">
+                            <select asp-for="Input.FireWatchTypeId" class="form-control" required>
+                                @foreach (var type in Model.Types)
+                                {
+                                    <option value="@type.Id" selected="@(type.Id == Model.Input.FireWatchTypeId)">@type.Name · @(type.MinimumMinutes == 0 ? string.Format(localizer["TypeSummaryOpenEnded"].Value, type.RoundIntervalMinutes) : type.MonitoringMinutes == 0 ? string.Format(localizer["TypeSummaryNoMonitoring"].Value, type.MinimumMinutes, type.RoundIntervalMinutes) : string.Format(localizer["TypeSummary"].Value, type.MinimumMinutes, type.MonitoringMinutes, type.RoundIntervalMinutes))</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="Input_Title">@localizer["Title"]</label>
+                        <div class="col-sm-9"><input asp-for="Input.Title" class="form-control" maxlength="200" required /></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="Input_Area">@localizer["Area"]</label>
+                        <div class="col-sm-9"><input asp-for="Input.Area" class="form-control" maxlength="500" placeholder="@localizer["AreaPlaceholder"]" /></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="Input_StartedOn">@localizer["ClockStartsAt"]</label>
+                        <div class="col-sm-4"><input type="datetime-local" name="Input.StartedOn" id="Input_StartedOn" value="@Model.Input.StartedOn?.ToString("yyyy-MM-ddTHH:mm")" class="form-control" readonly="@(Model.Input.Source == FireWatchSource.Permit && Model.Input.StartedOn.HasValue)" /></div>
+                        <div class="col-sm-5"><span class="help-block">@localizer["ClockStartsHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="Input_OperatorUserId">@localizer["HotWorkOperator"]</label>
+                        <div class="col-sm-9">
+                            <select asp-for="Input.OperatorUserId" class="form-control">
+                                <option value="">@localizer["None"]</option>
+                                @foreach (var member in Model.Members) { <option value="@member.Value" selected="@(member.Value == Model.Input.OperatorUserId)">@member.Text</option> }
+                            </select>
+                            <span class="help-block">@localizer["OperatorHelp"]</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="Input_WatcherUserIds">@localizer["Watchers"]</label>
+                        <div class="col-sm-9">
+                            <select name="Input.WatcherUserIds" id="Input_WatcherUserIds" class="form-control" multiple size="8">
+                                @foreach (var member in Model.Members) { <option value="@member.Value">@member.Text</option> }
+                            </select>
+                            <span class="help-block">@localizer["WatchersHelp"]</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="Input_CheckpointLabelIds">@localizer["Checkpoints"]</label>
+                        <div class="col-sm-9">
+                            @if (Model.CheckpointLabels.Count == 0)
+                            {
+                                <p class="form-control-static text-muted">@localizer["NoCheckpointLabels"] <a asp-action="Checkpoints">@localizer["CheckpointLabels"]</a></p>
+                            }
+                            else
+                            {
+                                <select name="Input.CheckpointLabelIds" id="Input_CheckpointLabelIds" class="form-control" multiple size="6">
+                                    @foreach (var label in Model.CheckpointLabels) { <option value="@label.Id">@label.Caption (@label.Code)</option> }
+                                </select>
+                            }
+                            <span class="help-block">@localizer["CheckpointsHelp"]</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="checkpointNamesText">@localizer["UnlabelledCheckpoints"]</label>
+                        <div class="col-sm-9"><textarea name="checkpointNamesText" id="checkpointNamesText" class="form-control" rows="3"></textarea><span class="help-block">@localizer["UnlabelledCheckpointsHelp"]</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="m-b-lg">
+                <button type="submit" class="btn btn-primary"><i class="fa fa-play" aria-hidden="true"></i> @localizer["StartWatch"]</button>
+                <a asp-action="Watches" class="btn btn-white">@localizer["Cancel"]</a>
+            </div>
+        </form>
+    }
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

@@ -10521,4 +10521,114 @@
     <value>Otwórz miejsca Workforce Pro ze strony dodatku Workforce Pro i włącz członków. Wyłączenie członka nigdy nie usuwa wpisu: jego rejestry stają się tylko do odczytu.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Feature.failure-review" xml:space="preserve">
+    <value>Przegląd usterek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.failure-review" xml:space="preserve">
+    <value>Starsze usterki z list kontrolnych, które nie stały się automatycznie zleceniami pracy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.failure-review" xml:space="preserve">
+    <value>Włączenie Readiness Pro nigdy nie zalewa zleceniami pracy ani nie wyłącza jednostek z powodu starych usterek; kierownik decyduje o każdej.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.failure-review" xml:space="preserve">
+    <value>Po włączeniu Readiness Pro otwórz Przegląd usterek i utwórz zlecenie lub odrzuć każdą starszą usterkę.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.asset-service-setup" xml:space="preserve">
+    <value>Konfiguracja serwisu sprzętu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.asset-service-setup" xml:space="preserve">
+    <value>Harmonogramy przeglądów rocznych, 6-letnich i prób hydrostatycznych dla każdej gaśnicy lub innej sztuki pozycji naraz.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.asset-service-setup" xml:space="preserve">
+    <value>Setki gaśnic dostają terminy serwisu bez ręcznego ustawiania każdej z osobna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.asset-service-setup" xml:space="preserve">
+    <value>W Konserwacji zapobiegawczej wybierz Skonfiguruj serwis sprzętu, pozycję i usługi potrzebne jej typowi.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageFireProtection" xml:space="preserve">
+    <value>Zarządzanie ochroną przeciwpożarową</value>
+  </data>
+  <data name="PermissionHelp.ManageFireProtection" xml:space="preserve">
+    <value>Kto może obsługiwać wyłączenia ochrony przeciwpożarowej, typy dozoru, etykiety punktów kontrolnych i dowolny dozór pożarowy (Readiness Pro). Bez ustawienia tylko administratorzy działu; dozorujący zawsze obsługują własny dozór.</value>
+  </data>
+  <data name="Feature.fire-protection-impairments" xml:space="preserve">
+    <value>Wyłączenia ochrony przeciwpożarowej</value>
+  </data>
+  <data name="FeaturePurpose.fire-protection-impairments" xml:space="preserve">
+    <value>Instalacje poza eksploatacją z koordynatorem, czerwoną zawieszką, powiadomieniami i kroczącym 24-godzinnym licznikiem czasu wyłączenia.</value>
+  </data>
+  <data name="FeatureValue.fire-protection-impairments" xml:space="preserve">
+    <value>Żadne wyłączenie nie przekracza 10 godzin na dobę bez dozoru pożarowego lub innego środka zaradczego, a ubezpieczyciel i straż pożarna są powiadamiani na czas.</value>
+  </data>
+  <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
+    <value>W sekcji Gotowość, Ochrona przeciwpożarowa zarejestruj każde wyłączenie przed odcięciem instalacji albo jako wyłączenie awaryjne.</value>
+  </data>
+  <data name="Feature.fire-watches" xml:space="preserve">
+    <value>Dozory pożarowe</value>
+  </data>
+  <data name="FeaturePurpose.fire-watches" xml:space="preserve">
+    <value>Dozory pożarowe z obchodami w ustalonych odstępach po pracach niebezpiecznych pożarowo, podczas wyłączeń i jako asekuracja, z eskalacją pominiętych obchodów.</value>
+  </data>
+  <data name="FeatureValue.fire-watches" xml:space="preserve">
+    <value>Pominięty obchód trafia do dozorującego, potem do przełożonego i dyspozytorni, a każdy obchód jest udokumentowany dla ubezpieczyciela.</value>
+  </data>
+  <data name="FeatureSetup.fire-watches" xml:space="preserve">
+    <value>Dodaj ustawienia wstępne typów dozoru, ustaw szczeble eskalacji każdego z nich, a następnie rozpocznij dozór z zezwolenia na prace niebezpieczne pożarowo lub z wyłączenia.</value>
+  </data>
+  <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Etykiety punktów kontrolnych</value>
+  </data>
+  <data name="FeaturePurpose.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Etykiety QR wzdłuż trasy dozoru pożarowego, które dozorujący skanuje podczas każdego obchodu.</value>
+  </data>
+  <data name="FeatureValue.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Obchody dowodzą, że dozorujący przeszedł trasę, a nie tylko zaznaczył pole wyboru.</value>
+  </data>
+  <data name="FeatureSetup.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Utwórz i wydrukuj etykietę dla każdego punktu kontrolnego, przymocuj je na obiekcie i dodaj je przy rozpoczynaniu dozoru.</value>
+  </data>
+  <data name="Permission.RecordInventoryUsage" xml:space="preserve">
+    <value>Rejestrowanie zużycia inwentarza</value>
+  </data>
+  <data name="PermissionHelp.RecordInventoryUsage" xml:space="preserve">
+    <value>Kto może rejestrować materiały eksploatacyjne zużyte z lokalizacji, do której ma dostęp, w przeglądarce lub w aplikacji. Bez ustawienia każdy członek; obejmuje to także uprawnienie do korygowania inwentarza.</value>
+  </data>
+  <data name="Feature.equipment-service" xml:space="preserve">
+    <value>Serwis sprzętu</value>
+  </data>
+  <data name="FeaturePurpose.equipment-service" xml:space="preserve">
+    <value>Wymagania serwisowe i terminy dla gaśnic oraz innego sprzętu przeciwpożarowego na obiekcie, z trasami i importem wykonawcy.</value>
+  </data>
+  <data name="FeatureValue.equipment-service" xml:space="preserve">
+    <value>Miesięczne, roczne, 6-letnie i hydrostatyczne terminy każdej gaśnicy na jednej liście dla ubezpieczyciela i inspektora ochrony przeciwpożarowej.</value>
+  </data>
+  <data name="FeatureSetup.equipment-service" xml:space="preserve">
+    <value>W sekcji Gotowość, Serwis sprzętu dodaj klasę z ustawienia wstępnego, powiąż pozycje inwentarza i potwierdź każde wymaganie dla egzemplarzy.</value>
+  </data>
+  <data name="Rule.impairment-over-threshold" xml:space="preserve">
+    <value>Wyłączenie powyżej progu bez środka zaradczego</value>
+  </data>
+  <data name="RuleWhy.impairment-over-threshold" xml:space="preserve">
+    <value>Instalacja przeciwpożarowa była w ciągu ostatnich 24 godzin poza eksploatacją dłużej, niż wynosi jej próg, i nie zarejestrowano dozoru pożarowego, ewakuacji ani innego zatwierdzonego środka.</value>
+  </data>
+  <data name="RuleNext.impairment-over-threshold" xml:space="preserve">
+    <value>Otwórz wyłączenie i rozpocznij dozór pożarowy lub zarejestruj wdrożony środek zaradczy.</value>
+  </data>
+  <data name="Rule.watch-without-watcher" xml:space="preserve">
+    <value>Dozór pożarowy bez dozorującego</value>
+  </data>
+  <data name="RuleWhy.watch-without-watcher" xml:space="preserve">
+    <value>Aktywny dozór pożarowy nie ma dozorującego, który go przyjął, więc nikt nie wykonuje obchodów, a pominięte obchody trafiają bezpośrednio do przełożonego.</value>
+  </data>
+  <data name="RuleNext.watch-without-watcher" xml:space="preserve">
+    <value>Otwórz dozór i przypisz dozorującego albo anuluj dozór, jeśli nie jest już potrzebny.</value>
+  </data>
 </root>

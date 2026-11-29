@@ -1763,5 +1763,33 @@
     <value>Aceptación del socio de despliegue resuelta</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Fallo antiguo de lista de control resuelto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.FireImpairmentOpened" xml:space="preserve">
+    <value>Deterioro de protección contra incendios fuera de servicio</value>
+  </data>
+  <data name="Trigger.FireImpairmentThresholdExceeded" xml:space="preserve">
+    <value>Deterioro que supera su umbral fuera de servicio</value>
+  </data>
+  <data name="Trigger.FireImpairmentRestored" xml:space="preserve">
+    <value>Deterioro de protección contra incendios restablecido</value>
+  </data>
+  <data name="Trigger.FireWatchStarted" xml:space="preserve">
+    <value>Vigilancia de incendios iniciada</value>
+  </data>
+  <data name="Trigger.FireWatchRoundMissed" xml:space="preserve">
+    <value>Ronda de vigilancia de incendios omitida</value>
+  </data>
+  <data name="Trigger.FireWatchClosed" xml:space="preserve">
+    <value>Vigilancia de incendios cerrada</value>
+  </data>
+  <data name="Trigger.AssetServiceDue" xml:space="preserve">
+    <value>Mantenimiento de equipo pendiente</value>
+  </data>
+  <data name="Trigger.AssetServiceFailed" xml:space="preserve">
+    <value>Mantenimiento de equipo con fallo o faltante</value>
+  </data>
 </root>
 

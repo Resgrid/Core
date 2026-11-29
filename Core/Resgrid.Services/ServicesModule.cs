@@ -35,6 +35,7 @@ namespace Resgrid.Services
 			builder.RegisterType<AdminAssist.CapabilityEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.QualificationEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.ReadinessEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
+			builder.RegisterType<AdminAssist.FireProtectionEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.StaffingEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.SetupInventoryEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.VoiceEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
@@ -80,7 +81,14 @@ namespace Resgrid.Services
 			builder.RegisterType<InventoryAlertNotifications>().AsSelf().InstancePerLifetimeScope();
 			builder.RegisterType<InventoryScheduledReportService>().As<IInventoryScheduledReportService>().InstancePerLifetimeScope();
 			builder.RegisterType<ReadinessAccessService>().As<IReadinessAccessService>().InstancePerLifetimeScope();
+			// Industrial ERT G3 FW1/FW2 (Readiness Pro) and G5 M3 scan labels (core).
+			builder.RegisterType<FireProtectionService>().As<IFireProtectionService>().InstancePerLifetimeScope();
+			builder.RegisterType<ReadinessLabelService>().As<IReadinessLabelService>().InstancePerLifetimeScope();
+			// Industrial ERT G6 RDY4-WE (Readiness Pro): asset classes, service requirements and events, routes, the contractor import.
+			builder.RegisterType<AssetLifecycleService>().As<IAssetLifecycleService>().InstancePerLifetimeScope();
+			builder.RegisterType<ErtManagementReportService>().As<IErtManagementReportService>().InstancePerLifetimeScope();
 			builder.RegisterType<ChecklistTemplateService>().As<IChecklistTemplateService>().InstancePerLifetimeScope();
+			builder.RegisterType<DepartmentJurisdictionService>().As<IDepartmentJurisdictionService>().InstancePerLifetimeScope();
 			builder.RegisterType<WorkOrderNotificationService>().As<IWorkOrderNotificationService>().InstancePerLifetimeScope();
 			builder.Register(_ => new RestClient(new RestClientOptions(SystemBehaviorConfig.BillingApiBaseUrl) { Timeout = TimeSpan.FromSeconds(10) },
 				configureSerialization: serializer => serializer.UseNewtonsoftJson())).Named<RestClient>("readiness-billing-client").SingleInstance();

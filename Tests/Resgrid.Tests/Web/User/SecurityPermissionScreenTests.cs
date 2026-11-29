@@ -61,6 +61,14 @@ namespace Resgrid.Tests.Web.User
 					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync((int department, string user, PermissionTypes type, PermissionActions action, string data, bool lockToGroup, CancellationToken ct) =>
 					new Permission { DepartmentId = department, PermissionType = (int)type, Action = (int)action, Data = data, LockToGroup = lockToGroup });
+			_permissions.Setup(p => p.SetPermissionActionAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<PermissionTypes>(), It.IsAny<PermissionActions>(),
+					It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int department, string user, PermissionTypes type, PermissionActions action, string data, bool? lockToGroup, bool lockIfNew, CancellationToken ct) =>
+					new Permission { DepartmentId = department, PermissionType = (int)type, Action = (int)action, Data = data, LockToGroup = lockToGroup ?? lockIfNew });
+			_permissions.Setup(p => p.SetPermissionRolesAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<PermissionTypes>(), It.IsAny<PermissionActions>(),
+					It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int department, string user, PermissionTypes type, PermissionActions action, string data, bool? lockToGroup, bool lockIfNew, CancellationToken ct) =>
+					new Permission { DepartmentId = department, PermissionType = (int)type, Action = (int)action, Data = data, LockToGroup = lockToGroup ?? lockIfNew });
 			_events = new Mock<IEventAggregator>();
 
 			var localizer = new Mock<IStringLocalizer<Resgrid.Localization.Areas.User.Security.Security>>();
@@ -635,6 +643,69 @@ namespace Resgrid.Tests.Web.User
 			VerifyNothingSaved();
 		}
 
+		/// <summary>
+		/// PR #595: the action and roles writes read the row before saving it whole, so a roles save could put back the action it read
+		/// before an action save committed (and the reverse). Each endpoint now writes only its own column of an existing row.
+		/// </summary>
+		[Test]
+		public async Task Action_and_roles_saves_each_write_only_their_own_column()
+		{
+			Row(PermissionTypes.CreateCall, (int)PermissionActions.DepartmentAdminsOnly, "3");
+
+			StatusOf(await _controller.SetPermission((int)PermissionTypes.CreateCall, (int)PermissionActions.Everyone, null)).Should().Be(200);
+			StatusOf(await _controller.SetPermissionData((int)PermissionTypes.CreateCall, "3,7", null)).Should().Be(200);
+
+			_permissions.Invocations.Where(i => i.Method.Name == nameof(IPermissionsService.SetPermissionActionAsync)).Should().ContainSingle()
+				.Which.Arguments[3].Should().Be(PermissionActions.Everyone);
+			_permissions.Invocations.Where(i => i.Method.Name == nameof(IPermissionsService.SetPermissionRolesAsync)).Should().ContainSingle()
+				.Which.Arguments[4].Should().Be("3,7");
+			_permissions.Verify(p => p.SetPermissionForDepartmentAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<PermissionTypes>(), It.IsAny<PermissionActions>(),
+				It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never, "no whole-row save from the screen");
+		}
+
+		/// <summary>
+		/// PR #595: a request that left the lock out wrote the lock it read before the save, so a lock another save committed in between was put
+		/// back. The column-scoped save now gets null (keep the stored lock) unless the request posted one; a row without the box is written unlocked.
+		/// </summary>
+		[Test]
+		public async Task A_save_that_leaves_the_lock_out_keeps_the_stored_lock_and_a_posted_lock_is_written()
+		{
+			Row(PermissionTypes.DeleteCall, (int)PermissionActions.DepartmentAdminsAndSelectRoles, "4,5", lockToGroup: true);
+			Row(PermissionTypes.CreateCall, (int)PermissionActions.DepartmentAdminsAndSelectRoles, "3");
+
+			StatusOf(await _controller.SetPermission((int)PermissionTypes.DeleteCall, (int)PermissionActions.DepartmentAndGroupAdmins, null)).Should().Be(200);
+			StatusOf(await _controller.SetPermissionData((int)PermissionTypes.DeleteCall, "4", null)).Should().Be(200);
+			StatusOf(await _controller.SetPermission((int)PermissionTypes.DeleteCall, (int)PermissionActions.DepartmentAndGroupAdmins, false)).Should().Be(200);
+			StatusOf(await _controller.SetPermission((int)PermissionTypes.CreateCall, (int)PermissionActions.Everyone, null)).Should().Be(200);
+
+			var saves = _permissions.Invocations.Where(i => ScreenSetters.Contains(i.Method.Name)).Select(i => (Type: (PermissionTypes)i.Arguments[2], Lock: (bool?)i.Arguments[5])).ToList();
+			saves.Should().Equal((PermissionTypes.DeleteCall, null), (PermissionTypes.DeleteCall, null), (PermissionTypes.DeleteCall, false), (PermissionTypes.CreateCall, false));
+		}
+
+		[Test]
+		public void Permission_writes_for_one_type_are_sent_one_at_a_time()
+		{
+			// PR #595: two quick action changes could commit in either order and leave the earlier one stored. Every write goes through the
+			// per-type queue, never straight to $.ajax.
+			var script = File.ReadAllText(Path.Combine(RepositoryRoot(), "Web", "Resgrid.Web", "wwwroot", "js", "app", "internal", "security", "resgrid.security.permissions.js"));
+			var writes = Regex.Matches(script, @"/User/Security/SetPermission(Data)?\?").Count;
+			Regex.Matches(script, @"savePermission\(\{").Count.Should().Be(writes);
+			Regex.IsMatch(script, @"\$\.ajax\(\{\s*url: (url,|resgrid\.absoluteBaseUrl \+ '/User/Security/SetPermission)").Should().BeFalse("no permission write bypasses the queue");
+			script.Should().Contain("previous.then(send, send)", "a failed write does not stop the next one for the same type");
+		}
+
+		[Test]
+		public void Every_permission_write_surfaces_a_failure()
+		{
+			// PR #595: a rejected SetPermission left the dropdown on a value the server never stored, with no notice (the global
+			// handler only acts on 401 and step-up 403). Each write (action or roles) must carry the shared failure notice.
+			var script = File.ReadAllText(Path.Combine(RepositoryRoot(), "Web", "Resgrid.Web", "wwwroot", "js", "app", "internal", "security", "resgrid.security.permissions.js"));
+			var writes = Regex.Matches(script, @"/User/Security/SetPermission(Data)?\?").Count;
+			writes.Should().BeGreaterThan(50);
+			Regex.Matches(script, @"\.fail\(permissionNotSaved\)").Count.Should().Be(writes, "every permission write handles its failure");
+			script.Should().Contain("function permissionNotSaved()");
+		}
+
 		[Test]
 		public void The_permissions_page_posts_exactly_the_types_the_catalog_offers()
 		{
@@ -668,13 +739,24 @@ namespace Resgrid.Tests.Web.User
 		private void Row(PermissionTypes type, int action, string data = null, bool lockToGroup = false) =>
 			_rows.Add(new Permission { DepartmentId = DepartmentId, PermissionType = (int)type, Action = action, Data = data, LockToGroup = lockToGroup });
 
-		private void VerifySaved(PermissionTypes type, int action, string data, bool lockToGroup) =>
-			_permissions.Verify(p => p.SetPermissionForDepartmentAsync(DepartmentId, UserId, type, (PermissionActions)action, data, lockToGroup, It.IsAny<CancellationToken>()),
-				Times.Once, $"{type} action {action} data '{data}' lock {lockToGroup}");
+		// The screen saves through the column-scoped setters (the action dropdown and the roles picker each own one column); both take
+		// (type, action, data, lock) in the same order, where the other control's value applies only to a row saved for the first time.
+		private static readonly string[] ScreenSetters = { nameof(IPermissionsService.SetPermissionActionAsync), nameof(IPermissionsService.SetPermissionRolesAsync) };
 
-		private void VerifyNothingSaved() =>
+		private int ScreenSaves(Func<IReadOnlyList<object>, bool> match) =>
+			_permissions.Invocations.Count(i => ScreenSetters.Contains(i.Method.Name) && match(i.Arguments));
+
+		/// <summary>One screen save of this row; <paramref name="lockToGroup"/> is the lock it leaves (posted, else the stored / new-row lock).</summary>
+		private void VerifySaved(PermissionTypes type, int action, string data, bool lockToGroup) =>
+			ScreenSaves(a => (int)a[0] == DepartmentId && (string)a[1] == UserId && (PermissionTypes)a[2] == type && (PermissionActions)a[3] == (PermissionActions)action
+				&& (string)a[4] == data && ((bool?)a[5] ?? (bool)a[6]) == lockToGroup).Should().Be(1, $"{type} action {action} data '{data}' lock {lockToGroup}");
+
+		private void VerifyNothingSaved()
+		{
+			ScreenSaves(_ => true).Should().Be(0);
 			_permissions.Verify(p => p.SetPermissionForDepartmentAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<PermissionTypes>(), It.IsAny<PermissionActions>(),
 				It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
 
 		private static int? StatusOf(IActionResult result) => (result as StatusCodeResult)?.StatusCode;
 

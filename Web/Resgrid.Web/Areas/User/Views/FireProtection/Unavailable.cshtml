@@ -1,0 +1,23 @@
+@model Resgrid.Web.Areas.User.Models.FireProtection.FireUnavailableView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> localizer
+@{
+    ViewBag.Title = "Resgrid | " + localizer["FireProtection"];
+    ViewData["Title"] = localizer["FireProtection"].Value;
+    ViewData["FireSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox"><div class="ibox-content text-center m-t-lg m-b-lg">
+        <i class="fa @(Model.StatusCode == 402 ? "fa-lock" : "fa-exclamation-circle") fa-3x text-muted" aria-hidden="true"></i>
+        <h3 class="m-t-sm">@Model.Message</h3>
+        @if (Model.StatusCode == 402) { <p class="text-muted">@localizer["ReadinessProHelp"]</p> }
+        <a asp-action="Index" class="btn btn-white m-t-sm">@localizer["Board"]</a>
+    </div></div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

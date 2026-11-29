@@ -4070,4 +4070,58 @@
     <value>Workforce Pro</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="W.fireProtection.status.Title" xml:space="preserve">
+    <value>Protection incendie</value>
+  </data>
+  <data name="W.fireProtection.status.Description" xml:space="preserve">
+    <value>Systèmes de protection incendie hors service, mises hors service qui nécessitent une mesure et surveillances incendie en cours ou en retard.</value>
+  </data>
+  <data name="W.fireProtection.status.Empty" xml:space="preserve">
+    <value>Aucune mise hors service ni surveillance incendie n’est ouverte.</value>
+  </data>
+  <data name="W.fireProtection.status.OpenBoard" xml:space="preserve">
+    <value>Ouvrir la protection incendie</value>
+  </data>
+  <data name="W.fireProtection.status.ImpairedSystems" xml:space="preserve">
+    <value>Systèmes hors service</value>
+  </data>
+  <data name="W.fireProtection.status.NeedsMeasure" xml:space="preserve">
+    <value>Mesure nécessaire</value>
+  </data>
+  <data name="W.fireProtection.status.ActiveWatches" xml:space="preserve">
+    <value>Surveillances incendie</value>
+  </data>
+  <data name="W.fireProtection.status.OverdueWatches" xml:space="preserve">
+    <value>Rondes en retard</value>
+  </data>
+  <data name="W.fireProtection.status.NoWatcher" xml:space="preserve">
+    <value>{0} sans surveillant</value>
+  </data>
+  <data name="W.fireProtection.status.Mine" xml:space="preserve">
+    <value>{0} qui vous sont affectées</value>
+  </data>
+  <data name="W.equipment.due.Title" xml:space="preserve">
+    <value>Entretien des équipements</value>
+  </data>
+  <data name="W.equipment.due.Description" xml:space="preserve">
+    <value>Entretiens des extincteurs et des équipements du site bientôt à échéance, en retard et non conformes.</value>
+  </data>
+  <data name="W.equipment.due.Empty" xml:space="preserve">
+    <value>Aucune classe d’équipement pour l’instant.</value>
+  </data>
+  <data name="W.equipment.due.OpenList" xml:space="preserve">
+    <value>Ouvrir l’entretien des équipements</value>
+  </data>
+  <data name="W.equipment.due.DueSoon" xml:space="preserve">
+    <value>Échéance proche</value>
+  </data>
+  <data name="W.equipment.due.Overdue" xml:space="preserve">
+    <value>En retard</value>
+  </data>
+  <data name="W.equipment.due.Failed" xml:space="preserve">
+    <value>Non conforme</value>
+  </data>
+  <data name="W.equipment.due.Incomplete" xml:space="preserve">
+    <value>Certaines classes comptent trop d’équipements pour être comptées ici. Ouvrez la liste complète des échéances.</value>
+  </data>
 </root>

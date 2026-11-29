@@ -44,6 +44,10 @@ namespace Resgrid.Web.Areas.User.Models.Security
 
 		public int ManageContentSets { get; set; }
 		public IEnumerable<SelectListItem> ManageContentSetsPermissions { get; set; }
+		public int ManageFireProtection { get; set; }
+		public IEnumerable<SelectListItem> ManageFireProtectionPermissions { get; set; }
+		public int RecordInventoryUsage { get; set; }
+		public IEnumerable<SelectListItem> RecordInventoryUsagePermissions { get; set; }
 
 		public int CreateDocument { get; set; }
 		public IEnumerable<SelectListItem> CreateDocumentPermissions { get; set; }

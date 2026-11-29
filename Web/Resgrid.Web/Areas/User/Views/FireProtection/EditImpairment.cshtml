@@ -1,0 +1,146 @@
+@model Resgrid.Web.Areas.User.Models.FireProtection.FireImpairmentEditView
+@using Resgrid.Model.FireProtection
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> localizer
+@{
+    var title = Model.IsNew ? (Model.Input.Kind == FireImpairmentKind.Emergency ? localizer["EmergencyImpairment"].Value : localizer["NewImpairment"].Value) : localizer["EditImpairment"].Value;
+    ViewBag.Title = "Resgrid | " + title;
+    ViewData["FireSection"] = "Impairments";
+    ViewData["Title"] = title;
+    ViewData["FireError"] = Model.Error;
+    var systems = Model.Input.Systems.Count > 0 ? Model.Input.Systems : new List<FireImpairmentSystemInput> { new FireImpairmentSystemInput() };
+    while (systems.Count < 6) { systems.Add(null); }
+    var precautions = Enum.GetValues<FireImpairmentPrecautions>().Where(p => p != FireImpairmentPrecautions.None).ToList();
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <form asp-action="SaveImpairment" method="post" class="form-horizontal">
+        <input type="hidden" asp-for="Input.Id" />
+        <input type="hidden" asp-for="Input.Revision" />
+        <div class="ibox">
+            <div class="ibox-title"><h5>@localizer["ImpairmentDetails"]</h5></div>
+            <div class="ibox-content">
+                @if (Model.Input.Kind == FireImpairmentKind.Emergency && Model.IsNew)
+                {
+                    <div class="alert alert-warning"><i class="fa fa-bolt" aria-hidden="true"></i> @localizer["EmergencyHelp"]</div>
+                }
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="Input_Title">@localizer["Title"]</label>
+                    <div class="col-sm-9"><input asp-for="Input.Title" class="form-control" maxlength="200" required placeholder="@localizer["TitlePlaceholder"]" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="Input_Kind">@localizer["Kind"]</label>
+                    <div class="col-sm-9">
+                        <select asp-for="Input.Kind" class="form-control" disabled="@(Model.State != FireImpairmentState.Planned ? "disabled" : null)">
+                            @foreach (var kind in Enum.GetValues<FireImpairmentKind>())
+                            {
+                                <option value="@kind" selected="@(Model.Input.Kind == kind)">@localizer["ImpairmentKind" + kind]</option>
+                            }
+                        </select>
+                        @if (Model.State != FireImpairmentState.Planned) { <input type="hidden" asp-for="Input.Kind" /> }
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="Input_Area">@localizer["Area"]</label>
+                    <div class="col-sm-9"><input asp-for="Input.Area" class="form-control" maxlength="500" placeholder="@localizer["AreaPlaceholder"]" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="Input_CoordinatorUserId">@localizer["Coordinator"]</label>
+                    <div class="col-sm-9"><select asp-for="Input.CoordinatorUserId" asp-items="Model.Members" class="form-control"></select><span class="help-block">@localizer["CoordinatorHelp"]</span></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="Input_TagNumber">@localizer["TagNumber"]</label>
+                    <div class="col-sm-9"><input asp-for="Input.TagNumber" class="form-control" maxlength="64" /><span class="help-block">@localizer["TagNumberHelp"]</span></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="Input_PlannedStartOn">@localizer["PlannedStartOn"]</label>
+                    <div class="col-sm-4"><input type="datetime-local" name="Input.PlannedStartOn" id="Input_PlannedStartOn" value="@Model.Input.PlannedStartOn?.ToString("yyyy-MM-ddTHH:mm")" class="form-control" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="Input_ExpectedRestoreOn">@localizer["ExpectedRestoreOn"]</label>
+                    <div class="col-sm-4"><input type="datetime-local" name="Input.ExpectedRestoreOn" id="Input_ExpectedRestoreOn" value="@Model.Input.ExpectedRestoreOn?.ToString("yyyy-MM-ddTHH:mm")" class="form-control" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="Input_ThresholdHours">@localizer["ThresholdHours"]</label>
+                    <div class="col-sm-2"><input asp-for="Input.ThresholdHours" type="number" step="0.01" min="0.01" max="24" class="form-control" /></div>
+                    <div class="col-sm-7"><span class="help-block">@localizer["ThresholdHelp"]</span></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">@localizer["Precautions"]</label>
+                    <div class="col-sm-9">
+                        @foreach (var precaution in precautions)
+                        {
+                            <div class="checkbox"><label><input type="checkbox" name="Input.Precautions" value="@precaution" checked="@(Model.Input.Precautions.Contains(precaution))" /> @localizer["Precaution" + precaution]</label></div>
+                        }
+                    </div>
+                </div>
+                @if (Model.IsNew)
+                {
+                    <div class="form-group">
+                        <div class="col-sm-offset-3 col-sm-9">
+                            <div class="checkbox"><label><input type="checkbox" name="Input.StartNow" value="true" checked="@Model.Input.StartNow" /> @localizer["StartNow"]</label></div>
+                            <span class="help-block">@localizer["StartNowHelp"]</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="ibox">
+            <div class="ibox-title"><h5>@localizer["SystemsOutOfService"]</h5></div>
+            <div class="ibox-content">
+                <p class="text-muted">@localizer["SystemsHelp"]</p>
+                <div class="table-responsive">
+                    <table class="table rgw-table">
+                        <thead><tr><th>@localizer["SystemType"]</th><th>@localizer["SystemLabel"]</th>@if (Model.Assets.Count > 0) { <th>@localizer["InventoryAssetId"]</th> }</tr></thead>
+                        <tbody>
+                            @for (var i = 0; i < systems.Count; i++)
+                            {
+                                var system = systems[i];
+                                <tr>
+                                    <td>
+                                        <select name="Input.Systems[@i].SystemType" class="form-control" aria-label="@localizer["SystemType"]">
+                                            @* Every row has the blank type: clearing a saved row's type, label and asset removes it (FireImpairmentSystemRows.Filled). *@
+                                            <option value="0"></option>
+                                            @foreach (var type in Enum.GetValues<FireProtectionSystemType>())
+                                            {
+                                                <option value="@((int)type)" selected="@(system != null && system.SystemType == type)">@localizer["System" + type]</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input name="Input.Systems[@i].Label" value="@system?.Label" class="form-control" maxlength="200" aria-label="@localizer["SystemLabel"]" placeholder="@localizer["SystemLabelPlaceholder"]" />
+                                        @if (Model.Assets.Count == 0 && !string.IsNullOrEmpty(system?.InventoryAssetId)) { <input type="hidden" name="Input.Systems[@i].InventoryAssetId" value="@system.InventoryAssetId" /> }
+                                        @* The save replaces the impairment's systems, so each row posts back its map location (not edited on this form). *@
+                                        @if (system?.PoiId != null) { <input type="hidden" name="Input.Systems[@i].PoiId" value="@system.PoiId" /> }
+                                    </td>
+                                    @if (Model.Assets.Count > 0)
+                                    {
+                                        <td>
+                                            <select name="Input.Systems[@i].InventoryAssetId" class="form-control" aria-label="@localizer["InventoryAssetId"]">
+                                                <option value=""></option>
+                                                @foreach (var asset in Model.Assets)
+                                                {
+                                                    <option value="@asset.Value" selected="@(system != null && system.InventoryAssetId == asset.Value)">@asset.Text</option>
+                                                }
+                                            </select>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="m-b-lg">
+            <button type="submit" class="btn btn-primary">@localizer["Save"]</button>
+            <a asp-action="@(Model.IsNew ? "Impairments" : "Impairment")" asp-route-id="@Model.Input.Id" class="btn btn-white">@localizer["Cancel"]</a>
+        </div>
+    </form>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

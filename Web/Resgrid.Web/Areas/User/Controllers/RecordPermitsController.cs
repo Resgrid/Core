@@ -22,12 +22,60 @@ namespace Resgrid.Web.Areas.User.Controllers
 	{
 		private readonly IRecordsPermitsService _permits;
 		private readonly IRecordsOccupancyService _occupancies;
+		private readonly IFireProtectionService _fire;
+		private readonly IDepartmentsService _departments;
+		private readonly IUserProfileService _profiles;
 
 		public RecordPermitsController(IRecordsPermitsService permits, IRecordsOccupancyService occupancies, IRecordsCutoverService cutover, IFeatureToggleService featureToggles,
-			IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer) : base(cutover, featureToggles, localizer)
+			IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer, IFireProtectionService fire, IDepartmentsService departments, IUserProfileService profiles)
+			: base(cutover, featureToggles, localizer)
 		{
 			_permits = permits;
 			_occupancies = occupancies;
+			_fire = fire;
+			_departments = departments;
+			_profiles = profiles;
+		}
+
+		/// <summary>
+		/// Active members for the operator / authorizer pickers, plus each id in <paramref name="keep"/> (the permit's current assignments)
+		/// even when that member is no longer active: without its option the select would post the blank placeholder and an unrelated
+		/// edit would clear the assignment. Choosing "-" still clears it on purpose.
+		/// </summary>
+		private async Task<List<SelectListItem>> MembersAsync(params string[] keep)
+		{
+			var profiles = await _profiles.GetAllProfilesForDepartmentAsync(DepartmentId) ?? new Dictionary<string, UserProfile>();
+			string Name(string userId) => profiles.TryGetValue(userId, out var p) && p?.FullName != null ? p.FullName.AsFirstNameLastName : userId;
+			var members = ((await _departments.GetAllMembersForDepartmentAsync(DepartmentId)) ?? new List<DepartmentMember>())
+				.Where(m => Resgrid.Model.Helpers.DepartmentMemberStateHelper.IsActiveMember(m, DepartmentId))
+				.Select(m => new SelectListItem { Value = m.UserId, Text = Name(m.UserId) })
+				.ToList();
+			foreach (var userId in (keep ?? Array.Empty<string>()).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct(StringComparer.OrdinalIgnoreCase))
+				if (!members.Any(m => string.Equals(m.Value, userId, StringComparison.OrdinalIgnoreCase)))
+					members.Add(new SelectListItem { Value = userId, Text = Name(userId) });
+			return new[] { new SelectListItem { Value = "", Text = "-" } }.Concat(members.OrderBy(i => i.Text, StringComparer.CurrentCultureIgnoreCase)).ToList();
+		}
+
+		/// <summary>Hot work: record when the work ended; with fire protection on and a watch type on the permit type, go start the post-work watch.</summary>
+		[HttpPost, ValidateAntiForgeryToken]
+		[Authorize(Policy = ResgridResources.Record_PreventionAdmin)]
+		public async Task<IActionResult> WorkCompleted(string id, string completedOn, CancellationToken cancellationToken)
+		{
+			if (!await ModuleOnAsync(Flag)) return NotFound();
+			try
+			{
+				// The completion time is set once (a later different time is refused), so a blank or unreadable value is an error rather
+				// than "now": the manager must be able to record the real time.
+				var completed = ParseEnteredUtc(completedOn) ?? throw new ArgumentException(Localizer["InvalidDate"].Value);
+				var permit = await _permits.RecordWorkCompletedAsync(DepartmentId, UserId, id, completed, cancellationToken);
+				Notify("PermitSaved");
+				var aggregate = await _permits.GetAsync(DepartmentId, UserId, id);
+				if (string.IsNullOrWhiteSpace(permit.FireWatchId) && !string.IsNullOrWhiteSpace(aggregate?.Type?.FireWatchTypeId) && await _fire.IsAvailableAsync(DepartmentId)
+					&& await _fire.CanManageAsync(new Resgrid.Model.FireProtection.FireProtectionActor { DepartmentId = DepartmentId, UserId = UserId }))
+					return RedirectToAction("NewWatch", "FireProtection", new { area = "User", source = "Permit", permitId = id });
+			}
+			catch (Exception ex) { var f = Fail(ex); if (f != null) return f; }
+			return RedirectToAction(nameof(Details), new { id });
 		}
 
 		private const string Flag = FeatureFlagKeys.RecordsPreventionPermits;
@@ -57,7 +105,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var aggregate = await _permits.GetAsync(DepartmentId, UserId, id);
 				if (aggregate == null) return NotFound();
-				return View(Prepare(new RecordPermitDetailsView { Aggregate = aggregate }));
+				var details = Prepare(new RecordPermitDetailsView { Aggregate = aggregate });
+				var permit = aggregate.Permit;
+				var profiles = await _profiles.GetAllProfilesForDepartmentAsync(DepartmentId) ?? new Dictionary<string, UserProfile>();
+				foreach (var memberId in new[] { permit.OperatorUserId, permit.AuthorizedByUserId, permit.ReviewedByUserId, permit.IssuedByUserId }.Concat((aggregate.PlanReviews ?? new List<RmsPlanReview>()).Select(r => r.ReviewerUserId)).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct())
+					details.Names[memberId] = profiles.TryGetValue(memberId, out var profile) && profile != null ? profile.FullName.AsFirstNameLastName : memberId;
+				details.FireProtectionAvailable = await _fire.IsAvailableAsync(DepartmentId);
+				if (details.FireProtectionAvailable && !string.IsNullOrWhiteSpace(permit.FireWatchId))
+				{
+					try { details.Watch = (await _fire.WatchAsync(new Resgrid.Model.FireProtection.FireProtectionActor { DepartmentId = DepartmentId, UserId = UserId }, permit.FireWatchId)).Watch; }
+					catch (Resgrid.Model.FireProtection.FireProtectionException) { details.Watch = null; }
+				}
+				return View(details);
 			}
 			catch (UnauthorizedAccessException) { return Forbid(); }
 		}
@@ -146,6 +205,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var model = Prepare(new RecordPermitTypesView { Types = await _permits.GetTypesAsync(DepartmentId, UserId, true) });
 				if (!string.IsNullOrWhiteSpace(id)) model.Editing = model.Types.FirstOrDefault(t => t.RmsPermitTypeId == id) ?? model.Editing;
+				if (await _fire.IsAvailableAsync(DepartmentId))
+				{
+					// Active watch types, plus the one this permit type already links to even when it was deactivated since: without its
+					// option the select would post "Not hot work" and an unrelated edit would drop the link.
+					var linked = model.Editing?.FireWatchTypeId;
+					model.WatchTypes = (await _fire.WatchTypesAsync(new Resgrid.Model.FireProtection.FireProtectionActor { DepartmentId = DepartmentId, UserId = UserId }, true))
+						.Where(t => t.IsActive || string.Equals(t.Id, linked, StringComparison.OrdinalIgnoreCase))
+						.Select(t => new SelectListItem { Value = t.Id, Text = t.Name }).ToList();
+					if (!string.IsNullOrWhiteSpace(linked) && !model.WatchTypes.Any(t => string.Equals(t.Value, linked, StringComparison.OrdinalIgnoreCase)))
+						model.WatchTypes.Add(new SelectListItem { Value = linked, Text = linked });
+				}
 				return View(model);
 			}
 			catch (UnauthorizedAccessException) { return Forbid(); }
@@ -163,6 +233,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private async Task PopulateEditAsync(RecordPermitEditView model)
 		{
 			model.Types = (await _permits.GetTypesAsync(DepartmentId, UserId, false)).Select(t => new SelectListItem { Value = t.RmsPermitTypeId, Text = t.Name, Selected = t.RmsPermitTypeId == model.Permit?.RmsPermitTypeId }).ToList();
+			model.Members = await MembersAsync(model.Permit?.OperatorUserId, model.Permit?.AuthorizedByUserId);
 			try
 			{
 				model.Occupancies = new[] { new SelectListItem { Value = "", Text = "-" } }

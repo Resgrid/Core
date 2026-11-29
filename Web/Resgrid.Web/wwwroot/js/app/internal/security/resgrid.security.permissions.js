@@ -23,6 +23,25 @@ var resgrid;
                 }
                 return departmentRolesRequest;
             }
+            // A rejected permission write leaves the control showing a value the server never stored
+            // (the global handler only acts on 401 and step-up 403), so every SetPermission/SetPermissionData
+            // failure is surfaced.
+            function permissionNotSaved() {
+                resgrid.common.notifications.showError('Permission Not Saved', 'The permission change could not be saved. Reload the page and try again.');
+            }
+            // Writes for one permission type go out one at a time, in the order the controls changed. Two quick changes
+            // sent together can commit in either order, leaving the earlier choice stored while the control shows the later
+            // one; queued, the last selection is always the last write. Different types still save independently.
+            var permissionWrites = {};
+            function savePermission(options) {
+                var match = /[?&]type=(\d+)/.exec(options.url);
+                var key = match ? match[1] : options.url;
+                var previous = permissionWrites[key] || $.Deferred().resolve().promise();
+                var send = function () { return $.ajax(options); };
+                var next = previous.then(send, send);
+                permissionWrites[key] = next;
+                return next;
+            }
             // lockValue (optional) returns the row's current LockToGroup so a role change does not
             // silently reset the group lock; rows without a lock checkbox omit it.
             function initPermRoles(selector, permType, lockValue) {
@@ -38,15 +57,11 @@ var resgrid;
                 $(selector).on('change', function () {
                     var url = resgrid.absoluteBaseUrl + '/User/Security/SetPermissionData?type=' + permType + '&data=' + encodeURIComponent(($(selector).val() || []).join(','));
                     if (typeof lockValue === 'function') { url += '&lockToGroup=' + lockValue(); }
-                    $.ajax({
+                    savePermission({
                         url: url,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
-                    }).fail(function () {
-                        // A rejected write leaves select2 showing roles the server never stored, so the
-                        // failure has to be surfaced rather than swallowed as an unhandled rejection.
-                        resgrid.common.notifications.showError('Permission Not Saved', 'The permission change could not be saved. Reload the page and try again.');
-                    });
+                    }).fail(permissionNotSaved);
                 });
                 var savedRoles = $.ajax({
                     url: resgrid.absoluteBaseUrl + '/User/Security/GetRolesForPermission?type=' + permType,
@@ -77,21 +92,21 @@ var resgrid;
                 resgrid.common.analytics.track('Security Permissions');
                 $('#AddUsers').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=0&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                 });
                 $('#RemoveUsers').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=1&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                 });
                 $('#CreateCall').change(function () {
                     var val = this.value;
@@ -103,12 +118,12 @@ var resgrid;
                         $('#callCreateNoRolesSpan').show();
                         $('#callCreateRolesDiv').hide();
                     }
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=2&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                 });
                 initPermRoles("#callCreateRoles", 2);
                 if ($("#CreateCall").val() === "2") {
@@ -121,12 +136,12 @@ var resgrid;
                 }
                 $('#CreateTraining').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=3&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#CreateTraining").val() === "2") {
                         $('#trainingCreateNoRolesSpan').hide();
                         $('#trainingCreateRolesDiv').show();
@@ -147,12 +162,12 @@ var resgrid;
                 initPermRoles("#trainingCreateRoles", 3);
                 $('#CreateDocument').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=4&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#CreateDocument").val() === "2") {
                         $('#documentCreateNoRolesSpan').hide();
                         $('#documentCreateRolesDiv').show();
@@ -173,12 +188,12 @@ var resgrid;
                 initPermRoles("#documentCreateRoles", 4);
                 $('#CreateCalendarEntry').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=5&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#CreateCalendarEntry").val() === "2") {
                         $('#calendarEntriesCreateNoRolesSpan').hide();
                         $('#calendarEntriesCreateRolesDiv').show();
@@ -199,12 +214,12 @@ var resgrid;
                 initPermRoles("#calendarEntiresCreateRoles", 5);
                 $('#CreateNote').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=6&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#CreateNote").val() === "2") {
                         $('#noteCreateNoRolesSpan').hide();
                         $('#noteCreateRolesDiv').show();
@@ -225,12 +240,12 @@ var resgrid;
                 initPermRoles("#noteCreateRoles", 6);
                 $('#CreateLog').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=7&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#CreateLog").val() === "2") {
                         $('#logCreateNoRolesSpan').hide();
                         $('#logCreateRolesDiv').show();
@@ -254,12 +269,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#DeleteLog').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=27&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#DeleteLog").val() === "2") {
                         $('#logDeleteNoRolesSpan').hide();
                         $('#logDeleteRolesDiv').show();
@@ -282,12 +297,12 @@ var resgrid;
 
                 $('#CreateShift').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=8&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#CreateShift").val() === "2") {
                         $('#shiftCreateNoRolesSpan').hide();
                         $('#shiftCreateRolesDiv').show();
@@ -308,12 +323,12 @@ var resgrid;
                 initPermRoles("#shiftCreateRoles", 8);
                 $('#ViewPersonalInfo').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=9&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#ViewPersonalInfo").val() === "2") {
                         $('#personalInfooRolesSpan').hide();
                         $('#personalInfoRolesDiv').show();
@@ -334,12 +349,12 @@ var resgrid;
                 initPermRoles("#personalInfoRoles", 9);
                 $('#AdjustInventory').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=10&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#AdjustInventory").val() === "2") {
                         $('#adjustInventoryRolesSpan').hide();
                         $('#adjustInventoryRolesDiv').show();
@@ -360,12 +375,12 @@ var resgrid;
                 initPermRoles("#adjustInventoryRoles", 10);
                 $('#ViewPersonnelLocation').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=11&perm=' + val + '&lockToGroup=' + $('#LockViewPersonneLocationToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#ViewPersonnelLocation").val() === "2") {
                         $('#viewPersonnelLocationRolesSpan').hide();
                         $('#viewPersonnelLocationRolesDiv').show();
@@ -385,23 +400,23 @@ var resgrid;
                 }
                 initPermRoles("#viewPersonnelLocationRoles", 11, function () { return $('#LockViewPersonneLocationToGroup').is(':checked'); });
                 $('#LockViewPersonneLocationToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=11&perm=' + $('#ViewPersonnelLocation').val() + '&lockToGroup=' + $('#LockViewPersonneLocationToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                 });
 
                 // View unit location
                 $('#ViewUnitLocation').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=12&perm=' + val + '&lockToGroup=' + $('#LockViewUnitLocationToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#ViewUnitLocation").val() === "2") {
                         $('#viewUnitLocationsRolesSpan').hide();
                         $('#viewUnitLocationsRolesDiv').show();
@@ -421,24 +436,24 @@ var resgrid;
                 }
                 initPermRoles("#viewUnitLocationsRoles", 12, function () { return $('#LockViewUnitLocationToGroup').is(':checked'); });
                 $('#LockViewUnitLocationToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=12&perm=' + $('#ViewUnitLocation').val() + '&lockToGroup=' + $('#LockViewUnitLocationToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                 });
 
                 // Create message
                 ////////////////////////////////////////////////////////
                 $('#CreateMessage').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=13&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#CreateMessage").val() === "2") {
                         $('#createMessagesRolesSpan').hide();
                         $('#createMessagesRolesDiv').show();
@@ -464,12 +479,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ViewGroupsUsers').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=14&perm=' + val + '&lockToGroup=' + $('#LockViewGroupsUsersToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#ViewGroupsUsers").val() === "2") {
                         $('#viewUsersRolesSpan').hide();
                         $('#viewUsersRolesDiv').show();
@@ -488,12 +503,12 @@ var resgrid;
                     $('#viewUsersRolesDiv').hide();
                 }
                 $('#LockViewGroupsUsersToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=14&perm=' + $('#ViewGroupsUsers').val() + '&lockToGroup=' + $('#LockViewGroupsUsersToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                 });
 
                 initPermRoles("#viewUsersRoles", 14, function () { return $('#LockViewGroupsUsersToGroup').is(':checked'); });
@@ -503,12 +518,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#DeleteCall').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=15&perm=' + val + '&lockToGroup=' + $('#LockDeleteCallToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#DeleteCall").val() === "2") {
                         $('#deleteCallsRolesSpan').hide();
                         $('#deleteCallsRolesDiv').show();
@@ -528,12 +543,12 @@ var resgrid;
                 }
                 initPermRoles("#deleteCallsRoles", 15, function () { return $('#LockDeleteCallToGroup').is(':checked'); });
                 $('#LockDeleteCallToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=15&perm=' + $('#DeleteCall').val() + '&lockToGroup=' + $('#LockDeleteCallToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                 });
                 ////////////////////////////////////////////////////////
 
@@ -541,12 +556,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#CloseCall').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=16&perm=' + val + '&lockToGroup=' + $('#LockCloseCallToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#CloseCall").val() === "2") {
                         $('#closeCallsRolesSpan').hide();
                         $('#closeCallsRolesDiv').show();
@@ -566,12 +581,12 @@ var resgrid;
                 }
                 initPermRoles("#closeCallsRoles", 16, function () { return $('#LockCloseCallToGroup').is(':checked'); });
                 $('#LockCloseCallToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=16&perm=' + $('#CloseCall').val() + '&lockToGroup=' + $('#LockCloseCallToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                 });
                 ////////////////////////////////////////////////////////
 
@@ -579,12 +594,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#AddCallData').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=17&perm=' + val + '&lockToGroup=' + $('#LockAddCallDataToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#AddCallData").val() === "2") {
                         $('#addCallDataRolesSpan').hide();
                         $('#addCallDataRolesDiv').show();
@@ -604,12 +619,12 @@ var resgrid;
                 }
                 initPermRoles("#addCallDataRoles", 17, function () { return $('#LockAddCallDataToGroup').is(':checked'); });
                 $('#LockAddCallDataToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=17&perm=' + $('#AddCallData').val() + '&lockToGroup=' + $('#LockAddCallDataToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                 });
                 ////////////////////////////////////////////////////////
 
@@ -617,12 +632,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ViewGroupsUnits').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=18&perm=' + val + '&lockToGroup=' + $('#LockViewGroupsUnitsToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#ViewGroupsUnits").val() === "2") {
                         $('#viewUnitsRolesSpan').hide();
                         $('#viewUnitsRolesDiv').show();
@@ -642,12 +657,12 @@ var resgrid;
                 }
                 initPermRoles("#viewUnitsRoles", 18, function () { return $('#LockViewGroupsUnitsToGroup').is(':checked'); });
                 $('#LockViewGroupsUnitsToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=18&perm=' + $('#ViewGroupsUnits').val() + '&lockToGroup=' + $('#LockViewGroupsUnitsToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                 });
                 ////////////////////////////////////////////////////////
 
@@ -656,12 +671,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ViewContacts').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=20&perm=' + val + '&lockToGroup=false',
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#ViewContacts").val() === "2") {
                         $('#viewContactsRolesSpan').hide();
                         $('#viewContactsRolesDiv').show();
@@ -687,12 +702,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#EditContacts').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=19&perm=' + val + '&lockToGroup=false',
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#EditContacts").val() === "2") {
                         $('#editContactsRolesSpan').hide();
                         $('#editContactsRolesDiv').show();
@@ -718,12 +733,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#DeleteContacts').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=21&perm=' + val + '&lockToGroup=false',
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#DeleteContacts").val() === "2") {
                         $('#deleteContactsRolesSpan').hide();
                         $('#deleteContactsRolesDiv').show();
@@ -748,11 +763,11 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#CreateWorkflow').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=22&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
-                    }).done(function (results) { });
+                    }).done(function (results) { }).fail(permissionNotSaved);
                     if (val === "2") {
                         $('#workflowCreateNoRolesSpan').hide();
                         $('#workflowCreateRolesDiv').show();
@@ -775,11 +790,11 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ManageWorkflowCredentials').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=23&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
-                    }).done(function (results) { });
+                    }).done(function (results) { }).fail(permissionNotSaved);
                     if (val === "2") {
                         $('#workflowCredentialsNoRolesSpan').hide();
                         $('#workflowCredentialsRolesDiv').show();
@@ -802,11 +817,11 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ViewWorkflowRuns').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=24&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
-                    }).done(function (results) { });
+                    }).done(function (results) { }).fail(permissionNotSaved);
                     if (val === "2") {
                         $('#workflowRunsNoRolesSpan').hide();
                         $('#workflowRunsRolesDiv').show();
@@ -829,12 +844,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#UseCalendarSync').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=28&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#UseCalendarSync").val() === "2") {
                         $('#calSyncNoRolesSpan').hide();
                         $('#calSyncRolesDiv').show();
@@ -857,12 +872,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#DispatchAppLogin').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=29&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#DispatchAppLogin").val() === "2") {
                         $('#dispatchAppLoginNoRolesSpan').hide();
                         $('#dispatchAppLoginRolesDiv').show();
@@ -885,12 +900,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#CommandAppLogin').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=30&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#CommandAppLogin").val() === "2") {
                         $('#commandAppLoginNoRolesSpan').hide();
                         $('#commandAppLoginRolesDiv').show();
@@ -913,12 +928,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#AssignTraining').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=126&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#AssignTraining").val() === "2") {
                         $('#trainingAssignNoRolesSpan').hide();
                         $('#trainingAssignRolesDiv').show();
@@ -940,12 +955,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#DeleteTraining').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=127&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#DeleteTraining").val() === "2") {
                         $('#trainingDeleteNoRolesSpan').hide();
                         $('#trainingDeleteRolesDiv').show();
@@ -967,12 +982,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#AuthorProtocols').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=128&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#AuthorProtocols").val() === "2") {
                         $('#protocolAuthorNoRolesSpan').hide();
                         $('#protocolAuthorRolesDiv').show();
@@ -994,12 +1009,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ApproveProtocols').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=129&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#ApproveProtocols").val() === "2") {
                         $('#protocolApproveNoRolesSpan').hide();
                         $('#protocolApproveRolesDiv').show();
@@ -1021,12 +1036,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ManageProtocolAcknowledgments').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=130&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#ManageProtocolAcknowledgments").val() === "2") {
                         $('#protocolAcknowledgeNoRolesSpan').hide();
                         $('#protocolAcknowledgeRolesDiv').show();
@@ -1048,12 +1063,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ManageCourses').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=132&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#ManageCourses").val() === "2") {
                         $('#manageCoursesNoRolesSpan').hide();
                         $('#manageCoursesRolesDiv').show();
@@ -1075,12 +1090,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#GradeAssessments').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=133&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#GradeAssessments").val() === "2") {
                         $('#gradeAssessmentsNoRolesSpan').hide();
                         $('#gradeAssessmentsRolesDiv').show();
@@ -1102,12 +1117,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ReviewDispatchCases').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=134&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#ReviewDispatchCases").val() === "2") {
                         $('#reviewDispatchCasesNoRolesSpan').hide();
                         $('#reviewDispatchCasesRolesDiv').show();
@@ -1129,12 +1144,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#RecordTrainingCompletions').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=135&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#RecordTrainingCompletions").val() === "2") {
                         $('#recordTrainingCompletionsNoRolesSpan').hide();
                         $('#recordTrainingCompletionsRolesDiv').show();
@@ -1156,12 +1171,12 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ManageContentSets').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=136&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#ManageContentSets").val() === "2") {
                         $('#manageContentSetsNoRolesSpan').hide();
                         $('#manageContentSetsRolesDiv').show();
@@ -1179,16 +1194,70 @@ var resgrid;
                 }
                 initPermRoles("#manageContentSetsRoles", 136);
                 ////////////////////////////////////////////////////////
+                // ManageFireProtection (Industrial ERT G3, 137)
+                ////////////////////////////////////////////////////////
+                $('#ManageFireProtection').change(function () {
+                    var val = this.value;
+                    savePermission({
+                        url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=137&perm=' + val,
+                        type: 'POST',
+                        headers: { 'RequestVerificationToken': antiForgeryToken() }
+                    }).done(function (results) {
+                    }).fail(permissionNotSaved);
+                    if ($("#ManageFireProtection").val() === "2") {
+                        $('#manageFireProtectionNoRolesSpan').hide();
+                        $('#manageFireProtectionRolesDiv').show();
+                    } else {
+                        $('#manageFireProtectionNoRolesSpan').show();
+                        $('#manageFireProtectionRolesDiv').hide();
+                    }
+                });
+                if ($("#ManageFireProtection").val() === "2") {
+                    $('#manageFireProtectionNoRolesSpan').hide();
+                    $('#manageFireProtectionRolesDiv').show();
+                } else {
+                    $('#manageFireProtectionNoRolesSpan').show();
+                    $('#manageFireProtectionRolesDiv').hide();
+                }
+                initPermRoles("#manageFireProtectionRoles", 137);
+                ////////////////////////////////////////////////////////
+                // RecordInventoryUsage (Industrial ERT G5 M4, 138)
+                ////////////////////////////////////////////////////////
+                $('#RecordInventoryUsage').change(function () {
+                    var val = this.value;
+                    savePermission({
+                        url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=138&perm=' + val,
+                        type: 'POST',
+                        headers: { 'RequestVerificationToken': antiForgeryToken() }
+                    }).done(function (results) {
+                    }).fail(permissionNotSaved);
+                    if ($("#RecordInventoryUsage").val() === "2") {
+                        $('#recordInventoryUsageNoRolesSpan').hide();
+                        $('#recordInventoryUsageRolesDiv').show();
+                    } else {
+                        $('#recordInventoryUsageNoRolesSpan').show();
+                        $('#recordInventoryUsageRolesDiv').hide();
+                    }
+                });
+                if ($("#RecordInventoryUsage").val() === "2") {
+                    $('#recordInventoryUsageNoRolesSpan').hide();
+                    $('#recordInventoryUsageRolesDiv').show();
+                } else {
+                    $('#recordInventoryUsageNoRolesSpan').show();
+                    $('#recordInventoryUsageRolesDiv').hide();
+                }
+                initPermRoles("#recordInventoryUsageRoles", 138);
+                ////////////////////////////////////////////////////////
                 // View Command Boards
                 ////////////////////////////////////////////////////////
                 $('#ViewCommandBoards').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=125&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
                     }).done(function (results) {
-                    });
+                    }).fail(permissionNotSaved);
                     if ($("#ViewCommandBoards").val() === "2") {
                         $('#viewCommandBoardsNoRolesSpan').hide();
                         $('#viewCommandBoardsRolesDiv').show();
@@ -1224,12 +1293,12 @@ var resgrid;
                         }
                     };
                     $(p.sel).change(function () {
-                        $.ajax({
+                        savePermission({
                             url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=' + p.type + '&perm=' + this.value,
                             type: 'POST',
                             headers: { 'RequestVerificationToken': antiForgeryToken() }
                         }).done(function (results) {
-                        });
+                        }).fail(permissionNotSaved);
                         toggleRoles();
                     });
                     toggleRoles();
@@ -1264,24 +1333,24 @@ var resgrid;
                         }
                     };
                     var postAction = function () {
-                        return $.ajax({
+                        return savePermission({
                             url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=' + type + '&perm=' + $(sel).val() + '&lockToGroup=' + lockValue(),
                             type: 'POST',
                             headers: { 'RequestVerificationToken': antiForgeryToken() }
                         });
                     };
                     var postRoles = function () {
-                        return $.ajax({
+                        return savePermission({
                             url: resgrid.absoluteBaseUrl + '/User/Security/SetPermissionData?type=' + type + '&data=' + encodeURIComponent(($(roles).val() || []).join(',')) + '&lockToGroup=' + lockValue(),
                             type: 'POST',
                             headers: { 'RequestVerificationToken': antiForgeryToken() }
                         });
                     };
                     $(sel).change(function () {
-                        postAction();
+                        postAction().fail(permissionNotSaved);
                         toggleRoles();
                     });
-                    $(lock).change(function () { postRoles(); });
+                    $(lock).change(function () { postRoles().fail(permissionNotSaved); });
                     toggleRoles();
                     initPermRoles(roles, type, lockValue);
                 });

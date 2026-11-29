@@ -13,6 +13,9 @@ namespace Resgrid.Model.Repositories
         Task<List<int>> MaintenanceDepartmentsAsync(int afterDepartmentId);
         Task<List<WorkOrder>> OverdueAsync(int departmentId, DateTime now);
         Task<WorkOrderFailureIntent> FailureAsync(int departmentId, string completionId, string itemId);
+        /// <summary>RF-4 review queue: unprocessed intents recorded before <paramref name="staleBefore"/>, newest first (then by id), paged in the query.</summary>
+        Task<List<WorkOrderFailureIntent>> StaleFailureIntentsAsync(int departmentId, DateTime staleBefore, int skip, int take);
+        Task<int> CountStaleFailureIntentsAsync(int departmentId, DateTime staleBefore);
         Task<List<WorkOrderSafetyHold>> ActiveHoldsAsync(int departmentId, int? unitId, string assetId);
         Task LockUnitAsync(int departmentId, int unitId);
         Task<UnitState> LatestUnitStateAsync(int departmentId, int unitId);

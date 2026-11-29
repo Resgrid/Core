@@ -134,5 +134,45 @@ namespace Resgrid.Tests.Web.User
 			probe.Filter("0001-01-01T00:00").Should().BeNull();
 			probe.Filter("2026-01-01T00:00").Should().Be(new DateTime(2025, 12, 31, 10, 0, 0, DateTimeKind.Utc));
 		}
+
+		private RecordPermitsController PermitsController(Mock<IRecordsPermitsService> permits)
+		{
+			var controller = new RecordPermitsController(permits.Object, Mock.Of<IRecordsOccupancyService>(), _cutover.Object, _toggles.Object, _localizer.Object,
+				Mock.Of<IFireProtectionService>(), Mock.Of<IDepartmentsService>(), Mock.Of<IUserProfileService>())
+			{
+				ControllerContext = new ControllerContext { HttpContext = _http },
+				TempData = new TempDataDictionary(_http, Mock.Of<ITempDataProvider>())
+			};
+			controller.ViewData[nameof(DepartmentTime)] = new DepartmentTime(new Department { TimeZone = "America/Los_Angeles" });
+			return controller;
+		}
+
+		/// <summary>Hot work completion is set once, so a blank or unreadable time is refused rather than recorded as "now".</summary>
+		[TestCase("")]
+		[TestCase("not a date")]
+		[TestCase("0026-09-25T19:00")]
+		public async Task Work_completion_without_a_readable_time_is_refused_instead_of_recording_now(string completedOn)
+		{
+			var permits = new Mock<IRecordsPermitsService>();
+			var controller = PermitsController(permits);
+
+			var result = await controller.WorkCompleted("permit", completedOn, default);
+
+			result.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be(nameof(RecordPermitsController.Details));
+			controller.TempData["RecordsError"].Should().Be("InvalidDate");
+			permits.Verify(p => p.RecordWorkCompletedAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task Work_completion_records_the_entered_department_time_in_utc()
+		{
+			var permits = new Mock<IRecordsPermitsService>();
+			permits.Setup(p => p.RecordWorkCompletedAsync(77, "investigator", "permit", It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync(new RmsPermit { RmsPermitId = "permit" });
+			var controller = PermitsController(permits);
+
+			await controller.WorkCompleted("permit", "2026-11-28T10:00", default);
+
+			permits.Verify(p => p.RecordWorkCompletedAsync(77, "investigator", "permit", new DateTime(2026, 11, 28, 18, 0, 0, DateTimeKind.Utc), It.IsAny<CancellationToken>()), Times.Once);
+		}
 	}
 }

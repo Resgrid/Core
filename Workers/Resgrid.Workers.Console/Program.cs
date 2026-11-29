@@ -599,6 +599,25 @@ namespace Resgrid.Workers.Console
 					Cron.MinuteIntervals(5),
 					stoppingToken);
 
+				// Worker ID 101: Industrial ERT G3 fire protection (M0424-M0425), every minute (the ParEvaluation cadence). Impairments whose
+				// out-of-service time reached the threshold in a rolling 24 hours (one alert and trigger 300 each) and fire watches with a round
+				// past its grace (trigger 303 once per miss, then the watcher, supervisor, lead and page-group ladder). Starts from the departments
+				// with an open impairment or an active watch; the flag Readiness.FireWatch is the kill switch.
+				_logger.Log(LogLevel.Information, "Scheduling Fire Protection");
+				await Client.ScheduleAsync("Fire Protection",
+					new Commands.FireProtectionCommand(101),
+					Cron.MinuteIntervals(1),
+					stoppingToken);
+
+				// Worker ID 102: Industrial ERT G6 asset lifecycle (M0427), hourly. Raises AssetServiceDue (trigger 305) once per due date for
+				// confirmed asset service requirements entering their lead window, for Readiness Pro departments; starts from the departments
+				// that have such rows.
+				_logger.Log(LogLevel.Information, "Scheduling Asset Lifecycle");
+				await Client.ScheduleAsync("Asset Lifecycle",
+					new Commands.AssetLifecycleCommand(102),
+					Cron.MinuteIntervals(60),
+					stoppingToken);
+
 				// Worker ID 98: Training T5 standards (M0392-M0394). Unpacks queued SCORM / cmi5 packages into the LMS media store (a stale
 				// claim goes back to the queue), delivers due xAPI statements to each department's LRS with retry and backoff, and purges
 				// delivered statements, expired launch sessions and AGS tokens. Due-work queries only; no department sweep, no billing gate (R-L9).

@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="FireProtection" xml:space="preserve"><value>Протипожежний захист</value></data>
+  <data name="Board" xml:space="preserve"><value>Дошка</value></data>
+  <data name="BoardSubtitle" xml:space="preserve"><value>Відключені системи протипожежного захисту та поточні пожежні чергування</value></data>
+  <data name="Impairments" xml:space="preserve"><value>Відключення</value></data>
+  <data name="ImpairmentsSubtitle" xml:space="preserve"><value>Системи протипожежного захисту поза експлуатацією, з лічильником часу відключення, бирками та сповіщеннями</value></data>
+  <data name="Watches" xml:space="preserve"><value>Пожежні чергування</value></data>
+  <data name="WatchesSubtitle" xml:space="preserve"><value>Пожежні чергування з обходами за графіком: після вогневих робіт, під час відключень і профілактичні</value></data>
+  <data name="WatchTypes" xml:space="preserve"><value>Типи чергувань</value></data>
+  <data name="WatchTypesSubtitle" xml:space="preserve"><value>Шаблони тривалості, моніторингу, інтервалу обходів і рівнів ескалації</value></data>
+  <data name="WatchTypesHelp" xml:space="preserve"><value>Після вогневих робіт: NFPA 51B (2019) вимагає чергування щонайменше 60 хвилин після завершення робіт; страховики, як-от FM Global, додають 3 години моніторингу. Чергування під час відключення безстрокове: воно триває, доки хтось його не закриє.</value></data>
+  <data name="CheckpointLabels" xml:space="preserve"><value>Мітки контрольних точок</value></data>
+  <data name="CheckpointLabelsSubtitle" xml:space="preserve"><value>QR-мітки вздовж маршруту чергування; сканування мітки підтверджує, що черговий там був</value></data>
+  <data name="CheckpointLabelsHelp" xml:space="preserve"><value>Надрукуйте мітки й закріпіть їх у кожній контрольній точці. Мітка відкривається лише для учасників вашого підрозділу, які увійшли в систему.</value></data>
+  <data name="ActiveImpairments" xml:space="preserve"><value>Активні відключення</value></data>
+  <data name="ImpairedSystems" xml:space="preserve"><value>Відключені системи</value></data>
+  <data name="OverThreshold" xml:space="preserve"><value>Понад поріг</value></data>
+  <data name="OverdueWatches" xml:space="preserve"><value>Прострочені чергування</value></data>
+  <data name="MyWatches" xml:space="preserve"><value>Мої пожежні чергування</value></data>
+  <data name="RoundOverdue" xml:space="preserve"><value>Обхід прострочено</value></data>
+  <data name="NextRoundDue" xml:space="preserve"><value>Наступний обхід</value></data>
+  <data name="OpenImpairments" xml:space="preserve"><value>Відкриті відключення</value></data>
+  <data name="AllImpairments" xml:space="preserve"><value>Усі відключення</value></data>
+  <data name="NewImpairment" xml:space="preserve"><value>Нове відключення</value></data>
+  <data name="EmergencyImpairment" xml:space="preserve"><value>Аварійне відключення</value></data>
+  <data name="EditImpairment" xml:space="preserve"><value>Редагувати відключення</value></data>
+  <data name="NoOpenImpairments" xml:space="preserve"><value>Жодна система протипожежного захисту не відключена.</value></data>
+  <data name="NoImpairments" xml:space="preserve"><value>Відключень не зареєстровано.</value></data>
+  <data name="Impairment" xml:space="preserve"><value>Відключення</value></data>
+  <data name="State" xml:space="preserve"><value>Стан</value></data>
+  <data name="Systems" xml:space="preserve"><value>Системи</value></data>
+  <data name="OutOfService24h" xml:space="preserve"><value>Поза експлуатацією (24 год)</value></data>
+  <data name="OutOfServiceTotal" xml:space="preserve"><value>Усього поза експлуатацією</value></data>
+  <data name="HoursValue" xml:space="preserve"><value>{0} год</value></data>
+  <data name="MinutesValue" xml:space="preserve"><value>{0} хв</value></data>
+  <data name="MeasureRequired" xml:space="preserve"><value>Потрібен захід</value></data>
+  <data name="OverThresholdLabel" xml:space="preserve"><value>Поріг перевищено</value></data>
+  <data name="ActiveWatches" xml:space="preserve"><value>Активні пожежні чергування</value></data>
+  <data name="AllWatches" xml:space="preserve"><value>Усі пожежні чергування</value></data>
+  <data name="StartWatch" xml:space="preserve"><value>Почати пожежне чергування</value></data>
+  <data name="StartWatchSubtitle" xml:space="preserve"><value>Окреме чергування; чергування після вогневих робіт починайте з дозволу</value></data>
+  <data name="NoActiveWatches" xml:space="preserve"><value>Жодне пожежне чергування не триває.</value></data>
+  <data name="NoWatches" xml:space="preserve"><value>Пожежних чергувань не зареєстровано.</value></data>
+  <data name="Watch" xml:space="preserve"><value>Пожежне чергування</value></data>
+  <data name="Watchers" xml:space="preserve"><value>Чергові</value></data>
+  <data name="NoWatcher" xml:space="preserve"><value>Немає чергового</value></data>
+  <data name="MonitoringDone" xml:space="preserve"><value>Більше обходів не заплановано</value></data>
+  <data name="ShowOpenOnly" xml:space="preserve"><value>Лише відкриті</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Показати всі</value></data>
+  <data name="Kind" xml:space="preserve"><value>Вид</value></data>
+  <data name="TagNumber" xml:space="preserve"><value>Номер бирки</value></data>
+  <data name="TagNumberHelp" xml:space="preserve"><value>Номер червоної бирки або дозволу страховика на бирках біля кожної контрольної засувки та з’єднання для пожежної охорони.</value></data>
+  <data name="StartedOn" xml:space="preserve"><value>Розпочато</value></data>
+  <data name="Previous" xml:space="preserve"><value>Попередня</value></data>
+  <data name="Next" xml:space="preserve"><value>Наступна</value></data>
+  <data name="ImpairmentDetails" xml:space="preserve"><value>Відключення</value></data>
+  <data name="EmergencyHelp" xml:space="preserve"><value>Аварійне відключення діє з моменту збереження. Якнайшвидше повідомте пожежну охорону, компанію пожежної сигналізації та страховика.</value></data>
+  <data name="Title" xml:space="preserve"><value>Назва</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Спринклерний стояк 2 перекрито для ремонту засувки</value></data>
+  <data name="Area" xml:space="preserve"><value>Зона</value></data>
+  <data name="AreaPlaceholder" xml:space="preserve"><value>Будівля, поверх або зона</value></data>
+  <data name="Coordinator" xml:space="preserve"><value>Координатор відключення</value></data>
+  <data name="CoordinatorHelp" xml:space="preserve"><value>Особа, відповідальна за відключення, доки систему не буде повернуто в експлуатацію.</value></data>
+  <data name="PlannedStartOn" xml:space="preserve"><value>Запланований початок</value></data>
+  <data name="ExpectedRestoreOn" xml:space="preserve"><value>Очікуване відновлення</value></data>
+  <data name="ThresholdHours" xml:space="preserve"><value>Поріг (годин за 24 год)</value></data>
+  <data name="ThresholdHelp" xml:space="preserve"><value>NFPA 25 вимагає пожежного чергування, евакуації або іншого затвердженого заходу, коли система поза експлуатацією понад 10 годин за 24 години. Керівники та координатор отримують сповіщення, коли загальний час досягає цього значення.</value></data>
+  <data name="Precautions" xml:space="preserve"><value>Запобіжні заходи</value></data>
+  <data name="StartNow" xml:space="preserve"><value>Відключити зараз</value></data>
+  <data name="StartNowHelp" xml:space="preserve"><value>Запускає лічильник часу відключення під час збереження. Заплановане відключення водночас затверджується вами.</value></data>
+  <data name="SystemsOutOfService" xml:space="preserve"><value>Системи поза експлуатацією</value></data>
+  <data name="SystemsHelp" xml:space="preserve"><value>Кожна відключена система з назвою, яку вона має на об’єкті. Прив’яжіть об’єкт інвентарю, якщо система обліковується в Інвентарі.</value></data>
+  <data name="SystemType" xml:space="preserve"><value>Система</value></data>
+  <data name="SystemLabel" xml:space="preserve"><value>Назва на об’єкті</value></data>
+  <data name="SystemLabelPlaceholder" xml:space="preserve"><value>Стояк 2, зона 4 північ</value></data>
+  <data name="InventoryAssetId" xml:space="preserve"><value>Об’єкт інвентарю</value></data>
+  <data name="Save" xml:space="preserve"><value>Зберегти</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="Edit" xml:space="preserve"><value>Редагувати</value></data>
+  <data name="NeedsMeasureAlert" xml:space="preserve"><value>Поза експлуатацією {0} год за останні 24 години, понад поріг {1} год, і жодного заходу не зареєстровано. Почніть пожежне чергування або зареєструйте інший захід.</value></data>
+  <data name="ReachesThresholdAt" xml:space="preserve"><value>Якщо система залишиться поза експлуатацією, це відключення досягне порогу о {0}.</value></data>
+  <data name="Authorized" xml:space="preserve"><value>Затверджено</value></data>
+  <data name="NotYet" xml:space="preserve"><value>Ще ні</value></data>
+  <data name="RestoredOn" xml:space="preserve"><value>Відновлено</value></data>
+  <data name="RestorationTested" xml:space="preserve"><value>перевірено</value></data>
+  <data name="Measure" xml:space="preserve"><value>Захід</value></data>
+  <data name="FireWatch" xml:space="preserve"><value>Пожежне чергування</value></data>
+  <data name="StartImpairmentWatch" xml:space="preserve"><value>Почати чергування на час відключення</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>Наряд на роботи</value></data>
+  <data name="OpenWorkOrder" xml:space="preserve"><value>Відкрити наряд на роботи</value></data>
+  <data name="CreateRepairWorkOrder" xml:space="preserve"><value>Створити наряд на ремонт</value></data>
+  <data name="RepairWorkOrderTitle" xml:space="preserve"><value>Відновити протипожежний захист: {0}</value></data>
+  <data name="Authorize" xml:space="preserve"><value>Затвердити</value></data>
+  <data name="TakeOutOfService" xml:space="preserve"><value>Вивести з експлуатації</value></data>
+  <data name="ResumeImpairment" xml:space="preserve"><value>Знову поза експлуатацією</value></data>
+  <data name="Suspend" xml:space="preserve"><value>Тимчасово в експлуатації</value></data>
+  <data name="SuspendHelp" xml:space="preserve"><value>Система знову в експлуатації між періодами робіт; лічильник часу відключення зупиняється, доки ви знову не виведете її з експлуатації.</value></data>
+  <data name="RestorationTestedCheck" xml:space="preserve"><value>Випробування після відновлення виконано</value></data>
+  <data name="Restore" xml:space="preserve"><value>Відновити</value></data>
+  <data name="CancelImpairment" xml:space="preserve"><value>Скасувати відключення</value></data>
+  <data name="RecordMeasure" xml:space="preserve"><value>Захід впроваджено</value></data>
+  <data name="Asset" xml:space="preserve"><value>Об’єкт інвентарю</value></data>
+  <data name="OutOfServicePeriods" xml:space="preserve"><value>Періоди відключення</value></data>
+  <data name="NotStarted" xml:space="preserve"><value>Ще не відключено.</value></data>
+  <data name="Ongoing" xml:space="preserve"><value>триває</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Сповіщення</value></data>
+  <data name="NotificationsHelp" xml:space="preserve"><value>Повідомте пожежну охорону, компанію з моніторингу сигналізації, страховика та зацікавлених осіб, коли систему відключають і знову, коли її відновлюють.</value></data>
+  <data name="Party" xml:space="preserve"><value>Хто</value></data>
+  <data name="Phase" xml:space="preserve"><value>Коли</value></data>
+  <data name="Method" xml:space="preserve"><value>Як</value></data>
+  <data name="NotifiedOn" xml:space="preserve"><value>Сповіщено о</value></data>
+  <data name="ContactName" xml:space="preserve"><value>Контактна особа</value></data>
+  <data name="Reference" xml:space="preserve"><value>Довідковий номер</value></data>
+  <data name="RecordNotification" xml:space="preserve"><value>Зареєструвати сповіщення</value></data>
+  <data name="NotificationLog" xml:space="preserve"><value>Журнал сповіщень</value></data>
+  <data name="ImpairmentWatchTitle" xml:space="preserve"><value>Чергування на час відключення: {0}</value></data>
+  <data name="PermitWatchTitle" xml:space="preserve"><value>Чергування після вогневих робіт: {0}</value></data>
+  <data name="CallWatchTitle" xml:space="preserve"><value>Чергування після пожежі: виклик {0}</value></data>
+  <data name="NoWatchTypes" xml:space="preserve"><value>Типів чергувань ще немає. Додайте шаблони або створіть власний.</value></data>
+  <data name="WatchType" xml:space="preserve"><value>Тип чергування</value></data>
+  <data name="TypeSummary" xml:space="preserve"><value>чергування {0} хв, моніторинг {1} хв, обходи кожні {2} хв</value></data>
+  <data name="TypeSummaryOpenEnded" xml:space="preserve"><value>безстрокове, обходи кожні {0} хв</value></data>
+  <data name="TypeSummaryNoMonitoring" xml:space="preserve"><value>чергування {0} хв, обходи кожні {1} хв</value></data>
+  <data name="ClockStartsAt" xml:space="preserve"><value>Початок чергування</value></data>
+  <data name="ClockStartsHelp" xml:space="preserve"><value>Коли завершилися вогневі роботи або почалося чергування. Порожнє поле означає зараз.</value></data>
+  <data name="HotWorkOperator" xml:space="preserve"><value>Виконавець вогневих робіт</value></data>
+  <data name="OperatorHelp" xml:space="preserve"><value>Особа, яка виконує вогневі роботи, не може бути черговим.</value></data>
+  <data name="None" xml:space="preserve"><value>Немає</value></data>
+  <data name="WatchersHelp" xml:space="preserve"><value>Утримуйте Ctrl або Cmd, щоб вибрати кількох. Кожен черговий приймає чергування на своєму телефоні або тут.</value></data>
+  <data name="Checkpoints" xml:space="preserve"><value>Контрольні точки</value></data>
+  <data name="NoCheckpointLabels" xml:space="preserve"><value>Міток контрольних точок ще немає.</value></data>
+  <data name="CheckpointsHelp" xml:space="preserve"><value>Контрольні точки з мітками в порядку маршруту; черговий сканує кожну під час обходу.</value></data>
+  <data name="UnlabelledCheckpoints" xml:space="preserve"><value>Контрольні точки без мітки</value></data>
+  <data name="UnlabelledCheckpointsHelp" xml:space="preserve"><value>По одній у рядку. Черговий підтверджує їх вручну.</value></data>
+  <data name="RoundOverdueAlert" xml:space="preserve"><value>Обхід, запланований на {0}, прострочено. Надіслано рівень ескалації {1}.</value></data>
+  <data name="PendingAssignment" xml:space="preserve"><value>Вас призначено на це пожежне чергування.</value></data>
+  <data name="AcceptWatch" xml:space="preserve"><value>Прийняти чергування</value></data>
+  <data name="RecordRound" xml:space="preserve"><value>Зареєструвати обхід</value></data>
+  <data name="RoundCheckpointsHelp" xml:space="preserve"><value>Позначте кожну перевірену контрольну точку або введіть відскановані коди.</value></data>
+  <data name="ScannedCodes" xml:space="preserve"><value>Відскановані коди міток</value></data>
+  <data name="ScannedCodesHelp" xml:space="preserve"><value>Коди, надруковані під QR-кодами, розділені пробілами.</value></data>
+  <data name="ScanRequiredHelp" xml:space="preserve"><value>Цей тип чергування вимагає сканувати кожну контрольну точку з міткою під час кожного обходу.</value></data>
+  <data name="ObservationAllClear" xml:space="preserve"><value>Усе гаразд</value></data>
+  <data name="ObservationIssueFound" xml:space="preserve"><value>Виявлено проблему</value></data>
+  <data name="RecordRoundButton" xml:space="preserve"><value>Записати обхід</value></data>
+  <data name="RoundLog" xml:space="preserve"><value>Журнал обходів</value></data>
+  <data name="NoRounds" xml:space="preserve"><value>Обходів ще не зареєстровано.</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Заплановано</value></data>
+  <data name="PerformedOn" xml:space="preserve"><value>Виконано</value></data>
+  <data name="PerformedBy" xml:space="preserve"><value>Ким</value></data>
+  <data name="RoundMethod" xml:space="preserve"><value>Спосіб</value></data>
+  <data name="Observation" xml:space="preserve"><value>Спостереження</value></data>
+  <data name="Late" xml:space="preserve"><value>Із запізненням</value></data>
+  <data name="RecordedOffline" xml:space="preserve"><value>Записано офлайн</value></data>
+  <data name="WatchLog" xml:space="preserve"><value>Журнал чергування</value></data>
+  <data name="StepValue" xml:space="preserve"><value>рівень {0}</value></data>
+  <data name="RecipientsValue" xml:space="preserve"><value>сповіщено: {0}</value></data>
+  <data name="WatchDetails" xml:space="preserve"><value>Чергування</value></data>
+  <data name="Source" xml:space="preserve"><value>Джерело</value></data>
+  <data name="OpenPermit" xml:space="preserve"><value>Відкрити дозвіл</value></data>
+  <data name="OpenImpairment" xml:space="preserve"><value>Відкрити відключення</value></data>
+  <data name="OpenCall" xml:space="preserve"><value>Відкрити виклик</value></data>
+  <data name="WatchEndsAt" xml:space="preserve"><value>Кінець чергування</value></data>
+  <data name="OpenEnded" xml:space="preserve"><value>Безстрокове</value></data>
+  <data name="MonitoringEndsAt" xml:space="preserve"><value>Кінець моніторингу</value></data>
+  <data name="RoundInterval" xml:space="preserve"><value>Інтервал обходів (хвилини)</value></data>
+  <data name="Rounds" xml:space="preserve"><value>Обходи</value></data>
+  <data name="MissedCount" xml:space="preserve"><value>пропущено: {0}</value></data>
+  <data name="ClosedOn" xml:space="preserve"><value>Закрито</value></data>
+  <data name="CloseWatch" xml:space="preserve"><value>Закрити чергування</value></data>
+  <data name="CloseAfterMonitoring" xml:space="preserve"><value>Чергування можна закрити після завершення періоду моніторингу.</value></data>
+  <data name="CancelWatch" xml:space="preserve"><value>Скасувати чергування</value></data>
+  <data name="Accepted" xml:space="preserve"><value>прийнято</value></data>
+  <data name="AwaitingAcceptance" xml:space="preserve"><value>очікує прийняття</value></data>
+  <data name="HandoverFrom" xml:space="preserve"><value>передача від {0}</value></data>
+  <data name="Member" xml:space="preserve"><value>Учасник</value></data>
+  <data name="HandOver" xml:space="preserve"><value>Передати</value></data>
+  <data name="AssignWatcher" xml:space="preserve"><value>Призначити чергового</value></data>
+  <data name="AddPresets" xml:space="preserve"><value>Додати шаблони</value></data>
+  <data name="AddPresetsHelp" xml:space="preserve"><value>Додає типи чергувань: після вогневих робіт, на час відключення та профілактичне.</value></data>
+  <data name="NewWatchType" xml:space="preserve"><value>Новий тип чергування</value></data>
+  <data name="Name" xml:space="preserve"><value>Назва</value></data>
+  <data name="WatchMinutes" xml:space="preserve"><value>Чергування (хвилини)</value></data>
+  <data name="WatchMinutesHelp" xml:space="preserve"><value>0 створює безстрокове чергування, яке триває до закриття.</value></data>
+  <data name="MonitoringMinutes" xml:space="preserve"><value>Моніторинг (хвилини)</value></data>
+  <data name="MonitoringMinutesHelp" xml:space="preserve"><value>Додаткові обходи після чергування, перш ніж його можна закрити.</value></data>
+  <data name="GraceMinutes" xml:space="preserve"><value>Допуск (хвилини)</value></data>
+  <data name="GraceHelp" xml:space="preserve"><value>Наскільки може запізнитися обхід, перш ніж його буде зараховано як пропущений.</value></data>
+  <data name="StepMinutes" xml:space="preserve"><value>Хвилини між рівнями ескалації</value></data>
+  <data name="StepHelp" xml:space="preserve"><value>Кожен наступний рівень надсилається через цей час після попереднього, поки обхід залишається пропущеним.</value></data>
+  <data name="RequireScan" xml:space="preserve"><value>Під час обходів потрібно сканувати кожну контрольну точку з міткою</value></data>
+  <data name="Active" xml:space="preserve"><value>Активний</value></data>
+  <data name="Yes" xml:space="preserve"><value>Так</value></data>
+  <data name="No" xml:space="preserve"><value>Ні</value></data>
+  <data name="EscalationLadder" xml:space="preserve"><value>Рівні ескалації</value></data>
+  <data name="EscalationHelp" xml:space="preserve"><value>Коли обхід пропущено, спершу сповіщаються чергові, потім керівник зміни, потім старший або диспетчерська, потім група оповіщення. Порожні рівні пропускаються.</value></data>
+  <data name="StepSupervisor" xml:space="preserve"><value>Рівень 2: керівник зміни</value></data>
+  <data name="SupervisorRole" xml:space="preserve"><value>Роль керівника зміни</value></data>
+  <data name="NoRole" xml:space="preserve"><value>Без ролі</value></data>
+  <data name="StepLead" xml:space="preserve"><value>Рівень 3: старший або диспетчерська</value></data>
+  <data name="LeadGroup" xml:space="preserve"><value>Група старших</value></data>
+  <data name="NoGroup" xml:space="preserve"><value>Без групи</value></data>
+  <data name="StepPage" xml:space="preserve"><value>Рівень 4: група оповіщення</value></data>
+  <data name="EscalationChannelsHelp" xml:space="preserve"><value>Сповіщення надсилаються відповідно до налаштувань push, SMS та електронної пошти кожного учасника.</value></data>
+  <data name="NewCheckpointLabel" xml:space="preserve"><value>Нова мітка контрольної точки</value></data>
+  <data name="CheckpointPlaceholder" xml:space="preserve"><value>Двері котельні</value></data>
+  <data name="CreateLabel" xml:space="preserve"><value>Створити мітку</value></data>
+  <data name="PrintLabels" xml:space="preserve"><value>Надрукувати мітки</value></data>
+  <data name="QrAlt" xml:space="preserve"><value>QR-код мітки</value></data>
+  <data name="Retired" xml:space="preserve"><value>Виведено з ужитку</value></data>
+  <data name="RetireLabel" xml:space="preserve"><value>Вивести з ужитку</value></data>
+  <data name="ReadinessProHelp" xml:space="preserve"><value>Протипожежний захист входить до Readiness Pro.</value></data>
+  <data name="ScanLabel" xml:space="preserve"><value>Сканувати мітку</value></data>
+  <data name="LabelNotFound" xml:space="preserve"><value>Ця мітка невідома у вашому підрозділі.</value></data>
+  <data name="LabelNoAccess" xml:space="preserve"><value>Увійдіть як учасник підрозділу, якому належить мітка, щоб відкрити її.</value></data>
+  <data name="LabelRetired" xml:space="preserve"><value>Цю мітку виведено з ужитку.</value></data>
+  <data name="LabelNoPage" xml:space="preserve"><value>Для цієї мітки тут немає сторінки. Відскануйте її в застосунку Resgrid.</value></data>
+  <data name="HotWork" xml:space="preserve"><value>Вогневі роботи</value></data>
+  <data name="WorkArea" xml:space="preserve"><value>Місце робіт</value></data>
+  <data name="WorkAreaHelp" xml:space="preserve"><value>Де на об’єкті виконуються вогневі роботи.</value></data>
+  <data name="PermitAuthorizer" xml:space="preserve"><value>Особа, що видає дозвіл</value></data>
+  <data name="WorkCompletedOn" xml:space="preserve"><value>Роботи завершено о</value></data>
+  <data name="RecordWorkCompleted" xml:space="preserve"><value>Зареєструвати завершення робіт</value></data>
+  <data name="RecordWorkCompletedHelp" xml:space="preserve"><value>Пожежне чергування після вогневих робіт починається з цього часу.</value></data>
+  <data name="PermitWatchNeedsModule" xml:space="preserve"><value>Пожежні чергування потребують протипожежного захисту Readiness Pro.</value></data>
+  <data name="HotWorkWatchType" xml:space="preserve"><value>Пожежне чергування для вогневих робіт</value></data>
+  <data name="NotHotWork" xml:space="preserve"><value>Не вогневі роботи</value></data>
+  <data name="HotWorkWatchTypeHelp" xml:space="preserve"><value>Дозволи цього типу запускають це пожежне чергування, коли роботи зареєстровано як завершені.</value></data>
+  <data name="AlertImpairmentTitle" xml:space="preserve"><value>Відключення протипожежного захисту</value></data>
+  <data name="AlertImpairmentThreshold" xml:space="preserve"><value>{0}: поза експлуатацією {1} год за останні 24 години (ліміт {2} год). Потрібне пожежне чергування або інший захід.</value></data>
+  <data name="AlertImpairmentThresholdMeasured" xml:space="preserve"><value>{0}: поза експлуатацією {1} год за останні 24 години (ліміт {2} год). Захід зареєстровано; перевірте, чи його впроваджено.</value></data>
+  <data name="AlertWatchTitle" xml:space="preserve"><value>Пожежне чергування</value></data>
+  <data name="AlertWatchAssigned" xml:space="preserve"><value>Вас призначено на пожежне чергування {0}. Відкрийте його, щоб прийняти.</value></data>
+  <data name="AlertWatchHandover" xml:space="preserve"><value>Черговий передає вам пожежне чергування {0}. Відкрийте його, щоб прийняти.</value></data>
+  <data name="AlertRoundMissedWatcher" xml:space="preserve"><value>Пожежне чергування {0}: обхід, запланований на {1}, прострочено. Зареєструйте його зараз.</value></data>
+  <data name="AlertRoundMissedEscalation" xml:space="preserve"><value>Пожежне чергування {0}: обхід, запланований на {1}, пропущено (рівень ескалації {2}). Перевірте, що з черговим.</value></data>
+  <data name="AlertWatchIssue" xml:space="preserve"><value>Пожежне чергування {0}: черговий повідомив про проблему під час обходу.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Не вдалося виконати запит.</value></data>
+  <data name="ErrorAlreadyWatcher" xml:space="preserve"><value>Цей учасник уже є черговим у цьому чергуванні.</value></data>
+  <data name="ErrorCaptionRequired" xml:space="preserve"><value>Мітка контрольної точки повинна мати підпис.</value></data>
+  <data name="ErrorChangedSinceLoaded" xml:space="preserve"><value>Дані змінилися відтоді, як ви їх відкрили. Перезавантажте сторінку й спробуйте ще раз.</value></data>
+  <data name="ErrorCheckpointNotOnWatch" xml:space="preserve"><value>Жодна з відсканованих міток не є контрольною точкою цього чергування.</value></data>
+  <data name="ErrorFireProtectionUnavailable" xml:space="preserve"><value>Протипожежний захист не ввімкнено для цього підрозділу.</value></data>
+  <data name="ErrorFutureTime" xml:space="preserve"><value>Час не може бути в майбутньому.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>Групу не знайдено.</value></data>
+  <data name="ErrorImpairmentClosed" xml:space="preserve"><value>Відключення закрито.</value></data>
+  <data name="ErrorImpairmentNeedsSystem" xml:space="preserve"><value>Додайте принаймні одну систему поза експлуатацією.</value></data>
+  <data name="ErrorImpairmentNotActive" xml:space="preserve"><value>Відключення не активне.</value></data>
+  <data name="ErrorImpairmentNotAuthorized" xml:space="preserve"><value>Заплановане відключення потрібно затвердити до його початку.</value></data>
+  <data name="ErrorImpairmentNotFound" xml:space="preserve"><value>Відключення не знайдено.</value></data>
+  <data name="ErrorImpairmentNotPlanned" xml:space="preserve"><value>Це можливо лише для запланованого відключення.</value></data>
+  <data name="ErrorImpairmentNotStartable" xml:space="preserve"><value>Зараз не можна розпочати це відключення.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Вміст форми недійсний.</value></data>
+  <data name="ErrorLabelCodeUnavailable" xml:space="preserve"><value>Не вдалося видати код мітки. Спробуйте ще раз.</value></data>
+  <data name="ErrorLabelNotFound" xml:space="preserve"><value>Мітку не знайдено.</value></data>
+  <data name="ErrorMemberNotFound" xml:space="preserve"><value>Учасника не знайдено в цьому підрозділі.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Ви не є активним учасником цього підрозділу.</value></data>
+  <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>У вас немає призначення в цьому чергуванні, яке можна прийняти.</value></data>
+  <data name="ErrorNotWatcher" xml:space="preserve"><value>Це може зробити лише черговий цього чергування.</value></data>
+  <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>Виконавець вогневих робіт не може бути черговим.</value></data>
+  <data name="ErrorOperatorNotOnPermit" xml:space="preserve"><value>Дозвіл фіксує виконавця вогневих робіт. Чергування за цим дозволом зберігає цього виконавця.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>У вас немає дозволу на керування протипожежним захистом.</value></data>
+  <data name="ErrorPermitHasWatch" xml:space="preserve"><value>Для цього дозволу вже є пожежне чергування.</value></data>
+  <data name="ErrorPermitNotFound" xml:space="preserve"><value>Дозвіл не знайдено.</value></data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve"><value>Для цього потрібен Readiness Pro.</value></data>
+  <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>Очікуване відновлення раніше за запланований початок.</value></data>
+  <data name="ErrorRoleNotFound" xml:space="preserve"><value>Роль не знайдено.</value></data>
+  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>Цей тип чергування вимагає сканування: кожна контрольна точка повинна мати мітку, а чергуванню потрібна щонайменше одна.</value></data>
+  <data name="ErrorScanRequired" xml:space="preserve"><value>Відскануйте кожну контрольну точку з міткою для цього обходу.</value></data>
+  <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>Початок чергування має бути в межах останніх 24 годин і не в майбутньому.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Текстове поле задовге.</value></data>
+  <data name="ErrorThresholdInvalid" xml:space="preserve"><value>Поріг має бути більшим за 0 і не більшим за 24 години.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>Забагато елементів в одному запиті.</value></data>
+  <data name="ErrorTooManyLabels" xml:space="preserve"><value>Цей елемент уже має максимально допустиму кількість міток.</value></data>
+  <data name="ErrorWatchClosed" xml:space="preserve"><value>Чергування закрито.</value></data>
+  <data name="ErrorWatchNotFinished" xml:space="preserve"><value>Чергування не можна закрити до завершення періоду моніторингу.</value></data>
+  <data name="ErrorWatchNotFound" xml:space="preserve"><value>Чергування не знайдено.</value></data>
+  <data name="ErrorWatchTypeNotFound" xml:space="preserve"><value>Тип чергування не знайдено або він неактивний.</value></data>
+  <data name="ErrorWatchTypeTimesInvalid" xml:space="preserve"><value>Перевірте часові параметри типу чергування: обходи кожні 5–240 хвилин, допуск до 60, рівні від 1 до 120.</value></data>
+  <data name="ErrorWorkOrdersUnavailable" xml:space="preserve"><value>Наряди на роботи недоступні.</value></data>
+  <data name="ImpairmentKindPlanned" xml:space="preserve"><value>Заплановане</value></data>
+  <data name="ImpairmentKindEmergency" xml:space="preserve"><value>Аварійне</value></data>
+  <data name="ImpairmentStatePlanned" xml:space="preserve"><value>Заплановане</value></data>
+  <data name="ImpairmentStateActive" xml:space="preserve"><value>Поза експлуатацією</value></data>
+  <data name="ImpairmentStateSuspended" xml:space="preserve"><value>Тимчасово в експлуатації</value></data>
+  <data name="ImpairmentStateRestored" xml:space="preserve"><value>Відновлено</value></data>
+  <data name="ImpairmentStateCancelled" xml:space="preserve"><value>Скасовано</value></data>
+  <data name="SystemSprinklerZone" xml:space="preserve"><value>Спринклерна зона</value></data>
+  <data name="SystemSprinklerRiser" xml:space="preserve"><value>Спринклерний стояк</value></data>
+  <data name="SystemFireAlarm" xml:space="preserve"><value>Пожежна сигналізація</value></data>
+  <data name="SystemFirePump" xml:space="preserve"><value>Пожежний насос</value></data>
+  <data name="SystemStandpipe" xml:space="preserve"><value>Внутрішній протипожежний водопровід</value></data>
+  <data name="SystemSpecialSuppression" xml:space="preserve"><value>Спеціальна система пожежогасіння</value></data>
+  <data name="SystemDetection" xml:space="preserve"><value>Виявлення пожежі</value></data>
+  <data name="SystemFireDoors" xml:space="preserve"><value>Протипожежні двері</value></data>
+  <data name="SystemWaterSupply" xml:space="preserve"><value>Водопостачання</value></data>
+  <data name="SystemOther" xml:space="preserve"><value>Інше</value></data>
+  <data name="MeasureNone" xml:space="preserve"><value>Не зареєстровано</value></data>
+  <data name="MeasureFireWatch" xml:space="preserve"><value>Пожежне чергування</value></data>
+  <data name="MeasureEvacuation" xml:space="preserve"><value>Евакуація</value></data>
+  <data name="MeasureOtherApproved" xml:space="preserve"><value>Інший затверджений захід</value></data>
+  <data name="PrecautionHotWorkProhibited" xml:space="preserve"><value>Вогневі роботи в зоні заборонено</value></data>
+  <data name="PrecautionExtraExtinguishers" xml:space="preserve"><value>Розміщено додаткові вогнегасники</value></data>
+  <data name="PrecautionStandbyHose" xml:space="preserve"><value>Рукавна лінія в готовності</value></data>
+  <data name="PrecautionOccupantsNotified" xml:space="preserve"><value>Людей у будівлі повідомлено</value></data>
+  <data name="PrecautionAreaPatrolled" xml:space="preserve"><value>Зону патрулюють</value></data>
+  <data name="PrecautionValvesTagged" xml:space="preserve"><value>Засувки та з’єднання позначено бирками</value></data>
+  <data name="PrecautionCombustiblesLimited" xml:space="preserve"><value>Горючі матеріали обмежено</value></data>
+  <data name="PartyFireDepartment" xml:space="preserve"><value>Пожежна охорона або AHJ</value></data>
+  <data name="PartyInsurer" xml:space="preserve"><value>Страховик</value></data>
+  <data name="PartyAlarmMonitoring" xml:space="preserve"><value>Компанія з моніторингу сигналізації</value></data>
+  <data name="PartyInternal" xml:space="preserve"><value>Внутрішні (керівництво, охорона праці)</value></data>
+  <data name="PartyOccupants" xml:space="preserve"><value>Люди в будівлі</value></data>
+  <data name="PhaseShutOff" xml:space="preserve"><value>Вимкнення</value></data>
+  <data name="PhaseRestoration" xml:space="preserve"><value>Відновлення</value></data>
+  <data name="MethodPhone" xml:space="preserve"><value>Телефон</value></data>
+  <data name="MethodEmail" xml:space="preserve"><value>Ел. пошта</value></data>
+  <data name="MethodInPerson" xml:space="preserve"><value>Особисто</value></data>
+  <data name="MethodPortal" xml:space="preserve"><value>Онлайн-портал</value></data>
+  <data name="MethodRadio" xml:space="preserve"><value>Радіозв’язок</value></data>
+  <data name="MethodOther" xml:space="preserve"><value>Інше</value></data>
+  <data name="WatchKindPostHotWork" xml:space="preserve"><value>Після вогневих робіт</value></data>
+  <data name="WatchKindImpairment" xml:space="preserve"><value>Відключення</value></data>
+  <data name="WatchKindStandby" xml:space="preserve"><value>Профілактичне</value></data>
+  <data name="WatchSourceStandalone" xml:space="preserve"><value>Окреме</value></data>
+  <data name="WatchSourcePermit" xml:space="preserve"><value>Дозвіл на вогневі роботи</value></data>
+  <data name="WatchSourceImpairment" xml:space="preserve"><value>Відключення</value></data>
+  <data name="WatchSourceCall" xml:space="preserve"><value>Виклик</value></data>
+  <data name="WatchStateActive" xml:space="preserve"><value>Активне</value></data>
+  <data name="WatchStateClosed" xml:space="preserve"><value>Закрите</value></data>
+  <data name="WatchStateCancelled" xml:space="preserve"><value>Скасоване</value></data>
+  <data name="RoundMethodScan" xml:space="preserve"><value>Сканування</value></data>
+  <data name="RoundMethodGps" xml:space="preserve"><value>GPS</value></data>
+  <data name="RoundMethodAttestation" xml:space="preserve"><value>Підтвердження</value></data>
+  <data name="EventStarted" xml:space="preserve"><value>Чергування розпочато</value></data>
+  <data name="EventRoundMissed" xml:space="preserve"><value>Обхід пропущено</value></data>
+  <data name="EventEscalated" xml:space="preserve"><value>Ескалацію надіслано</value></data>
+  <data name="EventHandoverOffered" xml:space="preserve"><value>Запропоновано передачу</value></data>
+  <data name="EventHandoverAccepted" xml:space="preserve"><value>Передачу прийнято</value></data>
+  <data name="EventWatcherAssigned" xml:space="preserve"><value>Чергового призначено</value></data>
+  <data name="EventWatcherAccepted" xml:space="preserve"><value>Черговий прийняв</value></data>
+  <data name="EventClosed" xml:space="preserve"><value>Чергування закрито</value></data>
+  <data name="EventCancelled" xml:space="preserve"><value>Чергування скасовано</value></data>
+  <data name="EventIssueReported" xml:space="preserve"><value>Повідомлено про проблему</value></data>
+  <data name="EvidencePdf" xml:space="preserve">
+    <value>PDF із підтвердженнями</value>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>Експортувати CSV</value>
+  </data>
+  <data name="EvidenceReport" xml:space="preserve">
+    <value>Підтвердження протипожежного захисту</value>
+  </data>
+  <data name="GeneratedAt" xml:space="preserve">
+    <value>Створено: {0}</value>
+  </data>
+  <data name="MrTitle" xml:space="preserve">
+    <value>Управлінський звіт ERT</value>
+  </data>
+  <data name="MrChecks" xml:space="preserve">
+    <value>Перевірки готовності</value>
+  </data>
+  <data name="MrChecksExpected" xml:space="preserve">
+    <value>Заплановані перевірки</value>
+  </data>
+  <data name="MrChecksDone" xml:space="preserve">
+    <value>Виконані перевірки</value>
+  </data>
+  <data name="MrChecksMissed" xml:space="preserve">
+    <value>Пропущені перевірки</value>
+  </data>
+  <data name="MrWorkOrders" xml:space="preserve">
+    <value>Наряди на роботи</value>
+  </data>
+  <data name="MrWorkOrdersOpen" xml:space="preserve">
+    <value>Відкриті за цей період, досі відкриті</value>
+  </data>
+  <data name="MrWorkOrdersOverdue" xml:space="preserve">
+    <value>Відкриті за цей період, прострочені</value>
+  </data>
+  <data name="MrPreventiveOnTime" xml:space="preserve">
+    <value>Профілактичне обслуговування вчасно</value>
+  </data>
+  <data name="MrFireProtection" xml:space="preserve">
+    <value>Відключення та пожежні чергування</value>
+  </data>
+  <data name="MrImpairmentsOpened" xml:space="preserve">
+    <value>Розпочаті відключення</value>
+  </data>
+  <data name="MrImpairmentsRestored" xml:space="preserve">
+    <value>Відключення, завершені відновленням</value>
+  </data>
+  <data name="MrWatchesClosed" xml:space="preserve">
+    <value>Закриті пожежні чергування</value>
+  </data>
+  <data name="MrRoundsRecorded" xml:space="preserve">
+    <value>Зареєстровані обходи</value>
+  </data>
+  <data name="MrRoundsMissed" xml:space="preserve">
+    <value>Пропущені обходи</value>
+  </data>
+  <data name="MrEquipment" xml:space="preserve">
+    <value>Обслуговування обладнання</value>
+  </data>
+  <data name="MrEquipmentDueSoon" xml:space="preserve">
+    <value>Незабаром строк обслуговування</value>
+  </data>
+  <data name="MrEquipmentOverdue" xml:space="preserve">
+    <value>Прострочене обслуговування</value>
+  </data>
+  <data name="MrEquipmentFailed" xml:space="preserve">
+    <value>Не пройдено або відсутнє</value>
+  </data>
+  <data name="MrFooter" xml:space="preserve">
+    <value>Лише кількості. Відкрийте Resgrid, щоб побачити імена та подробиці. Прочерк означає, що значення вам недоступне або не ввімкнене.</value>
+  </data>
+  <data name="IndustrialTemplateName" xml:space="preserve">
+    <value>Промислове реагування</value>
+  </data>
+  <data name="IndustrialTemplateDescription" xml:space="preserve">
+    <value>Протипожежний захист, перевірки готовності, обслуговування обладнання, наряди на роботи та сертифікації на одній сторінці.</value>
+  </data>
+  <data name="AddIndustrialDashboard" xml:space="preserve">
+    <value>Додати промислову панель огляду</value>
+  </data>
+  <data name="IndustrialTemplateAdded" xml:space="preserve">
+    <value>Шаблон панелі огляду додано</value>
+  </data>
+  <data name="IndustrialTemplateUnknown" xml:space="preserve">
+    <value>Відповідь не надійшла. Перезавантажте сторінку, щоб перевірити, чи шаблон додано.</value>
+  </data>
+</root>

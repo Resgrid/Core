@@ -132,7 +132,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		#region Reporting
-		private static string ChecklistReportName(ReportTypes type) => (int)type >= 6 && (int)type <= 13 ? Resgrid.Services.InventoryReportDocuments.Title((Resgrid.Model.Inventories.InventoryReportKind)((int)type - 6)) : type == ReportTypes.ChecklistCompliance ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistComplianceReport") : type == ReportTypes.ChecklistMissed ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistMissedReport") : type == ReportTypes.CertificationCompliance ? "Certification Compliance" : type.ToString();
+		private static string ChecklistReportName(ReportTypes type) => (int)type >= 6 && (int)type <= 13 ? Resgrid.Services.InventoryReportDocuments.Title((Resgrid.Model.Inventories.InventoryReportKind)((int)type - 6)) : type == ReportTypes.ChecklistCompliance ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistComplianceReport") : type == ReportTypes.ChecklistMissed ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistMissedReport") : type == ReportTypes.CertificationCompliance ? "Certification Compliance" : type == ReportTypes.ErtManagement ? Resgrid.Services.FireProtectionService.Localized("MrTitle", System.Globalization.CultureInfo.CurrentUICulture) : type.ToString();
 		private async Task<SelectList> ChecklistReportTypesAsync(ReportTypes selected)
 		{
 			var businessOperationsEnabled = await _businessOperationsAccess.IsEnabledAsync(DepartmentId);

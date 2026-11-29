@@ -3492,4 +3492,42 @@
     <value>Пакети Workforce Pro змінено</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AuditLogTypeWorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Перевірку несправностей нарядів опрацьовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkOrderAssetServiceSetup" xml:space="preserve">
+    <value>Налаштовано обслуговування обладнання для нарядів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermManageFireProtectionLabel" xml:space="preserve">
+    <value>Керування протипожежним захистом</value>
+  </data>
+  <data name="PermManageFireProtectionNote" xml:space="preserve">
+    <value>Протипожежний захист Readiness Pro: ведення відключень (затвердження, виведення з експлуатації, відновлення, сповіщення, заходи), керування типами чергувань і мітками контрольних точок, а також початок, призначення, закриття чи скасування будь-якого пожежного чергування. Чергові реєструють обходи, передають і закривають власне чергування без цього дозволу.</value>
+  </data>
+  <data name="AuditLogTypeFireImpairmentChanged" xml:space="preserve">
+    <value>Відключення протипожежного захисту змінено</value>
+  </data>
+  <data name="AuditLogTypeFireWatchTypeChanged" xml:space="preserve">
+    <value>Тип пожежного чергування змінено</value>
+  </data>
+  <data name="AuditLogTypeFireWatchChanged" xml:space="preserve">
+    <value>Пожежне чергування змінено</value>
+  </data>
+  <data name="AuditLogTypeReadinessLabelChanged" xml:space="preserve">
+    <value>Мітку для сканування змінено</value>
+  </data>
+  <data name="PermRecordInventoryUsageLabel" xml:space="preserve">
+    <value>Реєстрація використання інвентарю</value>
+  </data>
+  <data name="PermRecordInventoryUsageNote" xml:space="preserve">
+    <value>Реєстрація використаних витратних матеріалів (списання з місця зберігання, доступного учаснику) у вебверсії або в застосунку. Дозвіл Коригувати інвентар також це охоплює; контрольовані речовини мають власний дозвіл і свідка.</value>
+  </data>
+  <data name="AuditLogTypeAssetLifecycleChanged" xml:space="preserve">
+    <value>Життєвий цикл одиниці майна змінено</value>
+  </data>
+  <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
+    <value>Обслуговування одиниці майна зареєстровано</value>
+  </data>
 </root>

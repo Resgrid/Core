@@ -1,0 +1,92 @@
+@model Resgrid.Web.Areas.User.Models.AssetLifecycle.AssetPageView
+@using Resgrid.Model.Readiness
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.AssetLifecycle.AssetLifecycle> L
+@{
+    var time = DepartmentTime.From(ViewData);
+    var view = Model.View;
+    var title = view.Asset.Tag ?? view.Asset.Serial ?? view.Asset.AssetId;
+    ViewBag.Title = "Resgrid | " + title;
+    ViewData["Title"] = title;
+    ViewData["Subtitle"] = view.Asset.Serial;
+    ViewData["AssetError"] = Model.Error;
+    string Name(string id) => string.IsNullOrEmpty(id) ? "" : view.Names.TryGetValue(id, out var n) ? n : id;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @* The failure was recorded but its corrective work order was refused; resubmitting replays the recording, so offer a new order instead. *@
+    @if (Model.WorkOrderNotCreated) { <div class="alert alert-warning">@L["WorkOrderNotCreated"] <a asp-controller="WorkOrders" asp-action="New" class="alert-link">@L["WorkOrderNotCreatedAction"]</a></div> }
+    <div class="row">
+        <div class="col-lg-7">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@L["Requirements"]</h5></div>
+                <div class="ibox-content">
+                    @if (view.Requirements.Count == 0) { <p class="text-muted">@L["AssetNotInAnyClass"]</p> }
+                    <ul class="list-unstyled">
+                        @foreach (var row in view.Requirements)
+                        {
+                            <li class="m-b-xs @(row.Status is AssetDueStatus.Overdue or AssetDueStatus.Failed ? "text-danger" : row.Status == AssetDueStatus.DueSoon ? "text-warning" : null)">
+                                <strong>@row.Requirement.Name</strong> · @(row.State != null && !row.State.Applies ? L["NotApplicable"].Value : L["Status" + row.Status].Value)
+                                @if (row.State?.NextDueOn != null) { <span>· @L["NextDue"] @row.State.NextDueOn.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</span> }
+                                @if (row.State?.LastServiceOn != null) { <span class="text-muted">· @L["LastServiceOn"] @row.State.LastServiceOn.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</span> }
+                                @if (row.State == null) { <span class="text-muted">· @L["Unconfirmed"]</span> }
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            <div class="ibox">
+                <div class="ibox-title"><h5>@L["ServiceHistory"]</h5></div>
+                <div class="ibox-content">
+                    @if (view.History.Count == 0) { <p class="text-muted">@L["NoHistory"]</p> }
+                    else
+                    {
+                        <div class="table-responsive"><table class="table table-striped rgw-table">
+                            <thead><tr><th>@L["PerformedOn"]</th><th>@L["Requirement"]</th><th>@L["Result"]</th><th>@L["Vendor"]</th><th>@L["Technician"]</th><th>@L["TagNumber"]</th><th>@L["Source"]</th></tr></thead>
+                            <tbody>
+                                @foreach (var e in view.History)
+                                {
+                                    <tr class="@(e.Result is (int)AssetServiceResult.Fail or (int)AssetServiceResult.Missing ? "danger" : null)">
+                                        <td class="text-nowrap">@time.Date(e.PerformedOn)</td>
+                                        @* The requirement the event recorded, also one of a class the asset has left; "Other" when none was chosen. *@
+                                        <td>@(string.IsNullOrEmpty(e.RequirementId) ? L["Other"].Value : view.RequirementNames.TryGetValue(e.RequirementId, out var requirementName) ? requirementName : e.RequirementId)</td>
+                                        <td>@L["Result" + ((AssetServiceResult)e.Result)] @if (!string.IsNullOrEmpty(e.WorkOrderId)) { <a asp-controller="WorkOrders" asp-action="Detail" asp-route-id="@e.WorkOrderId">@L["WorkOrder"]</a> }</td>
+                                        <td>@e.Vendor</td><td>@e.Technician</td><td>@e.TagNumber</td>
+                                        <td>@L["Source" + ((AssetServiceSource)e.Source)] · @Name(e.PerformedByUserId)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table></div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@L["RecordService"]</h5></div>
+                <div class="ibox-content">
+                    @* Only a member the service lets record sees the form; everyone else reads the history. *@
+                    @if (!view.CanRecord) { <p class="text-muted">@L["RecordNotAllowed"]</p> }
+                    else
+                    {
+                    <form asp-action="Record" method="post">
+                        <input type="hidden" name="AssetId" value="@view.Asset.AssetId" />
+                        @* One id per rendered form: a resubmitted or retried post records once and reuses its corrective work order. *@
+                        <input type="hidden" name="RequestId" value="@Guid.NewGuid().ToString("D")" />
+                        @* Not-applicable requirements stay selectable (marked): a successful service shows the requirement applies again. *@
+                        <div class="form-group"><label for="RequirementId">@L["Requirement"]</label><select name="RequirementId" id="RequirementId" class="form-control">@foreach (var r in view.Requirements) { <option value="@r.Requirement.Id">@(r.State != null && !r.State.Applies ? r.Requirement.Name + " (" + L["NotApplicable"].Value + ")" : r.Requirement.Name)</option> }<option value="">@L["Other"]</option></select></div>
+                        <div class="form-group"><label for="PerformedOn">@L["PerformedOn"]</label><input type="datetime-local" name="PerformedOn" id="PerformedOn" class="form-control" value="@time.Now.ToString("yyyy-MM-ddTHH:mm")" /></div>
+                        <div class="form-group"><label for="Result">@L["Result"]</label><select name="Result" id="Result" class="form-control">@foreach (var result in Enum.GetValues<AssetServiceResult>()) { <option value="@result">@L["Result" + result]</option> }</select></div>
+                        <div class="form-group"><label for="Vendor">@L["Vendor"]</label><input name="Vendor" id="Vendor" class="form-control" maxlength="200" /></div>
+                        <div class="form-group"><label for="Technician">@L["Technician"]</label><input name="Technician" id="Technician" class="form-control" maxlength="200" /></div>
+                        <div class="form-group"><label for="TagNumber">@L["TagNumber"]</label><input name="TagNumber" id="TagNumber" class="form-control" maxlength="64" /></div>
+                        <div class="checkbox"><label><input type="checkbox" name="CreateWorkOrder" value="true" checked /> @L["CreateWorkOrderOnFail"]</label></div>
+                        <button type="submit" class="btn btn-primary">@L["Record"]</button>
+                    </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

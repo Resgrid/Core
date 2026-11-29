@@ -69,9 +69,9 @@
 					<dt>@L["GasShutoff"]</dt><dd>@Text(o.GasShutoffLocation)</dd>
 					<dt>@L["ElectricShutoff"]</dt><dd>@Text(o.ElectricShutoffLocation)</dd>
 					<dt>@L["WaterShutoff"]</dt><dd>@Text(o.WaterShutoffLocation)</dd>
-					<dt>@L["UtilityNotes"]</dt><dd style="white-space:pre-wrap">@Text(o.UtilityNotes)</dd>
+					<dt>@L["UtilityNotes"]</dt><dd><span style="white-space:pre-wrap">@Text(o.UtilityNotes)</span></dd>
 					<dt>@L["NearestHydrant"]</dt><dd>@o.NearestHydrantId · @L["RequiredFireFlow"] @o.RequiredFireFlowGpm</dd>
-					<dt>@L["WaterSupplyNotes"]</dt><dd style="white-space:pre-wrap">@Text(o.WaterSupplyNotes)</dd>
+					<dt>@L["WaterSupplyNotes"]</dt><dd><span style="white-space:pre-wrap">@Text(o.WaterSupplyNotes)</span></dd>
 				</dl>
 			</div></div>
 			<div class="ibox"><div class="ibox-title"><h5>@L["OccupancyAccess"]</h5></div><div class="ibox-content">
@@ -80,15 +80,15 @@
 					<dt>@L["GateCode"]</dt><dd>@Text(o.GateCode)</dd>
 					<dt>@L["AlarmPanel"]</dt><dd>@Text(o.AlarmPanelLocation)</dd>
 					<dt>@L["AlarmCompany"]</dt><dd>@Text(o.AlarmCompany) @Text(o.AlarmCompanyPhone)</dd>
-					<dt>@L["AccessNotes"]</dt><dd style="white-space:pre-wrap">@Text(o.AccessNotes)</dd>
+					<dt>@L["AccessNotes"]</dt><dd><span style="white-space:pre-wrap">@Text(o.AccessNotes)</span></dd>
 					<dt>@L["EmergencyContact"]</dt><dd>@Text(o.EmergencyContactName) @Text(o.EmergencyContactPhone)</dd>
 				</dl>
 			</div></div>
 			<div class="ibox"><div class="ibox-title"><h5>@L["OccupancyTactical"]</h5></div><div class="ibox-content">
 				@if (o.HazmatOnSite) { <p><span class="label label-danger">HAZMAT</span></p> }
 				<dl class="dl-horizontal">
-					<dt>@L["GeneralHazardNotes"]</dt><dd style="white-space:pre-wrap">@Text(o.GeneralHazardNotes)</dd>
-					<dt>@L["TacticalSummary"]</dt><dd style="white-space:pre-wrap">@Text(o.TacticalSummary)</dd>
+					<dt>@L["GeneralHazardNotes"]</dt><dd><span style="white-space:pre-wrap">@Text(o.GeneralHazardNotes)</span></dd>
+					<dt>@L["TacticalSummary"]</dt><dd><span style="white-space:pre-wrap">@Text(o.TacticalSummary)</span></dd>
 				</dl>
 			</div></div>
 		</div>

@@ -69,6 +69,8 @@ namespace Resgrid.Model.Inventories
 		public bool CanCount { get; set; }
 		public bool CanIssue { get; set; }
 		public bool CanTransfer { get; set; }
+		/// <summary>Industrial ERT G5 M4 (ERT-D8): Record inventory usage (138, no row = everyone) or Adjust inventory: may post a plain consumption.</summary>
+		public bool CanRecordUsage { get; set; }
 		public List<InventoryFieldLocation> UnitLocations { get; set; } = new();
 	}
 	public sealed class InventoryFieldLocation

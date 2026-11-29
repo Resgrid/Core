@@ -1570,6 +1570,72 @@
       "Availability": "available"
     },
     {
+      "Id": "permission.ManageFireProtection",
+      "AreaId": "security",
+      "LabelKey": "Permission.ManageFireProtection",
+      "HelpKey": "PermissionHelp.ManageFireProtection",
+      "Binding": "PermissionTypes.ManageFireProtection",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index",
+        "Field": "ManageFireProtection"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-11-28T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.ManageFireProtection",
+      "DefaultValue": "No permission row: department admins only",
+      "AllowedValues": "Actions 0, 1, 2 and selected department role IDs for action 2; no group lock",
+      "EvidenceSource": "FireProtectionService.CanManageAsync (PermissionRights.Holds on PermissionTypes.ManageFireProtection) on every impairment, watch type, watch start, assign and cancel command of the MVC FireProtectionController and the v4 FireProtection API; ReadinessLabelService.CanManageAsync for checkpoint labels. Accepted watchers record rounds, hand over and close their own watch without it; every active member reads the board",
+      "Availability": "available"
+    },
+    {
+      "Id": "permission.RecordInventoryUsage",
+      "AreaId": "security",
+      "LabelKey": "Permission.RecordInventoryUsage",
+      "HelpKey": "PermissionHelp.RecordInventoryUsage",
+      "Binding": "PermissionTypes.RecordInventoryUsage",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index",
+        "Field": "RecordInventoryUsage"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-11-28T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.RecordInventoryUsage",
+      "DefaultValue": "No permission row: every member",
+      "AllowedValues": "Actions 0, 1, 2 and selected department role IDs for action 2; no group lock",
+      "EvidenceSource": "InventoryAuthorizationService.RequireAsync (no row: everyone for RecordInventoryUsage) read by InventoryPosting.RequireCommandAccessAsync: a Consume line that reverses nothing and leaves a location needs Record usage or Adjust inventory; controlled substances still need Manage controlled substances and a witness. MVC Inventory and v4 Inventory PostTransaction",
+      "Availability": "available"
+    },
+    {
       "Id": "permission.CreateDocument",
       "AreaId": "security",
       "LabelKey": "Permission.CreateDocument",
@@ -8431,6 +8497,28 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-11-26T00:00:00Z"
+    },
+    {
+      "Id": "permission.ManageFireProtection",
+      "Locale": "en",
+      "TitleKey": "Permission.ManageFireProtection",
+      "Body": "Manage Fire Protection. Allows running fire protection impairments (authorize, take out of service, back in service for now, restore, record notifications and measures, create the repair work order), managing watch types and checkpoint labels, and starting, assigning, closing or cancelling any fire watch. Accepted watchers record rounds, hand over and close their own watch without it, and every member can read the board. With no saved rule only department administrators may. Part of Readiness Pro fire protection.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-managefireprotection",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-11-28T00:00:00Z"
+    },
+    {
+      "Id": "permission.RecordInventoryUsage",
+      "Locale": "en",
+      "TitleKey": "Permission.RecordInventoryUsage",
+      "Body": "Record Inventory Usage. Allows recording consumables used from a location the member can reach (a consumption), on the web or in the Resgrid app, for example gloves and absorbent used on a spill call. Adjust inventory also covers it. Controlled substances keep their own permission and witness. With no saved rule every member may.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-recordinventoryusage",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-11-28T00:00:00Z"
     },
     {
       "Id": "permission.CreateDocument",

@@ -211,6 +211,12 @@ namespace Resgrid.Model
 		public DateTime? ReviewedOn { get; set; }
 		public List<RecordTemplateSummary> Definitions { get; set; } = new List<RecordTemplateSummary>();
 		public List<RmsSourceProvenance> Sources { get; set; } = new List<RmsSourceProvenance>();
+		/// <summary>G8 CA1: where the pack applies ("CA", "CA-ON"...), or null for a generic pack.</summary>
+		public string Jurisdiction { get; set; }
+		/// <summary>G8 CA2: what a jurisdiction pack is paraphrased from ("Supports record keeping for: ...").</summary>
+		public string Basis { get; set; }
+		/// <summary>G8 CA2: held for reviewer sign-off; listed only while ContentPacksConfig.ShowUnreviewedPacks is on.</summary>
+		public bool IsUnreviewed { get; set; }
 	}
 
 	public class RecordTemplateSummary

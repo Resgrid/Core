@@ -71,14 +71,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Home.DashboardWidgets> _widgetLocalizer;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Addons.Addons> _addonsLocalizer;
 
+		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> _fireProtectionLocalizer;
+
 		public DashboardController(IDashboardService dashboardService, IDashboardEntitlementService entitlementService,
 			IDashboardWidgetDataService widgetDataService, AspNetAuthorizationService aspNetAuthorizationService, IDepartmentsService departmentsService,
 			IDepartmentGroupsService departmentGroupsService, IPersonnelRolesService personnelRolesService, IUserProfileService userProfileService,
 			ICallsService callsService, IOutstandingRequirementsService outstandingRequirementsService, ISystemAuditsService systemAuditsService,
 			IStringLocalizer<Resgrid.Localization.Areas.User.Home.HomeDashboard> localizer,
 			IStringLocalizer<Resgrid.Localization.Areas.User.Home.DashboardWidgets> widgetLocalizer,
-			IStringLocalizer<Resgrid.Localization.Areas.User.Addons.Addons> addonsLocalizer)
+			IStringLocalizer<Resgrid.Localization.Areas.User.Addons.Addons> addonsLocalizer,
+			IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> fireProtectionLocalizer = null)
 		{
+			_fireProtectionLocalizer = fireProtectionLocalizer;
 			_dashboardService = dashboardService;
 			_entitlementService = entitlementService;
 			_widgetDataService = widgetDataService;
@@ -363,6 +367,35 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Roles = roles.OrderBy(r => r.Name).Select(r => new DashboardOptionResult { Value = r.PersonnelRoleId.ToString(CultureInfo.InvariantCulture), Label = r.Name }),
 				Groups = groups.OrderBy(g => g.Name).Select(g => new DashboardOptionResult { Value = g.DepartmentGroupId.ToString(CultureInfo.InvariantCulture), Label = g.Name })
 			});
+		}
+
+		/// <summary>
+		/// Industrial ERT G11 MR3 (core): adds the "Industrial response" arrangement as a department template for everyone (not the default),
+		/// for an admin to adjust and target like any other template. Widgets the department cannot use are dropped by their gates.
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> AddIndustrialTemplate()
+		{
+			if (!ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
+				return Unauthorized();
+
+			var text = _fireProtectionLocalizer;
+			var result = await _dashboardService.SaveTemplateAsync(DepartmentId, UserId, new DashboardTemplateSaveRequest
+			{
+				Name = text?["IndustrialTemplateName"].Value ?? "Industrial response",
+				Description = text?["IndustrialTemplateDescription"].Value,
+				Audience = DashboardTemplateAudiences.Everyone,
+				Priority = 0,
+				IsDefault = false,
+				Layout = Resgrid.Services.Dashboard.DashboardLayoutValidator.Normalize(Resgrid.Services.Dashboard.DashboardBuiltInLayouts.ForPreset(Resgrid.Services.Dashboard.DashboardBuiltInLayouts.IndustrialPreset))
+			}, CancellationToken.None);
+
+			if (result.Template == null)
+				return Json(new { Error = result.Error.ToString() });
+
+			await AuditAsync("Dashboard template saved", result.Template.DepartmentDashboardTemplateId, result.Template.Name);
+			return Json(new { TemplateId = result.Template.DepartmentDashboardTemplateId });
 		}
 
 		[HttpPost]

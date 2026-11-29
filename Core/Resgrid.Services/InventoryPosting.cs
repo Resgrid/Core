@@ -60,6 +60,9 @@ namespace Resgrid.Services
 					|| line.Type is InventoryTransactionType.Transfer or InventoryTransactionType.Issue or InventoryTransactionType.Return && (!from || !to)
 					|| line.Type is InventoryTransactionType.Adjust or InventoryTransactionType.Count && from == to) throw new InventoryException(400, "InvalidMovement");
 				var permission = line.Type == InventoryTransactionType.Transfer ? PermissionTypes.TransferInventory : line.Type is InventoryTransactionType.Issue or InventoryTransactionType.Return ? PermissionTypes.IssueInventory : PermissionTypes.AdjustInventory;
+				// ERT-D8: a plain consumption needs only Record usage (138); Adjust inventory still covers it for members who hold that instead.
+				if (line.Type == InventoryTransactionType.Consume && line.ReversesTransactionId == null && line.ToLocationId == null && await HoldsUsageAsync(actor))
+					permission = PermissionTypes.RecordInventoryUsage;
 				if (from) await LocationAsync(actor, line.FromLocationId, true, permission, historical: line.ReversesTransactionId != null);
 				if (to) await LocationAsync(actor, line.ToLocationId, true, permission, historical: line.ReversesTransactionId != null);
 				if (!from && !to) await _auth.RequireAsync(actor, true, permission);
@@ -89,6 +92,12 @@ namespace Resgrid.Services
 			else if (line.AssetId != null || line.Type == InventoryTransactionType.StatusChange) throw new InventoryException(400, "AssetMismatch");
 		}
 		// Recheck the original principal without using another person's protected-data grant.
+		private async Task<bool> HoldsUsageAsync(InventoryActor actor)
+		{
+			try { await _auth.RequireAsync(actor, true, PermissionTypes.RecordInventoryUsage); return true; }
+			catch (InventoryException ex) when (ex.StatusCode == 403) { return false; }
+		}
+
 		private async Task RequireCommandAccessAsync(InventoryActor actor, InventoryCommand command, bool joined = false)
 		{
 			await _auth.RequireAsync(actor);
@@ -96,6 +105,9 @@ namespace Resgrid.Services
 			foreach (var line in command.Lines)
 			{
 				var permission = line.Type == InventoryTransactionType.Transfer ? PermissionTypes.TransferInventory : line.Type is InventoryTransactionType.Issue or InventoryTransactionType.Return ? PermissionTypes.IssueInventory : PermissionTypes.AdjustInventory;
+				// ERT-D8: a plain consumption needs only Record usage (138); Adjust inventory still covers it for members who hold that instead.
+				if (line.Type == InventoryTransactionType.Consume && line.ReversesTransactionId == null && line.ToLocationId == null && await HoldsUsageAsync(actor))
+					permission = PermissionTypes.RecordInventoryUsage;
 				if (line.FromLocationId != null) await LocationAsync(actor, line.FromLocationId, true, permission, historical: line.ReversesTransactionId != null);
 				if (line.ToLocationId != null) await LocationAsync(actor, line.ToLocationId, true, permission, historical: line.ReversesTransactionId != null);
 				if (line.FromLocationId == null && line.ToLocationId == null) await _auth.RequireAsync(actor, true, permission);

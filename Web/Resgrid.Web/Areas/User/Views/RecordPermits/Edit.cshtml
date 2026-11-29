@@ -2,6 +2,7 @@
 @using Resgrid.Web.Areas.User.Models.Records
 @model RecordPermitEditView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> L
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> fp
 @{
 	var title = Model.IsNew ? L["NewPermit"].Value : L["EditPermit"].Value;
 	ViewBag.Title = "Resgrid | " + title;
@@ -31,6 +32,10 @@
 			<div class="form-group"><label class="col-sm-3 control-label">@L["ContactId"]</label><div class="col-sm-9"><input class="form-control" asp-for="Permit.ApplicantContactId" maxlength="36" /></div></div>
 			<div class="form-group"><label class="col-sm-3 control-label">@L["DefinitionDescription"]</label><div class="col-sm-9"><textarea class="form-control" asp-for="Permit.Description" rows="3" maxlength="4000" required></textarea></div></div>
 			<div class="form-group"><label class="col-sm-3 control-label">@L["Conditions"]</label><div class="col-sm-9"><textarea class="form-control" asp-for="Permit.Conditions" rows="4" maxlength="4000"></textarea></div></div>
+			<h4 class="col-sm-offset-3">@fp["HotWork"]</h4>
+			<div class="form-group"><label class="col-sm-3 control-label" for="Permit_WorkArea">@fp["WorkArea"]</label><div class="col-sm-9"><input class="form-control" asp-for="Permit.WorkArea" maxlength="500" /><span class="help-block">@fp["WorkAreaHelp"]</span></div></div>
+			<div class="form-group"><label class="col-sm-3 control-label" for="Permit_OperatorUserId">@fp["HotWorkOperator"]</label><div class="col-sm-9"><select class="form-control" asp-for="Permit.OperatorUserId">@foreach (var m in Model.Members) { <option value="@m.Value" selected="@(m.Value == (Model.Permit.OperatorUserId ?? ""))">@m.Text</option> }</select></div></div>
+			<div class="form-group"><label class="col-sm-3 control-label" for="Permit_AuthorizedByUserId">@fp["PermitAuthorizer"]</label><div class="col-sm-9"><select class="form-control" asp-for="Permit.AuthorizedByUserId">@foreach (var m in Model.Members) { <option value="@m.Value" selected="@(m.Value == (Model.Permit.AuthorizedByUserId ?? ""))">@m.Text</option> }</select></div></div>
 			<div class="form-group"><label class="col-sm-3 control-label">@L["ExpiresOn"]</label><div class="col-sm-9"><input class="form-control" type="date" asp-for="Permit.ExpiresOn" asp-format="{0:yyyy-MM-dd}" /><span class="help-block">@L["ExpiresOnHelp"]</span></div></div>
 			<div class="form-group"><div class="col-sm-offset-3 col-sm-9">
 				<button class="btn btn-primary"><i class="fa fa-save"></i> @(Model.IsNew ? L["ApplyPermit"].Value : L["Save"].Value)</button>

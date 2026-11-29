@@ -10521,4 +10521,114 @@
     <value>Abra los puestos de Workforce Pro desde la página del complemento Workforce Pro y active a los miembros. Desactivar a un miembro nunca borra un registro: sus registros pasan a ser de solo lectura.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Feature.failure-review" xml:space="preserve">
+    <value>Revisión de fallos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.failure-review" xml:space="preserve">
+    <value>Fallos antiguos de listas de control que no se convirtieron automáticamente en órdenes de trabajo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.failure-review" xml:space="preserve">
+    <value>Activar Readiness Pro nunca inunda de órdenes de trabajo ni deja unidades fuera de servicio por fallos antiguos; un responsable decide cada uno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.failure-review" xml:space="preserve">
+    <value>Tras activar Readiness Pro, abra Revisión de fallos y cree o descarte cada fallo antiguo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.asset-service-setup" xml:space="preserve">
+    <value>Configuración del servicio de equipos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.asset-service-setup" xml:space="preserve">
+    <value>Planes de servicio anual, de 6 años e hidrostático para cada extintor u otro activo serializado de un artículo a la vez.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.asset-service-setup" xml:space="preserve">
+    <value>Cientos de extintores obtienen sus fechas de servicio técnico sin configurarlos uno a uno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.asset-service-setup" xml:space="preserve">
+    <value>En Mantenimiento preventivo, elija Configurar el servicio de equipos, el artículo y los servicios que necesita su tipo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageFireProtection" xml:space="preserve">
+    <value>Gestionar protección contra incendios</value>
+  </data>
+  <data name="PermissionHelp.ManageFireProtection" xml:space="preserve">
+    <value>Quién puede gestionar deterioros de protección contra incendios, tipos de vigilancia, etiquetas de puntos de control y cualquier vigilancia de incendios (Readiness Pro). Sin configuración, solo los administradores del departamento; los vigilantes siempre atienden su propia vigilancia.</value>
+  </data>
+  <data name="Feature.fire-protection-impairments" xml:space="preserve">
+    <value>Deterioros de protección contra incendios</value>
+  </data>
+  <data name="FeaturePurpose.fire-protection-impairments" xml:space="preserve">
+    <value>Sistemas fuera de servicio con su coordinador, tarjeta roja, notificaciones y un contador móvil de 24 horas fuera de servicio.</value>
+  </data>
+  <data name="FeatureValue.fire-protection-impairments" xml:space="preserve">
+    <value>Ningún deterioro supera las 10 horas en un día sin una vigilancia de incendios u otra medida, y se avisa a tiempo a la aseguradora y al cuerpo de bomberos.</value>
+  </data>
+  <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
+    <value>En Preparación, Protección contra incendios, registre cada deterioro antes de desactivar el sistema, o como deterioro de emergencia.</value>
+  </data>
+  <data name="Feature.fire-watches" xml:space="preserve">
+    <value>Vigilancias de incendios</value>
+  </data>
+  <data name="FeaturePurpose.fire-watches" xml:space="preserve">
+    <value>Vigilancias de incendios con rondas periódicas después de trabajos en caliente, durante deterioros y de forma preventiva, con escalamiento de rondas omitidas.</value>
+  </data>
+  <data name="FeatureValue.fire-watches" xml:space="preserve">
+    <value>Una ronda omitida llega al vigilante, luego al supervisor y a la sala de control, y cada ronda queda registrada para la aseguradora.</value>
+  </data>
+  <data name="FeatureSetup.fire-watches" xml:space="preserve">
+    <value>Añada los tipos de vigilancia predefinidos, configure los niveles de escalamiento de cada uno y luego inicie una vigilancia desde un permiso de trabajo en caliente o un deterioro.</value>
+  </data>
+  <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Etiquetas de puntos de control</value>
+  </data>
+  <data name="FeaturePurpose.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Etiquetas QR a lo largo de una ruta de vigilancia de incendios que el vigilante escanea en cada ronda.</value>
+  </data>
+  <data name="FeatureValue.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Las rondas demuestran que el vigilante recorrió la ruta, no solo que se marcó una casilla.</value>
+  </data>
+  <data name="FeatureSetup.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Cree e imprima una etiqueta para cada punto de control, fíjelas en el sitio y añádalas al iniciar una vigilancia.</value>
+  </data>
+  <data name="Permission.RecordInventoryUsage" xml:space="preserve">
+    <value>Registrar uso de inventario</value>
+  </data>
+  <data name="PermissionHelp.RecordInventoryUsage" xml:space="preserve">
+    <value>Quién puede registrar consumibles usados de una ubicación a la que tiene acceso, en la web o en la aplicación. Sin configuración, todos los miembros; Ajustar inventario también lo cubre.</value>
+  </data>
+  <data name="Feature.equipment-service" xml:space="preserve">
+    <value>Mantenimiento de equipos</value>
+  </data>
+  <data name="FeaturePurpose.equipment-service" xml:space="preserve">
+    <value>Requisitos de mantenimiento y vencimientos de extintores y otros equipos de protección contra incendios del sitio, con rutas y la importación del contratista.</value>
+  </data>
+  <data name="FeatureValue.equipment-service" xml:space="preserve">
+    <value>Las fechas mensuales, anuales, sexenales e hidrostáticas de cada extintor en una sola lista para la aseguradora y el inspector de incendios.</value>
+  </data>
+  <data name="FeatureSetup.equipment-service" xml:space="preserve">
+    <value>En Preparación, Mantenimiento de equipos, añada una clase desde un valor predefinido, vincule los artículos de inventario y confirme cada requisito en los activos.</value>
+  </data>
+  <data name="Rule.impairment-over-threshold" xml:space="preserve">
+    <value>Deterioro por encima de su umbral sin medida</value>
+  </data>
+  <data name="RuleWhy.impairment-over-threshold" xml:space="preserve">
+    <value>Un sistema de protección contra incendios ha estado fuera de servicio más tiempo que su umbral en las últimas 24 horas y no hay registrada ninguna vigilancia de incendios, evacuación ni otra medida aprobada.</value>
+  </data>
+  <data name="RuleNext.impairment-over-threshold" xml:space="preserve">
+    <value>Abra el deterioro e inicie una vigilancia de incendios o registre la medida implementada.</value>
+  </data>
+  <data name="Rule.watch-without-watcher" xml:space="preserve">
+    <value>Vigilancia de incendios sin vigilante</value>
+  </data>
+  <data name="RuleWhy.watch-without-watcher" xml:space="preserve">
+    <value>Una vigilancia de incendios activa no tiene ningún vigilante que la haya aceptado, así que nadie hace las rondas y las rondas omitidas van directamente al supervisor.</value>
+  </data>
+  <data name="RuleNext.watch-without-watcher" xml:space="preserve">
+    <value>Abra la vigilancia y asigne un vigilante, o cancélela si ya no es necesaria.</value>
+  </data>
 </root>

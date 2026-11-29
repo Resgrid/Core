@@ -16,7 +16,7 @@ namespace Resgrid.Model.Checklists
 			(int)WorkflowTriggerEventType.ChecklistMissed, (int)WorkflowTriggerEventType.WorkOrderCreated,
 			(int)WorkflowTriggerEventType.WorkOrderStatusChanged, (int)WorkflowTriggerEventType.WorkOrderAssigned,
 			(int)WorkflowTriggerEventType.ChecklistScheduleChanged, (int)WorkflowTriggerEventType.ChecklistOccurrenceSkipped
-		}.Concat(Resgrid.Model.WorkOrders.WorkOrderWorkflowPayload.Triggers).Distinct().Concat(Resgrid.Model.Inventories.InventoryWorkflowPayload.Triggers).Concat(AdminAssist.AdminAssistWorkflowPayload.Triggers).ToArray());
+		}.Concat(Resgrid.Model.WorkOrders.WorkOrderWorkflowPayload.Triggers).Distinct().Concat(Resgrid.Model.Inventories.InventoryWorkflowPayload.Triggers).Concat(AdminAssist.AdminAssistWorkflowPayload.Triggers).Concat(FireProtection.FireProtectionWorkflowPayload.Triggers).Concat(Readiness.AssetLifecycleWorkflowPayload.Triggers).ToArray());
 		private static readonly string[] Identifiers = { "CompletionId", "DefinitionId", "VersionId", "ItemId", "ScheduleId", "OccurrenceId" };
 		private static bool IsStructuralTarget(int type, string target) =>
 			type >= 0 && type <= 2 && int.TryParse(target, out var numeric) && numeric > 0
@@ -32,8 +32,12 @@ namespace Resgrid.Model.Checklists
 		{
 			var source = Resgrid.Model.Inventories.InventoryWorkflowPayload.Parse(payloadJson);
 			if (source["FindingId"] != null) return AdminAssist.AdminAssistWorkflowPayload.Routing(source);
+			// Fire protection first: an impairment payload also carries its WorkOrderId.
+			if (FireProtection.FireProtectionWorkflowPayload.IsFireProtection(source)) return FireProtection.FireProtectionWorkflowPayload.Routing(source);
+			if (Readiness.AssetLifecycleWorkflowPayload.IsAssetLifecycle(source)) return Readiness.AssetLifecycleWorkflowPayload.Routing(source);
 			if (Resgrid.Model.Inventories.InventoryWorkflowPayload.IsInventory(source)) return Resgrid.Model.Inventories.InventoryWorkflowPayload.Routing(source);
-			if (source["WorkOrderId"] != null || source["RecurrenceId"] != null) return Resgrid.Model.WorkOrders.WorkOrderWorkflowPayload.Routing(source);
+			// A dismissed failure review carries no work order: its FailureIntentId still marks it as a work-order event.
+			if (source["WorkOrderId"] != null || source["RecurrenceId"] != null || source["FailureIntentId"] != null) return Resgrid.Model.WorkOrders.WorkOrderWorkflowPayload.Routing(source);
 			var safe = new JObject();
 			foreach (var name in Identifiers)
 				if (source[name]?.Type == JTokenType.String && Guid.TryParse(source[name].Value<string>(), out var id)) safe[name] = id.ToString("D");
@@ -53,7 +57,7 @@ namespace Resgrid.Model.Checklists
 			return safe.ToString(Newtonsoft.Json.Formatting.None);
 		}
 		public static bool IsChecklist(int trigger) => Triggers.Contains(trigger);
-		public static readonly IReadOnlyList<string> ReadinessProducers = Array.AsReadOnly(new[] { "Checklists", "WorkOrders", "Inventory", "AdminAssist" });
+		public static readonly IReadOnlyList<string> ReadinessProducers = Array.AsReadOnly(new[] { "Checklists", "WorkOrders", "Inventory", "AdminAssist", "FireProtection", "AssetLifecycle" });
 		public static bool IsReadinessProducer(string producer) => ReadinessProducers.Contains(producer);
 		public static async Task<string> ProjectAsync(int departmentId, object value, IProtectedProjectionService protection, bool wrapped = false)
 		{
@@ -61,8 +65,10 @@ namespace Resgrid.Model.Checklists
 			var source = value as JObject ?? (value == null ? new JObject() : JObject.FromObject(value));
 			var payload = wrapped ? source["Payload"] as JObject ?? new JObject() : source;
 			if (payload["FindingId"] != null) return await AdminAssist.AdminAssistWorkflowPayload.ProjectAsync(departmentId, payload, protection, wrapped);
+			if (FireProtection.FireProtectionWorkflowPayload.IsFireProtection(payload)) return await FireProtection.FireProtectionWorkflowPayload.ProjectAsync(departmentId, payload, protection, wrapped);
+			if (Readiness.AssetLifecycleWorkflowPayload.IsAssetLifecycle(payload)) return await Readiness.AssetLifecycleWorkflowPayload.ProjectAsync(departmentId, payload, protection, wrapped);
 			if (Resgrid.Model.Inventories.InventoryWorkflowPayload.IsInventory(payload)) return await Resgrid.Model.Inventories.InventoryWorkflowPayload.ProjectAsync(departmentId, source, protection, wrapped);
-			if (payload["WorkOrderId"] != null || payload["RecurrenceId"] != null) return await Resgrid.Model.WorkOrders.WorkOrderWorkflowPayload.ProjectAsync(departmentId, payload, protection, wrapped);
+			if (payload["WorkOrderId"] != null || payload["RecurrenceId"] != null || payload["FailureIntentId"] != null) return await Resgrid.Model.WorkOrders.WorkOrderWorkflowPayload.ProjectAsync(departmentId, payload, protection, wrapped);
 			var safe = new JObject();
 			foreach (var name in Identifiers)
 				if (Guid.TryParse(payload[name]?.Value<string>(), out var id)) safe[name] = id.ToString("D");

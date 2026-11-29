@@ -596,6 +596,22 @@ namespace Resgrid.Services
 					return "Workforce Pro Seats Changed";
 				case AuditLogTypes.WorkforceProPacksChanged:
 					return "Workforce Pro Packs Changed";
+				case AuditLogTypes.WorkOrderFailureReviewResolved:
+					return "Work Order Failure Review Resolved";
+				case AuditLogTypes.WorkOrderAssetServiceSetup:
+					return "Work Order Asset Service Set Up";
+				case AuditLogTypes.FireImpairmentChanged:
+					return "Fire Protection Impairment Changed";
+				case AuditLogTypes.FireWatchTypeChanged:
+					return "Fire Watch Type Changed";
+				case AuditLogTypes.FireWatchChanged:
+					return "Fire Watch Changed";
+				case AuditLogTypes.ReadinessLabelChanged:
+					return "Scan Label Changed";
+				case AuditLogTypes.AssetLifecycleChanged:
+					return "Asset Lifecycle Changed";
+				case AuditLogTypes.AssetServiceRecorded:
+					return "Asset Service Recorded";
 				case AuditLogTypes.AdminAssistReviewChanged:
 					return "Admin Assist Review Changed";
 				case AuditLogTypes.DepartmentSettingsChanged:

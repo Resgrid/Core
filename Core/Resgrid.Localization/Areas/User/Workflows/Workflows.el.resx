@@ -1765,5 +1765,33 @@
     <value>Αποφασίστηκε η αποδοχή συνεργάτη αποστολής</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Παλαιότερη αστοχία λίστας ελέγχου επιλύθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.FireImpairmentOpened" xml:space="preserve">
+    <value>Σύστημα πυροπροστασίας εκτός λειτουργίας</value>
+  </data>
+  <data name="Trigger.FireImpairmentThresholdExceeded" xml:space="preserve">
+    <value>Απενεργοποίηση πάνω από το όριο εκτός λειτουργίας</value>
+  </data>
+  <data name="Trigger.FireImpairmentRestored" xml:space="preserve">
+    <value>Το σύστημα πυροπροστασίας αποκαταστάθηκε</value>
+  </data>
+  <data name="Trigger.FireWatchStarted" xml:space="preserve">
+    <value>Η πυροφύλαξη ξεκίνησε</value>
+  </data>
+  <data name="Trigger.FireWatchRoundMissed" xml:space="preserve">
+    <value>Χάθηκε περιπολία πυροφύλαξης</value>
+  </data>
+  <data name="Trigger.FireWatchClosed" xml:space="preserve">
+    <value>Η πυροφύλαξη έκλεισε</value>
+  </data>
+  <data name="Trigger.AssetServiceDue" xml:space="preserve">
+    <value>Οφειλόμενη συντήρηση εξοπλισμού</value>
+  </data>
+  <data name="Trigger.AssetServiceFailed" xml:space="preserve">
+    <value>Αποτυχημένη συντήρηση ή απουσία εξοπλισμού</value>
+  </data>
 </root>
 

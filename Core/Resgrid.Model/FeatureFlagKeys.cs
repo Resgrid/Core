@@ -42,6 +42,9 @@ namespace Resgrid.Model
 		/// <summary>Maintenance and work orders rollout gate. Also requires a Readiness Pro entitlement. Seeded off by M0189.</summary>
 		public const string MaintenanceWorkOrders = "Maintenance.WorkOrders";
 
+		/// <summary>Fire protection (Industrial ERT G3: impairments and fire watches) rollout gate. Also requires Readiness Pro (Maintenance.WorkOrders and the add-on). Seeded off by M0424.</summary>
+		public const string ReadinessFireWatch = "Readiness.FireWatch";
+
 		/// <summary>
 		/// Routes inbound Twilio SMS through the new chatbot ingress pipeline. When off (globally or for a
 		/// specific department) the original text-command handling in TwilioController is used instead.

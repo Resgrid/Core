@@ -151,6 +151,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.ManageContentSets = Value(PermissionTypes.ManageContentSets);
 			model.ManageContentSetsPermissions = Options(PermissionTypes.ManageContentSets);
 
+			// Industrial ERT G3 (137): manage fire protection (impairments, watch types, any fire watch). No row: admins only.
+			model.ManageFireProtection = Value(PermissionTypes.ManageFireProtection);
+			model.ManageFireProtectionPermissions = Options(PermissionTypes.ManageFireProtection);
+
+			// Industrial ERT G5 M4 (138): record inventory usage (consumables). No row: everyone.
+			model.RecordInventoryUsage = Value(PermissionTypes.RecordInventoryUsage);
+			model.RecordInventoryUsagePermissions = Options(PermissionTypes.RecordInventoryUsage);
+
 			model.CreateDocument = Value(PermissionTypes.CreateDocument);
 			model.CreateDocumentPermissions = Options(PermissionTypes.CreateDocument);
 
@@ -459,8 +467,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			// The action write keeps the saved roles (they have their own endpoint and stay on screen when the dropdown
 			// changes) and, when the request leaves the lock out, the saved group lock, so neither control clears the other.
-			var result = await _permissionsService.SetPermissionForDepartmentAsync(DepartmentId, UserId, permissionType, (PermissionActions)perm,
-				effective?.Data, ResolveLockToGroup(entry, lockToGroup, effective));
+			// An existing row changes only its action column, so a roles save that commits meanwhile is not put back.
+			var result = await _permissionsService.SetPermissionActionAsync(DepartmentId, UserId, permissionType, (PermissionActions)perm,
+				effective?.Data, PostedLockToGroup(entry, lockToGroup), ResolveLockToGroup(entry, lockToGroup, effective));
 
 			PublishPermissionChange(permissionType, before, result);
 
@@ -491,8 +500,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (action == PermissionScreenCatalog.NotSavedValue)
 				return new StatusCodeResult((int)HttpStatusCode.BadRequest);
 
-			var result = await _permissionsService.SetPermissionForDepartmentAsync(DepartmentId, UserId, permissionType, (PermissionActions)action,
-				roleIds, ResolveLockToGroup(entry, lockToGroup, effective));
+			// An existing row changes only its roles column (the action above applies only to a row saved for the first time), so an
+			// action save that commits meanwhile is not replaced with the action this request read.
+			var result = await _permissionsService.SetPermissionRolesAsync(DepartmentId, UserId, permissionType, (PermissionActions)action,
+				roleIds, PostedLockToGroup(entry, lockToGroup), ResolveLockToGroup(entry, lockToGroup, effective));
 
 			PublishPermissionChange(permissionType, before, result);
 
@@ -538,6 +549,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		/// </summary>
 		private static bool ResolveLockToGroup(PermissionScreenEntry entry, bool? posted, Permission effective) =>
 			entry.LockToGroupOffered && (posted ?? PermissionScreenCatalog.CurrentLock(entry, effective));
+
+		/// <summary>
+		/// The group lock an existing row's column-scoped save writes: the posted value, or null (keep the stored lock) when the request left
+		/// it out, so the lock this request read is never put back over one a concurrent save committed. A row type that offers no lock is
+		/// always written unlocked, as the whole-row save does.
+		/// </summary>
+		private static bool? PostedLockToGroup(PermissionScreenEntry entry, bool? posted) => entry.LockToGroupOffered ? posted : false;
 
 		/// <summary>
 		/// The roles picker posts department role ids joined with commas. Anything else would make the claim chain's

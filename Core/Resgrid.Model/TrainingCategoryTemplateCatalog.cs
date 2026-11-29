@@ -26,6 +26,8 @@ namespace Resgrid.Model
 		/// <summary>Where the targets come from; Resgrid is not an accreditor and the targets are not point values (§10.6, §14).</summary>
 		public string Source { get; set; }
 		public IReadOnlyList<TrainingCategoryTemplateItem> Items { get; set; } = new List<TrainingCategoryTemplateItem>();
+		/// <summary>G8 CA1: where the template applies ("CA", "CA-ON", "US", "EU"...), or null for a generic template (TemplateJurisdictions).</summary>
+		public string Jurisdiction { get; set; }
 	}
 
 	/// <summary>NREMT NCCP hours per component for one certification level (two-year cycle, §10.6).</summary>
@@ -62,11 +64,36 @@ namespace Resgrid.Model
 		public const string CanadaWorkplace = "canada-workplace";
 		public const string EuWorkplace = "eu-workplace";
 
+		/// <summary>G8 CA2: facility fire brigade levels, leadership and drills (pending review, see <see cref="PendingReview"/>).</summary>
+		public const string FacilityFireBrigade = "facility-fire-brigade";
+
+		/// <summary>G8 CA1: region templates (US rating, registry and regulation templates, Canada, EU). The sector templates stay generic.</summary>
+		public static readonly IReadOnlyDictionary<string, string> Jurisdictions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+		{
+			[IsoFsrs] = "US", [NremtNccp] = "US", [OshaAnnual] = "US", [CanadaWorkplace] = "CA", [EuWorkplace] = "EU"
+		};
+
+		static TrainingCategoryTemplateCatalog()
+		{
+			foreach (var template in Published.Concat(PendingReview))
+				if (template.Jurisdiction == null && Jurisdictions.TryGetValue(template.Key, out var code)) template.Jurisdiction = code;
+		}
+
+		/// <summary>The published templates (and, while <see cref="Resgrid.Config.ContentPacksConfig.ShowUnreviewedPacks"/> is on, the ones awaiting review).</summary>
+		public static IReadOnlyList<TrainingCategoryTemplate> All => Resgrid.Config.ContentPacksConfig.ShowUnreviewedPacks ? WithUnreviewed : Published;
+
+		/// <summary>G8 CA2: true when the template is written but not yet signed off by a reviewer.</summary>
+		public static bool IsUnreviewed(TrainingCategoryTemplate template) => template != null && PendingReview.Any(t => t.Key == template.Key);
+
+		/// <summary>G8 CA1: the templates offered to a department in <paramref name="jurisdiction"/> (generic ones always).</summary>
+		public static IReadOnlyList<TrainingCategoryTemplate> ForJurisdiction(IEnumerable<TrainingCategoryTemplate> templates, string jurisdiction)
+			=> TemplateJurisdictions.Filter(templates, t => t.Jurisdiction, jurisdiction);
+
 		public const string NccpNationalCode = "NCCP-NAT";
 		public const string NccpLocalCode = "NCCP-LOC";
 		public const string NccpIndividualCode = "NCCP-IND";
 
-		public static readonly IReadOnlyList<TrainingCategoryTemplate> All = new List<TrainingCategoryTemplate>
+		private static readonly IReadOnlyList<TrainingCategoryTemplate> Published = new List<TrainingCategoryTemplate>
 		{
 			new TrainingCategoryTemplate
 			{
@@ -221,6 +248,31 @@ namespace Resgrid.Model
 				}
 			}
 		};
+
+		/// <summary>
+		/// G8 CA2 (decision ERT-D10): templates written but held until a fire-protection reviewer signs them off; offered only while
+		/// <see cref="Resgrid.Config.ContentPacksConfig.ShowUnreviewedPacks"/> is on. Structure only, like the other sector templates. Move an
+		/// entry into the published list (and add its seed translations) when it is approved.
+		/// </summary>
+		public static IReadOnlyList<TrainingCategoryTemplate> PendingReview { get; } = new List<TrainingCategoryTemplate>
+		{
+			new TrainingCategoryTemplate
+			{
+				Key = FacilityFireBrigade, Name = "Facility fire brigade training", Kind = TrainingCategoryKinds.Custom,
+				Description = "Training a facility fire brigade tracks for the level it operates at (incipient, advanced exterior or interior structural), plus brigade leadership and drills. Structure only: the brigade's organizational statement sets its level, and the brigade sets the content and how often each member trains.",
+				Source = "NFPA 600 (facility fire brigades; edition and status to confirm, its requirements are moving into NFPA 1081) and NFPA 1081 (2024) qualification levels; frequencies set by the brigade",
+				Items = new List<TrainingCategoryTemplateItem>
+				{
+					new TrainingCategoryTemplateItem { Code = "FB-INC", Name = "Incipient brigade training", Description = "Fighting fires in their early stage with portable extinguishers and small hose lines, without structural protective clothing or breathing apparatus. Commonly at least once a year (frequency to confirm).", TargetPeriod = TrainingTargetPeriods.PerYear, TargetAppliesTo = "per incipient brigade member" },
+					new TrainingCategoryTemplateItem { Code = "FB-AE", Name = "Advanced exterior brigade training", Description = "Fighting fires from outside a building or structure, and large outdoor or process fires, with hose lines, master streams and fixed systems. Commonly at least quarterly (frequency to confirm).", TargetPeriod = TrainingTargetPeriods.PerYear, TargetAppliesTo = "per advanced exterior brigade member" },
+					new TrainingCategoryTemplateItem { Code = "FB-IS", Name = "Interior structural brigade training", Description = "Fighting fires inside buildings beyond the incipient stage, in structural protective clothing and self-contained breathing apparatus. Commonly at least quarterly (frequency to confirm).", TargetPeriod = TrainingTargetPeriods.PerYear, TargetAppliesTo = "per interior structural brigade member" },
+					new TrainingCategoryTemplateItem { Code = "FB-LDR", Name = "Brigade leadership", Description = "Command at the brigade's level, the site's pre-incident plans, safety and accountability, and handing over to the public fire department.", TargetPeriod = TrainingTargetPeriods.PerYear, TargetAppliesTo = "per brigade leader and training coordinator" },
+					new TrainingCategoryTemplateItem { Code = "FB-DRILL", Name = "Brigade drills and exercises", Description = "Drills on the site's hazards and pre-incident plans, including joint drills with the public fire department where it responds to the site.", TargetPeriod = TrainingTargetPeriods.PerYear, TargetAppliesTo = "per brigade member" }
+				}
+			}
+		};
+
+		private static readonly IReadOnlyList<TrainingCategoryTemplate> WithUnreviewed = Published.Concat(PendingReview).ToList();
 
 		/// <summary>NCCP hours per component by level (two-year cycle, §10.6). Keys match certification codes loosely (see <see cref="NccpLevelFor"/>).</summary>
 		public static readonly IReadOnlyList<NccpLevelTarget> NccpTargets = new List<NccpLevelTarget>

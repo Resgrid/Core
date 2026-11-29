@@ -4056,4 +4056,58 @@
   <data name="W.admin.plan.Addon.WorkforcePro" xml:space="preserve">
     <value>Workforce Pro</value>
   </data>
+  <data name="W.fireProtection.status.Title" xml:space="preserve">
+    <value>Fire protection</value>
+  </data>
+  <data name="W.fireProtection.status.Description" xml:space="preserve">
+    <value>Impaired fire protection systems, impairments that need a measure, and fire watches in progress or overdue.</value>
+  </data>
+  <data name="W.fireProtection.status.Empty" xml:space="preserve">
+    <value>No impairment or fire watch is open.</value>
+  </data>
+  <data name="W.fireProtection.status.OpenBoard" xml:space="preserve">
+    <value>Open fire protection</value>
+  </data>
+  <data name="W.fireProtection.status.ImpairedSystems" xml:space="preserve">
+    <value>Impaired systems</value>
+  </data>
+  <data name="W.fireProtection.status.NeedsMeasure" xml:space="preserve">
+    <value>Need a measure</value>
+  </data>
+  <data name="W.fireProtection.status.ActiveWatches" xml:space="preserve">
+    <value>Fire watches</value>
+  </data>
+  <data name="W.fireProtection.status.OverdueWatches" xml:space="preserve">
+    <value>Rounds overdue</value>
+  </data>
+  <data name="W.fireProtection.status.NoWatcher" xml:space="preserve">
+    <value>{0} without a watcher</value>
+  </data>
+  <data name="W.fireProtection.status.Mine" xml:space="preserve">
+    <value>{0} assigned to you</value>
+  </data>
+  <data name="W.equipment.due.Title" xml:space="preserve">
+    <value>Equipment service</value>
+  </data>
+  <data name="W.equipment.due.Description" xml:space="preserve">
+    <value>Extinguisher and site equipment service due soon, overdue and failed.</value>
+  </data>
+  <data name="W.equipment.due.Empty" xml:space="preserve">
+    <value>No equipment classes yet.</value>
+  </data>
+  <data name="W.equipment.due.OpenList" xml:space="preserve">
+    <value>Open equipment service</value>
+  </data>
+  <data name="W.equipment.due.DueSoon" xml:space="preserve">
+    <value>Due soon</value>
+  </data>
+  <data name="W.equipment.due.Overdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="W.equipment.due.Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="W.equipment.due.Incomplete" xml:space="preserve">
+    <value>Some classes have too many assets to count here. Open the full due list.</value>
+  </data>
 </root>

@@ -45,6 +45,24 @@ namespace Resgrid.Services.Dashboard
 			("personnel.board", DashboardWidgetSizes.Full)
 		};
 
+		/// <summary>
+		/// Industrial ERT G11 MR3 (core): the "Industrial response" arrangement an admin can add as a department template. Widgets only; a
+		/// department's type gates nothing, and widgets a department cannot use are dropped by the normal gates when the page renders.
+		/// </summary>
+		private static readonly (string Key, string Size)[] Industrial =
+		{
+			("personnel.myStatus", DashboardWidgetSizes.S), ("fireProtection.status", DashboardWidgetSizes.S), ("checklists.due", DashboardWidgetSizes.S),
+			("equipment.due", DashboardWidgetSizes.S),
+			("calls.active", DashboardWidgetSizes.L), ("personnel.staffingSummary", DashboardWidgetSizes.M),
+			("checklists.compliance", DashboardWidgetSizes.M), ("workOrders.stats", DashboardWidgetSizes.M), ("certifications.expiry", DashboardWidgetSizes.M),
+			("inventory.alerts", DashboardWidgetSizes.M), ("personnel.board", DashboardWidgetSizes.Full)
+		};
+
+		public const string IndustrialPreset = "industrial";
+
+		/// <summary>A named preset layout (MR3), or null for an unknown name.</summary>
+		public static DashboardLayout ForPreset(string preset) => preset == IndustrialPreset ? Build("industrial", Industrial) : null;
+
 		/// <summary>Today's page on the new engine: board, actions/staffing, department info.</summary>
 		private static readonly (string Key, string Size)[] Classic =
 		{
@@ -64,7 +82,7 @@ namespace Resgrid.Services.Dashboard
 		public static DashboardLayout ForClassic() => Build("classic", Classic);
 
 		public static IReadOnlyCollection<string> AllKeys =>
-			Member.Concat(Dispatcher).Concat(Administrator).Concat(Classic).Select(w => w.Key).Distinct().ToList();
+			Member.Concat(Dispatcher).Concat(Administrator).Concat(Classic).Concat(Industrial).Select(w => w.Key).Distinct().ToList();
 
 		private static DashboardLayout Build(string prefix, IEnumerable<(string Key, string Size)> widgets)
 		{

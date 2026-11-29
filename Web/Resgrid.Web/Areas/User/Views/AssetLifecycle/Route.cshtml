@@ -1,0 +1,65 @@
+@model Resgrid.Web.Areas.User.Models.AssetLifecycle.AssetRoutePageView
+@using Resgrid.Model.Readiness
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.AssetLifecycle.AssetLifecycle> L
+@{
+    var time = DepartmentTime.From(ViewData);
+    var view = Model.View;
+    var run = view.Run;
+    ViewBag.Title = "Resgrid | " + L["Route"];
+    ViewData["Title"] = L["Route"].Value + ": " + view.Requirement?.Name;
+    ViewData["Parent"] = view.Class.Name;
+    ViewData["ParentId"] = view.Class.Id;
+    ViewData["Subtitle"] = string.Format(L["RouteProgress"].Value, run.Recorded, view.Total, run.Failed, run.Missing);
+    ViewData["AssetError"] = Model.Error;
+    var done = run.CompletedOn.HasValue;
+    // Result and completion commands only for a member the service lets record; everyone else reads the route.
+    var canRecord = view.CanRecord && !done;
+    // A partial read cannot close the route (its total would leave assets out), so completion is not offered then.
+    var canComplete = canRecord && !view.Truncated;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (done) { <div class="alert alert-success">@string.Format(L["RouteCompleted"].Value, time.Format(run.CompletedOn))</div> }
+    @if (view.Truncated) { <div class="alert alert-warning">@L["RouteTruncated"]</div> }
+    <div class="ibox">
+        <div class="ibox-content">
+            @* A completed route lists the results it recorded (its own assets, wherever they are now); an open one lists the location's assets to walk. *@
+            <p class="text-muted">@(done ? L["RouteRecordedResults"] : L["RouteRunHelp"])</p>
+            <div class="table-responsive">
+                <table class="table table-striped rgw-table">
+                    <thead><tr><th>@L["Location"]</th><th>@L["Asset"]</th><th>@L["NextDue"]</th><th class="rgw-row-actions">@L["Result"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in view.Assets)
+                        {
+                            var recorded = view.RecordedAssetIds.Contains(row.Asset.AssetId);
+                            <tr id="asset-@row.Asset.AssetId" class="@(recorded ? "success" : null)">
+                                <td>@row.Asset.LocationName</td>
+                                <td><a asp-action="Asset" asp-route-id="@row.Asset.AssetId">@(row.Asset.Tag ?? row.Asset.Serial ?? row.Asset.AssetId)</a><br /><small class="text-muted">@row.Asset.ItemName</small></td>
+                                <td>@(row.State?.NextDueOn?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))</td>
+                                <td class="rgw-row-actions">
+                                    @if (recorded) { <span class="text-navy"><i class="fa fa-check" aria-hidden="true"></i> @(view.Results.TryGetValue(row.Asset.AssetId, out var routeResult) ? L["Result" + routeResult] : L["Recorded"])</span> }
+                                    else if (canRecord)
+                                    {
+                                        <form asp-action="RouteResult" method="post" style="display:inline">
+                                            <input type="hidden" name="id" value="@run.Id" /><input type="hidden" name="assetId" value="@row.Asset.AssetId" />
+                                            <button type="submit" name="result" value="Pass" class="btn btn-xs btn-primary">@L["ResultPass"]</button>
+                                            <button type="submit" name="result" value="Fail" class="btn btn-xs btn-danger">@L["ResultFail"]</button>
+                                            <button type="submit" name="result" value="Relocated" class="btn btn-xs btn-white">@L["ResultRelocated"]</button>
+                                            <button type="submit" name="result" value="Missing" class="btn btn-xs btn-warning">@L["ResultMissing"]</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (canComplete)
+            {
+                <form asp-action="CompleteRoute" method="post"><input type="hidden" name="id" value="@run.Id" /><button type="submit" class="btn btn-primary">@L["CompleteRoute"]</button></form>
+            }
+        </div>
+    </div>
+</div>

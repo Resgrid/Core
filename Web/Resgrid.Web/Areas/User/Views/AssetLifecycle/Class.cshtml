@@ -1,0 +1,190 @@
+@model Resgrid.Web.Areas.User.Models.AssetLifecycle.AssetClassPageView
+@using Resgrid.Model.Readiness
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.AssetLifecycle.AssetLifecycle> L
+@{
+    var time = DepartmentTime.From(ViewData);
+    var view = Model.View;
+    var c = view.Class;
+    ViewBag.Title = "Resgrid | " + c.Name;
+    ViewData["Title"] = c.Name;
+    ViewData["Subtitle"] = L["Kind" + ((AssetClassKind)c.Kind)].Value;
+    ViewData["AssetError"] = Model.Error ?? TempData["AssetLifecycleError"] as string;
+    var selectedItems = c.ItemIds();
+    // Saved items the item list does not include stay selected (as their id), so saving the class never drops what the form could not show.
+    var unlistedItems = Resgrid.Web.Areas.User.Controllers.AssetLifecycleController.UnlistedSelections(Model.Items, selectedItems);
+    // The preview shows its first 500 rows and every row with a problem, so an error past row 500 is still visible.
+    var previewRows = Model.Import == null ? new List<AssetImportRow>() : Model.Import.Rows.Where((r, i) => i < 500 || r.Error != null).ToList();
+    // The valid rows past the first 500 (the ones the summary table leaves out), shown on request.
+    var otherPreviewRows = Model.Import == null ? new List<AssetImportRow>() : Model.Import.Rows.Where((r, i) => i >= 500 && r.Error == null).ToList();
+    // One lookup per asset and requirement cell instead of a scan of every due row.
+    var dueIndex = new Dictionary<(string, string), AssetDueRow>();
+    foreach (var d in view.Due) { dueIndex.TryAdd((d.Asset.AssetId, d.Requirement.Id), d); }
+}
+@functions {
+    static string Name(Resgrid.Model.Inventories.InventoryItem item)
+    {
+        try { return Newtonsoft.Json.JsonConvert.DeserializeObject<Resgrid.Model.Inventories.InventoryItemContent>(item.Content ?? "{}")?.Name ?? item.Id; }
+        catch (Newtonsoft.Json.JsonException) { return item.Id; }
+    }
+    static string LocationName(Resgrid.Model.Inventories.InventoryLocation location)
+    {
+        try { return Newtonsoft.Json.JsonConvert.DeserializeObject<Resgrid.Model.Inventories.InventoryLabel>(location.Content ?? "{}")?.Name ?? location.Id; }
+        catch (Newtonsoft.Json.JsonException) { return location.Id; }
+    }
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (!string.IsNullOrEmpty(Model.Notice)) { <div class="alert alert-success" role="status">@Model.Notice</div> }
+    @if (view.Truncated) { <div class="alert alert-warning">@L["Truncated"]</div> }
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="ibox">
+                <div class="ibox-title">
+                    <h5>@L["Assets"] (@view.Assets.Count)</h5>
+                    <div class="ibox-tools"><a asp-action="Register" asp-route-id="@c.Id" class="btn btn-xs btn-white"><i class="fa fa-download" aria-hidden="true"></i> @L["Register"]</a></div>
+                </div>
+                <div class="ibox-content">
+                    @if (view.Assets.Count == 0) { <p class="text-muted">@L["NoAssets"]</p> }
+                    else
+                    {
+                        <form asp-action="Confirm" method="post">
+                            <input type="hidden" name="classId" value="@c.Id" />
+                            <div class="table-responsive">
+                                <table class="table table-striped rgw-table">
+                                    <thead><tr><th><span class="sr-only">@L["Select"]</span></th><th>@L["Asset"]</th><th>@L["Location"]</th>@foreach (var r in view.Requirements.Where(r => r.IsActive)) { <th>@r.Name</th> }</tr></thead>
+                                    <tbody>
+                                        @foreach (var asset in view.Assets)
+                                        {
+                                            <tr>
+                                                <td><input type="checkbox" name="AssetIds" value="@asset.AssetId" aria-label="@L["Select"] @(asset.Tag ?? asset.Serial ?? asset.AssetId)" /></td>
+                                                <td><a asp-action="Asset" asp-route-id="@asset.AssetId">@(asset.Tag ?? asset.Serial ?? asset.AssetId)</a><br /><small class="text-muted">@asset.ItemName @asset.Serial</small></td>
+                                                <td>@asset.LocationName</td>
+                                                @foreach (var r in view.Requirements.Where(r => r.IsActive))
+                                                {
+                                                    dueIndex.TryGetValue((asset.AssetId, r.Id), out var due);
+                                                    <td class="@(due?.Status is AssetDueStatus.Overdue or AssetDueStatus.Failed ? "text-danger" : due?.Status == AssetDueStatus.DueSoon ? "text-warning" : null)">
+                                                        @if (due?.State == null) { <span class="text-muted">@L["Unconfirmed"]</span> }
+                                                        else if (!due.State.Applies) { <span class="text-muted">@L["NotApplicable"]</span> }
+                                                        else { @(due.State.NextDueOn.HasValue ? due.State.NextDueOn.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : L["NoDateYet"].Value) <br /><small>@L["Status" + due.Status]</small> }
+                                                    </td>
+                                                }
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            @if (view.CanManage && view.Requirements.Any())
+                            {
+                                <div class="form-inline m-t-sm">
+                                    <label for="RequirementId">@L["ConfirmFor"]</label>
+                                    <select name="RequirementId" id="RequirementId" class="form-control input-sm">@foreach (var r in view.Requirements) { <option value="@r.Id">@r.Name</option> }</select>
+                                    <select name="Applies" class="form-control input-sm" aria-label="@L["Applies"]"><option value="true">@L["Applies"]</option><option value="false">@L["NotApplicable"]</option></select>
+                                    <label for="AnchorOn">@L["AnchorOn"]</label><input type="date" name="AnchorOn" id="AnchorOn" class="form-control input-sm" />
+                                    <label for="LastServiceOn">@L["LastServiceOn"]</label><input type="date" name="LastServiceOn" id="LastServiceOn" class="form-control input-sm" />
+                                    <button type="submit" class="btn btn-primary btn-sm">@L["ConfirmSelected"]</button>
+                                </div>
+                                <p class="text-muted m-t-xs">@L["ConfirmHelp"]</p>
+                            }
+                        </form>
+                    }
+                </div>
+            </div>
+            <div class="ibox">
+                <div class="ibox-title"><h5>@L["ContractorImport"]</h5></div>
+                <div class="ibox-content">
+                    <p class="text-muted">@L["ImportHelp"]</p>
+                    @* The import records service: only a member the service lets record gets the form (Adjust inventory is enough, management is not needed). *@
+                    @if (!view.CanRecord) { <p class="text-muted">@L["RecordNotAllowed"]</p> }
+                    else
+                    {
+                    <form asp-action="Import" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="classId" value="@c.Id" />
+                        <div class="form-group"><label for="file">@L["ImportFile"]</label><input type="file" name="file" id="file" accept=".csv,text/csv" /></div>
+                        <div class="form-group"><label for="csv">@L["ImportPaste"]</label><textarea name="csv" id="csv" class="form-control" rows="4">@Model.ImportCsv</textarea></div>
+                        <button type="submit" class="btn btn-white btn-sm">@L["ImportPreview"]</button>
+                        @if (Model.Import != null && Model.Import.Valid > 0)
+                        {
+                            <input type="hidden" name="previewDigest" value="@Model.ImportDigest" />
+                            <button type="submit" name="commit" value="true" class="btn btn-primary btn-sm">@string.Format(L["ImportCommit"].Value, Model.Import.Valid)</button>
+                        }
+                    </form>
+                    @if (Model.Import != null)
+                    {
+                        <p class="m-t-sm">@string.Format(L["ImportSummary"].Value, Model.Import.Valid, Model.Import.Invalid)</p>
+                        @if (Model.Import.Rows.Count > 500) { <p class="text-muted">@string.Format(L["ImportPreviewShown"].Value, Model.Import.Rows.Count)</p> }
+                        <div class="table-responsive"><table class="table table-condensed">
+                            <thead><tr><th>@L["Line"]</th><th>@L["Asset"]</th><th>@L["Requirement"]</th><th>@L["PerformedOn"]</th><th>@L["Result"]</th><th>@L["Problem"]</th></tr></thead>
+                            <tbody>@foreach (var row in previewRows) { <tr class="@(row.Error != null ? "danger" : null)"><td>@row.Line</td><td>@row.AssetKey</td><td>@row.RequirementCode</td><td>@time.Date(row.PerformedOn)</td><td>@(row.Result.HasValue ? L["Result" + row.Result].Value : "")</td><td>@(row.Error == null ? "" : L["Error" + row.Error].Value)</td></tr> }</tbody>
+                        </table></div>
+                        @* The commit writes every valid row, so every one can be inspected: rows past the first 500 open on request. *@
+                        @if (otherPreviewRows.Count > 0)
+                        {
+                            <details class="m-t-sm"><summary>@string.Format(L["ImportPreviewAll"].Value, otherPreviewRows.Count)</summary>
+                                <div class="table-responsive"><table class="table table-condensed">
+                                    <thead><tr><th>@L["Line"]</th><th>@L["Asset"]</th><th>@L["Requirement"]</th><th>@L["PerformedOn"]</th><th>@L["Result"]</th></tr></thead>
+                                    <tbody>@foreach (var row in otherPreviewRows) { <tr><td>@row.Line</td><td>@row.AssetKey</td><td>@row.RequirementCode</td><td>@time.Date(row.PerformedOn)</td><td>@(row.Result.HasValue ? L["Result" + row.Result].Value : "")</td></tr> }</tbody>
+                                </table></div>
+                            </details>
+                        }
+                    }
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@L["StartRoute"]</h5></div>
+                <div class="ibox-content">
+                    <p class="text-muted">@L["RouteHelp"]</p>
+                    @{ var routeRequirements = view.Requirements.Where(r => r.IsActive && r.Performer == (int)AssetServicePerformer.Member).ToList(); }
+                    @* A route walks a requirement members perform; without one the form could not start a route, so it explains that instead. *@
+                    @if (!view.CanRecord) { <p class="text-muted">@L["RecordNotAllowed"]</p> }
+                    else if (routeRequirements.Count == 0) { <p class="text-warning">@L["RouteNoRequirement"]</p> }
+                    else
+                    {
+                    <form asp-action="StartRoute" method="post">
+                        <input type="hidden" name="classId" value="@c.Id" />
+                        <div class="form-group"><label for="requirementId">@L["Requirement"]</label><select name="requirementId" id="requirementId" class="form-control">@foreach (var r in routeRequirements) { <option value="@r.Id">@r.Name</option> }</select></div>
+                        <div class="form-group"><label for="locationId">@L["Location"]</label><select name="locationId" id="locationId" class="form-control"><option value="">@L["AllLocations"]</option>@foreach (var location in Model.Locations) { <option value="@location.Id">@LocationName(location)</option> }</select></div>
+                        <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-road" aria-hidden="true"></i> @L["StartRoute"]</button>
+                    </form>
+                    }
+                </div>
+            </div>
+            <div class="ibox">
+                <div class="ibox-title"><h5>@L["Requirements"]</h5></div>
+                <div class="ibox-content">
+                    @foreach (var r in view.Requirements)
+                    {
+                        <details class="m-b-sm">
+                            <summary>@r.Name <small class="text-muted">@(r.Interval == 1 ? L["EveryOne" + ((AssetIntervalUnit)r.IntervalUnit)].Value : string.Format(L["Every"].Value, r.Interval, L["Unit" + ((AssetIntervalUnit)r.IntervalUnit)].Value)) · @L["Performer" + ((AssetServicePerformer)r.Performer)]@(r.Code == null ? "" : " · " + r.Code)@(r.IsActive ? "" : " · " + L["Inactive"].Value)</small></summary>
+                            @if (view.CanManage) { @await Html.PartialAsync("_Requirement", new AssetRequirementInput { Id = r.Id, AssetClassId = c.Id, Name = r.Name, Code = r.Code, IntervalUnit = (AssetIntervalUnit)r.IntervalUnit, Interval = r.Interval, Basis = (AssetDueBasis)r.Basis, Performer = (AssetServicePerformer)r.Performer, LeadDays = r.LeadDays, IsActive = r.IsActive }) }
+                        </details>
+                    }
+                    @if (view.CanManage)
+                    {
+                        <details><summary>@L["AddRequirement"]</summary>@await Html.PartialAsync("_Requirement", new AssetRequirementInput { AssetClassId = c.Id })</details>
+                    }
+                </div>
+            </div>
+            @if (view.CanManage)
+            {
+                <div class="ibox">
+                    <div class="ibox-title"><h5>@L["ClassSettings"]</h5></div>
+                    <div class="ibox-content">
+                        <form asp-action="SaveClass" method="post">
+                            <input type="hidden" name="Id" value="@c.Id" />
+                            <div class="form-group"><label for="Name">@L["Name"]</label><input name="Name" id="Name" value="@c.Name" class="form-control" maxlength="200" required /></div>
+                            <div class="form-group"><label for="Kind">@L["Kind"]</label><select name="Kind" id="Kind" class="form-control">@foreach (var kind in Enum.GetValues<AssetClassKind>()) { <option value="@kind" selected="@(c.Kind == (int)kind)">@L["Kind" + kind]</option> }</select></div>
+                            <div class="form-group"><label for="ItemIds">@L["InventoryItems"]</label><select name="ItemIds" id="ItemIds" class="form-control" multiple size="6">@foreach (var item in Model.Items) { <option value="@item.Id" selected="@selectedItems.Contains(item.Id)">@Name(item)</option> }@foreach (var id in unlistedItems) { <option value="@id" selected>@string.Format(L["ItemNotListed"].Value, id)</option> }</select></div>
+                            <div class="checkbox"><label><input type="checkbox" name="IsActive" value="true" checked="@c.IsActive" /> @L["Active"]</label><input type="hidden" name="IsActive" value="false" /></div>
+                            <button type="submit" class="btn btn-primary btn-sm">@L["Save"]</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

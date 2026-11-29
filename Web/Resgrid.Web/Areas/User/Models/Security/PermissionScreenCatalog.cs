@@ -100,6 +100,11 @@ namespace Resgrid.Web.Areas.User.Models.Security
 			// Round 10 A3 (136): protocol and course sets over Department Links and LMS sponsorship. No row: department admins only
 			// (ContentSetService.GetActorAsync).
 			new PermissionScreenEntry(PermissionTypes.ManageContentSets, AdminsUpward, DepartmentAdmins),
+			// Industrial ERT G3 (137): fire protection impairments, watch types, checkpoint labels and any fire watch. No row: department admins
+			// only (FireProtectionService.CanManageAsync); watchers work their own watch without it.
+			new PermissionScreenEntry(PermissionTypes.ManageFireProtection, AdminsUpward, DepartmentAdmins),
+			// Industrial ERT G5 M4 (138, ERT-D8): record inventory usage (consumables). No row: everyone (InventoryAuthorizationService).
+			new PermissionScreenEntry(PermissionTypes.RecordInventoryUsage, EveryoneFirst, Everyone),
 			new PermissionScreenEntry(PermissionTypes.CreateDocument, EveryoneFirst, Everyone),
 			new PermissionScreenEntry(PermissionTypes.CreateCalendarEntry, EveryoneFirst, Everyone),
 			new PermissionScreenEntry(PermissionTypes.CreateNote, EveryoneFirst, Everyone),

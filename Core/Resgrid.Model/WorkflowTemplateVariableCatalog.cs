@@ -462,6 +462,29 @@ namespace Resgrid.Model
 							: pair.Variable.EndsWith("_on", System.StringComparison.Ordinal) ? "datetime" : "string", false));
 					list.Add(new TemplateVariableDescriptor("contract.url", "Authenticated contract link", "string", false));
 					break;
+				case WorkflowTriggerEventType.FireImpairmentOpened:
+				case WorkflowTriggerEventType.FireImpairmentThresholdExceeded:
+				case WorkflowTriggerEventType.FireImpairmentRestored:
+					foreach (var pair in FireProtection.FireProtectionWorkflowPayload.ImpairmentVariables)
+						list.Add(new TemplateVariableDescriptor("impairment." + pair.Variable, "Impairment " + pair.Variable.Replace('_', ' ') + (pair.Variable == "state" ? " (1 planned, 2 active, 3 suspended, 4 restored, 5 cancelled)" : pair.Variable == "kind" ? " (1 planned, 2 emergency)" : pair.Variable == "measure" ? " (0 none, 1 fire watch, 2 evacuation, 3 other approved)" : ""),
+							pair.Variable == "restoration_tested" ? "bool" : FireProtection.FireProtectionWorkflowPayload.IsText(pair.Variable) ? (pair.Variable.EndsWith("_on", System.StringComparison.Ordinal) ? "datetime" : "string") : "int", false));
+					list.Add(new TemplateVariableDescriptor("impairment.url", "Authenticated impairment link", "string", false));
+					break;
+				case WorkflowTriggerEventType.AssetServiceDue:
+				case WorkflowTriggerEventType.AssetServiceFailed:
+					foreach (var pair in Readiness.AssetLifecycleWorkflowPayload.Variables)
+						list.Add(new TemplateVariableDescriptor("asset_service." + pair.Variable, "Asset service " + pair.Variable.Replace('_', ' ') + (pair.Variable == "result" ? " (2 fail, 6 missing)" : pair.Variable == "performer" ? " (1 member, 2 contractor)" : ""),
+							Readiness.AssetLifecycleWorkflowPayload.IsText(pair.Variable) ? (pair.Variable.EndsWith("_on", System.StringComparison.Ordinal) ? "datetime" : "string") : "int", false));
+					list.Add(new TemplateVariableDescriptor("asset_service.url", "Authenticated asset lifecycle link", "string", false));
+					break;
+				case WorkflowTriggerEventType.FireWatchStarted:
+				case WorkflowTriggerEventType.FireWatchRoundMissed:
+				case WorkflowTriggerEventType.FireWatchClosed:
+					foreach (var pair in FireProtection.FireProtectionWorkflowPayload.WatchVariables)
+						list.Add(new TemplateVariableDescriptor("fire_watch." + pair.Variable, "Fire watch " + pair.Variable.Replace('_', ' ') + (pair.Variable == "state" ? " (1 active, 2 closed, 3 cancelled)" : pair.Variable == "kind" ? " (1 post hot work, 2 impairment, 3 standby)" : pair.Variable == "source" ? " (0 standalone, 1 permit, 2 impairment, 3 call)" : pair.Variable == "escalation_step" ? " (1 watcher, 2 supervisor, 3 lead, 4 page group)" : ""),
+							FireProtection.FireProtectionWorkflowPayload.IsText(pair.Variable) ? (pair.Variable.EndsWith("_on", System.StringComparison.Ordinal) ? "datetime" : "string") : "int", false));
+					list.Add(new TemplateVariableDescriptor("fire_watch.url", "Authenticated fire watch link", "string", false));
+					break;
 				case WorkflowTriggerEventType.AdminAssistFindingOpened:
 				case WorkflowTriggerEventType.AdminAssistFindingResolved:
 				case WorkflowTriggerEventType.AdminAssistFindingReopened:
@@ -483,9 +506,10 @@ namespace Resgrid.Model
 				case WorkflowTriggerEventType.WorkOrderSlaBreached:
 				case WorkflowTriggerEventType.WorkOrderVendorChargeChanged:
 				case WorkflowTriggerEventType.WorkOrderPolicyChanged:
+				case WorkflowTriggerEventType.WorkOrderFailureReviewResolved:
 
 					foreach (var pair in WorkOrders.WorkOrderWorkflowPayload.Variables)
-						list.Add(new TemplateVariableDescriptor("work_order." + pair.Variable, "Work order " + pair.Variable.Replace('_', ' ') + (pair.Variable == "title" ? "; always REDACTED. Do not compare or render this value." : ""), (pair.Variable is "asset_id" or "due_on" or "title" || pair.Variable.EndsWith("_on", System.StringComparison.Ordinal)) ? "string" : "int", false));
+						list.Add(new TemplateVariableDescriptor("work_order." + pair.Variable, "Work order " + pair.Variable.Replace('_', ' ') + (pair.Variable == "title" ? "; always REDACTED. Do not compare or render this value." : pair.Variable == "resolution" ? " (failure review: 1 = work order created, 2 = dismissed)" : ""), WorkOrders.WorkOrderWorkflowPayload.IsText(pair.Variable) ? "string" : "int", false));
 					list.Add(new TemplateVariableDescriptor("work_order.url", "Authenticated work-order link", "string", false));
 					list.Add(new TemplateVariableDescriptor("protection.is_redacted", "Sensitive work-order fields are withheld", "bool", false));
 					list.Add(new TemplateVariableDescriptor("protection.redacted_fields", "Withheld fields", "array", false));

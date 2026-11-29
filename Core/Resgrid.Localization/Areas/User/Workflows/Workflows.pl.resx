@@ -1742,4 +1742,32 @@
     <value>Rozstrzygnięto akceptację partnera oddelegowania</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Starsza usterka z listy kontrolnej rozpatrzona</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.FireImpairmentOpened" xml:space="preserve">
+    <value>Instalacja przeciwpożarowa wyłączona z eksploatacji</value>
+  </data>
+  <data name="Trigger.FireImpairmentThresholdExceeded" xml:space="preserve">
+    <value>Wyłączenie powyżej progu czasu poza eksploatacją</value>
+  </data>
+  <data name="Trigger.FireImpairmentRestored" xml:space="preserve">
+    <value>Instalacja przeciwpożarowa przywrócona do eksploatacji</value>
+  </data>
+  <data name="Trigger.FireWatchStarted" xml:space="preserve">
+    <value>Rozpoczęto dozór pożarowy</value>
+  </data>
+  <data name="Trigger.FireWatchRoundMissed" xml:space="preserve">
+    <value>Pominięto obchód dozoru pożarowego</value>
+  </data>
+  <data name="Trigger.FireWatchClosed" xml:space="preserve">
+    <value>Zamknięto dozór pożarowy</value>
+  </data>
+  <data name="Trigger.AssetServiceDue" xml:space="preserve">
+    <value>Termin serwisu sprzętu</value>
+  </data>
+  <data name="Trigger.AssetServiceFailed" xml:space="preserve">
+    <value>Serwis sprzętu niezaliczony lub brak egzemplarza</value>
+  </data>
 </root>

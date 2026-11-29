@@ -1,0 +1,180 @@
+@model Resgrid.Web.Areas.User.Models.FireProtection.FireWatchDetailView
+@using Resgrid.Model.FireProtection
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> localizer
+@{
+    var time = DepartmentTime.From(ViewData);
+    var view = Model.View;
+    var watch = view.Watch;
+    var state = (FireWatchState)watch.State;
+    ViewBag.Title = "Resgrid | " + watch.Title;
+    ViewData["FireSection"] = "Watches";
+    ViewData["Title"] = watch.Title;
+    ViewData["Subtitle"] = localizer["WatchKind" + ((FireWatchKind)watch.Kind)].Value + " · " + localizer["WatchState" + state].Value;
+    ViewData["FireError"] = Model.Error;
+    string Name(string id) => string.IsNullOrEmpty(id) ? "" : view.Names.TryGetValue(id, out var n) && !string.IsNullOrEmpty(n) ? n : id;
+    var active = view.Watchers.Where(w => w.EndedOn == null).ToList();
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (view.Overdue)
+    {
+        <div class="alert alert-danger" role="alert"><i class="fa fa-bell" aria-hidden="true"></i> @string.Format(localizer["RoundOverdueAlert"].Value, time.Format(watch.NextRoundDueOn), watch.EscalationStep)</div>
+    }
+    @if (view.HasPendingAssignment)
+    {
+        <div class="alert alert-info">
+            @localizer["PendingAssignment"]
+            <form asp-action="WatchCommand" method="post" style="display:inline"><input type="hidden" name="id" value="@watch.Id" /><input type="hidden" name="revision" value="@watch.Revision" /><input type="hidden" name="command" value="accept" /><button type="submit" class="btn btn-primary btn-sm">@localizer["AcceptWatch"]</button></form>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-lg-7">
+            @if (view.CanRecord)
+            {
+                <div class="ibox">
+                    <div class="ibox-title"><h5>@localizer["RecordRound"]</h5></div>
+                    <div class="ibox-content">
+                        <form asp-action="Round" method="post">
+                            <input type="hidden" name="WatchId" value="@watch.Id" />
+                            <input type="hidden" name="RequestId" value="@Guid.NewGuid().ToString("D")" />
+                            <input type="hidden" name="Method" value="Attestation" />
+                            @if (view.Checkpoints.Count > 0)
+                            {
+                                <p class="text-muted">@localizer["RoundCheckpointsHelp"]</p>
+                                @foreach (var checkpoint in view.Checkpoints)
+                                {
+                                    <div class="checkbox"><label><input type="checkbox" name="CheckpointIds" value="@checkpoint.Id" /> @checkpoint.Sequence. @checkpoint.Name @if (!string.IsNullOrEmpty(checkpoint.LabelId) && view.LabelCodes.TryGetValue(checkpoint.LabelId, out var code)) { <small class="text-muted">(@code)</small> }</label></div>
+                                }
+                                <div class="form-group"><label for="labelCodesText">@localizer["ScannedCodes"]</label><input name="labelCodesText" id="labelCodesText" class="form-control" autocomplete="off" /><span class="help-block">@localizer["ScannedCodesHelp"]</span></div>
+                            }
+                            @if (watch.RequireScan) { <p class="text-warning"><i class="fa fa-qrcode" aria-hidden="true"></i> @localizer["ScanRequiredHelp"]</p> }
+                            <div class="form-group">
+                                <label class="radio-inline"><input type="radio" name="Observation" value="AllClear" checked /> @localizer["ObservationAllClear"]</label>
+                                <label class="radio-inline"><input type="radio" name="Observation" value="IssueFound" /> @localizer["ObservationIssueFound"]</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fa fa-check" aria-hidden="true"></i> @localizer["RecordRoundButton"]</button>
+                        </form>
+                    </div>
+                </div>
+            }
+            <div class="ibox">
+                <div class="ibox-title"><h5>@localizer["RoundLog"]</h5></div>
+                <div class="ibox-content">
+                    @if (view.Rounds.Count == 0) { <p class="text-muted">@localizer["NoRounds"]</p> }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped rgw-table">
+                                <thead><tr><th>#</th><th>@localizer["DueOn"]</th><th>@localizer["PerformedOn"]</th><th>@localizer["PerformedBy"]</th><th>@localizer["RoundMethod"]</th><th>@localizer["Checkpoints"]</th><th>@localizer["Observation"]</th></tr></thead>
+                                <tbody>
+                                    @foreach (var round in view.Rounds)
+                                    {
+                                        <tr class="@(round.Observation == (int)FireWatchObservation.IssueFound ? "warning" : null)">
+                                            <td>@round.Sequence</td>
+                                            <td>@time.Format(round.DueOn)</td>
+                                            <td>@time.Format(round.PerformedOn) @if (round.Late) { <span class="label label-warning">@localizer["Late"]</span> } @if (round.RecordedOffline) { <span class="label label-default">@localizer["RecordedOffline"]</span> }</td>
+                                            <td>@Name(round.PerformedBy)</td>
+                                            <td>@localizer["RoundMethod" + ((FireWatchRoundMethod)round.Method)]</td>
+                                            <td>@FireWatchRoundEvidence.Covered(round) / @round.CheckpointsTotal</td>
+                                            <td>@localizer["Observation" + ((FireWatchObservation)round.Observation)]</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="ibox">
+                <div class="ibox-title"><h5>@localizer["WatchLog"]</h5></div>
+                <div class="ibox-content">
+                    <ul class="list-unstyled">
+                        @foreach (var item in view.Events)
+                        {
+                            <li><small>@time.Format(item.CreatedOn) · @localizer["Event" + ((FireWatchEventKind)item.Kind)]@(item.Step > 0 ? " · " + string.Format(localizer["StepValue"].Value, item.Step) : "")@(item.Recipients > 0 ? " · " + string.Format(localizer["RecipientsValue"].Value, item.Recipients) : "")@(string.IsNullOrEmpty(item.SubjectUserId) ? "" : " · " + Name(item.SubjectUserId))</small></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@localizer["WatchDetails"]</h5>
+                    <div class="ibox-tools"><a asp-action="WatchEvidence" asp-route-id="@watch.Id" class="btn btn-xs btn-white"><i class="fa fa-file-pdf-o" aria-hidden="true"></i> @localizer["EvidencePdf"]</a>
+                        <a asp-action="ExportRounds" asp-route-id="@watch.Id" class="btn btn-xs btn-white"><i class="fa fa-download" aria-hidden="true"></i> @localizer["ExportCsv"]</a></div></div>
+                <div class="ibox-content">
+                    <dl class="dl-horizontal">
+                        <dt>@localizer["WatchType"]</dt><dd>@view.Type?.Name</dd>
+                        <dt>@localizer["Source"]</dt>
+                        <dd>@localizer["WatchSource" + ((FireWatchSource)watch.Source)]
+                            @if (!string.IsNullOrEmpty(watch.RmsPermitId)) { <a asp-controller="RecordPermits" asp-action="Details" asp-route-id="@watch.RmsPermitId">@localizer["OpenPermit"]</a> }
+                            @if (!string.IsNullOrEmpty(watch.FireImpairmentId)) { <a asp-action="Impairment" asp-route-id="@watch.FireImpairmentId">@localizer["OpenImpairment"]</a> }
+                            @if (watch.CallId.HasValue) { <a asp-controller="Dispatch" asp-action="ViewCall" asp-route-callId="@watch.CallId">@localizer["OpenCall"]</a> }</dd>
+                        <dt>@localizer["Area"]</dt><dd>@watch.Area</dd>
+                        @if (!string.IsNullOrWhiteSpace(watch.OperatorUserId)) { <dt>@localizer["HotWorkOperator"]</dt><dd>@Name(watch.OperatorUserId)</dd> }
+                        <dt>@localizer["ClockStartsAt"]</dt><dd>@time.Format(watch.StartedOn)</dd>
+                        <dt>@localizer["WatchEndsAt"]</dt><dd>@(watch.MinimumEndOn.HasValue ? time.Format(watch.MinimumEndOn) : localizer["OpenEnded"].Value)</dd>
+                        @if (watch.MonitoringEndOn.HasValue) { <dt>@localizer["MonitoringEndsAt"]</dt><dd>@time.Format(watch.MonitoringEndOn)</dd> }
+                        <dt>@localizer["RoundInterval"]</dt><dd>@string.Format(localizer["MinutesValue"].Value, watch.RoundIntervalMinutes)</dd>
+                        <dt>@localizer["NextRoundDue"]</dt><dd>@(watch.NextRoundDueOn.HasValue ? time.Format(watch.NextRoundDueOn) : localizer["MonitoringDone"].Value)</dd>
+                        <dt>@localizer["Rounds"]</dt><dd>@watch.Rounds · @string.Format(localizer["MissedCount"].Value, watch.MissedRounds)</dd>
+                        @if (watch.ClosedOn.HasValue) { <dt>@localizer["ClosedOn"]</dt><dd>@time.Format(watch.ClosedOn) · @Name(watch.ClosedBy)</dd> }
+                    </dl>
+                    @if (state == FireWatchState.Active)
+                    {
+                        @if (view.CanClose)
+                        {
+                            <form asp-action="WatchCommand" method="post" style="display:inline"><input type="hidden" name="id" value="@watch.Id" /><input type="hidden" name="revision" value="@watch.Revision" /><input type="hidden" name="command" value="close" /><button type="submit" class="btn btn-primary">@localizer["CloseWatch"]</button></form>
+                        }
+                        else if (view.IsWatcher || view.CanManage)
+                        {
+                            <p class="text-muted">@localizer["CloseAfterMonitoring"]</p>
+                        }
+                        @if (view.CanManage)
+                        {
+                            <form asp-action="WatchCommand" method="post" style="display:inline"><input type="hidden" name="id" value="@watch.Id" /><input type="hidden" name="revision" value="@watch.Revision" /><input type="hidden" name="command" value="cancel" /><button type="submit" class="btn btn-white">@localizer["CancelWatch"]</button></form>
+                        }
+                    }
+                </div>
+            </div>
+            <div class="ibox">
+                <div class="ibox-title"><h5>@localizer["Watchers"]</h5></div>
+                <div class="ibox-content">
+                    @if (state == FireWatchState.Active && active.Count == 0) { <p><span class="label label-warning">@localizer["NoWatcher"]</span></p> }
+                    <ul class="list-unstyled">
+                        @foreach (var watcher in active)
+                        {
+                            <li><i class="fa @(watcher.AcceptedOn.HasValue ? "fa-user text-navy" : "fa-user-o text-muted")" aria-hidden="true"></i> @Name(watcher.UserId) <small class="text-muted">@(watcher.AcceptedOn.HasValue ? localizer["Accepted"].Value + " " + time.Format(watcher.AcceptedOn) : localizer["AwaitingAcceptance"].Value)@(string.IsNullOrEmpty(watcher.HandoverFromUserId) ? "" : " · " + string.Format(localizer["HandoverFrom"].Value, Name(watcher.HandoverFromUserId)))</small></li>
+                        }
+                    </ul>
+                    @if (state == FireWatchState.Active && (view.IsWatcher || view.CanManage))
+                    {
+                        <form asp-action="WatchCommand" method="post" class="form-inline m-t-sm">
+                            <input type="hidden" name="id" value="@watch.Id" /><input type="hidden" name="revision" value="@watch.Revision" />
+                            <select name="userId" class="form-control input-sm" aria-label="@localizer["Member"]">@foreach (var member in Model.Members) { <option value="@member.Value">@member.Text</option> }</select>
+                            @if (view.IsWatcher) { <button type="submit" name="command" value="handover" class="btn btn-white btn-sm">@localizer["HandOver"]</button> }
+                            @if (view.CanManage) { <button type="submit" name="command" value="assign" class="btn btn-white btn-sm">@localizer["AssignWatcher"]</button> }
+                        </form>
+                    }
+                </div>
+            </div>
+            @if (view.Checkpoints.Count > 0)
+            {
+                <div class="ibox">
+                    <div class="ibox-title"><h5>@localizer["Checkpoints"]</h5></div>
+                    <div class="ibox-content">
+                        <ol>@foreach (var checkpoint in view.Checkpoints) { <li>@checkpoint.Name @if (!string.IsNullOrEmpty(checkpoint.LabelId) && view.LabelCodes.TryGetValue(checkpoint.LabelId, out var code)) { <small class="text-muted"><i class="fa fa-qrcode" aria-hidden="true"></i> @code</small> }</li> }</ol>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

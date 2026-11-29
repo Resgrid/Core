@@ -62,6 +62,8 @@ namespace Resgrid.Tests.AdminAssist
 		[TestCase("credential-expiry", "qualificationsExpiring30Days", 1, 0)]
 		[TestCase("checklist-overdue", "overdueChecklistCount", 1, 0)]
 		[TestCase("equipment-holds", "activeSafetyHoldCount", 1, 0)]
+		[TestCase("impairment-over-threshold", "impairmentsNeedingMeasure", 1, 0)]
+		[TestCase("watch-without-watcher", "watchesWithoutWatcher", 1, 0)]
 		[TestCase("stock-expiry", "stockExpiring30Days", 1, 0)]
 		[TestCase("workflow-failures", "failedWorkflowCount", 1, 0)]
 		[TestCase("record-review", "overdueRecordReviewCount", 1, 0)]

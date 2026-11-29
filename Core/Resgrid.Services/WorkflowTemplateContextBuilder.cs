@@ -872,6 +872,37 @@ namespace Resgrid.Services
 					scriptObject["contract"] = contract;
 					break;
 				}
+				case WorkflowTriggerEventType.AssetServiceDue:
+				case WorkflowTriggerEventType.AssetServiceFailed:
+				{
+					var assetEvent = TryDeserialize<RecordsWorkflowEvent>(eventPayloadJson);
+					var assetPayload = JObject.Parse(Resgrid.Model.Readiness.AssetLifecycleWorkflowPayload.Routing(assetEvent?.Payload ?? new JObject()));
+					var service = new ScriptObject();
+					foreach (var pair in Resgrid.Model.Readiness.AssetLifecycleWorkflowPayload.Variables) service[pair.Variable] = ToScriptValue(assetPayload[pair.Property]);
+					var assetId = assetPayload["AssetId"]?.Value<string>();
+					service["url"] = string.IsNullOrWhiteSpace(assetId) ? string.Empty : $"{(Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/')}/User/AssetLifecycle/Asset/{assetId}";
+					scriptObject["asset_service"] = service;
+					break;
+				}
+				case WorkflowTriggerEventType.FireImpairmentOpened:
+				case WorkflowTriggerEventType.FireImpairmentThresholdExceeded:
+				case WorkflowTriggerEventType.FireImpairmentRestored:
+				case WorkflowTriggerEventType.FireWatchStarted:
+				case WorkflowTriggerEventType.FireWatchRoundMissed:
+				case WorkflowTriggerEventType.FireWatchClosed:
+				{
+					var fireEvent = TryDeserialize<RecordsWorkflowEvent>(eventPayloadJson);
+					var firePayload = JObject.Parse(Resgrid.Model.FireProtection.FireProtectionWorkflowPayload.Routing(fireEvent?.Payload ?? new JObject()));
+					var fireBaseUrl = (Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/');
+					var impairmentTrigger = Resgrid.Model.FireProtection.FireProtectionWorkflowPayload.ImpairmentTriggers.Contains((int)eventType);
+					var fire = new ScriptObject();
+					foreach (var pair in impairmentTrigger ? Resgrid.Model.FireProtection.FireProtectionWorkflowPayload.ImpairmentVariables : Resgrid.Model.FireProtection.FireProtectionWorkflowPayload.WatchVariables)
+						fire[pair.Variable] = ToScriptValue(firePayload[pair.Property]);
+					var fireId = firePayload[impairmentTrigger ? "ImpairmentId" : "WatchId"]?.Value<string>();
+					fire["url"] = string.IsNullOrWhiteSpace(fireId) ? string.Empty : $"{fireBaseUrl}/User/FireProtection/{(impairmentTrigger ? "Impairment" : "Watch")}/{fireId}";
+					scriptObject[impairmentTrigger ? "impairment" : "fire_watch"] = fire;
+					break;
+				}
 				case WorkflowTriggerEventType.AdminAssistFindingOpened:
 				case WorkflowTriggerEventType.AdminAssistFindingResolved:
 				case WorkflowTriggerEventType.AdminAssistFindingReopened:
@@ -898,14 +929,17 @@ namespace Resgrid.Services
 				case WorkflowTriggerEventType.WorkOrderSlaBreached:
 				case WorkflowTriggerEventType.WorkOrderVendorChargeChanged:
 				case WorkflowTriggerEventType.WorkOrderPolicyChanged:
+				case WorkflowTriggerEventType.WorkOrderFailureReviewResolved:
 
 				{
 					var orderEvent = TryDeserialize<RecordsWorkflowEvent>(eventPayloadJson);
 					var payload = orderEvent?.Payload ?? new JObject(); var order = new ScriptObject();
 					foreach (var pair in Resgrid.Model.WorkOrders.WorkOrderWorkflowPayload.Variables) order[pair.Variable] = ToScriptValue(payload[pair.Property]);
 					// A JSON null still yields a token, so route off the parsed identifier rather than token presence.
-					var policyId = payload["PolicyId"]?.Value<int?>(); var routedOrderId = payload["WorkOrderId"]?.Value<int?>(); var routedRecurrenceId = payload["RecurrenceId"]?.Value<int?>();
-					order["url"] = $"{(Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/')}/User/WorkOrders/{(policyId.HasValue ? "Policy" : routedOrderId.HasValue ? "Detail/" + routedOrderId.Value : routedRecurrenceId.HasValue ? "Recurrence/" + routedRecurrenceId.Value : string.Empty)}";
+					// The routed identifiers are GUID text (WorkOrderWorkflowPayload.Routing); reading them as numbers threw for every real event.
+					string RoutedId(string field) => payload[field]?.Type == JTokenType.String && Guid.TryParseExact(payload[field].Value<string>(), "D", out var routed) ? routed.ToString("D") : null;
+					var policyId = RoutedId("PolicyId"); var routedOrderId = RoutedId("WorkOrderId"); var routedRecurrenceId = RoutedId("RecurrenceId");
+					order["url"] = $"{(Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/')}/User/WorkOrders/{(policyId != null ? "Policy" : routedOrderId != null ? "Detail/" + routedOrderId : routedRecurrenceId != null ? "Recurrence/" + routedRecurrenceId : RoutedId("FailureIntentId") != null ? "FailureReview" : string.Empty)}";
 					scriptObject["work_order"] = order;
 					scriptObject["protection"] = new ScriptObject { ["is_redacted"] = true, ["redacted_fields"] = ToScriptValue(new JArray("Title")), ["catalog_version"] = Resgrid.Model.WorkOrders.WorkOrderTables.OperationsCatalogVersion };
 					break;

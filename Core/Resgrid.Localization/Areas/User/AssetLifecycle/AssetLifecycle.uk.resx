@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="EquipmentService" xml:space="preserve"><value>Обслуговування обладнання</value></data>
+  <data name="IndexSubtitle" xml:space="preserve"><value>Вимоги до обслуговування та строки для вогнегасників та іншого протипожежного обладнання об’єкта</value></data>
+  <data name="Classes" xml:space="preserve"><value>Класи обладнання</value></data>
+  <data name="NoClasses" xml:space="preserve"><value>Класів обладнання ще немає. Додайте клас із шаблону.</value></data>
+  <data name="AddClass" xml:space="preserve"><value>Додати клас обладнання</value></data>
+  <data name="Preset" xml:space="preserve"><value>Шаблон</value></data>
+  <data name="InventoryItems" xml:space="preserve"><value>Позиції інвентарю</value></data>
+  <data name="InventoryItemsHelp" xml:space="preserve"><value>Кожна одиниця майна з серійним номером цих позицій належить до класу. Утримуйте Ctrl або Cmd, щоб вибрати кілька.</value></data>
+  <data name="ItemCount" xml:space="preserve"><value>позицій: {0}</value></data>
+  <data name="RequirementCount" xml:space="preserve"><value>вимог: {0}</value></data>
+  <data name="ItemCountOne" xml:space="preserve"><value>{0} позиція</value></data>
+  <data name="RequirementCountOne" xml:space="preserve"><value>{0} вимога</value></data>
+  <data name="DueList" xml:space="preserve"><value>Настає строк і прострочені</value></data>
+  <data name="NothingDue" xml:space="preserve"><value>Немає нічого, для чого настав строк, простроченого чи непройденого.</value></data>
+  <data name="DueHelp" xml:space="preserve"><value>Вимога враховується для одиниці майна лише після того, як хтось підтвердить, що вона застосовується; непідтверджені вимоги ніколи не показуються як такі, для яких настав строк.</value></data>
+  <data name="DueMore" xml:space="preserve"><value>Показано перші {0} з {1} записів до виконання. Відкрийте клас, щоб побачити всі його одиниці майна.</value></data>
+  <data name="Asset" xml:space="preserve"><value>Одиниця майна</value></data>
+  <data name="Assets" xml:space="preserve"><value>Одиниці майна</value></data>
+  <data name="Location" xml:space="preserve"><value>Місце зберігання</value></data>
+  <data name="Requirement" xml:space="preserve"><value>Вимога</value></data>
+  <data name="Requirements" xml:space="preserve"><value>Вимоги до обслуговування</value></data>
+  <data name="NextDue" xml:space="preserve"><value>Наступний строк</value></data>
+  <data name="Status" xml:space="preserve"><value>Стан</value></data>
+  <data name="Truncated" xml:space="preserve"><value>Показано лише перші 2000 одиниць майна.</value></data>
+  <data name="Register" xml:space="preserve"><value>Реєстр обладнання (CSV)</value></data>
+  <data name="NoAssets" xml:space="preserve"><value>Одиниць майна з серійними номерами для цих позицій ще немає.</value></data>
+  <data name="Select" xml:space="preserve"><value>Вибрати</value></data>
+  <data name="Unconfirmed" xml:space="preserve"><value>Не підтверджено</value></data>
+  <data name="NotApplicable" xml:space="preserve"><value>Не застосовується</value></data>
+  <data name="NoDateYet" xml:space="preserve"><value>Дати ще немає</value></data>
+  <data name="ConfirmFor" xml:space="preserve"><value>Підтвердити для вибраних одиниць майна:</value></data>
+  <data name="Applies" xml:space="preserve"><value>Застосовується</value></data>
+  <data name="AnchorOn" xml:space="preserve"><value>Виготовлення або останнє випробування</value></data>
+  <data name="LastServiceOn" xml:space="preserve"><value>Останнє обслуговування</value></data>
+  <data name="ConfirmSelected" xml:space="preserve"><value>Підтвердити</value></data>
+  <data name="ConfirmHelp" xml:space="preserve"><value>Використовуйте дату з мітки або бирки. Цикл від виготовлення (наприклад, гідравлічне випробування) потребує дати виготовлення або останнього випробування.</value></data>
+  <data name="ContractorImport" xml:space="preserve"><value>Імпорт обслуговування від підрядника</value></data>
+  <data name="ImportHelp" xml:space="preserve"><value>CSV-файл із рядком заголовків: asset (мітка або серійний номер), service (код вимоги), date (yyyy-mm-dd), result (pass, fail, serviced, replaced, missing), vendor, technician, tag number. Спершу перевірте попередній перегляд, потім імпортуйте коректні рядки.</value></data>
+  <data name="ImportFile" xml:space="preserve"><value>Файл CSV</value></data>
+  <data name="ImportPaste" xml:space="preserve"><value>Або вставте рядки</value></data>
+  <data name="ImportPreview" xml:space="preserve"><value>Попередній перегляд</value></data>
+  <data name="ImportCommit" xml:space="preserve"><value>Імпортувати рядки: {0}</value></data>
+  <data name="ImportSummary" xml:space="preserve"><value>Готово рядків: {0}, з проблемами: {1}.</value></data>
+  <data name="Line" xml:space="preserve"><value>Рядок</value></data>
+  <data name="PerformedOn" xml:space="preserve"><value>Виконано</value></data>
+  <data name="Result" xml:space="preserve"><value>Результат</value></data>
+  <data name="Problem" xml:space="preserve"><value>Проблема</value></data>
+  <data name="StartRoute" xml:space="preserve"><value>Почати маршрут</value></data>
+  <data name="RouteHelp" xml:space="preserve"><value>Пройдіть одну вимогу для всіх одиниць майна цього класу в одному місці зберігання та зареєструйте кожен результат за один сеанс.</value></data>
+  <data name="AllLocations" xml:space="preserve"><value>Усі місця зберігання</value></data>
+  <data name="Every" xml:space="preserve"><value>кожні {0} {1}</value></data>
+  <data name="EveryOneDays" xml:space="preserve"><value>щодня</value></data>
+  <data name="EveryOneMonths" xml:space="preserve"><value>щомісяця</value></data>
+  <data name="EveryOneYears" xml:space="preserve"><value>щороку</value></data>
+  <data name="Inactive" xml:space="preserve"><value>неактивна</value></data>
+  <data name="AddRequirement" xml:space="preserve"><value>Додати вимогу</value></data>
+  <data name="ClassSettings" xml:space="preserve"><value>Налаштування класу</value></data>
+  <data name="Name" xml:space="preserve"><value>Назва</value></data>
+  <data name="Kind" xml:space="preserve"><value>Вид</value></data>
+  <data name="Active" xml:space="preserve"><value>Активний</value></data>
+  <data name="Save" xml:space="preserve"><value>Зберегти</value></data>
+  <data name="Code" xml:space="preserve"><value>Код</value></data>
+  <data name="CodeHelp" xml:space="preserve"><value>Короткий код, який використовує імпорт підрядника, наприклад annual, 6-year або hydro-5.</value></data>
+  <data name="Interval" xml:space="preserve"><value>Інтервал</value></data>
+  <data name="Basis" xml:space="preserve"><value>Строк від</value></data>
+  <data name="Performer" xml:space="preserve"><value>Виконавець</value></data>
+  <data name="LeadDays" xml:space="preserve"><value>Днів попередження до строку</value></data>
+  <data name="AssetNotInAnyClass" xml:space="preserve"><value>Позиція цієї одиниці майна не входить до жодного класу обладнання.</value></data>
+  <data name="ServiceHistory" xml:space="preserve"><value>Історія обслуговування</value></data>
+  <data name="NoHistory" xml:space="preserve"><value>Обслуговування ще не зареєстровано.</value></data>
+  <data name="Vendor" xml:space="preserve"><value>Сервісна компанія</value></data>
+  <data name="Technician" xml:space="preserve"><value>Технік</value></data>
+  <data name="TagNumber" xml:space="preserve"><value>Номер бирки</value></data>
+  <data name="Source" xml:space="preserve"><value>Джерело</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>Наряд на роботи</value></data>
+  <data name="RecordService" xml:space="preserve"><value>Зареєструвати обслуговування</value></data>
+  <data name="Other" xml:space="preserve"><value>Інше</value></data>
+  <data name="CreateWorkOrderOnFail" xml:space="preserve"><value>Створити наряд на роботи, якщо перевірку не пройдено або одиниця відсутня</value></data>
+  <data name="Record" xml:space="preserve"><value>Зареєструвати</value></data>
+  <data name="Route" xml:space="preserve"><value>Маршрут</value></data>
+  <data name="RouteProgress" xml:space="preserve"><value>Зареєстровано {0} з {1}, не пройдено: {2}, відсутні: {3}</value></data>
+  <data name="RouteCompleted" xml:space="preserve"><value>Маршрут завершено {0}.</value></data>
+  <data name="RouteRunHelp" xml:space="preserve"><value>Реєструйте кожну одиницю майна, коли дійдете до неї. Непройдена перевірка тут не створює наряду на роботи; відкрийте одиницю майна, щоб створити його.</value></data>
+  <data name="Recorded" xml:space="preserve"><value>Зареєстровано</value></data>
+  <data name="CompleteRoute" xml:space="preserve"><value>Завершити маршрут</value></data>
+  <data name="ResultPass" xml:space="preserve"><value>Пройдено</value></data>
+  <data name="ResultFail" xml:space="preserve"><value>Не пройдено</value></data>
+  <data name="ResultServiced" xml:space="preserve"><value>Обслуговано</value></data>
+  <data name="ResultReplaced" xml:space="preserve"><value>Замінено</value></data>
+  <data name="ResultRelocated" xml:space="preserve"><value>Переміщено</value></data>
+  <data name="ResultMissing" xml:space="preserve"><value>Відсутнє</value></data>
+  <data name="ResultNotApplicable" xml:space="preserve"><value>Не застосовується</value></data>
+  <data name="StatusUnknown" xml:space="preserve"><value>Не підтверджено</value></data>
+  <data name="StatusOk" xml:space="preserve"><value>Справно</value></data>
+  <data name="StatusDueSoon" xml:space="preserve"><value>Незабаром строк</value></data>
+  <data name="StatusOverdue" xml:space="preserve"><value>Прострочено</value></data>
+  <data name="StatusFailed" xml:space="preserve"><value>Не пройдено</value></data>
+  <data name="KindExtinguisher" xml:space="preserve"><value>Переносні вогнегасники</value></data>
+  <data name="KindHoseCabinet" xml:space="preserve"><value>Пожежні шафи та стояки</value></data>
+  <data name="KindFireDoor" xml:space="preserve"><value>Протипожежні двері</value></data>
+  <data name="KindEmergencyLighting" xml:space="preserve"><value>Аварійне освітлення</value></data>
+  <data name="KindEyewashShower" xml:space="preserve"><value>Фонтанчики для промивання очей і аварійні душі</value></data>
+  <data name="KindAed" xml:space="preserve"><value>Автоматичні дефібрилятори</value></data>
+  <data name="KindSpillKit" xml:space="preserve"><value>Набори для ліквідації розливів</value></data>
+  <data name="KindGasDetector" xml:space="preserve"><value>Переносні газоаналізатори</value></data>
+  <data name="KindScba" xml:space="preserve"><value>Дихальні апарати</value></data>
+  <data name="KindOther" xml:space="preserve"><value>Інше обладнання</value></data>
+  <data name="UnitDays" xml:space="preserve"><value>дн.</value></data>
+  <data name="UnitMonths" xml:space="preserve"><value>міс.</value></data>
+  <data name="UnitYears" xml:space="preserve"><value>р.</value></data>
+  <data name="BasisFromLastService" xml:space="preserve"><value>Останнє обслуговування</value></data>
+  <data name="BasisFromAnchor" xml:space="preserve"><value>Виготовлення або останнє випробування (фіксований цикл)</value></data>
+  <data name="PerformerMember" xml:space="preserve"><value>Учасник</value></data>
+  <data name="PerformerContractor" xml:space="preserve"><value>Підрядник</value></data>
+  <data name="SourceManual" xml:space="preserve"><value>Введено вручну</value></data>
+  <data name="SourceRoute" xml:space="preserve"><value>Маршрут</value></data>
+  <data name="SourceCsvImport" xml:space="preserve"><value>Імпорт підрядника</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Не вдалося виконати запит.</value></data>
+  <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>Клас обладнання не знайдено.</value></data>
+  <data name="ErrorAssetNotFound" xml:space="preserve"><value>Одиницю майна не знайдено.</value></data>
+  <data name="ErrorAssetNotInClass" xml:space="preserve"><value>Одиниця майна не належить до цього класу обладнання.</value></data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve"><value>Одиниця майна не перебуває в локації цього маршруту.</value></data>
+  <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>Цю мітку або серійний номер має більше ніж одна одиниця майна.</value></data>
+  <data name="ErrorFutureTime" xml:space="preserve"><value>Дата не може бути в майбутньому.</value></data>
+  <data name="ErrorImportEmpty" xml:space="preserve"><value>Імпорт порожній або завеликий.</value></data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve"><value>Імпорт містить понад 5000 рядків. Розділіть його на менші файли.</value></data>
+  <data name="ErrorRegisterTooLarge" xml:space="preserve"><value>У цьому класі понад 20000 одиниць майна — забагато для одного реєстру. Розподіліть його позиції між меншими класами.</value></data>
+  <data name="ErrorAlreadyRecorded" xml:space="preserve"><value>Уже записано попереднім імпортом.</value></data>
+  <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>Рядок заголовків має містити стовпці asset, service і date.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Вміст форми недійсний.</value></data>
+  <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Технічне обслуговування не ввімкнено для цього підрозділу.</value></data>
+  <data name="ErrorPerformedOnInvalid" xml:space="preserve"><value>Дата обслуговування відсутня або недійсна.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>У вас немає дозволу на цю дію.</value></data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve"><value>Для цього потрібен Readiness Pro.</value></data>
+  <data name="ErrorRequirementCodeTaken" xml:space="preserve"><value>Інша вимога цього класу вже використовує цей код.</value></data>
+  <data name="ErrorRequirementNotFound" xml:space="preserve"><value>Вимогу не знайдено.</value></data>
+  <data name="ErrorResultInvalid" xml:space="preserve"><value>Результат не є одним зі значень pass, fail, serviced, replaced або missing.</value></data>
+  <data name="ErrorRouteCompleted" xml:space="preserve"><value>Маршрут уже завершено.</value></data>
+  <data name="ErrorRouteHasNoAssets" xml:space="preserve"><value>У цьому місці зберігання немає одиниць майна цього класу.</value></data>
+  <data name="ErrorRouteNotFound" xml:space="preserve"><value>Маршрут не знайдено.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Текстове поле задовге.</value></data>
+  <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>Ви не можете переглядати ці позиції інвентарю.</value></data>
+  <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>Не вдалося прочитати інвентар.</value></data>
+  <data name="ErrorImportInventoryTooLarge" xml:space="preserve"><value>У цьому класі більше активів, ніж імпорт може зіставити (20 000). Розділіть клас перед імпортом.</value></data>
+  <data name="ErrorCsvUnterminated" xml:space="preserve"><value>Поле в лапках не закрито, тому цей рядок не прочитано.</value></data>
+  <data name="ImportPreviewChanged" xml:space="preserve"><value>Текст імпорту змінився після попереднього перегляду. Перегляньте новий попередній перегляд, а потім імпортуйте.</value></data>
+  <data name="ImportNothingCommitted" xml:space="preserve"><value>Нічого не імпортовано: жоден рядок більше не дійсний. Перегляньте проблеми нижче.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>Імпортовано рядків: {0}; уже записано: {1}, відхилено: {2}.</value></data>
+  <data name="ImportPreviewShown" xml:space="preserve"><value>Показано перші 500 рядків і кожен рядок із проблемою (рядків у файлі: {0}).</value></data>
+  <data name="ItemNotListed" xml:space="preserve"><value>{0} (немає в списку позицій)</value></data>
+  <data name="DueIncomplete" xml:space="preserve"><value>Деякі класи мають більше одиниць майна, ніж читає цей список, тож він може показувати не всі одиниці до виконання. Відкрийте клас, щоб побачити всі його одиниці майна.</value></data>
+  <data name="WorkOrderNotCreated" xml:space="preserve"><value>Результат записано, але не вдалося створити коригувальний наряд на роботи.</value></data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve"><value>Створити наряд на роботи</value></data>
+  <data name="RecordNotAllowed" xml:space="preserve"><value>Для запису обслуговування потрібні Readiness Pro та дозвіл на керування нарядами на роботи або коригування запасів.</value></data>
+  <data name="RouteNoRequirement" xml:space="preserve"><value>Цей клас не має активної вимоги, яку виконують члени, тому маршрут не можна почати.</value></data>
+  <data name="RouteRecordedResults" xml:space="preserve"><value>Цей завершений маршрут показує результат, записаний для кожної одиниці майна.</value></data>
+  <data name="ErrorRecordingChanged" xml:space="preserve"><value>Цю форму вже збережено з іншими даними. Перезавантажте актив, щоб зареєструвати інше обслуговування.</value></data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve"><value>Маршрут може охоплювати щонайбільше 2000 активів. Виберіть місце з меншою кількістю активів.</value></data>
+  <data name="RouteTruncated" xml:space="preserve"><value>У цьому місці тепер понад 2000 активів, тому показано лише перші 2000, і маршрут не можна завершити. Почніть маршрут для меншого місця.</value></data>
+  <data name="ErrorCsvMalformed" xml:space="preserve"><value>У цьому рядку лапки стоять не на місці (вони можуть охоплювати лише ціле поле), тому рядок не прочитано.</value></data>
+  <data name="ErrorAssetChanged" xml:space="preserve"><value>Ця бирка або серійний номер більше не вказує на актив із попереднього перегляду, тому рядок не записано. Створіть попередній перегляд файлу ще раз.</value></data>
+  <data name="DuePage" xml:space="preserve"><value>Записи до виконання {0}–{1} з {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Попередня</value></data>
+  <data name="Next" xml:space="preserve"><value>Наступна</value></data>
+  <data name="IntervalUnit" xml:space="preserve"><value>Одиниця інтервалу</value></data>
+  <data name="ImportPreviewAll" xml:space="preserve"><value>Показати інші дійсні рядки ({0})</value></data>
+</root>

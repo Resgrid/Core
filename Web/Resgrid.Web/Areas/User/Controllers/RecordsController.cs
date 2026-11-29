@@ -1775,13 +1775,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			form.Evaluation = _typedValues.EvaluateRules(version.Schema, aggregate?.Values ?? new RecordValueSet());
 			if (definition?.Definition.TemplateKey != null)
 			{
-				var template = RecordTemplateCatalog.Find(definition.Definition.TemplateKey);
+				// The definition already names its template: resolve it even when its (unreviewed) pack is hidden from the gallery now.
+				var template = RecordTemplateCatalog.FindAny(definition.Definition.TemplateKey);
 				var profile = RecordTemplateCatalog.FindProfile(definition.Definition.JurisdictionProfileKey ?? "generic") ?? RecordTemplateCatalog.FindProfile("generic");
 				if (template != null && profile != null)
 				{
 					var rendering = RecordTemplatePacksService.Render(template, profile, profile.ProfileKey, profile.DefaultLocale);
 					form.ProvenanceStatement = rendering.ProvenanceStatement;
-					form.IsPreview = RecordTemplateCatalog.PackOf(template.Key)?.IsPreview ?? false;
+					form.IsPreview = RecordTemplateCatalog.PackOfAny(template.Key)?.IsPreview ?? false;
 				}
 			}
 			var groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId) ?? new List<DepartmentGroup>();

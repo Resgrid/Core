@@ -10521,4 +10521,114 @@
     <value>Öppna Workforce Pro-platserna från sidan för tillägget Workforce Pro och slå på medlemmar. Att slå av en medlem raderar aldrig något: medlemmens register blir skrivskyddade.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Feature.failure-review" xml:space="preserve">
+    <value>Felgranskning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.failure-review" xml:space="preserve">
+    <value>Äldre checklistfel som inte blev arbetsorder automatiskt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.failure-review" xml:space="preserve">
+    <value>Att aktivera Readiness Pro skapar aldrig en flod av arbetsorder eller tar enheter ur tjänst för gamla fel; en chef beslutar om varje.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.failure-review" xml:space="preserve">
+    <value>Öppna Felgranskning när Readiness Pro har aktiverats och skapa eller avfärda varje äldre fel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.asset-service-setup" xml:space="preserve">
+    <value>Inställning av utrustningsservice</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.asset-service-setup" xml:space="preserve">
+    <value>Scheman för årlig service, 6-årsservice och hydrostatiskt prov för varje brandsläckare eller annat serienumrerat exemplar av en artikel på en gång.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.asset-service-setup" xml:space="preserve">
+    <value>Hundratals brandsläckare får sina servicedatum utan att var och en ställs in för hand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.asset-service-setup" xml:space="preserve">
+    <value>Under Förebyggande underhåll väljer du Ställ in service för utrustning, artikeln och de tjänster typen behöver.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageFireProtection" xml:space="preserve">
+    <value>Hantera brandskydd</value>
+  </data>
+  <data name="PermissionHelp.ManageFireProtection" xml:space="preserve">
+    <value>Vem som kan hantera urdrifttagningar av brandskydd, bevakningstyper, kontrollpunktsetiketter och alla brandbevakningar (Readiness Pro). Utan inställning endast avdelningens administratörer; brandvakter sköter alltid sin egen bevakning.</value>
+  </data>
+  <data name="Feature.fire-protection-impairments" xml:space="preserve">
+    <value>Urdrifttagningar av brandskydd</value>
+  </data>
+  <data name="FeaturePurpose.fire-protection-impairments" xml:space="preserve">
+    <value>Anläggningar ur drift med samordnare, röd märklapp, aviseringar och en löpande 24-timmarsklocka för tid ur drift.</value>
+  </data>
+  <data name="FeatureValue.fire-protection-impairments" xml:space="preserve">
+    <value>Ingen urdrifttagning passerar 10 timmar per dygn utan brandbevakning eller annan åtgärd, och försäkringsbolaget och räddningstjänsten meddelas i tid.</value>
+  </data>
+  <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
+    <value>Under Beredskap, Brandskydd registrerar du varje urdrifttagning innan anläggningen stängs av, eller som en akut urdrifttagning.</value>
+  </data>
+  <data name="Feature.fire-watches" xml:space="preserve">
+    <value>Brandbevakningar</value>
+  </data>
+  <data name="FeaturePurpose.fire-watches" xml:space="preserve">
+    <value>Brandbevakningar med tidsatta ronder efter heta arbeten, under urdrifttagningar och i beredskap, med eskalering vid missade ronder.</value>
+  </data>
+  <data name="FeatureValue.fire-watches" xml:space="preserve">
+    <value>En missad rond når brandvakten, sedan arbetsledaren och kontrollrummet, och varje rond finns registrerad för försäkringsbolaget.</value>
+  </data>
+  <data name="FeatureSetup.fire-watches" xml:space="preserve">
+    <value>Lägg till förinställningarna för bevakningstyper, ställ in eskaleringsstegen för var och en och starta sedan en bevakning från ett tillstånd för heta arbeten eller en urdrifttagning.</value>
+  </data>
+  <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Kontrollpunktsetiketter</value>
+  </data>
+  <data name="FeaturePurpose.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>QR-etiketter längs en brandbevakningsrutt som brandvakten skannar vid varje rond.</value>
+  </data>
+  <data name="FeatureValue.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Ronderna visar att brandvakten gick rutten, inte bara att en ruta bockades för.</value>
+  </data>
+  <data name="FeatureSetup.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Skapa och skriv ut en etikett för varje kontrollpunkt, sätt upp dem på plats och lägg till dem när du startar en bevakning.</value>
+  </data>
+  <data name="Permission.RecordInventoryUsage" xml:space="preserve">
+    <value>Registrera lageranvändning</value>
+  </data>
+  <data name="PermissionHelp.RecordInventoryUsage" xml:space="preserve">
+    <value>Vem som kan registrera förbrukningsmaterial som tagits från en lagerplats de når, på webben eller i appen. Utan inställning alla medlemmar; Justera lager täcker det också.</value>
+  </data>
+  <data name="Feature.equipment-service" xml:space="preserve">
+    <value>Utrustningsservice</value>
+  </data>
+  <data name="FeaturePurpose.equipment-service" xml:space="preserve">
+    <value>Servicekrav och förfallodatum för brandsläckare och annan brandskyddsutrustning på anläggningen, med rutter och entreprenörsimport.</value>
+  </data>
+  <data name="FeatureValue.equipment-service" xml:space="preserve">
+    <value>Varje brandsläckares månatliga, årliga, 6-åriga och hydrostatiska datum i en lista för försäkringsbolaget och brandinspektören.</value>
+  </data>
+  <data name="FeatureSetup.equipment-service" xml:space="preserve">
+    <value>Under Beredskap, Utrustningsservice lägger du till en klass från en förinställning, länkar inventarieartiklarna och bekräftar varje krav på utrustningsenheterna.</value>
+  </data>
+  <data name="Rule.impairment-over-threshold" xml:space="preserve">
+    <value>Urdrifttagning över gränsvärdet utan åtgärd</value>
+  </data>
+  <data name="RuleWhy.impairment-over-threshold" xml:space="preserve">
+    <value>En brandskyddsanläggning har varit ur drift längre än sitt gränsvärde under de senaste 24 timmarna och ingen brandbevakning, utrymning eller annan godkänd åtgärd är registrerad.</value>
+  </data>
+  <data name="RuleNext.impairment-over-threshold" xml:space="preserve">
+    <value>Öppna urdrifttagningen och starta en brandbevakning eller registrera åtgärden som finns på plats.</value>
+  </data>
+  <data name="Rule.watch-without-watcher" xml:space="preserve">
+    <value>Brandbevakning utan brandvakt</value>
+  </data>
+  <data name="RuleWhy.watch-without-watcher" xml:space="preserve">
+    <value>En aktiv brandbevakning har ingen brandvakt som har accepterat den, så ingen går ronderna och missade ronder går direkt till arbetsledaren.</value>
+  </data>
+  <data name="RuleNext.watch-without-watcher" xml:space="preserve">
+    <value>Öppna bevakningen och tilldela en brandvakt, eller avbryt den om den inte längre behövs.</value>
+  </data>
 </root>

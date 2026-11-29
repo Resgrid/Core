@@ -64,6 +64,34 @@ namespace Resgrid.Workers.Framework.Logic
 				}
 				catch (Exception ex) { Logging.LogError($"Inventory scheduled report delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "Inventory scheduled report delivery failed."); }
 			}
+			// Industrial ERT G11 MR2 (17): the ERT management report, counts only, for Readiness Pro departments.
+			if (item?.ScheduledTask?.Data == "17")
+			{
+				try
+				{
+					if (item.Department?.DepartmentId != item.ScheduledTask.DepartmentId || !ConfigHelper.CanTransmit(item.ScheduledTask.DepartmentId)) return Tuple.Create(false, "ERT management report delivery is unavailable.");
+					using var scope = Bootstrapper.GetKernel().BeginLifetimeScope();
+					var notification = await scope.Resolve<IErtManagementReportService>().BuildScheduledAsync(item.ScheduledTask);
+					// A refused send (no attachment, provider rejection) is a failed run, retried; only a delivered report logs the occurrence.
+					if (!await _emailService.SendReportDeliveryAsync(notification, item.ScheduledTask.DepartmentId, $"{SystemBehaviorConfig.ResgridBaseUrl}/User/ErtReport/Index", notification.Subject))
+						return Tuple.Create(false, "ERT management report delivery failed.");
+					await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask);
+					return Tuple.Create(true, "");
+				}
+				catch (Resgrid.Model.WorkOrders.WorkOrderException ex) when (ex.StatusCode is 402 or 403)
+				{
+					// No Readiness Pro or the subscriber can no longer receive it: log the occurrence so it is not retried. The skip only
+					// succeeds once that log is written; a failed write is a failed run (retried), never an exception out of Process.
+					try { await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask); }
+					catch (Exception logEx)
+					{
+						Logging.LogException(logEx, $"ERT management report skip could not be logged for scheduled task {item.ScheduledTask.ScheduledTaskId} in department {item.ScheduledTask.DepartmentId}.");
+						return Tuple.Create(false, "ERT management report skip could not be logged.");
+					}
+					return Tuple.Create(true, "ERT management report skipped: " + ex.Code);
+				}
+				catch (Exception ex) { Logging.LogError($"ERT management report delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "ERT management report delivery failed."); }
+			}
 			// Only a static PDF notice and authenticated link leave the system. No checklist data is emailed.
 			if (item?.ScheduledTask?.Data is "4" or "5")
 			{

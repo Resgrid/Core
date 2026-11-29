@@ -10521,4 +10521,114 @@
     <value>Apra i posti Workforce Pro dalla pagina del componente Workforce Pro e attivi i membri. Disattivare un membro non elimina mai un registro: i suoi registri diventano di sola lettura.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Feature.failure-review" xml:space="preserve">
+    <value>Revisione guasti</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.failure-review" xml:space="preserve">
+    <value>Guasti meno recenti delle checklist non trasformati automaticamente in ordini di lavoro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.failure-review" xml:space="preserve">
+    <value>Attivare Readiness Pro non genera mai una valanga di ordini di lavoro né mette fuori servizio unità per guasti vecchi; un responsabile decide ciascuno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.failure-review" xml:space="preserve">
+    <value>Dopo aver attivato Readiness Pro, apri Revisione guasti e crea o ignora ogni guasto meno recente.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.asset-service-setup" xml:space="preserve">
+    <value>Impostazione della manutenzione attrezzature</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.asset-service-setup" xml:space="preserve">
+    <value>Piani di manutenzione annuale, sessennale e idrostatica per ogni estintore o altro esemplare serializzato di un articolo in un colpo solo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.asset-service-setup" xml:space="preserve">
+    <value>Centinaia di estintori ricevono le scadenze di manutenzione senza impostarli uno per uno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.asset-service-setup" xml:space="preserve">
+    <value>In Manutenzione preventiva scegli Imposta la manutenzione delle attrezzature, poi l'articolo e i servizi necessari al suo tipo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageFireProtection" xml:space="preserve">
+    <value>Gestire la protezione antincendio</value>
+  </data>
+  <data name="PermissionHelp.ManageFireProtection" xml:space="preserve">
+    <value>Chi può gestire le messe fuori servizio antincendio, i tipi di sorveglianza, le etichette dei punti di controllo e qualsiasi sorveglianza antincendio (Readiness Pro). Senza impostazione, solo gli amministratori del dipartimento; i sorveglianti gestiscono sempre la propria sorveglianza.</value>
+  </data>
+  <data name="Feature.fire-protection-impairments" xml:space="preserve">
+    <value>Messe fuori servizio antincendio</value>
+  </data>
+  <data name="FeaturePurpose.fire-protection-impairments" xml:space="preserve">
+    <value>Impianti fuori servizio con coordinatore, cartellino rosso, notifiche e un conteggio mobile del fuori servizio sulle 24 ore.</value>
+  </data>
+  <data name="FeatureValue.fire-protection-impairments" xml:space="preserve">
+    <value>Nessuna messa fuori servizio supera le 10 ore al giorno senza una sorveglianza antincendio o un’altra misura, e l’assicuratore e i vigili del fuoco vengono avvisati in tempo.</value>
+  </data>
+  <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
+    <value>In Prontezza operativa, Protezione antincendio, registra ogni messa fuori servizio prima di disattivare l’impianto, oppure come messa fuori servizio di emergenza.</value>
+  </data>
+  <data name="Feature.fire-watches" xml:space="preserve">
+    <value>Sorveglianze antincendio</value>
+  </data>
+  <data name="FeaturePurpose.fire-watches" xml:space="preserve">
+    <value>Sorveglianze antincendio con ronde a intervalli dopo i lavori a caldo, durante le messe fuori servizio e come presidio, con escalation delle ronde saltate.</value>
+  </data>
+  <data name="FeatureValue.fire-watches" xml:space="preserve">
+    <value>Una ronda saltata raggiunge il sorvegliante, poi il supervisore e la sala controllo, e ogni ronda resta registrata per l’assicuratore.</value>
+  </data>
+  <data name="FeatureSetup.fire-watches" xml:space="preserve">
+    <value>Aggiungi le preimpostazioni dei tipi di sorveglianza, imposta i livelli di escalation di ciascuno, poi avvia una sorveglianza da un permesso di lavoro a caldo o da una messa fuori servizio.</value>
+  </data>
+  <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Etichette dei punti di controllo</value>
+  </data>
+  <data name="FeaturePurpose.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Etichette QR lungo un percorso di sorveglianza antincendio che il sorvegliante scansiona a ogni ronda.</value>
+  </data>
+  <data name="FeatureValue.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Le ronde dimostrano che il sorvegliante ha percorso il tragitto, non solo che è stata spuntata una casella.</value>
+  </data>
+  <data name="FeatureSetup.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Crea e stampa un’etichetta per ogni punto di controllo, fissale in sito e aggiungile quando avvii una sorveglianza.</value>
+  </data>
+  <data name="Permission.RecordInventoryUsage" xml:space="preserve">
+    <value>Registrare l’utilizzo dell’inventario</value>
+  </data>
+  <data name="PermissionHelp.RecordInventoryUsage" xml:space="preserve">
+    <value>Chi può registrare i materiali di consumo utilizzati da un’ubicazione a cui ha accesso, sul web o nell’app. Senza impostazione, tutti i membri; anche Rettifica inventario lo consente.</value>
+  </data>
+  <data name="Feature.equipment-service" xml:space="preserve">
+    <value>Manutenzione attrezzature</value>
+  </data>
+  <data name="FeaturePurpose.equipment-service" xml:space="preserve">
+    <value>Requisiti di manutenzione e scadenze di estintori e altre attrezzature antincendio del sito, con giri e importazione della ditta esterna.</value>
+  </data>
+  <data name="FeatureValue.equipment-service" xml:space="preserve">
+    <value>Le date mensili, annuali, sessennali e dei collaudi idrostatici di ogni estintore in un unico elenco per l’assicuratore e l’ispettore antincendio.</value>
+  </data>
+  <data name="FeatureSetup.equipment-service" xml:space="preserve">
+    <value>In Prontezza operativa, Manutenzione attrezzature, aggiungi una classe da una preimpostazione, collega gli articoli di inventario e conferma ogni requisito sui beni.</value>
+  </data>
+  <data name="Rule.impairment-over-threshold" xml:space="preserve">
+    <value>Messa fuori servizio oltre la soglia senza misura</value>
+  </data>
+  <data name="RuleWhy.impairment-over-threshold" xml:space="preserve">
+    <value>Un impianto antincendio è rimasto fuori servizio oltre la sua soglia nelle ultime 24 ore e non è registrata alcuna sorveglianza antincendio, evacuazione o altra misura approvata.</value>
+  </data>
+  <data name="RuleNext.impairment-over-threshold" xml:space="preserve">
+    <value>Apri la messa fuori servizio e avvia una sorveglianza antincendio o registra la misura attuata.</value>
+  </data>
+  <data name="Rule.watch-without-watcher" xml:space="preserve">
+    <value>Sorveglianza antincendio senza sorvegliante</value>
+  </data>
+  <data name="RuleWhy.watch-without-watcher" xml:space="preserve">
+    <value>Una sorveglianza antincendio attiva non ha alcun sorvegliante che l’abbia accettata, quindi nessuno esegue le ronde e quelle saltate arrivano direttamente al supervisore.</value>
+  </data>
+  <data name="RuleNext.watch-without-watcher" xml:space="preserve">
+    <value>Apri la sorveglianza e assegna un sorvegliante, oppure annullala se non serve più.</value>
+  </data>
 </root>

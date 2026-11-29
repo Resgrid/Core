@@ -110,26 +110,98 @@ namespace Resgrid.Services
             {
                 var intent = await _store.GetAsync<WorkOrderFailureIntent>(departmentId, intentId);
                 if (intent == null || intent.ProcessedOn.HasValue) return;
+                // RF-4: an old failure never becomes an unattended work order or hold; it waits for the review queue.
+                if (FailureIntentAging.IsStale(intent, Now)) { result.Stale++; return; }
                 var completion = _checklists == null ? null : await _checklists.GetAsync<ChecklistCompletion>(departmentId, intent.CompletionId);
                 // A submitted failure requires prompt restriction even while its independent checklist witness is pending.
-                if ((completion == null || completion.State != (int)ChecklistRunState.Submitted && completion.State != (int)ChecklistRunState.AwaitingWitness) || completion.VersionId != intent.VersionId) { result.Deferred++; return; }
+                if (!FailureSourceCurrent(intent, completion)) { result.Deferred++; return; }
                 var owner = new ChecklistActor { DepartmentId = departmentId, UserId = intent.AuthorizedBy };
-                var unit = intent.TargetType == (int)ChecklistTargetType.Unit && int.TryParse(intent.TargetId, out var u) ? (int?)u : null;
-                var target = await AutomatedTargetAsync(owner, unit, intent.TargetGroupId, intent.TargetType == (int)ChecklistTargetType.InventoryAsset ? intent.TargetId : null);
-                var request = MaintenanceIdentity("failure:" + departmentId + ":" + intent.CompletionId + ":" + intent.ItemId);
-                var order = await _store.RequestAsync(departmentId, request);
-                if (order == null)
-                {
-                    order = New<WorkOrder>(new ChecklistActor { DepartmentId = departmentId, UserId = completion.CreatedBy });
-                    order.RequestId = request; await NumberAsync(order, departmentId);
-                    order.SourceType = 1; order.SourceChecklistCompletionId = intent.CompletionId; order.SourceChecklistItemId = intent.ItemId; order.SourceOccurrenceId = intent.OccurrenceId;
-                    order.Priority = intent.Priority; order.TargetUnitId = target.TargetUnitId; order.TargetGroupId = target.TargetGroupId; order.InventoryAssetId = target.InventoryAssetId;
-                    order.CurrencyCode = await DepartmentCurrencyAsync(departmentId);
-                    await PinSlaAsync(order); await _store.AllocateAsync(order); await RecordGeneratedCreationAsync(order); await EventAsync(order, WorkflowTriggerEventType.WorkOrderCreated, events); result.Generated++;
-                }
+                var order = await FailureOrderAsync(owner, intent, completion, events, result);
                 if (intent.HoldUnit && order.TargetUnitId.HasValue) { await CreateHoldAsync(owner, order, true, null, events, true); result.Held++; }
                 if (intent.HoldAsset && order.InventoryAssetId != null) { await CreateHoldAsync(owner, order, false, null, events, true); result.Held++; }
                 intent.WorkOrderId = order.Id; intent.ProcessedOn = Now; intent.UpdatedOn = Now; intent.Revision++; await _store.WriteAsync(intent);
+            });
+        }
+        private static bool FailureSourceCurrent(WorkOrderFailureIntent intent, ChecklistCompletion completion) =>
+            completion != null && (completion.State == (int)ChecklistRunState.Submitted || completion.State == (int)ChecklistRunState.AwaitingWitness) && completion.VersionId == intent.VersionId;
+        /// <summary>The failure's work order (idempotent per completion and item), routed by <paramref name="owner"/>'s rights. No holds.</summary>
+        private async Task<WorkOrder> FailureOrderAsync(ChecklistActor owner, WorkOrderFailureIntent intent, ChecklistCompletion completion, List<long> events, WorkOrderMaintenanceSweep result)
+        {
+            var departmentId = owner.DepartmentId;
+            var unit = intent.TargetType == (int)ChecklistTargetType.Unit && int.TryParse(intent.TargetId, out var u) ? (int?)u : null;
+            var target = await AutomatedTargetAsync(owner, unit, intent.TargetGroupId, intent.TargetType == (int)ChecklistTargetType.InventoryAsset ? intent.TargetId : null);
+            var request = MaintenanceIdentity("failure:" + departmentId + ":" + intent.CompletionId + ":" + intent.ItemId);
+            var order = await _store.RequestAsync(departmentId, request);
+            if (order != null) return order;
+            order = New<WorkOrder>(new ChecklistActor { DepartmentId = departmentId, UserId = completion.CreatedBy });
+            order.RequestId = request; await NumberAsync(order, departmentId);
+            order.SourceType = 1; order.SourceChecklistCompletionId = intent.CompletionId; order.SourceChecklistItemId = intent.ItemId; order.SourceOccurrenceId = intent.OccurrenceId;
+            order.Priority = intent.Priority; order.TargetUnitId = target.TargetUnitId; order.TargetGroupId = target.TargetGroupId; order.InventoryAssetId = target.InventoryAssetId;
+            order.CurrencyCode = await DepartmentCurrencyAsync(departmentId);
+            await PinSlaAsync(order); await _store.AllocateAsync(order); await RecordGeneratedCreationAsync(order); await EventAsync(order, WorkflowTriggerEventType.WorkOrderCreated, events); result.Generated++;
+            return order;
+        }
+        private const int FailureReviewPageSize = 50;
+        public async Task<WorkOrderFailureReviewPage> FailureReviewAsync(ChecklistActor actor, int page = 0)
+        {
+            RequireMaintenanceStore(); await RequireWriteAsync(actor);
+            // The skip is page * 50: a page past that range would overflow it (and read as page 0).
+            if (page < 0 || page > int.MaxValue / FailureReviewPageSize) throw new WorkOrderException(400, "InvalidInput");
+            if (!await _authorization.CanManageAsync(actor, null)) throw new WorkOrderException(403, "PermissionRequired");
+            var result = new WorkOrderFailureReviewPage { MaxAgeHours = Config.ReadinessProConfig.FailureIntentMaxAgeHours };
+            // Zero hours turns expiry off: nothing is stale, so the queue is empty.
+            var staleBefore = FailureIntentAging.StaleBefore(Now);
+            if (!staleBefore.HasValue) return result;
+            // Stale predicate, newest-first order and the page are applied in the query; one extra row says whether a next page exists.
+            result.Total = await _maintenance.CountStaleFailureIntentsAsync(actor.DepartmentId, staleBefore.Value);
+            var shown = await _maintenance.StaleFailureIntentsAsync(actor.DepartmentId, staleBefore.Value, page * FailureReviewPageSize, FailureReviewPageSize + 1);
+            result.HasMore = shown.Count > FailureReviewPageSize;
+            // Failures of one run share a completion (and often a unit): read each once per page.
+            var completions = new Dictionary<string, ChecklistCompletion>(StringComparer.Ordinal);
+            var units = new Dictionary<int, Unit>();
+            foreach (var intent in shown.Take(FailureReviewPageSize))
+            {
+                if (!completions.TryGetValue(intent.CompletionId, out var completion))
+                    completions[intent.CompletionId] = completion = _checklists == null ? null : await _checklists.GetAsync<ChecklistCompletion>(actor.DepartmentId, intent.CompletionId);
+                var unitId = intent.TargetType == (int)ChecklistTargetType.Unit && int.TryParse(intent.TargetId, out var u) ? (int?)u : null;
+                Unit unit = null;
+                if (unitId.HasValue && _maintenanceUnits != null && !units.TryGetValue(unitId.Value, out unit))
+                    units[unitId.Value] = unit = await _maintenanceUnits.GetUnitByIdAsync(unitId.Value);
+                result.Rows.Add(new WorkOrderFailureReviewRow
+                {
+                    IntentId = intent.Id, RecordedOn = intent.CreatedOn, CompletionId = intent.CompletionId, ItemId = intent.ItemId, TargetType = intent.TargetType, TargetId = intent.TargetId,
+                    TargetGroupId = intent.TargetGroupId, UnitId = unitId, UnitName = unit?.DepartmentId == actor.DepartmentId ? unit.Name : null, Priority = intent.Priority,
+                    HoldUnit = intent.HoldUnit, HoldAsset = intent.HoldAsset, CanCreate = FailureSourceCurrent(intent, completion)
+                });
+            }
+            return result;
+        }
+        public Task<string> ResolveFailureReviewAsync(ChecklistActor actor, string intentId, bool createWorkOrder)
+        {
+            if (!Guid.TryParseExact(intentId, "D", out _)) throw new WorkOrderException(404, "Unavailable");
+            RequireMaintenanceStore();
+            return TransactionAsync(actor, async events =>
+            {
+                var intent = await _store.GetAsync<WorkOrderFailureIntent>(actor.DepartmentId, intentId);
+                if (intent == null || intent.ProcessedOn.HasValue) throw new WorkOrderException(409, "FailureReviewResolved");
+                // A fresh intent still belongs to the unattended sweep (with its configured holds).
+                if (!FailureIntentAging.IsStale(intent, Now)) throw new WorkOrderException(409, "FailureReviewNotStale");
+                if (!await _authorization.CanManageAsync(actor, null) || !await _authorization.CanManageAsync(actor, intent.TargetGroupId)) throw new WorkOrderException(403, "PermissionRequired");
+                string orderId = null;
+                if (createWorkOrder)
+                {
+                    var completion = _checklists == null ? null : await _checklists.GetAsync<ChecklistCompletion>(actor.DepartmentId, intent.CompletionId);
+                    if (!FailureSourceCurrent(intent, completion)) throw new WorkOrderException(409, "FailureReviewSourceUnavailable");
+                    // Attended: routed by the reviewing manager's rights, and never a unit or asset hold for an old failure (R-D6).
+                    var order = await FailureOrderAsync(actor, intent, completion, events, new WorkOrderMaintenanceSweep());
+                    orderId = order.Id;
+                }
+                intent.WorkOrderId = orderId; intent.ProcessedOn = Now; intent.UpdatedOn = Now; intent.Revision++; await _store.WriteAsync(intent);
+                // Seal the audit first: an ADP department that cannot seal it rolls the decision back before any event is queued.
+                await ProtectedAuditAsync(actor, AuditLogTypes.WorkOrderFailureReviewResolved, intent.Id, createWorkOrder ? "FailureReviewCreated" : "FailureReviewDismissed",
+                    new { IntentId = intent.Id, intent.CompletionId, intent.ItemId, WorkOrderId = orderId, Created = createWorkOrder, RecordedOn = intent.CreatedOn });
+                await FailureReviewEventAsync(intent, orderId, events);
+                return orderId;
             });
         }
         public async Task<List<WorkOrderHoldView>> HoldsAsync(ChecklistActor actor, string orderId)
@@ -248,6 +320,40 @@ namespace Resgrid.Services
                 await ChangedAsync(actor, order, WorkOrderActivityType.SafetyReleased, events, input.Evidence);
                 await MaintenanceEventAsync(order, WorkflowTriggerEventType.WorkOrderSafetyHoldReleased, events, holdId: hold.Id); return true;
             }, safetyRelease: true);
+        }
+        /// <summary>
+        /// Every WorkOrder* audit type is readiness history (ReadinessHistoryFields.AuditTypes), whose Data ADP seals in an enrolled
+        /// department: insert the row first, then write Data through the protected-write path (the ActivityAsync and policy pattern).
+        /// </summary>
+        private async Task ProtectedAuditAsync(ChecklistActor actor, AuditLogTypes type, string objectId, string message, object data, bool successful = true)
+        {
+            var audit = await _audit.InsertAsync(new AuditLog { DepartmentId = actor.DepartmentId, ObjectDepartmentId = actor.DepartmentId, UserId = actor.UserId, ObjectId = objectId,
+                LogType = (int)type, LoggedOn = Now, Successful = successful, Message = message, ServerName = Environment.MachineName }, CancellationToken.None);
+            audit.Data = JsonConvert.SerializeObject(data);
+            var protection = await _write.Value.PrepareRecordsEntityWriteAsync(actor.DepartmentId, audit, null, audit.AuditLogId.ToString(CultureInfo.InvariantCulture), ReadinessHistoryFields.Audits, null, actor.GrantToken, actor.UserId, false);
+            if (protection?.Success != true || protection.IsProtected && !ProtectedDataEnvelope.HasEnvelopePrefix(audit.Data)) throw new WorkOrderException(403, "ProtectedDataRequired");
+            await _audit.UpdateAsync(audit, CancellationToken.None);
+        }
+        /// <summary>
+        /// Workflow trigger 298: routing facts only (ids, target, priority, outcome, when the failure was recorded); never the
+        /// checklist answers or the work-order text. AggregateId is the intent id (36 characters).
+        /// </summary>
+        private async Task FailureReviewEventAsync(WorkOrderFailureIntent intent, string orderId, List<long> events)
+        {
+            var unitId = intent.TargetType == (int)ChecklistTargetType.Unit && int.TryParse(intent.TargetId, out var u) ? (int?)u : null;
+            var entry = await _outbox.EnqueueAsync(intent.DepartmentId, "WorkOrders", new DomainEventEnvelope
+            {
+                EventName = nameof(WorkflowTriggerEventType.WorkOrderFailureReviewResolved), AggregateType = "WorkOrderFailureIntent", AggregateId = intent.Id,
+                AggregateVersion = intent.Revision, Trigger = WorkflowTriggerEventType.WorkOrderFailureReviewResolved, OccurredOn = Now,
+                Payload = new
+                {
+                    WorkOrderId = orderId, FailureIntentId = intent.Id, intent.CompletionId, intent.ItemId,
+                    Resolution = (int)(orderId == null ? FailureReviewResolution.Dismissed : FailureReviewResolution.WorkOrderCreated),
+                    RecordedOn = intent.CreatedOn, intent.Priority, TargetUnitId = unitId, intent.TargetGroupId,
+                    InventoryAssetId = intent.TargetType == (int)ChecklistTargetType.InventoryAsset ? intent.TargetId : null
+                }
+            });
+            events.Add(entry.DomainEventOutboxId);
         }
         private async Task MaintenanceEventAsync(WorkOrder order, WorkflowTriggerEventType trigger, List<long> events, string holdId = null, string recurrenceId = null)
         {

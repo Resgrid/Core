@@ -294,6 +294,8 @@ namespace Resgrid.Repositories.DataRepository
 			// Workforce Pro seats (PlanAddonTypes.WorkforcePro; member wellness and workplace exposure)
 			builder.RegisterType<WorkforceProSeatsRepository>().As<IWorkforceProSeatsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<WorkforceProAddonStatesRepository>().As<IWorkforceProAddonStatesRepository>().InstancePerLifetimeScope();
+			// Industrial ERT G3/G5 (M0424-M0426): the readiness registers (fire-protection impairments and watches, scan labels).
+			builder.RegisterType<ReadinessRowRepository>().As<IReadinessRowRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsAddonStatesRepository>().As<ILmsAddonStatesRepository>().InstancePerLifetimeScope();
 			// Training T3 part 2 (round 4C, M0367-M0370): annual plan, competency frameworks, training requests, report catalog, certification cycles
 			// Training T4 part 2 (round 5C, M0381-M0384): skill sheets, evaluations, task books, the skill notification digest

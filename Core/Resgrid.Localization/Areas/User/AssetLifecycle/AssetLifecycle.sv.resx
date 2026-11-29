@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="EquipmentService" xml:space="preserve"><value>Utrustningsservice</value></data>
+  <data name="IndexSubtitle" xml:space="preserve"><value>Servicekrav och förfallodatum för brandsläckare och annan brandskyddsutrustning på anläggningen</value></data>
+  <data name="Classes" xml:space="preserve"><value>Utrustningsklasser</value></data>
+  <data name="NoClasses" xml:space="preserve"><value>Inga utrustningsklasser än. Lägg till en från en förinställning.</value></data>
+  <data name="AddClass" xml:space="preserve"><value>Lägg till utrustningsklass</value></data>
+  <data name="Preset" xml:space="preserve"><value>Förinställning</value></data>
+  <data name="InventoryItems" xml:space="preserve"><value>Inventarieartiklar</value></data>
+  <data name="InventoryItemsHelp" xml:space="preserve"><value>Varje serienumrerad utrustningsenhet av dessa artiklar ingår i klassen. Håll ned Ctrl eller Cmd för att välja flera.</value></data>
+  <data name="ItemCount" xml:space="preserve"><value>{0} artiklar</value></data>
+  <data name="RequirementCount" xml:space="preserve"><value>{0} krav</value></data>
+  <data name="ItemCountOne" xml:space="preserve"><value>{0} artikel</value></data>
+  <data name="RequirementCountOne" xml:space="preserve"><value>{0} krav</value></data>
+  <data name="DueList" xml:space="preserve"><value>Förfaller och försenat</value></data>
+  <data name="NothingDue" xml:space="preserve"><value>Inget förfaller, är försenat eller underkänt.</value></data>
+  <data name="DueHelp" xml:space="preserve"><value>Ett krav räknas för en utrustningsenhet först när någon har bekräftat att det gäller; obekräftade krav visas aldrig som förfallna.</value></data>
+  <data name="DueMore" xml:space="preserve"><value>Visar de första {0} av {1} förfallande poster. Öppna en klass för att se alla dess utrustningsenheter.</value></data>
+  <data name="Asset" xml:space="preserve"><value>Utrustningsenhet</value></data>
+  <data name="Assets" xml:space="preserve"><value>Utrustningsenheter</value></data>
+  <data name="Location" xml:space="preserve"><value>Lagerplats</value></data>
+  <data name="Requirement" xml:space="preserve"><value>Krav</value></data>
+  <data name="Requirements" xml:space="preserve"><value>Servicekrav</value></data>
+  <data name="NextDue" xml:space="preserve"><value>Nästa förfallodatum</value></data>
+  <data name="Status" xml:space="preserve"><value>Läge</value></data>
+  <data name="Truncated" xml:space="preserve"><value>Endast de första 2000 utrustningsenheterna visas.</value></data>
+  <data name="Register" xml:space="preserve"><value>Utrustningsregister (CSV)</value></data>
+  <data name="NoAssets" xml:space="preserve"><value>Inga serienumrerade utrustningsenheter av dessa artiklar än.</value></data>
+  <data name="Select" xml:space="preserve"><value>Välj</value></data>
+  <data name="Unconfirmed" xml:space="preserve"><value>Inte bekräftat</value></data>
+  <data name="NotApplicable" xml:space="preserve"><value>Ej tillämpligt</value></data>
+  <data name="NoDateYet" xml:space="preserve"><value>Inget datum än</value></data>
+  <data name="ConfirmFor" xml:space="preserve"><value>Bekräfta för de valda utrustningsenheterna:</value></data>
+  <data name="Applies" xml:space="preserve"><value>Gäller</value></data>
+  <data name="AnchorOn" xml:space="preserve"><value>Tillverkning eller senaste provning</value></data>
+  <data name="LastServiceOn" xml:space="preserve"><value>Senaste service</value></data>
+  <data name="ConfirmSelected" xml:space="preserve"><value>Bekräfta</value></data>
+  <data name="ConfirmHelp" xml:space="preserve"><value>Använd datumet på etiketten eller märklappen. En cykel från tillverkning (till exempel en provtryckning) kräver tillverkningsdatum eller datum för senaste provning.</value></data>
+  <data name="ContractorImport" xml:space="preserve"><value>Import av entreprenörens service</value></data>
+  <data name="ImportHelp" xml:space="preserve"><value>En CSV-fil med rubrikrad: asset (märkning eller serienummer), service (en kravkod), date (yyyy-mm-dd), result (pass, fail, serviced, replaced, missing), vendor, technician, tag number. Förhandsgranska först och importera sedan de giltiga raderna.</value></data>
+  <data name="ImportFile" xml:space="preserve"><value>CSV-fil</value></data>
+  <data name="ImportPaste" xml:space="preserve"><value>Eller klistra in raderna</value></data>
+  <data name="ImportPreview" xml:space="preserve"><value>Förhandsgranska</value></data>
+  <data name="ImportCommit" xml:space="preserve"><value>Importera {0} rader</value></data>
+  <data name="ImportSummary" xml:space="preserve"><value>{0} rader klara, {1} med problem.</value></data>
+  <data name="Line" xml:space="preserve"><value>Rad</value></data>
+  <data name="PerformedOn" xml:space="preserve"><value>Utförd</value></data>
+  <data name="Result" xml:space="preserve"><value>Resultat</value></data>
+  <data name="Problem" xml:space="preserve"><value>Fel</value></data>
+  <data name="StartRoute" xml:space="preserve"><value>Starta en rutt</value></data>
+  <data name="RouteHelp" xml:space="preserve"><value>Gå igenom ett krav för alla utrustningsenheter i den här klassen på en lagerplats och registrera varje resultat i en session.</value></data>
+  <data name="AllLocations" xml:space="preserve"><value>Alla lagerplatser</value></data>
+  <data name="Every" xml:space="preserve"><value>intervall {0} {1}</value></data>
+  <data name="EveryOneDays" xml:space="preserve"><value>varje dag</value></data>
+  <data name="EveryOneMonths" xml:space="preserve"><value>varje månad</value></data>
+  <data name="EveryOneYears" xml:space="preserve"><value>varje år</value></data>
+  <data name="Inactive" xml:space="preserve"><value>inaktiv</value></data>
+  <data name="AddRequirement" xml:space="preserve"><value>Lägg till krav</value></data>
+  <data name="ClassSettings" xml:space="preserve"><value>Klassinställningar</value></data>
+  <data name="Name" xml:space="preserve"><value>Namn</value></data>
+  <data name="Kind" xml:space="preserve"><value>Art</value></data>
+  <data name="Active" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Save" xml:space="preserve"><value>Spara</value></data>
+  <data name="Code" xml:space="preserve"><value>Kod</value></data>
+  <data name="CodeHelp" xml:space="preserve"><value>Kort kod som entreprenörsimporten använder, till exempel annual, 6-year eller hydro-5.</value></data>
+  <data name="Interval" xml:space="preserve"><value>Intervall</value></data>
+  <data name="Basis" xml:space="preserve"><value>Förfaller från</value></data>
+  <data name="Performer" xml:space="preserve"><value>Utförs av</value></data>
+  <data name="LeadDays" xml:space="preserve"><value>Dagars varsel före förfallodatum</value></data>
+  <data name="AssetNotInAnyClass" xml:space="preserve"><value>Den här utrustningsenhetens artikel ingår inte i någon utrustningsklass.</value></data>
+  <data name="ServiceHistory" xml:space="preserve"><value>Servicehistorik</value></data>
+  <data name="NoHistory" xml:space="preserve"><value>Ingen service registrerad än.</value></data>
+  <data name="Vendor" xml:space="preserve"><value>Serviceföretag</value></data>
+  <data name="Technician" xml:space="preserve"><value>Tekniker</value></data>
+  <data name="TagNumber" xml:space="preserve"><value>Märklappsnummer</value></data>
+  <data name="Source" xml:space="preserve"><value>Källa</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>Arbetsorder</value></data>
+  <data name="RecordService" xml:space="preserve"><value>Registrera service</value></data>
+  <data name="Other" xml:space="preserve"><value>Annat</value></data>
+  <data name="CreateWorkOrderOnFail" xml:space="preserve"><value>Skapa en arbetsorder när den underkänns eller saknas</value></data>
+  <data name="Record" xml:space="preserve"><value>Registrera</value></data>
+  <data name="Route" xml:space="preserve"><value>Rutt</value></data>
+  <data name="RouteProgress" xml:space="preserve"><value>{0} av {1} registrerade, {2} underkända, {3} saknas</value></data>
+  <data name="RouteCompleted" xml:space="preserve"><value>Rutten slutfördes {0}.</value></data>
+  <data name="RouteRunHelp" xml:space="preserve"><value>Registrera varje utrustningsenhet när du når den. Ett underkännande skapar ingen arbetsorder här; öppna utrustningsenheten för att skapa en.</value></data>
+  <data name="Recorded" xml:space="preserve"><value>Registrerad</value></data>
+  <data name="CompleteRoute" xml:space="preserve"><value>Slutför rutt</value></data>
+  <data name="ResultPass" xml:space="preserve"><value>Godkänd</value></data>
+  <data name="ResultFail" xml:space="preserve"><value>Underkänd</value></data>
+  <data name="ResultServiced" xml:space="preserve"><value>Servad</value></data>
+  <data name="ResultReplaced" xml:space="preserve"><value>Ersatt</value></data>
+  <data name="ResultRelocated" xml:space="preserve"><value>Flyttad</value></data>
+  <data name="ResultMissing" xml:space="preserve"><value>Saknas</value></data>
+  <data name="ResultNotApplicable" xml:space="preserve"><value>Ej tillämpligt</value></data>
+  <data name="StatusUnknown" xml:space="preserve"><value>Inte bekräftat</value></data>
+  <data name="StatusOk" xml:space="preserve"><value>I ordning</value></data>
+  <data name="StatusDueSoon" xml:space="preserve"><value>Förfaller snart</value></data>
+  <data name="StatusOverdue" xml:space="preserve"><value>Försenad</value></data>
+  <data name="StatusFailed" xml:space="preserve"><value>Underkänd</value></data>
+  <data name="KindExtinguisher" xml:space="preserve"><value>Bärbara brandsläckare</value></data>
+  <data name="KindHoseCabinet" xml:space="preserve"><value>Inomhusbrandposter och stigarledningar</value></data>
+  <data name="KindFireDoor" xml:space="preserve"><value>Branddörrar</value></data>
+  <data name="KindEmergencyLighting" xml:space="preserve"><value>Nödbelysning</value></data>
+  <data name="KindEyewashShower" xml:space="preserve"><value>Ögonduschar och nödduschar</value></data>
+  <data name="KindAed" xml:space="preserve"><value>Hjärtstartare</value></data>
+  <data name="KindSpillKit" xml:space="preserve"><value>Saneringssatser för spill</value></data>
+  <data name="KindGasDetector" xml:space="preserve"><value>Bärbara gasdetektorer</value></data>
+  <data name="KindScba" xml:space="preserve"><value>Andningsapparater</value></data>
+  <data name="KindOther" xml:space="preserve"><value>Övrig utrustning</value></data>
+  <data name="UnitDays" xml:space="preserve"><value>dagar</value></data>
+  <data name="UnitMonths" xml:space="preserve"><value>månader</value></data>
+  <data name="UnitYears" xml:space="preserve"><value>år</value></data>
+  <data name="BasisFromLastService" xml:space="preserve"><value>Senaste service</value></data>
+  <data name="BasisFromAnchor" xml:space="preserve"><value>Tillverkning eller senaste provning (fast cykel)</value></data>
+  <data name="PerformerMember" xml:space="preserve"><value>Medlem</value></data>
+  <data name="PerformerContractor" xml:space="preserve"><value>Entreprenör</value></data>
+  <data name="SourceManual" xml:space="preserve"><value>Inmatad</value></data>
+  <data name="SourceRoute" xml:space="preserve"><value>Rutt</value></data>
+  <data name="SourceCsvImport" xml:space="preserve"><value>Entreprenörsimport</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Begäran kunde inte slutföras.</value></data>
+  <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>Utrustningsklassen hittades inte.</value></data>
+  <data name="ErrorAssetNotFound" xml:space="preserve"><value>Utrustningsenheten hittades inte.</value></data>
+  <data name="ErrorAssetNotInClass" xml:space="preserve"><value>Utrustningsenheten ingår inte i den här utrustningsklassen.</value></data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve"><value>Utrustningsenheten finns inte på den här rundans plats.</value></data>
+  <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>Mer än en utrustningsenhet har denna märkning eller detta serienummer.</value></data>
+  <data name="ErrorFutureTime" xml:space="preserve"><value>Datumet kan inte ligga i framtiden.</value></data>
+  <data name="ErrorImportEmpty" xml:space="preserve"><value>Importen är tom eller för stor.</value></data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve"><value>Importen har fler än 5000 rader. Dela upp den i mindre filer.</value></data>
+  <data name="ErrorRegisterTooLarge" xml:space="preserve"><value>Den här klassen har fler än 20000 utrustningsenheter, för många för ett register. Dela upp artiklarna på mindre klasser.</value></data>
+  <data name="ErrorAlreadyRecorded" xml:space="preserve"><value>Redan registrerad av en tidigare import.</value></data>
+  <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>Rubrikraden måste ha kolumnerna asset, service och date.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Formulärets innehåll är ogiltigt.</value></data>
+  <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Underhåll är inte aktiverat för den här avdelningen.</value></data>
+  <data name="ErrorPerformedOnInvalid" xml:space="preserve"><value>Servicedatum saknas eller är ogiltigt.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Du har inte behörighet att göra detta.</value></data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve"><value>Detta kräver Readiness Pro.</value></data>
+  <data name="ErrorRequirementCodeTaken" xml:space="preserve"><value>Ett annat krav i den här klassen använder redan den här koden.</value></data>
+  <data name="ErrorRequirementNotFound" xml:space="preserve"><value>Kravet hittades inte.</value></data>
+  <data name="ErrorResultInvalid" xml:space="preserve"><value>Resultatet är inte något av pass, fail, serviced, replaced eller missing.</value></data>
+  <data name="ErrorRouteCompleted" xml:space="preserve"><value>Rutten är redan slutförd.</value></data>
+  <data name="ErrorRouteHasNoAssets" xml:space="preserve"><value>Inga utrustningsenheter av den här klassen på den lagerplatsen.</value></data>
+  <data name="ErrorRouteNotFound" xml:space="preserve"><value>Rutten hittades inte.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Ett textfält är för långt.</value></data>
+  <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>Du kan inte se de här inventarieartiklarna.</value></data>
+  <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>Inventarierna kunde inte läsas.</value></data>
+  <data name="ErrorImportInventoryTooLarge" xml:space="preserve"><value>Den här klassen har fler tillgångar än en import kan matcha mot (20 000). Dela klassen innan du importerar.</value></data>
+  <data name="ErrorCsvUnterminated" xml:space="preserve"><value>Ett fält inom citattecken är inte stängt, så raden lästes inte.</value></data>
+  <data name="ImportPreviewChanged" xml:space="preserve"><value>Importtexten har ändrats sedan förhandsgranskningen. Granska den nya förhandsgranskningen och importera sedan.</value></data>
+  <data name="ImportNothingCommitted" xml:space="preserve"><value>Inget importerades: ingen rad är giltig längre. Granska problemen nedan.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>{0} rader importerade; {1} redan registrerade, {2} avvisade.</value></data>
+  <data name="ImportPreviewShown" xml:space="preserve"><value>Visar de första 500 raderna och varje rad med ett problem ({0} rader i filen).</value></data>
+  <data name="ItemNotListed" xml:space="preserve"><value>{0} (finns inte i artikellistan)</value></data>
+  <data name="DueIncomplete" xml:space="preserve"><value>Vissa klasser har fler utrustningsenheter än den här listan läser, så den kanske inte visar alla förfallande enheter. Öppna en klass för att se alla dess utrustningsenheter.</value></data>
+  <data name="WorkOrderNotCreated" xml:space="preserve"><value>Resultatet registrerades, men dess korrigerande arbetsorder kunde inte skapas.</value></data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve"><value>Skapa en arbetsorder</value></data>
+  <data name="RecordNotAllowed" xml:space="preserve"><value>Att registrera service kräver Readiness Pro och behörigheten att hantera arbetsordrar eller justera lager.</value></data>
+  <data name="RouteNoRequirement" xml:space="preserve"><value>Den här klassen har inget aktivt krav som medlemmar utför, så ingen rutt kan startas.</value></data>
+  <data name="RouteRecordedResults" xml:space="preserve"><value>Den här avslutade rutten visar resultatet den registrerade för varje utrustningsenhet.</value></data>
+  <data name="ErrorRecordingChanged" xml:space="preserve"><value>Det här formuläret har redan sparats med andra uppgifter. Läs in tillgången igen för att registrera en annan service.</value></data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve"><value>En runda kan omfatta högst 2000 tillgångar. Välj en plats med färre tillgångar.</value></data>
+  <data name="RouteTruncated" xml:space="preserve"><value>Den här platsen har nu fler än 2000 tillgångar, så bara de första 2000 visas och rundan kan inte slutföras. Starta en runda för en mindre plats.</value></data>
+  <data name="ErrorCsvMalformed" xml:space="preserve"><value>Ett citattecken står på fel plats i raden (det får bara omsluta ett helt fält), så raden lästes inte.</value></data>
+  <data name="ErrorAssetChanged" xml:space="preserve"><value>Den här märkningen eller serienumret anger inte längre tillgången från förhandsgranskningen, så raden skrevs inte. Förhandsgranska filen igen.</value></data>
+  <data name="DuePage" xml:space="preserve"><value>Förfallna poster {0}–{1} av {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Föregående</value></data>
+  <data name="Next" xml:space="preserve"><value>Nästa</value></data>
+  <data name="IntervalUnit" xml:space="preserve"><value>Intervallenhet</value></data>
+  <data name="ImportPreviewAll" xml:space="preserve"><value>Visa de övriga {0} giltiga raderna</value></data>
+</root>

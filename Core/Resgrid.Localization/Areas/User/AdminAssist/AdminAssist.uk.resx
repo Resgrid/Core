@@ -10521,4 +10521,114 @@
     <value>Відкрийте місця Workforce Pro на сторінці доповнення Workforce Pro та ввімкніть членів. Вимкнення члена ніколи не видаляє записів: його записи стають лише для перегляду.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Feature.failure-review" xml:space="preserve">
+    <value>Перевірка несправностей</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.failure-review" xml:space="preserve">
+    <value>Давніші несправності з контрольних списків, які не стали нарядами автоматично.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.failure-review" xml:space="preserve">
+    <value>Увімкнення Readiness Pro ніколи не створює лавину нарядів і не виводить підрозділи з експлуатації через старі несправності; керівник вирішує щодо кожної.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.failure-review" xml:space="preserve">
+    <value>Після ввімкнення Readiness Pro відкрийте Перевірку несправностей і створіть наряд або відхиліть кожну давнішу несправність.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.asset-service-setup" xml:space="preserve">
+    <value>Налаштування обслуговування обладнання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.asset-service-setup" xml:space="preserve">
+    <value>Графіки щорічного, 6-річного обслуговування й гідровипробувань для кожного вогнегасника чи іншого серійного екземпляра позиції одразу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.asset-service-setup" xml:space="preserve">
+    <value>Сотні вогнегасників отримують терміни обслуговування без ручного налаштування кожного.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.asset-service-setup" xml:space="preserve">
+    <value>У Плановому обслуговуванні виберіть Налаштувати обслуговування обладнання, позицію та послуги, потрібні її типу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageFireProtection" xml:space="preserve">
+    <value>Керування протипожежним захистом</value>
+  </data>
+  <data name="PermissionHelp.ManageFireProtection" xml:space="preserve">
+    <value>Хто може вести відключення протипожежного захисту, типи чергувань, мітки контрольних точок і будь-яке пожежне чергування (Readiness Pro). Без налаштування — лише адміністратори підрозділу; чергові завжди працюють зі своїм чергуванням.</value>
+  </data>
+  <data name="Feature.fire-protection-impairments" xml:space="preserve">
+    <value>Відключення протипожежного захисту</value>
+  </data>
+  <data name="FeaturePurpose.fire-protection-impairments" xml:space="preserve">
+    <value>Системи поза експлуатацією з координатором, червоною биркою, сповіщеннями та ковзним 24-годинним лічильником часу відключення.</value>
+  </data>
+  <data name="FeatureValue.fire-protection-impairments" xml:space="preserve">
+    <value>Жодне відключення не перевищує 10 годин на добу без пожежного чергування чи іншого заходу, а страховика й пожежну охорону повідомляють вчасно.</value>
+  </data>
+  <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
+    <value>У розділі Готовність, Протипожежний захист реєструйте кожне відключення до вимкнення системи або як аварійне відключення.</value>
+  </data>
+  <data name="Feature.fire-watches" xml:space="preserve">
+    <value>Пожежні чергування</value>
+  </data>
+  <data name="FeaturePurpose.fire-watches" xml:space="preserve">
+    <value>Пожежні чергування з обходами за графіком після вогневих робіт, під час відключень і профілактичні, з ескалацією пропущених обходів.</value>
+  </data>
+  <data name="FeatureValue.fire-watches" xml:space="preserve">
+    <value>Про пропущений обхід дізнається черговий, потім керівник зміни та диспетчерська, а кожен обхід задокументовано для страховика.</value>
+  </data>
+  <data name="FeatureSetup.fire-watches" xml:space="preserve">
+    <value>Додайте шаблони типів чергувань, налаштуйте рівні ескалації для кожного, а потім почніть чергування з дозволу на вогневі роботи або з відключення.</value>
+  </data>
+  <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Мітки контрольних точок</value>
+  </data>
+  <data name="FeaturePurpose.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>QR-мітки вздовж маршруту пожежного чергування, які черговий сканує під час кожного обходу.</value>
+  </data>
+  <data name="FeatureValue.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Обходи доводять, що черговий пройшов маршрут, а не лише поставив позначку.</value>
+  </data>
+  <data name="FeatureSetup.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Створіть і надрукуйте мітку для кожної контрольної точки, закріпіть їх на об’єкті та додайте їх, коли починаєте чергування.</value>
+  </data>
+  <data name="Permission.RecordInventoryUsage" xml:space="preserve">
+    <value>Реєстрація використання інвентарю</value>
+  </data>
+  <data name="PermissionHelp.RecordInventoryUsage" xml:space="preserve">
+    <value>Хто може реєструвати витратні матеріали, використані з доступного йому місця зберігання, у вебверсії або в застосунку. Без налаштування — кожен учасник; дозвіл Коригувати інвентар також це охоплює.</value>
+  </data>
+  <data name="Feature.equipment-service" xml:space="preserve">
+    <value>Обслуговування обладнання</value>
+  </data>
+  <data name="FeaturePurpose.equipment-service" xml:space="preserve">
+    <value>Вимоги до обслуговування та строки для вогнегасників та іншого протипожежного обладнання об’єкта, з маршрутами та імпортом від підрядника.</value>
+  </data>
+  <data name="FeatureValue.equipment-service" xml:space="preserve">
+    <value>Щомісячні, щорічні, 6-річні та гідравлічні строки кожного вогнегасника в одному списку для страховика та пожежного інспектора.</value>
+  </data>
+  <data name="FeatureSetup.equipment-service" xml:space="preserve">
+    <value>У розділі Готовність, Обслуговування обладнання додайте клас із шаблону, прив’яжіть позиції інвентарю та підтвердьте кожну вимогу для одиниць майна.</value>
+  </data>
+  <data name="Rule.impairment-over-threshold" xml:space="preserve">
+    <value>Відключення понад поріг без заходу</value>
+  </data>
+  <data name="RuleWhy.impairment-over-threshold" xml:space="preserve">
+    <value>Система протипожежного захисту за останні 24 години була поза експлуатацією довше за свій поріг, і не зареєстровано ні пожежного чергування, ні евакуації, ні іншого затвердженого заходу.</value>
+  </data>
+  <data name="RuleNext.impairment-over-threshold" xml:space="preserve">
+    <value>Відкрийте відключення та почніть пожежне чергування або зареєструйте впроваджений захід.</value>
+  </data>
+  <data name="Rule.watch-without-watcher" xml:space="preserve">
+    <value>Пожежне чергування без чергового</value>
+  </data>
+  <data name="RuleWhy.watch-without-watcher" xml:space="preserve">
+    <value>Активне пожежне чергування не має чергового, який його прийняв, тож ніхто не виконує обходи, а пропущені обходи надходять безпосередньо керівнику зміни.</value>
+  </data>
+  <data name="RuleNext.watch-without-watcher" xml:space="preserve">
+    <value>Відкрийте чергування та призначте чергового або скасуйте його, якщо воно більше не потрібне.</value>
+  </data>
 </root>

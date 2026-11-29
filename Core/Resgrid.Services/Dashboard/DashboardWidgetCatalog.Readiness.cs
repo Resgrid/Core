@@ -41,6 +41,33 @@ namespace Resgrid.Services.Dashboard
 				}
 			};
 
+			// Industrial ERT G11 MR1: fire protection (flag Readiness.FireWatch + Readiness Pro) and equipment service (Readiness Pro) counts.
+			yield return new DashboardWidgetDefinition
+			{
+				Key = "fireProtection.status",
+				Category = DashboardWidgetCategories.Readiness,
+				Icon = "fa-fire-extinguisher",
+				ModuleUrl = "/User/FireProtection",
+				AllowedSizes = Sizes(DashboardWidgetSizes.S, DashboardWidgetSizes.M),
+				DefaultSize = DashboardWidgetSizes.S,
+				DefaultRefreshSeconds = 60,
+				Settings = System.Array.Empty<DashboardWidgetSetting>(),
+				Gates = new DashboardWidgetGates { Access = new[] { DashboardAccessChecks.FireProtectionUsable }, Addon = PlanAddonTypes.ReadinessPro }
+			};
+
+			yield return new DashboardWidgetDefinition
+			{
+				Key = "equipment.due",
+				Category = DashboardWidgetCategories.Readiness,
+				Icon = "fa-calendar-check-o",
+				ModuleUrl = "/User/AssetLifecycle",
+				AllowedSizes = Sizes(DashboardWidgetSizes.S, DashboardWidgetSizes.M),
+				DefaultSize = DashboardWidgetSizes.S,
+				DefaultRefreshSeconds = 900,
+				Settings = System.Array.Empty<DashboardWidgetSetting>(),
+				Gates = new DashboardWidgetGates { Access = new[] { DashboardAccessChecks.MaintenanceUsable }, Addon = PlanAddonTypes.ReadinessPro }
+			};
+
 			// Work orders need the Readiness Pro entitlement exactly as their nav item does (plan §7 add-on display policy).
 			yield return new DashboardWidgetDefinition
 			{

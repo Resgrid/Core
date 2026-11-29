@@ -160,4 +160,14 @@
   <data name="RecordNotAllowed" xml:space="preserve"><value>La registrazione di un intervento richiede Readiness Pro e il permesso di gestire gli ordini di lavoro o di rettificare l’inventario.</value></data>
   <data name="RouteNoRequirement" xml:space="preserve"><value>Questa classe non ha requisiti attivi svolti dai membri, quindi non è possibile avviare un giro.</value></data>
   <data name="RouteRecordedResults" xml:space="preserve"><value>Questo giro completato mostra il risultato registrato per ciascun bene.</value></data>
+  <data name="ErrorRecordingChanged" xml:space="preserve"><value>Questo modulo è già stato salvato con altri dati. Ricarica l’asset per registrare un altro intervento.</value></data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve"><value>Un giro può comprendere al massimo 2000 asset. Scegli un’ubicazione con meno asset.</value></data>
+  <data name="RouteTruncated" xml:space="preserve"><value>Questa ubicazione contiene ora più di 2000 asset: sono elencati solo i primi 2000 e il giro non può essere completato. Avvia un giro per un’ubicazione più piccola.</value></data>
+  <data name="ErrorCsvMalformed" xml:space="preserve"><value>In questa riga c’è una virgoletta fuori posto (le virgolette possono racchiudere solo un intero campo), quindi la riga non è stata letta.</value></data>
+  <data name="ErrorAssetChanged" xml:space="preserve"><value>Questa targhetta o questo numero di serie non identifica più l’asset dell’anteprima, quindi la riga non è stata scritta. Rigenera l’anteprima del file.</value></data>
+  <data name="DuePage" xml:space="preserve"><value>Scadenze {0}–{1} di {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Precedente</value></data>
+  <data name="Next" xml:space="preserve"><value>Successivo</value></data>
+  <data name="IntervalUnit" xml:space="preserve"><value>Unità dell’intervallo</value></data>
+  <data name="ImportPreviewAll" xml:space="preserve"><value>Mostra le altre {0} righe valide</value></data>
 </root>

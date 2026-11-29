@@ -160,4 +160,14 @@
   <data name="RecordNotAllowed" xml:space="preserve"><value>يتطلب تسجيل الخدمة Readiness Pro وصلاحية إدارة أوامر العمل أو تعديل المخزون.</value></data>
   <data name="RouteNoRequirement" xml:space="preserve"><value>لا تحتوي هذه الفئة على متطلب نشط يؤديه الأعضاء، لذا لا يمكن بدء مسار.</value></data>
   <data name="RouteRecordedResults" xml:space="preserve"><value>يعرض هذا المسار المكتمل النتيجة التي سجّلها لكل أصل.</value></data>
+  <data name="ErrorRecordingChanged" xml:space="preserve"><value>تم حفظ هذا النموذج من قبل ببيانات أخرى. أعد تحميل الأصل لتسجيل خدمة أخرى.</value></data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve"><value>يمكن أن تشمل الجولة 2000 أصل على الأكثر. اختر موقعًا يضم أصولًا أقل.</value></data>
+  <data name="RouteTruncated" xml:space="preserve"><value>يضم هذا الموقع الآن أكثر من 2000 أصل، لذا تُعرض أول 2000 فقط ولا يمكن إكمال الجولة. ابدأ جولة لموقع أصغر.</value></data>
+  <data name="ErrorCsvMalformed" xml:space="preserve"><value>توجد علامة اقتباس في غير موضعها في هذا الصف (لا يجوز أن تحيط إلا بحقل كامل)، لذا لم تتم قراءة الصف.</value></data>
+  <data name="ErrorAssetChanged" xml:space="preserve"><value>لم تعد هذه العلامة أو الرقم التسلسلي تشير إلى الأصل الذي أشارت إليه في المعاينة، لذا لم تتم كتابة الصف. أعد معاينة الملف.</value></data>
+  <data name="DuePage" xml:space="preserve"><value>الإدخالات المستحقة {0}–{1} من {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="IntervalUnit" xml:space="preserve"><value>وحدة الفاصل الزمني</value></data>
+  <data name="ImportPreviewAll" xml:space="preserve"><value>عرض الصفوف الصالحة الأخرى ({0})</value></data>
 </root>

@@ -3529,7 +3529,7 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.FireProtectionController.ReplyPage``1(System.Collections.Generic.List{``0},System.Int32)">
             <summary>
             One page of a list. The service reads PageSize + 1 rows to know whether another page follows; the extra row is not sent (it is the
-            first row of the next page) and becomes HasMore.
+            first row of the next page) and becomes HasMore, which stops at the service's last accepted page.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.FireProtectionController.Board">

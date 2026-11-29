@@ -218,8 +218,9 @@ namespace Resgrid.Model.FireProtection
 		public string PerformedBy { get; set; }
 		public int Method { get; set; }
 		public int Observation { get; set; }
-		/// <summary>JSON array of the checkpoint ids scanned.</summary>
+		/// <summary>JSON array of the checkpoint ids the round covered: scanned by label code, plus those confirmed by hand.</summary>
 		public string CheckpointIdsJson { get; set; }
+		/// <summary>Checkpoints matched by a scanned label code only (manual confirmations are in <see cref="CheckpointIdsJson"/>).</summary>
 		public int CheckpointsScanned { get; set; }
 		public int CheckpointsTotal { get; set; }
 		public bool RecordedOffline { get; set; }
@@ -325,5 +326,21 @@ namespace Resgrid.Model.FireProtection
 			new FireWatchType { Name = "Impairment fire watch", Kind = (int)FireWatchKind.Impairment, MinimumMinutes = 0, MonitoringMinutes = 0, RoundIntervalMinutes = 60, GraceMinutes = 10, StepMinutes = 10 },
 			new FireWatchType { Name = "Standby watch", Kind = (int)FireWatchKind.Standby, MinimumMinutes = 120, MonitoringMinutes = 0, RoundIntervalMinutes = 30, GraceMinutes = 5, StepMinutes = 10 }
 		};
+	}
+
+	/// <summary>How a stored round reads in the round log and the evidence exports.</summary>
+	public static class FireWatchRoundEvidence
+	{
+		/// <summary>
+		/// The checkpoints the round covered (scanned or confirmed by hand), from its checkpoint id list. Rounds stored before scans were
+		/// counted apart kept that total in <see cref="FireWatchRound.CheckpointsScanned"/>, which is the fallback for an unreadable list.
+		/// </summary>
+		public static int Covered(FireWatchRound round)
+		{
+			if (round == null) return 0;
+			if (string.IsNullOrWhiteSpace(round.CheckpointIdsJson)) return round.CheckpointsScanned;
+			try { return Newtonsoft.Json.JsonConvert.DeserializeObject<List<string>>(round.CheckpointIdsJson)?.Count ?? round.CheckpointsScanned; }
+			catch (Newtonsoft.Json.JsonException) { return round.CheckpointsScanned; }
+		}
 	}
 }

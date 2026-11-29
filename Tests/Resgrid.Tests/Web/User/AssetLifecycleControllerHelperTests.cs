@@ -58,5 +58,15 @@ namespace Resgrid.Tests.Web.User
 			};
 			AssetLifecycleController.ImportOutcome(result).Should().Be((2, 1, 1));
 		}
+
+		[Test]
+		public void The_due_list_pages_reach_every_entry_and_stay_within_the_pages_that_exist()
+		{
+			AssetLifecycleController.ClampDuePage(0, 0).Should().Be(0);
+			AssetLifecycleController.ClampDuePage(-3, 500).Should().Be(0);
+			AssetLifecycleController.ClampDuePage(1, 201).Should().Be(1, "entry 201 is on the second page");
+			AssetLifecycleController.ClampDuePage(2, 201).Should().Be(1, "a page past the last one shows the last one");
+			AssetLifecycleController.ClampDuePage(1, 200).Should().Be(0, "200 entries fit on one page");
+		}
 	}
 }

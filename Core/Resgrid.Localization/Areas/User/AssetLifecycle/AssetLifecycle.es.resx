@@ -160,4 +160,14 @@
   <data name="RecordNotAllowed" xml:space="preserve"><value>Registrar un servicio requiere Readiness Pro y el permiso de gestionar órdenes de trabajo o ajustar inventario.</value></data>
   <data name="RouteNoRequirement" xml:space="preserve"><value>Esta clase no tiene ningún requisito activo que realicen los miembros, por lo que no se puede iniciar una ruta.</value></data>
   <data name="RouteRecordedResults" xml:space="preserve"><value>Esta ruta completada muestra el resultado que registró para cada activo.</value></data>
+  <data name="ErrorRecordingChanged" xml:space="preserve"><value>Este formulario ya se guardó con otros datos. Vuelva a cargar el activo para registrar otro servicio.</value></data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve"><value>Una ruta puede cubrir como máximo 2000 activos. Elija una ubicación con menos activos.</value></data>
+  <data name="RouteTruncated" xml:space="preserve"><value>Esta ubicación tiene ahora más de 2000 activos, por lo que solo se muestran los primeros 2000 y la ruta no se puede completar. Inicie una ruta para una ubicación más pequeña.</value></data>
+  <data name="ErrorCsvMalformed" xml:space="preserve"><value>Hay unas comillas mal colocadas en esta fila (solo pueden encerrar un campo completo), por lo que la fila no se leyó.</value></data>
+  <data name="ErrorAssetChanged" xml:space="preserve"><value>Esta etiqueta o número de serie ya no identifica el activo que identificaba en la vista previa, por lo que la fila no se escribió. Vuelva a generar la vista previa.</value></data>
+  <data name="DuePage" xml:space="preserve"><value>Entradas pendientes {0}–{1} de {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Anterior</value></data>
+  <data name="Next" xml:space="preserve"><value>Siguiente</value></data>
+  <data name="IntervalUnit" xml:space="preserve"><value>Unidad del intervalo</value></data>
+  <data name="ImportPreviewAll" xml:space="preserve"><value>Mostrar las otras {0} filas válidas</value></data>
 </root>

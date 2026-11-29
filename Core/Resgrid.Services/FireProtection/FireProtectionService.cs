@@ -26,6 +26,12 @@ namespace Resgrid.Services
 		private static readonly ResourceManager Strings = new ResourceManager("Resgrid.Localization.Areas.User.FireProtection.FireProtection", typeof(SupportedLocales).Assembly);
 		public const int PageSize = 50;
 
+		/// <summary>The last page a list accepts; a caller never advertises a page past it (HasMore stops here).</summary>
+		public const int MaxPage = 10000;
+
+		/// <summary>Whether a list page read as PageSize + 1 rows has a next page that the list will accept.</summary>
+		public static bool HasNextPage(int rowsRead, int page) => rowsRead > PageSize && page < MaxPage;
+
 		private readonly IReadinessRowRepository _rows;
 		private readonly IReadinessAccessService _access;
 		private readonly IFeatureToggleService _flags;
@@ -58,6 +64,8 @@ namespace Resgrid.Services
 
 		public async Task<bool> IsAvailableAsync(int departmentId) => await _access.CanUseFireProtectionAsync(departmentId);
 
+		public Task RequireAccessAsync(FireProtectionActor actor) => RequireReadAsync(actor);
+
 		private async Task RequireReadAsync(FireProtectionActor actor)
 		{
 			if (actor == null || actor.DepartmentId <= 0 || string.IsNullOrWhiteSpace(actor.UserId)) throw new FireProtectionException(403, "MembershipRequired");
@@ -78,7 +86,9 @@ namespace Resgrid.Services
 		private async Task RequireWriteAsync(FireProtectionActor actor)
 		{
 			await RequireReadAsync(actor);
-			if (!await _access.CanUseFireProtectionAsync(actor.DepartmentId)) throw new FireProtectionException(402, "ReadinessProRequired");
+			// The read gate has just evaluated the flag (and reports a failed lookup as 503): only the Readiness Pro entitlement is left to
+			// check. Asking CanUseFireProtectionAsync would read the flag a second time and turn a failure of that read into a 402.
+			if (!await _access.CanUseMaintenanceAsync(actor.DepartmentId)) throw new FireProtectionException(402, "ReadinessProRequired");
 		}
 
 		public async Task<bool> CanManageAsync(FireProtectionActor actor)
@@ -143,14 +153,19 @@ namespace Resgrid.Services
 		/// <summary>The repository's largest page; <see cref="ListAllAsync{T}"/> reads past it instead of stopping at the first one.</summary>
 		private const int RowPage = 5000;
 
-		/// <summary>Every matching row, one repository page at a time, so a sweep, a board or a count never stops at the first page.</summary>
+		/// <summary>
+		/// Every matching row, one repository page at a time, so a sweep, a board or a count never stops at the first page. Offset pages can
+		/// shift while they are read (a newest-first page moves down by one for every row added meanwhile), so a row seen on an earlier page is
+		/// kept once: the evidence exports and counts never repeat a round, an event or a watch.
+		/// </summary>
 		private async Task<List<T>> ListAllAsync<T>(int departmentId, object filter, bool newestFirst = false) where T : Resgrid.Model.Readiness.ReadinessRow
 		{
 			var all = new List<T>();
+			var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			for (var skip = 0; ; skip += RowPage)
 			{
 				var rows = await _rows.ListAsync<T>(departmentId, filter, skip, RowPage, newestFirst);
-				all.AddRange(rows);
+				all.AddRange(rows.Where(r => r != null && (r.Id == null || seen.Add(r.Id))));
 				if (rows.Count < RowPage) return all;
 			}
 		}
@@ -380,7 +395,7 @@ namespace Resgrid.Services
 		public async Task<List<FireImpairmentSummary>> ImpairmentsAsync(FireProtectionActor actor, bool includeClosed, int page = 0)
 		{
 			await RequireReadAsync(actor);
-			if (page < 0 || page > 10000) throw new FireProtectionException(400, "InvalidInput");
+			if (page < 0 || page > MaxPage) throw new FireProtectionException(400, "InvalidInput");
 			var rows = includeClosed
 				? await _rows.ListAsync<FireImpairment>(actor.DepartmentId, null, page * PageSize, PageSize + 1, true)
 				: await _rows.ListAsync<FireImpairment>(actor.DepartmentId, new { State = new[] { (int)FireImpairmentState.Planned, (int)FireImpairmentState.Active, (int)FireImpairmentState.Suspended } }, page * PageSize, PageSize + 1, true);

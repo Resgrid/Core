@@ -43,14 +43,16 @@ namespace Resgrid.Services
 		private readonly Lazy<IWorkOrdersService> _orders;
 		private readonly IFeatureToggleService _flags;
 		private readonly IDepartmentsService _departments;
+		/// <summary>The inventory rows themselves: the due sweep runs with no member, so it checks an asset still exists here, not through the catalog.</summary>
+		private readonly IInventoryStore _inventoryStore;
 		private readonly TimeProvider _clock;
 
 		public AssetLifecycleService(IReadinessRowRepository rows, IReadinessAccessService access, IWorkOrderAuthorizationService authorization, IInventoryCatalogService catalog,
 			IInventoryAuthorizationService inventory, IUnitOfWork uow, IAuditLogsRepository audit, IDomainEventOutboxService outbox, IUserProfileService profiles,
-			Lazy<IWorkOrdersService> orders, IFeatureToggleService flags, IDepartmentsService departments, TimeProvider clock = null)
+			Lazy<IWorkOrdersService> orders, IFeatureToggleService flags, IDepartmentsService departments, IInventoryStore inventoryStore, TimeProvider clock = null)
 		{
 			_rows = rows; _access = access; _authorization = authorization; _catalog = catalog; _inventory = inventory; _uow = uow; _audit = audit; _outbox = outbox;
-			_profiles = profiles; _orders = orders; _flags = flags; _departments = departments; _clock = clock ?? TimeProvider.System;
+			_profiles = profiles; _orders = orders; _flags = flags; _departments = departments; _inventoryStore = inventoryStore; _clock = clock ?? TimeProvider.System;
 		}
 
 		private DateTime Now => _clock.GetUtcNow().UtcDateTime;
@@ -242,7 +244,12 @@ namespace Resgrid.Services
 					states.TryGetValue((asset.AssetId, requirement.Id), out var state);
 					due.Add(new AssetDueRow { Asset = asset, Requirement = requirement, State = state, Status = AssetDue.Status(requirement, state, now) });
 				}
-			return new AssetClassView { Class = row, Requirements = requirements, Assets = assets, Due = due, Truncated = truncated, CanManage = await _authorization.CanManageAsync(actor, null) };
+			// The page offers only the commands the service accepts: management needs Readiness Pro as well as the permission, and recording
+			// (contractor import, routes) needs its own rights, which Adjust inventory grants without management.
+			return new AssetClassView
+			{
+				Class = row, Requirements = requirements, Assets = assets, Due = due, Truncated = truncated, CanManage = await CanManageAsync(actor), CanRecord = await CanRecordAsync(actor)
+			};
 		}
 
 		private static (string Name, List<string> Items) ClassFields(AssetClassInput input)
@@ -391,7 +398,7 @@ namespace Resgrid.Services
 				// Newest first across the whole history, then the display limit: the repository pages by creation, so a first page alone
 				// would leave out the latest recordings once an asset has more than 2000.
 				History = (await AllAsync<AssetServiceEvent>(actor.DepartmentId, new { AssetId = assetId })).OrderByDescending(e => e.PerformedOn).ThenByDescending(e => e.CreatedOn).Take(2000).ToList(),
-				CanManage = await _authorization.CanManageAsync(actor, null),
+				CanManage = await CanManageAsync(actor),
 				// A reader without the recording rights (or without Readiness Pro) sees the history, not a form every submission of which fails.
 				CanRecord = await CanRecordAsync(actor)
 			};
@@ -406,6 +413,11 @@ namespace Resgrid.Services
 						view.Requirements.Add(new AssetDueRow { Asset = view.Asset, Requirement = requirement, State = state, Status = AssetDue.Status(requirement, state, today) });
 					}
 			}
+			// History keeps the name of the requirement each event recorded, also once the asset has left that class or the requirement was
+			// removed (its row stays); an id that no longer resolves is shown as the id rather than an empty cell.
+			foreach (var row in view.Requirements) view.RequirementNames[row.Requirement.Id] = row.Requirement.Name;
+			foreach (var requirementId in view.History.Select(e => e.RequirementId).Where(r => !string.IsNullOrWhiteSpace(r) && !view.RequirementNames.ContainsKey(r)).Distinct().ToList())
+				view.RequirementNames[requirementId] = (await _rows.GetAsync<AssetServiceRequirement>(actor.DepartmentId, requirementId))?.Name ?? requirementId;
 			var profiles = await _profiles.GetAllProfilesForDepartmentAsync(actor.DepartmentId) ?? new Dictionary<string, UserProfile>();
 			foreach (var user in view.History.Select(h => h.PerformedByUserId).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct())
 				view.Names[user] = profiles.TryGetValue(user, out var profile) && profile != null ? profile.FullName.AsFirstNameLastName : user;
@@ -430,7 +442,25 @@ namespace Resgrid.Services
 			/// <summary>The event id: derived from the form's request id (a retry finds the stored event) or new.</summary>
 			public string EventId { get; set; }
 			public bool Replayable { get; set; }
+			/// <summary>The form named the time (a blank time is "now", which a retry cannot repeat, so it is not compared).</summary>
+			public bool PerformedGiven { get; set; }
 		}
+
+		/// <summary>
+		/// A stored event is the same recording as a resubmission of its form: asset, requirement, result, time (when given) and the vendor,
+		/// technician and tag as stored. The request id names one recording, so other content under it is a different recording.
+		/// </summary>
+		private static bool SameRecording(AssetServiceEvent stored, string assetId, string requirementId, AssetServiceResult result, DateTime? performedOn, string vendor, string technician, string tag) =>
+			string.Equals(stored.AssetId, assetId, StringComparison.OrdinalIgnoreCase)
+			&& string.Equals(stored.RequirementId ?? string.Empty, requirementId ?? string.Empty, StringComparison.OrdinalIgnoreCase)
+			&& stored.Result == (int)result
+			&& (!performedOn.HasValue || Math.Abs((stored.PerformedOn - performedOn.Value).TotalSeconds) < 1)
+			&& string.Equals(stored.Vendor ?? string.Empty, vendor ?? string.Empty, StringComparison.Ordinal)
+			&& string.Equals(stored.Technician ?? string.Empty, technician ?? string.Empty, StringComparison.Ordinal)
+			&& string.Equals(stored.TagNumber ?? string.Empty, tag ?? string.Empty, StringComparison.Ordinal);
+
+		private static bool SameRecording(AssetServiceEvent stored, ServiceRecording recording) =>
+			SameRecording(stored, recording.Asset.Id, recording.Requirement?.Id, recording.Result, recording.PerformedGiven ? recording.Performed : (DateTime?)null, recording.Vendor, recording.Technician, recording.Tag);
 
 		public async Task<AssetServiceEvent> RecordAsync(ChecklistActor actor, AssetServiceInput input, AssetServiceSource source = AssetServiceSource.Manual, string routeRunId = null, string importBatchId = null)
 		{
@@ -465,6 +495,10 @@ namespace Resgrid.Services
 			var requestId = Guid.TryParse(input.RequestId, out var request) ? request.ToString("D") : null;
 			var eventId = requestId == null ? Guid.NewGuid().ToString("D") : Identity("asset-service-event:" + actor.DepartmentId + ":" + requestId);
 			var stored = requestId == null ? null : await _rows.GetAsync<AssetServiceEvent>(actor.DepartmentId, eventId);
+			// The same form posted again with other content (a Pass saved, then Fail chosen on the page still showing that form) is a different
+			// recording: refuse it before a corrective order is opened, instead of answering with the stored Pass.
+			if (stored != null && !SameRecording(stored, asset.Id, requirement?.Id, input.Result, input.PerformedOn, vendor, technician, tag))
+				throw new WorkOrderException(409, "RecordingChanged");
 			string workOrderId = stored?.WorkOrderId;
 			if (stored == null && failing && input.CreateWorkOrder && source != AssetServiceSource.CsvImport)
 			{
@@ -485,7 +519,8 @@ namespace Resgrid.Services
 			return new ServiceRecording
 			{
 				Asset = asset, Requirement = requirement, Result = input.Result, Performed = performed, ServiceDate = serviceDate, Vendor = vendor, Technician = technician, Tag = tag,
-				Source = source, RouteRunId = routeRunId, ImportBatchId = importBatchId, WorkOrderId = workOrderId, EventId = eventId, Replayable = requestId != null
+				Source = source, RouteRunId = routeRunId, ImportBatchId = importBatchId, WorkOrderId = workOrderId, EventId = eventId, Replayable = requestId != null,
+				PerformedGiven = input.PerformedOn.HasValue
 			};
 		}
 
@@ -493,8 +528,9 @@ namespace Resgrid.Services
 		private async Task<AssetServiceEvent> AppendRecordingAsync(ChecklistActor actor, ServiceRecording recording, List<long> events)
 		{
 			var asset = recording.Asset; var requirement = recording.Requirement; var result = recording.Result;
-			// A retry of a recording that already committed (same request id) returns it unchanged.
-			if (recording.Replayable && await _rows.GetAsync<AssetServiceEvent>(actor.DepartmentId, recording.EventId) is { } replayed) return replayed;
+			// A retry of a recording that already committed (same request id) returns it unchanged; other content under that id is refused.
+			if (recording.Replayable && await _rows.GetAsync<AssetServiceEvent>(actor.DepartmentId, recording.EventId) is { } replayed)
+				return SameRecording(replayed, recording) ? replayed : throw new WorkOrderException(409, "RecordingChanged");
 			if (requirement != null)
 			{
 				// The requirement read under the department lock: a concurrent interval change must not be overwritten with the old interval.
@@ -596,8 +632,14 @@ namespace Resgrid.Services
 			var @class = await ClassRowAsync(actor.DepartmentId, classId);
 			var requirement = await _rows.GetAsync<AssetServiceRequirement>(actor.DepartmentId, requirementId);
 			if (requirement == null || requirement.IsDeleted || requirement.AssetClassId != classId) throw new WorkOrderException(404, "RequirementNotFound");
-			var location = Guid.TryParseExact(locationId, "D", out var parsed) ? parsed.ToString("D") : null;
-			var (assets, _) = await AssetsAsync(actor, @class, location);
+			// Blank is the "All locations" choice; any other value must be a location id, never silently widened to every location.
+			string location = null;
+			if (!string.IsNullOrWhiteSpace(locationId))
+				location = Guid.TryParseExact(locationId.Trim(), "D", out var parsed) ? parsed.ToString("D") : throw new WorkOrderException(400, "InvalidInput");
+			var (assets, truncated) = await AssetsAsync(actor, @class, location);
+			// A route the page cannot show whole could never be completed from a complete read: refuse it and let a smaller location be chosen.
+			// (A partial read cannot say the location has no assets either.)
+			if (truncated) throw new WorkOrderException(409, "RouteTooLarge");
 			if (assets.Count == 0) throw new WorkOrderException(409, "RouteHasNoAssets");
 			return await WriteAsync(actor.DepartmentId, async events =>
 			{
@@ -614,7 +656,7 @@ namespace Resgrid.Services
 			var run = await _rows.GetAsync<AssetRouteRun>(actor.DepartmentId, runId) ?? throw new WorkOrderException(404, "RouteNotFound");
 			var @class = await ClassRowAsync(actor.DepartmentId, run.AssetClassId);
 			var requirement = await _rows.GetAsync<AssetServiceRequirement>(actor.DepartmentId, run.RequirementId);
-			var (assets, _) = await AssetsAsync(actor, @class, run.LocationId);
+			var (assets, truncated) = await AssetsAsync(actor, @class, run.LocationId);
 			var states = (await AllAsync<AssetRequirementState>(actor.DepartmentId, new { RequirementId = run.RequirementId })).ToDictionary(s => s.AssetId);
 			var events = await AllAsync<AssetServiceEvent>(actor.DepartmentId, new { RouteRunId = runId });
 			var recorded = events.Select(e => e.AssetId).ToHashSet();
@@ -624,7 +666,9 @@ namespace Resgrid.Services
 				Run = run, Class = @class, Requirement = requirement, RecordedAssetIds = recorded,
 				// A route is live: its assets are the ones at the location now plus the ones it already recorded, and its progress counts the same set.
 				Total = run.CompletedOn.HasValue ? run.Assets : RouteTotal(assets, recorded),
-				CanRecord = await CanRecordAsync(actor)
+				CanRecord = await CanRecordAsync(actor),
+				// An open route whose location grew past what one page reads is shown as partial and cannot be completed from it.
+				Truncated = !run.CompletedOn.HasValue && truncated
 			};
 			foreach (var recording in events.OrderBy(e => e.CreatedOn)) view.Results[recording.AssetId] = (AssetServiceResult)recording.Result;
 			// A completed route shows what it recorded: its own assets, in recording order, wherever they are now (one that moved away still shows,
@@ -663,6 +707,13 @@ namespace Resgrid.Services
 			catch (WorkOrderException ex) when (ex.StatusCode is 402 or 403) { return false; }
 		}
 
+		/// <summary>Whether the member may manage classes and requirements: Readiness Pro and Manage work orders, the gate every change applies.</summary>
+		public async Task<bool> CanManageAsync(ChecklistActor actor)
+		{
+			try { await RequireManageAsync(actor); return true; }
+			catch (WorkOrderException ex) when (ex.StatusCode is 402 or 403) { return false; }
+		}
+
 		public async Task RecordRouteAsync(ChecklistActor actor, string runId, string assetId, AssetServiceResult result)
 		{
 			var run = await _rows.GetAsync<AssetRouteRun>(actor.DepartmentId, runId) ?? throw new WorkOrderException(404, "RouteNotFound");
@@ -691,13 +742,18 @@ namespace Resgrid.Services
 		{
 			await RequireRecordAsync(actor);
 			var started = await _rows.GetAsync<AssetRouteRun>(actor.DepartmentId, runId) ?? throw new WorkOrderException(404, "RouteNotFound");
-			var (assets, _) = started.CompletedOn.HasValue ? (new List<AssetRow>(), false) : await AssetsAsync(actor, await ClassRowAsync(actor.DepartmentId, started.AssetClassId), started.LocationId);
+			var (assets, truncated) = started.CompletedOn.HasValue ? (new List<AssetRow>(), false) : await AssetsAsync(actor, await ClassRowAsync(actor.DepartmentId, started.AssetClassId), started.LocationId);
+			// The final total is frozen from this read, so a partial one would close the route with assets it never saw.
+			if (truncated) throw new WorkOrderException(409, "RouteTooLarge");
 			await WriteAsync(actor.DepartmentId, async events =>
 			{
 				var run = await _rows.GetAsync<AssetRouteRun>(actor.DepartmentId, runId) ?? throw new WorkOrderException(404, "RouteNotFound");
 				if (run.CompletedOn.HasValue) return true;
+				// The class as it is under the lock: an item removed from it since the inventory read takes its unrecorded assets out of the route.
+				var @class = await _rows.GetAsync<AssetClass>(actor.DepartmentId, run.AssetClassId);
+				var items = @class == null || @class.IsDeleted ? new HashSet<string>() : @class.ItemIds().ToHashSet(StringComparer.OrdinalIgnoreCase);
 				// The completed route keeps the live set it ended with: the assets at the location now and every asset it recorded.
-				run.Assets = RouteTotal(assets, (await AllAsync<AssetServiceEvent>(actor.DepartmentId, new { RouteRunId = runId })).Select(e => e.AssetId));
+				run.Assets = RouteTotal(assets.Where(a => items.Contains(a.ItemId ?? string.Empty)), (await AllAsync<AssetServiceEvent>(actor.DepartmentId, new { RouteRunId = runId })).Select(e => e.AssetId));
 				run.CompletedOn = Now; run.UpdatedOn = Now;
 				await _rows.UpdateAsync(run);
 				await AuditAsync(actor, AuditLogTypes.AssetServiceRecorded, run.Id, new { Action = "RouteCompleted", run.Id, run.Assets, run.Recorded, run.Failed, run.Missing });
@@ -728,22 +784,29 @@ namespace Resgrid.Services
 			public int Line { get; set; }
 			public List<string> Cells { get; set; } = new List<string>();
 			public bool Unterminated { get; set; }
+			/// <summary>A quote where a field cannot have one (inside an unquoted value, or text after a closing quote): the cells cannot be trusted.</summary>
+			public bool Malformed { get; set; }
 		}
 
 		/// <summary>
 		/// The records of a CSV text: a line break inside a quoted field belongs to that field (a vendor name over two lines is one row), and a
-		/// quote left open at the end marks the last record unterminated instead of silently ending it. Blank lines are skipped.
+		/// quote left open at the end marks the last record unterminated instead of silently ending it. A quote may only open a field (after
+		/// optional spaces) and a closing quote may only be followed by spaces and the delimiter: <c>P"01"</c> or <c>"P0"1</c> marks the
+		/// record malformed instead of reading as <c>P01</c>. Doubled quotes inside a quoted field are a quote. Blank lines are skipped.
 		/// </summary>
 		public static List<CsvRecord> ParseCsvRecords(string csv)
 		{
 			var records = new List<CsvRecord>();
 			var text = (csv ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
 			var cells = new List<string>(); var current = new System.Text.StringBuilder(); var quoted = false; var line = 1; var start = 1; var raw = new System.Text.StringBuilder();
+			// closed: this field's quoted part has ended (only spaces and the delimiter may follow); malformed: the record broke the quoting rules.
+			var closed = false; var malformed = false;
+			void EndField() { cells.Add(current.ToString().Trim()); current.Clear(); closed = false; }
 			void EndRecord(bool unterminated)
 			{
-				cells.Add(current.ToString().Trim());
-				if (!string.IsNullOrWhiteSpace(raw.ToString())) records.Add(new CsvRecord { Line = start, Cells = cells, Unterminated = unterminated });
-				cells = new List<string>(); current.Clear(); raw.Clear();
+				EndField();
+				if (!string.IsNullOrWhiteSpace(raw.ToString())) records.Add(new CsvRecord { Line = start, Cells = cells, Unterminated = unterminated, Malformed = malformed && !unterminated });
+				cells = new List<string>(); raw.Clear(); malformed = false;
 			}
 			for (var i = 0; i < text.Length; i++)
 			{
@@ -753,14 +816,20 @@ namespace Resgrid.Services
 				{
 					raw.Append(c);
 					if (c == '"' && i + 1 < text.Length && text[i + 1] == '"') { current.Append('"'); raw.Append('"'); i++; }
-					else if (c == '"') quoted = false;
+					else if (c == '"') { quoted = false; closed = true; }
 					else current.Append(c);
 					continue;
 				}
 				if (c == '\n') { EndRecord(false); start = line; continue; }
 				raw.Append(c);
-				if (c == '"') quoted = true;
-				else if (c == ',') { cells.Add(current.ToString().Trim()); current.Clear(); }
+				if (c == ',') EndField();
+				else if (c == '"')
+				{
+					// A quote opens a field only before any of its text; anywhere else it is misplaced.
+					if (!closed && string.IsNullOrWhiteSpace(current.ToString())) { current.Clear(); quoted = true; }
+					else malformed = true;
+				}
+				else if (closed) { if (!char.IsWhiteSpace(c)) malformed = true; }
 				else current.Append(c);
 			}
 			if (quoted || raw.Length > 0 || cells.Count > 0) EndRecord(quoted);
@@ -791,6 +860,14 @@ namespace Resgrid.Services
 			return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text.ToString())));
 		}
 
+		/// <summary>Whether a contractor's asset key (tag or serial) names an asset with this content.</summary>
+		private static bool IdentifiesAsset(string key, InventoryAssetContent content)
+		{
+			var trimmed = key?.Trim();
+			return !string.IsNullOrEmpty(trimmed) && content != null
+				&& (string.Equals(content.AssetTag?.Trim(), trimmed, StringComparison.OrdinalIgnoreCase) || string.Equals(content.SerialNumber?.Trim(), trimmed, StringComparison.OrdinalIgnoreCase));
+		}
+
 		/// <param name="expectedDigest">Null for an unbound call (a preview, or a commit without one); otherwise the preview the commit must match.</param>
 		private async Task<AssetImportResult> ImportCoreAsync(ChecklistActor actor, string classId, string csv, bool commit, string expectedDigest)
 		{
@@ -812,7 +889,7 @@ namespace Resgrid.Services
 			if (records.Count == 0) throw new WorkOrderException(400, "ImportEmpty");
 			// Every data row is validated and reported; a longer list is refused rather than silently cut to its first rows.
 			if (records.Count - 1 > ImportLimit) throw new WorkOrderException(400, "ImportTooManyRows");
-			if (records[0].Unterminated) throw new WorkOrderException(400, "ImportHeaderInvalid");
+			if (records[0].Unterminated || records[0].Malformed) throw new WorkOrderException(400, "ImportHeaderInvalid");
 			var header = records[0].Cells.Select(h => h.Trim().ToLowerInvariant()).ToList();
 			int Col(params string[] names) => header.FindIndex(h => names.Contains(h));
 			int cAsset = Col("asset", "asset tag", "serial", "serial number"), cService = Col("service", "requirement", "code"), cDate = Col("date", "performed", "performed on", "service date"),
@@ -835,6 +912,8 @@ namespace Resgrid.Services
 				var row = new AssetImportRow { Line = record.Line, AssetKey = Cell(cAsset), RequirementCode = Cell(cService), Vendor = Cell(cVendor), Technician = Cell(cTech), TagNumber = Cell(cTag) };
 				// A quote still open at the end of the file: the row's fields cannot be trusted, so it is reported and never committed.
 				if (record.Unterminated) { row.Error = "CsvUnterminated"; result.Rows.Add(row); continue; }
+				// A misplaced quote (P"01", "P0"1): the cell would read as another value (P01) and could name a real asset, so the row is refused.
+				if (record.Malformed) { row.Error = "CsvMalformed"; result.Rows.Add(row); continue; }
 				// The contractor's dates are the department's dates (a date alone is that day's midnight), stored as the UTC instant.
 				if (DateTime.TryParseExact(Cell(cDate), new[] { "yyyy-MM-dd", "yyyy/MM/dd", "yyyy-MM-ddTHH:mm" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) row.PerformedOn = LocalToUtc(date, zone);
 				var text = (Cell(cResult) ?? "").Trim().ToLowerInvariant();
@@ -857,8 +936,12 @@ namespace Resgrid.Services
 			if (expectedDigest != null && !string.Equals(expectedDigest, result.Digest, StringComparison.Ordinal)) { result.PreviewChanged = true; return result; }
 			foreach (var row in result.Rows.Where(r => r.Error == null).ToList())
 			{
-				var stored = await RecordAsync(actor, new AssetServiceInput { AssetId = row.AssetId, RequirementId = row.RequirementId, PerformedOn = row.PerformedOn, Result = row.Result.Value, Vendor = row.Vendor, Technician = row.Technician, TagNumber = row.TagNumber },
+				var recording = await PrepareRecordingAsync(actor, new AssetServiceInput { AssetId = row.AssetId, RequirementId = row.RequirementId, PerformedOn = row.PerformedOn, Result = row.Result.Value, Vendor = row.Vendor, Technician = row.Technician, TagNumber = row.TagNumber },
 					AssetServiceSource.CsvImport, null, result.BatchId);
+				// The asset as read now must still carry the tag or serial the row named: one moved to another asset since the digest check is
+				// not written against the asset it used to name.
+				if (!IdentifiesAsset(row.AssetKey, Read<InventoryAssetContent>(recording.Asset.Content))) { row.Error = "AssetChanged"; continue; }
+				var stored = await WriteAsync(actor.DepartmentId, events => AppendRecordingAsync(actor, recording, events));
 				// A concurrent import of the same row recorded it first and the append returned that event: this batch wrote nothing for the row.
 				if (!string.Equals(stored?.ImportBatchId, result.BatchId, StringComparison.Ordinal)) row.Error = "AlreadyRecorded";
 			}
@@ -867,13 +950,25 @@ namespace Resgrid.Services
 			return result;
 		}
 
+		/// <summary>
+		/// One register cell. A value a spreadsheet would read as a formula gets a leading apostrophe, with the same triggers as the shared report
+		/// writers (WorkOrderReportDocuments, ChecklistReportDocuments): =, +, - or @ after leading spaces, or a leading tab, carriage return or line
+		/// feed (<c>\t=HYPERLINK(...)</c>). Delimiters, quotes and line breaks are quoted as before.
+		/// </summary>
+		public static string RegisterCell(string value)
+		{
+			if (string.IsNullOrEmpty(value)) return value ?? string.Empty;
+			var formula = value.TrimStart().FirstOrDefault() is '=' or '+' or '-' or '@' || value[0] is '\t' or '\r' or '\n';
+			return formula || value.IndexOfAny(new[] { ',', '"', '\n', '\r' }) >= 0 ? "\"" + (formula ? "'" : "") + value.Replace("\"", "\"\"") + "\"" : value;
+		}
+
 		/// <summary>The equipment register for the insurer or AHJ (REQ-G6-06): one row per asset and requirement with its last service and next due.</summary>
 		public async Task<string> RegisterCsvAsync(ChecklistActor actor, string classId)
 		{
 			// The register is the complete list for the insurer or AHJ: read with the export limit and refuse rather than omit assets past it.
 			var view = await ClassViewAsync(actor, classId, ExportAssetLimit);
 			if (view.Truncated) throw new WorkOrderException(409, "RegisterTooLarge");
-			static string Q(string v) => v == null ? "" : v.IndexOfAny(new[] { ',', '"', '\n', '\r' }) >= 0 || v.StartsWith("=") || v.StartsWith("+") || v.StartsWith("-") || v.StartsWith("@") ? "\"" + (v.StartsWith("=") || v.StartsWith("+") || v.StartsWith("-") || v.StartsWith("@") ? "'" : "") + v.Replace("\"", "\"\"") + "\"" : v;
+			static string Q(string v) => v == null ? "" : RegisterCell(v);
 			var writer = new StringWriter(CultureInfo.InvariantCulture);
 			writer.WriteLine("Item,Asset tag,Serial,Location,Requirement,Applies,Anchor,Last service,Last result,Next due,Status");
 			foreach (var row in view.Due)
@@ -938,6 +1033,10 @@ namespace Resgrid.Services
 									// An item removed from the class keeps its history but its assets are no longer due (DueAsync no longer lists them).
 									if (!currentClass.ItemIds().Contains(current.ItemId, StringComparer.OrdinalIgnoreCase)) return false;
 									if (current.NextDueOn.Value.Date > today.AddDays(Math.Max(0, currentRequirement.LeadDays))) return false;
+									// A deleted asset (inventory deletion keeps the requirement state) is never due, as DueAsync no longer lists it; nor is
+									// one whose item changed. The inventory row itself is read: the sweep has no member to read it through the catalog.
+									var asset = await _inventoryStore.GetAsync<InventoryAsset>(departmentId, current.AssetId);
+									if (asset == null || asset.IsDeleted || !string.Equals(asset.ItemId, current.ItemId, StringComparison.OrdinalIgnoreCase)) return false;
 									current.DueEmittedFor = current.NextDueOn; current.UpdatedOn = utcNow;
 									await _rows.UpdateAsync(current);
 									await EventAsync(events, departmentId, WorkflowTriggerEventType.AssetServiceDue, current.Id, Payload(current, currentRequirement, null));

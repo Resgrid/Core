@@ -160,4 +160,14 @@
   <data name="RecordNotAllowed" xml:space="preserve"><value>Zum Erfassen einer Wartung sind Readiness Pro und die Berechtigung „Arbeitsaufträge verwalten“ oder „Bestand anpassen“ erforderlich.</value></data>
   <data name="RouteNoRequirement" xml:space="preserve"><value>Diese Klasse hat keine aktive Anforderung, die Mitglieder durchführen; daher kann keine Begehung gestartet werden.</value></data>
   <data name="RouteRecordedResults" xml:space="preserve"><value>Diese abgeschlossene Begehung zeigt das Ergebnis, das sie für jedes Gerät erfasst hat.</value></data>
+  <data name="ErrorRecordingChanged" xml:space="preserve"><value>Dieses Formular wurde bereits mit anderen Angaben gespeichert. Laden Sie das Asset neu, um einen weiteren Service zu erfassen.</value></data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve"><value>Eine Runde kann höchstens 2000 Assets umfassen. Wählen Sie einen Standort mit weniger Assets.</value></data>
+  <data name="RouteTruncated" xml:space="preserve"><value>An diesem Standort befinden sich jetzt mehr als 2000 Assets. Nur die ersten 2000 werden angezeigt und die Runde kann nicht abgeschlossen werden. Starten Sie eine Runde für einen kleineren Standort.</value></data>
+  <data name="ErrorCsvMalformed" xml:space="preserve"><value>In dieser Zeile steht ein Anführungszeichen an falscher Stelle (es darf nur ein ganzes Feld umschließen), daher wurde die Zeile nicht gelesen.</value></data>
+  <data name="ErrorAssetChanged" xml:space="preserve"><value>Diese Kennzeichnung oder Seriennummer bezeichnet nicht mehr das Asset aus der Vorschau, daher wurde die Zeile nicht geschrieben. Erstellen Sie die Vorschau erneut.</value></data>
+  <data name="DuePage" xml:space="preserve"><value>Fällige Einträge {0}–{1} von {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Next" xml:space="preserve"><value>Weiter</value></data>
+  <data name="IntervalUnit" xml:space="preserve"><value>Intervalleinheit</value></data>
+  <data name="ImportPreviewAll" xml:space="preserve"><value>Die übrigen {0} gültigen Zeilen anzeigen</value></data>
 </root>

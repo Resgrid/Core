@@ -24,6 +24,8 @@ namespace Resgrid.Web.Areas.User.Models.AssetLifecycle
 		public List<AssetDueRow> Due { get; set; } = new List<AssetDueRow>();
 		/// <summary>False when a class held more assets than the list reads: the page then never says "nothing due".</summary>
 		public bool DueComplete { get; set; } = true;
+		/// <summary>The due list page shown (<see cref="AssetLifecycleController.DuePageSize"/> entries each), clamped to the pages that exist.</summary>
+		public int DuePage { get; set; }
 		public List<InventoryItem> Items { get; set; } = new List<InventoryItem>();
 		public bool CanManage { get; set; }
 		public string Error { get; set; }
@@ -123,15 +125,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 			catch (InventoryException) { return choices; }
 		}
 
+		/// <summary>Due entries per page of the landing page's due list.</summary>
+		public const int DuePageSize = 200;
+
+		/// <summary>The due list page to show: never below the first page nor past the last page that has entries.</summary>
+		public static int ClampDuePage(int page, int count) => Math.Max(0, Math.Min(page, count == 0 ? 0 : (count - 1) / DuePageSize));
+
 		[HttpGet]
-		public async Task<IActionResult> Index()
+		public async Task<IActionResult> Index(int page = 0)
 		{
 			var classes = await _lifecycle.ClassesAsync(Actor);
 			var (due, complete) = await _lifecycle.DueListAsync(Actor);
 			return View("Index", new AssetLifecycleIndexView
 			{
-				Classes = classes, Due = due, DueComplete = complete, Items = await ChoicesAsync<InventoryItem>(),
-				CanManage = await _authorization.CanManageAsync(Actor, null), Error = TempData[ErrorKey] as string
+				Classes = classes, Due = due, DueComplete = complete, DuePage = ClampDuePage(page, due.Count), Items = await ChoicesAsync<InventoryItem>(),
+				// Adding a class needs Readiness Pro as well as the permission: offer it only to a member the service lets add one.
+				CanManage = await _lifecycle.CanManageAsync(Actor), Error = TempData[ErrorKey] as string
 			});
 		}
 

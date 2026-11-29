@@ -49,7 +49,8 @@
                                 {
                                     <tr class="@(e.Result is (int)AssetServiceResult.Fail or (int)AssetServiceResult.Missing ? "danger" : null)">
                                         <td class="text-nowrap">@time.Date(e.PerformedOn)</td>
-                                        <td>@(view.Requirements.FirstOrDefault(r => r.Requirement.Id == e.RequirementId)?.Requirement.Name)</td>
+                                        @* The requirement the event recorded, also one of a class the asset has left; "Other" when none was chosen. *@
+                                        <td>@(string.IsNullOrEmpty(e.RequirementId) ? L["Other"].Value : view.RequirementNames.TryGetValue(e.RequirementId, out var requirementName) ? requirementName : e.RequirementId)</td>
                                         <td>@L["Result" + ((AssetServiceResult)e.Result)] @if (!string.IsNullOrEmpty(e.WorkOrderId)) { <a asp-controller="WorkOrders" asp-action="Detail" asp-route-id="@e.WorkOrderId">@L["WorkOrder"]</a> }</td>
                                         <td>@e.Vendor</td><td>@e.Technician</td><td>@e.TagNumber</td>
                                         <td>@L["Source" + ((AssetServiceSource)e.Source)] · @Name(e.PerformedByUserId)</td>

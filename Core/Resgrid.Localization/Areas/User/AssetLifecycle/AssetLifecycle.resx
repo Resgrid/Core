@@ -160,4 +160,14 @@
   <data name="RecordNotAllowed" xml:space="preserve"><value>Recording service needs Readiness Pro and the Manage work orders or Adjust inventory permission.</value></data>
   <data name="RouteNoRequirement" xml:space="preserve"><value>This class has no active requirement that members perform, so a route cannot be started.</value></data>
   <data name="RouteRecordedResults" xml:space="preserve"><value>This completed route lists the result it recorded for each asset.</value></data>
+  <data name="ErrorRecordingChanged" xml:space="preserve"><value>This form was already saved with other details. Reload the asset to record another service.</value></data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve"><value>A route can cover at most 2000 assets. Choose a location with fewer assets.</value></data>
+  <data name="RouteTruncated" xml:space="preserve"><value>This location now holds more than 2000 assets, so only the first 2000 are listed and the route cannot be completed. Start a route for a smaller location.</value></data>
+  <data name="ErrorCsvMalformed" xml:space="preserve"><value>A quote is misplaced in this row (a quote may only enclose a whole field), so the row was not read.</value></data>
+  <data name="ErrorAssetChanged" xml:space="preserve"><value>This tag or serial no longer names the asset it named in the preview, so the row was not written. Preview the file again.</value></data>
+  <data name="DuePage" xml:space="preserve"><value>Due entries {0}–{1} of {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="IntervalUnit" xml:space="preserve"><value>Interval unit</value></data>
+  <data name="ImportPreviewAll" xml:space="preserve"><value>Show the other {0} valid rows</value></data>
 </root>

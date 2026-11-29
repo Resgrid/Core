@@ -220,6 +220,8 @@ namespace Resgrid.Model.Services
 	public interface IFireProtectionService
 	{
 		Task<bool> IsAvailableAsync(int departmentId);
+		/// <summary>The read gate alone (flag on, active member), without loading any board data; throws the same refusals as a read.</summary>
+		Task RequireAccessAsync(FireProtectionActor actor);
 		Task<bool> CanManageAsync(FireProtectionActor actor);
 		Task<FireProtectionBoard> BoardAsync(FireProtectionActor actor);
 		Task<FireProtectionCounts> CountsAsync(int departmentId, DateTime fromUtc, DateTime toUtc);

@@ -78,7 +78,7 @@
                                             <td>@time.Format(round.PerformedOn) @if (round.Late) { <span class="label label-warning">@localizer["Late"]</span> } @if (round.RecordedOffline) { <span class="label label-default">@localizer["RecordedOffline"]</span> }</td>
                                             <td>@Name(round.PerformedBy)</td>
                                             <td>@localizer["RoundMethod" + ((FireWatchRoundMethod)round.Method)]</td>
-                                            <td>@round.CheckpointsScanned / @round.CheckpointsTotal</td>
+                                            <td>@FireWatchRoundEvidence.Covered(round) / @round.CheckpointsTotal</td>
                                             <td>@localizer["Observation" + ((FireWatchObservation)round.Observation)]</td>
                                         </tr>
                                     }

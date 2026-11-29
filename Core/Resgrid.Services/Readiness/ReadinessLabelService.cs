@@ -179,8 +179,21 @@ namespace Resgrid.Services
 				filter = includeRetired ? new { TargetType = (int)target.Value } : new { TargetType = (int)target.Value, RetiredOn = active };
 			else
 				filter = includeRetired ? null : new { RetiredOn = active };
-			return await _rows.ListAsync<ReadinessLabel>(departmentId, filter, 0, 2000);
+			if (includeRetired) return await _rows.ListAsync<ReadinessLabel>(departmentId, filter, 0, ListPage);
+			// Active labels are what pickers and management pages act on (a watch start offers every active checkpoint label), so every page of
+			// them is read; history that includes retired labels stays bounded to one page.
+			var labels = new List<ReadinessLabel>();
+			var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			for (var skip = 0; ; skip += ListPage)
+			{
+				var page = await _rows.ListAsync<ReadinessLabel>(departmentId, filter, skip, ListPage);
+				labels.AddRange(page.Where(l => l != null && (l.Id == null || seen.Add(l.Id))));
+				if (page.Count < ListPage) return labels;
+			}
 		}
+
+		/// <summary>One repository page of labels.</summary>
+		private const int ListPage = 2000;
 
 		public async Task RetireAsync(int departmentId, string userId, string labelId)
 		{

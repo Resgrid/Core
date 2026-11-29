@@ -160,4 +160,14 @@
   <data name="RecordNotAllowed" xml:space="preserve"><value>Att registrera service kräver Readiness Pro och behörigheten att hantera arbetsordrar eller justera lager.</value></data>
   <data name="RouteNoRequirement" xml:space="preserve"><value>Den här klassen har inget aktivt krav som medlemmar utför, så ingen rutt kan startas.</value></data>
   <data name="RouteRecordedResults" xml:space="preserve"><value>Den här avslutade rutten visar resultatet den registrerade för varje utrustningsenhet.</value></data>
+  <data name="ErrorRecordingChanged" xml:space="preserve"><value>Det här formuläret har redan sparats med andra uppgifter. Läs in tillgången igen för att registrera en annan service.</value></data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve"><value>En runda kan omfatta högst 2000 tillgångar. Välj en plats med färre tillgångar.</value></data>
+  <data name="RouteTruncated" xml:space="preserve"><value>Den här platsen har nu fler än 2000 tillgångar, så bara de första 2000 visas och rundan kan inte slutföras. Starta en runda för en mindre plats.</value></data>
+  <data name="ErrorCsvMalformed" xml:space="preserve"><value>Ett citattecken står på fel plats i raden (det får bara omsluta ett helt fält), så raden lästes inte.</value></data>
+  <data name="ErrorAssetChanged" xml:space="preserve"><value>Den här märkningen eller serienumret anger inte längre tillgången från förhandsgranskningen, så raden skrevs inte. Förhandsgranska filen igen.</value></data>
+  <data name="DuePage" xml:space="preserve"><value>Förfallna poster {0}–{1} av {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Föregående</value></data>
+  <data name="Next" xml:space="preserve"><value>Nästa</value></data>
+  <data name="IntervalUnit" xml:space="preserve"><value>Intervallenhet</value></data>
+  <data name="ImportPreviewAll" xml:space="preserve"><value>Visa de övriga {0} giltiga raderna</value></data>
 </root>

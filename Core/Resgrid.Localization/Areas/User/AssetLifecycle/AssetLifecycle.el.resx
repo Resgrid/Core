@@ -160,4 +160,14 @@
   <data name="RecordNotAllowed" xml:space="preserve"><value>Η καταγραφή συντήρησης απαιτεί Readiness Pro και το δικαίωμα διαχείρισης εντολών εργασίας ή προσαρμογής αποθέματος.</value></data>
   <data name="RouteNoRequirement" xml:space="preserve"><value>Αυτή η κατηγορία δεν έχει ενεργή απαίτηση που εκτελούν τα μέλη, οπότε δεν μπορεί να ξεκινήσει διαδρομή.</value></data>
   <data name="RouteRecordedResults" xml:space="preserve"><value>Αυτή η ολοκληρωμένη διαδρομή εμφανίζει το αποτέλεσμα που κατέγραψε για κάθε πάγιο.</value></data>
+  <data name="ErrorRecordingChanged" xml:space="preserve"><value>Αυτή η φόρμα έχει ήδη αποθηκευτεί με άλλα στοιχεία. Φορτώστε ξανά το πάγιο για να καταγράψετε άλλη συντήρηση.</value></data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve"><value>Μια διαδρομή μπορεί να καλύπτει έως 2000 πάγια. Επιλέξτε τοποθεσία με λιγότερα πάγια.</value></data>
+  <data name="RouteTruncated" xml:space="preserve"><value>Αυτή η τοποθεσία έχει πλέον περισσότερα από 2000 πάγια, οπότε εμφανίζονται μόνο τα πρώτα 2000 και η διαδρομή δεν μπορεί να ολοκληρωθεί. Ξεκινήστε διαδρομή για μικρότερη τοποθεσία.</value></data>
+  <data name="ErrorCsvMalformed" xml:space="preserve"><value>Σε αυτή τη γραμμή υπάρχουν εισαγωγικά σε λάθος θέση (μπορούν να περικλείουν μόνο ολόκληρο πεδίο), οπότε η γραμμή δεν διαβάστηκε.</value></data>
+  <data name="ErrorAssetChanged" xml:space="preserve"><value>Αυτή η ετικέτα ή ο σειριακός αριθμός δεν αντιστοιχεί πλέον στο πάγιο της προεπισκόπησης, οπότε η γραμμή δεν γράφτηκε. Κάντε ξανά προεπισκόπηση του αρχείου.</value></data>
+  <data name="DuePage" xml:space="preserve"><value>Εγγραφές προς εκτέλεση {0}–{1} από {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Προηγούμενη</value></data>
+  <data name="Next" xml:space="preserve"><value>Επόμενη</value></data>
+  <data name="IntervalUnit" xml:space="preserve"><value>Μονάδα διαστήματος</value></data>
+  <data name="ImportPreviewAll" xml:space="preserve"><value>Εμφάνιση των υπόλοιπων {0} έγκυρων γραμμών</value></data>
 </root>

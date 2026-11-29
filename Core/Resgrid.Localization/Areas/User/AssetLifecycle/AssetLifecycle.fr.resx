@@ -160,4 +160,14 @@
   <data name="RecordNotAllowed" xml:space="preserve"><value>L’enregistrement d’un entretien nécessite Readiness Pro et l’autorisation de gérer les ordres de travail ou d’ajuster l’inventaire.</value></data>
   <data name="RouteNoRequirement" xml:space="preserve"><value>Cette classe n’a aucune exigence active effectuée par les membres ; une tournée ne peut donc pas être démarrée.</value></data>
   <data name="RouteRecordedResults" xml:space="preserve"><value>Cette tournée terminée affiche le résultat qu’elle a enregistré pour chaque équipement.</value></data>
+  <data name="ErrorRecordingChanged" xml:space="preserve"><value>Ce formulaire a déjà été enregistré avec d’autres informations. Rechargez l’équipement pour enregistrer une autre intervention.</value></data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve"><value>Une tournée peut couvrir au maximum 2000 équipements. Choisissez un emplacement qui en compte moins.</value></data>
+  <data name="RouteTruncated" xml:space="preserve"><value>Cet emplacement compte désormais plus de 2000 équipements : seuls les 2000 premiers sont listés et la tournée ne peut pas être terminée. Démarrez une tournée pour un emplacement plus petit.</value></data>
+  <data name="ErrorCsvMalformed" xml:space="preserve"><value>Un guillemet est mal placé dans cette ligne (un guillemet ne peut entourer qu’un champ entier), la ligne n’a donc pas été lue.</value></data>
+  <data name="ErrorAssetChanged" xml:space="preserve"><value>Cette étiquette ou ce numéro de série ne désigne plus l’équipement désigné dans l’aperçu, la ligne n’a donc pas été écrite. Relancez l’aperçu du fichier.</value></data>
+  <data name="DuePage" xml:space="preserve"><value>Échéances {0}–{1} sur {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Précédent</value></data>
+  <data name="Next" xml:space="preserve"><value>Suivant</value></data>
+  <data name="IntervalUnit" xml:space="preserve"><value>Unité d’intervalle</value></data>
+  <data name="ImportPreviewAll" xml:space="preserve"><value>Afficher les {0} autres lignes valides</value></data>
 </root>

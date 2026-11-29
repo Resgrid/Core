@@ -186,5 +186,42 @@ namespace Resgrid.Tests.Web.User
 			index.Should().Contain(".catch(function () { button.textContent = button.getAttribute('data-unknown'); });");
 			index.Should().Contain("data-unknown=\"@localizer[\"IndustrialTemplateUnknown\"]\"");
 		}
+
+		[Test]
+		public async Task Creating_a_checkpoint_needs_only_the_access_gate_not_a_board_read()
+		{
+			// A failure loading board data (an unrelated watch lookup) must not stop a label being created.
+			_fire.Setup(f => f.BoardAsync(It.IsAny<FireProtectionActor>())).ThrowsAsync(new InvalidOperationException("board read failed"));
+			var labels = new Mock<IReadinessLabelService>();
+			var web = new WebController(_fire.Object, labels.Object, null, null, null, null, null, Mock.Of<IProtectedGrantContext>(), _strings.Object, null, null, _orders.Object)
+			{
+				ControllerContext = new ControllerContext { HttpContext = _http }
+			};
+
+			await web.CreateCheckpoint("Boiler door");
+
+			_fire.Verify(f => f.RequireAccessAsync(It.Is<FireProtectionActor>(a => a.DepartmentId == DepartmentId && a.UserId == UserId)), Times.Once);
+			_fire.Verify(f => f.BoardAsync(It.IsAny<FireProtectionActor>()), Times.Never);
+			labels.Verify(l => l.CreateAsync(DepartmentId, UserId, Resgrid.Model.Readiness.ReadinessLabelTarget.FireWatchCheckpoint, null, "Boiler door"), Times.Once);
+		}
+
+		[Test]
+		public void A_pasted_label_url_stays_one_code_even_when_its_query_holds_commas()
+		{
+			var query = string.Join(",", Enumerable.Range(1, 60).Select(i => "v" + i));
+			WebController.SplitLabelCodes("https://app.example.org/r/ABCDE12345?utm=" + query).Should().Equal("https://app.example.org/r/ABCDE12345");
+			WebController.SplitLabelCodes("https://app.example.org/r/ABCDE12345?x=1,https://app.example.org/r/FGHJK67890#a,b")
+				.Should().Equal("https://app.example.org/r/ABCDE12345", "https://app.example.org/r/FGHJK67890");
+			WebController.SplitLabelCodes("ABCDE 12345").Should().Equal("ABCDE 12345");
+			WebController.SplitLabelCodes("ABCDE12345 FGHJK67890, KMNPQ23456").Should().Equal("ABCDE12345", "FGHJK67890", "KMNPQ23456");
+		}
+
+		[Test]
+		public void A_refused_page_carries_its_status_on_the_response()
+		{
+			var controller = Source("Web", "Resgrid.Web", "Areas", "User", "Controllers", "FireProtectionController.cs");
+			controller.Should().Contain("unavailable.StatusCode = code.Item1;");
+			controller.Should().Contain("HasMore = Resgrid.Services.FireProtectionService.HasNextPage(rows.Count, page)");
+		}
 	}
 }

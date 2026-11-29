@@ -136,5 +136,18 @@ namespace Resgrid.Tests.Services
 			(await service.ListAsync(Department, ReadinessLabelTarget.InventoryAsset, target)).Select(l => l.Code).Should().Equal("ACTIVE0001");
 			(await service.ListAsync(Department, includeRetired: true)).Should().HaveCount(2000, "the retired rows fill the page only when asked for");
 		}
+
+		[Test]
+		public async Task Every_active_checkpoint_label_is_listed_past_one_page()
+		{
+			var created = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
+			for (var i = 0; i < 2001; i++)
+				_rows.Rows.Add(new ReadinessLabel { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = created.AddSeconds(i), Code = "C" + i.ToString("D9"), TargetType = (int)ReadinessLabelTarget.FireWatchCheckpoint });
+
+			var active = await Service().ListAsync(Department, ReadinessLabelTarget.FireWatchCheckpoint);
+
+			active.Should().HaveCount(2001, "a watch start offers every active checkpoint label, not the oldest 2,000");
+			active.Select(l => l.Id).Should().OnlyHaveUniqueItems();
+		}
 	}
 }

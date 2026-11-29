@@ -96,7 +96,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (code.Item2 == null) return;
 			executed.ExceptionHandled = true;
 			if (HttpMethods.IsGet(Request.Method))
-				executed.Result = code.Item1 == 404 ? NotFound() : View("Unavailable", new FireUnavailableView { Message = Message(code.Item2), StatusCode = code.Item1 });
+			{
+				// The response carries the same status the page shows, so clients and monitoring see a refusal, not a 200.
+				if (code.Item1 == 404) executed.Result = NotFound();
+				else
+				{
+					var unavailable = View("Unavailable", new FireUnavailableView { Message = Message(code.Item2), StatusCode = code.Item1 });
+					unavailable.StatusCode = code.Item1;
+					executed.Result = unavailable;
+				}
+			}
 			else
 			{
 				TempData[ErrorKey] = Message(code.Item2);
@@ -126,6 +135,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			modelState != null && modelState.Any(entry => entry.Value.Errors.Count > 0
 				&& fields.Any(f => string.Equals(entry.Key, f, StringComparison.OrdinalIgnoreCase) || entry.Key.EndsWith("." + f, StringComparison.OrdinalIgnoreCase)));
 
+		private static readonly System.Text.RegularExpressions.Regex LabelUrlQuery = new System.Text.RegularExpressions.Regex(
+			@"([^\s,;]*/r/[^\s?#,;/]*)[?#].*?(?=[,;]\s*(?:[a-z][a-z0-9+.-]*://|[^\s,;]*/r/)|\s|$)",
+			System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250));
+
 		/// <summary>
 		/// The label codes typed or scanned into a round. Commas, semicolons and line breaks always separate codes. Spaces separate codes as
 		/// well (the help text says so), except inside one code: pieces are joined until they reach a code's length, so "ABCDE 12345" (a code
@@ -135,7 +148,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public static List<string> SplitLabelCodes(string text)
 		{
 			var codes = new List<string>();
-			foreach (var segment in (text ?? string.Empty).Split(new[] { '\n', '\r', ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+			// A pasted label URL's query or fragment can hold commas; drop it before splitting (NormalizeCode would discard it anyway), up to the
+			// next whitespace or the next label URL, so a URL stays one code and a list of URLs still splits.
+			text = LabelUrlQuery.Replace(text ?? string.Empty, "$1");
+			foreach (var segment in text.Split(new[] { '\n', '\r', ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
 			{
 				var pending = new List<string>(); var length = 0;
 				foreach (var token in segment.Split((char[])null, StringSplitOptions.RemoveEmptyEntries))
@@ -227,13 +243,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Impairments(bool closed = false, int page = 0)
 		{
 			var rows = await _fire.ImpairmentsAsync(Actor, closed, page);
-			return View("Impairments", new FireImpairmentListView { Rows = rows.Take(Resgrid.Services.FireProtectionService.PageSize).ToList(), HasMore = rows.Count > Resgrid.Services.FireProtectionService.PageSize, Closed = closed, Page = page, CanManage = await _fire.CanManageAsync(Actor) });
+			return View("Impairments", new FireImpairmentListView { Rows = rows.Take(Resgrid.Services.FireProtectionService.PageSize).ToList(), HasMore = Resgrid.Services.FireProtectionService.HasNextPage(rows.Count, page), Closed = closed, Page = page, CanManage = await _fire.CanManageAsync(Actor) });
 		}
 
 		[HttpGet]
 		public async Task<IActionResult> NewImpairment(bool emergency = false)
 		{
-			await _fire.BoardAsync(Actor);
+			await _fire.RequireAccessAsync(Actor);
 			if (!await _fire.CanManageAsync(Actor)) throw new FireProtectionException(403, "PermissionRequired");
 			return View("EditImpairment", new FireImpairmentEditView
 			{
@@ -348,13 +364,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Watches(bool closed = false, int page = 0)
 		{
 			var rows = await _fire.WatchesAsync(Actor, closed, page);
-			return View("Watches", new FireWatchListView { Rows = rows.Take(Resgrid.Services.FireProtectionService.PageSize).ToList(), HasMore = rows.Count > Resgrid.Services.FireProtectionService.PageSize, Closed = closed, Page = page, CanManage = await _fire.CanManageAsync(Actor) });
+			return View("Watches", new FireWatchListView { Rows = rows.Take(Resgrid.Services.FireProtectionService.PageSize).ToList(), HasMore = Resgrid.Services.FireProtectionService.HasNextPage(rows.Count, page), Closed = closed, Page = page, CanManage = await _fire.CanManageAsync(Actor) });
 		}
 
 		[HttpGet]
 		public async Task<IActionResult> NewWatch(FireWatchSource source = FireWatchSource.Standalone, string permitId = null, string impairmentId = null, int? callId = null)
 		{
-			await _fire.BoardAsync(Actor);
+			await _fire.RequireAccessAsync(Actor);
 			if (!await _fire.CanManageAsync(Actor)) throw new FireProtectionException(403, "PermissionRequired");
 			var types = await _fire.WatchTypesAsync(Actor, false);
 			var input = new FireWatchStartInput { RequestId = Guid.NewGuid().ToString("D"), Source = source, RmsPermitId = permitId, FireImpairmentId = impairmentId, CallId = callId };
@@ -477,7 +493,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpGet]
 		public async Task<IActionResult> Checkpoints()
 		{
-			await _fire.BoardAsync(Actor);
+			await _fire.RequireAccessAsync(Actor);
 			return View("Checkpoints", new FireCheckpointLabelsView
 			{
 				Labels = CheckpointList(await _labels.ListAsync(DepartmentId, ReadinessLabelTarget.FireWatchCheckpoint, null, false),
@@ -489,7 +505,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpPost, ValidateAntiForgeryToken]
 		public async Task<IActionResult> CreateCheckpoint(string caption)
 		{
-			await _fire.BoardAsync(Actor);
+			await _fire.RequireAccessAsync(Actor);
 			await _labels.CreateAsync(DepartmentId, UserId, ReadinessLabelTarget.FireWatchCheckpoint, null, caption);
 			return RedirectToAction("Checkpoints");
 		}

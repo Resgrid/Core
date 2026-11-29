@@ -5,6 +5,8 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Events;
+using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
 using Resgrid.Services;
@@ -129,6 +131,26 @@ namespace Resgrid.Tests.Services
 			_repository.Verify(r => r.UpdatePermissionActionAsync(DepartmentId, (int)PermissionTypes.DeleteCall, (int)PermissionActions.DepartmentAndGroupAdmins, null, "admin", It.IsAny<DateTime>()),
 				Times.Once, "the existing-row update keeps whatever lock is stored");
 			inserted.LockToGroup.Should().BeTrue("a row saved for the first time takes the lock the screen shows");
+		}
+
+		[Test]
+		public async Task A_committed_dispatch_login_save_refreshes_chat_access_even_when_reloading_the_row_fails()
+		{
+			// PR #595 round 6: the row was reloaded before the dispatch chat refresh, so a failed reload after the committed scoped update
+			// skipped the refresh and left chat authorization caches stale.
+			var channels = new Mock<IChatChannelRepository>();
+			channels.Setup(c => c.GetAllByDepartmentIdAsync(DepartmentId, true)).ReturnsAsync(Array.Empty<ChatChannel>());
+			var events = new Mock<IEventAggregator>();
+			var service = new PermissionsService(_repository.Object, Mock.Of<IUsersService>(), Mock.Of<IDepartmentGroupsService>(),
+				new Lazy<IChatChannelRepository>(() => channels.Object), new Lazy<IChatPermissionService>(() => Mock.Of<IChatPermissionService>()), events.Object);
+			_repository.Setup(r => r.UpdatePermissionActionAsync(DepartmentId, (int)PermissionTypes.DispatchAppLogin, It.IsAny<int>(), It.IsAny<bool?>(), "admin", It.IsAny<DateTime>())).ReturnsAsync(1);
+			_repository.Setup(r => r.GetPermissionByDepartmentTypeAsync(DepartmentId, (int)PermissionTypes.DispatchAppLogin)).ThrowsAsync(new InvalidOperationException("read failed"));
+
+			var save = () => service.SetPermissionActionAsync(DepartmentId, "admin", PermissionTypes.DispatchAppLogin, PermissionActions.DepartmentAdminsOnly, null, null, false);
+
+			await save.Should().ThrowAsync<InvalidOperationException>();
+			channels.Verify(c => c.GetAllByDepartmentIdAsync(DepartmentId, true), Times.Once, "the refresh runs before the reload");
+			events.Verify(e => e.SendMessage(It.IsAny<ChatEventRaised>()), Times.Once);
 		}
 	}
 }

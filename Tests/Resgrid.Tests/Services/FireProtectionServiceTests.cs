@@ -137,6 +137,7 @@ namespace Resgrid.Tests.Services
 			_clock = new Clock { Now = _now };
 			_access = new Mock<IReadinessAccessService>();
 			_access.Setup(a => a.CanUseFireProtectionAsync(Department)).ReturnsAsync(true);
+			_access.Setup(a => a.CanUseMaintenanceAsync(Department)).ReturnsAsync(true);
 			_flags = new Mock<IFeatureToggleService>();
 			_flags.Setup(f => f.EvaluateFreshAsync(FeatureFlagKeys.ReadinessFireWatch, It.IsAny<int>())).ReturnsAsync(new FeatureFlagEvaluation { IsEnabled = true });
 			_permissions = new Mock<IPermissionsService>();
@@ -247,9 +248,11 @@ namespace Resgrid.Tests.Services
 
 			_flags.Setup(f => f.EvaluateFreshAsync(FeatureFlagKeys.ReadinessFireWatch, Department)).ReturnsAsync(new FeatureFlagEvaluation { IsEnabled = true });
 			_access.Setup(a => a.CanUseFireProtectionAsync(Department)).ReturnsAsync(false);
+			_access.Setup(a => a.CanUseMaintenanceAsync(Department)).ReturnsAsync(false);
 			(await FluentActions.Awaiting(() => Service().SaveImpairmentAsync(As(Admin), Impairment())).Should().ThrowAsync<FireProtectionException>()).Which.StatusCode.Should().Be(402);
 
 			_access.Setup(a => a.CanUseFireProtectionAsync(Department)).ReturnsAsync(true);
+			_access.Setup(a => a.CanUseMaintenanceAsync(Department)).ReturnsAsync(true);
 			(await FluentActions.Awaiting(() => Service().SaveImpairmentAsync(As(Member), Impairment())).Should().ThrowAsync<FireProtectionException>()).Which.Code.Should().Be("PermissionRequired");
 			(await FluentActions.Awaiting(() => Service().BoardAsync(As("removed-user"))).Should().ThrowAsync<FireProtectionException>()).Which.StatusCode.Should().Be(403);
 			_rows.Rows.Should().BeEmpty();
@@ -377,6 +380,7 @@ namespace Resgrid.Tests.Services
 			var service = Service();
 			await service.SaveImpairmentAsync(As(Admin), Impairment());
 			_access.Setup(a => a.CanUseFireProtectionAsync(Department)).ReturnsAsync(false);
+			_access.Setup(a => a.CanUseMaintenanceAsync(Department)).ReturnsAsync(false);
 			Advance(TimeSpan.FromHours(11));
 			(await service.SweepAsync(_clock.Now.UtcDateTime)).ThresholdAlerts.Should().Be(1);
 		}

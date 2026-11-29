@@ -160,4 +160,14 @@
   <data name="RecordNotAllowed" xml:space="preserve"><value>Для запису обслуговування потрібні Readiness Pro та дозвіл на керування нарядами на роботи або коригування запасів.</value></data>
   <data name="RouteNoRequirement" xml:space="preserve"><value>Цей клас не має активної вимоги, яку виконують члени, тому маршрут не можна почати.</value></data>
   <data name="RouteRecordedResults" xml:space="preserve"><value>Цей завершений маршрут показує результат, записаний для кожної одиниці майна.</value></data>
+  <data name="ErrorRecordingChanged" xml:space="preserve"><value>Цю форму вже збережено з іншими даними. Перезавантажте актив, щоб зареєструвати інше обслуговування.</value></data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve"><value>Маршрут може охоплювати щонайбільше 2000 активів. Виберіть місце з меншою кількістю активів.</value></data>
+  <data name="RouteTruncated" xml:space="preserve"><value>У цьому місці тепер понад 2000 активів, тому показано лише перші 2000, і маршрут не можна завершити. Почніть маршрут для меншого місця.</value></data>
+  <data name="ErrorCsvMalformed" xml:space="preserve"><value>У цьому рядку лапки стоять не на місці (вони можуть охоплювати лише ціле поле), тому рядок не прочитано.</value></data>
+  <data name="ErrorAssetChanged" xml:space="preserve"><value>Ця бирка або серійний номер більше не вказує на актив із попереднього перегляду, тому рядок не записано. Створіть попередній перегляд файлу ще раз.</value></data>
+  <data name="DuePage" xml:space="preserve"><value>Записи до виконання {0}–{1} з {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Попередня</value></data>
+  <data name="Next" xml:space="preserve"><value>Наступна</value></data>
+  <data name="IntervalUnit" xml:space="preserve"><value>Одиниця інтервалу</value></data>
+  <data name="ImportPreviewAll" xml:space="preserve"><value>Показати інші дійсні рядки ({0})</value></data>
 </root>

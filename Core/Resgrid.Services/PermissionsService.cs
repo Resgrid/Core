@@ -131,12 +131,12 @@ namespace Resgrid.Services
 		/// <summary>The row as stored after a column-scoped update (both columns current), with the same side effect a whole-row save has.</summary>
 		private async Task<Permission> ScopedSavedAsync(int departmentId, PermissionTypes type)
 		{
-			var saved = await GetPermissionByDepartmentTypeAsync(departmentId, type);
-
-			if (saved != null && type == PermissionTypes.DispatchAppLogin)
+			// The scoped update has committed: refresh dispatch chat access first, so a failed reload of the row cannot leave the chat
+			// authorization caches stale (the refresh does not use the reloaded row).
+			if (type == PermissionTypes.DispatchAppLogin)
 				await RotateDispatchChatAccessAsync(departmentId);
 
-			return saved;
+			return await GetPermissionByDepartmentTypeAsync(departmentId, type);
 		}
 
 		private async Task RotateDispatchChatAccessAsync(int departmentId)

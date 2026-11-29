@@ -74,12 +74,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		/// <summary>
 		/// One page of a list. The service reads PageSize + 1 rows to know whether another page follows; the extra row is not sent (it is the
-		/// first row of the next page) and becomes HasMore.
+		/// first row of the next page) and becomes HasMore, which stops at the service's last accepted page.
 		/// </summary>
 		private OkObjectResult ReplyPage<T>(List<T> rows, int page)
 		{
 			var data = (rows ?? new List<T>()).Take(Resgrid.Services.FireProtectionService.PageSize).ToList();
-			var result = new FireProtectionApiResult<List<T>> { Data = data, Status = ResponseHelper.Success, PageSize = data.Count, Page = page, HasMore = (rows?.Count ?? 0) > data.Count };
+			var result = new FireProtectionApiResult<List<T>> { Data = data, Status = ResponseHelper.Success, PageSize = data.Count, Page = page, HasMore = Resgrid.Services.FireProtectionService.HasNextPage(rows?.Count ?? 0, page) };
 			ResponseHelper.PopulateV4ResponseData(result);
 			return Ok(result);
 		}

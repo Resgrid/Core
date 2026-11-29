@@ -28,7 +28,8 @@ namespace Resgrid.Workers.Console.Tasks
 				progress.Report(1, $"Starting the {Name} Task");
 				var result = await new AssetLifecycleLogic().Process(cancellationToken);
 				if (result.DueRaised > 0 || result.Failures > 0)
-					_logger.LogInformation($"AssetLifecycle::Departments {result.Departments}, due raised {result.DueRaised}, failures {result.Failures}");
+					_logger.LogInformation("AssetLifecycle::Departments {Departments}, due raised {DueRaised}, failures {Failures}",
+						result.Departments, result.DueRaised, result.Failures);
 				progress.Report(100, $"Finishing the {Name} Task");
 			}
 			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

@@ -33,6 +33,8 @@ namespace Resgrid.Tests.Services
 		private Mock<IInventoryCatalogService> _catalog;
 		private Mock<IDomainEventOutboxService> _outbox;
 		private Mock<IWorkOrdersService> _orders;
+		/// <summary>The inventory rows the due sweep checks (no member, so not the catalog): every asset exists unless a test says otherwise.</summary>
+		private Mock<IInventoryStore> _store;
 		private List<DomainEventEnvelope> _events;
 		private DateTime _now;
 
@@ -68,6 +70,8 @@ namespace Resgrid.Tests.Services
 			_outbox.Setup(o => o.EnqueueAsync(Department, AssetLifecycleWorkflowPayload.Producer, It.IsAny<DomainEventEnvelope>(), It.IsAny<CancellationToken>()))
 				.Callback((int _, string _, DomainEventEnvelope e, CancellationToken _) => _events.Add(e)).ReturnsAsync(() => new DomainEventOutboxEntry { DomainEventOutboxId = _events.Count });
 			_orders = new Mock<IWorkOrdersService>();
+			_store = new Mock<IInventoryStore>();
+			_store.Setup(s => s.GetAsync<InventoryAsset>(Department, It.IsAny<string>())).ReturnsAsync((int _, string id) => Asset(id, null, null));
 		}
 
 		/// <summary>Runs a callback when the department lock is taken (a change that commits after a check, before the write) and can replace the department pages.</summary>
@@ -108,7 +112,7 @@ namespace Resgrid.Tests.Services
 			var departments = new Mock<IDepartmentsService>();
 			departments.Setup(d => d.GetDepartmentByIdAsync(Department, It.IsAny<bool>())).ReturnsAsync(() => new Resgrid.Model.Department { DepartmentId = Department, TimeZone = _zone });
 			return new AssetLifecycleService(rows ?? _rows, _access.Object, _authorization.Object, _catalog.Object, inventory.Object, uow ?? Mock.Of<IUnitOfWork>(), audit.Object, _outbox.Object,
-				profiles.Object, new Lazy<IWorkOrdersService>(() => _orders.Object), flags.Object, departments.Object, _clock);
+				profiles.Object, new Lazy<IWorkOrdersService>(() => _orders.Object), flags.Object, departments.Object, _store.Object, _clock);
 		}
 
 		private static ChecklistActor As(string user) => new ChecklistActor { DepartmentId = Department, UserId = user };
@@ -682,6 +686,8 @@ namespace Resgrid.Tests.Services
 			// The tags were swapped after the preview: the same text now names the other asset.
 			_catalog.Setup(c => c.QueryAsync<InventoryAsset>(It.IsAny<InventoryActor>(), It.Is<InventoryQuery>(q => q.ItemId == Item), 0))
 				.ReturnsAsync(new InventoryPage<InventoryAsset> { Items = new List<InventoryAsset> { Asset(AssetA, "EXT-002", "S-1"), Asset(AssetB, "EXT-001", "S-2") } });
+			_catalog.Setup(c => c.GetAsync<InventoryAsset>(It.IsAny<InventoryActor>(), AssetA)).ReturnsAsync(Asset(AssetA, "EXT-002", "S-1"));
+			_catalog.Setup(c => c.GetAsync<InventoryAsset>(It.IsAny<InventoryActor>(), AssetB)).ReturnsAsync(Asset(AssetB, "EXT-001", "S-2"));
 			var stale = await service.CommitImportAsync(As("keeper"), classId, csv, preview.Digest);
 			stale.PreviewChanged.Should().BeTrue();
 			stale.Committed.Should().BeFalse();
@@ -806,6 +812,156 @@ namespace Resgrid.Tests.Services
 			Resgrid.Model.Checklists.ChecklistWorkflowPayload.IsReadinessProducer(AssetLifecycleWorkflowPayload.Producer).Should().BeTrue();
 			Resgrid.Model.Checklists.ChecklistWorkflowPayload.IsChecklist((int)WorkflowTriggerEventType.AssetServiceDue).Should().BeTrue();
 			WorkflowTemplateVariableCatalog.GetVariableCatalog(WorkflowTriggerEventType.AssetServiceFailed).Select(v => v.Name).Should().Contain("asset_service.requirement_code");
+		}
+
+		[Test]
+		public async Task A_request_id_reused_with_other_content_is_refused_before_any_corrective_order()
+		{
+			var service = Service();
+			var (_, requirements) = await ExtinguishersAsync(service);
+			var created = 0;
+			_orders.Setup(o => o.CreateAsync(It.IsAny<ChecklistActor>(), It.IsAny<WorkOrderInput>())).Callback(() => created++)
+				.ReturnsAsync(new WorkOrderDetail { Order = new WorkOrderSummary { Id = "cccccccc-0000-0000-0000-000000000003" } });
+			var performed = _now.AddHours(-1);
+			var pass = new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Pass, PerformedOn = performed, CreateWorkOrder = true, RequestId = "eeeeeeee-0000-0000-0000-000000000009" };
+			var first = await service.RecordAsync(As("keeper"), pass);
+			// The page still shows the same form: Fail chosen on it is a different recording, not a retry of the saved Pass.
+			var fail = new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Fail, PerformedOn = performed, CreateWorkOrder = true, RequestId = pass.RequestId };
+			(await FluentActions.Awaiting(() => service.RecordAsync(As("keeper"), fail)).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("RecordingChanged");
+			created.Should().Be(0, "the refusal comes before the corrective order");
+			(await FluentActions.Awaiting(() => service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Pass, PerformedOn = performed, Vendor = "Other", RequestId = pass.RequestId }))
+				.Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("RecordingChanged");
+			// An exact retry is still the same recording.
+			(await service.RecordAsync(As("keeper"), pass)).Id.Should().Be(first.Id);
+			_rows.Rows.OfType<AssetServiceEvent>().Should().ContainSingle();
+		}
+
+		[Test]
+		public async Task A_route_that_cannot_be_read_whole_is_neither_started_nor_completed()
+		{
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			var runId = await service.StartRouteAsync(As("keeper"), classId, requirements["monthly"].Id, null);
+			// The location grew past what one read covers (the page budget runs out with pages left).
+			_catalog.Setup(c => c.QueryAsync<InventoryAsset>(It.IsAny<InventoryActor>(), It.Is<InventoryQuery>(q => q.ItemId == Item), It.IsAny<int>()))
+				.ReturnsAsync(new InventoryPage<InventoryAsset> { Items = new List<InventoryAsset>(), HasMore = true });
+			(await service.RouteAsync(As("keeper"), runId)).Truncated.Should().BeTrue("the open route shows its list as partial");
+			(await FluentActions.Awaiting(() => service.CompleteRouteAsync(As("keeper"), runId)).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("RouteTooLarge");
+			_rows.Rows.OfType<AssetRouteRun>().Single().CompletedOn.Should().BeNull("a partial read never freezes the route's total");
+			(await FluentActions.Awaiting(() => service.StartRouteAsync(As("keeper"), classId, requirements["monthly"].Id, null)).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("RouteTooLarge");
+		}
+
+		[Test]
+		public async Task A_route_location_that_is_not_an_id_is_refused_instead_of_covering_every_location()
+		{
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			(await FluentActions.Awaiting(() => service.StartRouteAsync(As("keeper"), classId, requirements["monthly"].Id, "not-a-location")).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("InvalidInput");
+			_rows.Rows.OfType<AssetRouteRun>().Should().BeEmpty();
+			var runId = await service.StartRouteAsync(As("keeper"), classId, requirements["monthly"].Id, " ");
+			_rows.Rows.OfType<AssetRouteRun>().Single(r => r.Id == runId).LocationId.Should().BeNull("a blank choice is every location");
+		}
+
+		[Test]
+		public async Task Completing_a_route_counts_only_assets_the_class_still_holds_under_the_lock()
+		{
+			var rows = new HookRows(_rows);
+			var service = Service(rows: rows);
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			var runId = await service.StartRouteAsync(As("keeper"), classId, requirements["monthly"].Id, null);
+			await service.RecordRouteAsync(As("keeper"), runId, AssetA, AssetServiceResult.Pass);
+			// The manager removes the item from the class after the completion read its assets, before the completion takes the lock.
+			rows.OnLock = () => { var c = _rows.Rows.OfType<AssetClass>().Single(); c.ItemIdsJson = JsonConvert.SerializeObject(new List<string>()); };
+			await service.CompleteRouteAsync(As("keeper"), runId);
+			_rows.Rows.OfType<AssetRouteRun>().Single().Assets.Should().Be(1, "the unrecorded asset left the class; the recorded one stays part of the route");
+		}
+
+		[Test]
+		public void Csv_quotes_only_open_or_close_a_whole_field()
+		{
+			var records = AssetLifecycleService.ParseCsvRecords("asset,vendor\nP\"01\",x\n\"P0\"1,x\n \"EXT-001\" , \"Acme \"\"North\"\"\"\n\"\",y");
+			records[1].Malformed.Should().BeTrue("a quote inside an unquoted value would read P\"01\" as P01");
+			records[2].Malformed.Should().BeTrue("text after a closing quote");
+			records[3].Malformed.Should().BeFalse("spaces around a quoted field and doubled quotes inside it are valid");
+			records[3].Cells.Should().Equal("EXT-001", "Acme \"North\"");
+			records[4].Malformed.Should().BeFalse();
+			records[4].Cells.Should().Equal("", "y");
+		}
+
+		[Test]
+		public async Task An_import_refuses_a_misplaced_quote_and_a_tag_that_moved_before_the_write()
+		{
+			var service = Service();
+			var (classId, _) = await ExtinguishersAsync(service);
+			var malformed = await service.ImportAsync(As("keeper"), classId, "asset,service,date,result\nEXT-00\"1\",annual,2026-11-02,pass", false);
+			malformed.Rows.Single().Error.Should().Be("CsvMalformed");
+			(await FluentActions.Awaiting(() => service.ImportAsync(As("keeper"), classId, "as\"set\",service,date\nEXT-001,annual,2026-11-02", false)).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("ImportHeaderInvalid");
+			const string csv = "asset,service,date,result\nEXT-001,annual,2026-11-02,pass";
+			var preview = await service.ImportAsync(As("keeper"), classId, csv, false);
+			// The tag moves to another asset after the digest check (here: the asset read at write time no longer carries it).
+			_catalog.Setup(c => c.GetAsync<InventoryAsset>(It.IsAny<InventoryActor>(), AssetA)).ReturnsAsync(Asset(AssetA, "EXT-009", "S-1"));
+			var result = await service.CommitImportAsync(As("keeper"), classId, csv, preview.Digest);
+			result.PreviewChanged.Should().BeFalse();
+			result.Rows.Single().Error.Should().Be("AssetChanged");
+			_rows.Rows.OfType<AssetServiceEvent>().Should().BeEmpty("the row is not written against the asset the tag used to name");
+		}
+
+		[Test]
+		public void The_register_neutralizes_every_formula_trigger_the_shared_writers_do()
+		{
+			AssetLifecycleService.RegisterCell("\t=HYPERLINK(\"x\")").Should().StartWith("\"'");
+			AssetLifecycleService.RegisterCell("\r=1+1").Should().StartWith("\"'");
+			AssetLifecycleService.RegisterCell(" =1+1").Should().StartWith("\"'");
+			AssetLifecycleService.RegisterCell("@SUM(A1)").Should().Be("\"'@SUM(A1)\"");
+			AssetLifecycleService.RegisterCell("Bay 4, north").Should().Be("\"Bay 4, north\"");
+			AssetLifecycleService.RegisterCell("EXT-001").Should().Be("EXT-001");
+			AssetLifecycleService.RegisterCell(null).Should().Be(string.Empty);
+		}
+
+		[Test]
+		public async Task The_sweep_raises_no_due_event_for_a_deleted_asset()
+		{
+			var service = Service();
+			var (_, requirements) = await ExtinguishersAsync(service);
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Pass, PerformedOn = _now.AddDays(-28) });
+			var deleted = Asset(AssetA, "EXT-001", "S-1"); deleted.IsDeleted = true;
+			_store.Setup(s => s.GetAsync<InventoryAsset>(Department, AssetA)).ReturnsAsync(deleted);
+			(await service.SweepAsync(_now)).DueRaised.Should().Be(0, "inventory deletion keeps the requirement state, but the due list no longer lists the asset");
+			_rows.Rows.OfType<AssetRequirementState>().Single().DueEmittedFor.Should().BeNull();
+			_store.Setup(s => s.GetAsync<InventoryAsset>(Department, AssetA)).ReturnsAsync(Asset(AssetA, "EXT-001", "S-1"));
+			(await service.SweepAsync(_now)).DueRaised.Should().Be(1, "an asset still in inventory is due as before");
+		}
+
+		[Test]
+		public async Task An_asset_history_names_the_requirement_of_a_class_the_asset_has_left()
+		{
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["annual"].Id, Result = AssetServiceResult.Pass, PerformedOn = _now.AddDays(-2) });
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, Result = AssetServiceResult.Serviced, PerformedOn = _now.AddDays(-1) });
+			await service.SaveClassAsync(As("manager"), new AssetClassInput { Id = classId, Name = "Extinguishers", Kind = AssetClassKind.Extinguisher, ItemIds = new List<string>(), IsActive = true });
+			var view = await service.AssetAsync(As("member"), AssetA);
+			view.Requirements.Should().BeEmpty("the asset is no longer in the class");
+			view.RequirementNames[requirements["annual"].Id].Should().Be(requirements["annual"].Name, "its history still names the requirement it recorded");
+		}
+
+		[Test]
+		public async Task Class_and_landing_commands_follow_the_gates_the_service_applies()
+		{
+			var service = Service();
+			var (classId, _) = await ExtinguishersAsync(service);
+			var asKeeper = await service.ClassAsync(As("keeper"), classId);
+			asKeeper.CanRecord.Should().BeTrue("Adjust inventory records service without management");
+			asKeeper.CanManage.Should().BeFalse();
+			var asMember = await service.ClassAsync(As("member"), classId);
+			asMember.CanRecord.Should().BeFalse("a reader sees no import or route form every submission of which fails");
+			(await service.ClassAsync(As("manager"), classId)).CanManage.Should().BeTrue();
+			(await service.CanManageAsync(As("manager"))).Should().BeTrue();
+			// Without Readiness Pro the manager's permission alone does not make a change possible.
+			_access.Setup(a => a.CanUseMaintenanceAsync(Department)).ReturnsAsync(false);
+			(await service.ClassAsync(As("manager"), classId)).CanManage.Should().BeFalse();
+			(await service.CanManageAsync(As("manager"))).Should().BeFalse();
+			(await service.ClassAsync(As("manager"), classId)).CanRecord.Should().BeFalse();
 		}
 	}
 }

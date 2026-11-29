@@ -14,12 +14,15 @@
     var done = run.CompletedOn.HasValue;
     // Result and completion commands only for a member the service lets record; everyone else reads the route.
     var canRecord = view.CanRecord && !done;
+    // A partial read cannot close the route (its total would leave assets out), so completion is not offered then.
+    var canComplete = canRecord && !view.Truncated;
 }
 
 @await Html.PartialAsync("_Shell")
 
 <div class="wrapper wrapper-content rgw-page">
     @if (done) { <div class="alert alert-success">@string.Format(L["RouteCompleted"].Value, time.Format(run.CompletedOn))</div> }
+    @if (view.Truncated) { <div class="alert alert-warning">@L["RouteTruncated"]</div> }
     <div class="ibox">
         <div class="ibox-content">
             @* A completed route lists the results it recorded (its own assets, wherever they are now); an open one lists the location's assets to walk. *@
@@ -53,7 +56,7 @@
                     </tbody>
                 </table>
             </div>
-            @if (canRecord)
+            @if (canComplete)
             {
                 <form asp-action="CompleteRoute" method="post"><input type="hidden" name="id" value="@run.Id" /><button type="submit" class="btn btn-primary">@L["CompleteRoute"]</button></form>
             }

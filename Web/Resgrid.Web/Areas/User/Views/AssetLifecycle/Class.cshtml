@@ -14,6 +14,8 @@
     var unlistedItems = Resgrid.Web.Areas.User.Controllers.AssetLifecycleController.UnlistedSelections(Model.Items, selectedItems);
     // The preview shows its first 500 rows and every row with a problem, so an error past row 500 is still visible.
     var previewRows = Model.Import == null ? new List<AssetImportRow>() : Model.Import.Rows.Where((r, i) => i < 500 || r.Error != null).ToList();
+    // The valid rows past the first 500 (the ones the summary table leaves out), shown on request.
+    var otherPreviewRows = Model.Import == null ? new List<AssetImportRow>() : Model.Import.Rows.Where((r, i) => i >= 500 && r.Error == null).ToList();
     // One lookup per asset and requirement cell instead of a scan of every due row.
     var dueIndex = new Dictionary<(string, string), AssetDueRow>();
     foreach (var d in view.Due) { dueIndex.TryAdd((d.Asset.AssetId, d.Requirement.Id), d); }
@@ -56,7 +58,7 @@
                                         @foreach (var asset in view.Assets)
                                         {
                                             <tr>
-                                                <td><input type="checkbox" name="AssetIds" value="@asset.AssetId" aria-label="@L["Select"] @(asset.Tag ?? asset.Serial)" /></td>
+                                                <td><input type="checkbox" name="AssetIds" value="@asset.AssetId" aria-label="@L["Select"] @(asset.Tag ?? asset.Serial ?? asset.AssetId)" /></td>
                                                 <td><a asp-action="Asset" asp-route-id="@asset.AssetId">@(asset.Tag ?? asset.Serial ?? asset.AssetId)</a><br /><small class="text-muted">@asset.ItemName @asset.Serial</small></td>
                                                 <td>@asset.LocationName</td>
                                                 @foreach (var r in view.Requirements.Where(r => r.IsActive))
@@ -93,6 +95,10 @@
                 <div class="ibox-title"><h5>@L["ContractorImport"]</h5></div>
                 <div class="ibox-content">
                     <p class="text-muted">@L["ImportHelp"]</p>
+                    @* The import records service: only a member the service lets record gets the form (Adjust inventory is enough, management is not needed). *@
+                    @if (!view.CanRecord) { <p class="text-muted">@L["RecordNotAllowed"]</p> }
+                    else
+                    {
                     <form asp-action="Import" method="post" enctype="multipart/form-data">
                         <input type="hidden" name="classId" value="@c.Id" />
                         <div class="form-group"><label for="file">@L["ImportFile"]</label><input type="file" name="file" id="file" accept=".csv,text/csv" /></div>
@@ -112,6 +118,17 @@
                             <thead><tr><th>@L["Line"]</th><th>@L["Asset"]</th><th>@L["Requirement"]</th><th>@L["PerformedOn"]</th><th>@L["Result"]</th><th>@L["Problem"]</th></tr></thead>
                             <tbody>@foreach (var row in previewRows) { <tr class="@(row.Error != null ? "danger" : null)"><td>@row.Line</td><td>@row.AssetKey</td><td>@row.RequirementCode</td><td>@time.Date(row.PerformedOn)</td><td>@(row.Result.HasValue ? L["Result" + row.Result].Value : "")</td><td>@(row.Error == null ? "" : L["Error" + row.Error].Value)</td></tr> }</tbody>
                         </table></div>
+                        @* The commit writes every valid row, so every one can be inspected: rows past the first 500 open on request. *@
+                        @if (otherPreviewRows.Count > 0)
+                        {
+                            <details class="m-t-sm"><summary>@string.Format(L["ImportPreviewAll"].Value, otherPreviewRows.Count)</summary>
+                                <div class="table-responsive"><table class="table table-condensed">
+                                    <thead><tr><th>@L["Line"]</th><th>@L["Asset"]</th><th>@L["Requirement"]</th><th>@L["PerformedOn"]</th><th>@L["Result"]</th></tr></thead>
+                                    <tbody>@foreach (var row in otherPreviewRows) { <tr><td>@row.Line</td><td>@row.AssetKey</td><td>@row.RequirementCode</td><td>@time.Date(row.PerformedOn)</td><td>@(row.Result.HasValue ? L["Result" + row.Result].Value : "")</td></tr> }</tbody>
+                                </table></div>
+                            </details>
+                        }
+                    }
                     }
                 </div>
             </div>
@@ -123,7 +140,8 @@
                     <p class="text-muted">@L["RouteHelp"]</p>
                     @{ var routeRequirements = view.Requirements.Where(r => r.IsActive && r.Performer == (int)AssetServicePerformer.Member).ToList(); }
                     @* A route walks a requirement members perform; without one the form could not start a route, so it explains that instead. *@
-                    @if (routeRequirements.Count == 0) { <p class="text-warning">@L["RouteNoRequirement"]</p> }
+                    @if (!view.CanRecord) { <p class="text-muted">@L["RecordNotAllowed"]</p> }
+                    else if (routeRequirements.Count == 0) { <p class="text-warning">@L["RouteNoRequirement"]</p> }
                     else
                     {
                     <form asp-action="StartRoute" method="post">

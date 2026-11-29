@@ -7,6 +7,7 @@
     ViewData["Title"] = L["EquipmentService"].Value;
     ViewData["Subtitle"] = L["IndexSubtitle"].Value;
     ViewData["AssetError"] = Model.Error;
+    var pageSize = Resgrid.Web.Areas.User.Controllers.AssetLifecycleController.DuePageSize;
 }
 @functions {
     static string Name(Resgrid.Model.Inventories.InventoryItem item)
@@ -59,7 +60,7 @@
                             <table class="table table-striped rgw-table">
                                 <thead><tr><th>@L["Asset"]</th><th>@L["Location"]</th><th>@L["Requirement"]</th><th>@L["NextDue"]</th><th>@L["Status"]</th></tr></thead>
                                 <tbody>
-                                    @foreach (var row in Model.Due.Take(200))
+                                    @foreach (var row in Model.Due.Skip(Model.DuePage * pageSize).Take(pageSize))
                                     {
                                         <tr class="@(row.Status is AssetDueStatus.Overdue or AssetDueStatus.Failed ? "danger" : row.Status == AssetDueStatus.DueSoon ? "warning" : null)">
                                             <td><a asp-action="Asset" asp-route-id="@row.Asset.AssetId">@(row.Asset.Tag ?? row.Asset.Serial ?? row.Asset.ItemName)</a><br /><small class="text-muted">@row.Asset.ItemName</small></td>
@@ -72,7 +73,15 @@
                                 </tbody>
                             </table>
                         </div>
-                        @if (Model.Due.Count > 200) { <p class="text-warning">@string.Format(L["DueMore"].Value, 200, Model.Due.Count)</p> }
+                        @* Every due entry is reachable: the list pages through them instead of stopping at the first page. *@
+                        @if (Model.Due.Count > pageSize)
+                        {
+                            <p class="text-muted">@string.Format(L["DuePage"].Value, Model.DuePage * pageSize + 1, Math.Min(Model.Due.Count, (Model.DuePage + 1) * pageSize), Model.Due.Count)</p>
+                            <nav aria-label="@L["DueList"]">
+                                @if (Model.DuePage > 0) { <a asp-action="Index" asp-route-page="@(Model.DuePage - 1)" class="btn btn-white btn-sm">@L["Previous"]</a> }
+                                @if ((Model.DuePage + 1) * pageSize < Model.Due.Count) { <a asp-action="Index" asp-route-page="@(Model.DuePage + 1)" class="btn btn-white btn-sm">@L["Next"]</a> }
+                            </nav>
+                        }
                     }
                     <p class="text-muted">@L["DueHelp"]</p>
                 </div>

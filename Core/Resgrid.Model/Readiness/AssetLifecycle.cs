@@ -283,7 +283,10 @@ namespace Resgrid.Model.Readiness
 		public List<AssetRow> Assets { get; set; } = new List<AssetRow>();
 		public List<AssetDueRow> Due { get; set; } = new List<AssetDueRow>();
 		public bool Truncated { get; set; }
+		/// <summary>The member may change classes and requirements: Readiness Pro and Manage work orders, the gate the service applies.</summary>
 		public bool CanManage { get; set; }
+		/// <summary>The member may record service (contractor import, routes): Readiness Pro, and Manage work orders or Adjust inventory.</summary>
+		public bool CanRecord { get; set; }
 	}
 
 	public sealed class AssetLifecycleView
@@ -292,6 +295,8 @@ namespace Resgrid.Model.Readiness
 		public List<AssetDueRow> Requirements { get; set; } = new List<AssetDueRow>();
 		public List<AssetServiceEvent> History { get; set; } = new List<AssetServiceEvent>();
 		public Dictionary<string, string> Names { get; set; } = new Dictionary<string, string>();
+		/// <summary>Requirement names by id for the history, including requirements of classes the asset has left (an unknown id maps to itself).</summary>
+		public Dictionary<string, string> RequirementNames { get; set; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 		public bool CanManage { get; set; }
 		/// <summary>The member may record service (Readiness Pro, and Manage work orders or Adjust inventory): the page offers the form only then.</summary>
 		public bool CanRecord { get; set; }
@@ -310,6 +315,8 @@ namespace Resgrid.Model.Readiness
 		public bool CanRecord { get; set; }
 		/// <summary>The result the route recorded for each asset. A completed route lists exactly these assets, not the location's inventory now.</summary>
 		public Dictionary<string, AssetServiceResult> Results { get; set; } = new Dictionary<string, AssetServiceResult>(StringComparer.OrdinalIgnoreCase);
+		/// <summary>An open route whose location holds more assets than one read covers: the list is partial and the route cannot be completed.</summary>
+		public bool Truncated { get; set; }
 	}
 
 	public sealed class AssetImportRow
@@ -358,6 +365,8 @@ namespace Resgrid.Model.Services
 	public interface IAssetLifecycleService
 	{
 		Task<List<AssetClass>> ClassesAsync(Resgrid.Model.Checklists.ChecklistActor actor);
+		/// <summary>Whether the member may manage classes and requirements (Readiness Pro and Manage work orders): pages show those commands only then.</summary>
+		Task<bool> CanManageAsync(Resgrid.Model.Checklists.ChecklistActor actor);
 		Task<AssetClassView> ClassAsync(Resgrid.Model.Checklists.ChecklistActor actor, string id);
 		Task<string> SaveClassAsync(Resgrid.Model.Checklists.ChecklistActor actor, AssetClassInput input);
 		Task<string> SaveRequirementAsync(Resgrid.Model.Checklists.ChecklistActor actor, AssetRequirementInput input);

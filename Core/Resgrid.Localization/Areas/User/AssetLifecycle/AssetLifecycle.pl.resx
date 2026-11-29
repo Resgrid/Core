@@ -160,4 +160,14 @@
   <data name="RecordNotAllowed" xml:space="preserve"><value>Zapisanie obsługi wymaga Readiness Pro oraz uprawnienia do zarządzania zleceniami pracy lub korygowania zapasów.</value></data>
   <data name="RouteNoRequirement" xml:space="preserve"><value>Ta klasa nie ma aktywnego wymagania wykonywanego przez członków, więc nie można rozpocząć trasy.</value></data>
   <data name="RouteRecordedResults" xml:space="preserve"><value>Ta zakończona trasa pokazuje wynik zapisany dla każdego egzemplarza.</value></data>
+  <data name="ErrorRecordingChanged" xml:space="preserve"><value>Ten formularz został już zapisany z innymi danymi. Załaduj zasób ponownie, aby zarejestrować kolejny serwis.</value></data>
+  <data name="ErrorRouteTooLarge" xml:space="preserve"><value>Trasa może obejmować najwyżej 2000 zasobów. Wybierz lokalizację z mniejszą liczbą zasobów.</value></data>
+  <data name="RouteTruncated" xml:space="preserve"><value>W tej lokalizacji jest teraz ponad 2000 zasobów, więc wyświetlono tylko pierwsze 2000 i trasy nie można zakończyć. Rozpocznij trasę dla mniejszej lokalizacji.</value></data>
+  <data name="ErrorCsvMalformed" xml:space="preserve"><value>W tym wierszu cudzysłów jest w niewłaściwym miejscu (może obejmować tylko całe pole), więc wiersza nie odczytano.</value></data>
+  <data name="ErrorAssetChanged" xml:space="preserve"><value>Ten znacznik lub numer seryjny nie wskazuje już zasobu z podglądu, więc wiersza nie zapisano. Wygeneruj podgląd pliku ponownie.</value></data>
+  <data name="DuePage" xml:space="preserve"><value>Pozycje do wykonania {0}–{1} z {2}</value></data>
+  <data name="Previous" xml:space="preserve"><value>Poprzednia</value></data>
+  <data name="Next" xml:space="preserve"><value>Następna</value></data>
+  <data name="IntervalUnit" xml:space="preserve"><value>Jednostka interwału</value></data>
+  <data name="ImportPreviewAll" xml:space="preserve"><value>Pokaż pozostałe prawidłowe wiersze ({0})</value></data>
 </root>

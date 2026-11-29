@@ -154,4 +154,10 @@
   <data name="ImportCommitted" xml:space="preserve"><value>{0} filas importadas; {1} ya registradas, {2} rechazadas.</value></data>
   <data name="ImportPreviewShown" xml:space="preserve"><value>Se muestran las primeras 500 filas y cada fila con un problema ({0} filas en el archivo).</value></data>
   <data name="ItemNotListed" xml:space="preserve"><value>{0} (no está en la lista de artículos)</value></data>
+  <data name="DueIncomplete" xml:space="preserve"><value>Algunas clases tienen más activos de los que lee esta lista, por lo que puede no mostrar todos los activos pendientes. Abra una clase para ver todos sus activos.</value></data>
+  <data name="WorkOrderNotCreated" xml:space="preserve"><value>Se registró el resultado, pero no se pudo crear su orden de trabajo correctiva.</value></data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve"><value>Crear una orden de trabajo</value></data>
+  <data name="RecordNotAllowed" xml:space="preserve"><value>Registrar un servicio requiere Readiness Pro y el permiso de gestionar órdenes de trabajo o ajustar inventario.</value></data>
+  <data name="RouteNoRequirement" xml:space="preserve"><value>Esta clase no tiene ningún requisito activo que realicen los miembros, por lo que no se puede iniciar una ruta.</value></data>
+  <data name="RouteRecordedResults" xml:space="preserve"><value>Esta ruta completada muestra el resultado que registró para cada activo.</value></data>
 </root>

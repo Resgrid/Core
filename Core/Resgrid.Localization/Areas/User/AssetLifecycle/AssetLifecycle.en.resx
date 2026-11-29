@@ -154,4 +154,10 @@
   <data name="ImportCommitted" xml:space="preserve"><value>Imported {0} rows; {1} already recorded, {2} rejected.</value></data>
   <data name="ImportPreviewShown" xml:space="preserve"><value>Showing the first 500 rows and every row with a problem ({0} rows in the file).</value></data>
   <data name="ItemNotListed" xml:space="preserve"><value>{0} (not in the item list)</value></data>
+  <data name="DueIncomplete" xml:space="preserve"><value>Some classes have more assets than this list reads, so it may not show every due asset. Open a class to see all of its assets.</value></data>
+  <data name="WorkOrderNotCreated" xml:space="preserve"><value>The result was recorded, but its corrective work order could not be created.</value></data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve"><value>Create a work order</value></data>
+  <data name="RecordNotAllowed" xml:space="preserve"><value>Recording service needs Readiness Pro and the Manage work orders or Adjust inventory permission.</value></data>
+  <data name="RouteNoRequirement" xml:space="preserve"><value>This class has no active requirement that members perform, so a route cannot be started.</value></data>
+  <data name="RouteRecordedResults" xml:space="preserve"><value>This completed route lists the result it recorded for each asset.</value></data>
 </root>

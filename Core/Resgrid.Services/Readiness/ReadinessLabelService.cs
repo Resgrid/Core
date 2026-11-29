@@ -187,8 +187,16 @@ namespace Resgrid.Services
 			var label = await _rows.GetAsync<ReadinessLabel>(departmentId, labelId) ?? throw new ReadinessLabelException(404, "LabelNotFound");
 			if (!await CanManageAsync(departmentId, userId, (ReadinessLabelTarget)label.TargetType)) throw new ReadinessLabelException(403, "PermissionRequired");
 			if (label.RetiredOn != null) return;
-			label.RetiredOn = DateTime.UtcNow; label.RetiredBy = userId;
-			await WriteAsync(departmentId, async () => { await _rows.UpdateAsync(label); await AuditAsync(departmentId, userId, label, "Retired"); });
+			await WriteAsync(departmentId, async () =>
+			{
+				// Read again under the department lock: a retirement that committed since the first read keeps its RetiredBy / RetiredOn and its
+				// single audit entry; this one succeeds without writing.
+				var current = await _rows.GetAsync<ReadinessLabel>(departmentId, labelId);
+				if (current == null || current.RetiredOn != null) return;
+				current.RetiredOn = DateTime.UtcNow; current.RetiredBy = userId;
+				await _rows.UpdateAsync(current);
+				await AuditAsync(departmentId, userId, current, "Retired");
+			});
 		}
 
 		public async Task<ReadinessLabelResolution> ResolveAsync(int departmentId, string userId, string code)

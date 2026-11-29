@@ -263,6 +263,7 @@
   <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>You have no assignment on this watch to accept.</value></data>
   <data name="ErrorNotWatcher" xml:space="preserve"><value>Only a watcher on this watch can do this.</value></data>
   <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>The hot work operator cannot be the fire watcher.</value></data>
+  <data name="ErrorOperatorNotOnPermit" xml:space="preserve"><value>The permit records the hot work operator. A watch for this permit keeps that operator.</value></data>
   <data name="ErrorPermissionRequired" xml:space="preserve"><value>You do not have permission to manage fire protection.</value></data>
   <data name="ErrorPermitHasWatch" xml:space="preserve"><value>This permit already has a fire watch.</value></data>
   <data name="ErrorPermitNotFound" xml:space="preserve"><value>The permit was not found.</value></data>
@@ -429,5 +430,8 @@
   </data>
   <data name="IndustrialTemplateAdded" xml:space="preserve">
     <value>Dashboard template added</value>
+  </data>
+  <data name="IndustrialTemplateUnknown" xml:space="preserve">
+    <value>No reply was received. Reload the page to check whether the template was added.</value>
   </data>
 </root>

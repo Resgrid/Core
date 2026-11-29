@@ -225,6 +225,8 @@ namespace Resgrid.Model.Services
 		Task<FireProtectionCounts> CountsAsync(int departmentId, DateTime fromUtc, DateTime toUtc);
 
 		Task<List<FireImpairmentSummary>> ImpairmentsAsync(FireProtectionActor actor, bool includeClosed, int page = 0);
+		/// <summary>The whole register for the CSV export (newest first), read so that rows recorded or restored during the export are neither repeated nor skipped.</summary>
+		Task<List<FireImpairmentSummary>> ImpairmentRegisterAsync(FireProtectionActor actor, bool includeClosed);
 		Task<FireImpairmentView> ImpairmentAsync(FireProtectionActor actor, string id);
 		Task<string> SaveImpairmentAsync(FireProtectionActor actor, FireImpairmentInput input);
 		Task AuthorizeImpairmentAsync(FireProtectionActor actor, string id, int revision);

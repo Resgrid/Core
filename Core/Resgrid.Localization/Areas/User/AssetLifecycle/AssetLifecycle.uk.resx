@@ -154,4 +154,10 @@
   <data name="ImportCommitted" xml:space="preserve"><value>Імпортовано рядків: {0}; уже записано: {1}, відхилено: {2}.</value></data>
   <data name="ImportPreviewShown" xml:space="preserve"><value>Показано перші 500 рядків і кожен рядок із проблемою (рядків у файлі: {0}).</value></data>
   <data name="ItemNotListed" xml:space="preserve"><value>{0} (немає в списку позицій)</value></data>
+  <data name="DueIncomplete" xml:space="preserve"><value>Деякі класи мають більше одиниць майна, ніж читає цей список, тож він може показувати не всі одиниці до виконання. Відкрийте клас, щоб побачити всі його одиниці майна.</value></data>
+  <data name="WorkOrderNotCreated" xml:space="preserve"><value>Результат записано, але не вдалося створити коригувальний наряд на роботи.</value></data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve"><value>Створити наряд на роботи</value></data>
+  <data name="RecordNotAllowed" xml:space="preserve"><value>Для запису обслуговування потрібні Readiness Pro та дозвіл на керування нарядами на роботи або коригування запасів.</value></data>
+  <data name="RouteNoRequirement" xml:space="preserve"><value>Цей клас не має активної вимоги, яку виконують члени, тому маршрут не можна почати.</value></data>
+  <data name="RouteRecordedResults" xml:space="preserve"><value>Цей завершений маршрут показує результат, записаний для кожної одиниці майна.</value></data>
 </root>

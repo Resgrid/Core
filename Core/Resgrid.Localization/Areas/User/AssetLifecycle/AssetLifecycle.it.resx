@@ -154,4 +154,10 @@
   <data name="ImportCommitted" xml:space="preserve"><value>{0} righe importate; {1} già registrate, {2} rifiutate.</value></data>
   <data name="ImportPreviewShown" xml:space="preserve"><value>Sono mostrate le prime 500 righe e ogni riga con un problema ({0} righe nel file).</value></data>
   <data name="ItemNotListed" xml:space="preserve"><value>{0} (non presente nell’elenco degli articoli)</value></data>
+  <data name="DueIncomplete" xml:space="preserve"><value>Alcune classi hanno più beni di quanti questo elenco ne legga, quindi potrebbe non mostrare tutti i beni in scadenza. Apri una classe per vedere tutti i suoi beni.</value></data>
+  <data name="WorkOrderNotCreated" xml:space="preserve"><value>Il risultato è stato registrato, ma non è stato possibile creare il relativo ordine di lavoro correttivo.</value></data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve"><value>Crea un ordine di lavoro</value></data>
+  <data name="RecordNotAllowed" xml:space="preserve"><value>La registrazione di un intervento richiede Readiness Pro e il permesso di gestire gli ordini di lavoro o di rettificare l’inventario.</value></data>
+  <data name="RouteNoRequirement" xml:space="preserve"><value>Questa classe non ha requisiti attivi svolti dai membri, quindi non è possibile avviare un giro.</value></data>
+  <data name="RouteRecordedResults" xml:space="preserve"><value>Questo giro completato mostra il risultato registrato per ciascun bene.</value></data>
 </root>

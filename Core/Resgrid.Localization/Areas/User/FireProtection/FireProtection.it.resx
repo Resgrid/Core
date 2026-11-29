@@ -263,6 +263,7 @@
   <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>Non hai alcuna assegnazione da accettare in questa sorveglianza.</value></data>
   <data name="ErrorNotWatcher" xml:space="preserve"><value>Solo un sorvegliante di questa sorveglianza può farlo.</value></data>
   <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>L’esecutore dei lavori a caldo non può essere il sorvegliante.</value></data>
+  <data name="ErrorOperatorNotOnPermit" xml:space="preserve"><value>Il permesso registra l’esecutore dei lavori a caldo. Una sorveglianza di questo permesso mantiene quell’esecutore.</value></data>
   <data name="ErrorPermissionRequired" xml:space="preserve"><value>Non hai l’autorizzazione per gestire la protezione antincendio.</value></data>
   <data name="ErrorPermitHasWatch" xml:space="preserve"><value>Questo permesso ha già una sorveglianza antincendio.</value></data>
   <data name="ErrorPermitNotFound" xml:space="preserve"><value>Permesso non trovato.</value></data>
@@ -429,5 +430,8 @@
   </data>
   <data name="IndustrialTemplateAdded" xml:space="preserve">
     <value>Modello di dashboard aggiunto</value>
+  </data>
+  <data name="IndustrialTemplateUnknown" xml:space="preserve">
+    <value>Nessuna risposta ricevuta. Ricarica la pagina per verificare se il modello è stato aggiunto.</value>
   </data>
 </root>

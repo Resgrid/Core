@@ -263,6 +263,7 @@
   <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>Sie haben bei dieser Brandwache keine Zuweisung, die Sie annehmen können.</value></data>
   <data name="ErrorNotWatcher" xml:space="preserve"><value>Dies kann nur ein Wachposten dieser Brandwache.</value></data>
   <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>Die ausführende Person der Heißarbeiten kann nicht Wachposten sein.</value></data>
+  <data name="ErrorOperatorNotOnPermit" xml:space="preserve"><value>Die Genehmigung erfasst die ausführende Person der Heißarbeiten. Eine Brandwache für diese Genehmigung behält diese Person.</value></data>
   <data name="ErrorPermissionRequired" xml:space="preserve"><value>Sie haben keine Berechtigung, den Brandschutz zu verwalten.</value></data>
   <data name="ErrorPermitHasWatch" xml:space="preserve"><value>Diese Genehmigung hat bereits eine Brandwache.</value></data>
   <data name="ErrorPermitNotFound" xml:space="preserve"><value>Die Genehmigung wurde nicht gefunden.</value></data>
@@ -429,5 +430,8 @@
   </data>
   <data name="IndustrialTemplateAdded" xml:space="preserve">
     <value>Dashboard-Vorlage hinzugefügt</value>
+  </data>
+  <data name="IndustrialTemplateUnknown" xml:space="preserve">
+    <value>Es kam keine Antwort. Laden Sie die Seite neu, um zu prüfen, ob die Vorlage hinzugefügt wurde.</value>
   </data>
 </root>

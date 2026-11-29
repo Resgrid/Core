@@ -154,4 +154,10 @@
   <data name="ImportCommitted" xml:space="preserve"><value>{0} lignes importées ; {1} déjà enregistrées, {2} refusées.</value></data>
   <data name="ImportPreviewShown" xml:space="preserve"><value>Affichage des 500 premières lignes et de chaque ligne en erreur ({0} lignes dans le fichier).</value></data>
   <data name="ItemNotListed" xml:space="preserve"><value>{0} (absent de la liste des articles)</value></data>
+  <data name="DueIncomplete" xml:space="preserve"><value>Certaines classes comptent plus d’équipements que cette liste n’en lit ; elle peut donc ne pas afficher tous les équipements à échéance. Ouvrez une classe pour voir tous ses équipements.</value></data>
+  <data name="WorkOrderNotCreated" xml:space="preserve"><value>Le résultat a été enregistré, mais son ordre de travail correctif n’a pas pu être créé.</value></data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve"><value>Créer un ordre de travail</value></data>
+  <data name="RecordNotAllowed" xml:space="preserve"><value>L’enregistrement d’un entretien nécessite Readiness Pro et l’autorisation de gérer les ordres de travail ou d’ajuster l’inventaire.</value></data>
+  <data name="RouteNoRequirement" xml:space="preserve"><value>Cette classe n’a aucune exigence active effectuée par les membres ; une tournée ne peut donc pas être démarrée.</value></data>
+  <data name="RouteRecordedResults" xml:space="preserve"><value>Cette tournée terminée affiche le résultat qu’elle a enregistré pour chaque équipement.</value></data>
 </root>

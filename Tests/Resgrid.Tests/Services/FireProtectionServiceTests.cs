@@ -1073,8 +1073,11 @@ namespace Resgrid.Tests.Services
 			var service = Service();
 			var type = await TypeAsync(service);
 			var permit = Permit();
-			(await FluentActions.Awaiting(() => service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Source = FireWatchSource.Permit, RmsPermitId = permit.RmsPermitId, Title = "Post hot work", OperatorUserId = Member, WatcherUserIds = new List<string> { Operator } }))
+			(await FluentActions.Awaiting(() => service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Source = FireWatchSource.Permit, RmsPermitId = permit.RmsPermitId, Title = "Post hot work", WatcherUserIds = new List<string> { Operator } }))
 				.Should().ThrowAsync<FireProtectionException>()).Which.Code.Should().Be("OperatorCannotWatch");
+			// Round 5: naming someone else as operator is refused outright (see the round 5 tests), so it cannot be used to slip the permit's operator in.
+			(await FluentActions.Awaiting(() => service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Source = FireWatchSource.Permit, RmsPermitId = permit.RmsPermitId, Title = "Post hot work", OperatorUserId = Member, WatcherUserIds = new List<string> { Operator } }))
+				.Should().ThrowAsync<FireProtectionException>()).Which.Code.Should().Be("OperatorNotOnPermit");
 
 			// The operator is recorded on the permit between the first read and the read under the lock.
 			var id = Guid.NewGuid().ToString("D");

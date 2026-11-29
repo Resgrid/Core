@@ -63,7 +63,13 @@ namespace Resgrid.Services
 			if (actor == null || actor.DepartmentId <= 0 || string.IsNullOrWhiteSpace(actor.UserId)) throw new FireProtectionException(403, "MembershipRequired");
 			bool enabled;
 			try { enabled = (await _flags.EvaluateFreshAsync(FeatureFlagKeys.ReadinessFireWatch, actor.DepartmentId))?.IsEnabled == true; }
-			catch (Exception ex) { Framework.Logging.LogException(ex); enabled = false; }
+			catch (Exception ex)
+			{
+				// Still refused (fail closed), but as a lookup failure (503), not as the module being off (404): a caller reporting what the
+				// board shows, such as Admin Assist evidence, must not read a failed lookup as "nothing to report".
+				Framework.Logging.LogException(ex);
+				throw new FireProtectionException(503, "FireProtectionUnavailable");
+			}
 			if (!enabled) throw new FireProtectionException(404, "FireProtectionUnavailable");
 			var member = await _departments.GetDepartmentMemberAsync(actor.UserId, actor.DepartmentId, true);
 			if (!DepartmentMemberStateHelper.IsActiveMember(member, actor.DepartmentId)) throw new FireProtectionException(403, "MembershipRequired");
@@ -378,6 +384,22 @@ namespace Resgrid.Services
 			var rows = includeClosed
 				? await _rows.ListAsync<FireImpairment>(actor.DepartmentId, null, page * PageSize, PageSize + 1, true)
 				: await _rows.ListAsync<FireImpairment>(actor.DepartmentId, new { State = new[] { (int)FireImpairmentState.Planned, (int)FireImpairmentState.Active, (int)FireImpairmentState.Suspended } }, page * PageSize, PageSize + 1, true);
+			return await SummariesAsync(actor.DepartmentId, rows);
+		}
+
+		/// <summary>
+		/// The whole impairment register for the CSV export, newest first. It is read oldest first (an impairment recorded during the export
+		/// lands after the rows already read instead of shifting them into the next page, which offset pages of a newest-first list would
+		/// repeat), and without a state filter (an impairment restored during the export cannot move out from under the pages); the open-only
+		/// choice is applied afterwards.
+		/// </summary>
+		public async Task<List<FireImpairmentSummary>> ImpairmentRegisterAsync(FireProtectionActor actor, bool includeClosed)
+		{
+			await RequireReadAsync(actor);
+			var rows = (await ListAllAsync<FireImpairment>(actor.DepartmentId, null))
+				.GroupBy(i => i.Id, StringComparer.OrdinalIgnoreCase).Select(g => g.First())
+				.Where(i => includeClosed || i.State is (int)FireImpairmentState.Planned or (int)FireImpairmentState.Active or (int)FireImpairmentState.Suspended)
+				.OrderByDescending(i => i.CreatedOn).ThenByDescending(i => i.Id, StringComparer.Ordinal).ToList();
 			return await SummariesAsync(actor.DepartmentId, rows);
 		}
 

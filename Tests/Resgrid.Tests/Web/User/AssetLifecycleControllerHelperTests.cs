@@ -3,6 +3,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using Resgrid.Model.Inventories;
 using Resgrid.Model.Readiness;
+using Resgrid.Services;
 using Resgrid.Web.Areas.User.Controllers;
 
 namespace Resgrid.Tests.Web.User
@@ -12,13 +13,31 @@ namespace Resgrid.Tests.Web.User
 	public class AssetLifecycleControllerHelperTests
 	{
 		[Test]
-		public void The_preview_digest_matches_the_text_posted_back_and_not_an_edited_one()
+		public void The_preview_digest_matches_the_text_posted_back_and_not_an_edited_text_or_another_resolution()
 		{
 			var previewed = "asset,service,date,result\nEXT-001,annual,2026-11-02,pass\n";
-			// A textarea posts CRLF and drops a leading line break; the same text still matches.
-			AssetLifecycleController.ImportDigest("\r\nasset,service,date,result\r\nEXT-001,annual,2026-11-02,pass").Should().Be(AssetLifecycleController.ImportDigest(previewed));
-			AssetLifecycleController.ImportDigest("asset,service,date,result\nEXT-001,annual,2026-11-03,pass").Should().NotBe(AssetLifecycleController.ImportDigest(previewed));
-			AssetLifecycleController.ImportDigest("  ").Should().BeNull();
+			var rows = new List<AssetImportRow> { new AssetImportRow { Line = 2, AssetId = "a", RequirementId = "r" } };
+			var digest = AssetLifecycleService.ImportPreviewDigest(previewed, rows);
+			// A textarea posts CRLF and drops a leading line break (which moves the physical line numbers); the same preview still matches.
+			AssetLifecycleService.ImportPreviewDigest("\r\nasset,service,date,result\r\nEXT-001,annual,2026-11-02,pass", new List<AssetImportRow> { new AssetImportRow { Line = 3, AssetId = "a", RequirementId = "r" } })
+				.Should().Be(digest);
+			AssetLifecycleService.ImportPreviewDigest("asset,service,date,result\nEXT-001,annual,2026-11-03,pass", rows).Should().NotBe(digest);
+			AssetLifecycleService.ImportPreviewDigest(previewed, new List<AssetImportRow> { new AssetImportRow { Line = 2, AssetId = "b", RequirementId = "r" } })
+				.Should().NotBe(digest, "the same text resolving to another asset is another preview");
+			AssetLifecycleService.ImportPreviewDigest(previewed, new List<AssetImportRow> { new AssetImportRow { Line = 2, AssetId = "a", RequirementId = "s" } })
+				.Should().NotBe(digest, "or to another requirement");
+			AssetLifecycleService.ImportPreviewDigest("  ", rows).Should().BeNull();
+		}
+
+		[Test]
+		public void A_failing_result_that_asked_for_a_work_order_and_got_none_is_reported()
+		{
+			var asked = new AssetServiceInput { Result = AssetServiceResult.Fail, CreateWorkOrder = true };
+			AssetLifecycleController.WorkOrderWasNotCreated(asked, new AssetServiceEvent()).Should().BeTrue();
+			AssetLifecycleController.WorkOrderWasNotCreated(new AssetServiceInput { Result = AssetServiceResult.Missing, CreateWorkOrder = true }, new AssetServiceEvent()).Should().BeTrue();
+			AssetLifecycleController.WorkOrderWasNotCreated(asked, new AssetServiceEvent { WorkOrderId = "wo" }).Should().BeFalse("the order was created");
+			AssetLifecycleController.WorkOrderWasNotCreated(new AssetServiceInput { Result = AssetServiceResult.Fail }, new AssetServiceEvent()).Should().BeFalse("no order was asked for");
+			AssetLifecycleController.WorkOrderWasNotCreated(new AssetServiceInput { Result = AssetServiceResult.Pass, CreateWorkOrder = true }, new AssetServiceEvent()).Should().BeFalse("a pass raises no order");
 		}
 
 		[Test]

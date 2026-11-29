@@ -50,7 +50,9 @@
             <div class="ibox">
                 <div class="ibox-title"><h5>@L["DueList"]</h5></div>
                 <div class="ibox-content">
-                    @if (Model.Due.Count == 0) { <p class="text-muted">@L["NothingDue"]</p> }
+                    @* "Nothing due" only after a complete read: a class with more assets than this list reads may hold an overdue one. *@
+                    @if (!Model.DueComplete) { <p class="text-warning">@L["DueIncomplete"]</p> }
+                    @if (Model.Due.Count == 0) { if (Model.DueComplete) { <p class="text-muted">@L["NothingDue"]</p> } }
                     else
                     {
                         <div class="table-responsive">

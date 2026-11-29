@@ -29,12 +29,9 @@ namespace Resgrid.Services.AdminAssist
 				return result;
 			}
 			result.Add(new ConfigurationEvidence("fireProtectionAvailable", EvidenceState.Known, SourceId, "1", now, Boolean: available));
-			if (!available)
-			{
-				result.Add(new ConfigurationEvidence("impairmentsNeedingMeasure", EvidenceState.Known, SourceId, "1", now, Number: 0));
-				result.Add(new ConfigurationEvidence("watchesWithoutWatcher", EvidenceState.Known, SourceId, "1", now, Number: 0));
-				return result;
-			}
+			// The counts come from the board itself, whatever the availability answer: "available" folds a failed billing or settings lookup into
+			// false (it gates writes and fails closed), and an impairment or watch that is already open keeps its life-safety state when the
+			// add-on lapses. The board refuses with 404 only when the module is off, which is a known zero; a failed lookup is unknown.
 			try
 			{
 				var board = await fire.BoardAsync(new FireProtectionActor { DepartmentId = actor.DepartmentId, UserId = actor.UserId }).WaitAsync(ct);
@@ -44,6 +41,11 @@ namespace Resgrid.Services.AdminAssist
 				result.Add(new ConfigurationEvidence("watchesWithoutWatcher", EvidenceState.Known, SourceId, "1", now, Number: board.WatchesWithoutWatcher));
 			}
 			catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+			catch (FireProtectionException ex) when (ex.StatusCode == 404)
+			{
+				result.Add(new ConfigurationEvidence("impairmentsNeedingMeasure", EvidenceState.Known, SourceId, "1", now, Number: 0));
+				result.Add(new ConfigurationEvidence("watchesWithoutWatcher", EvidenceState.Known, SourceId, "1", now, Number: 0));
+			}
 			catch (FireProtectionException ex) when (ex.StatusCode == 403)
 			{
 				result.Add(new ConfigurationEvidence("impairmentsNeedingMeasure", EvidenceState.Redacted, SourceId, "1", now, ReasonCode: "SourceAccessUnavailable"));

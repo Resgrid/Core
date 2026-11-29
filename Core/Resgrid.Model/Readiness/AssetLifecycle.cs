@@ -293,6 +293,8 @@ namespace Resgrid.Model.Readiness
 		public List<AssetServiceEvent> History { get; set; } = new List<AssetServiceEvent>();
 		public Dictionary<string, string> Names { get; set; } = new Dictionary<string, string>();
 		public bool CanManage { get; set; }
+		/// <summary>The member may record service (Readiness Pro, and Manage work orders or Adjust inventory): the page offers the form only then.</summary>
+		public bool CanRecord { get; set; }
 	}
 
 	public sealed class AssetRouteView
@@ -306,6 +308,8 @@ namespace Resgrid.Model.Readiness
 		public int Total { get; set; }
 		/// <summary>The member may record results and complete the route (Readiness Pro, and Manage work orders or Adjust inventory).</summary>
 		public bool CanRecord { get; set; }
+		/// <summary>The result the route recorded for each asset. A completed route lists exactly these assets, not the location's inventory now.</summary>
+		public Dictionary<string, AssetServiceResult> Results { get; set; } = new Dictionary<string, AssetServiceResult>(StringComparer.OrdinalIgnoreCase);
 	}
 
 	public sealed class AssetImportRow
@@ -330,6 +334,13 @@ namespace Resgrid.Model.Readiness
 		public List<AssetImportRow> Rows { get; set; } = new List<AssetImportRow>();
 		public int Valid => Rows.Count(r => r.Error == null);
 		public int Invalid => Rows.Count(r => r.Error != null);
+		/// <summary>
+		/// The preview's identity: the text as previewed and the asset and requirement each row resolved to. A commit names it, and a commit
+		/// whose rows now resolve differently (a tag moved to another asset, a requirement code reassigned) writes nothing.
+		/// </summary>
+		public string Digest { get; set; }
+		/// <summary>The commit found a different preview than the one it named and wrote nothing; <see cref="Rows"/> is the new preview.</summary>
+		public bool PreviewChanged { get; set; }
 	}
 
 	public sealed class AssetLifecycleSweepResult { public int Departments { get; set; } public int DueRaised { get; set; } public int Failures { get; set; } }
@@ -360,11 +371,18 @@ namespace Resgrid.Model.Services
 		/// assets, so a report shows the figures as unavailable instead of presenting a partial count.
 		/// </summary>
 		Task<(List<AssetDueRow> Rows, bool Complete)> DueReportAsync(Resgrid.Model.Checklists.ChecklistActor actor);
+		/// <summary>The landing page's due list (the class page asset limit); Complete is false when a class held more assets than were read.</summary>
+		Task<(List<AssetDueRow> Rows, bool Complete)> DueListAsync(Resgrid.Model.Checklists.ChecklistActor actor);
 		Task<string> StartRouteAsync(Resgrid.Model.Checklists.ChecklistActor actor, string classId, string requirementId, string locationId);
 		Task<AssetRouteView> RouteAsync(Resgrid.Model.Checklists.ChecklistActor actor, string runId);
 		Task RecordRouteAsync(Resgrid.Model.Checklists.ChecklistActor actor, string runId, string assetId, AssetServiceResult result);
 		Task CompleteRouteAsync(Resgrid.Model.Checklists.ChecklistActor actor, string runId);
 		Task<AssetImportResult> ImportAsync(Resgrid.Model.Checklists.ChecklistActor actor, string classId, string csv, bool commit);
+		/// <summary>
+		/// Commits the import the user previewed: when the rows no longer resolve as in the preview named by <paramref name="previewDigest"/>,
+		/// nothing is written and the result is the new preview with <see cref="AssetImportResult.PreviewChanged"/> set.
+		/// </summary>
+		Task<AssetImportResult> CommitImportAsync(Resgrid.Model.Checklists.ChecklistActor actor, string classId, string csv, string previewDigest);
 		Task<string> RegisterCsvAsync(Resgrid.Model.Checklists.ChecklistActor actor, string classId);
 		/// <summary>Worker 102, hourly: raise AssetServiceDue once per cycle when a confirmed requirement enters its lead window.</summary>
 		Task<AssetLifecycleSweepResult> SweepAsync(DateTime utcNow, CancellationToken cancellationToken = default);

@@ -263,6 +263,7 @@
   <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>У вас немає призначення в цьому чергуванні, яке можна прийняти.</value></data>
   <data name="ErrorNotWatcher" xml:space="preserve"><value>Це може зробити лише черговий цього чергування.</value></data>
   <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>Виконавець вогневих робіт не може бути черговим.</value></data>
+  <data name="ErrorOperatorNotOnPermit" xml:space="preserve"><value>Дозвіл фіксує виконавця вогневих робіт. Чергування за цим дозволом зберігає цього виконавця.</value></data>
   <data name="ErrorPermissionRequired" xml:space="preserve"><value>У вас немає дозволу на керування протипожежним захистом.</value></data>
   <data name="ErrorPermitHasWatch" xml:space="preserve"><value>Для цього дозволу вже є пожежне чергування.</value></data>
   <data name="ErrorPermitNotFound" xml:space="preserve"><value>Дозвіл не знайдено.</value></data>
@@ -429,5 +430,8 @@
   </data>
   <data name="IndustrialTemplateAdded" xml:space="preserve">
     <value>Шаблон панелі огляду додано</value>
+  </data>
+  <data name="IndustrialTemplateUnknown" xml:space="preserve">
+    <value>Відповідь не надійшла. Перезавантажте сторінку, щоб перевірити, чи шаблон додано.</value>
   </data>
 </root>

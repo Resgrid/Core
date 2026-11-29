@@ -154,4 +154,10 @@
   <data name="ImportCommitted" xml:space="preserve"><value>{0} Zeilen importiert; {1} bereits erfasst, {2} abgelehnt.</value></data>
   <data name="ImportPreviewShown" xml:space="preserve"><value>Angezeigt werden die ersten 500 Zeilen und jede Zeile mit einem Problem ({0} Zeilen in der Datei).</value></data>
   <data name="ItemNotListed" xml:space="preserve"><value>{0} (nicht in der Artikelliste)</value></data>
+  <data name="DueIncomplete" xml:space="preserve"><value>Einige Klassen haben mehr Geräte, als diese Liste liest; sie zeigt daher möglicherweise nicht alle fälligen Geräte. Öffnen Sie eine Klasse, um alle ihre Geräte zu sehen.</value></data>
+  <data name="WorkOrderNotCreated" xml:space="preserve"><value>Das Ergebnis wurde erfasst, aber der zugehörige Korrekturauftrag konnte nicht erstellt werden.</value></data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve"><value>Arbeitsauftrag erstellen</value></data>
+  <data name="RecordNotAllowed" xml:space="preserve"><value>Zum Erfassen einer Wartung sind Readiness Pro und die Berechtigung „Arbeitsaufträge verwalten“ oder „Bestand anpassen“ erforderlich.</value></data>
+  <data name="RouteNoRequirement" xml:space="preserve"><value>Diese Klasse hat keine aktive Anforderung, die Mitglieder durchführen; daher kann keine Begehung gestartet werden.</value></data>
+  <data name="RouteRecordedResults" xml:space="preserve"><value>Diese abgeschlossene Begehung zeigt das Ergebnis, das sie für jedes Gerät erfasst hat.</value></data>
 </root>

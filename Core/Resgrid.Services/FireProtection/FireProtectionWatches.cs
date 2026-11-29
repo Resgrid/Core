@@ -113,7 +113,8 @@ namespace Resgrid.Services
 				{
 					Watch = watch,
 					Watchers = rows.Where(w => w.AcceptedOn.HasValue).Select(w => names.TryGetValue(w.UserId, out var n) && !string.IsNullOrEmpty(n) ? n : w.UserId).ToList(),
-					Overdue = watch.State == (int)FireWatchState.Active && (watch.MissedSince.HasValue || watch.NextRoundDueOn.HasValue && watch.NextRoundDueOn.Value < now),
+					// One overdue rule for the board, the detail and the counts (dashboard widget, ERT report).
+					Overdue = IsOverdue(watch, now),
 					Mine = rows.Any(w => w.AcceptedOn.HasValue && string.Equals(w.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase)),
 					PendingForMe = rows.Any(w => !w.AcceptedOn.HasValue && string.Equals(w.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase))
 				});
@@ -165,7 +166,7 @@ namespace Resgrid.Services
 			view.HasPendingAssignment = active.Any(w => !w.AcceptedOn.HasValue && string.Equals(w.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase));
 			view.CanRecord = watch.State == (int)FireWatchState.Active && (view.IsWatcher || view.CanManage);
 			view.CanClose = (view.IsWatcher || view.CanManage) && FireWatchClock.CanClose(watch, now);
-			view.Overdue = watch.State == (int)FireWatchState.Active && (watch.MissedSince.HasValue || watch.NextRoundDueOn.HasValue && watch.NextRoundDueOn.Value < now);
+			view.Overdue = IsOverdue(watch, now);
 			view.Names = await NamesAsync(actor.DepartmentId, view.Watchers.Select(w => w.UserId).Concat(view.Watchers.Select(w => w.HandoverFromUserId))
 				.Concat(view.Rounds.Select(r => r.PerformedBy)).Concat(new[] { watch.OperatorUserId, watch.ClosedBy, watch.CreatedBy, watch.SupervisorUserId, watch.LeadUserId })
 				.Concat(view.Events.Select(e => e.SubjectUserId)));
@@ -203,8 +204,15 @@ namespace Resgrid.Services
 			{
 				permit = await _permits.GetByIdForDepartmentAsync(actor.DepartmentId, input.RmsPermitId);
 				if (permit == null || permit.DeletedOn != null) throw new FireProtectionException(400, "PermitNotFound");
-				// The permit's operator passes the same membership check an explicit operator does (a departed or foreign id fails).
-				operatorId ??= await MemberIdAsync(actor.DepartmentId, permit.OperatorUserId);
+				if (!string.IsNullOrWhiteSpace(permit.OperatorUserId))
+				{
+					// The permit's recorded operator is the watch's operator (it passes the same membership check an explicit one does, so a
+					// departed or foreign id fails). The watch keeps that member out of later assignments and handovers, so a start naming
+					// someone else would let the hot work operator watch the job: it is refused rather than taken as an override.
+					var permitOperator = await MemberIdAsync(actor.DepartmentId, permit.OperatorUserId);
+					if (operatorId != null && !string.Equals(operatorId, permitOperator, StringComparison.OrdinalIgnoreCase)) throw new FireProtectionException(400, "OperatorNotOnPermit");
+					operatorId = permitOperator;
+				}
 				// A retried start (same request id) finds its own watch in the write below; any other linked watch is a conflict.
 				if (!string.IsNullOrWhiteSpace(permit.FireWatchId) && !string.Equals(permit.FireWatchId, id, StringComparison.OrdinalIgnoreCase))
 					throw new FireProtectionException(409, "PermitHasWatch");
@@ -222,6 +230,11 @@ namespace Resgrid.Services
 			{
 				var existing = await _rows.GetAsync<FireWatch>(actor.DepartmentId, id);
 				if (existing != null) return (SameStart(existing, input), new List<string>());
+				// The type read above was outside the lock: a manager may have deactivated it or turned Require scan on since. A new watch is
+				// built from the type as it is now (a committed start was returned above whatever its type became).
+				var watchType = await _rows.GetAsync<FireWatchType>(actor.DepartmentId, type.Id);
+				if (watchType == null || watchType.IsDeleted || !watchType.IsActive) throw new FireProtectionException(400, "WatchTypeNotFound");
+				if (watchType.RequireScan && names.Count > 0) throw new FireProtectionException(400, "ScanCheckpointRequired");
 				// The permit read above was outside the lock: read it again here so two starts cannot both link it (the last would win and
 				// overwrite the permit with its stale copy).
 				RmsPermit current = null;
@@ -231,6 +244,9 @@ namespace Resgrid.Services
 					if (current == null || current.DeletedOn != null) throw new FireProtectionException(400, "PermitNotFound");
 					if (!string.IsNullOrWhiteSpace(current.FireWatchId)) throw new FireProtectionException(409, "PermitHasWatch");
 					if (OperatorWatches(current, watcherIds)) throw new FireProtectionException(400, "OperatorCannotWatch");
+					// The operator was chosen from the first read: one recorded or changed on the permit since makes this start stale.
+					if (!string.Equals(current.OperatorUserId ?? string.Empty, permit.OperatorUserId ?? string.Empty, StringComparison.OrdinalIgnoreCase))
+						throw new FireProtectionException(409, "ChangedSinceLoaded");
 					// A work completion records itself by moving the permit's row version on, without this lock. Claiming the version read
 					// here means a completion that commits after this read cannot be overwritten by this copy: if one already moved it on,
 					// the start stops before it writes anything and is retried.
@@ -250,23 +266,23 @@ namespace Resgrid.Services
 				}
 				// A type that requires scanning needs something to scan (named checkpoints were refused above): with no label, every round would
 				// pass on a manual tick.
-				if (type.RequireScan && labels.Count == 0) throw new FireProtectionException(400, "ScanCheckpointRequired");
+				if (watchType.RequireScan && labels.Count == 0) throw new FireProtectionException(400, "ScanCheckpointRequired");
 				FireImpairment impairment = null;
 				if (input.Source == FireWatchSource.Impairment)
 				{
 					impairment = await ImpairmentRowAsync(actor.DepartmentId, input.FireImpairmentId);
 					if (impairment.State is not ((int)FireImpairmentState.Active or (int)FireImpairmentState.Suspended or (int)FireImpairmentState.Planned)) throw new FireProtectionException(409, "ImpairmentClosed");
 				}
-				var (minimumEnd, monitoringEnd) = FireWatchClock.Ends(type, startedOn);
+				var (minimumEnd, monitoringEnd) = FireWatchClock.Ends(watchType, startedOn);
 				var watch = new FireWatch
 				{
-					Id = id, DepartmentId = actor.DepartmentId, CreatedOn = now, CreatedBy = actor.UserId, FireWatchTypeId = type.Id, Kind = type.Kind, Source = (int)input.Source,
+					Id = id, DepartmentId = actor.DepartmentId, CreatedOn = now, CreatedBy = actor.UserId, FireWatchTypeId = watchType.Id, Kind = watchType.Kind, Source = (int)input.Source,
 					RmsPermitId = permit?.RmsPermitId, FireImpairmentId = impairment?.Id, CallId = input.Source == FireWatchSource.Call ? input.CallId : null,
 					Title = title, Area = area ?? impairment?.Area ?? permit?.WorkArea, RmsOccupancyId = permit?.RmsOccupancyId ?? impairment?.RmsOccupancyId, PoiId = impairment?.PoiId,
 					OperatorUserId = operatorId, State = (int)FireWatchState.Active, StartedOn = startedOn, MinimumEndOn = minimumEnd, MonitoringEndOn = monitoringEnd,
-					RoundIntervalMinutes = type.RoundIntervalMinutes, GraceMinutes = type.GraceMinutes, StepMinutes = type.StepMinutes,
-					SupervisorUserId = type.SupervisorUserId, SupervisorRoleId = type.SupervisorRoleId, LeadUserId = type.LeadUserId, LeadGroupId = type.LeadGroupId,
-					PageGroupId = type.PageGroupId, RequireScan = type.RequireScan, UpdatedOn = now
+					RoundIntervalMinutes = watchType.RoundIntervalMinutes, GraceMinutes = watchType.GraceMinutes, StepMinutes = watchType.StepMinutes,
+					SupervisorUserId = watchType.SupervisorUserId, SupervisorRoleId = watchType.SupervisorRoleId, LeadUserId = watchType.LeadUserId, LeadGroupId = watchType.LeadGroupId,
+					PageGroupId = watchType.PageGroupId, RequireScan = watchType.RequireScan, UpdatedOn = now
 				};
 				watch.NextRoundDueOn = FireWatchClock.NextDue(watch, null);
 				await _rows.InsertAsync(watch);
@@ -396,7 +412,12 @@ namespace Resgrid.Services
 			await WriteAsync(actor.DepartmentId, async events =>
 			{
 				var watch = await WatchRowAsync(actor.DepartmentId, watchId);
-				if (watch.State != (int)FireWatchState.Active) throw new FireProtectionException(409, "WatchClosed");
+				if (watch.State != (int)FireWatchState.Active)
+				{
+					// A resent accept whose first try committed before the watch ended (the reply was lost) is still the same command: success.
+					if ((await _rows.ListAsync<FireWatchWatcher>(actor.DepartmentId, new { FireWatchId = watchId, UserId = actor.UserId })).Any(w => w.AcceptedOn.HasValue)) return true;
+					throw new FireProtectionException(409, "WatchClosed");
+				}
 				var active = await ActiveWatchersAsync(actor.DepartmentId, watchId);
 				var mine = active.FirstOrDefault(w => !w.AcceptedOn.HasValue && string.Equals(w.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase));
 				if (mine == null)
@@ -435,7 +456,12 @@ namespace Resgrid.Services
 			var title = await WriteAsync(actor.DepartmentId, async events =>
 			{
 				var watch = await WatchRowAsync(actor.DepartmentId, watchId);
-				if (watch.State != (int)FireWatchState.Active) throw new FireProtectionException(409, "WatchClosed");
+				if (watch.State != (int)FireWatchState.Active)
+				{
+					// A resent offer whose first try committed before the watch ended is the same command: success, nobody to tell again.
+					if ((await _rows.ListAsync<FireWatchWatcher>(actor.DepartmentId, new { FireWatchId = watchId, UserId = to })).Any(w => string.Equals(w.CreatedBy, actor.UserId, StringComparison.OrdinalIgnoreCase))) return null;
+					throw new FireProtectionException(409, "WatchClosed");
+				}
 				if (string.Equals(watch.OperatorUserId, to, StringComparison.OrdinalIgnoreCase)) throw new FireProtectionException(400, "OperatorCannotWatch");
 				var active = await ActiveWatchersAsync(actor.DepartmentId, watchId);
 				var isWatcher = active.Any(w => w.AcceptedOn.HasValue && string.Equals(w.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase));
@@ -488,6 +514,9 @@ namespace Resgrid.Services
 					// A request id names one round of one watch: a resend for this watch returns it; the same id sent for another watch is refused
 					// (it would otherwise report another watch's round as this watch's success and record nothing).
 					if (!string.Equals(stored.FireWatchId, watch.Id, StringComparison.OrdinalIgnoreCase)) throw new FireProtectionException(400, "InvalidInput");
+					// It is also one performer's round: another member's round under this id is refused the same way, never returned as this
+					// member's success (their observation, an issue found included, would be lost without an error).
+					if (!string.Equals(stored.PerformedBy, actor.UserId, StringComparison.OrdinalIgnoreCase)) throw new FireProtectionException(400, "InvalidInput");
 					return (stored, false);
 				}
 				if (watch.State != (int)FireWatchState.Active) throw new FireProtectionException(409, "WatchClosed");
@@ -636,7 +665,17 @@ namespace Resgrid.Services
 			var after = 0;
 			while (!cancellationToken.IsCancellationRequested)
 			{
-				var departments = await _rows.OpenFireProtectionDepartmentsAsync(after, 200);
+				List<int> departments;
+				// A failed read of the next department page ends this pass with the work already done counted (alerts raised, departments
+				// swept), not a result of zeros; the next pass starts from the first page again.
+				try { departments = await _rows.OpenFireProtectionDepartmentsAsync(after, 200); }
+				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+				catch (Exception ex)
+				{
+					result.Failures++;
+					Framework.Logging.LogException(ex, $"Fire protection sweep could not read the departments after {after}.");
+					break;
+				}
 				if (departments.Count == 0) break;
 				foreach (var departmentId in departments)
 				{
@@ -792,7 +831,14 @@ namespace Resgrid.Services
 					continue;
 				}
 				if (sends?.FirstMiss == true) result.RoundsMissed++;
-				if (sends == null || sends.Value.Recipients.Count == 0) continue;
+				if (sends == null) continue;
+				if (sends.Value.Recipients.Count == 0)
+				{
+					// The ladder ran out at a page group with nobody active in it: the final step reached nobody, so the watch goes back a step
+					// and a later sweep pages the group again (a member may have joined it). With no page group configured the ladder simply ends.
+					if (sends.Value.Step == 4 && sends.Value.Watch.PageGroupId.HasValue) await RetryLastStepAsync(departmentId, sends.Value.Watch, result);
+					continue;
+				}
 				var delivered = false;
 				try
 				{

@@ -263,6 +263,7 @@
   <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>No tiene ninguna asignación pendiente de aceptar en esta vigilancia.</value></data>
   <data name="ErrorNotWatcher" xml:space="preserve"><value>Solo un vigilante de esta vigilancia puede hacer esto.</value></data>
   <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>El operador del trabajo en caliente no puede ser el vigilante.</value></data>
+  <data name="ErrorOperatorNotOnPermit" xml:space="preserve"><value>El permiso registra al operador del trabajo en caliente. Una vigilancia de este permiso conserva a ese operador.</value></data>
   <data name="ErrorPermissionRequired" xml:space="preserve"><value>No tiene permiso para gestionar la protección contra incendios.</value></data>
   <data name="ErrorPermitHasWatch" xml:space="preserve"><value>Este permiso ya tiene una vigilancia de incendios.</value></data>
   <data name="ErrorPermitNotFound" xml:space="preserve"><value>No se encontró el permiso.</value></data>
@@ -429,5 +430,8 @@
   </data>
   <data name="IndustrialTemplateAdded" xml:space="preserve">
     <value>Plantilla de panel añadida</value>
+  </data>
+  <data name="IndustrialTemplateUnknown" xml:space="preserve">
+    <value>No se recibió respuesta. Recargue la página para comprobar si se añadió la plantilla.</value>
   </data>
 </root>

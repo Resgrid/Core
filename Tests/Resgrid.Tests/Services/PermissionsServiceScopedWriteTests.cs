@@ -94,6 +94,29 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task A_first_save_inserts_its_new_row_without_reading_again_so_a_row_inserted_meanwhile_is_never_overwritten()
+		{
+			// PR #595 round 5: the fallback for a missing row was the whole-row save, which read the row again. A concurrent first save that
+			// inserted the row between the two reads had that row's action overwritten with this request's default (an administrators-only
+			// restriction widened to Everyone, silently). The fallback now inserts a new row and never writes a row it did not create.
+			var concurrent = new Permission { PermissionId = 77, DepartmentId = DepartmentId, PermissionType = (int)PermissionTypes.RecordInventoryUsage, Action = (int)PermissionActions.DepartmentAdminsOnly };
+			var reads = 0;
+			_repository.Setup(r => r.UpdatePermissionDataAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<DateTime>())).ReturnsAsync(0);
+			_repository.Setup(r => r.GetPermissionByDepartmentTypeAsync(DepartmentId, (int)PermissionTypes.RecordInventoryUsage)).ReturnsAsync(() => ++reads == 1 ? null : concurrent);
+			Permission written = null;
+			_repository.Setup(r => r.SaveOrUpdateAsync(It.IsAny<Permission>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.Callback((Permission p, CancellationToken _, bool __) => written = p).ReturnsAsync((Permission p, CancellationToken _, bool __) => p);
+
+			await _service.SetPermissionRolesAsync(DepartmentId, "admin", PermissionTypes.RecordInventoryUsage, PermissionActions.Everyone, "4", null, false);
+
+			written.Should().NotBeNull();
+			written.Should().NotBeSameAs(concurrent, "the row the other request inserted is never written by this one");
+			written.PermissionId.Should().Be(0, "the fallback inserts a new row");
+			concurrent.Action.Should().Be((int)PermissionActions.DepartmentAdminsOnly);
+			reads.Should().Be(1, "the new-row path does not read the row again");
+		}
+
+		[Test]
 		public async Task A_scoped_save_without_a_posted_lock_keeps_the_stored_lock_and_a_new_row_uses_the_screen_lock()
 		{
 			_repository.Setup(r => r.UpdatePermissionActionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<DateTime>())).ReturnsAsync(0);

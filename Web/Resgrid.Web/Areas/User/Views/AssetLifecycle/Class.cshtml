@@ -121,12 +121,18 @@
                 <div class="ibox-title"><h5>@L["StartRoute"]</h5></div>
                 <div class="ibox-content">
                     <p class="text-muted">@L["RouteHelp"]</p>
+                    @{ var routeRequirements = view.Requirements.Where(r => r.IsActive && r.Performer == (int)AssetServicePerformer.Member).ToList(); }
+                    @* A route walks a requirement members perform; without one the form could not start a route, so it explains that instead. *@
+                    @if (routeRequirements.Count == 0) { <p class="text-warning">@L["RouteNoRequirement"]</p> }
+                    else
+                    {
                     <form asp-action="StartRoute" method="post">
                         <input type="hidden" name="classId" value="@c.Id" />
-                        <div class="form-group"><label for="requirementId">@L["Requirement"]</label><select name="requirementId" id="requirementId" class="form-control">@foreach (var r in view.Requirements.Where(r => r.IsActive && r.Performer == (int)AssetServicePerformer.Member)) { <option value="@r.Id">@r.Name</option> }</select></div>
+                        <div class="form-group"><label for="requirementId">@L["Requirement"]</label><select name="requirementId" id="requirementId" class="form-control">@foreach (var r in routeRequirements) { <option value="@r.Id">@r.Name</option> }</select></div>
                         <div class="form-group"><label for="locationId">@L["Location"]</label><select name="locationId" id="locationId" class="form-control"><option value="">@L["AllLocations"]</option>@foreach (var location in Model.Locations) { <option value="@location.Id">@LocationName(location)</option> }</select></div>
                         <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-road" aria-hidden="true"></i> @L["StartRoute"]</button>
                     </form>
+                    }
                 </div>
             </div>
             <div class="ibox">

@@ -111,6 +111,8 @@
                                     <td>
                                         <input name="Input.Systems[@i].Label" value="@system?.Label" class="form-control" maxlength="200" aria-label="@localizer["SystemLabel"]" placeholder="@localizer["SystemLabelPlaceholder"]" />
                                         @if (Model.Assets.Count == 0 && !string.IsNullOrEmpty(system?.InventoryAssetId)) { <input type="hidden" name="Input.Systems[@i].InventoryAssetId" value="@system.InventoryAssetId" /> }
+                                        @* The save replaces the impairment's systems, so each row posts back its map location (not edited on this form). *@
+                                        @if (system?.PoiId != null) { <input type="hidden" name="Input.Systems[@i].PoiId" value="@system.PoiId" /> }
                                     </td>
                                     @if (Model.Assets.Count > 0)
                                     {

@@ -238,17 +238,27 @@ namespace Resgrid.Services.Records
 			};
 			var plaintext = PlaintextSnapshot<RmsPlanReview>.Take(review, RmsProtectedFields.PlanReviews);
 			await _protection.ProtectPlanReviewAsync(departmentId, review, null, userId, cancellationToken);
-			await _reviews.InsertAsync(review, cancellationToken, true);
-			plaintext.Restore();
+			async Task InsertReviewAsync() { await _reviews.InsertAsync(review, cancellationToken, true); plaintext.Restore(); }
+			Task AuditReviewAsync() => _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, "Plan review recorded", permit.RmsPermitId, new { cycle, outcome = outcome.ToString() }, cancellationToken: cancellationToken);
 			var target = outcome switch { RmsPlanReviewOutcome.Approved => RmsPermitState.Approved, RmsPlanReviewOutcome.Rejected => RmsPermitState.Denied, _ => RmsPermitState.UnderReview };
 			if ((int)target != permit.State)
 			{
+				// The decision writes the whole permit row loaded above: claim that version first, so a change committed since the read (a
+				// transition, an edit, a fee) is never reset by this stale copy. The review, the permit and the audit commit together, and
+				// nothing is written (not even the review) when the permit moved on.
 				permit.State = (int)target; permit.ReviewedOn = outcome == RmsPlanReviewOutcome.Pending ? permit.ReviewedOn : now; permit.ReviewedByUserId = userId;
 				if (outcome == RmsPlanReviewOutcome.Rejected) permit.DecisionReason = "Plan review rejected";
-				permit.ModifiedOn = now; permit.RowVersion++;
-				await _permits.UpdateAsync(permit, cancellationToken, true);
+				permit.ModifiedOn = now;
+				await SaveLoadedAsync(departmentId, permit, async () =>
+				{
+					await InsertReviewAsync();
+					await _permits.UpdateAsync(permit, cancellationToken, true);
+					await AuditReviewAsync();
+				}, cancellationToken);
+				return review;
 			}
-			await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, "Plan review recorded", permit.RmsPermitId, new { cycle, outcome = outcome.ToString() }, cancellationToken: cancellationToken);
+			await InsertReviewAsync();
+			await AuditReviewAsync();
 			return review;
 		}
 

@@ -263,6 +263,7 @@
   <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>Δεν έχετε ανάθεση προς αποδοχή σε αυτή την πυροφύλαξη.</value></data>
   <data name="ErrorNotWatcher" xml:space="preserve"><value>Μόνο πυροφύλακας αυτής της πυροφύλαξης μπορεί να το κάνει αυτό.</value></data>
   <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>Ο εκτελών τις θερμές εργασίες δεν μπορεί να είναι ο πυροφύλακας.</value></data>
+  <data name="ErrorOperatorNotOnPermit" xml:space="preserve"><value>Η άδεια καταγράφει τον εκτελούντα τις θερμές εργασίες. Η πυροφύλαξη αυτής της άδειας διατηρεί αυτόν τον εκτελούντα.</value></data>
   <data name="ErrorPermissionRequired" xml:space="preserve"><value>Δεν έχετε δικαίωμα διαχείρισης της πυροπροστασίας.</value></data>
   <data name="ErrorPermitHasWatch" xml:space="preserve"><value>Αυτή η άδεια έχει ήδη πυροφύλαξη.</value></data>
   <data name="ErrorPermitNotFound" xml:space="preserve"><value>Η άδεια δεν βρέθηκε.</value></data>
@@ -429,5 +430,8 @@
   </data>
   <data name="IndustrialTemplateAdded" xml:space="preserve">
     <value>Το πρότυπο πίνακα ελέγχου προστέθηκε</value>
+  </data>
+  <data name="IndustrialTemplateUnknown" xml:space="preserve">
+    <value>Δεν ελήφθη απάντηση. Φορτώστε ξανά τη σελίδα για να ελέγξετε αν προστέθηκε το πρότυπο.</value>
   </data>
 </root>

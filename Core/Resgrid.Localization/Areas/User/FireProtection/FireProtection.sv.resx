@@ -263,6 +263,7 @@
   <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>Du har ingen tilldelning att acceptera för den här bevakningen.</value></data>
   <data name="ErrorNotWatcher" xml:space="preserve"><value>Endast en brandvakt för den här bevakningen kan göra detta.</value></data>
   <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>Utföraren av de heta arbetena kan inte vara brandvakt.</value></data>
+  <data name="ErrorOperatorNotOnPermit" xml:space="preserve"><value>Tillståndet anger utföraren av de heta arbetena. En brandvakt för tillståndet behåller den utföraren.</value></data>
   <data name="ErrorPermissionRequired" xml:space="preserve"><value>Du har inte behörighet att hantera brandskydd.</value></data>
   <data name="ErrorPermitHasWatch" xml:space="preserve"><value>Det här tillståndet har redan en brandbevakning.</value></data>
   <data name="ErrorPermitNotFound" xml:space="preserve"><value>Tillståndet hittades inte.</value></data>
@@ -429,5 +430,8 @@
   </data>
   <data name="IndustrialTemplateAdded" xml:space="preserve">
     <value>Översiktsmall tillagd</value>
+  </data>
+  <data name="IndustrialTemplateUnknown" xml:space="preserve">
+    <value>Inget svar kom. Läs in sidan igen för att se om mallen lades till.</value>
   </data>
 </root>

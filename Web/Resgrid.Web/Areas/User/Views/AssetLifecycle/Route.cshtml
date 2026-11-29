@@ -22,7 +22,8 @@
     @if (done) { <div class="alert alert-success">@string.Format(L["RouteCompleted"].Value, time.Format(run.CompletedOn))</div> }
     <div class="ibox">
         <div class="ibox-content">
-            <p class="text-muted">@L["RouteRunHelp"]</p>
+            @* A completed route lists the results it recorded (its own assets, wherever they are now); an open one lists the location's assets to walk. *@
+            <p class="text-muted">@(done ? L["RouteRecordedResults"] : L["RouteRunHelp"])</p>
             <div class="table-responsive">
                 <table class="table table-striped rgw-table">
                     <thead><tr><th>@L["Location"]</th><th>@L["Asset"]</th><th>@L["NextDue"]</th><th class="rgw-row-actions">@L["Result"]</th></tr></thead>
@@ -35,7 +36,7 @@
                                 <td><a asp-action="Asset" asp-route-id="@row.Asset.AssetId">@(row.Asset.Tag ?? row.Asset.Serial ?? row.Asset.AssetId)</a><br /><small class="text-muted">@row.Asset.ItemName</small></td>
                                 <td>@(row.State?.NextDueOn?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))</td>
                                 <td class="rgw-row-actions">
-                                    @if (recorded) { <span class="text-navy"><i class="fa fa-check" aria-hidden="true"></i> @L["Recorded"]</span> }
+                                    @if (recorded) { <span class="text-navy"><i class="fa fa-check" aria-hidden="true"></i> @(view.Results.TryGetValue(row.Asset.AssetId, out var routeResult) ? L["Result" + routeResult] : L["Recorded"])</span> }
                                     else if (canRecord)
                                     {
                                         <form asp-action="RouteResult" method="post" style="display:inline">

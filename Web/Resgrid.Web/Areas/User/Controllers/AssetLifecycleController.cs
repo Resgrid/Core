@@ -22,6 +22,8 @@ namespace Resgrid.Web.Areas.User.Models.AssetLifecycle
 	{
 		public List<AssetClass> Classes { get; set; } = new List<AssetClass>();
 		public List<AssetDueRow> Due { get; set; } = new List<AssetDueRow>();
+		/// <summary>False when a class held more assets than the list reads: the page then never says "nothing due".</summary>
+		public bool DueComplete { get; set; } = true;
 		public List<InventoryItem> Items { get; set; } = new List<InventoryItem>();
 		public bool CanManage { get; set; }
 		public string Error { get; set; }
@@ -34,13 +36,19 @@ namespace Resgrid.Web.Areas.User.Models.AssetLifecycle
 		public List<InventoryLocation> Locations { get; set; } = new List<InventoryLocation>();
 		public AssetImportResult Import { get; set; }
 		public string ImportCsv { get; set; }
-		/// <summary>The digest of the previewed text: the commit posts it back and writes only the text the user reviewed.</summary>
+		/// <summary>The preview's digest (its text and what each row resolved to): the commit posts it back and writes only the preview the user reviewed.</summary>
 		public string ImportDigest { get; set; }
 		public string Error { get; set; }
 		public string Notice { get; set; }
 	}
 
-	public sealed class AssetPageView { public AssetLifecycleView View { get; set; } public string Error { get; set; } }
+	public sealed class AssetPageView
+	{
+		public AssetLifecycleView View { get; set; }
+		public string Error { get; set; }
+		/// <summary>The last recording asked for a corrective work order that was not created: the page says so and offers a new work order.</summary>
+		public bool WorkOrderNotCreated { get; set; }
+	}
 	public sealed class AssetRoutePageView { public AssetRouteView View { get; set; } public string Error { get; set; } }
 }
 
@@ -59,6 +67,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	{
 		private const string ErrorKey = "AssetLifecycleError";
 		private const string NoticeKey = "AssetLifecycleNotice";
+		private const string WorkOrderNotCreatedKey = "AssetLifecycleWorkOrderNotCreated";
 		private readonly IAssetLifecycleService _lifecycle;
 		private readonly IInventoryCatalogService _catalog;
 		private readonly IProtectedGrantContext _grant;
@@ -118,9 +127,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Index()
 		{
 			var classes = await _lifecycle.ClassesAsync(Actor);
+			var (due, complete) = await _lifecycle.DueListAsync(Actor);
 			return View("Index", new AssetLifecycleIndexView
 			{
-				Classes = classes, Due = await _lifecycle.DueAsync(Actor), Items = await ChoicesAsync<InventoryItem>(),
+				Classes = classes, Due = due, DueComplete = complete, Items = await ChoicesAsync<InventoryItem>(),
 				CanManage = await _authorization.CanManageAsync(Actor, null), Error = TempData[ErrorKey] as string
 			});
 		}
@@ -187,7 +197,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpGet]
-		public async Task<IActionResult> Asset(string id) => View("Asset", new AssetPageView { View = await _lifecycle.AssetAsync(Actor, id), Error = TempData[ErrorKey] as string });
+		public async Task<IActionResult> Asset(string id) => View("Asset", new AssetPageView
+		{
+			View = await _lifecycle.AssetAsync(Actor, id), Error = TempData[ErrorKey] as string, WorkOrderNotCreated = TempData[WorkOrderNotCreatedKey] is true
+		});
+
+		/// <summary>
+		/// A failing result recorded with "create a work order" checked but no order on the event: the order was refused (its failure is logged
+		/// and the result is still recorded), so the operator is told and offered a new work order instead of finding out later.
+		/// </summary>
+		public static bool WorkOrderWasNotCreated(AssetServiceInput input, AssetServiceEvent recorded) =>
+			input != null && recorded != null && input.CreateWorkOrder && (input.Result is AssetServiceResult.Fail or AssetServiceResult.Missing) && string.IsNullOrWhiteSpace(recorded.WorkOrderId);
 
 		[HttpPost, ValidateAntiForgeryToken]
 		public async Task<IActionResult> Record(AssetServiceInput input)
@@ -196,6 +216,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			input.PerformedOn = Time.ToUtc(input.PerformedOn);
 			var row = await _lifecycle.RecordAsync(Actor, input);
 			if (!string.IsNullOrWhiteSpace(row.WorkOrderId)) return RedirectToAction("Detail", "WorkOrders", new { id = row.WorkOrderId });
+			if (WorkOrderWasNotCreated(input, row)) TempData[WorkOrderNotCreatedKey] = true;
 			return RedirectToAction("Asset", new { id = input.AssetId });
 		}
 
@@ -225,13 +246,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return RedirectToAction("Route", new { id });
 		}
 
-		/// <summary>
-		/// The digest of an import text as previewed: line endings and surrounding whitespace normalised (a textarea posts CRLF and drops a
-		/// leading line break), so the same text posted back from the preview matches and an edited text or another file does not.
-		/// </summary>
-		public static string ImportDigest(string csv) => string.IsNullOrWhiteSpace(csv) ? null
-			: Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(csv.Replace("\r\n", "\n").Replace('\r', '\n').Trim())));
-
 		/// <summary>The commit's outcome for the class page: rows written, rows an earlier import already recorded, rows rejected.</summary>
 		public static (int Written, int Skipped, int Rejected) ImportOutcome(AssetImportResult result)
 		{
@@ -242,7 +256,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private async Task<IActionResult> ImportPageAsync(string classId, AssetImportResult result, string csv, string error) => View("Class", new AssetClassPageView
 		{
 			View = await _lifecycle.ClassAsync(Actor, classId), Items = await ChoicesAsync<InventoryItem>(), Locations = await ChoicesAsync<InventoryLocation>(), Import = result, ImportCsv = csv,
-			ImportDigest = ImportDigest(csv), Error = error
+			ImportDigest = result?.Digest, Error = error
 		});
 
 		[HttpPost, ValidateAntiForgeryToken]
@@ -254,11 +268,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				using var reader = new StreamReader(file.OpenReadStream(), Encoding.UTF8, true);
 				csv = await reader.ReadToEndAsync();
 			}
-			// The commit writes the text the user reviewed: an edited text or another file since the preview gets a new preview instead.
-			if (commit && !string.Equals(ImportDigest(csv), previewDigest, StringComparison.Ordinal))
-				return await ImportPageAsync(classId, await _lifecycle.ImportAsync(Actor, classId, csv, false), csv, _strings["ImportPreviewChanged"].Value);
-			var result = await _lifecycle.ImportAsync(Actor, classId, csv, commit);
-			if (!commit) return await ImportPageAsync(classId, result, csv, null);
+			if (!commit) return await ImportPageAsync(classId, await _lifecycle.ImportAsync(Actor, classId, csv, false), csv, null);
+			// The commit writes the preview the user reviewed: an edited text, another file, or rows that now resolve to other assets or
+			// requirements get the new preview instead (the service compares inside the commit, so nothing is written).
+			var result = await _lifecycle.CommitImportAsync(Actor, classId, csv, previewDigest);
+			if (result.PreviewChanged) return await ImportPageAsync(classId, result, csv, _strings["ImportPreviewChanged"].Value);
 			// Revalidation at commit can refuse every row (a requirement code changed since the preview): show why instead of a silent return.
 			if (result.Valid == 0) return await ImportPageAsync(classId, result, csv, _strings["ImportNothingCommitted"].Value);
 			var (written, skipped, rejected) = ImportOutcome(result);

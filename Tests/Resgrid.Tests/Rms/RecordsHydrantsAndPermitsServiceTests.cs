@@ -415,6 +415,33 @@ namespace Resgrid.Tests.Rms
 			_h.Permits.Updates.Should().Be(updates, "a refused save writes nothing");
 		}
 
+		/// <summary>
+		/// PR #595 round 5: a plan review decision (approve / reject) wrote the whole permit row it had loaded without claiming its version,
+		/// so a transition, edit or fee committed in between was reset. The decision now claims the version first and, when the permit moved
+		/// on, writes nothing: no permit update and no orphan review. A review that leaves the state unchanged still records as before.
+		/// </summary>
+		[Test]
+		public async Task A_plan_review_decision_is_refused_when_the_permit_moved_on_and_writes_no_review()
+		{
+			var occupancy = _h.SeedOccupancy();
+			var permit = await _h.PermitsService.ApplyAsync(Dept, Admin, new RmsPermit { RmsPermitTypeId = _tent.RmsPermitTypeId, RmsOccupancyId = occupancy.RmsOccupancyId, ApplicantName = "Sam Applicant", ApplicantPhone = "555-0100", Description = "Festival tent" });
+			permit.State.Should().Be((int)RmsPermitState.UnderReview);
+			_h.Permits.OnBump = row => false;
+			var updates = _h.Permits.Updates;
+			var reviews = _h.PlanReviews.Rows.Count;
+
+			// Corrections keep the permit under review: no permit write, so nothing to claim.
+			(await _h.PermitsService.RecordPlanReviewAsync(Dept, Admin, permit.RmsPermitId, RmsPlanReviewOutcome.CorrectionsRequired, "Show exit spacing.")).CycleNumber.Should().Be(1);
+			_h.PlanReviews.Rows.Count.Should().Be(reviews + 1);
+			_h.Permits.Updates.Should().Be(updates);
+
+			Func<Task> approve = () => _h.PermitsService.RecordPlanReviewAsync(Dept, Admin, permit.RmsPermitId, RmsPlanReviewOutcome.Approved, "Exits acceptable.");
+			(await approve.Should().ThrowAsync<InvalidOperationException>()).WithMessage("*changed since it was loaded*");
+			_h.Permits.Updates.Should().Be(updates, "the stale permit copy is never written");
+			_h.PlanReviews.Rows.Count.Should().Be(reviews + 1, "the refused decision leaves no review behind");
+			_h.Permits.OnBump = null;
+		}
+
 		[Test]
 		public async Task A_permit_type_links_only_an_active_watch_type_of_its_department_and_keeps_a_link_that_was_deactivated_later()
 		{

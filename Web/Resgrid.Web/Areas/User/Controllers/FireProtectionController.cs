@@ -78,24 +78,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpGet]
 		public async Task<IActionResult> ExportRounds(string id) => Csv(FireProtectionDocuments.RoundsCsv(await _fire.WatchAsync(Actor, id), _strings, Time), "fire-watch-rounds-" + id + ".csv");
 
+		/// <summary>
+		/// The whole impairment register, never a silently cut prefix. It comes from the service's register read rather than the screen's
+		/// newest-first pages: an impairment recorded while those pages were read would shift the offsets and repeat a row in the file.
+		/// </summary>
 		[HttpGet]
 		public async Task<IActionResult> ExportImpairments(bool closed = true) =>
-			Csv(FireProtectionDocuments.ImpairmentsCsv(await AllPagesAsync(page => _fire.ImpairmentsAsync(Actor, closed, page)), _strings, Time), "impairments.csv");
-
-		/// <summary>
-		/// Every row of a paged list, read until its last page (a page holds PageSize rows plus one lookahead row that says another page
-		/// follows). The export is the whole register, never a silently cut prefix: past the service's page bound the read is refused instead.
-		/// </summary>
-		public static async Task<List<T>> AllPagesAsync<T>(Func<int, Task<List<T>>> readPage)
-		{
-			var rows = new List<T>();
-			for (var page = 0; ; page++)
-			{
-				var batch = await readPage(page) ?? new List<T>();
-				rows.AddRange(batch.Take(Resgrid.Services.FireProtectionService.PageSize));
-				if (batch.Count <= Resgrid.Services.FireProtectionService.PageSize) return rows;
-			}
-		}
+			Csv(FireProtectionDocuments.ImpairmentsCsv(await _fire.ImpairmentRegisterAsync(Actor, closed), _strings, Time), "impairments.csv");
 
 		private FireProtectionActor Actor => new FireProtectionActor { DepartmentId = DepartmentId, UserId = UserId };
 

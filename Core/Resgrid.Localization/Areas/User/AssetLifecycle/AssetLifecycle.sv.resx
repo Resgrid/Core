@@ -154,4 +154,10 @@
   <data name="ImportCommitted" xml:space="preserve"><value>{0} rader importerade; {1} redan registrerade, {2} avvisade.</value></data>
   <data name="ImportPreviewShown" xml:space="preserve"><value>Visar de första 500 raderna och varje rad med ett problem ({0} rader i filen).</value></data>
   <data name="ItemNotListed" xml:space="preserve"><value>{0} (finns inte i artikellistan)</value></data>
+  <data name="DueIncomplete" xml:space="preserve"><value>Vissa klasser har fler utrustningsenheter än den här listan läser, så den kanske inte visar alla förfallande enheter. Öppna en klass för att se alla dess utrustningsenheter.</value></data>
+  <data name="WorkOrderNotCreated" xml:space="preserve"><value>Resultatet registrerades, men dess korrigerande arbetsorder kunde inte skapas.</value></data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve"><value>Skapa en arbetsorder</value></data>
+  <data name="RecordNotAllowed" xml:space="preserve"><value>Att registrera service kräver Readiness Pro och behörigheten att hantera arbetsordrar eller justera lager.</value></data>
+  <data name="RouteNoRequirement" xml:space="preserve"><value>Den här klassen har inget aktivt krav som medlemmar utför, så ingen rutt kan startas.</value></data>
+  <data name="RouteRecordedResults" xml:space="preserve"><value>Den här avslutade rutten visar resultatet den registrerade för varje utrustningsenhet.</value></data>
 </root>

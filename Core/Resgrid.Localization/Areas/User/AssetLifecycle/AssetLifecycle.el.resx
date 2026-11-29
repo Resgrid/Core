@@ -154,4 +154,10 @@
   <data name="ImportCommitted" xml:space="preserve"><value>Εισήχθησαν {0} γραμμές· {1} είχαν ήδη καταγραφεί, {2} απορρίφθηκαν.</value></data>
   <data name="ImportPreviewShown" xml:space="preserve"><value>Εμφανίζονται οι πρώτες 500 γραμμές και κάθε γραμμή με πρόβλημα ({0} γραμμές στο αρχείο).</value></data>
   <data name="ItemNotListed" xml:space="preserve"><value>{0} (δεν υπάρχει στη λίστα ειδών)</value></data>
+  <data name="DueIncomplete" xml:space="preserve"><value>Ορισμένες κατηγορίες έχουν περισσότερα πάγια από όσα διαβάζει αυτή η λίστα, οπότε ίσως δεν εμφανίζει όλα τα οφειλόμενα πάγια. Ανοίξτε μια κατηγορία για να δείτε όλα τα πάγιά της.</value></data>
+  <data name="WorkOrderNotCreated" xml:space="preserve"><value>Το αποτέλεσμα καταγράφηκε, αλλά η διορθωτική εντολή εργασίας του δεν ήταν δυνατό να δημιουργηθεί.</value></data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve"><value>Δημιουργία εντολής εργασίας</value></data>
+  <data name="RecordNotAllowed" xml:space="preserve"><value>Η καταγραφή συντήρησης απαιτεί Readiness Pro και το δικαίωμα διαχείρισης εντολών εργασίας ή προσαρμογής αποθέματος.</value></data>
+  <data name="RouteNoRequirement" xml:space="preserve"><value>Αυτή η κατηγορία δεν έχει ενεργή απαίτηση που εκτελούν τα μέλη, οπότε δεν μπορεί να ξεκινήσει διαδρομή.</value></data>
+  <data name="RouteRecordedResults" xml:space="preserve"><value>Αυτή η ολοκληρωμένη διαδρομή εμφανίζει το αποτέλεσμα που κατέγραψε για κάθε πάγιο.</value></data>
 </root>

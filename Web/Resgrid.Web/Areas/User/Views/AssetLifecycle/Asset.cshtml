@@ -15,6 +15,8 @@
 @await Html.PartialAsync("_Shell")
 
 <div class="wrapper wrapper-content rgw-page">
+    @* The failure was recorded but its corrective work order was refused; resubmitting replays the recording, so offer a new order instead. *@
+    @if (Model.WorkOrderNotCreated) { <div class="alert alert-warning">@L["WorkOrderNotCreated"] <a asp-controller="WorkOrders" asp-action="New" class="alert-link">@L["WorkOrderNotCreatedAction"]</a></div> }
     <div class="row">
         <div class="col-lg-7">
             <div class="ibox">
@@ -63,6 +65,10 @@
             <div class="ibox">
                 <div class="ibox-title"><h5>@L["RecordService"]</h5></div>
                 <div class="ibox-content">
+                    @* Only a member the service lets record sees the form; everyone else reads the history. *@
+                    @if (!view.CanRecord) { <p class="text-muted">@L["RecordNotAllowed"]</p> }
+                    else
+                    {
                     <form asp-action="Record" method="post">
                         <input type="hidden" name="AssetId" value="@view.Asset.AssetId" />
                         @* One id per rendered form: a resubmitted or retried post records once and reuses its corrective work order. *@
@@ -77,6 +83,7 @@
                         <div class="checkbox"><label><input type="checkbox" name="CreateWorkOrder" value="true" checked /> @L["CreateWorkOrderOnFail"]</label></div>
                         <button type="submit" class="btn btn-primary">@L["Record"]</button>
                     </form>
+                    }
                 </div>
             </div>
         </div>

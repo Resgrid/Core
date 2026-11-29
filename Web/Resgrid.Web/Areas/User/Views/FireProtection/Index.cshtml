@@ -18,7 +18,7 @@
         <a asp-controller="ErtReport" asp-action="Pdf" class="btn btn-white btn-sm"><i class="fa fa-file-pdf-o" aria-hidden="true"></i> @localizer["MrTitle"]</a>
         @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
         {
-            <button type="button" class="btn btn-white btn-sm" id="addIndustrialDashboard" data-url="@Url.Action("AddIndustrialTemplate", "Dashboard", new { area = "User" })" data-done="@localizer["IndustrialTemplateAdded"]"><i class="fa fa-th" aria-hidden="true"></i> @localizer["AddIndustrialDashboard"]</button>
+            <button type="button" class="btn btn-white btn-sm" id="addIndustrialDashboard" data-url="@Url.Action("AddIndustrialTemplate", "Dashboard", new { area = "User" })" data-done="@localizer["IndustrialTemplateAdded"]" data-unknown="@localizer["IndustrialTemplateUnknown"]"><i class="fa fa-th" aria-hidden="true"></i> @localizer["AddIndustrialDashboard"]</button>
             @Html.AntiForgeryToken()
         }
     </p>
@@ -147,7 +147,9 @@
                         button.textContent = (r && r.Error) || '!';
                         button.disabled = false;
                     })
-                    .catch(function () { button.disabled = false; });
+                    // No reply (a network failure): the template may have been added anyway, so the button stays disabled rather than offer a
+                    // second click that would add a second template. Reloading the page shows whether it was added.
+                    .catch(function () { button.textContent = button.getAttribute('data-unknown'); });
             });
         })();
     </script>

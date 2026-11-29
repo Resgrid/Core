@@ -154,4 +154,10 @@
   <data name="ImportCommitted" xml:space="preserve"><value>استُورد {0} من الصفوف؛ {1} مسجّلة مسبقًا، و{2} مرفوضة.</value></data>
   <data name="ImportPreviewShown" xml:space="preserve"><value>تُعرض أول 500 صف وكل صف به مشكلة ({0} صفًا في الملف).</value></data>
   <data name="ItemNotListed" xml:space="preserve"><value>{0} (غير موجود في قائمة العناصر)</value></data>
+  <data name="DueIncomplete" xml:space="preserve"><value>تحتوي بعض الفئات على أصول أكثر مما تقرأه هذه القائمة، لذا قد لا تعرض كل الأصول المستحقة. افتح فئة لرؤية جميع أصولها.</value></data>
+  <data name="WorkOrderNotCreated" xml:space="preserve"><value>تم تسجيل النتيجة، لكن تعذّر إنشاء أمر العمل التصحيحي الخاص بها.</value></data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve"><value>إنشاء أمر عمل</value></data>
+  <data name="RecordNotAllowed" xml:space="preserve"><value>يتطلب تسجيل الخدمة Readiness Pro وصلاحية إدارة أوامر العمل أو تعديل المخزون.</value></data>
+  <data name="RouteNoRequirement" xml:space="preserve"><value>لا تحتوي هذه الفئة على متطلب نشط يؤديه الأعضاء، لذا لا يمكن بدء مسار.</value></data>
+  <data name="RouteRecordedResults" xml:space="preserve"><value>يعرض هذا المسار المكتمل النتيجة التي سجّلها لكل أصل.</value></data>
 </root>

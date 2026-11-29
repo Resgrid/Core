@@ -263,6 +263,7 @@
   <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>Nie masz w tym dozorze przypisania do przyjęcia.</value></data>
   <data name="ErrorNotWatcher" xml:space="preserve"><value>Może to zrobić tylko dozorujący w tym dozorze.</value></data>
   <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>Wykonawca prac niebezpiecznych pożarowo nie może być dozorującym.</value></data>
+  <data name="ErrorOperatorNotOnPermit" xml:space="preserve"><value>Zezwolenie zapisuje wykonawcę prac niebezpiecznych pożarowo. Dozór dla tego zezwolenia zachowuje tego wykonawcę.</value></data>
   <data name="ErrorPermissionRequired" xml:space="preserve"><value>Nie masz uprawnień do zarządzania ochroną przeciwpożarową.</value></data>
   <data name="ErrorPermitHasWatch" xml:space="preserve"><value>To zezwolenie ma już dozór pożarowy.</value></data>
   <data name="ErrorPermitNotFound" xml:space="preserve"><value>Nie znaleziono zezwolenia.</value></data>
@@ -429,5 +430,8 @@
   </data>
   <data name="IndustrialTemplateAdded" xml:space="preserve">
     <value>Dodano szablon pulpitu</value>
+  </data>
+  <data name="IndustrialTemplateUnknown" xml:space="preserve">
+    <value>Nie otrzymano odpowiedzi. Odśwież stronę, aby sprawdzić, czy szablon został dodany.</value>
   </data>
 </root>

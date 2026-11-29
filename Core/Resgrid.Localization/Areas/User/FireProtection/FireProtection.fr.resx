@@ -263,6 +263,7 @@
   <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>Vous n’avez aucune affectation à accepter sur cette surveillance.</value></data>
   <data name="ErrorNotWatcher" xml:space="preserve"><value>Seul un surveillant de cette surveillance peut faire cela.</value></data>
   <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>L’opérateur des travaux par point chaud ne peut pas être le surveillant.</value></data>
+  <data name="ErrorOperatorNotOnPermit" xml:space="preserve"><value>Le permis enregistre l’opérateur des travaux par point chaud. Une surveillance de ce permis conserve cet opérateur.</value></data>
   <data name="ErrorPermissionRequired" xml:space="preserve"><value>Vous n’avez pas l’autorisation de gérer la protection incendie.</value></data>
   <data name="ErrorPermitHasWatch" xml:space="preserve"><value>Ce permis a déjà une surveillance incendie.</value></data>
   <data name="ErrorPermitNotFound" xml:space="preserve"><value>Le permis est introuvable.</value></data>
@@ -429,5 +430,8 @@
   </data>
   <data name="IndustrialTemplateAdded" xml:space="preserve">
     <value>Modèle de tableau de bord ajouté</value>
+  </data>
+  <data name="IndustrialTemplateUnknown" xml:space="preserve">
+    <value>Aucune réponse reçue. Rechargez la page pour vérifier si le modèle a été ajouté.</value>
   </data>
 </root>

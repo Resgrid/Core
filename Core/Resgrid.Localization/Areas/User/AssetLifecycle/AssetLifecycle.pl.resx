@@ -154,4 +154,10 @@
   <data name="ImportCommitted" xml:space="preserve"><value>Zaimportowane wiersze: {0}; już zarejestrowane: {1}, odrzucone: {2}.</value></data>
   <data name="ImportPreviewShown" xml:space="preserve"><value>Pokazano pierwsze 500 wierszy i każdy wiersz z problemem (wierszy w pliku: {0}).</value></data>
   <data name="ItemNotListed" xml:space="preserve"><value>{0} (brak na liście pozycji)</value></data>
+  <data name="DueIncomplete" xml:space="preserve"><value>Niektóre klasy mają więcej egzemplarzy, niż odczytuje ta lista, więc może ona nie pokazywać wszystkich egzemplarzy do wykonania. Otwórz klasę, aby zobaczyć wszystkie jej egzemplarze.</value></data>
+  <data name="WorkOrderNotCreated" xml:space="preserve"><value>Wynik został zapisany, ale nie udało się utworzyć jego zlecenia naprawczego.</value></data>
+  <data name="WorkOrderNotCreatedAction" xml:space="preserve"><value>Utwórz zlecenie pracy</value></data>
+  <data name="RecordNotAllowed" xml:space="preserve"><value>Zapisanie obsługi wymaga Readiness Pro oraz uprawnienia do zarządzania zleceniami pracy lub korygowania zapasów.</value></data>
+  <data name="RouteNoRequirement" xml:space="preserve"><value>Ta klasa nie ma aktywnego wymagania wykonywanego przez członków, więc nie można rozpocząć trasy.</value></data>
+  <data name="RouteRecordedResults" xml:space="preserve"><value>Ta zakończona trasa pokazuje wynik zapisany dla każdego egzemplarza.</value></data>
 </root>

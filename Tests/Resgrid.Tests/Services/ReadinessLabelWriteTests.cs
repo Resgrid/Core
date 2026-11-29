@@ -102,6 +102,24 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task A_retirement_that_committed_first_is_kept_and_not_audited_again()
+		{
+			var label = await Service().CreateAsync(Department, "admin", ReadinessLabelTarget.InventoryAsset, Guid.NewGuid().ToString("D"), "EXT-0042");
+			_audit.Invocations.Clear();
+			var retiredOn = DateTime.UtcNow.AddMinutes(-1);
+			// Another administrator retires the label after this request read it as active, before this one takes the lock.
+			var rows = new LockHookRows(_rows)
+			{
+				OnLock = () => { var stored = _rows.Rows.OfType<ReadinessLabel>().Single(l => l.Id == label.Id); stored.RetiredOn = retiredOn; stored.RetiredBy = "other-admin"; }
+			};
+			await Service(rows).RetireAsync(Department, "admin", label.Id);
+			var after = _rows.Rows.OfType<ReadinessLabel>().Single(l => l.Id == label.Id);
+			after.RetiredBy.Should().Be("other-admin", "the first retirement keeps who retired it");
+			after.RetiredOn.Should().Be(retiredOn);
+			_audit.Verify(a => a.InsertAsync(It.IsAny<AuditLog>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never(), "the first retirement's audit entry is the only one");
+		}
+
+		[Test]
 		public async Task Active_labels_past_two_thousand_retired_ones_are_still_listed()
 		{
 			var target = Guid.NewGuid().ToString("D");

@@ -71,16 +71,18 @@ namespace Resgrid.Tests.Web.User
 			};
 
 		[Test]
-		public async Task The_impairment_export_reads_every_page_past_ten_thousand_rows()
+		public async Task The_impairment_export_is_the_register_read_not_the_screens_offset_pages()
 		{
-			var size = Resgrid.Services.FireProtectionService.PageSize;
-			var all = Enumerable.Range(0, 10_001).ToList();
-			var reads = 0;
+			var rows = Enumerable.Range(0, 3).Select(i => new FireImpairmentSummary { Impairment = new FireImpairment { Id = "imp-" + i, Title = "Zone " + i } }).ToList();
+			_fire.Setup(f => f.ImpairmentRegisterAsync(It.IsAny<FireProtectionActor>(), true)).ReturnsAsync(rows);
+			var web = Web();
+			web.ViewData[nameof(Resgrid.Web.Helpers.DepartmentTime)] = new Resgrid.Web.Helpers.DepartmentTime(new Resgrid.Model.Department { DepartmentId = DepartmentId, TimeZone = "UTC" });
 
-			var rows = await WebController.AllPagesAsync(page => { reads++; return Task.FromResult(all.Skip(page * size).Take(size + 1).ToList()); });
+			var result = await web.ExportImpairments(true);
 
-			rows.Should().Equal(all);
-			reads.Should().Be(201, "the 200th full page carries the lookahead row that asks for one more read");
+			result.Should().BeOfType<FileContentResult>();
+			_fire.Verify(f => f.ImpairmentRegisterAsync(It.Is<FireProtectionActor>(a => a.DepartmentId == DepartmentId && a.UserId == UserId), true), Times.Once);
+			_fire.Verify(f => f.ImpairmentsAsync(It.IsAny<FireProtectionActor>(), It.IsAny<bool>(), It.IsAny<int>()), Times.Never, "offset pages of a newest-first list repeat a row recorded during the export");
 		}
 
 		[Test]
@@ -171,6 +173,18 @@ namespace Resgrid.Tests.Web.User
 
 			var watch = Source(views.Concat(new[] { "FireProtection", "Watch.cshtml" }).ToArray());
 			watch.Should().Contain("@if (state == FireWatchState.Active && active.Count == 0) { <p><span class=\"label label-warning\">@localizer[\"NoWatcher\"]");
+		}
+
+		[Test]
+		public void The_views_keep_the_round_5_rules()
+		{
+			var views = new[] { "Web", "Resgrid.Web", "Areas", "User", "Views", "FireProtection" };
+			// The save replaces the systems, so each saved row posts its map location back.
+			Source(views.Concat(new[] { "EditImpairment.cshtml" }).ToArray()).Should().Contain("<input type=\"hidden\" name=\"Input.Systems[@i].PoiId\" value=\"@system.PoiId\" />");
+			// A request with no reply may have added the template: the button is not offered again (a second click would add a second one).
+			var index = Source(views.Concat(new[] { "Index.cshtml" }).ToArray());
+			index.Should().Contain(".catch(function () { button.textContent = button.getAttribute('data-unknown'); });");
+			index.Should().Contain("data-unknown=\"@localizer[\"IndustrialTemplateUnknown\"]\"");
 		}
 	}
 }

@@ -263,6 +263,7 @@
   <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>ليس لديك تكليف في هذه الحراسة لقبوله.</value></data>
   <data name="ErrorNotWatcher" xml:space="preserve"><value>لا يمكن القيام بذلك إلا لحارس في هذه الحراسة.</value></data>
   <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>لا يمكن أن يكون منفذ الأعمال الساخنة هو حارس الحريق.</value></data>
+  <data name="ErrorOperatorNotOnPermit" xml:space="preserve"><value>يسجل التصريح منفذ الأعمال الساخنة. تحتفظ الحراسة الخاصة بهذا التصريح بهذا المنفذ.</value></data>
   <data name="ErrorPermissionRequired" xml:space="preserve"><value>ليست لديك صلاحية إدارة الحماية من الحريق.</value></data>
   <data name="ErrorPermitHasWatch" xml:space="preserve"><value>لهذا التصريح حراسة حريق بالفعل.</value></data>
   <data name="ErrorPermitNotFound" xml:space="preserve"><value>لم يتم العثور على التصريح.</value></data>
@@ -429,5 +430,8 @@
   </data>
   <data name="IndustrialTemplateAdded" xml:space="preserve">
     <value>تمت إضافة قالب لوحة المعلومات</value>
+  </data>
+  <data name="IndustrialTemplateUnknown" xml:space="preserve">
+    <value>لم يصل أي رد. أعد تحميل الصفحة للتحقق مما إذا كانت قد تمت إضافة القالب.</value>
   </data>
 </root>

@@ -329,6 +329,31 @@ namespace Resgrid.Tests.Rms
 			(await edited.Should().ThrowAsync<InvalidOperationException>()).WithMessage("*changed since it was loaded*");
 		}
 
+		/// <summary>
+		/// Fee, transition and edit save the whole permit row they loaded; each claims that row version first, so a completion (or any
+		/// change) committed in between is never reset by the stale copy: the late save is refused and writes nothing.
+		/// </summary>
+		[Test]
+		public async Task Whole_row_permit_saves_are_refused_when_the_row_moved_on_after_they_loaded_it()
+		{
+			var permit = await IssuedHotWorkAsync();
+			var version = permit.RowVersion;
+			(await _h.PermitsService.RecordFeePaidAsync(Dept, Admin, permit.RmsPermitId, 75m, "INV-1")).RowVersion.Should().Be(version + 1, "a save that wins its claim moves the version on once");
+
+			_h.Permits.OnBump = row => { row.WorkCompletedOn = DateTime.UtcNow.AddMinutes(-15); return false; };
+			var updates = _h.Permits.Updates;
+			var saves = new Dictionary<string, Func<Task>>
+			{
+				["fee"] = () => _h.PermitsService.RecordFeePaidAsync(Dept, Admin, permit.RmsPermitId, 80m, "INV-2"),
+				// (the fake hands out the stored row itself, so a refused change still shows in memory: keep the edit below legal)
+				["transition"] = () => _h.PermitsService.TransitionAsync(Dept, Admin, permit.RmsPermitId, RmsPermitState.Expired, null, null, null),
+				["edit"] = () => _h.PermitsService.UpdateAsync(Dept, Admin, new RmsPermit { RmsPermitId = permit.RmsPermitId, ApplicantName = "Edited", WorkArea = permit.WorkArea })
+			};
+			foreach (var save in saves)
+				(await save.Value.Should().ThrowAsync<InvalidOperationException>(save.Key)).WithMessage("*changed since it was loaded*");
+			_h.Permits.Updates.Should().Be(updates, "a refused save writes nothing");
+		}
+
 		[Test]
 		public async Task A_permit_type_links_only_an_active_watch_type_of_its_department_and_keeps_a_link_that_was_deactivated_later()
 		{

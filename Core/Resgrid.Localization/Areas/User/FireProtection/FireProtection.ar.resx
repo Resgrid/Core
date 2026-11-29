@@ -269,6 +269,7 @@
   <data name="ErrorReadinessProRequired" xml:space="preserve"><value>يتطلب هذا Readiness Pro.</value></data>
   <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>موعد الإعادة المتوقعة إلى الخدمة يسبق البدء المخطط.</value></data>
   <data name="ErrorRoleNotFound" xml:space="preserve"><value>لم يتم العثور على الدور.</value></data>
+  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>يتطلب نوع الحراسة هذا المسح: أضف نقطة تفتيش واحدة على الأقل ذات ملصق إلى الحراسة.</value></data>
   <data name="ErrorScanRequired" xml:space="preserve"><value>امسح كل نقطة تفتيش ذات ملصق في هذه الجولة.</value></data>
   <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>يجب أن يكون بدء الحراسة خلال آخر 24 ساعة وألا يكون في المستقبل.</value></data>
   <data name="ErrorTextTooLong" xml:space="preserve"><value>أحد الحقول النصية طويل جدًا.</value></data>
@@ -376,10 +377,10 @@
     <value>أوامر العمل</value>
   </data>
   <data name="MrWorkOrdersOpen" xml:space="preserve">
-    <value>أوامر العمل المفتوحة</value>
+    <value>فُتحت في هذه الفترة وما زالت مفتوحة</value>
   </data>
   <data name="MrWorkOrdersOverdue" xml:space="preserve">
-    <value>أوامر العمل المتأخرة</value>
+    <value>فُتحت في هذه الفترة ومتأخرة</value>
   </data>
   <data name="MrPreventiveOnTime" xml:space="preserve">
     <value>الصيانة الوقائية في موعدها</value>

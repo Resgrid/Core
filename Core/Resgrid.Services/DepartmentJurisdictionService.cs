@@ -28,8 +28,9 @@ namespace Resgrid.Services
 			}
 			catch (Exception ex)
 			{
-				// A catalog view must still open: an unreadable address only means the catalog shows everything.
-				Framework.Logging.LogException(ex, $"DepartmentJurisdictionService.GetJurisdictionAsync failed for department {departmentId}");
+				// A catalog view must still open: an unreadable address only means the catalog shows everything. Handled and recovered,
+				// so it is an error, not the Fatal level LogException records.
+				Framework.Logging.LogError(ex, $"DepartmentJurisdictionService.GetJurisdictionAsync failed for department {departmentId}");
 				return null;
 			}
 		}

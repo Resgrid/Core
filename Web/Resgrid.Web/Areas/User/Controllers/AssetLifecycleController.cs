@@ -148,9 +148,21 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return RedirectToAction("Class", new { id = input.AssetClassId });
 		}
 
+		/// <summary>
+		/// A posted value that failed to bind (an unparseable date) leaves its property empty, which the service reads as "now" or "not given".
+		/// Refuse it instead, so a service or confirmation never carries a date the user did not enter. A blank field is still valid.
+		/// </summary>
+		private void RequireBoundInput()
+		{
+			if (ModelState.IsValid) return;
+			var dateFailed = ModelState.Where(e => e.Value.Errors.Count > 0).Any(e => e.Key.EndsWith("On", StringComparison.Ordinal));
+			throw new WorkOrderException(400, dateFailed ? "PerformedOnInvalid" : "InvalidInput");
+		}
+
 		[HttpPost, ValidateAntiForgeryToken]
 		public async Task<IActionResult> Confirm(string classId, AssetConfirmInput input)
 		{
+			RequireBoundInput();
 			input.AnchorOn = input.AnchorOn?.Date; input.LastServiceOn = input.LastServiceOn?.Date;
 			await _lifecycle.ConfirmAsync(Actor, input);
 			return RedirectToAction("Class", new { id = classId });
@@ -162,6 +174,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpPost, ValidateAntiForgeryToken]
 		public async Task<IActionResult> Record(AssetServiceInput input)
 		{
+			RequireBoundInput();
 			input.PerformedOn = Time.ToUtc(input.PerformedOn);
 			var row = await _lifecycle.RecordAsync(Actor, input);
 			if (!string.IsNullOrWhiteSpace(row.WorkOrderId)) return RedirectToAction("Detail", "WorkOrders", new { id = row.WorkOrderId });

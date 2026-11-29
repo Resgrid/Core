@@ -130,6 +130,8 @@
   <data name="ErrorFutureTime" xml:space="preserve"><value>La data non può essere nel futuro.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>L’importazione è vuota o troppo grande.</value></data>
   <data name="ErrorImportTooManyRows" xml:space="preserve"><value>L’importazione ha più di 5000 righe. Dividila in file più piccoli.</value></data>
+  <data name="ErrorRegisterTooLarge" xml:space="preserve"><value>Questa classe ha più di 20000 beni, troppi per un unico registro. Suddividi i suoi articoli in classi più piccole.</value></data>
+  <data name="ErrorAlreadyRecorded" xml:space="preserve"><value>Già registrato da un’importazione precedente.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>La riga di intestazione deve contenere le colonne asset, service e date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>Il contenuto del modulo non è valido.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>La manutenzione non è attivata per questo dipartimento.</value></data>

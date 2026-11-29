@@ -230,13 +230,16 @@ namespace Resgrid.Services
                     foreach (var variable in Resgrid.Model.WorkOrders.WorkOrderWorkflowPayload.Variables) if (!sampleOrder.ContainsKey(variable.Variable)) sampleOrder[variable.Variable] = null;
                     if (eventType == WorkflowTriggerEventType.WorkOrderPolicyChanged) { sampleOrder["id"] = null; sampleOrder["policy_id"] = "00000000-0000-0000-0000-000000000001"; sampleOrder["url"] = $"{(Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/')}/User/WorkOrders/Policy"; }
                     if (eventType == WorkflowTriggerEventType.WorkOrderApprovalChanged) sampleOrder["approval_state"] = 1;
+                    sampleOrder["response_due_on"] = "2026-09-09T09:00:00Z"; sampleOrder["repair_due_on"] = "2026-09-10T09:00:00Z";
                     if (eventType == WorkflowTriggerEventType.WorkOrderFailureReviewResolved)
                     {
                         sampleOrder["failure_intent_id"] = "00000000-0000-0000-0000-000000000298"; sampleOrder["completion_id"] = "00000000-0000-0000-0000-000000000299";
                         sampleOrder["item_id"] = "00000000-0000-0000-0000-000000000300"; sampleOrder["resolution"] = (int)Resgrid.Model.WorkOrders.FailureReviewResolution.WorkOrderCreated;
-                        sampleOrder["recorded_on"] = "2026-10-24T16:48:00Z"; sampleOrder["status"] = 0;
+                        sampleOrder["recorded_on"] = "2026-10-24T16:48:00Z";
+                        // The live resolution event (FailureReviewEventAsync) carries no order state, assignment or dues: the preview
+                        // gives those variables no value either, so a condition sees the same inputs in preview and delivery.
+                        foreach (var absent in new[] { "revision", "status", "role_id", "due_on", "response_due_on", "repair_due_on" }) sampleOrder[absent] = null;
                     }
-                    sampleOrder["response_due_on"] = "2026-09-09T09:00:00Z"; sampleOrder["repair_due_on"] = "2026-09-10T09:00:00Z";
 					obj["protection"] = new ScriptObject { ["is_redacted"] = true, ["redacted_fields"] = new ScriptArray { "Title" }, ["catalog_version"] = Resgrid.Model.WorkOrders.WorkOrderTables.OperationsCatalogVersion };
 					break;
 				case WorkflowTriggerEventType.ChecklistCompleted:

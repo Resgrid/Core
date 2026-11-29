@@ -121,6 +121,53 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private static class HttpMethods { public static bool IsGet(string method) => string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase); }
 
+		/// <summary>
+		/// True when a posted value for one of <paramref name="fields"/> failed binding (an unparsable date or number). Binding leaves such a
+		/// nullable field null, which the service reads as "not set" (cleared, or defaulted to now), so the command is refused instead. A blank
+		/// field binds without an error and stays valid. Only the named scalar fields are checked: blank impairment system rows post type 0,
+		/// which fails enum binding on purpose and is dropped by <see cref="FireImpairmentSystemRows.Filled"/>.
+		/// </summary>
+		public static bool HasUnboundField(Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelState, params string[] fields) =>
+			modelState != null && modelState.Any(entry => entry.Value.Errors.Count > 0
+				&& fields.Any(f => string.Equals(entry.Key, f, StringComparison.OrdinalIgnoreCase) || entry.Key.EndsWith("." + f, StringComparison.OrdinalIgnoreCase)));
+
+		/// <summary>
+		/// The label codes typed or scanned into a round. Commas, semicolons and line breaks always separate codes. Spaces separate codes as
+		/// well (the help text says so), except inside one code: pieces are joined until they reach a code's length, so "ABCDE 12345" (a code
+		/// typed in groups, which <see cref="Resgrid.Services.ReadinessLabelService.NormalizeCode"/> accepts) stays one code while
+		/// "ABCDE12345 FGHJK67890" is two. A full label URL is always one code.
+		/// </summary>
+		public static List<string> SplitLabelCodes(string text)
+		{
+			var codes = new List<string>();
+			foreach (var segment in (text ?? string.Empty).Split(new[] { '\n', '\r', ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+			{
+				var pending = new List<string>(); var length = 0;
+				foreach (var token in segment.Split((char[])null, StringSplitOptions.RemoveEmptyEntries))
+				{
+					var size = Resgrid.Services.ReadinessLabelService.NormalizeCode(token).Length;
+					// A piece that would overrun a code starts the next one (the pieces so far are sent as typed and fail as an unknown code).
+					if (pending.Count > 0 && length + size > Resgrid.Services.ReadinessLabelService.CodeLength) { codes.Add(string.Join(" ", pending)); pending.Clear(); length = 0; }
+					pending.Add(token); length += size;
+					if (length >= Resgrid.Services.ReadinessLabelService.CodeLength) { codes.Add(string.Join(" ", pending)); pending.Clear(); length = 0; }
+				}
+				if (pending.Count > 0) codes.Add(string.Join(" ", pending));
+			}
+			return codes;
+		}
+
+		/// <summary>
+		/// The checkpoint management list: every active label first (read on its own, so retired history never pushes an active label out of
+		/// the 2,000-row read), then the retired ones from the full read.
+		/// </summary>
+		public static List<ReadinessLabel> CheckpointList(IEnumerable<ReadinessLabel> active, IEnumerable<ReadinessLabel> withRetired)
+		{
+			var list = (active ?? Enumerable.Empty<ReadinessLabel>()).Where(l => l != null && !l.RetiredOn.HasValue).ToList();
+			var shown = new HashSet<string>(list.Select(l => l.Id), StringComparer.OrdinalIgnoreCase);
+			list.AddRange((withRetired ?? Enumerable.Empty<ReadinessLabel>()).Where(l => l != null && l.RetiredOn.HasValue && shown.Add(l.Id)));
+			return list;
+		}
+
 		private async Task<List<SelectListItem>> MembersAsync()
 		{
 			var profiles = await _profiles.GetAllProfilesForDepartmentAsync(DepartmentId) ?? new Dictionary<string, UserProfile>();
@@ -225,6 +272,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> SaveImpairment(FireImpairmentInput input)
 		{
 			if (input == null) throw new FireProtectionException(400, "InvalidInput");
+			// An unparsable date or threshold binds as null, and null clears the saved value (or keeps the old threshold): refuse it instead.
+			if (HasUnboundField(ModelState, nameof(FireImpairmentInput.PlannedStartOn), nameof(FireImpairmentInput.ExpectedRestoreOn), nameof(FireImpairmentInput.ThresholdHours)))
+				throw new FireProtectionException(400, "InvalidInput");
 			input.Systems = FireImpairmentSystemRows.Filled(input.Systems, i => Request.HasFormContentType ? Request.Form["Input.Systems[" + i + "].SystemType"].ToString() : null);
 			input.PlannedStartOn = Time.ToUtc(input.PlannedStartOn); input.ExpectedRestoreOn = Time.ToUtc(input.ExpectedRestoreOn);
 			var id = await _fire.SaveImpairmentAsync(Actor, input);
@@ -259,6 +309,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Notify(FireNotificationInput input)
 		{
 			if (input == null) throw new FireProtectionException(400, "InvalidInput");
+			// An unparsable time binds as null, which the service records as "now": refuse it rather than log a time nobody entered.
+			if (HasUnboundField(ModelState, nameof(FireNotificationInput.NotifiedOn))) throw new FireProtectionException(400, "InvalidInput");
 			input.NotifiedOn = Time.ToUtc(input.NotifiedOn);
 			await _fire.RecordNotificationAsync(Actor, input);
 			return RedirectToAction("Impairment", new { id = input.ImpairmentId });
@@ -338,6 +390,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> StartWatch(FireWatchStartInput input, string checkpointNamesText)
 		{
 			if (input == null) throw new FireProtectionException(400, "InvalidInput");
+			// An unparsable start binds as null, which starts the watch clock now: refuse it rather than start from a time nobody entered.
+			if (HasUnboundField(ModelState, nameof(FireWatchStartInput.StartedOn))) throw new FireProtectionException(400, "InvalidInput");
 			input.StartedOn = Time.ToUtc(input.StartedOn);
 			input.CheckpointNames = (checkpointNamesText ?? string.Empty).Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
 			var id = await _fire.StartWatchAsync(Actor, input);
@@ -367,7 +421,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Round(FireWatchRoundInput input, string labelCodesText)
 		{
 			if (input == null) throw new FireProtectionException(400, "InvalidInput");
-			input.LabelCodes = (labelCodesText ?? string.Empty).Split(new[] { '\n', ',', ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(c => c.Trim()).Where(c => c.Length > 0).ToList();
+			input.LabelCodes = SplitLabelCodes(labelCodesText);
 			if (input.LabelCodes.Count > 0) input.Method = FireWatchRoundMethod.Scan;
 			input.RecordedOffline = false; input.DeviceRecordedOn = null;
 			await _fire.RecordRoundAsync(Actor, input);
@@ -421,7 +475,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			await _fire.BoardAsync(Actor);
 			return View("Checkpoints", new FireCheckpointLabelsView
 			{
-				Labels = await _labels.ListAsync(DepartmentId, ReadinessLabelTarget.FireWatchCheckpoint, null, true),
+				Labels = CheckpointList(await _labels.ListAsync(DepartmentId, ReadinessLabelTarget.FireWatchCheckpoint, null, false),
+					await _labels.ListAsync(DepartmentId, ReadinessLabelTarget.FireWatchCheckpoint, null, true)),
 				CanManage = await _labels.CanManageAsync(DepartmentId, UserId, ReadinessLabelTarget.FireWatchCheckpoint), Error = TempData[ErrorKey] as string
 			});
 		}

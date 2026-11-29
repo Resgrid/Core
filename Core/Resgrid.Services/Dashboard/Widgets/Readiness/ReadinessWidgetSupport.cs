@@ -85,6 +85,23 @@ namespace Resgrid.Services.Dashboard.Widgets.Readiness
 			}
 		}
 
+		/// <summary>Runs a fire protection read: a membership refusal is the forbidden state, the module off or unavailable the not-found state.</summary>
+		internal static async Task<T> FireProtectionAsync<T>(Func<Task<T>> read)
+		{
+			try
+			{
+				return await read();
+			}
+			catch (Resgrid.Model.FireProtection.FireProtectionException ex) when (ex.StatusCode == 403)
+			{
+				throw Forbidden();
+			}
+			catch (Resgrid.Model.FireProtection.FireProtectionException ex) when (ex.StatusCode is 402 or 404)
+			{
+				throw NotFound();
+			}
+		}
+
 		internal static async Task<T> InventoryAsync<T>(Func<Task<T>> read)
 		{
 			try

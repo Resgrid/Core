@@ -130,6 +130,8 @@
   <data name="ErrorFutureTime" xml:space="preserve"><value>Дата не може бути в майбутньому.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>Імпорт порожній або завеликий.</value></data>
   <data name="ErrorImportTooManyRows" xml:space="preserve"><value>Імпорт містить понад 5000 рядків. Розділіть його на менші файли.</value></data>
+  <data name="ErrorRegisterTooLarge" xml:space="preserve"><value>У цьому класі понад 20000 одиниць майна — забагато для одного реєстру. Розподіліть його позиції між меншими класами.</value></data>
+  <data name="ErrorAlreadyRecorded" xml:space="preserve"><value>Уже записано попереднім імпортом.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>Рядок заголовків має містити стовпці asset, service і date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>Вміст форми недійсний.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Технічне обслуговування не ввімкнено для цього підрозділу.</value></data>

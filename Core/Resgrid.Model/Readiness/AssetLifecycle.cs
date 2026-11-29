@@ -249,6 +249,11 @@ namespace Resgrid.Model.Readiness
 		public string TagNumber { get; set; }
 		/// <summary>Raise a corrective work order on a Fail or Missing result (Readiness Pro).</summary>
 		public bool CreateWorkOrder { get; set; }
+		/// <summary>
+		/// The form's submission identity (a GUID rendered with the form). A resubmission or retry with the same id records once and reuses the
+		/// corrective work order of the first attempt; without it each call is a new recording.
+		/// </summary>
+		public string RequestId { get; set; }
 	}
 
 	public sealed class AssetRow
@@ -346,6 +351,11 @@ namespace Resgrid.Model.Services
 		Task<AssetLifecycleView> AssetAsync(Resgrid.Model.Checklists.ChecklistActor actor, string assetId);
 		Task<AssetServiceEvent> RecordAsync(Resgrid.Model.Checklists.ChecklistActor actor, AssetServiceInput input, AssetServiceSource source = AssetServiceSource.Manual, string routeRunId = null, string importBatchId = null);
 		Task<List<AssetDueRow>> DueAsync(Resgrid.Model.Checklists.ChecklistActor actor, string classId = null, bool includeOk = false);
+		/// <summary>
+		/// The due list for a report: every active class read with the export asset limit; Complete is false when a class still held more
+		/// assets, so a report shows the figures as unavailable instead of presenting a partial count.
+		/// </summary>
+		Task<(List<AssetDueRow> Rows, bool Complete)> DueReportAsync(Resgrid.Model.Checklists.ChecklistActor actor);
 		Task<string> StartRouteAsync(Resgrid.Model.Checklists.ChecklistActor actor, string classId, string requirementId, string locationId);
 		Task<AssetRouteView> RouteAsync(Resgrid.Model.Checklists.ChecklistActor actor, string runId);
 		Task RecordRouteAsync(Resgrid.Model.Checklists.ChecklistActor actor, string runId, string assetId, AssetServiceResult result);

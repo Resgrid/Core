@@ -130,6 +130,8 @@
   <data name="ErrorFutureTime" xml:space="preserve"><value>The date cannot be in the future.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>The import is empty or too large.</value></data>
   <data name="ErrorImportTooManyRows" xml:space="preserve"><value>The import has more than 5000 rows. Split it into smaller files.</value></data>
+  <data name="ErrorRegisterTooLarge" xml:space="preserve"><value>This class has more than 20000 assets, too many for one register. Split its items across smaller classes.</value></data>
+  <data name="ErrorAlreadyRecorded" xml:space="preserve"><value>Already recorded by an earlier import.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>The header row needs asset, service and date columns.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>The form content is invalid.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Maintenance is not turned on for this department.</value></data>

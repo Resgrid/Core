@@ -26,6 +26,8 @@ namespace Resgrid.Services
 	public sealed class AssetLifecycleService : IAssetLifecycleService
 	{
 		public const int AssetLimit = 2000;
+		/// <summary>Assets per class that an export or report reads (the equipment register, the ERT report's equipment figures).</summary>
+		public const int ExportAssetLimit = 20000;
 		public const int ImportLimit = 5000;
 		private readonly IReadinessRowRepository _rows;
 		private readonly IReadinessAccessService _access;
@@ -140,6 +142,12 @@ namespace Resgrid.Services
 
 		private static bool IsSuccessful(AssetServiceResult result) => result is AssetServiceResult.Pass or AssetServiceResult.Serviced or AssetServiceResult.Replaced or AssetServiceResult.Relocated;
 
+		/// <summary>A stable id derived from a source string (as WorkOrdersService derives its maintenance request ids).</summary>
+		private static string Identity(string source) => new Guid(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(source)).Take(16).ToArray()).ToString("D");
+
+		/// <summary>One contractor row: the same asset, requirement, time and result recorded by an earlier import.</summary>
+		private static (string, string, DateTime, int) ImportKey(string assetId, string requirementId, DateTime performedOn, int result) => (assetId, requirementId, performedOn, result);
+
 		private static string Text(string value, int max, bool required = false)
 		{
 			var trimmed = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -150,7 +158,7 @@ namespace Resgrid.Services
 
 		// ---------------------------------------------------------------- assets through inventory
 
-		private async Task<(List<AssetRow> Rows, bool Truncated)> AssetsAsync(ChecklistActor actor, AssetClass @class, string locationId = null)
+		private async Task<(List<AssetRow> Rows, bool Truncated)> AssetsAsync(ChecklistActor actor, AssetClass @class, string locationId = null, int limit = AssetLimit)
 		{
 			var rows = new List<AssetRow>(); var truncated = false;
 			var items = new Dictionary<string, string>(); var locations = new Dictionary<string, string>();
@@ -170,7 +178,7 @@ namespace Resgrid.Services
 					catch (InventoryException ex) { throw new WorkOrderException(ex.StatusCode, ex.StatusCode == 403 ? "InventoryPermissionRequired" : "InventoryOperationFailed"); }
 					foreach (var asset in assets.Items.Where(a => !a.IsDeleted && a.ItemId == itemId && (string.IsNullOrWhiteSpace(locationId) || a.CurrentLocationId == locationId)))
 					{
-						if (rows.Count >= AssetLimit) { truncated = true; break; }
+						if (rows.Count >= limit) { truncated = true; break; }
 						var content = Read<InventoryAssetContent>(asset.Content);
 						string locationName = null;
 						if (!string.IsNullOrWhiteSpace(asset.CurrentLocationId) && !locations.TryGetValue(asset.CurrentLocationId, out locationName))
@@ -208,12 +216,15 @@ namespace Resgrid.Services
 			return row == null || row.IsDeleted ? throw new WorkOrderException(404, "AssetClassNotFound") : row;
 		}
 
-		public async Task<AssetClassView> ClassAsync(ChecklistActor actor, string id)
+		public Task<AssetClassView> ClassAsync(ChecklistActor actor, string id) => ClassViewAsync(actor, id, AssetLimit);
+
+		/// <summary>The class page reads up to <see cref="AssetLimit"/> assets; the register and reports read up to <see cref="ExportAssetLimit"/>.</summary>
+		private async Task<AssetClassView> ClassViewAsync(ChecklistActor actor, string id, int assetLimit)
 		{
 			await RequireReadAsync(actor);
 			var row = await ClassRowAsync(actor.DepartmentId, id);
 			var requirements = (await _rows.ListAsync<AssetServiceRequirement>(actor.DepartmentId, new { AssetClassId = id, IsDeleted = false })).ToList();
-			var (assets, truncated) = await AssetsAsync(actor, row);
+			var (assets, truncated) = await AssetsAsync(actor, row, null, assetLimit);
 			var states = (await AllAsync<AssetRequirementState>(actor.DepartmentId, new { AssetClassId = id })).ToDictionary(s => (s.AssetId, s.RequirementId));
 			var now = await TodayAsync(actor.DepartmentId); var due = new List<AssetDueRow>();
 			foreach (var asset in assets)
@@ -301,6 +312,10 @@ namespace Resgrid.Services
 			if (ids.Any(a => !known.ContainsKey(a))) throw new WorkOrderException(400, "AssetNotInClass");
 			return await WriteAsync(actor.DepartmentId, async events =>
 			{
+				// The requirement read under the department lock: a concurrent interval change must not be overwritten with the old interval.
+				var current = await _rows.GetAsync<AssetServiceRequirement>(actor.DepartmentId, requirement.Id);
+				if (current == null || current.IsDeleted) throw new WorkOrderException(404, "RequirementNotFound");
+				requirement = current;
 				var states = (await AllAsync<AssetRequirementState>(actor.DepartmentId, new { RequirementId = requirement.Id })).ToDictionary(s => s.AssetId);
 				foreach (var assetId in ids)
 				{
@@ -333,7 +348,9 @@ namespace Resgrid.Services
 			var view = new AssetLifecycleView
 			{
 				Asset = new AssetRow { AssetId = asset.Id, ItemId = asset.ItemId, Tag = content?.AssetTag, Serial = content?.SerialNumber, LocationId = asset.CurrentLocationId, Status = asset.Status },
-				History = (await _rows.ListAsync<AssetServiceEvent>(actor.DepartmentId, new { AssetId = assetId }, 0, 2000)).OrderByDescending(e => e.PerformedOn).ToList(),
+				// Newest first across the whole history, then the display limit: the repository pages by creation, so a first page alone
+				// would leave out the latest recordings once an asset has more than 2000.
+				History = (await AllAsync<AssetServiceEvent>(actor.DepartmentId, new { AssetId = assetId })).OrderByDescending(e => e.PerformedOn).ThenByDescending(e => e.CreatedOn).Take(2000).ToList(),
 				CanManage = await _authorization.CanManageAsync(actor, null)
 			};
 			if (matching.Count > 0)
@@ -368,6 +385,9 @@ namespace Resgrid.Services
 			public string RouteRunId { get; set; }
 			public string ImportBatchId { get; set; }
 			public string WorkOrderId { get; set; }
+			/// <summary>The event id: derived from the form's request id (a retry finds the stored event) or new.</summary>
+			public string EventId { get; set; }
+			public bool Replayable { get; set; }
 		}
 
 		public async Task<AssetServiceEvent> RecordAsync(ChecklistActor actor, AssetServiceInput input, AssetServiceSource source = AssetServiceSource.Manual, string routeRunId = null, string importBatchId = null)
@@ -397,8 +417,14 @@ namespace Resgrid.Services
 				if (!@class.ItemIds().Contains(asset.ItemId)) throw new WorkOrderException(400, "AssetNotInClass");
 			}
 			var failing = input.Result is AssetServiceResult.Fail or AssetServiceResult.Missing;
-			string workOrderId = null;
-			if (failing && input.CreateWorkOrder && source != AssetServiceSource.CsvImport)
+			// A resubmitted or retried form (the same request id) is one recording: one service event and one corrective order. The order commits
+			// in its own transaction before the event, so a retry after a failed event write reuses it (same request id and content) instead of
+			// opening a second order.
+			var requestId = Guid.TryParse(input.RequestId, out var request) ? request.ToString("D") : null;
+			var eventId = requestId == null ? Guid.NewGuid().ToString("D") : Identity("asset-service-event:" + actor.DepartmentId + ":" + requestId);
+			var stored = requestId == null ? null : await _rows.GetAsync<AssetServiceEvent>(actor.DepartmentId, eventId);
+			string workOrderId = stored?.WorkOrderId;
+			if (stored == null && failing && input.CreateWorkOrder && source != AssetServiceSource.CsvImport)
 			{
 				// The corrective work order first, so the append-only service event can carry its id.
 				try
@@ -406,7 +432,8 @@ namespace Resgrid.Services
 					var title = (requirement?.Name ?? "Service") + ": " + input.Result + (string.IsNullOrWhiteSpace(tag) ? "" : " (" + tag + ")");
 					var order = await _orders.Value.CreateAsync(actor, new WorkOrderInput
 					{
-						RequestId = Guid.NewGuid().ToString("D"), Type = WorkOrderType.Corrective, Priority = WorkOrderPriority.High, InventoryAssetId = asset.Id,
+						RequestId = requestId == null ? Guid.NewGuid().ToString("D") : Identity("asset-service-order:" + actor.DepartmentId + ":" + requestId),
+						Type = WorkOrderType.Corrective, Priority = WorkOrderPriority.High, InventoryAssetId = asset.Id,
 						Content = new WorkOrderContent { Title = title.Length > 200 ? title.Substring(0, 200) : title }
 					});
 					workOrderId = order?.Order?.Id;
@@ -416,7 +443,7 @@ namespace Resgrid.Services
 			return new ServiceRecording
 			{
 				Asset = asset, Requirement = requirement, Result = input.Result, Performed = performed, ServiceDate = serviceDate, Vendor = vendor, Technician = technician, Tag = tag,
-				Source = source, RouteRunId = routeRunId, ImportBatchId = importBatchId, WorkOrderId = workOrderId
+				Source = source, RouteRunId = routeRunId, ImportBatchId = importBatchId, WorkOrderId = workOrderId, EventId = eventId, Replayable = requestId != null
 			};
 		}
 
@@ -424,9 +451,17 @@ namespace Resgrid.Services
 		private async Task<AssetServiceEvent> AppendRecordingAsync(ChecklistActor actor, ServiceRecording recording, List<long> events)
 		{
 			var asset = recording.Asset; var requirement = recording.Requirement; var result = recording.Result;
+			// A retry of a recording that already committed (same request id) returns it unchanged.
+			if (recording.Replayable && await _rows.GetAsync<AssetServiceEvent>(actor.DepartmentId, recording.EventId) is { } replayed) return replayed;
+			if (requirement != null)
+			{
+				// The requirement read under the department lock: a concurrent interval change must not be overwritten with the old interval.
+				requirement = await _rows.GetAsync<AssetServiceRequirement>(actor.DepartmentId, requirement.Id);
+				if (requirement == null || requirement.IsDeleted) throw new WorkOrderException(404, "RequirementNotFound");
+			}
 			var record = new AssetServiceEvent
 			{
-				Id = Guid.NewGuid().ToString("D"), DepartmentId = actor.DepartmentId, CreatedOn = Now, CreatedBy = actor.UserId, AssetId = asset.Id, ItemId = asset.ItemId,
+				Id = recording.EventId ?? Guid.NewGuid().ToString("D"), DepartmentId = actor.DepartmentId, CreatedOn = Now, CreatedBy = actor.UserId, AssetId = asset.Id, ItemId = asset.ItemId,
 				AssetClassId = requirement?.AssetClassId, RequirementId = requirement?.Id, PerformedOn = recording.Performed, Result = (int)result, PerformedByUserId = actor.UserId,
 				Vendor = recording.Vendor, Technician = recording.Technician, TagNumber = recording.Tag, Source = (int)recording.Source, RouteRunId = recording.RouteRunId,
 				ImportBatchId = recording.ImportBatchId, WorkOrderId = recording.WorkOrderId
@@ -434,8 +469,17 @@ namespace Resgrid.Services
 			if (requirement != null)
 			{
 				var state = (await _rows.ListAsync<AssetRequirementState>(actor.DepartmentId, new { AssetId = asset.Id, RequirementId = requirement.Id })).FirstOrDefault();
+				// The state is created with the first event, so without a state there is no history to compare with.
+				var history = state == null ? new List<AssetServiceEvent>() : await AllAsync<AssetServiceEvent>(actor.DepartmentId, new { AssetId = asset.Id, RequirementId = requirement.Id });
+				// A contractor row an earlier import already recorded (a retried or repeated file) is not recorded twice.
+				if (recording.Source == AssetServiceSource.CsvImport)
+				{
+					var key = ImportKey(asset.Id, requirement.Id, recording.Performed, (int)result);
+					var imported = history.FirstOrDefault(e => e.Source == (int)AssetServiceSource.CsvImport && ImportKey(e.AssetId, e.RequirementId, e.PerformedOn, e.Result) == key);
+					if (imported != null) return imported;
+				}
 				// An older event (a late contractor import) joins the history without replacing the current result or applicability.
-				var latest = state == null || !(await AllAsync<AssetServiceEvent>(actor.DepartmentId, new { AssetId = asset.Id, RequirementId = requirement.Id })).Any(e => e.PerformedOn > recording.Performed);
+				var latest = !history.Any(e => e.PerformedOn > recording.Performed);
 				await _rows.InsertAsync(record);
 				// A service event records what happened; it confirms the requirement for this asset unless it was not applicable (a tag shows it applies).
 				if (state == null)
@@ -469,15 +513,28 @@ namespace Resgrid.Services
 			Result = (int?)result, DueOn = state.NextDueOn, LastServiceOn = state.LastServiceOn, Performer = requirement.Performer
 		};
 
-		public async Task<List<AssetDueRow>> DueAsync(ChecklistActor actor, string classId = null, bool includeOk = false)
+		public async Task<List<AssetDueRow>> DueAsync(ChecklistActor actor, string classId = null, bool includeOk = false) =>
+			(await DueRowsAsync(actor, classId, includeOk, AssetLimit)).Rows;
+
+		public async Task<(List<AssetDueRow> Rows, bool Complete)> DueReportAsync(ChecklistActor actor)
+		{
+			var (rows, truncated) = await DueRowsAsync(actor, null, false, ExportAssetLimit);
+			return (rows, !truncated);
+		}
+
+		private async Task<(List<AssetDueRow> Rows, bool Truncated)> DueRowsAsync(ChecklistActor actor, string classId, bool includeOk, int assetLimit)
 		{
 			await RequireReadAsync(actor);
 			var classes = string.IsNullOrWhiteSpace(classId) ? await ClassesAsync(actor) : new List<AssetClass> { await ClassRowAsync(actor.DepartmentId, classId) };
-			var rows = new List<AssetDueRow>();
+			var rows = new List<AssetDueRow>(); var truncated = false;
 			foreach (var @class in classes.Where(c => c.IsActive))
+			{
+				var view = await ClassViewAsync(actor, @class.Id, assetLimit);
+				truncated |= view.Truncated;
 				// Unconfirmed requirements (Unknown) are never due: nothing is inferred (REQ-G6-01).
-				rows.AddRange((await ClassAsync(actor, @class.Id)).Due.Where(d => includeOk ? d.Status != AssetDueStatus.Unknown : d.Status is AssetDueStatus.DueSoon or AssetDueStatus.Overdue or AssetDueStatus.Failed));
-			return rows.OrderByDescending(r => r.Status == AssetDueStatus.Failed).ThenByDescending(r => r.Status == AssetDueStatus.Overdue).ThenBy(r => r.State?.NextDueOn ?? DateTime.MaxValue).ToList();
+				rows.AddRange(view.Due.Where(d => includeOk ? d.Status != AssetDueStatus.Unknown : d.Status is AssetDueStatus.DueSoon or AssetDueStatus.Overdue or AssetDueStatus.Failed));
+			}
+			return (rows.OrderByDescending(r => r.Status == AssetDueStatus.Failed).ThenByDescending(r => r.Status == AssetDueStatus.Overdue).ThenBy(r => r.State?.NextDueOn ?? DateTime.MaxValue).ToList(), truncated);
 		}
 
 		// ---------------------------------------------------------------- route mode
@@ -596,6 +653,10 @@ namespace Resgrid.Services
 				cResult = Col("result", "status"), cVendor = Col("vendor", "company"), cTech = Col("technician", "tech", "licence", "license"), cTag = Col("tag number", "service tag", "tag no");
 			if (cAsset < 0 || cService < 0 || cDate < 0) throw new WorkOrderException(400, "ImportHeaderInvalid");
 			var result = new AssetImportResult { BatchId = Guid.NewGuid().ToString("D") };
+			// Rows an earlier import recorded (a retry after a failed commit, or the same file twice) and repeats inside this file are shown and
+			// left out, so a retry records only what is missing.
+			var recorded = (await AllAsync<AssetServiceEvent>(actor.DepartmentId, new { AssetClassId = classId, Source = (int)AssetServiceSource.CsvImport }))
+				.Select(e => ImportKey(e.AssetId, e.RequirementId, e.PerformedOn, e.Result)).ToHashSet();
 			foreach (var (line, index) in lines.Skip(1).Select((l, i) => (l, i + 2)))
 			{
 				var cells = SplitCsvLine(line);
@@ -614,6 +675,7 @@ namespace Resgrid.Services
 				if (row.Error == null && (!row.PerformedOn.HasValue || !PerformedOnInRange(row.PerformedOn.Value))) row.Error = "PerformedOnInvalid";
 				if (row.Error == null && !row.Result.HasValue) row.Error = "ResultInvalid";
 				if (row.Error == null && ((row.Vendor?.Length ?? 0) > 200 || (row.Technician?.Length ?? 0) > 200 || (row.TagNumber?.Length ?? 0) > 64)) row.Error = "TextTooLong";
+				if (row.Error == null && !recorded.Add(ImportKey(row.AssetId, row.RequirementId, row.PerformedOn.Value, (int)row.Result.Value))) row.Error = "AlreadyRecorded";
 				result.Rows.Add(row);
 			}
 			if (!commit) return result;
@@ -628,7 +690,9 @@ namespace Resgrid.Services
 		/// <summary>The equipment register for the insurer or AHJ (REQ-G6-06): one row per asset and requirement with its last service and next due.</summary>
 		public async Task<string> RegisterCsvAsync(ChecklistActor actor, string classId)
 		{
-			var view = await ClassAsync(actor, classId);
+			// The register is the complete list for the insurer or AHJ: read with the export limit and refuse rather than omit assets past it.
+			var view = await ClassViewAsync(actor, classId, ExportAssetLimit);
+			if (view.Truncated) throw new WorkOrderException(409, "RegisterTooLarge");
 			static string Q(string v) => v == null ? "" : v.IndexOfAny(new[] { ',', '"', '\n', '\r' }) >= 0 || v.StartsWith("=") || v.StartsWith("+") || v.StartsWith("-") || v.StartsWith("@") ? "\"" + (v.StartsWith("=") || v.StartsWith("+") || v.StartsWith("-") || v.StartsWith("@") ? "'" : "") + v.Replace("\"", "\"\"") + "\"" : v;
 			var writer = new StringWriter(CultureInfo.InvariantCulture);
 			writer.WriteLine("Item,Asset tag,Serial,Location,Requirement,Applies,Anchor,Last service,Last result,Next due,Status");
@@ -658,9 +722,11 @@ namespace Resgrid.Services
 					{
 						if (!await _access.CanUseMaintenanceAsync(departmentId)) continue;
 						result.Departments++;
-						var requirements = (await _rows.ListAsync<AssetServiceRequirement>(departmentId, new { IsDeleted = false }, 0, 2000)).ToDictionary(r => r.Id);
-						// The due list shows active classes only, so an inactive class raises no due event either.
-						var activeClasses = (await _rows.ListAsync<AssetClass>(departmentId, new { IsDeleted = false }, 0, 500)).Where(c => c.IsActive).Select(c => c.Id).ToHashSet();
+						// Every requirement and class (all pages): one left off a first page would never raise its due events.
+						var requirements = (await AllAsync<AssetServiceRequirement>(departmentId, new { IsDeleted = false })).ToDictionary(r => r.Id);
+						// The due list shows active classes only, and only the assets of items the class still holds, so neither raises a due event.
+						var activeClasses = (await AllAsync<AssetClass>(departmentId, new { IsDeleted = false })).Where(c => c.IsActive)
+							.ToDictionary(c => c.Id, c => c.ItemIds().ToHashSet(StringComparer.OrdinalIgnoreCase));
 						// Due dates are the department's calendar dates (as DueAsync compares them), not UTC instants.
 						var today = LocalDate(utcNow, await ZoneAsync(departmentId));
 						// Raising an event changes DueEmittedFor only, so the (CreatedOn, Id) pages stay stable while the sweep writes.
@@ -670,7 +736,8 @@ namespace Resgrid.Services
 							foreach (var state in states)
 							{
 								if (!state.NextDueOn.HasValue || state.DueEmittedFor == state.NextDueOn || !requirements.TryGetValue(state.RequirementId, out var requirement) || !requirement.IsActive) continue;
-								if (!activeClasses.Contains(requirement.AssetClassId) || state.NextDueOn.Value.Date > today.AddDays(Math.Max(0, requirement.LeadDays))) continue;
+								if (!activeClasses.TryGetValue(requirement.AssetClassId, out var classItems) || !classItems.Contains(state.ItemId ?? string.Empty)
+									|| state.NextDueOn.Value.Date > today.AddDays(Math.Max(0, requirement.LeadDays))) continue;
 								var raised = await WriteAsync(departmentId, async events =>
 								{
 									// Re-read under the department lock: the state, requirement or class can change after the page was read.
@@ -680,6 +747,8 @@ namespace Resgrid.Services
 									if (currentRequirement == null || currentRequirement.IsDeleted || !currentRequirement.IsActive) return false;
 									var currentClass = await _rows.GetAsync<AssetClass>(departmentId, currentRequirement.AssetClassId);
 									if (currentClass == null || currentClass.IsDeleted || !currentClass.IsActive) return false;
+									// An item removed from the class keeps its history but its assets are no longer due (DueAsync no longer lists them).
+									if (!currentClass.ItemIds().Contains(current.ItemId, StringComparer.OrdinalIgnoreCase)) return false;
 									if (current.NextDueOn.Value.Date > today.AddDays(Math.Max(0, currentRequirement.LeadDays))) return false;
 									current.DueEmittedFor = current.NextDueOn; current.UpdatedOn = utcNow;
 									await _rows.UpdateAsync(current);

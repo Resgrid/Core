@@ -75,6 +75,37 @@ namespace Resgrid.Services
 			return saved;
 		}
 
+		public async Task<Permission> SetPermissionActionAsync(int departmentId, string userId, PermissionTypes type, PermissionActions action, string dataIfNew, bool lockToGroup,
+			CancellationToken cancellationToken = default(CancellationToken))
+		{
+			// The action and the roles have separate controls and endpoints; a whole-row save from either would put back the value of the
+			// other it read before a concurrent save of that control committed. An existing row changes only its own column here.
+			if (await _permissionsRepository.UpdatePermissionActionAsync(departmentId, (int)type, (int)action, lockToGroup, userId, DateTime.UtcNow) == 0)
+				return await SetPermissionForDepartmentAsync(departmentId, userId, type, action, dataIfNew, lockToGroup, cancellationToken);
+
+			return await ScopedSavedAsync(departmentId, type);
+		}
+
+		public async Task<Permission> SetPermissionRolesAsync(int departmentId, string userId, PermissionTypes type, PermissionActions actionIfNew, string data, bool lockToGroup,
+			CancellationToken cancellationToken = default(CancellationToken))
+		{
+			if (await _permissionsRepository.UpdatePermissionDataAsync(departmentId, (int)type, data, lockToGroup, userId, DateTime.UtcNow) == 0)
+				return await SetPermissionForDepartmentAsync(departmentId, userId, type, actionIfNew, data, lockToGroup, cancellationToken);
+
+			return await ScopedSavedAsync(departmentId, type);
+		}
+
+		/// <summary>The row as stored after a column-scoped update (both columns current), with the same side effect a whole-row save has.</summary>
+		private async Task<Permission> ScopedSavedAsync(int departmentId, PermissionTypes type)
+		{
+			var saved = await GetPermissionByDepartmentTypeAsync(departmentId, type);
+
+			if (saved != null && type == PermissionTypes.DispatchAppLogin)
+				await RotateDispatchChatAccessAsync(departmentId);
+
+			return saved;
+		}
+
 		private async Task RotateDispatchChatAccessAsync(int departmentId)
 		{
 			if (departmentId <= 0 || _chatChannelRepository == null || _chatPermissionService == null || _eventAggregator == null)

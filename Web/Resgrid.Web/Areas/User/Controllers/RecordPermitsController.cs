@@ -64,10 +64,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await ModuleOnAsync(Flag)) return NotFound();
 			try
 			{
-				var time = Resgrid.Web.Helpers.DepartmentTime.From(ViewData);
-				var local = DateTime.TryParse(completedOn, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var parsed) ? parsed : (DateTime?)null;
-				var utc = local.HasValue && time != null ? time.ToUtc(local.Value) : DateTime.UtcNow;
-				var permit = await _permits.RecordWorkCompletedAsync(DepartmentId, UserId, id, utc, cancellationToken);
+				// The completion time is set once (a later different time is refused), so a blank or unreadable value is an error rather
+				// than "now": the manager must be able to record the real time.
+				var completed = ParseEnteredUtc(completedOn) ?? throw new ArgumentException(Localizer["InvalidDate"].Value);
+				var permit = await _permits.RecordWorkCompletedAsync(DepartmentId, UserId, id, completed, cancellationToken);
 				Notify("PermitSaved");
 				var aggregate = await _permits.GetAsync(DepartmentId, UserId, id);
 				if (string.IsNullOrWhiteSpace(permit.FireWatchId) && !string.IsNullOrWhiteSpace(aggregate?.Type?.FireWatchTypeId) && await _fire.IsAvailableAsync(DepartmentId)

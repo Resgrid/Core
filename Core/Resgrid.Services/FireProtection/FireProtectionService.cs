@@ -303,7 +303,8 @@ namespace Resgrid.Services
 			var watches = await ListAllAsync<FireWatch>(departmentId, new { State = (int)FireWatchState.Active });
 			counts.ActiveWatches = watches.Count;
 			var now = Now;
-			counts.OverdueWatches = watches.Count(w => w.MissedSince.HasValue);
+			// The board's rule, so the board and the counts (dashboard widget, ERT report) agree on which watches are overdue.
+			counts.OverdueWatches = watches.Count(w => IsOverdue(w, now));
 			// One batched read of the open assignments (not one query per watch).
 			var watched = new HashSet<string>((await ListForAsync<FireWatchWatcher>(departmentId, watches.Select(w => w.Id), ids => new { FireWatchId = ids, EndedOn = (DateTime?)null }))
 				.Where(w => w.AcceptedOn.HasValue).Select(w => w.FireWatchId), StringComparer.OrdinalIgnoreCase);
@@ -312,14 +313,21 @@ namespace Resgrid.Services
 			var all = await ListAllAsync<FireImpairment>(departmentId, null, true);
 			counts.ImpairmentsOpened = all.Count(i => i.StartedOn >= fromUtc && i.StartedOn < toUtc);
 			counts.ImpairmentsRestored = all.Count(i => i.RestoredOn >= fromUtc && i.RestoredOn < toUtc);
-			var closed = await ListAllAsync<FireWatch>(departmentId, new { State = (int)FireWatchState.Closed }, true);
-			counts.WatchesClosed = closed.Count(w => w.ClosedOn >= fromUtc && w.ClosedOn < toUtc);
-			var inInterval = closed.Concat(watches).Where(w => w.StartedOn < toUtc && (w.ClosedOn ?? now) >= fromUtc).Select(w => w.Id).ToList();
+			// Ended watches: closed ones count as closed; cancelled ones keep their round and miss logs, so they still count toward the round totals.
+			var ended = await ListAllAsync<FireWatch>(departmentId, new { State = new[] { (int)FireWatchState.Closed, (int)FireWatchState.Cancelled } }, true);
+			counts.WatchesClosed = ended.Count(w => w.State == (int)FireWatchState.Closed && w.ClosedOn >= fromUtc && w.ClosedOn < toUtc);
+			var everyWatch = ended.Concat(watches);
+			var runningInInterval = everyWatch.Where(w => w.StartedOn < toUtc && (w.ClosedOn ?? now) >= fromUtc);
+			var inInterval = runningInInterval.Select(w => w.Id).ToList();
 			counts.RoundsRecorded = (await ListForAsync<FireWatchRound>(departmentId, inInterval, ids => new { FireWatchId = ids })).Count(r => r.PerformedOn >= fromUtc && r.PerformedOn < toUtc);
 			counts.RoundsMissed = (await ListForAsync<FireWatchEvent>(departmentId, inInterval, ids => new { FireWatchId = ids, Kind = (int)FireWatchEventKind.RoundMissed }))
 				.Count(e => e.CreatedOn >= fromUtc && e.CreatedOn < toUtc);
 			return counts;
 		}
+
+		/// <summary>An active watch past its round deadline: declared missed by the sweep, or past due and not yet swept.</summary>
+		internal static bool IsOverdue(FireWatch watch, DateTime now) =>
+			watch.State == (int)FireWatchState.Active && (watch.MissedSince.HasValue || watch.NextRoundDueOn.HasValue && watch.NextRoundDueOn.Value < now);
 
 		// ---------------------------------------------------------------- impairments
 
@@ -376,8 +384,9 @@ namespace Resgrid.Services
 			{
 				Impairment = impairment, CanManage = await CanManageAsync(actor),
 				Systems = await _rows.ListAsync<FireImpairmentSystem>(actor.DepartmentId, new { FireImpairmentId = id }),
-				Intervals = await _rows.ListAsync<FireImpairmentInterval>(actor.DepartmentId, new { FireImpairmentId = id }),
-				Notifications = await _rows.ListAsync<FireImpairmentNotification>(actor.DepartmentId, new { FireImpairmentId = id })
+				// Every interval and notification (not the first 500): the clocks, the evidence and "notified" must include the latest rows.
+				Intervals = await ListAllAsync<FireImpairmentInterval>(actor.DepartmentId, new { FireImpairmentId = id }),
+				Notifications = await ListAllAsync<FireImpairmentNotification>(actor.DepartmentId, new { FireImpairmentId = id })
 			};
 			var now = Now;
 			view.RollingMinutes = FireImpairmentClock.RollingMinutes(view.Intervals, now);
@@ -541,7 +550,8 @@ namespace Resgrid.Services
 		{
 			if (row.State is not ((int)FireImpairmentState.Active or (int)FireImpairmentState.Suspended)) throw new FireProtectionException(409, "ImpairmentNotActive");
 			await CloseIntervalAsync(actor, row);
-			var intervals = await _rows.ListAsync<FireImpairmentInterval>(row.DepartmentId, new { FireImpairmentId = row.Id });
+			// Every interval: the restoration audit and event persist the out-of-service total, so it must not stop at the first page.
+			var intervals = await ListAllAsync<FireImpairmentInterval>(row.DepartmentId, new { FireImpairmentId = row.Id });
 			row.State = (int)FireImpairmentState.Restored; row.RestoredOn = Now; row.RestoredBy = actor.UserId; row.RestorationTested = tested;
 			await SaveRowAsync(row);
 			var minutes = (int)Math.Round(FireImpairmentClock.TotalMinutes(intervals, Now));

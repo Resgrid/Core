@@ -65,6 +65,9 @@ namespace Resgrid.Tests.Services
 			variables.Should().Contain(v => v.Name == "work_order.resolution" && v.DataType == "int");
 			var sample = (ScriptObject)((ScriptObject)WorkflowSampleDataGenerator.GenerateSampleData(WorkflowTriggerEventType.WorkOrderFailureReviewResolved))["work_order"];
 			sample["failure_intent_id"].Should().NotBeNull(); sample["resolution"].Should().Be((int)FailureReviewResolution.WorkOrderCreated);
+			// The live resolution event carries no order state, assignment or dues, so the preview gives them no value either.
+			foreach (var absent in new[] { "revision", "status", "role_id", "due_on", "response_due_on", "repair_due_on" })
+				sample[absent].Should().BeNull(absent);
 		}
 	}
 

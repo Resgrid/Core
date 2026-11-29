@@ -269,6 +269,7 @@
   <data name="ErrorReadinessProRequired" xml:space="preserve"><value>To wymaga Readiness Pro.</value></data>
   <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>Przewidywane przywrócenie jest wcześniejsze niż planowany początek.</value></data>
   <data name="ErrorRoleNotFound" xml:space="preserve"><value>Nie znaleziono roli.</value></data>
+  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>Ten typ dozoru wymaga skanowania: dodaj do dozoru co najmniej jeden oznaczony punkt kontrolny.</value></data>
   <data name="ErrorScanRequired" xml:space="preserve"><value>Zeskanuj każdy oznaczony punkt kontrolny w tym obchodzie.</value></data>
   <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>Początek dozoru musi przypadać w ciągu ostatnich 24 godzin i nie może być w przyszłości.</value></data>
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Pole tekstowe jest za długie.</value></data>
@@ -376,10 +377,10 @@
     <value>Zlecenia pracy</value>
   </data>
   <data name="MrWorkOrdersOpen" xml:space="preserve">
-    <value>Otwarte zlecenia pracy</value>
+    <value>Otwarte w tym okresie, nadal otwarte</value>
   </data>
   <data name="MrWorkOrdersOverdue" xml:space="preserve">
-    <value>Zaległe zlecenia pracy</value>
+    <value>Otwarte w tym okresie, po terminie</value>
   </data>
   <data name="MrPreventiveOnTime" xml:space="preserve">
     <value>Konserwacja zapobiegawcza na czas</value>

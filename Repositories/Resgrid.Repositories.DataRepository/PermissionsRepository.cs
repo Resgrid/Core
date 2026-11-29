@@ -69,5 +69,49 @@ namespace Resgrid.Repositories.DataRepository
 				throw;
 			}
 		}
+
+		public Task<int> UpdatePermissionActionAsync(int departmentId, int type, int action, bool lockToGroup, string updatedBy, DateTime updatedOn) =>
+			ExecutePermissionUpdateAsync(_queryFactory.GetQuery<UpdatePermissionActionQuery>(), departmentId, type, "Action", action, lockToGroup, updatedBy, updatedOn);
+
+		public Task<int> UpdatePermissionDataAsync(int departmentId, int type, string data, bool lockToGroup, string updatedBy, DateTime updatedOn) =>
+			ExecutePermissionUpdateAsync(_queryFactory.GetQuery<UpdatePermissionDataQuery>(), departmentId, type, "Data", data, lockToGroup, updatedBy, updatedOn);
+
+		/// <summary>One column-scoped UPDATE of an existing row; returns the rows changed (0 when the department has no row of this type).</summary>
+		private async Task<int> ExecutePermissionUpdateAsync(string query, int departmentId, int type, string column, object value, bool lockToGroup, string updatedBy, DateTime updatedOn)
+		{
+			try
+			{
+				var updateFunction = new Func<DbConnection, Task<int>>(async x =>
+				{
+					var dynamicParameters = new DynamicParametersExtension();
+					dynamicParameters.Add("DepartmentId", departmentId);
+					dynamicParameters.Add("Type", type);
+					dynamicParameters.Add(column, value);
+					dynamicParameters.Add("LockToGroup", lockToGroup);
+					dynamicParameters.Add("UpdatedBy", updatedBy);
+					dynamicParameters.Add("UpdatedOn", updatedOn);
+
+					return await x.ExecuteAsync(sql: query, param: dynamicParameters, transaction: _unitOfWork.Transaction);
+				});
+
+				if (_unitOfWork?.Connection == null)
+				{
+					using (var conn = _connectionProvider.Create())
+					{
+						await conn.OpenAsync();
+
+						return await updateFunction(conn);
+					}
+				}
+
+				return await updateFunction(_unitOfWork.CreateOrGetConnection());
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex);
+
+				throw;
+			}
+		}
 	}
 }

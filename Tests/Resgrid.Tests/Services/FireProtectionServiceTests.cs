@@ -94,7 +94,7 @@ namespace Resgrid.Tests.Services
 	}
 
 	[TestFixture]
-	public class FireProtectionServiceTests
+	public partial class FireProtectionServiceTests
 	{
 		private const int Department = 77;
 		private const string Admin = "admin-user";
@@ -167,6 +167,8 @@ namespace Resgrid.Tests.Services
 				.Callback((int _, string _, DomainEventEnvelope envelope, CancellationToken _) => _events.Add(envelope))
 				.ReturnsAsync(() => new DomainEventOutboxEntry { DomainEventOutboxId = _events.Count });
 			_permits = new Mock<IRmsPermitsRepository>();
+			// A watch start claims the permit's row version before it links the permit; no concurrent completion unless a test says so.
+			_permits.Setup(p => p.TryBumpRowVersionAsync(Department, It.IsAny<string>(), It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 		}
 
 		private FireProtectionService Service(IReadinessRowRepository rows = null) => new FireProtectionService(rows ?? _rows, _access.Object, _flags.Object, _permissions.Object, _departments.Object, _groups.Object, _roles.Object,
@@ -832,6 +834,203 @@ namespace Resgrid.Tests.Services
 				var sample = (Scriban.Runtime.ScriptObject)WorkflowSampleDataGenerator.GenerateSampleData(trigger);
 				sample.ContainsKey(prefix.TrimEnd('.')).Should().BeTrue(trigger.ToString());
 			}
+		}
+
+		// ---------------------------------------------------------------- PR #595 review regressions, round 3
+
+		/// <summary>Throws on interval reads (the impairment sweep) and passes everything else through.</summary>
+		private sealed class FailingIntervalRows : IReadinessRowRepository
+		{
+			private readonly InMemoryReadinessRows _inner;
+			public FailingIntervalRows(InMemoryReadinessRows inner) { _inner = inner; }
+			public Task<T> GetAsync<T>(int departmentId, string id) where T : ReadinessRow => _inner.GetAsync<T>(departmentId, id);
+			public Task<List<T>> ListAsync<T>(int departmentId, object filter = null, int skip = 0, int take = 500, bool newestFirst = false) where T : ReadinessRow =>
+				typeof(T) == typeof(FireImpairmentInterval) ? throw new InvalidOperationException("interval read failed") : _inner.ListAsync<T>(departmentId, filter, skip, take, newestFirst);
+			public Task<int> CountAsync<T>(int departmentId, object filter = null) where T : ReadinessRow => _inner.CountAsync<T>(departmentId, filter);
+			public Task InsertAsync<T>(T row) where T : ReadinessRow => _inner.InsertAsync(row);
+			public Task<bool> UpdateAsync<T>(T row, int? expectedRevision = null) where T : ReadinessRow => _inner.UpdateAsync(row, expectedRevision);
+			public Task<int> DeleteAsync<T>(int departmentId, string id) where T : ReadinessRow => _inner.DeleteAsync<T>(departmentId, id);
+			public Task LockDepartmentAsync(int departmentId) => _inner.LockDepartmentAsync(departmentId);
+			public Task<List<int>> OpenFireProtectionDepartmentsAsync(int afterDepartmentId, int take = 500) => _inner.OpenFireProtectionDepartmentsAsync(afterDepartmentId, take);
+			public Task<List<int>> AssetDueDepartmentsAsync(DateTime horizon, int afterDepartmentId, int take = 500) => _inner.AssetDueDepartmentsAsync(horizon, afterDepartmentId, take);
+			public Task<ReadinessLabel> LabelByCodeAsync(string code) => _inner.LabelByCodeAsync(code);
+		}
+
+		[Test]
+		public async Task A_start_request_id_resent_for_another_permit_is_refused_and_an_exact_retry_outlives_a_deactivated_type()
+		{
+			var service = Service();
+			var type = await TypeAsync(service);
+			var first = Permit(completedOn: _now.UtcDateTime.AddMinutes(-10));
+			var second = Permit(completedOn: _now.UtcDateTime.AddMinutes(-10));
+			var request = Guid.NewGuid().ToString("D");
+			var input = new FireWatchStartInput { RequestId = request, FireWatchTypeId = type.Id, Source = FireWatchSource.Permit, RmsPermitId = first.RmsPermitId, Title = "Post hot work", WatcherUserIds = new List<string> { Watcher } };
+			(await service.StartWatchAsync(As(Admin), input)).Should().Be(request);
+			type.IsActive = false; await _rows.UpdateAsync(type);
+			(await service.StartWatchAsync(As(Admin), input)).Should().Be(request, "the committed start is recognised before the checks only a new watch needs");
+			input.RmsPermitId = second.RmsPermitId;
+			(await FluentActions.Awaiting(() => service.StartWatchAsync(As(Admin), input)).Should().ThrowAsync<FireProtectionException>()).Which.Code.Should().Be("InvalidInput");
+			second.FireWatchId.Should().BeNull("another permit's watch is never reported as this permit's start");
+			_rows.Rows.OfType<FireWatch>().Should().ContainSingle();
+		}
+
+		[Test]
+		public async Task A_completion_recorded_after_the_first_permit_read_is_the_watch_clock()
+		{
+			var service = Service();
+			var type = await TypeAsync(service);
+			var id = Guid.NewGuid().ToString("D");
+			var recorded = _now.UtcDateTime.AddMinutes(-20);
+			var unrecorded = new RmsPermit { RmsPermitId = id, DepartmentId = Department, PermitNumber = "PRM-1", OperatorUserId = Operator, RowVersion = 3 };
+			var completed = new RmsPermit { RmsPermitId = id, DepartmentId = Department, PermitNumber = "PRM-1", OperatorUserId = Operator, RowVersion = 4, WorkCompletedOn = recorded };
+			_permits.SetupSequence(p => p.GetByIdForDepartmentAsync(Department, id)).ReturnsAsync(unrecorded).ReturnsAsync(completed);
+			_permits.Setup(p => p.UpdateAsync(It.IsAny<RmsPermit>(), It.IsAny<CancellationToken>(), It.IsAny<bool>())).ReturnsAsync((RmsPermit p, CancellationToken _, bool _) => p);
+			await service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Source = FireWatchSource.Permit, RmsPermitId = id, Title = "Post hot work", WatcherUserIds = new List<string> { Watcher }, StartedOn = _now.UtcDateTime.AddMinutes(-5) });
+			_rows.Rows.OfType<FireWatch>().Single().StartedOn.Should().Be(recorded);
+			completed.WorkCompletedOn.Should().Be(recorded);
+			_permits.Verify(p => p.TryBumpRowVersionAsync(Department, id, 4, It.IsAny<CancellationToken>()), Times.Once, "the claim is on the version read under the lock");
+			completed.RowVersion.Should().Be(5);
+		}
+
+		[Test]
+		public async Task A_start_whose_permit_version_moved_on_writes_nothing()
+		{
+			var service = Service();
+			var type = await TypeAsync(service);
+			var permit = Permit();
+			_permits.Setup(p => p.TryBumpRowVersionAsync(Department, permit.RmsPermitId, It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+			(await FluentActions.Awaiting(() => service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Source = FireWatchSource.Permit, RmsPermitId = permit.RmsPermitId, Title = "Post hot work", WatcherUserIds = new List<string> { Watcher } }))
+				.Should().ThrowAsync<FireProtectionException>()).Which.Code.Should().Be("ChangedSinceLoaded");
+			_rows.Rows.OfType<FireWatch>().Should().BeEmpty();
+			_permits.Verify(p => p.UpdateAsync(It.IsAny<RmsPermit>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
+		}
+
+		[Test]
+		public async Task A_permit_completion_older_than_a_day_still_starts_its_watch_but_a_submitted_one_does_not()
+		{
+			var service = Service();
+			var type = await TypeAsync(service);
+			var permit = Permit(completedOn: _now.UtcDateTime.AddHours(-30));
+			await service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Source = FireWatchSource.Permit, RmsPermitId = permit.RmsPermitId, Title = "Post hot work", WatcherUserIds = new List<string> { Watcher } });
+			_rows.Rows.OfType<FireWatch>().Single().StartedOn.Should().Be(permit.WorkCompletedOn.Value);
+			(await FluentActions.Awaiting(() => service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Title = "Weld bay", WatcherUserIds = new List<string> { Watcher }, StartedOn = _now.UtcDateTime.AddHours(-30) }))
+				.Should().ThrowAsync<FireProtectionException>()).Which.Code.Should().Be("StartTimeInvalid");
+		}
+
+		[Test]
+		public async Task A_require_scan_watch_needs_a_labelled_checkpoint()
+		{
+			var service = Service();
+			var type = await TypeAsync(service);
+			type.RequireScan = true; await _rows.UpdateAsync(type);
+			(await FluentActions.Awaiting(() => service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Title = "Boiler room", WatcherUserIds = new List<string> { Admin }, CheckpointNames = new List<string> { "Boiler door" } }))
+				.Should().ThrowAsync<FireProtectionException>()).Which.Code.Should().Be("ScanCheckpointRequired");
+			_rows.Rows.OfType<FireWatch>().Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task A_round_stores_its_accepted_time_and_keeps_a_refused_device_time_apart()
+		{
+			var service = Service();
+			var type = await TypeAsync(service);
+			var watchId = await service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Title = "Weld bay", WatcherUserIds = new List<string> { Admin } });
+			Advance(TimeSpan.FromMinutes(40));
+			var device = _now.UtcDateTime.AddMinutes(14);
+			var offline = await service.RecordRoundAsync(As(Admin), new FireWatchRoundInput { WatchId = watchId, RequestId = Guid.NewGuid().ToString("D"), RecordedOffline = true, DeviceRecordedOn = device });
+			offline.PerformedOn.Should().Be(device); offline.CreatedOn.Should().Be(_clock.Now.UtcDateTime, "receipt time stays in CreatedOn");
+			var future = _clock.Now.UtcDateTime.AddDays(1);
+			var refused = await service.RecordRoundAsync(As(Admin), new FireWatchRoundInput { WatchId = watchId, RequestId = Guid.NewGuid().ToString("D"), RecordedOffline = true, DeviceRecordedOn = future });
+			refused.PerformedOn.Should().Be(_clock.Now.UtcDateTime, "an implausible device time is not the round time");
+			refused.DeviceRecordedOn.Should().Be(future);
+		}
+
+		[Test]
+		public async Task Accepting_a_handover_expires_the_givers_other_offers_and_never_ends_a_later_assignment()
+		{
+			var service = Service();
+			var type = await TypeAsync(service);
+			var watchId = await service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Title = "Weld bay", WatcherUserIds = new List<string> { Watcher } });
+			await service.AcceptWatchAsync(As(Watcher), watchId);
+			await service.HandOverAsync(As(Watcher), watchId, Member);
+			await service.HandOverAsync(As(Watcher), watchId, "other-user");
+			Advance(TimeSpan.FromMinutes(1));
+			await service.AcceptWatchAsync(As(Member), watchId);
+			_rows.Rows.OfType<FireWatchWatcher>().Single(w => w.UserId == "other-user").EndedOn.Should().NotBeNull("the assignment it offered has been handed over");
+			Advance(TimeSpan.FromMinutes(1));
+			await service.AssignWatcherAsync(As(Admin), watchId, Watcher);
+			await service.AcceptWatchAsync(As(Watcher), watchId);
+			(await FluentActions.Awaiting(() => service.AcceptWatchAsync(As("other-user"), watchId)).Should().ThrowAsync<FireProtectionException>()).Which.Code.Should().Be("NoPendingAssignment");
+			_rows.Rows.OfType<FireWatchWatcher>().Single(w => w.UserId == Watcher && w.EndedOn == null).AcceptedOn.Should().NotBeNull("the later assignment stays");
+		}
+
+		[Test]
+		public async Task A_committed_start_succeeds_even_when_its_alert_cannot_be_built()
+		{
+			var service = Service();
+			var type = await TypeAsync(service);
+			// The alert's department settings read fails after the watch has committed.
+			_settings.Setup(s => s.GetTextToCallNumberForDepartmentAsync(Department)).ThrowsAsync(new InvalidOperationException("settings read failed"));
+			var watchId = await service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Title = "Weld bay", WatcherUserIds = new List<string> { Watcher } });
+			_rows.Rows.OfType<FireWatch>().Single().Id.Should().Be(watchId);
+		}
+
+		[Test]
+		public async Task A_failing_impairment_sweep_does_not_stop_the_departments_watch_escalation()
+		{
+			var service = Service();
+			var type = await TypeAsync(service);
+			await service.SaveImpairmentAsync(As(Admin), Impairment());
+			await service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Title = "Weld bay", WatcherUserIds = new List<string> { Watcher } });
+			Advance(TimeSpan.FromMinutes(25));
+			var result = await Service(new FailingIntervalRows(_rows)).SweepAsync(_clock.Now.UtcDateTime);
+			result.Failures.Should().Be(1);
+			result.RoundsMissed.Should().Be(1, "the watch sweep runs although the impairment sweep failed");
+		}
+
+		[Test]
+		public async Task The_threshold_sweep_sees_the_current_interval_past_the_first_repository_page()
+		{
+			var impairment = new FireImpairment { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = _now.UtcDateTime.AddDays(-60), State = (int)FireImpairmentState.Active, ThresholdMinutes = 600, Title = "Riser 2" };
+			_rows.Rows.Add(impairment);
+			var old = _now.UtcDateTime.AddDays(-60);
+			for (var i = 0; i < 500; i++)
+				_rows.Rows.Add(new FireImpairmentInterval { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = old.AddMinutes(i), FireImpairmentId = impairment.Id, StartedOn = old.AddMinutes(i), EndedOn = old.AddMinutes(i).AddSeconds(30) });
+			_rows.Rows.Add(new FireImpairmentInterval { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = _now.UtcDateTime.AddHours(-11), FireImpairmentId = impairment.Id, StartedOn = _now.UtcDateTime.AddHours(-11) });
+			(await Service().SweepAsync(_clock.Now.UtcDateTime)).ThresholdAlerts.Should().Be(1);
+			_rows.Rows.OfType<FireImpairment>().Single().ThresholdExceededOn.Should().NotBeNull();
+		}
+
+		[Test]
+		public async Task Watch_lists_and_details_read_past_one_repository_page()
+		{
+			var service = Service();
+			var type = await TypeAsync(service);
+			var created = _now.UtcDateTime.AddDays(-3);
+			for (var i = 0; i < 500; i++)
+				_rows.Rows.Add(new FireWatchType { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = created.AddSeconds(i), Name = "Type " + i, Kind = (int)FireWatchKind.Standby, IsActive = true });
+			(await service.AddPresetWatchTypesAsync(As(Admin))).Should().Be(0, "presets past the first page are already there");
+			(await service.WatchTypesAsync(As(Admin), true)).Should().HaveCount(503);
+
+			for (var i = 0; i < 201; i++)
+			{
+				var watch = new FireWatch { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = created.AddSeconds(i), State = (int)FireWatchState.Active, StartedOn = created, Title = "Watch " + i };
+				_rows.Rows.Add(watch);
+				_rows.Rows.Add(new FireWatchWatcher { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = created.AddSeconds(i), FireWatchId = watch.Id, UserId = Watcher, AcceptedOn = created });
+			}
+			(await service.MyWatchesAsync(As(Watcher))).Should().HaveCount(201);
+
+			var watchId = await service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Title = "Weld bay", WatcherUserIds = new List<string> { Admin } });
+			var watchRow = _rows.Rows.OfType<FireWatch>().Single(w => w.Id == watchId);
+			foreach (var row in _rows.Rows.OfType<FireWatchWatcher>().Where(w => w.FireWatchId == watchId)) row.CreatedOn = _now.UtcDateTime.AddSeconds(1);
+			for (var i = 0; i < 500; i++)
+				_rows.Rows.Add(new FireWatchWatcher { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = created.AddSeconds(i), FireWatchId = watchId, UserId = "past-" + i, AcceptedOn = created, EndedOn = created.AddMinutes(1) });
+			for (var i = 1; i <= 5001; i++)
+				_rows.Rows.Add(new FireWatchRound { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = created.AddSeconds(i), FireWatchId = watchId, Sequence = i, PerformedOn = created.AddSeconds(i), PerformedBy = Admin });
+			watchRow.Rounds = 5001;
+			var view = await service.WatchAsync(As(Admin), watchId);
+			view.IsWatcher.Should().BeTrue("the current assignment comes after 500 ended ones");
+			view.Rounds.Should().HaveCount(5001);
+			view.Rounds.First().Sequence.Should().Be(5001, "the export keeps the latest rounds");
 		}
 	}
 

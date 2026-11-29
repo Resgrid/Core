@@ -72,7 +72,7 @@ namespace Resgrid.Web.Helpers
 			body.Append(Table(new[] { "#", L["DueOn"].Value, L["PerformedOn"].Value, L["PerformedBy"].Value, L["RoundMethod"].Value, L["Checkpoints"].Value, L["Observation"].Value },
 				rounds.Select(r => new[]
 				{
-					r.Sequence.ToString(CultureInfo.InvariantCulture), time.Format(r.DueOn), time.Format(r.DeviceRecordedOn ?? r.PerformedOn) + (r.Late ? " · " + L["Late"].Value : "") + (r.RecordedOffline ? " · " + L["RecordedOffline"].Value : ""),
+					r.Sequence.ToString(CultureInfo.InvariantCulture), time.Format(r.DueOn), time.Format(r.PerformedOn) + (r.Late ? " · " + L["Late"].Value : "") + (r.RecordedOffline ? " · " + L["RecordedOffline"].Value : ""),
 					Name(r.PerformedBy), L["RoundMethod" + (FireWatchRoundMethod)r.Method].Value, r.CheckpointsScanned + " / " + r.CheckpointsTotal, L["Observation" + (FireWatchObservation)r.Observation].Value
 				}), i => rounds[i].Late || rounds[i].Observation == (int)FireWatchObservation.IssueFound ? "bad" : null));
 			body.Append("<h2>").Append(E(L["WatchLog"].Value)).Append("</h2>");
@@ -131,7 +131,7 @@ namespace Resgrid.Web.Helpers
 			var writer = new StringWriter(CultureInfo.InvariantCulture);
 			writer.WriteLine(string.Join(",", new[] { "#", L["DueOn"].Value, L["PerformedOn"].Value, L["PerformedBy"].Value, L["RoundMethod"].Value, L["Checkpoints"].Value, L["Observation"].Value, L["Late"].Value, L["RecordedOffline"].Value }.Select(Cell)));
 			foreach (var r in view.Rounds.OrderBy(r => r.Sequence))
-				writer.WriteLine(string.Join(",", new[] { r.Sequence.ToString(CultureInfo.InvariantCulture), time.Format(r.DueOn), time.Format(r.DeviceRecordedOn ?? r.PerformedOn), Name(r.PerformedBy),
+				writer.WriteLine(string.Join(",", new[] { r.Sequence.ToString(CultureInfo.InvariantCulture), time.Format(r.DueOn), time.Format(r.PerformedOn), Name(r.PerformedBy),
 					L["RoundMethod" + (FireWatchRoundMethod)r.Method].Value, r.CheckpointsScanned + "/" + r.CheckpointsTotal, L["Observation" + (FireWatchObservation)r.Observation].Value, r.Late ? "1" : "0", r.RecordedOffline ? "1" : "0" }.Select(Cell)));
 			return writer.ToString();
 		}

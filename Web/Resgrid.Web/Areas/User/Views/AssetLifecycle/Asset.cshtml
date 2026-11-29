@@ -65,7 +65,10 @@
                 <div class="ibox-content">
                     <form asp-action="Record" method="post">
                         <input type="hidden" name="AssetId" value="@view.Asset.AssetId" />
-                        <div class="form-group"><label for="RequirementId">@L["Requirement"]</label><select name="RequirementId" id="RequirementId" class="form-control">@foreach (var r in view.Requirements.Where(r => r.State == null || r.State.Applies)) { <option value="@r.Requirement.Id">@r.Requirement.Name</option> }<option value="">@L["Other"]</option></select></div>
+                        @* One id per rendered form: a resubmitted or retried post records once and reuses its corrective work order. *@
+                        <input type="hidden" name="RequestId" value="@Guid.NewGuid().ToString("D")" />
+                        @* Not-applicable requirements stay selectable (marked): a successful service shows the requirement applies again. *@
+                        <div class="form-group"><label for="RequirementId">@L["Requirement"]</label><select name="RequirementId" id="RequirementId" class="form-control">@foreach (var r in view.Requirements) { <option value="@r.Requirement.Id">@(r.State != null && !r.State.Applies ? r.Requirement.Name + " (" + L["NotApplicable"].Value + ")" : r.Requirement.Name)</option> }<option value="">@L["Other"]</option></select></div>
                         <div class="form-group"><label for="PerformedOn">@L["PerformedOn"]</label><input type="datetime-local" name="PerformedOn" id="PerformedOn" class="form-control" value="@time.Now.ToString("yyyy-MM-ddTHH:mm")" /></div>
                         <div class="form-group"><label for="Result">@L["Result"]</label><select name="Result" id="Result" class="form-control">@foreach (var result in Enum.GetValues<AssetServiceResult>()) { <option value="@result">@L["Result" + result]</option> }</select></div>
                         <div class="form-group"><label for="Vendor">@L["Vendor"]</label><input name="Vendor" id="Vendor" class="form-control" maxlength="200" /></div>

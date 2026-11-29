@@ -72,7 +72,9 @@ namespace Resgrid.Workers.Framework.Logic
 					if (item.Department?.DepartmentId != item.ScheduledTask.DepartmentId || !ConfigHelper.CanTransmit(item.ScheduledTask.DepartmentId)) return Tuple.Create(false, "ERT management report delivery is unavailable.");
 					using var scope = Bootstrapper.GetKernel().BeginLifetimeScope();
 					var notification = await scope.Resolve<IErtManagementReportService>().BuildScheduledAsync(item.ScheduledTask);
-					await _emailService.SendReportDeliveryAsync(notification, item.ScheduledTask.DepartmentId, $"{SystemBehaviorConfig.ResgridBaseUrl}/User/ErtReport/Index", notification.Subject);
+					// A refused send (no attachment, provider rejection) is a failed run, retried; only a delivered report logs the occurrence.
+					if (!await _emailService.SendReportDeliveryAsync(notification, item.ScheduledTask.DepartmentId, $"{SystemBehaviorConfig.ResgridBaseUrl}/User/ErtReport/Index", notification.Subject))
+						return Tuple.Create(false, "ERT management report delivery failed.");
 					await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask);
 					return Tuple.Create(true, "");
 				}

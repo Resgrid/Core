@@ -269,6 +269,7 @@
   <data name="ErrorReadinessProRequired" xml:space="preserve"><value>Для цього потрібен Readiness Pro.</value></data>
   <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>Очікуване відновлення раніше за запланований початок.</value></data>
   <data name="ErrorRoleNotFound" xml:space="preserve"><value>Роль не знайдено.</value></data>
+  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>Цей тип чергування вимагає сканування: додайте до чергування щонайменше одну контрольну точку з міткою.</value></data>
   <data name="ErrorScanRequired" xml:space="preserve"><value>Відскануйте кожну контрольну точку з міткою для цього обходу.</value></data>
   <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>Початок чергування має бути в межах останніх 24 годин і не в майбутньому.</value></data>
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Текстове поле задовге.</value></data>
@@ -376,10 +377,10 @@
     <value>Наряди на роботи</value>
   </data>
   <data name="MrWorkOrdersOpen" xml:space="preserve">
-    <value>Відкриті наряди на роботи</value>
+    <value>Відкриті за цей період, досі відкриті</value>
   </data>
   <data name="MrWorkOrdersOverdue" xml:space="preserve">
-    <value>Прострочені наряди на роботи</value>
+    <value>Відкриті за цей період, прострочені</value>
   </data>
   <data name="MrPreventiveOnTime" xml:space="preserve">
     <value>Профілактичне обслуговування вчасно</value>

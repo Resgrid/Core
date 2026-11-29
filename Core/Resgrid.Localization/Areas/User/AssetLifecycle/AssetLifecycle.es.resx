@@ -130,6 +130,8 @@
   <data name="ErrorFutureTime" xml:space="preserve"><value>La fecha no puede estar en el futuro.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>La importación está vacía o es demasiado grande.</value></data>
   <data name="ErrorImportTooManyRows" xml:space="preserve"><value>La importación tiene más de 5000 filas. Divídala en archivos más pequeños.</value></data>
+  <data name="ErrorRegisterTooLarge" xml:space="preserve"><value>Esta clase tiene más de 20000 activos, demasiados para un solo registro. Reparta sus artículos en clases más pequeñas.</value></data>
+  <data name="ErrorAlreadyRecorded" xml:space="preserve"><value>Ya registrado en una importación anterior.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>La fila de encabezado necesita las columnas asset, service y date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>El contenido del formulario no es válido.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>El mantenimiento no está activado para este departamento.</value></data>

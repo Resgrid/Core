@@ -28,6 +28,20 @@ namespace Resgrid.Model.Services
 			PermissionActions action, string data, bool lockToGroup, CancellationToken cancellationToken = default(CancellationToken));
 
 		/// <summary>
+		/// The Permissions screen's action dropdown: sets the action and group lock of an existing row without touching its roles, in one
+		/// statement, so a roles save committed meanwhile is kept. With no row yet the whole row is saved, roles from <paramref name="dataIfNew"/>.
+		/// </summary>
+		Task<Permission> SetPermissionActionAsync(int departmentId, string userId, PermissionTypes type, PermissionActions action, string dataIfNew, bool lockToGroup,
+			CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
+		/// The Permissions screen's roles picker: sets the roles (Data) and group lock of an existing row without touching its action, in one
+		/// statement, so an action save committed meanwhile is kept. With no row yet the whole row is saved at <paramref name="actionIfNew"/>.
+		/// </summary>
+		Task<Permission> SetPermissionRolesAsync(int departmentId, string userId, PermissionTypes type, PermissionActions actionIfNew, string data, bool lockToGroup,
+			CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
 		/// Gets the permission by department type asynchronous.
 		/// </summary>
 		/// <param name="departmentId">The department identifier.</param>

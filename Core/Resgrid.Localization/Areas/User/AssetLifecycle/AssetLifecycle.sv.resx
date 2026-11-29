@@ -130,6 +130,8 @@
   <data name="ErrorFutureTime" xml:space="preserve"><value>Datumet kan inte ligga i framtiden.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>Importen är tom eller för stor.</value></data>
   <data name="ErrorImportTooManyRows" xml:space="preserve"><value>Importen har fler än 5000 rader. Dela upp den i mindre filer.</value></data>
+  <data name="ErrorRegisterTooLarge" xml:space="preserve"><value>Den här klassen har fler än 20000 utrustningsenheter, för många för ett register. Dela upp artiklarna på mindre klasser.</value></data>
+  <data name="ErrorAlreadyRecorded" xml:space="preserve"><value>Redan registrerad av en tidigare import.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>Rubrikraden måste ha kolumnerna asset, service och date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>Formulärets innehåll är ogiltigt.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Underhåll är inte aktiverat för den här avdelningen.</value></data>

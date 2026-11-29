@@ -269,6 +269,7 @@
   <data name="ErrorReadinessProRequired" xml:space="preserve"><value>Detta kräver Readiness Pro.</value></data>
   <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>Den förväntade återställningen ligger före den planerade starten.</value></data>
   <data name="ErrorRoleNotFound" xml:space="preserve"><value>Rollen hittades inte.</value></data>
+  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>Den här bevakningstypen kräver skanning: lägg till minst en kontrollpunkt med etikett i bevakningen.</value></data>
   <data name="ErrorScanRequired" xml:space="preserve"><value>Skanna varje kontrollpunkt med etikett för den här ronden.</value></data>
   <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>Bevakningens start måste ligga inom de senaste 24 timmarna och inte i framtiden.</value></data>
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Ett textfält är för långt.</value></data>
@@ -376,10 +377,10 @@
     <value>Arbetsorder</value>
   </data>
   <data name="MrWorkOrdersOpen" xml:space="preserve">
-    <value>Öppna arbetsorder</value>
+    <value>Öppnade under perioden, fortfarande öppna</value>
   </data>
   <data name="MrWorkOrdersOverdue" xml:space="preserve">
-    <value>Försenade arbetsorder</value>
+    <value>Öppnade under perioden, försenade</value>
   </data>
   <data name="MrPreventiveOnTime" xml:space="preserve">
     <value>Förebyggande underhåll i tid</value>

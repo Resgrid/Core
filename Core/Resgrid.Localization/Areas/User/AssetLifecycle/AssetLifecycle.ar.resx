@@ -130,6 +130,8 @@
   <data name="ErrorFutureTime" xml:space="preserve"><value>لا يمكن أن يكون التاريخ في المستقبل.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>الاستيراد فارغ أو كبير جدًا.</value></data>
   <data name="ErrorImportTooManyRows" xml:space="preserve"><value>يحتوي الاستيراد على أكثر من 5000 صف. قسّمه إلى ملفات أصغر.</value></data>
+  <data name="ErrorRegisterTooLarge" xml:space="preserve"><value>تضم هذه الفئة أكثر من 20000 أصل، وهذا أكثر مما يتسع له سجل واحد. وزّع عناصرها على فئات أصغر.</value></data>
+  <data name="ErrorAlreadyRecorded" xml:space="preserve"><value>سُجّل بالفعل في استيراد سابق.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>يجب أن يحتوي صف العناوين على الأعمدة asset و service و date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>محتوى النموذج غير صالح.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>الصيانة غير مفعلة لهذا القسم.</value></data>

@@ -24,12 +24,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			_reports = reports; _departments = departments; _pdf = pdf; _authorization = authorization;
 		}
 
+		/// <summary>The checklist compliance source covers at most 93 days; a longer window would show its figures as unavailable.</summary>
+		public const int MaxDays = 93;
+
 		private async Task<string> HtmlAsync(int days)
 		{
 			var actor = new ChecklistActor { DepartmentId = DepartmentId, UserId = UserId };
 			await _authorization.RequireMemberAsync(actor);
 			var until = DateTime.UtcNow;
-			var report = await _reports.BuildAsync(actor, until.AddDays(-Math.Clamp(days, 1, 366)), until);
+			var report = await _reports.BuildAsync(actor, until.AddDays(-Math.Clamp(days, 1, MaxDays)), until);
 			return _reports.Html(report, await _departments.GetDepartmentByIdAsync(DepartmentId, false), CultureInfo.CurrentUICulture);
 		}
 

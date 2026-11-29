@@ -91,6 +91,8 @@ namespace Resgrid.Repositories.DataRepository.Configs
 		public string PermissionsTable { get; set; }
 
 		public string SelectPermissionByDepartmentTypeQuery { get; set; }
+		public string UpdatePermissionActionQuery { get; set; }
+		public string UpdatePermissionDataQuery { get; set; }
 		#endregion Permissions
 
 		#region Department Links

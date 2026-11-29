@@ -18,9 +18,9 @@ namespace Resgrid.Services.Dashboard.Widgets.Readiness
 		public async Task<object> GetDataAsync(DashboardWidgetContext context, CancellationToken cancellationToken)
 		{
 			var actor = new FireProtectionActor { DepartmentId = context.DepartmentId, UserId = context.UserId };
-			FireProtectionBoard board;
-			try { board = await _fire.BoardAsync(actor); }
-			catch (FireProtectionException) { return new FireProtectionStatusWidgetData(); }
+			// A viewer who cannot read the board sees the widget's forbidden / not-found state, never a board with nothing on it; any other
+			// failure reaches the dashboard's error state.
+			var board = await ReadinessWidgetSupport.FireProtectionAsync(() => _fire.BoardAsync(actor));
 			return new FireProtectionStatusWidgetData
 			{
 				ActiveImpairments = board.Impairments.Count(i => i.Impairment.State == (int)FireImpairmentState.Active),

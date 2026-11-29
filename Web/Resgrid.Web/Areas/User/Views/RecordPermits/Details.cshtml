@@ -53,7 +53,7 @@
 					<dt>@L["FeeAmount"]</dt><dd>@p.FeeAmount @(p.FeePaidOn.HasValue ? "· " + L["FeePaidOn"] + " " + departmentTime.Date(p.FeePaidOn) + " " + p.InvoiceReference : "")</dd>
 				</dl>
 			</div></div>
-			@if (!string.IsNullOrEmpty(p.WorkArea) || !string.IsNullOrEmpty(p.OperatorUserId) || !string.IsNullOrEmpty(Model.Aggregate.Type?.FireWatchTypeId) || p.WorkCompletedOn.HasValue)
+			@if (!string.IsNullOrEmpty(p.WorkArea) || !string.IsNullOrEmpty(p.OperatorUserId) || !string.IsNullOrEmpty(p.AuthorizedByUserId) || !string.IsNullOrEmpty(Model.Aggregate.Type?.FireWatchTypeId) || p.WorkCompletedOn.HasValue)
 			{
 				<div class="ibox"><div class="ibox-title"><h5>@fp["HotWork"]</h5></div><div class="ibox-content">
 					<dl class="dl-horizontal">
@@ -71,7 +71,7 @@
 							@Html.AntiForgeryToken()
 							<input type="hidden" name="id" value="@p.RmsPermitId" />
 							<label for="completedOn">@fp["WorkCompletedOn"]</label>
-							<input type="datetime-local" class="form-control input-sm" name="completedOn" id="completedOn" value="@departmentTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+							<input type="datetime-local" class="form-control input-sm" name="completedOn" id="completedOn" value="@departmentTime.Now.ToString("yyyy-MM-ddTHH:mm")" required />
 							<button class="btn btn-primary btn-sm">@fp["RecordWorkCompleted"]</button>
 						</form>
 						<p class="text-muted m-t-sm">@fp["RecordWorkCompletedHelp"]</p>

@@ -269,6 +269,7 @@
   <data name="ErrorReadinessProRequired" xml:space="preserve"><value>Cela nécessite Readiness Pro.</value></data>
   <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>La remise en service prévue est antérieure au début prévu.</value></data>
   <data name="ErrorRoleNotFound" xml:space="preserve"><value>Le rôle est introuvable.</value></data>
+  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>Ce type de surveillance exige un scan : ajoutez au moins un point de contrôle étiqueté à la surveillance.</value></data>
   <data name="ErrorScanRequired" xml:space="preserve"><value>Scannez chaque point de contrôle étiqueté pour cette ronde.</value></data>
   <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>Le début de la surveillance doit se situer dans les dernières 24 heures et pas dans le futur.</value></data>
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Un champ de texte est trop long.</value></data>
@@ -376,10 +377,10 @@
     <value>Ordres de travail</value>
   </data>
   <data name="MrWorkOrdersOpen" xml:space="preserve">
-    <value>Ordres de travail ouverts</value>
+    <value>Ouverts sur la période, toujours ouverts</value>
   </data>
   <data name="MrWorkOrdersOverdue" xml:space="preserve">
-    <value>Ordres de travail en retard</value>
+    <value>Ouverts sur la période, en retard</value>
   </data>
   <data name="MrPreventiveOnTime" xml:space="preserve">
     <value>Maintenance préventive dans les délais</value>

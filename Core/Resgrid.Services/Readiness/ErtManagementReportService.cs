@@ -81,12 +81,14 @@ namespace Resgrid.Services
 			if (compliance != null && !compliance.IsRedacted)
 			{
 				var expected = compliance.Entries.Where(e => e.Expected).ToList();
-				report.ChecksExpected = expected.Count; report.ChecksDone = expected.Count(e => e.Completed); report.ChecksMissed = expected.Count(e => !e.Completed && !e.Skipped && e.DueUtc < untilUtc);
+				// Missed is the compliance report's own classification (not done on time, so a late check counts as done and as missed).
+				report.ChecksExpected = expected.Count; report.ChecksDone = expected.Count(e => e.Completed); report.ChecksMissed = expected.Count(e => e.Missed);
 			}
 			var stats = await TryAsync(() => _orders.GetWorkOrderStatsAsync(actor, new WorkOrderReportQuery { FromUtc = fromUtc, UntilUtc = untilUtc }));
 			if (stats != null) { report.WorkOrdersOpen = stats.Open; report.WorkOrdersOverdue = stats.Overdue; report.PreventiveCompliancePercent = stats.PreventiveCompliancePercent; }
 			if (await _fire.IsAvailableAsync(actor.DepartmentId)) report.FireProtection = await _fire.CountsAsync(actor.DepartmentId, fromUtc, untilUtc);
-			var due = await TryAsync(() => _lifecycle.DueAsync(actor));
+			// Equipment figures from every asset or none: a class past the report limit leaves them unavailable (a dash), not undercounted.
+			var due = await TryAsync(async () => { var (rows, complete) = await _lifecycle.DueReportAsync(actor); return complete ? rows : null; });
 			if (due != null)
 			{
 				report.EquipmentDueSoon = due.Count(d => d.Status == AssetDueStatus.DueSoon);

@@ -467,7 +467,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			// The action write keeps the saved roles (they have their own endpoint and stay on screen when the dropdown
 			// changes) and, when the request leaves the lock out, the saved group lock, so neither control clears the other.
-			var result = await _permissionsService.SetPermissionForDepartmentAsync(DepartmentId, UserId, permissionType, (PermissionActions)perm,
+			// An existing row changes only its action column, so a roles save that commits meanwhile is not put back.
+			var result = await _permissionsService.SetPermissionActionAsync(DepartmentId, UserId, permissionType, (PermissionActions)perm,
 				effective?.Data, ResolveLockToGroup(entry, lockToGroup, effective));
 
 			PublishPermissionChange(permissionType, before, result);
@@ -499,7 +500,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (action == PermissionScreenCatalog.NotSavedValue)
 				return new StatusCodeResult((int)HttpStatusCode.BadRequest);
 
-			var result = await _permissionsService.SetPermissionForDepartmentAsync(DepartmentId, UserId, permissionType, (PermissionActions)action,
+			// An existing row changes only its roles column (the action above applies only to a row saved for the first time), so an
+			// action save that commits meanwhile is not replaced with the action this request read.
+			var result = await _permissionsService.SetPermissionRolesAsync(DepartmentId, UserId, permissionType, (PermissionActions)action,
 				roleIds, ResolveLockToGroup(entry, lockToGroup, effective));
 
 			PublishPermissionChange(permissionType, before, result);

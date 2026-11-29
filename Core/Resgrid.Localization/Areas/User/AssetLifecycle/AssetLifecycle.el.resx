@@ -130,6 +130,8 @@
   <data name="ErrorFutureTime" xml:space="preserve"><value>Η ημερομηνία δεν μπορεί να είναι στο μέλλον.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>Η εισαγωγή είναι κενή ή πολύ μεγάλη.</value></data>
   <data name="ErrorImportTooManyRows" xml:space="preserve"><value>Η εισαγωγή έχει περισσότερες από 5000 γραμμές. Χωρίστε τη σε μικρότερα αρχεία.</value></data>
+  <data name="ErrorRegisterTooLarge" xml:space="preserve"><value>Αυτή η κατηγορία έχει περισσότερα από 20000 πάγια, πάρα πολλά για ένα μητρώο. Μοιράστε τα είδη της σε μικρότερες κατηγορίες.</value></data>
+  <data name="ErrorAlreadyRecorded" xml:space="preserve"><value>Έχει ήδη καταγραφεί από προηγούμενη εισαγωγή.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>Η γραμμή κεφαλίδας πρέπει να έχει τις στήλες asset, service και date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>Το περιεχόμενο της φόρμας δεν είναι έγκυρο.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Η συντήρηση δεν είναι ενεργοποιημένη για αυτό το τμήμα.</value></data>

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Resgrid.Model.Repositories
@@ -17,5 +18,11 @@ namespace Resgrid.Model.Repositories
 		/// <param name="type">The type.</param>
 		/// <returns>Task&lt;IEnumerable&lt;Permission&gt;&gt;.</returns>
 		Task<Permission> GetPermissionByDepartmentTypeAsync(int departmentId, int type);
+
+		/// <summary>Sets only the action and group lock of the department's row of this type, in one statement; returns the rows changed (0 = no row).</summary>
+		Task<int> UpdatePermissionActionAsync(int departmentId, int type, int action, bool lockToGroup, string updatedBy, DateTime updatedOn);
+
+		/// <summary>Sets only the roles (Data) and group lock of the department's row of this type, in one statement; returns the rows changed (0 = no row).</summary>
+		Task<int> UpdatePermissionDataAsync(int departmentId, int type, string data, bool lockToGroup, string updatedBy, DateTime updatedOn);
 	}
 }

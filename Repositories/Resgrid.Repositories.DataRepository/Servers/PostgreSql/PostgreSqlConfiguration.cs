@@ -213,6 +213,13 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 			SelectPermissionByDepartmentTypeQuery =
 				"SELECT * FROM %SCHEMA%.%TABLENAME% WHERE DepartmentId = %DID% AND PermissionType = %TYPE%";
 
+			// Column-scoped writes for the Permissions screen: the action dropdown and the roles picker each change only their own
+			// column, so neither save can put back a stale value of the other.
+			UpdatePermissionActionQuery =
+				"UPDATE %SCHEMA%.%TABLENAME% SET Action = %ACTION%, LockToGroup = %LOCK%, UpdatedBy = %USER%, UpdatedOn = %ON% WHERE DepartmentId = %DID% AND PermissionType = %TYPE%";
+			UpdatePermissionDataQuery =
+				"UPDATE %SCHEMA%.%TABLENAME% SET Data = %DATA%, LockToGroup = %LOCK%, UpdatedBy = %USER%, UpdatedOn = %ON% WHERE DepartmentId = %DID% AND PermissionType = %TYPE%";
+
 			#endregion Permissions
 
 			#region Department Links

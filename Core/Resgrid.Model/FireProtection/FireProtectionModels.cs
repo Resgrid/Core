@@ -208,9 +208,12 @@ namespace Resgrid.Model.FireProtection
 		public string FireWatchId { get; set; }
 		public int Sequence { get; set; }
 		public DateTime? DueOn { get; set; }
-		/// <summary>Server receipt time.</summary>
+		/// <summary>
+		/// When the round was done, as accepted: the device time of a plausible offline round, otherwise the server receipt time (CreatedOn).
+		/// The schedule, Late, the log, the exports and the reports all use this time.
+		/// </summary>
 		public DateTime PerformedOn { get; set; }
-		/// <summary>The device's own time when the round was done (offline rounds sync later).</summary>
+		/// <summary>The device's own time claim, as sent (offline rounds sync later); kept even when it failed the plausibility check.</summary>
 		public DateTime? DeviceRecordedOn { get; set; }
 		public string PerformedBy { get; set; }
 		public int Method { get; set; }

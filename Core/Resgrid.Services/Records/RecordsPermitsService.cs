@@ -156,12 +156,15 @@ namespace Resgrid.Services.Records
 			permit.RmsOccupancyId = RecordsPreventionGate.Trim(input.RmsOccupancyId, 36); permit.FeeAmount = input.FeeAmount;
 			permit.WorkArea = RecordsPreventionGate.Trim(input.WorkArea, 500); permit.OperatorUserId = RecordsPreventionGate.Trim(input.OperatorUserId, 128); permit.AuthorizedByUserId = RecordsPreventionGate.Trim(input.AuthorizedByUserId, 128);
 			if (input.ExpiresOn.HasValue) permit.ExpiresOn = RecordsPreventionGate.RequireStorableDate(input.ExpiresOn, "The expiry date is not valid."); if (input.EffectiveOn.HasValue) permit.EffectiveOn = RecordsPreventionGate.RequireStorableDate(input.EffectiveOn, "The effective date is not valid.");
-			permit.ModifiedOn = DateTime.UtcNow; permit.RowVersion++;
+			permit.ModifiedOn = DateTime.UtcNow;
 			var plaintext = PlaintextSnapshot<RmsPermit>.Take(permit, RmsProtectedFields.Permits);
 			await _protection.ProtectPermitAsync(departmentId, permit, existing, userId, cancellationToken);
-			await _permits.UpdateAsync(permit, cancellationToken, true);
-			plaintext.Restore();
-			await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, "Permit updated", permit.RmsPermitId, new { permit.PermitNumber }, cancellationToken: cancellationToken);
+			await SaveLoadedAsync(departmentId, permit, async () =>
+			{
+				await _permits.UpdateAsync(permit, cancellationToken, true);
+				plaintext.Restore();
+				await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, "Permit updated", permit.RmsPermitId, new { permit.PermitNumber }, cancellationToken: cancellationToken);
+			}, cancellationToken);
 			return permit;
 		}
 
@@ -202,9 +205,12 @@ namespace Resgrid.Services.Records
 					break;
 				case RmsPermitState.Revoked: permit.DecisionReason = RecordsPreventionGate.Trim(reason, 1000); break;
 			}
-			permit.State = (int)target; permit.ModifiedOn = now; permit.RowVersion++;
-			await _permits.UpdateAsync(permit, cancellationToken, true);
-			await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, $"Permit {target}", permit.RmsPermitId, new { permit.PermitNumber, from = current.ToString(), to = target.ToString(), permit.ExpiresOn }, cancellationToken: cancellationToken);
+			permit.State = (int)target; permit.ModifiedOn = now;
+			await SaveLoadedAsync(departmentId, permit, async () =>
+			{
+				await _permits.UpdateAsync(permit, cancellationToken, true);
+				await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, $"Permit {target}", permit.RmsPermitId, new { permit.PermitNumber, from = current.ToString(), to = target.ToString(), permit.ExpiresOn }, cancellationToken: cancellationToken);
+			}, cancellationToken);
 			return permit;
 		}
 
@@ -241,10 +247,33 @@ namespace Resgrid.Services.Records
 			await RequireAdminAsync(departmentId, userId);
 			var permit = await LiveAsync(departmentId, permitId) ?? throw new ArgumentException("The permit does not exist.");
 			if (amount < 0) throw new ArgumentException("The fee cannot be negative.");
-			permit.FeeAmount = amount; permit.FeePaidOn = DateTime.UtcNow; permit.InvoiceReference = RecordsPreventionGate.Trim(invoiceReference, 100); permit.ModifiedOn = permit.FeePaidOn.Value; permit.RowVersion++;
-			await _permits.UpdateAsync(permit, cancellationToken, true);
-			await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, "Permit fee recorded", permit.RmsPermitId, new { amount, permit.InvoiceReference }, cancellationToken: cancellationToken);
+			permit.FeeAmount = amount; permit.FeePaidOn = DateTime.UtcNow; permit.InvoiceReference = RecordsPreventionGate.Trim(invoiceReference, 100); permit.ModifiedOn = permit.FeePaidOn.Value;
+			await SaveLoadedAsync(departmentId, permit, async () =>
+			{
+				await _permits.UpdateAsync(permit, cancellationToken, true);
+				await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, "Permit fee recorded", permit.RmsPermitId, new { amount, permit.InvoiceReference }, cancellationToken: cancellationToken);
+			}, cancellationToken);
 			return permit;
+		}
+
+		/// <summary>
+		/// Saves a permit loaded earlier in this request only while the stored row is still that version. The row version is claimed first,
+		/// in one unit of work with the write and its audit, so the whole-row update of a stale copy can never reset a change committed in
+		/// between (above all a recorded hot work completion, which <see cref="RecordWorkCompletedAsync"/> claims the same way).
+		/// </summary>
+		private async Task SaveLoadedAsync(int departmentId, RmsPermit permit, Func<Task> write, CancellationToken cancellationToken)
+		{
+			var loaded = permit.RowVersion;
+			_unitOfWork.CreateOrGetConnection();
+			try
+			{
+				if (!await _permits.TryBumpRowVersionAsync(departmentId, permit.RmsPermitId, loaded, cancellationToken))
+					throw new InvalidOperationException("The permit changed since it was loaded. Reload it before saving.");
+				permit.RowVersion = loaded + 1;
+				await write();
+				_unitOfWork.CommitChanges();
+			}
+			catch { _unitOfWork.DiscardChanges(); permit.RowVersion = loaded; throw; }
 		}
 
 		/// <summary>

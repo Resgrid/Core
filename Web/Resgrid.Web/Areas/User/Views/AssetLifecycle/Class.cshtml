@@ -100,7 +100,7 @@
                         <p class="m-t-sm">@string.Format(L["ImportSummary"].Value, Model.Import.Valid, Model.Import.Invalid)</p>
                         <div class="table-responsive"><table class="table table-condensed">
                             <thead><tr><th>@L["Line"]</th><th>@L["Asset"]</th><th>@L["Requirement"]</th><th>@L["PerformedOn"]</th><th>@L["Result"]</th><th>@L["Problem"]</th></tr></thead>
-                            <tbody>@foreach (var row in Model.Import.Rows.Take(500)) { <tr class="@(row.Error != null ? "danger" : null)"><td>@row.Line</td><td>@row.AssetKey</td><td>@row.RequirementCode</td><td>@row.PerformedOn?.ToString("yyyy-MM-dd")</td><td>@(row.Result.HasValue ? L["Result" + row.Result].Value : "")</td><td>@(row.Error == null ? "" : L["Error" + row.Error].Value)</td></tr> }</tbody>
+                            <tbody>@foreach (var row in Model.Import.Rows.Take(500)) { <tr class="@(row.Error != null ? "danger" : null)"><td>@row.Line</td><td>@row.AssetKey</td><td>@row.RequirementCode</td><td>@time.Date(row.PerformedOn)</td><td>@(row.Result.HasValue ? L["Result" + row.Result].Value : "")</td><td>@(row.Error == null ? "" : L["Error" + row.Error].Value)</td></tr> }</tbody>
                         </table></div>
                     }
                 </div>

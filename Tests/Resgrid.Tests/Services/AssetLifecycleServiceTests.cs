@@ -386,6 +386,100 @@ namespace Resgrid.Tests.Services
 			_events.Should().ContainSingle(e => e.Trigger == WorkflowTriggerEventType.AssetServiceDue);
 		}
 
+		// ---------------------------------------------------------------- PR #595 review, round 3
+
+		[Test]
+		public async Task A_resubmitted_recording_records_once_and_a_retry_reuses_the_corrective_order()
+		{
+			var service = Service();
+			var (_, requirements) = await ExtinguishersAsync(service);
+			var requests = new List<string>();
+			_orders.Setup(o => o.CreateAsync(It.IsAny<ChecklistActor>(), It.IsAny<WorkOrderInput>()))
+				.Callback((ChecklistActor _, WorkOrderInput i) => requests.Add(i.RequestId))
+				.ReturnsAsync(new WorkOrderDetail { Order = new WorkOrderSummary { Id = "cccccccc-0000-0000-0000-000000000002" } });
+			var input = new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Fail, CreateWorkOrder = true, RequestId = "eeeeeeee-0000-0000-0000-000000000001" };
+			var first = await service.RecordAsync(As("keeper"), input);
+			var again = await service.RecordAsync(As("keeper"), input);
+			again.Id.Should().Be(first.Id);
+			_rows.Rows.OfType<AssetServiceEvent>().Should().ContainSingle();
+			_events.Count(e => e.Trigger == WorkflowTriggerEventType.AssetServiceFailed).Should().Be(1);
+			requests.Should().ContainSingle("the resubmission finds its event and opens no second order");
+			// The order committed but the event write failed (nothing stored): the retry asks for the same order, which CreateAsync returns.
+			_rows.Rows.RemoveAll(r => r is AssetServiceEvent);
+			await service.RecordAsync(As("keeper"), input);
+			requests.Should().HaveCount(2).And.OnlyContain(r => r == requests[0]);
+			// Without a request id each call is its own recording.
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Pass });
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Pass });
+			_rows.Rows.OfType<AssetServiceEvent>().Should().HaveCount(3);
+		}
+
+		[Test]
+		public async Task A_repeated_or_retried_import_records_each_contractor_row_once()
+		{
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			var csv = "asset,service,date,result\nEXT-001,annual,2026-11-02,pass\nEXT-001,annual,2026-11-02,pass\nEXT-002,annual,2026-11-02,pass";
+			var preview = await service.ImportAsync(As("keeper"), classId, csv, false);
+			preview.Rows.Select(r => r.Error).Should().Equal(null, "AlreadyRecorded", null);
+			await service.ImportAsync(As("keeper"), classId, csv, true);
+			_rows.Rows.OfType<AssetServiceEvent>().Should().HaveCount(2);
+			var retry = await service.ImportAsync(As("keeper"), classId, csv, false);
+			retry.Valid.Should().Be(0);
+			retry.Rows.Should().OnlyContain(r => r.Error == "AlreadyRecorded");
+			await service.ImportAsync(As("keeper"), classId, csv, true);
+			_rows.Rows.OfType<AssetServiceEvent>().Should().HaveCount(2, "a second commit of the same file records nothing new");
+			// Two commits racing past their previews: the row is checked again under the department lock.
+			var row = _rows.Rows.OfType<AssetServiceEvent>().First();
+			var duplicate = await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = row.AssetId, RequirementId = row.RequirementId, PerformedOn = row.PerformedOn, Result = (AssetServiceResult)row.Result },
+				AssetServiceSource.CsvImport, null, Guid.NewGuid().ToString("D"));
+			duplicate.Id.Should().Be(row.Id);
+			_rows.Rows.OfType<AssetServiceEvent>().Should().HaveCount(2);
+		}
+
+		[Test]
+		public async Task The_sweep_raises_no_due_event_for_an_item_the_class_no_longer_holds()
+		{
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Pass, PerformedOn = _now.AddDays(-28) });
+			await service.SaveClassAsync(As("manager"), new AssetClassInput { Id = classId, Name = "Extinguishers", Kind = AssetClassKind.Extinguisher, ItemIds = new List<string>(), IsActive = true });
+			(await service.SweepAsync(_now)).DueRaised.Should().Be(0, "the due list no longer lists the item's assets");
+			_rows.Rows.OfType<AssetRequirementState>().Should().ContainSingle("the state and history are kept");
+			_events.Should().NotContain(e => e.Trigger == WorkflowTriggerEventType.AssetServiceDue);
+		}
+
+		[Test]
+		public async Task An_asset_history_shows_the_latest_recordings_past_the_first_2000()
+		{
+			var service = Service();
+			var (_, requirements) = await ExtinguishersAsync(service);
+			for (var i = 0; i < 2000; i++)
+				_rows.Rows.Add(new AssetServiceEvent
+				{
+					Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = _now.AddYears(-1), AssetId = AssetA, ItemId = Item, PerformedOn = _now.AddYears(-1).AddMinutes(i), Result = (int)AssetServiceResult.Pass
+				});
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Pass });
+			var view = await service.AssetAsync(As("member"), AssetA);
+			view.History.Should().HaveCount(2000);
+			view.History[0].PerformedOn.Should().Be(_now, "the 2001st recording is the newest");
+		}
+
+		[Test]
+		public async Task The_register_and_report_refuse_to_present_a_class_past_the_export_limit_as_complete()
+		{
+			var many = Enumerable.Range(0, AssetLifecycleService.ExportAssetLimit + 1).Select(i => Asset(Guid.NewGuid().ToString("D"), "EXT-" + i, null)).ToList();
+			_catalog.Setup(c => c.QueryAsync<InventoryAsset>(It.IsAny<InventoryActor>(), It.Is<InventoryQuery>(q => q.ItemId == Item), 0))
+				.ReturnsAsync(new InventoryPage<InventoryAsset> { Items = many });
+			var service = Service();
+			var (classId, _) = await ExtinguishersAsync(service);
+			(await FluentActions.Awaiting(() => service.RegisterCsvAsync(As("member"), classId)).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("RegisterTooLarge");
+			(await service.DueReportAsync(As("member"))).Complete.Should().BeFalse();
+			many.RemoveAt(0);
+			(await service.RegisterCsvAsync(As("member"), classId)).Split('\n').Length.Should().BeGreaterThan(AssetLifecycleService.AssetLimit, "the register reads past the page limit");
+			(await service.DueReportAsync(As("member"))).Complete.Should().BeTrue();
+		}
+
 		[Test]
 		public void Asset_payloads_route_through_the_readiness_boundary()
 		{

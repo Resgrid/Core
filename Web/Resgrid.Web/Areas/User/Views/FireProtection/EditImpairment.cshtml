@@ -63,7 +63,7 @@
                 </div>
                 <div class="form-group">
                     <label class="col-sm-3 control-label" for="Input_ThresholdHours">@localizer["ThresholdHours"]</label>
-                    <div class="col-sm-2"><input asp-for="Input.ThresholdHours" type="number" step="0.5" min="0.5" max="24" class="form-control" /></div>
+                    <div class="col-sm-2"><input asp-for="Input.ThresholdHours" type="number" step="0.01" min="0.01" max="24" class="form-control" /></div>
                     <div class="col-sm-7"><span class="help-block">@localizer["ThresholdHelp"]</span></div>
                 </div>
                 <div class="form-group">
@@ -100,7 +100,8 @@
                                 <tr>
                                     <td>
                                         <select name="Input.Systems[@i].SystemType" class="form-control" aria-label="@localizer["SystemType"]">
-                                            @if (system == null) { <option value="0"></option> }
+                                            @* Every row has the blank type: clearing a saved row's type, label and asset removes it (FireImpairmentSystemRows.Filled). *@
+                                            <option value="0"></option>
                                             @foreach (var type in Enum.GetValues<FireProtectionSystemType>())
                                             {
                                                 <option value="@((int)type)" selected="@(system != null && system.SystemType == type)">@localizer["System" + type]</option>

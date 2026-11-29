@@ -70,20 +70,23 @@ namespace Resgrid.Tests.Services
 			_orders = new Mock<IWorkOrdersService>();
 		}
 
-		private AssetLifecycleService Service()
+		private AssetLifecycleService Service(IUnitOfWork uow = null, Mock<IAuditLogsRepository> audit = null)
 		{
 			var flags = new Mock<IFeatureToggleService>();
 			flags.Setup(f => f.EvaluateFreshAsync(FeatureFlagKeys.MaintenanceWorkOrders, Department)).ReturnsAsync(new FeatureFlagEvaluation { IsEnabled = true });
 			var inventory = new Mock<IInventoryAuthorizationService>();
 			inventory.Setup(i => i.RequireAsync(It.Is<InventoryActor>(a => a.UserId == "keeper"), true, PermissionTypes.AdjustInventory, null)).Returns(Task.CompletedTask);
 			inventory.Setup(i => i.RequireAsync(It.Is<InventoryActor>(a => a.UserId == "member"), true, PermissionTypes.AdjustInventory, null)).ThrowsAsync(new InventoryException(403, "PermissionRequired"));
-			var audit = new Mock<IAuditLogsRepository>();
-			audit.Setup(a => a.InsertAsync(It.IsAny<AuditLog>(), It.IsAny<CancellationToken>(), It.IsAny<bool>())).ReturnsAsync((AuditLog l, CancellationToken _, bool _) => l);
+			if (audit == null)
+			{
+				audit = new Mock<IAuditLogsRepository>();
+				audit.Setup(a => a.InsertAsync(It.IsAny<AuditLog>(), It.IsAny<CancellationToken>(), It.IsAny<bool>())).ReturnsAsync((AuditLog l, CancellationToken _, bool _) => l);
+			}
 			var profiles = new Mock<IUserProfileService>();
 			profiles.Setup(p => p.GetAllProfilesForDepartmentAsync(Department, It.IsAny<bool>())).ReturnsAsync(new Dictionary<string, UserProfile>());
 			var departments = new Mock<IDepartmentsService>();
 			departments.Setup(d => d.GetDepartmentByIdAsync(Department, It.IsAny<bool>())).ReturnsAsync(() => new Resgrid.Model.Department { DepartmentId = Department, TimeZone = _zone });
-			return new AssetLifecycleService(_rows, _access.Object, _authorization.Object, _catalog.Object, inventory.Object, Mock.Of<IUnitOfWork>(), audit.Object, _outbox.Object,
+			return new AssetLifecycleService(_rows, _access.Object, _authorization.Object, _catalog.Object, inventory.Object, uow ?? Mock.Of<IUnitOfWork>(), audit.Object, _outbox.Object,
 				profiles.Object, new Lazy<IWorkOrdersService>(() => _orders.Object), flags.Object, departments.Object, _clock);
 		}
 
@@ -478,6 +481,132 @@ namespace Resgrid.Tests.Services
 			many.RemoveAt(0);
 			(await service.RegisterCsvAsync(As("member"), classId)).Split('\n').Length.Should().BeGreaterThan(AssetLifecycleService.AssetLimit, "the register reads past the page limit");
 			(await service.DueReportAsync(As("member"))).Complete.Should().BeTrue();
+		}
+
+		[Test]
+		public async Task The_due_list_report_and_asset_page_read_classes_past_the_first_500()
+		{
+			for (var i = 0; i < 500; i++)
+				_rows.Rows.Add(new AssetClass
+				{
+					Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = _now.AddDays(-1), Name = "Filler " + i, Kind = (int)AssetClassKind.Extinguisher, ItemIdsJson = "[]", IsActive = true
+				});
+			var service = Service();
+			var (_, requirements) = await ExtinguishersAsync(service);
+			await service.ConfirmAsync(As("manager"), new AssetConfirmInput { RequirementId = requirements["annual"].Id, AssetIds = new List<string> { AssetA }, LastServiceOn = _now.AddYears(-2) });
+			(await service.ClassesAsync(As("member"))).Should().HaveCount(501);
+			var (rows, complete) = await service.DueReportAsync(As("member"));
+			complete.Should().BeTrue();
+			rows.Should().ContainSingle(d => d.Asset.AssetId == AssetA && d.Status == AssetDueStatus.Overdue, "the 501st class is part of the report");
+			(await service.AssetAsync(As("member"), AssetA)).Requirements.Should().NotBeEmpty("the asset's class is found past the first page");
+		}
+
+		[Test]
+		public async Task A_preset_saves_its_class_and_requirements_in_one_transaction()
+		{
+			var uow = new Mock<IUnitOfWork>();
+			await Service(uow.Object).AddPresetAsync(As("manager"), AssetClassKind.Extinguisher, new List<string> { Item });
+			uow.Verify(u => u.CommitChanges(), Times.Once(), "the class and its five requirements commit together");
+			_rows.Rows.Clear();
+			var failing = new Mock<IUnitOfWork>();
+			var audit = new Mock<IAuditLogsRepository>(); var created = 0;
+			audit.Setup(a => a.InsertAsync(It.IsAny<AuditLog>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.ReturnsAsync((AuditLog l, CancellationToken _, bool _) => l.Data.Contains("RequirementCreated") && ++created == 2 ? throw new InvalidOperationException("audit store down") : l);
+			await FluentActions.Awaiting(() => Service(failing.Object, audit).AddPresetAsync(As("manager"), AssetClassKind.Extinguisher, new List<string> { Item })).Should().ThrowAsync<InvalidOperationException>();
+			failing.Verify(u => u.DiscardChanges(), Times.Once(), "a failed requirement write rolls the class back with it");
+			failing.Verify(u => u.CommitChanges(), Times.Never());
+		}
+
+		[Test]
+		public async Task A_live_route_counts_an_asset_that_moved_onto_its_location()
+		{
+			var here = "cccccccc-0000-0000-0000-00000000000a"; var elsewhere = "cccccccc-0000-0000-0000-00000000000b";
+			var a = Asset(AssetA, "EXT-001", "S-1"); a.CurrentLocationId = here;
+			var b = Asset(AssetB, "EXT-002", "S-2"); b.CurrentLocationId = elsewhere;
+			_catalog.Setup(c => c.QueryAsync<InventoryAsset>(It.IsAny<InventoryActor>(), It.Is<InventoryQuery>(q => q.ItemId == Item), 0)).ReturnsAsync(() => new InventoryPage<InventoryAsset> { Items = new List<InventoryAsset> { a, b } });
+			_catalog.Setup(c => c.GetAsync<InventoryAsset>(It.IsAny<InventoryActor>(), AssetA)).ReturnsAsync(() => a);
+			_catalog.Setup(c => c.GetAsync<InventoryAsset>(It.IsAny<InventoryActor>(), AssetB)).ReturnsAsync(() => b);
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			var runId = await service.StartRouteAsync(As("keeper"), classId, requirements["monthly"].Id, here);
+			_rows.Rows.OfType<AssetRouteRun>().Single().Assets.Should().Be(1);
+			await service.RecordRouteAsync(As("keeper"), runId, AssetA, AssetServiceResult.Pass);
+			b.CurrentLocationId = here;
+			var view = await service.RouteAsync(As("keeper"), runId);
+			view.Total.Should().Be(2, "the route's size and its list are the same live set");
+			view.Assets.Select(r => r.Asset.AssetId).Should().Contain(AssetB);
+			await service.RecordRouteAsync(As("keeper"), runId, AssetB, AssetServiceResult.Pass);
+			var run = _rows.Rows.OfType<AssetRouteRun>().Single();
+			run.Recorded.Should().Be(2); run.Assets.Should().Be(2, "progress never passes the route's size");
+			a.CurrentLocationId = elsewhere;
+			await service.CompleteRouteAsync(As("keeper"), runId);
+			_rows.Rows.OfType<AssetRouteRun>().Single().Assets.Should().Be(2, "an asset the route recorded stays part of it after it moved away");
+		}
+
+		[Test]
+		public async Task Route_commands_are_offered_only_to_members_who_can_record()
+		{
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			var runId = await service.StartRouteAsync(As("keeper"), classId, requirements["monthly"].Id, null);
+			(await service.RouteAsync(As("member"), runId)).CanRecord.Should().BeFalse("a member without Manage work orders or Adjust inventory only reads the route");
+			(await service.RouteAsync(As("keeper"), runId)).CanRecord.Should().BeTrue();
+			(await service.RouteAsync(As("manager"), runId)).CanRecord.Should().BeTrue();
+		}
+
+		[Test]
+		public async Task An_import_matches_tags_against_the_whole_class_and_refuses_an_inventory_it_cannot_read_whole()
+		{
+			var many = Enumerable.Range(0, AssetLifecycleService.AssetLimit + 1).Select(i => Asset(Guid.NewGuid().ToString("D"), i == 0 || i == AssetLifecycleService.AssetLimit ? "DUP" : "EXT-" + i, null)).ToList();
+			_catalog.Setup(c => c.QueryAsync<InventoryAsset>(It.IsAny<InventoryActor>(), It.Is<InventoryQuery>(q => q.ItemId == Item), 0)).ReturnsAsync(() => new InventoryPage<InventoryAsset> { Items = many });
+			var service = Service();
+			var (classId, _) = await ExtinguishersAsync(service);
+			var preview = await service.ImportAsync(As("keeper"), classId, "asset,service,date,result\nDUP,annual,2026-11-02,pass", false);
+			preview.Rows.Single().Error.Should().Be("AssetAmbiguous", "the second asset with the tag is past the class page's 2,000 rows");
+			many.AddRange(Enumerable.Range(0, AssetLifecycleService.ExportAssetLimit).Select(i => Asset(Guid.NewGuid().ToString("D"), "MORE-" + i, null)));
+			(await FluentActions.Awaiting(() => service.ImportAsync(As("keeper"), classId, "asset,service,date,result\nEXT-5,annual,2026-11-02,pass", false))
+				.Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("ImportInventoryTooLarge");
+		}
+
+		[Test]
+		public void Csv_records_keep_quoted_line_breaks_and_mark_an_open_quote()
+		{
+			var records = AssetLifecycleService.ParseCsvRecords("a,b\r\n\r\n\"x,\"\"y\"\"\",z\n\"line one\nline two\",w\n\"open");
+			records.Select(r => r.Line).Should().Equal(1, 3, 4, 6);
+			records[1].Cells.Should().Equal("x,\"y\"", "z");
+			records[2].Cells.Should().Equal("line one\nline two", "w");
+			records[2].Unterminated.Should().BeFalse();
+			records[3].Unterminated.Should().BeTrue();
+		}
+
+		[Test]
+		public async Task An_import_keeps_a_quoted_line_break_in_its_field_and_never_commits_an_open_quote()
+		{
+			var service = Service();
+			var (classId, _) = await ExtinguishersAsync(service);
+			var csv = "asset,service,date,result,vendor\nEXT-001,annual,2026-11-02,pass,\"Acme\nFire\"\nEXT-002,annual,2026-11-02,pass,\"Open";
+			var preview = await service.ImportAsync(As("keeper"), classId, csv, false);
+			preview.Rows.Should().HaveCount(2, "the quoted line break does not split the row");
+			preview.Rows[0].Line.Should().Be(2); preview.Rows[0].Vendor.Should().Be("Acme\nFire"); preview.Rows[0].Error.Should().BeNull();
+			preview.Rows[1].Line.Should().Be(4); preview.Rows[1].Error.Should().Be("CsvUnterminated");
+			await service.ImportAsync(As("keeper"), classId, csv, true);
+			_rows.Rows.OfType<AssetServiceEvent>().Should().ContainSingle().Which.Vendor.Should().Be("Acme\nFire");
+		}
+
+		[Test]
+		public async Task A_cancelled_sweep_starts_no_further_writes()
+		{
+			var service = Service();
+			var (_, requirements) = await ExtinguishersAsync(service);
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Pass, PerformedOn = _now.AddDays(-28) });
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetB, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Pass, PerformedOn = _now.AddDays(-28) });
+			using var cancellation = new CancellationTokenSource();
+			_outbox.Setup(o => o.EnqueueAsync(Department, AssetLifecycleWorkflowPayload.Producer, It.IsAny<DomainEventEnvelope>(), It.IsAny<CancellationToken>()))
+				.Callback((int _, string _, DomainEventEnvelope e, CancellationToken _) => { _events.Add(e); if (e.Trigger == WorkflowTriggerEventType.AssetServiceDue) cancellation.Cancel(); })
+				.ReturnsAsync(() => new DomainEventOutboxEntry { DomainEventOutboxId = _events.Count });
+			var result = await service.SweepAsync(_now, cancellation.Token);
+			result.DueRaised.Should().Be(1, "the write in flight commits; the next state is not started");
+			_rows.Rows.OfType<AssetRequirementState>().Count(s => s.DueEmittedFor.HasValue).Should().Be(1);
 		}
 
 		[Test]

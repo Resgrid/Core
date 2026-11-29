@@ -46,10 +46,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			try
 			{
 				var type = new RmsPermitType { RmsPermitTypeId = input.PermitTypeId, Name = input.Name, Code = input.Code, Description = input.Description, DefaultValidityDays = input.DefaultValidityDays, RequiresPlanReview = input.RequiresPlanReview, FeeAmount = input.FeeAmount, ConditionsTemplate = input.ConditionsTemplate, IsActive = input.IsActive };
-				// The v4 contract has no hot work watch type field (M0425): keep the stored link, or a v4 save would clear it.
-				if (!string.IsNullOrWhiteSpace(input.PermitTypeId))
-					type.FireWatchTypeId = (await _permits.GetTypesAsync(DepartmentId, UserId, true)).FirstOrDefault(t => t.RmsPermitTypeId == input.PermitTypeId)?.FireWatchTypeId;
-				return Ok(Done(new PermitTypeResult { Data = RecordsRms5ApiMapper.ToPermitType(await _permits.SaveTypeAsync(DepartmentId, UserId, type, cancellationToken)), PageSize = 1 }));
+				// The v4 contract has no hot work watch type field (M0425): the service keeps the link stored in the row it loads, so a v4 save
+				// neither clears it nor puts back a link another administrator changed after this request started.
+				return Ok(Done(new PermitTypeResult { Data = RecordsRms5ApiMapper.ToPermitType(await _permits.SaveTypeKeepingWatchLinkAsync(DepartmentId, UserId, type, cancellationToken)), PageSize = 1 }));
 			}
 			catch (Exception ex) { return Fail(ex); }
 		}
@@ -100,6 +99,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				// The v4 contract has no hot work fields (M0425): keep the stored work area, operator and authorizer, or a v4 edit would clear them.
 				var stored = string.IsNullOrWhiteSpace(input.PermitId) ? null : (await _permits.GetAsync(DepartmentId, UserId, input.PermitId))?.Permit;
 				if (stored != null) { permit.WorkArea = stored.WorkArea; permit.OperatorUserId = stored.OperatorUserId; permit.AuthorizedByUserId = stored.AuthorizedByUserId; }
+				// Those values come from this read: a client that sends no version is held to it, so an edit committed in between is refused
+				// ("changed since it was loaded") instead of overwritten with this read's hot work fields.
+				if (stored != null && permit.RowVersion == 0) permit.RowVersion = stored.RowVersion;
 				return Ok(Done(new PermitSavedResult { Data = RecordsRms5ApiMapper.ToPermit(await _permits.UpdateAsync(DepartmentId, UserId, permit, cancellationToken)), PageSize = 1 }));
 			}
 			catch (Exception ex) { return Fail(ex); }

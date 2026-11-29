@@ -4121,4 +4121,7 @@
   <data name="W.equipment.due.Failed" xml:space="preserve">
     <value>فاشل</value>
   </data>
+  <data name="W.equipment.due.Incomplete" xml:space="preserve">
+    <value>تحتوي بعض الفئات على أصول أكثر من أن تُحصى هنا. افتح قائمة الاستحقاق الكاملة.</value>
+  </data>
 </root>

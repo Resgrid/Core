@@ -31,7 +31,7 @@ namespace Resgrid.Services.Dashboard.Widgets.Readiness
 		}
 	}
 
-	/// <summary>equipment.due (Industrial ERT G11 MR1): IAssetLifecycleService.DueAsync counts under the viewer's inventory rights.</summary>
+	/// <summary>equipment.due (Industrial ERT G11 MR1): IAssetLifecycleService.DueReportAsync counts under the viewer's inventory rights.</summary>
 	[DashboardWidget("equipment.due")]
 	public class EquipmentDueWidgetProvider : IDashboardWidgetDataProvider
 	{
@@ -44,7 +44,10 @@ namespace Resgrid.Services.Dashboard.Widgets.Readiness
 			// A refusal becomes the widget's forbidden / not-found / protected state and any other failure (an inventory read) its error state,
 			// never an empty "no classes" result.
 			var classes = await ReadinessWidgetSupport.WorkOrdersAsync(() => _lifecycle.ClassesAsync(actor));
-			var due = await ReadinessWidgetSupport.WorkOrdersAsync(() => _lifecycle.DueAsync(actor));
+			// The counts come from every asset (the report read): a class past that read would make them look smaller than they are, so the
+			// widget says so instead of showing partial totals.
+			var (due, complete) = await ReadinessWidgetSupport.WorkOrdersAsync(() => _lifecycle.DueReportAsync(actor));
+			if (!complete) throw new DashboardWidgetStateException(DashboardWidgetErrorCodes.Failed, "W.equipment.due.Incomplete");
 			return new EquipmentDueWidgetData
 			{
 				Classes = classes.Count, DueSoon = due.Count(d => d.Status == Resgrid.Model.Readiness.AssetDueStatus.DueSoon),

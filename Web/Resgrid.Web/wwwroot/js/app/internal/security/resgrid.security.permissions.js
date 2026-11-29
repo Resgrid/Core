@@ -29,6 +29,19 @@ var resgrid;
             function permissionNotSaved() {
                 resgrid.common.notifications.showError('Permission Not Saved', 'The permission change could not be saved. Reload the page and try again.');
             }
+            // Writes for one permission type go out one at a time, in the order the controls changed. Two quick changes
+            // sent together can commit in either order, leaving the earlier choice stored while the control shows the later
+            // one; queued, the last selection is always the last write. Different types still save independently.
+            var permissionWrites = {};
+            function savePermission(options) {
+                var match = /[?&]type=(\d+)/.exec(options.url);
+                var key = match ? match[1] : options.url;
+                var previous = permissionWrites[key] || $.Deferred().resolve().promise();
+                var send = function () { return $.ajax(options); };
+                var next = previous.then(send, send);
+                permissionWrites[key] = next;
+                return next;
+            }
             // lockValue (optional) returns the row's current LockToGroup so a role change does not
             // silently reset the group lock; rows without a lock checkbox omit it.
             function initPermRoles(selector, permType, lockValue) {
@@ -44,7 +57,7 @@ var resgrid;
                 $(selector).on('change', function () {
                     var url = resgrid.absoluteBaseUrl + '/User/Security/SetPermissionData?type=' + permType + '&data=' + encodeURIComponent(($(selector).val() || []).join(','));
                     if (typeof lockValue === 'function') { url += '&lockToGroup=' + lockValue(); }
-                    $.ajax({
+                    savePermission({
                         url: url,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -79,7 +92,7 @@ var resgrid;
                 resgrid.common.analytics.track('Security Permissions');
                 $('#AddUsers').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=0&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -88,7 +101,7 @@ var resgrid;
                 });
                 $('#RemoveUsers').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=1&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -105,7 +118,7 @@ var resgrid;
                         $('#callCreateNoRolesSpan').show();
                         $('#callCreateRolesDiv').hide();
                     }
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=2&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -123,7 +136,7 @@ var resgrid;
                 }
                 $('#CreateTraining').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=3&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -149,7 +162,7 @@ var resgrid;
                 initPermRoles("#trainingCreateRoles", 3);
                 $('#CreateDocument').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=4&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -175,7 +188,7 @@ var resgrid;
                 initPermRoles("#documentCreateRoles", 4);
                 $('#CreateCalendarEntry').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=5&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -201,7 +214,7 @@ var resgrid;
                 initPermRoles("#calendarEntiresCreateRoles", 5);
                 $('#CreateNote').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=6&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -227,7 +240,7 @@ var resgrid;
                 initPermRoles("#noteCreateRoles", 6);
                 $('#CreateLog').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=7&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -256,7 +269,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#DeleteLog').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=27&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -284,7 +297,7 @@ var resgrid;
 
                 $('#CreateShift').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=8&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -310,7 +323,7 @@ var resgrid;
                 initPermRoles("#shiftCreateRoles", 8);
                 $('#ViewPersonalInfo').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=9&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -336,7 +349,7 @@ var resgrid;
                 initPermRoles("#personalInfoRoles", 9);
                 $('#AdjustInventory').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=10&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -362,7 +375,7 @@ var resgrid;
                 initPermRoles("#adjustInventoryRoles", 10);
                 $('#ViewPersonnelLocation').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=11&perm=' + val + '&lockToGroup=' + $('#LockViewPersonneLocationToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -387,7 +400,7 @@ var resgrid;
                 }
                 initPermRoles("#viewPersonnelLocationRoles", 11, function () { return $('#LockViewPersonneLocationToGroup').is(':checked'); });
                 $('#LockViewPersonneLocationToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=11&perm=' + $('#ViewPersonnelLocation').val() + '&lockToGroup=' + $('#LockViewPersonneLocationToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -398,7 +411,7 @@ var resgrid;
                 // View unit location
                 $('#ViewUnitLocation').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=12&perm=' + val + '&lockToGroup=' + $('#LockViewUnitLocationToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -423,7 +436,7 @@ var resgrid;
                 }
                 initPermRoles("#viewUnitLocationsRoles", 12, function () { return $('#LockViewUnitLocationToGroup').is(':checked'); });
                 $('#LockViewUnitLocationToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=12&perm=' + $('#ViewUnitLocation').val() + '&lockToGroup=' + $('#LockViewUnitLocationToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -435,7 +448,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#CreateMessage').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=13&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -466,7 +479,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ViewGroupsUsers').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=14&perm=' + val + '&lockToGroup=' + $('#LockViewGroupsUsersToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -490,7 +503,7 @@ var resgrid;
                     $('#viewUsersRolesDiv').hide();
                 }
                 $('#LockViewGroupsUsersToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=14&perm=' + $('#ViewGroupsUsers').val() + '&lockToGroup=' + $('#LockViewGroupsUsersToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -505,7 +518,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#DeleteCall').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=15&perm=' + val + '&lockToGroup=' + $('#LockDeleteCallToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -530,7 +543,7 @@ var resgrid;
                 }
                 initPermRoles("#deleteCallsRoles", 15, function () { return $('#LockDeleteCallToGroup').is(':checked'); });
                 $('#LockDeleteCallToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=15&perm=' + $('#DeleteCall').val() + '&lockToGroup=' + $('#LockDeleteCallToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -543,7 +556,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#CloseCall').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=16&perm=' + val + '&lockToGroup=' + $('#LockCloseCallToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -568,7 +581,7 @@ var resgrid;
                 }
                 initPermRoles("#closeCallsRoles", 16, function () { return $('#LockCloseCallToGroup').is(':checked'); });
                 $('#LockCloseCallToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=16&perm=' + $('#CloseCall').val() + '&lockToGroup=' + $('#LockCloseCallToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -581,7 +594,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#AddCallData').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=17&perm=' + val + '&lockToGroup=' + $('#LockAddCallDataToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -606,7 +619,7 @@ var resgrid;
                 }
                 initPermRoles("#addCallDataRoles", 17, function () { return $('#LockAddCallDataToGroup').is(':checked'); });
                 $('#LockAddCallDataToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=17&perm=' + $('#AddCallData').val() + '&lockToGroup=' + $('#LockAddCallDataToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -619,7 +632,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ViewGroupsUnits').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=18&perm=' + val + '&lockToGroup=' + $('#LockViewGroupsUnitsToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -644,7 +657,7 @@ var resgrid;
                 }
                 initPermRoles("#viewUnitsRoles", 18, function () { return $('#LockViewGroupsUnitsToGroup').is(':checked'); });
                 $('#LockViewGroupsUnitsToGroup').change(function () {
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=18&perm=' + $('#ViewGroupsUnits').val() + '&lockToGroup=' + $('#LockViewGroupsUnitsToGroup').is(':checked'),
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -658,7 +671,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ViewContacts').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=20&perm=' + val + '&lockToGroup=false',
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -689,7 +702,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#EditContacts').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=19&perm=' + val + '&lockToGroup=false',
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -720,7 +733,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#DeleteContacts').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=21&perm=' + val + '&lockToGroup=false',
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -750,7 +763,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#CreateWorkflow').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=22&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -777,7 +790,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ManageWorkflowCredentials').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=23&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -804,7 +817,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ViewWorkflowRuns').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=24&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -831,7 +844,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#UseCalendarSync').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=28&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -859,7 +872,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#DispatchAppLogin').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=29&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -887,7 +900,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#CommandAppLogin').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=30&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -915,7 +928,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#AssignTraining').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=126&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -942,7 +955,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#DeleteTraining').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=127&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -969,7 +982,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#AuthorProtocols').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=128&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -996,7 +1009,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ApproveProtocols').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=129&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -1023,7 +1036,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ManageProtocolAcknowledgments').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=130&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -1050,7 +1063,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ManageCourses').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=132&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -1077,7 +1090,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#GradeAssessments').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=133&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -1104,7 +1117,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ReviewDispatchCases').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=134&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -1131,7 +1144,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#RecordTrainingCompletions').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=135&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -1158,7 +1171,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ManageContentSets').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=136&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -1185,7 +1198,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ManageFireProtection').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=137&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -1212,7 +1225,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#RecordInventoryUsage').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=138&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -1239,7 +1252,7 @@ var resgrid;
                 ////////////////////////////////////////////////////////
                 $('#ViewCommandBoards').change(function () {
                     var val = this.value;
-                    $.ajax({
+                    savePermission({
                         url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=125&perm=' + val,
                         type: 'POST',
                         headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -1280,7 +1293,7 @@ var resgrid;
                         }
                     };
                     $(p.sel).change(function () {
-                        $.ajax({
+                        savePermission({
                             url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=' + p.type + '&perm=' + this.value,
                             type: 'POST',
                             headers: { 'RequestVerificationToken': antiForgeryToken() }
@@ -1320,14 +1333,14 @@ var resgrid;
                         }
                     };
                     var postAction = function () {
-                        return $.ajax({
+                        return savePermission({
                             url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=' + type + '&perm=' + $(sel).val() + '&lockToGroup=' + lockValue(),
                             type: 'POST',
                             headers: { 'RequestVerificationToken': antiForgeryToken() }
                         });
                     };
                     var postRoles = function () {
-                        return $.ajax({
+                        return savePermission({
                             url: resgrid.absoluteBaseUrl + '/User/Security/SetPermissionData?type=' + type + '&data=' + encodeURIComponent(($(roles).val() || []).join(',')) + '&lockToGroup=' + lockValue(),
                             type: 'POST',
                             headers: { 'RequestVerificationToken': antiForgeryToken() }

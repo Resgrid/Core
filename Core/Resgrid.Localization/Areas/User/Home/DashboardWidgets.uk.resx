@@ -4121,4 +4121,7 @@
   <data name="W.equipment.due.Failed" xml:space="preserve">
     <value>Не пройдено</value>
   </data>
+  <data name="W.equipment.due.Incomplete" xml:space="preserve">
+    <value>Деякі класи мають забагато активів, щоб порахувати їх тут. Відкрийте повний список термінів.</value>
+  </data>
 </root>

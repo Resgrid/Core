@@ -250,6 +250,15 @@ namespace Resgrid.Services
 			return users.Where(u => !string.IsNullOrWhiteSpace(u)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 		}
 
+		/// <summary>The ids that are active members of the department, in order (a configured supervisor, lead or watcher may have left).</summary>
+		private async Task<List<string>> ActiveMembersAsync(int departmentId, IEnumerable<string> userIds)
+		{
+			var active = new List<string>();
+			foreach (var userId in (userIds ?? Enumerable.Empty<string>()).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct(StringComparer.OrdinalIgnoreCase))
+				if (DepartmentMemberStateHelper.IsActiveMember(await _departments.GetDepartmentMemberAsync(userId, departmentId, true), departmentId)) active.Add(userId);
+			return active;
+		}
+
 		private async Task<List<string>> GroupMembersAsync(int departmentId, int? groupId)
 		{
 			if (!groupId.HasValue) return new List<string>();
@@ -317,7 +326,9 @@ namespace Resgrid.Services
 			var ended = await ListAllAsync<FireWatch>(departmentId, new { State = new[] { (int)FireWatchState.Closed, (int)FireWatchState.Cancelled } }, true);
 			counts.WatchesClosed = ended.Count(w => w.State == (int)FireWatchState.Closed && w.ClosedOn >= fromUtc && w.ClosedOn < toUtc);
 			var everyWatch = ended.Concat(watches);
-			var runningInInterval = everyWatch.Where(w => w.StartedOn < toUtc && (w.ClosedOn ?? now) >= fromUtc);
+			// Widened by the round clock tolerance: an offline round can be timed a few minutes before its watch started (or after it closed),
+			// and it still belongs to the interval its accepted time falls in. The final filter below is on that time.
+			var runningInInterval = everyWatch.Where(w => w.StartedOn.AddMinutes(-RoundClockBehindMinutes) < toUtc && (w.ClosedOn ?? now).AddMinutes(RoundClockAheadMinutes) >= fromUtc);
 			var inInterval = runningInInterval.Select(w => w.Id).ToList();
 			counts.RoundsRecorded = (await ListForAsync<FireWatchRound>(departmentId, inInterval, ids => new { FireWatchId = ids })).Count(r => r.PerformedOn >= fromUtc && r.PerformedOn < toUtc);
 			counts.RoundsMissed = (await ListForAsync<FireWatchEvent>(departmentId, inInterval, ids => new { FireWatchId = ids, Kind = (int)FireWatchEventKind.RoundMissed }))
@@ -396,15 +407,34 @@ namespace Resgrid.Services
 				|| impairment.ThresholdExceededOn.HasValue && impairment.State is (int)FireImpairmentState.Active or (int)FireImpairmentState.Suspended;
 			view.NeedsMeasure = view.OverThreshold && impairment.Measure == (int)FireImpairmentMeasure.None;
 			if (!string.IsNullOrWhiteSpace(impairment.FireWatchId)) view.Watch = await _rows.GetAsync<FireWatch>(actor.DepartmentId, impairment.FireWatchId);
+			var (shutOffFrom, restorationFrom) = NoticeWindows(view.Intervals);
 			foreach (var phase in new[] { FireNotificationPhase.ShutOff, FireNotificationPhase.Restoration })
 			{
 				if (phase == FireNotificationPhase.Restoration && impairment.State != (int)FireImpairmentState.Restored && impairment.State != (int)FireImpairmentState.Suspended) continue;
+				var from = phase == FireNotificationPhase.ShutOff ? shutOffFrom : restorationFrom;
 				foreach (var party in RequiredParties)
-					view.Requirements.Add(new FireNotificationRequirement { Party = party, Phase = phase, Done = view.Notifications.LastOrDefault(n => n.Party == (int)party && n.Phase == (int)phase) });
+					view.Requirements.Add(new FireNotificationRequirement
+					{
+						Party = party, Phase = phase,
+						Done = view.Notifications.LastOrDefault(n => n.Party == (int)party && n.Phase == (int)phase && (!from.HasValue || n.NotifiedOn >= from.Value))
+					});
 			}
 			view.Names = await NamesAsync(actor.DepartmentId, new[] { impairment.CoordinatorUserId, impairment.AuthorizedBy, impairment.RestoredBy, impairment.CreatedBy }
 				.Concat(view.Notifications.Select(n => n.CreatedBy)).Concat(view.Intervals.Select(i => i.EndedBy)));
 			return view;
+		}
+
+		/// <summary>
+		/// Which notices cover the current outage. Suspending and resuming starts a new out-of-service period, so a notice given for an earlier
+		/// one is not proof for this one: a shut-off notice counts when it was given after the system last came back into service (any notice,
+		/// an advance one included, for the first outage), and a restoration notice when it was given after the current outage began. Every
+		/// notice stays in the history.
+		/// </summary>
+		internal static (DateTime? ShutOffFrom, DateTime? RestorationFrom) NoticeWindows(IEnumerable<FireImpairmentInterval> intervals)
+		{
+			var ordered = (intervals ?? Enumerable.Empty<FireImpairmentInterval>()).OrderBy(i => i.StartedOn).ToList();
+			if (ordered.Count == 0) return (null, null);
+			return (ordered.Count > 1 ? ordered[^2].EndedOn : null, ordered[^1].StartedOn);
 		}
 
 		private static void ValidateImpairment(FireImpairmentInput input)

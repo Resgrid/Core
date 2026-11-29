@@ -79,16 +79,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> ExportRounds(string id) => Csv(FireProtectionDocuments.RoundsCsv(await _fire.WatchAsync(Actor, id), _strings, Time), "fire-watch-rounds-" + id + ".csv");
 
 		[HttpGet]
-		public async Task<IActionResult> ExportImpairments(bool closed = true)
+		public async Task<IActionResult> ExportImpairments(bool closed = true) =>
+			Csv(FireProtectionDocuments.ImpairmentsCsv(await AllPagesAsync(page => _fire.ImpairmentsAsync(Actor, closed, page)), _strings, Time), "impairments.csv");
+
+		/// <summary>
+		/// Every row of a paged list, read until its last page (a page holds PageSize rows plus one lookahead row that says another page
+		/// follows). The export is the whole register, never a silently cut prefix: past the service's page bound the read is refused instead.
+		/// </summary>
+		public static async Task<List<T>> AllPagesAsync<T>(Func<int, Task<List<T>>> readPage)
 		{
-			var rows = new List<FireImpairmentSummary>();
-			for (var page = 0; page < 200; page++)
+			var rows = new List<T>();
+			for (var page = 0; ; page++)
 			{
-				var batch = await _fire.ImpairmentsAsync(Actor, closed, page);
+				var batch = await readPage(page) ?? new List<T>();
 				rows.AddRange(batch.Take(Resgrid.Services.FireProtectionService.PageSize));
-				if (batch.Count <= Resgrid.Services.FireProtectionService.PageSize) break;
+				if (batch.Count <= Resgrid.Services.FireProtectionService.PageSize) return rows;
 			}
-			return Csv(FireProtectionDocuments.ImpairmentsCsv(rows, _strings, Time), "impairments.csv");
 		}
 
 		private FireProtectionActor Actor => new FireProtectionActor { DepartmentId = DepartmentId, UserId = UserId };
@@ -324,17 +330,23 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var view = await _fire.ImpairmentAsync(Actor, id);
 			if (!view.CanManage) throw new FireProtectionException(403, "PermissionRequired");
 			if (!string.IsNullOrWhiteSpace(view.Impairment.WorkOrderId)) return RedirectToAction("Detail", "WorkOrders", new { id = view.Impairment.WorkOrderId });
-			var asset = view.Systems.Select(s => s.InventoryAssetId).FirstOrDefault(a => !string.IsNullOrWhiteSpace(a));
-			var title = string.Format(_strings["RepairWorkOrderTitle"].Value, view.Impairment.Title);
-			var detail = await _orders.CreateAsync(new ChecklistActor { DepartmentId = DepartmentId, UserId = UserId, GrantToken = _grant.GrantToken }, new WorkOrderInput
+			var actor = new ChecklistActor { DepartmentId = DepartmentId, UserId = UserId, GrantToken = _grant.GrantToken };
+			// One request identity per impairment. If the link below failed after the order was created, the retry finds that order by the
+			// identity and finishes the link; rebuilding the request would be refused once the impairment's title or systems changed.
+			var requestId = RepairRequestId(DepartmentId, view.Impairment.Id);
+			var orderId = await _orders.OrderIdForRequestAsync(actor, requestId);
+			if (orderId == null)
 			{
-				// One request identity per impairment: if the link below failed after the order was created, a retry gets the same order back
-				// from the work-order request dedupe and finishes the link instead of creating a second order.
-				RequestId = RepairRequestId(DepartmentId, view.Impairment.Id), Type = WorkOrderType.Corrective, Priority = WorkOrderPriority.High, InventoryAssetId = asset,
-				Content = new WorkOrderContent { Title = title.Length > 200 ? title.Substring(0, 200) : title }
-			});
-			await _fire.LinkWorkOrderAsync(Actor, id, detail.Order.Id);
-			return RedirectToAction("Detail", "WorkOrders", new { id = detail.Order.Id });
+				var asset = view.Systems.Select(s => s.InventoryAssetId).FirstOrDefault(a => !string.IsNullOrWhiteSpace(a));
+				var title = string.Format(_strings["RepairWorkOrderTitle"].Value, view.Impairment.Title);
+				orderId = (await _orders.CreateAsync(actor, new WorkOrderInput
+				{
+					RequestId = requestId, Type = WorkOrderType.Corrective, Priority = WorkOrderPriority.High, InventoryAssetId = asset,
+					Content = new WorkOrderContent { Title = title.Length > 200 ? title.Substring(0, 200) : title }
+				})).Order.Id;
+			}
+			await _fire.LinkWorkOrderAsync(Actor, id, orderId);
+			return RedirectToAction("Detail", "WorkOrders", new { id = orderId });
 		}
 
 		/// <summary>The repair work order's request id for an impairment: a GUID derived from the department and the impairment.</summary>
@@ -458,6 +470,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpPost, ValidateAntiForgeryToken]
 		public async Task<IActionResult> SaveWatchType(FireWatchTypeInput input)
 		{
+			// Every field on this form binds when it is well formed (a blank optional role or group binds as null, without an error). A value
+			// that failed binding leaves null or the default instead: a mangled role id would clear the saved role and a blank number would
+			// save the input's default, so the save is refused rather than applied.
+			if (input == null || !ModelState.IsValid) throw new FireProtectionException(400, "InvalidInput");
 			await _fire.SaveWatchTypeAsync(Actor, input);
 			return RedirectToAction("WatchTypes");
 		}

@@ -10,6 +10,10 @@
     ViewData["Subtitle"] = L["Kind" + ((AssetClassKind)c.Kind)].Value;
     ViewData["AssetError"] = Model.Error ?? TempData["AssetLifecycleError"] as string;
     var selectedItems = c.ItemIds();
+    // Saved items the item list does not include stay selected (as their id), so saving the class never drops what the form could not show.
+    var unlistedItems = Resgrid.Web.Areas.User.Controllers.AssetLifecycleController.UnlistedSelections(Model.Items, selectedItems);
+    // The preview shows its first 500 rows and every row with a problem, so an error past row 500 is still visible.
+    var previewRows = Model.Import == null ? new List<AssetImportRow>() : Model.Import.Rows.Where((r, i) => i < 500 || r.Error != null).ToList();
     // One lookup per asset and requirement cell instead of a scan of every due row.
     var dueIndex = new Dictionary<(string, string), AssetDueRow>();
     foreach (var d in view.Due) { dueIndex.TryAdd((d.Asset.AssetId, d.Requirement.Id), d); }
@@ -30,6 +34,7 @@
 @await Html.PartialAsync("_Shell")
 
 <div class="wrapper wrapper-content rgw-page">
+    @if (!string.IsNullOrEmpty(Model.Notice)) { <div class="alert alert-success" role="status">@Model.Notice</div> }
     @if (view.Truncated) { <div class="alert alert-warning">@L["Truncated"]</div> }
     <div class="row">
         <div class="col-lg-8">
@@ -93,14 +98,19 @@
                         <div class="form-group"><label for="file">@L["ImportFile"]</label><input type="file" name="file" id="file" accept=".csv,text/csv" /></div>
                         <div class="form-group"><label for="csv">@L["ImportPaste"]</label><textarea name="csv" id="csv" class="form-control" rows="4">@Model.ImportCsv</textarea></div>
                         <button type="submit" class="btn btn-white btn-sm">@L["ImportPreview"]</button>
-                        @if (Model.Import != null && Model.Import.Valid > 0) { <button type="submit" name="commit" value="true" class="btn btn-primary btn-sm">@string.Format(L["ImportCommit"].Value, Model.Import.Valid)</button> }
+                        @if (Model.Import != null && Model.Import.Valid > 0)
+                        {
+                            <input type="hidden" name="previewDigest" value="@Model.ImportDigest" />
+                            <button type="submit" name="commit" value="true" class="btn btn-primary btn-sm">@string.Format(L["ImportCommit"].Value, Model.Import.Valid)</button>
+                        }
                     </form>
                     @if (Model.Import != null)
                     {
                         <p class="m-t-sm">@string.Format(L["ImportSummary"].Value, Model.Import.Valid, Model.Import.Invalid)</p>
+                        @if (Model.Import.Rows.Count > 500) { <p class="text-muted">@string.Format(L["ImportPreviewShown"].Value, Model.Import.Rows.Count)</p> }
                         <div class="table-responsive"><table class="table table-condensed">
                             <thead><tr><th>@L["Line"]</th><th>@L["Asset"]</th><th>@L["Requirement"]</th><th>@L["PerformedOn"]</th><th>@L["Result"]</th><th>@L["Problem"]</th></tr></thead>
-                            <tbody>@foreach (var row in Model.Import.Rows.Take(500)) { <tr class="@(row.Error != null ? "danger" : null)"><td>@row.Line</td><td>@row.AssetKey</td><td>@row.RequirementCode</td><td>@time.Date(row.PerformedOn)</td><td>@(row.Result.HasValue ? L["Result" + row.Result].Value : "")</td><td>@(row.Error == null ? "" : L["Error" + row.Error].Value)</td></tr> }</tbody>
+                            <tbody>@foreach (var row in previewRows) { <tr class="@(row.Error != null ? "danger" : null)"><td>@row.Line</td><td>@row.AssetKey</td><td>@row.RequirementCode</td><td>@time.Date(row.PerformedOn)</td><td>@(row.Result.HasValue ? L["Result" + row.Result].Value : "")</td><td>@(row.Error == null ? "" : L["Error" + row.Error].Value)</td></tr> }</tbody>
                         </table></div>
                     }
                 </div>
@@ -144,7 +154,7 @@
                             <input type="hidden" name="Id" value="@c.Id" />
                             <div class="form-group"><label for="Name">@L["Name"]</label><input name="Name" id="Name" value="@c.Name" class="form-control" maxlength="200" required /></div>
                             <div class="form-group"><label for="Kind">@L["Kind"]</label><select name="Kind" id="Kind" class="form-control">@foreach (var kind in Enum.GetValues<AssetClassKind>()) { <option value="@kind" selected="@(c.Kind == (int)kind)">@L["Kind" + kind]</option> }</select></div>
-                            <div class="form-group"><label for="ItemIds">@L["InventoryItems"]</label><select name="ItemIds" id="ItemIds" class="form-control" multiple size="6">@foreach (var item in Model.Items) { <option value="@item.Id" selected="@selectedItems.Contains(item.Id)">@Name(item)</option> }</select></div>
+                            <div class="form-group"><label for="ItemIds">@L["InventoryItems"]</label><select name="ItemIds" id="ItemIds" class="form-control" multiple size="6">@foreach (var item in Model.Items) { <option value="@item.Id" selected="@selectedItems.Contains(item.Id)">@Name(item)</option> }@foreach (var id in unlistedItems) { <option value="@id" selected>@string.Format(L["ItemNotListed"].Value, id)</option> }</select></div>
                             <div class="checkbox"><label><input type="checkbox" name="IsActive" value="true" checked="@c.IsActive" /> @L["Active"]</label><input type="hidden" name="IsActive" value="false" /></div>
                             <button type="submit" class="btn btn-primary btn-sm">@L["Save"]</button>
                         </form>

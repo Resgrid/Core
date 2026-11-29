@@ -75,24 +75,36 @@ namespace Resgrid.Services
 			return saved;
 		}
 
-		public async Task<Permission> SetPermissionActionAsync(int departmentId, string userId, PermissionTypes type, PermissionActions action, string dataIfNew, bool lockToGroup,
-			CancellationToken cancellationToken = default(CancellationToken))
+		public Task<Permission> SetPermissionActionAsync(int departmentId, string userId, PermissionTypes type, PermissionActions action, string dataIfNew, bool? lockToGroup,
+			bool lockIfNew, CancellationToken cancellationToken = default(CancellationToken))
 		{
 			// The action and the roles have separate controls and endpoints; a whole-row save from either would put back the value of the
-			// other it read before a concurrent save of that control committed. An existing row changes only its own column here.
-			if (await _permissionsRepository.UpdatePermissionActionAsync(departmentId, (int)type, (int)action, lockToGroup, userId, DateTime.UtcNow) == 0)
-				return await SetPermissionForDepartmentAsync(departmentId, userId, type, action, dataIfNew, lockToGroup, cancellationToken);
-
-			return await ScopedSavedAsync(departmentId, type);
+			// other it read before a concurrent save of that control committed. An existing row changes only its own column here (and the
+			// group lock only when the request sets it).
+			return ScopedSaveAsync(departmentId, type,
+				() => _permissionsRepository.UpdatePermissionActionAsync(departmentId, (int)type, (int)action, lockToGroup, userId, DateTime.UtcNow),
+				() => SetPermissionForDepartmentAsync(departmentId, userId, type, action, dataIfNew, lockToGroup ?? lockIfNew, cancellationToken));
 		}
 
-		public async Task<Permission> SetPermissionRolesAsync(int departmentId, string userId, PermissionTypes type, PermissionActions actionIfNew, string data, bool lockToGroup,
-			CancellationToken cancellationToken = default(CancellationToken))
+		public Task<Permission> SetPermissionRolesAsync(int departmentId, string userId, PermissionTypes type, PermissionActions actionIfNew, string data, bool? lockToGroup,
+			bool lockIfNew, CancellationToken cancellationToken = default(CancellationToken))
 		{
-			if (await _permissionsRepository.UpdatePermissionDataAsync(departmentId, (int)type, data, lockToGroup, userId, DateTime.UtcNow) == 0)
-				return await SetPermissionForDepartmentAsync(departmentId, userId, type, actionIfNew, data, lockToGroup, cancellationToken);
+			return ScopedSaveAsync(departmentId, type,
+				() => _permissionsRepository.UpdatePermissionDataAsync(departmentId, (int)type, data, lockToGroup, userId, DateTime.UtcNow),
+				() => SetPermissionForDepartmentAsync(departmentId, userId, type, actionIfNew, data, lockToGroup ?? lockIfNew, cancellationToken));
+		}
 
-			return await ScopedSavedAsync(departmentId, type);
+		/// <summary>
+		/// A column-scoped save: the scoped update of an existing row, or the whole row when the department has none yet. A first save that
+		/// finds the row inserted by a concurrent first save (between its scoped update and its read) changes only its own column too,
+		/// rather than writing the whole row with this request's defaults for the other control.
+		/// </summary>
+		private async Task<Permission> ScopedSaveAsync(int departmentId, PermissionTypes type, Func<Task<int>> scopedUpdate, Func<Task<Permission>> wholeRow)
+		{
+			if (await scopedUpdate() > 0 || await GetPermissionByDepartmentTypeAsync(departmentId, type) != null && await scopedUpdate() > 0)
+				return await ScopedSavedAsync(departmentId, type);
+
+			return await wholeRow();
 		}
 
 		/// <summary>The row as stored after a column-scoped update (both columns current), with the same side effect a whole-row save has.</summary>

@@ -147,4 +147,11 @@
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Ein Textfeld ist zu lang.</value></data>
   <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>Sie können diese Inventarartikel nicht sehen.</value></data>
   <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>Das Inventar konnte nicht gelesen werden.</value></data>
+  <data name="ErrorImportInventoryTooLarge" xml:space="preserve"><value>Diese Klasse hat mehr Anlagen, als ein Import abgleichen kann (20.000). Teilen Sie die Klasse vor dem Import auf.</value></data>
+  <data name="ErrorCsvUnterminated" xml:space="preserve"><value>Ein Feld in Anführungszeichen ist nicht geschlossen, daher wurde diese Zeile nicht gelesen.</value></data>
+  <data name="ImportPreviewChanged" xml:space="preserve"><value>Der Importtext hat sich seit der Vorschau geändert. Prüfen Sie die neue Vorschau und importieren Sie dann.</value></data>
+  <data name="ImportNothingCommitted" xml:space="preserve"><value>Es wurde nichts importiert: Keine Zeile ist mehr gültig. Prüfen Sie die Probleme unten.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>{0} Zeilen importiert; {1} bereits erfasst, {2} abgelehnt.</value></data>
+  <data name="ImportPreviewShown" xml:space="preserve"><value>Angezeigt werden die ersten 500 Zeilen und jede Zeile mit einem Problem ({0} Zeilen in der Datei).</value></data>
+  <data name="ItemNotListed" xml:space="preserve"><value>{0} (nicht in der Artikelliste)</value></data>
 </root>

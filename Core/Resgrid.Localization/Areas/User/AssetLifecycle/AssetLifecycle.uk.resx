@@ -147,4 +147,11 @@
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Текстове поле задовге.</value></data>
   <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>Ви не можете переглядати ці позиції інвентарю.</value></data>
   <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>Не вдалося прочитати інвентар.</value></data>
+  <data name="ErrorImportInventoryTooLarge" xml:space="preserve"><value>У цьому класі більше активів, ніж імпорт може зіставити (20 000). Розділіть клас перед імпортом.</value></data>
+  <data name="ErrorCsvUnterminated" xml:space="preserve"><value>Поле в лапках не закрито, тому цей рядок не прочитано.</value></data>
+  <data name="ImportPreviewChanged" xml:space="preserve"><value>Текст імпорту змінився після попереднього перегляду. Перегляньте новий попередній перегляд, а потім імпортуйте.</value></data>
+  <data name="ImportNothingCommitted" xml:space="preserve"><value>Нічого не імпортовано: жоден рядок більше не дійсний. Перегляньте проблеми нижче.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>Імпортовано рядків: {0}; уже записано: {1}, відхилено: {2}.</value></data>
+  <data name="ImportPreviewShown" xml:space="preserve"><value>Показано перші 500 рядків і кожен рядок із проблемою (рядків у файлі: {0}).</value></data>
+  <data name="ItemNotListed" xml:space="preserve"><value>{0} (немає в списку позицій)</value></data>
 </root>

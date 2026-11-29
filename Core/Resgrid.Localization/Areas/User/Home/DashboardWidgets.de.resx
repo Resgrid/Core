@@ -4121,4 +4121,7 @@
   <data name="W.equipment.due.Failed" xml:space="preserve">
     <value>Nicht bestanden</value>
   </data>
+  <data name="W.equipment.due.Incomplete" xml:space="preserve">
+    <value>Einige Klassen haben zu viele Anlagen, um sie hier zu zählen. Öffnen Sie die vollständige Fälligkeitsliste.</value>
+  </data>
 </root>

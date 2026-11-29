@@ -192,6 +192,13 @@ namespace Resgrid.Services
 		private static string Fingerprint(WorkOrderInput input) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(new { input.Type, input.Priority, input.TargetUnitId, input.TargetGroupId, input.InventoryAssetId, input.DueOn, input.Content })
 			+ (input.SetUnitOutOfService ? "|unit-out-of-service" : ""))));
 		public Task<WorkOrderDetail> CreateAsync(ChecklistActor actor, WorkOrderInput input) => CreateAsync(actor, input, null);
+		public async Task<string> OrderIdForRequestAsync(ChecklistActor actor, string requestId)
+		{
+			await _authorization.RequireMemberAsync(actor);
+			if (!Guid.TryParseExact(requestId, "D", out _)) return null;
+			var row = await _store.RequestAsync(actor.DepartmentId, requestId);
+			return row == null || row.IsDeleted || !(await _authorization.ScopeAsync(actor)).Allows(row) ? null : row.Id;
+		}
 		private async Task<WorkOrderDetail> CreateAsync(ChecklistActor actor, WorkOrderInput input, string previewCurrency)
 		{
 			if (input?.Content?.Approval != null) throw new WorkOrderException(400, "InvalidInput");

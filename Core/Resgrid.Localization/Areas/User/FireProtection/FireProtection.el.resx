@@ -269,7 +269,7 @@
   <data name="ErrorReadinessProRequired" xml:space="preserve"><value>Απαιτείται Readiness Pro.</value></data>
   <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>Η αναμενόμενη αποκατάσταση είναι πριν από την προγραμματισμένη έναρξη.</value></data>
   <data name="ErrorRoleNotFound" xml:space="preserve"><value>Ο ρόλος δεν βρέθηκε.</value></data>
-  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>Αυτός ο τύπος πυροφύλαξης απαιτεί σάρωση: προσθέστε τουλάχιστον ένα σημείο ελέγχου με ετικέτα στην πυροφύλαξη.</value></data>
+  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>Αυτός ο τύπος πυροφύλαξης απαιτεί σάρωση: κάθε σημείο ελέγχου πρέπει να έχει ετικέτα και η πυροφύλαξη χρειάζεται τουλάχιστον ένα.</value></data>
   <data name="ErrorScanRequired" xml:space="preserve"><value>Σαρώστε κάθε σημείο ελέγχου με ετικέτα για αυτή την περιπολία.</value></data>
   <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>Η έναρξη της πυροφύλαξης πρέπει να είναι εντός των τελευταίων 24 ωρών και όχι στο μέλλον.</value></data>
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Ένα πεδίο κειμένου είναι πολύ μεγάλο.</value></data>

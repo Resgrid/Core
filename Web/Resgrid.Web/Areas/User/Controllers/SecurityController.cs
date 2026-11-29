@@ -469,7 +469,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// changes) and, when the request leaves the lock out, the saved group lock, so neither control clears the other.
 			// An existing row changes only its action column, so a roles save that commits meanwhile is not put back.
 			var result = await _permissionsService.SetPermissionActionAsync(DepartmentId, UserId, permissionType, (PermissionActions)perm,
-				effective?.Data, ResolveLockToGroup(entry, lockToGroup, effective));
+				effective?.Data, PostedLockToGroup(entry, lockToGroup), ResolveLockToGroup(entry, lockToGroup, effective));
 
 			PublishPermissionChange(permissionType, before, result);
 
@@ -503,7 +503,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// An existing row changes only its roles column (the action above applies only to a row saved for the first time), so an
 			// action save that commits meanwhile is not replaced with the action this request read.
 			var result = await _permissionsService.SetPermissionRolesAsync(DepartmentId, UserId, permissionType, (PermissionActions)action,
-				roleIds, ResolveLockToGroup(entry, lockToGroup, effective));
+				roleIds, PostedLockToGroup(entry, lockToGroup), ResolveLockToGroup(entry, lockToGroup, effective));
 
 			PublishPermissionChange(permissionType, before, result);
 
@@ -549,6 +549,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		/// </summary>
 		private static bool ResolveLockToGroup(PermissionScreenEntry entry, bool? posted, Permission effective) =>
 			entry.LockToGroupOffered && (posted ?? PermissionScreenCatalog.CurrentLock(entry, effective));
+
+		/// <summary>
+		/// The group lock an existing row's column-scoped save writes: the posted value, or null (keep the stored lock) when the request left
+		/// it out, so the lock this request read is never put back over one a concurrent save committed. A row type that offers no lock is
+		/// always written unlocked, as the whole-row save does.
+		/// </summary>
+		private static bool? PostedLockToGroup(PermissionScreenEntry entry, bool? posted) => entry.LockToGroupOffered ? posted : false;
 
 		/// <summary>
 		/// The roles picker posts department role ids joined with commas. Anything else would make the claim chain's

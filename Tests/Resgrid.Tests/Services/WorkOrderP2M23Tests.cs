@@ -467,6 +467,18 @@ namespace Resgrid.Tests.Services
             var run = Audits(AuditLogTypes.WorkOrderAssetServiceSetup).Single();
             run.Successful.Should().BeFalse(); JObject.Parse(run.Data)["Completed"]!.Value<bool>().Should().BeFalse();
         }
+        [Test]
+        public async Task WE1_a_run_whose_schedules_failed_is_audited_as_completed_but_not_successful()
+        {
+            // PR #595: a schedule save refused with a non-validation error counted in Failed, but the run's audit row still said Successful.
+            AssetCatalog((Guid.NewGuid().ToString("D"), Resgrid.Model.Inventories.InventoryAssetStatus.InService));
+            _auth.Setup(a => a.ValidateTargetAsync(It.IsAny<ChecklistActor>(), It.IsAny<WorkOrderInput>())).ThrowsAsync(new WorkOrderException(404, "AssetNotFound"));
+            var result = await _service.SetupAssetServiceAsync(_actor, ExtinguisherService());
+            result.Failed.Should().Be(2); result.Created.Should().Be(0);
+            var run = Audits(AuditLogTypes.WorkOrderAssetServiceSetup).Single();
+            run.Successful.Should().BeFalse("no schedule was created");
+            JObject.Parse(run.Data)["Completed"]!.Value<bool>().Should().BeTrue("the run itself got to the end");
+        }
         [TestCase(AssetServicePreset.AnnualMaintenance, 1)]
         [TestCase(AssetServicePreset.SixYearMaintenance, 6)]
         [TestCase(AssetServicePreset.HydrostaticFiveYear, 5)]

@@ -147,4 +147,11 @@
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Ένα πεδίο κειμένου είναι πολύ μεγάλο.</value></data>
   <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>Δεν μπορείτε να δείτε αυτά τα είδη αποθέματος.</value></data>
   <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση του αποθέματος.</value></data>
+  <data name="ErrorImportInventoryTooLarge" xml:space="preserve"><value>Αυτή η κατηγορία έχει περισσότερα στοιχεία από όσα μπορεί να αντιστοιχίσει μια εισαγωγή (20.000). Χωρίστε την κατηγορία πριν από την εισαγωγή.</value></data>
+  <data name="ErrorCsvUnterminated" xml:space="preserve"><value>Ένα πεδίο σε εισαγωγικά δεν έχει κλείσει, οπότε αυτή η γραμμή δεν διαβάστηκε.</value></data>
+  <data name="ImportPreviewChanged" xml:space="preserve"><value>Το κείμενο εισαγωγής άλλαξε από την προεπισκόπηση. Ελέγξτε τη νέα προεπισκόπηση και μετά κάντε εισαγωγή.</value></data>
+  <data name="ImportNothingCommitted" xml:space="preserve"><value>Δεν έγινε εισαγωγή: καμία γραμμή δεν είναι πλέον έγκυρη. Δείτε τα προβλήματα παρακάτω.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>Εισήχθησαν {0} γραμμές· {1} είχαν ήδη καταγραφεί, {2} απορρίφθηκαν.</value></data>
+  <data name="ImportPreviewShown" xml:space="preserve"><value>Εμφανίζονται οι πρώτες 500 γραμμές και κάθε γραμμή με πρόβλημα ({0} γραμμές στο αρχείο).</value></data>
+  <data name="ItemNotListed" xml:space="preserve"><value>{0} (δεν υπάρχει στη λίστα ειδών)</value></data>
 </root>

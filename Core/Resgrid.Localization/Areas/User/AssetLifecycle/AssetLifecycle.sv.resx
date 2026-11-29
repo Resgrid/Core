@@ -147,4 +147,11 @@
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Ett textfält är för långt.</value></data>
   <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>Du kan inte se de här inventarieartiklarna.</value></data>
   <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>Inventarierna kunde inte läsas.</value></data>
+  <data name="ErrorImportInventoryTooLarge" xml:space="preserve"><value>Den här klassen har fler tillgångar än en import kan matcha mot (20 000). Dela klassen innan du importerar.</value></data>
+  <data name="ErrorCsvUnterminated" xml:space="preserve"><value>Ett fält inom citattecken är inte stängt, så raden lästes inte.</value></data>
+  <data name="ImportPreviewChanged" xml:space="preserve"><value>Importtexten har ändrats sedan förhandsgranskningen. Granska den nya förhandsgranskningen och importera sedan.</value></data>
+  <data name="ImportNothingCommitted" xml:space="preserve"><value>Inget importerades: ingen rad är giltig längre. Granska problemen nedan.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>{0} rader importerade; {1} redan registrerade, {2} avvisade.</value></data>
+  <data name="ImportPreviewShown" xml:space="preserve"><value>Visar de första 500 raderna och varje rad med ett problem ({0} rader i filen).</value></data>
+  <data name="ItemNotListed" xml:space="preserve"><value>{0} (finns inte i artikellistan)</value></data>
 </root>

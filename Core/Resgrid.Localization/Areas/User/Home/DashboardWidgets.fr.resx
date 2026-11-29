@@ -4121,4 +4121,7 @@
   <data name="W.equipment.due.Failed" xml:space="preserve">
     <value>Non conforme</value>
   </data>
+  <data name="W.equipment.due.Incomplete" xml:space="preserve">
+    <value>Certaines classes comptent trop d’équipements pour être comptées ici. Ouvrez la liste complète des échéances.</value>
+  </data>
 </root>

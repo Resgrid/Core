@@ -147,4 +147,11 @@
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Pole tekstowe jest za długie.</value></data>
   <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>Nie możesz wyświetlić tych pozycji inwentarza.</value></data>
   <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>Nie udało się odczytać inwentarza.</value></data>
+  <data name="ErrorImportInventoryTooLarge" xml:space="preserve"><value>Ta klasa ma więcej zasobów, niż import może dopasować (20 000). Podziel klasę przed importem.</value></data>
+  <data name="ErrorCsvUnterminated" xml:space="preserve"><value>Pole w cudzysłowie nie zostało zamknięte, więc ten wiersz nie został odczytany.</value></data>
+  <data name="ImportPreviewChanged" xml:space="preserve"><value>Tekst importu zmienił się od podglądu. Sprawdź nowy podgląd, a następnie zaimportuj.</value></data>
+  <data name="ImportNothingCommitted" xml:space="preserve"><value>Nic nie zaimportowano: żaden wiersz nie jest już prawidłowy. Sprawdź problemy poniżej.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>Zaimportowane wiersze: {0}; już zarejestrowane: {1}, odrzucone: {2}.</value></data>
+  <data name="ImportPreviewShown" xml:space="preserve"><value>Pokazano pierwsze 500 wierszy i każdy wiersz z problemem (wierszy w pliku: {0}).</value></data>
+  <data name="ItemNotListed" xml:space="preserve"><value>{0} (brak na liście pozycji)</value></data>
 </root>

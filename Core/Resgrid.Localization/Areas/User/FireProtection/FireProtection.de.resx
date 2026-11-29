@@ -269,7 +269,7 @@
   <data name="ErrorReadinessProRequired" xml:space="preserve"><value>Dafür ist Readiness Pro erforderlich.</value></data>
   <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>Die voraussichtliche Wiederinbetriebnahme liegt vor dem geplanten Beginn.</value></data>
   <data name="ErrorRoleNotFound" xml:space="preserve"><value>Die Rolle wurde nicht gefunden.</value></data>
-  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>Dieser Wachtyp erfordert Scannen: Fügen Sie der Wache mindestens einen etikettierten Kontrollpunkt hinzu.</value></data>
+  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>Dieser Wachtyp erfordert Scannen: Jeder Kontrollpunkt muss etikettiert sein, und die Wache braucht mindestens einen.</value></data>
   <data name="ErrorScanRequired" xml:space="preserve"><value>Scannen Sie bei diesem Rundgang jeden etikettierten Kontrollpunkt.</value></data>
   <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>Der Beginn der Brandwache muss innerhalb der letzten 24 Stunden liegen und darf nicht in der Zukunft sein.</value></data>
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Ein Textfeld ist zu lang.</value></data>

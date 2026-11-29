@@ -117,6 +117,8 @@ namespace Resgrid.Model.Services
 		Task<bool> IsModuleEnabledAsync(int departmentId);
 		Task<List<RmsPermitType>> GetTypesAsync(int departmentId, string userId, bool includeInactive);
 		Task<RmsPermitType> SaveTypeAsync(int departmentId, string userId, RmsPermitType input, CancellationToken cancellationToken = default);
+		/// <summary>As <see cref="SaveTypeAsync"/>, keeping the fire watch type link stored in the row the save loads (for callers with no such field).</summary>
+		Task<RmsPermitType> SaveTypeKeepingWatchLinkAsync(int departmentId, string userId, RmsPermitType input, CancellationToken cancellationToken = default);
 		Task<List<RmsPermit>> ListAsync(int departmentId, string userId, RmsPermitQuery query);
 		Task<int> CountAsync(int departmentId, string userId, RmsPermitQuery query);
 		Task<PermitAggregate> GetAsync(int departmentId, string userId, string permitId);

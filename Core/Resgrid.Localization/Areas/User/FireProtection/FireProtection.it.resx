@@ -269,7 +269,7 @@
   <data name="ErrorReadinessProRequired" xml:space="preserve"><value>Richiede Readiness Pro.</value></data>
   <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>Il ripristino previsto è precedente all’inizio pianificato.</value></data>
   <data name="ErrorRoleNotFound" xml:space="preserve"><value>Ruolo non trovato.</value></data>
-  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>Questo tipo di sorveglianza richiede la scansione: aggiungi almeno un punto di controllo etichettato alla sorveglianza.</value></data>
+  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>Questo tipo di sorveglianza richiede la scansione: ogni punto di controllo deve essere etichettato e la sorveglianza ne richiede almeno uno.</value></data>
   <data name="ErrorScanRequired" xml:space="preserve"><value>Scansiona ogni punto di controllo etichettato per questa ronda.</value></data>
   <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>L’inizio della sorveglianza deve rientrare nelle ultime 24 ore e non essere nel futuro.</value></data>
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Un campo di testo è troppo lungo.</value></data>

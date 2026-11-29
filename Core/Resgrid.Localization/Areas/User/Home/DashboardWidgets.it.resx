@@ -4121,4 +4121,7 @@
   <data name="W.equipment.due.Failed" xml:space="preserve">
     <value>Non superata</value>
   </data>
+  <data name="W.equipment.due.Incomplete" xml:space="preserve">
+    <value>Alcune classi hanno troppi beni per essere contate qui. Apri l’elenco completo delle scadenze.</value>
+  </data>
 </root>

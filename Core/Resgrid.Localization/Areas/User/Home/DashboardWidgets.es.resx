@@ -4121,4 +4121,7 @@
   <data name="W.equipment.due.Failed" xml:space="preserve">
     <value>Con fallo</value>
   </data>
+  <data name="W.equipment.due.Incomplete" xml:space="preserve">
+    <value>Algunas clases tienen demasiados activos para contarlos aquí. Abra la lista completa de vencimientos.</value>
+  </data>
 </root>

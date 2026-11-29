@@ -62,13 +62,13 @@ namespace Resgrid.Tests.Web.User
 				.ReturnsAsync((int department, string user, PermissionTypes type, PermissionActions action, string data, bool lockToGroup, CancellationToken ct) =>
 					new Permission { DepartmentId = department, PermissionType = (int)type, Action = (int)action, Data = data, LockToGroup = lockToGroup });
 			_permissions.Setup(p => p.SetPermissionActionAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<PermissionTypes>(), It.IsAny<PermissionActions>(),
-					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-				.ReturnsAsync((int department, string user, PermissionTypes type, PermissionActions action, string data, bool lockToGroup, CancellationToken ct) =>
-					new Permission { DepartmentId = department, PermissionType = (int)type, Action = (int)action, Data = data, LockToGroup = lockToGroup });
+					It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int department, string user, PermissionTypes type, PermissionActions action, string data, bool? lockToGroup, bool lockIfNew, CancellationToken ct) =>
+					new Permission { DepartmentId = department, PermissionType = (int)type, Action = (int)action, Data = data, LockToGroup = lockToGroup ?? lockIfNew });
 			_permissions.Setup(p => p.SetPermissionRolesAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<PermissionTypes>(), It.IsAny<PermissionActions>(),
-					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-				.ReturnsAsync((int department, string user, PermissionTypes type, PermissionActions action, string data, bool lockToGroup, CancellationToken ct) =>
-					new Permission { DepartmentId = department, PermissionType = (int)type, Action = (int)action, Data = data, LockToGroup = lockToGroup });
+					It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int department, string user, PermissionTypes type, PermissionActions action, string data, bool? lockToGroup, bool lockIfNew, CancellationToken ct) =>
+					new Permission { DepartmentId = department, PermissionType = (int)type, Action = (int)action, Data = data, LockToGroup = lockToGroup ?? lockIfNew });
 			_events = new Mock<IEventAggregator>();
 
 			var localizer = new Mock<IStringLocalizer<Resgrid.Localization.Areas.User.Security.Security>>();
@@ -663,6 +663,37 @@ namespace Resgrid.Tests.Web.User
 				It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never, "no whole-row save from the screen");
 		}
 
+		/// <summary>
+		/// PR #595: a request that left the lock out wrote the lock it read before the save, so a lock another save committed in between was put
+		/// back. The column-scoped save now gets null (keep the stored lock) unless the request posted one; a row without the box is written unlocked.
+		/// </summary>
+		[Test]
+		public async Task A_save_that_leaves_the_lock_out_keeps_the_stored_lock_and_a_posted_lock_is_written()
+		{
+			Row(PermissionTypes.DeleteCall, (int)PermissionActions.DepartmentAdminsAndSelectRoles, "4,5", lockToGroup: true);
+			Row(PermissionTypes.CreateCall, (int)PermissionActions.DepartmentAdminsAndSelectRoles, "3");
+
+			StatusOf(await _controller.SetPermission((int)PermissionTypes.DeleteCall, (int)PermissionActions.DepartmentAndGroupAdmins, null)).Should().Be(200);
+			StatusOf(await _controller.SetPermissionData((int)PermissionTypes.DeleteCall, "4", null)).Should().Be(200);
+			StatusOf(await _controller.SetPermission((int)PermissionTypes.DeleteCall, (int)PermissionActions.DepartmentAndGroupAdmins, false)).Should().Be(200);
+			StatusOf(await _controller.SetPermission((int)PermissionTypes.CreateCall, (int)PermissionActions.Everyone, null)).Should().Be(200);
+
+			var saves = _permissions.Invocations.Where(i => ScreenSetters.Contains(i.Method.Name)).Select(i => (Type: (PermissionTypes)i.Arguments[2], Lock: (bool?)i.Arguments[5])).ToList();
+			saves.Should().Equal((PermissionTypes.DeleteCall, null), (PermissionTypes.DeleteCall, null), (PermissionTypes.DeleteCall, false), (PermissionTypes.CreateCall, false));
+		}
+
+		[Test]
+		public void Permission_writes_for_one_type_are_sent_one_at_a_time()
+		{
+			// PR #595: two quick action changes could commit in either order and leave the earlier one stored. Every write goes through the
+			// per-type queue, never straight to $.ajax.
+			var script = File.ReadAllText(Path.Combine(RepositoryRoot(), "Web", "Resgrid.Web", "wwwroot", "js", "app", "internal", "security", "resgrid.security.permissions.js"));
+			var writes = Regex.Matches(script, @"/User/Security/SetPermission(Data)?\?").Count;
+			Regex.Matches(script, @"savePermission\(\{").Count.Should().Be(writes);
+			Regex.IsMatch(script, @"\$\.ajax\(\{\s*url: (url,|resgrid\.absoluteBaseUrl \+ '/User/Security/SetPermission)").Should().BeFalse("no permission write bypasses the queue");
+			script.Should().Contain("previous.then(send, send)", "a failed write does not stop the next one for the same type");
+		}
+
 		[Test]
 		public void Every_permission_write_surfaces_a_failure()
 		{
@@ -715,9 +746,10 @@ namespace Resgrid.Tests.Web.User
 		private int ScreenSaves(Func<IReadOnlyList<object>, bool> match) =>
 			_permissions.Invocations.Count(i => ScreenSetters.Contains(i.Method.Name) && match(i.Arguments));
 
+		/// <summary>One screen save of this row; <paramref name="lockToGroup"/> is the lock it leaves (posted, else the stored / new-row lock).</summary>
 		private void VerifySaved(PermissionTypes type, int action, string data, bool lockToGroup) =>
 			ScreenSaves(a => (int)a[0] == DepartmentId && (string)a[1] == UserId && (PermissionTypes)a[2] == type && (PermissionActions)a[3] == (PermissionActions)action
-				&& (string)a[4] == data && (bool)a[5] == lockToGroup).Should().Be(1, $"{type} action {action} data '{data}' lock {lockToGroup}");
+				&& (string)a[4] == data && ((bool?)a[5] ?? (bool)a[6]) == lockToGroup).Should().Be(1, $"{type} action {action} data '{data}' lock {lockToGroup}");
 
 		private void VerifyNothingSaved()
 		{

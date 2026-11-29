@@ -147,4 +147,11 @@
   <data name="ErrorTextTooLong" xml:space="preserve"><value>A text field is too long.</value></data>
   <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>You cannot see these inventory items.</value></data>
   <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>Inventory could not be read.</value></data>
+  <data name="ErrorImportInventoryTooLarge" xml:space="preserve"><value>This class has more assets than an import can match against (20,000). Split the class before importing.</value></data>
+  <data name="ErrorCsvUnterminated" xml:space="preserve"><value>A quoted field is not closed, so this row was not read.</value></data>
+  <data name="ImportPreviewChanged" xml:space="preserve"><value>The import text changed since the preview. Review the new preview, then import.</value></data>
+  <data name="ImportNothingCommitted" xml:space="preserve"><value>Nothing was imported: no row is valid any more. Review the problems below.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>Imported {0} rows; {1} already recorded, {2} rejected.</value></data>
+  <data name="ImportPreviewShown" xml:space="preserve"><value>Showing the first 500 rows and every row with a problem ({0} rows in the file).</value></data>
+  <data name="ItemNotListed" xml:space="preserve"><value>{0} (not in the item list)</value></data>
 </root>

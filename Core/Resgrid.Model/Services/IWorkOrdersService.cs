@@ -12,6 +12,12 @@ namespace Resgrid.Model.Services
 		Task<WorkOrderPage> ListAsync(ChecklistActor actor, WorkOrderFilter filter);
 		Task<WorkOrderDetail> GetAsync(ChecklistActor actor, string id);
 		Task<WorkOrderDetail> CreateAsync(ChecklistActor actor, WorkOrderInput input);
+		/// <summary>
+		/// The id of the order a stable request id already created in the actor's department and read scope, or null. A caller whose
+		/// follow-up step failed after the order was created finds that order again without rebuilding a request whose content may have
+		/// changed since (CreateAsync refuses a changed request under the same id).
+		/// </summary>
+		Task<string> OrderIdForRequestAsync(ChecklistActor actor, string requestId);
 		Task UpdateAsync(ChecklistActor actor, string id, WorkOrderInput input);
 		Task TransitionAsync(ChecklistActor actor, string id, WorkOrderTransition input);
 		Task AssignAsync(ChecklistActor actor, string id, WorkOrderAssignment input);

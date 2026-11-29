@@ -269,7 +269,7 @@
   <data name="ErrorReadinessProRequired" xml:space="preserve"><value>This needs Readiness Pro.</value></data>
   <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>The expected restoration is before the planned start.</value></data>
   <data name="ErrorRoleNotFound" xml:space="preserve"><value>The role was not found.</value></data>
-  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>This watch type requires scanning: add at least one labelled checkpoint to the watch.</value></data>
+  <data name="ErrorScanCheckpointRequired" xml:space="preserve"><value>This watch type requires scanning: every checkpoint must be a labelled checkpoint, and the watch needs at least one.</value></data>
   <data name="ErrorScanRequired" xml:space="preserve"><value>Scan every labelled checkpoint for this round.</value></data>
   <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>The watch start must be within the last 24 hours and not in the future.</value></data>
   <data name="ErrorTextTooLong" xml:space="preserve"><value>A text field is too long.</value></data>

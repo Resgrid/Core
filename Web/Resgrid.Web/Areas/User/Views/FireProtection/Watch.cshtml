@@ -143,7 +143,7 @@
             <div class="ibox">
                 <div class="ibox-title"><h5>@localizer["Watchers"]</h5></div>
                 <div class="ibox-content">
-                    @if (active.Count == 0) { <p><span class="label label-warning">@localizer["NoWatcher"]</span></p> }
+                    @if (state == FireWatchState.Active && active.Count == 0) { <p><span class="label label-warning">@localizer["NoWatcher"]</span></p> }
                     <ul class="list-unstyled">
                         @foreach (var watcher in active)
                         {

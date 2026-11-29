@@ -279,7 +279,7 @@ namespace Resgrid.Tests.Rms
 		public async Task Work_completion_is_set_once_a_retry_succeeds_unchanged_and_a_different_time_is_refused()
 		{
 			var permit = await IssuedHotWorkAsync();
-			var ended = DateTime.UtcNow.AddMinutes(-30);
+			var ended = Minute(DateTime.UtcNow.AddMinutes(-30));
 			await _h.PermitsService.RecordWorkCompletedAsync(Dept, Admin, permit.RmsPermitId, ended);
 			permit.WorkCompletedOn.Should().Be(ended);
 			var audits = _h.Audits.Rows.Count; var updates = _h.Permits.Updates;
@@ -305,6 +305,67 @@ namespace Resgrid.Tests.Rms
 		}
 
 		private const int WorkWindowHours = Resgrid.Services.Records.RecordsPermitsService.WorkCompletedBackdateHours;
+
+		private static DateTime Minute(DateTime value) => new DateTime(value.Ticks - value.Ticks % TimeSpan.TicksPerMinute, value.Kind);
+
+		[Test]
+		public async Task Work_completion_is_kept_to_the_minute_and_a_retry_is_judged_by_its_minute()
+		{
+			// PR #595: 12:00:30 stored and 12:01:00 submitted were 30 s apart, so the different minute was accepted as a retry.
+			var permit = await IssuedHotWorkAsync();
+			var minute = Minute(DateTime.UtcNow.AddMinutes(-30));
+			await _h.PermitsService.RecordWorkCompletedAsync(Dept, Admin, permit.RmsPermitId, minute.AddSeconds(30));
+			permit.WorkCompletedOn.Should().Be(minute, "the completion is stored at the form's minute precision");
+
+			(await _h.PermitsService.RecordWorkCompletedAsync(Dept, Admin, permit.RmsPermitId, minute.AddSeconds(59))).WorkCompletedOn.Should().Be(minute);
+			Func<Task> next = () => _h.PermitsService.RecordWorkCompletedAsync(Dept, Admin, permit.RmsPermitId, minute.AddMinutes(1));
+			(await next.Should().ThrowAsync<InvalidOperationException>()).WithMessage("*already recorded*");
+
+			// A completion stored with seconds (before times were kept to the minute) still matches only its own minute.
+			permit.WorkCompletedOn = minute.AddSeconds(30);
+			(await _h.PermitsService.RecordWorkCompletedAsync(Dept, Admin, permit.RmsPermitId, minute)).WorkCompletedOn.Should().Be(minute.AddSeconds(30));
+			await next.Should().ThrowAsync<InvalidOperationException>("12:00:30 stored and 12:01 submitted are different minutes");
+		}
+
+		[Test]
+		public async Task The_expiry_sweep_skips_a_permit_changed_since_its_batch_was_read()
+		{
+			// PR #595: the sweep wrote whole permits from its batch read without claiming their version, so a renewal or completion
+			// committed meanwhile was put back. A permit whose claim fails is left for the next sweep, which reads it fresh.
+			var now = DateTime.UtcNow;
+			var expiring =await _h.PermitsService.ApplyAsync(Dept, Admin, new RmsPermit { RmsPermitTypeId = _hotWork.RmsPermitTypeId, ApplicantName = "Due" });
+			await _h.PermitsService.TransitionAsync(Dept, Admin, expiring.RmsPermitId, RmsPermitState.Approved, null, null, null);
+			await _h.PermitsService.TransitionAsync(Dept, Admin, expiring.RmsPermitId, RmsPermitState.Issued, null, now.AddDays(-30), now.AddDays(-1));
+			var soon = await _h.PermitsService.ApplyAsync(Dept, Admin, new RmsPermit { RmsPermitTypeId = _hotWork.RmsPermitTypeId, ApplicantName = "Soon" });
+			await _h.PermitsService.TransitionAsync(Dept, Admin, soon.RmsPermitId, RmsPermitState.Approved, null, null, null);
+			await _h.PermitsService.TransitionAsync(Dept, Admin, soon.RmsPermitId, RmsPermitState.Issued, null, now.AddDays(-20), now.AddDays(10));
+			var updates = _h.Permits.Updates;
+
+			_h.Permits.OnBump = row => false;
+			(await _h.PermitsService.SweepExpiryAsync(Dept, now, 30)).Should().Be((0, 0), "a permit someone else changed is not written from the stale batch copy");
+			_h.Permits.Updates.Should().Be(updates);
+			_h.Outbox.Enqueued.Should().BeEmpty("no expiring notice without the write that records it");
+
+			_h.Permits.OnBump = null;
+			expiring.State = (int)RmsPermitState.Issued; soon.ExpiringEmittedOn = null; // the fake hands out the stored rows: undo the refused in-memory changes
+			(await _h.PermitsService.SweepExpiryAsync(Dept, now, 30)).Should().Be((1, 1), "the next sweep reads them fresh and claims them");
+		}
+
+		[Test]
+		public async Task A_save_without_a_watch_type_field_keeps_the_link_stored_in_the_row_it_loads()
+		{
+			// PR #595: the v4 save read the link, then saved it back; a link another administrator changed in between was put back.
+			var first = new Resgrid.Model.FireProtection.FireWatchType { Id = Guid.NewGuid().ToString("D"), DepartmentId = Dept, Name = "Post hot work", IsActive = true };
+			var second = new Resgrid.Model.FireProtection.FireWatchType { Id = Guid.NewGuid().ToString("D"), DepartmentId = Dept, Name = "Extended", IsActive = true };
+			_h.WatchTypes.AddRange(new[] { first, second });
+			var type = await _h.PermitsService.SaveTypeAsync(Dept, Admin, new RmsPermitType { Name = "Hot work 3", Code = "HW3", IsActive = true, FireWatchTypeId = second.Id });
+
+			var saved = await _h.PermitsService.SaveTypeKeepingWatchLinkAsync(Dept, Admin, new RmsPermitType { RmsPermitTypeId = type.RmsPermitTypeId, Name = "Hot work 3 (v4)", Code = "HW3", IsActive = true, FireWatchTypeId = first.Id });
+			saved.FireWatchTypeId.Should().Be(second.Id, "the stale link the caller read is ignored");
+			saved.Name.Should().Be("Hot work 3 (v4)");
+			(await _h.PermitsService.SaveTypeKeepingWatchLinkAsync(Dept, Admin, new RmsPermitType { Name = "New from v4", Code = "NV4", IsActive = true, FireWatchTypeId = first.Id }))
+				.FireWatchTypeId.Should().BeNull("a type created without the field has no link");
+		}
 
 		[Test]
 		public async Task A_concurrent_completion_that_moved_the_row_on_first_keeps_its_time()

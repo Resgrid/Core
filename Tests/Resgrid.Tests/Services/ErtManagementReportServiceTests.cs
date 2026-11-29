@@ -58,6 +58,21 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task Checklist_figures_are_unavailable_when_the_summary_left_restricted_checks_out()
+		{
+			var compliance = new ChecklistComplianceSummary
+			{
+				Entries = new List<ChecklistReportEntry> { Entry(true, true) }, UnavailableSources = new List<string> { "RestrictedChecklistResults" }
+			};
+			var (service, lifecycle) = Build(compliance);
+			lifecycle.Setup(l => l.DueReportAsync(It.IsAny<ChecklistActor>())).ReturnsAsync((new List<AssetDueRow>(), true));
+			var report = await service.BuildAsync(Actor, From, Until);
+			report.ChecksExpected.Should().BeNull("the visible checks are not the whole picture");
+			report.ChecksDone.Should().BeNull();
+			report.ChecksMissed.Should().BeNull("a restricted missed check would otherwise read as zero missed");
+		}
+
+		[Test]
 		public async Task Equipment_figures_are_unavailable_when_a_class_holds_more_assets_than_the_report_reads()
 		{
 			var (service, lifecycle) = Build(new ChecklistComplianceSummary());

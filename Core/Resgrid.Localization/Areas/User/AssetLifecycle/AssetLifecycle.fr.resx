@@ -147,4 +147,11 @@
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Un champ de texte est trop long.</value></data>
   <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>Vous ne pouvez pas voir ces articles d’inventaire.</value></data>
   <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>L’inventaire n’a pas pu être lu.</value></data>
+  <data name="ErrorImportInventoryTooLarge" xml:space="preserve"><value>Cette classe compte plus d’équipements qu’un import ne peut rapprocher (20 000). Scindez la classe avant d’importer.</value></data>
+  <data name="ErrorCsvUnterminated" xml:space="preserve"><value>Un champ entre guillemets n’est pas fermé : cette ligne n’a pas été lue.</value></data>
+  <data name="ImportPreviewChanged" xml:space="preserve"><value>Le texte d’import a changé depuis l’aperçu. Vérifiez le nouvel aperçu, puis importez.</value></data>
+  <data name="ImportNothingCommitted" xml:space="preserve"><value>Rien n’a été importé : plus aucune ligne n’est valide. Consultez les problèmes ci-dessous.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>{0} lignes importées ; {1} déjà enregistrées, {2} refusées.</value></data>
+  <data name="ImportPreviewShown" xml:space="preserve"><value>Affichage des 500 premières lignes et de chaque ligne en erreur ({0} lignes dans le fichier).</value></data>
+  <data name="ItemNotListed" xml:space="preserve"><value>{0} (absent de la liste des articles)</value></data>
 </root>

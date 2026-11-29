@@ -70,14 +70,14 @@ namespace Resgrid.Repositories.DataRepository
 			}
 		}
 
-		public Task<int> UpdatePermissionActionAsync(int departmentId, int type, int action, bool lockToGroup, string updatedBy, DateTime updatedOn) =>
+		public Task<int> UpdatePermissionActionAsync(int departmentId, int type, int action, bool? lockToGroup, string updatedBy, DateTime updatedOn) =>
 			ExecutePermissionUpdateAsync(_queryFactory.GetQuery<UpdatePermissionActionQuery>(), departmentId, type, "Action", action, lockToGroup, updatedBy, updatedOn);
 
-		public Task<int> UpdatePermissionDataAsync(int departmentId, int type, string data, bool lockToGroup, string updatedBy, DateTime updatedOn) =>
+		public Task<int> UpdatePermissionDataAsync(int departmentId, int type, string data, bool? lockToGroup, string updatedBy, DateTime updatedOn) =>
 			ExecutePermissionUpdateAsync(_queryFactory.GetQuery<UpdatePermissionDataQuery>(), departmentId, type, "Data", data, lockToGroup, updatedBy, updatedOn);
 
 		/// <summary>One column-scoped UPDATE of an existing row; returns the rows changed (0 when the department has no row of this type).</summary>
-		private async Task<int> ExecutePermissionUpdateAsync(string query, int departmentId, int type, string column, object value, bool lockToGroup, string updatedBy, DateTime updatedOn)
+		private async Task<int> ExecutePermissionUpdateAsync(string query, int departmentId, int type, string column, object value, bool? lockToGroup, string updatedBy, DateTime updatedOn)
 		{
 			try
 			{
@@ -87,7 +87,8 @@ namespace Resgrid.Repositories.DataRepository
 					dynamicParameters.Add("DepartmentId", departmentId);
 					dynamicParameters.Add("Type", type);
 					dynamicParameters.Add(column, value);
-					dynamicParameters.Add("LockToGroup", lockToGroup);
+					// Typed even when null (null = keep the stored lock via COALESCE), so the provider sends a boolean null, not an untyped one.
+					dynamicParameters.Add("LockToGroup", lockToGroup, System.Data.DbType.Boolean);
 					dynamicParameters.Add("UpdatedBy", updatedBy);
 					dynamicParameters.Add("UpdatedOn", updatedOn);
 

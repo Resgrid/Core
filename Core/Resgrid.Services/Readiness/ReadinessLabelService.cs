@@ -43,13 +43,19 @@ namespace Resgrid.Services
 			_rows = rows; _departments = departments; _permissions = permissions; _groups = groups; _roles = roles; _audit = audit; _inventory = inventory; _uow = uow;
 		}
 
-		/// <summary>A label write and its audit record commit together (inside a caller's transaction when one is open).</summary>
-		private async Task WriteAsync(Func<Task> command)
+		/// <summary>
+		/// A label write and its audit record commit together (inside a caller's transaction when one is open), under the department lock so the
+		/// per-target limit is counted and enforced in the same serialized write.
+		/// </summary>
+		private async Task WriteAsync(int departmentId, Func<Task> command)
 		{
-			if (_uow.Transaction != null) { await command(); return; }
-			try { await _uow.CreateOrGetConnectionAsync(CancellationToken.None); await command(); _uow.CommitChanges(); }
+			if (_uow.Transaction != null) { await _rows.LockDepartmentAsync(departmentId); await command(); return; }
+			try { await _uow.CreateOrGetConnectionAsync(CancellationToken.None); await _rows.LockDepartmentAsync(departmentId); await command(); _uow.CommitChanges(); }
 			catch { _uow.DiscardChanges(); throw; }
 		}
+
+		private async Task<bool> TargetFullAsync(int departmentId, ReadinessLabelTarget target, string id) =>
+			id != null && await _rows.CountAsync<ReadinessLabel>(departmentId, new { TargetType = (int)target, TargetId = id, RetiredOn = (DateTime?)null }) >= MaxLabelsPerTarget;
 
 		public static string NewCode()
 		{
@@ -125,15 +131,23 @@ namespace Resgrid.Services
 			if (text != null && text.Length > 200) throw new ReadinessLabelException(400, "TextTooLong");
 			if (target == ReadinessLabelTarget.FireWatchCheckpoint && text == null) throw new ReadinessLabelException(400, "CaptionRequired");
 			if (!await CanManageAsync(departmentId, userId, target)) throw new ReadinessLabelException(403, "PermissionRequired");
-			if (id != null && await _rows.CountAsync<ReadinessLabel>(departmentId, new { TargetType = (int)target, TargetId = id, RetiredOn = (DateTime?)null }) >= MaxLabelsPerTarget)
-				throw new ReadinessLabelException(409, "TooManyLabels");
+			if (await TargetFullAsync(departmentId, target, id)) throw new ReadinessLabelException(409, "TooManyLabels");
 			var now = DateTime.UtcNow;
 			for (var attempt = 0; attempt < 5; attempt++)
 			{
 				var label = new ReadinessLabel { Id = Guid.NewGuid().ToString("D"), DepartmentId = departmentId, CreatedOn = now, CreatedBy = userId, Code = NewCode(), TargetType = (int)target, TargetId = id, Caption = text };
 				if (await _rows.LabelByCodeAsync(label.Code) != null) continue;
 				// A duplicate code rolls back this attempt's transaction (PostgreSQL cannot continue in a failed one) and the next code is tried.
-				try { await WriteAsync(async () => { await _rows.InsertAsync(label); await AuditAsync(departmentId, userId, label, "Created"); }); }
+				// The limit is counted again under the department lock on every attempt: two creates that both passed the early check above
+				// cannot both insert past it.
+				try
+				{
+					await WriteAsync(departmentId, async () =>
+					{
+						if (await TargetFullAsync(departmentId, target, id)) throw new ReadinessLabelException(409, "TooManyLabels");
+						await _rows.InsertAsync(label); await AuditAsync(departmentId, userId, label, "Created");
+					});
+				}
 				catch (Exception ex) when (IsDuplicate(ex)) { continue; }
 				return label;
 			}
@@ -174,7 +188,7 @@ namespace Resgrid.Services
 			if (!await CanManageAsync(departmentId, userId, (ReadinessLabelTarget)label.TargetType)) throw new ReadinessLabelException(403, "PermissionRequired");
 			if (label.RetiredOn != null) return;
 			label.RetiredOn = DateTime.UtcNow; label.RetiredBy = userId;
-			await WriteAsync(async () => { await _rows.UpdateAsync(label); await AuditAsync(departmentId, userId, label, "Retired"); });
+			await WriteAsync(departmentId, async () => { await _rows.UpdateAsync(label); await AuditAsync(departmentId, userId, label, "Retired"); });
 		}
 
 		public async Task<ReadinessLabelResolution> ResolveAsync(int departmentId, string userId, string code)

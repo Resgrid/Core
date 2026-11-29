@@ -302,6 +302,10 @@ namespace Resgrid.Model.Readiness
 		public AssetServiceRequirement Requirement { get; set; }
 		public List<AssetDueRow> Assets { get; set; } = new List<AssetDueRow>();
 		public HashSet<string> RecordedAssetIds { get; set; } = new HashSet<string>();
+		/// <summary>The route's size: the assets at its location now plus the ones it recorded (a live route); the stored count once completed.</summary>
+		public int Total { get; set; }
+		/// <summary>The member may record results and complete the route (Readiness Pro, and Manage work orders or Adjust inventory).</summary>
+		public bool CanRecord { get; set; }
 	}
 
 	public sealed class AssetImportRow

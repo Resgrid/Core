@@ -34,7 +34,10 @@ namespace Resgrid.Web.Areas.User.Models.AssetLifecycle
 		public List<InventoryLocation> Locations { get; set; } = new List<InventoryLocation>();
 		public AssetImportResult Import { get; set; }
 		public string ImportCsv { get; set; }
+		/// <summary>The digest of the previewed text: the commit posts it back and writes only the text the user reviewed.</summary>
+		public string ImportDigest { get; set; }
 		public string Error { get; set; }
+		public string Notice { get; set; }
 	}
 
 	public sealed class AssetPageView { public AssetLifecycleView View { get; set; } public string Error { get; set; } }
@@ -55,6 +58,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 	public sealed class AssetLifecycleController : SecureBaseController
 	{
 		private const string ErrorKey = "AssetLifecycleError";
+		private const string NoticeKey = "AssetLifecycleNotice";
 		private readonly IAssetLifecycleService _lifecycle;
 		private readonly IInventoryCatalogService _catalog;
 		private readonly IProtectedGrantContext _grant;
@@ -131,12 +135,24 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpGet]
 		public async Task<IActionResult> Class(string id) => View("Class", new AssetClassPageView
 		{
-			View = await _lifecycle.ClassAsync(Actor, id), Items = await ChoicesAsync<InventoryItem>(), Locations = await ChoicesAsync<InventoryLocation>(), Error = TempData[ErrorKey] as string
+			View = await _lifecycle.ClassAsync(Actor, id), Items = await ChoicesAsync<InventoryItem>(), Locations = await ChoicesAsync<InventoryLocation>(), Error = TempData[ErrorKey] as string,
+			Notice = TempData[NoticeKey] as string
 		});
+
+		/// <summary>
+		/// The class's saved items the item list did not include (an inventory page that failed to load, or past the pages read). The form keeps
+		/// them selected so saving the class does not drop them; the user can still deselect one to remove it.
+		/// </summary>
+		public static List<string> UnlistedSelections(IEnumerable<InventoryItem> listed, IEnumerable<string> selected)
+		{
+			var shown = new HashSet<string>((listed ?? Enumerable.Empty<InventoryItem>()).Select(i => i.Id), StringComparer.OrdinalIgnoreCase);
+			return (selected ?? Enumerable.Empty<string>()).Where(i => !string.IsNullOrWhiteSpace(i) && !shown.Contains(i)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+		}
 
 		[HttpPost, ValidateAntiForgeryToken]
 		public async Task<IActionResult> SaveClass(AssetClassInput input)
 		{
+			RequireBoundInput();
 			var id = await _lifecycle.SaveClassAsync(Actor, input);
 			return RedirectToAction("Class", new { id });
 		}
@@ -144,6 +160,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpPost, ValidateAntiForgeryToken]
 		public async Task<IActionResult> SaveRequirement(AssetRequirementInput input)
 		{
+			// A cleared number (lead days, interval) fails to bind and would save the input's default instead of what the user sees.
+			RequireBoundInput();
 			await _lifecycle.SaveRequirementAsync(Actor, input);
 			return RedirectToAction("Class", new { id = input.AssetClassId });
 		}
@@ -207,8 +225,28 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return RedirectToAction("Route", new { id });
 		}
 
+		/// <summary>
+		/// The digest of an import text as previewed: line endings and surrounding whitespace normalised (a textarea posts CRLF and drops a
+		/// leading line break), so the same text posted back from the preview matches and an edited text or another file does not.
+		/// </summary>
+		public static string ImportDigest(string csv) => string.IsNullOrWhiteSpace(csv) ? null
+			: Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(csv.Replace("\r\n", "\n").Replace('\r', '\n').Trim())));
+
+		/// <summary>The commit's outcome for the class page: rows written, rows an earlier import already recorded, rows rejected.</summary>
+		public static (int Written, int Skipped, int Rejected) ImportOutcome(AssetImportResult result)
+		{
+			var skipped = result.Rows.Count(r => r.Error == "AlreadyRecorded");
+			return (result.Valid, skipped, result.Invalid - skipped);
+		}
+
+		private async Task<IActionResult> ImportPageAsync(string classId, AssetImportResult result, string csv, string error) => View("Class", new AssetClassPageView
+		{
+			View = await _lifecycle.ClassAsync(Actor, classId), Items = await ChoicesAsync<InventoryItem>(), Locations = await ChoicesAsync<InventoryLocation>(), Import = result, ImportCsv = csv,
+			ImportDigest = ImportDigest(csv), Error = error
+		});
+
 		[HttpPost, ValidateAntiForgeryToken]
-		public async Task<IActionResult> Import(string classId, string csv, IFormFile file, bool commit = false)
+		public async Task<IActionResult> Import(string classId, string csv, IFormFile file, bool commit = false, string previewDigest = null)
 		{
 			if (file != null && file.Length > 0)
 			{
@@ -216,9 +254,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 				using var reader = new StreamReader(file.OpenReadStream(), Encoding.UTF8, true);
 				csv = await reader.ReadToEndAsync();
 			}
+			// The commit writes the text the user reviewed: an edited text or another file since the preview gets a new preview instead.
+			if (commit && !string.Equals(ImportDigest(csv), previewDigest, StringComparison.Ordinal))
+				return await ImportPageAsync(classId, await _lifecycle.ImportAsync(Actor, classId, csv, false), csv, _strings["ImportPreviewChanged"].Value);
 			var result = await _lifecycle.ImportAsync(Actor, classId, csv, commit);
-			if (commit) return RedirectToAction("Class", new { id = classId });
-			return View("Class", new AssetClassPageView { View = await _lifecycle.ClassAsync(Actor, classId), Items = await ChoicesAsync<InventoryItem>(), Locations = await ChoicesAsync<InventoryLocation>(), Import = result, ImportCsv = csv });
+			if (!commit) return await ImportPageAsync(classId, result, csv, null);
+			// Revalidation at commit can refuse every row (a requirement code changed since the preview): show why instead of a silent return.
+			if (result.Valid == 0) return await ImportPageAsync(classId, result, csv, _strings["ImportNothingCommitted"].Value);
+			var (written, skipped, rejected) = ImportOutcome(result);
+			TempData[NoticeKey] = string.Format(_strings["ImportCommitted"].Value, written, skipped, rejected);
+			return RedirectToAction("Class", new { id = classId });
 		}
 
 		[HttpGet]

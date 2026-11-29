@@ -4121,4 +4121,7 @@
   <data name="W.equipment.due.Failed" xml:space="preserve">
     <value>Niezaliczone</value>
   </data>
+  <data name="W.equipment.due.Incomplete" xml:space="preserve">
+    <value>Niektóre klasy mają zbyt wiele zasobów, by je tu policzyć. Otwórz pełną listę terminów.</value>
+  </data>
 </root>

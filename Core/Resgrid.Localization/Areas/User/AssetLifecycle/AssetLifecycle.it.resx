@@ -147,4 +147,11 @@
   <data name="ErrorTextTooLong" xml:space="preserve"><value>Un campo di testo è troppo lungo.</value></data>
   <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>Non puoi vedere questi articoli di inventario.</value></data>
   <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>Impossibile leggere l’inventario.</value></data>
+  <data name="ErrorImportInventoryTooLarge" xml:space="preserve"><value>Questa classe ha più beni di quanti un’importazione possa abbinare (20.000). Dividi la classe prima di importare.</value></data>
+  <data name="ErrorCsvUnterminated" xml:space="preserve"><value>Un campo tra virgolette non è chiuso, quindi questa riga non è stata letta.</value></data>
+  <data name="ImportPreviewChanged" xml:space="preserve"><value>Il testo da importare è cambiato dall’anteprima. Controlla la nuova anteprima, poi importa.</value></data>
+  <data name="ImportNothingCommitted" xml:space="preserve"><value>Non è stato importato nulla: nessuna riga è più valida. Controlla i problemi qui sotto.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>{0} righe importate; {1} già registrate, {2} rifiutate.</value></data>
+  <data name="ImportPreviewShown" xml:space="preserve"><value>Sono mostrate le prime 500 righe e ogni riga con un problema ({0} righe nel file).</value></data>
+  <data name="ItemNotListed" xml:space="preserve"><value>{0} (non presente nell’elenco degli articoli)</value></data>
 </root>

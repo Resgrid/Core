@@ -50,13 +50,23 @@ namespace Resgrid.Services.Records
 			return (await _types.GetForDepartmentAsync(departmentId, includeInactive))?.ToList() ?? new List<RmsPermitType>();
 		}
 
-		public async Task<RmsPermitType> SaveTypeAsync(int departmentId, string userId, RmsPermitType input, CancellationToken cancellationToken = default)
+		public Task<RmsPermitType> SaveTypeAsync(int departmentId, string userId, RmsPermitType input, CancellationToken cancellationToken = default) =>
+			SaveTypeCoreAsync(departmentId, userId, input, false, cancellationToken);
+
+		/// <summary>
+		/// A save from a surface with no fire watch type field (the v4 API): the link stays as stored in the row this save loads, so a link
+		/// another administrator changed after the caller read the type is not put back.
+		/// </summary>
+		public Task<RmsPermitType> SaveTypeKeepingWatchLinkAsync(int departmentId, string userId, RmsPermitType input, CancellationToken cancellationToken = default) =>
+			SaveTypeCoreAsync(departmentId, userId, input, true, cancellationToken);
+
+		private async Task<RmsPermitType> SaveTypeCoreAsync(int departmentId, string userId, RmsPermitType input, bool keepWatchLink, CancellationToken cancellationToken)
 		{
 			await RequireAdminAsync(departmentId, userId);
 			if (input == null) throw new ArgumentNullException(nameof(input));
 			var now = DateTime.UtcNow;
 			var entity = string.IsNullOrWhiteSpace(input.RmsPermitTypeId) ? null : await _types.GetByIdForDepartmentAsync(departmentId, input.RmsPermitTypeId);
-			var watchTypeId = Guid.TryParse(input.FireWatchTypeId, out var watchType) ? watchType.ToString("D") : null;
+			var watchTypeId = keepWatchLink ? entity?.FireWatchTypeId : Guid.TryParse(input.FireWatchTypeId, out var watchType) ? watchType.ToString("D") : null;
 			if (watchTypeId != null && !string.Equals(watchTypeId, entity?.FireWatchTypeId, StringComparison.OrdinalIgnoreCase))
 			{
 				// A new link must name an active fire watch type of this department, or the permit's start form would offer a type
@@ -263,18 +273,35 @@ namespace Resgrid.Services.Records
 		/// </summary>
 		private async Task SaveLoadedAsync(int departmentId, RmsPermit permit, Func<Task> write, CancellationToken cancellationToken)
 		{
+			if (!await TrySaveLoadedAsync(departmentId, permit, write, cancellationToken))
+				throw new InvalidOperationException("The permit changed since it was loaded. Reload it before saving.");
+		}
+
+		/// <summary>
+		/// <see cref="SaveLoadedAsync"/> for callers that skip a permit someone else changed instead of failing: false (nothing written,
+		/// the permit's RowVersion as loaded) when the stored row is no longer the loaded version.
+		/// </summary>
+		private async Task<bool> TrySaveLoadedAsync(int departmentId, RmsPermit permit, Func<Task> write, CancellationToken cancellationToken)
+		{
 			var loaded = permit.RowVersion;
-			_unitOfWork.CreateOrGetConnection();
+			await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
 			try
 			{
 				if (!await _permits.TryBumpRowVersionAsync(departmentId, permit.RmsPermitId, loaded, cancellationToken))
-					throw new InvalidOperationException("The permit changed since it was loaded. Reload it before saving.");
+				{
+					_unitOfWork.DiscardChanges();
+					return false;
+				}
 				permit.RowVersion = loaded + 1;
 				await write();
 				_unitOfWork.CommitChanges();
+				return true;
 			}
 			catch { _unitOfWork.DiscardChanges(); permit.RowVersion = loaded; throw; }
 		}
+
+		/// <summary>A completion time as stored: whole minutes, the precision the completion form posts (and SQL datetime keeps exactly).</summary>
+		private static DateTime ToMinute(DateTime value) => new DateTime(value.Ticks - value.Ticks % TimeSpan.TicksPerMinute, value.Kind);
 
 		/// <summary>
 		/// Hot work (Industrial ERT G3): records when the work ended on an issued permit; the post-work fire watch clock starts there. Free
@@ -290,9 +317,10 @@ namespace Resgrid.Services.Records
 			var now = DateTime.UtcNow;
 			if (completedOnUtc > now.AddMinutes(5) || completedOnUtc < now.AddHours(-WorkCompletedBackdateHours))
 				throw new ArgumentException($"Work completion can be recorded up to {WorkCompletedBackdateHours} hours after the work ended; the post-work fire watch cannot start from an older time.");
-			var completedOn = RecordsPreventionGate.RequireStorableDate(completedOnUtc, "The work completion time is not valid.");
+			// Stored to the minute, so a retry compares the minute the user entered, not the seconds an API caller happened to send.
+			var completedOn = ToMinute(RecordsPreventionGate.RequireStorableDate(completedOnUtc, "The work completion time is not valid."));
 			bool claimed;
-			_unitOfWork.CreateOrGetConnection();
+			await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
 			try
 			{
 				// Two completions can both read an unset time; only the one that moves the row version on writes, so the first recorded
@@ -316,12 +344,13 @@ namespace Resgrid.Services.Records
 		}
 
 		/// <summary>
-		/// A completion on a permit that already has one: the same minute is a retry (a resubmitted form; the stored value can also differ in
-		/// the sub-second part, because Dapper binds DateTime as SQL datetime) and returns the permit unchanged; any other time is refused.
+		/// A completion on a permit that already has one: the same minute is a retry (a resubmitted form) and returns the permit unchanged; any
+		/// other minute is refused. Both sides are cut to the minute, so 12:00:30 stored and 12:01 submitted is a different time, while a
+		/// completion stored before times were kept to the minute still matches its own minute.
 		/// </summary>
 		private static RmsPermit SameWorkCompletion(RmsPermit permit, DateTime completedOnUtc)
 		{
-			if (Math.Abs((permit.WorkCompletedOn.Value - completedOnUtc).TotalMinutes) < 1) return permit;
+			if (ToMinute(permit.WorkCompletedOn.Value) == ToMinute(completedOnUtc)) return permit;
 			throw new InvalidOperationException("Work completion was already recorded for this permit at a different time.");
 		}
 
@@ -332,24 +361,22 @@ namespace Resgrid.Services.Records
 			var horizon = utcNow.AddDays(Math.Clamp(noticeDays, 1, 365));
 			foreach (var permit in (await _permits.GetExpiringAsync(departmentId, utcNow, horizon, SweepBatch)) ?? Enumerable.Empty<RmsPermit>())
 			{
+				// Each write claims the batch-read version first: a permit renewed, closed or completed since the batch was read is skipped
+				// (its stale copy would put the old values back), and the next sweep reads it fresh.
 				if (permit.ExpiresOn <= utcNow)
 				{
-					permit.State = (int)RmsPermitState.Expired; permit.DecisionReason = "Expired"; permit.ModifiedOn = utcNow; permit.RowVersion++;
-					await _permits.UpdateAsync(permit, cancellationToken, true);
-					expired++;
+					permit.State = (int)RmsPermitState.Expired; permit.DecisionReason = "Expired"; permit.ModifiedOn = utcNow;
+					if (await TrySaveLoadedAsync(departmentId, permit, () => _permits.UpdateAsync(permit, cancellationToken, true), cancellationToken)) expired++;
 					continue;
 				}
 				if (permit.ExpiringEmittedOn.HasValue) continue;
-				long outboxId;
-				_unitOfWork.CreateOrGetConnection();
-				try
+				long outboxId = 0;
+				permit.ExpiringEmittedOn = utcNow; permit.ModifiedOn = utcNow;
+				if (!await TrySaveLoadedAsync(departmentId, permit, async () =>
 				{
-					permit.ExpiringEmittedOn = utcNow; permit.ModifiedOn = utcNow; permit.RowVersion++;
 					await _permits.UpdateAsync(permit, cancellationToken, true);
 					outboxId = await EnqueueExpiringAsync(permit, utcNow, cancellationToken);
-					_unitOfWork.CommitChanges();
-				}
-				catch { _unitOfWork.DiscardChanges(); throw; }
+				}, cancellationToken)) continue;
 				await _outbox.DispatchAfterCommitAsync(new[] { outboxId }, cancellationToken);
 				notified++;
 			}

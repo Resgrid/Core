@@ -55,7 +55,8 @@
                         <dt>@localizer["FireWatch"]</dt>
                         <dd>
                             @if (view.Watch != null) { <a asp-action="Watch" asp-route-id="@view.Watch.Id">@view.Watch.Title</a> <span class="text-muted">(@localizer["WatchState" + ((FireWatchState)view.Watch.State)])</span> }
-                            else if (view.CanManage && open) { <a asp-action="NewWatch" asp-route-source="Impairment" asp-route-impairmentId="@row.Id" class="btn btn-xs btn-primary">@localizer["StartImpairmentWatch"]</a> }
+                            @* An ended watch stays linked as history; an open impairment can start its replacement. *@
+                            @if ((view.Watch == null || view.Watch.State != (int)FireWatchState.Active) && view.CanManage && open) { <a asp-action="NewWatch" asp-route-source="Impairment" asp-route-impairmentId="@row.Id" class="btn btn-xs btn-primary">@localizer["StartImpairmentWatch"]</a> }
                         </dd>
                         <dt>@localizer["WorkOrder"]</dt>
                         <dd>

@@ -34,13 +34,13 @@ namespace Resgrid.Tests.Services
 		public async Task An_action_save_on_an_existing_row_changes_only_the_action_column()
 		{
 			var stored = new Permission { DepartmentId = DepartmentId, PermissionType = (int)PermissionTypes.CreateCall, Action = (int)PermissionActions.Everyone, Data = "3,7" };
-			_repository.Setup(r => r.UpdatePermissionActionAsync(DepartmentId, (int)PermissionTypes.CreateCall, (int)PermissionActions.Everyone, true, "admin", It.IsAny<DateTime>())).ReturnsAsync(1);
+			_repository.Setup(r => r.UpdatePermissionActionAsync(DepartmentId, (int)PermissionTypes.CreateCall, (int)PermissionActions.Everyone, (bool?)true, "admin", It.IsAny<DateTime>())).ReturnsAsync(1);
 			_repository.Setup(r => r.GetPermissionByDepartmentTypeAsync(DepartmentId, (int)PermissionTypes.CreateCall)).ReturnsAsync(stored);
 
-			var saved = await _service.SetPermissionActionAsync(DepartmentId, "admin", PermissionTypes.CreateCall, PermissionActions.Everyone, "stale", true);
+			var saved = await _service.SetPermissionActionAsync(DepartmentId, "admin", PermissionTypes.CreateCall, PermissionActions.Everyone, "stale", true, true);
 
 			saved.Should().BeSameAs(stored, "the reply is the row as stored, with the roles another save may have written");
-			_repository.Verify(r => r.UpdatePermissionDataAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
+			_repository.Verify(r => r.UpdatePermissionDataAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
 			_repository.Verify(r => r.SaveOrUpdateAsync(It.IsAny<Permission>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never, "the stale roles are never written");
 		}
 
@@ -48,13 +48,13 @@ namespace Resgrid.Tests.Services
 		public async Task A_roles_save_on_an_existing_row_changes_only_the_roles_column()
 		{
 			var stored = new Permission { DepartmentId = DepartmentId, PermissionType = (int)PermissionTypes.CreateCall, Action = (int)PermissionActions.DepartmentAdminsOnly, Data = "9" };
-			_repository.Setup(r => r.UpdatePermissionDataAsync(DepartmentId, (int)PermissionTypes.CreateCall, "9", false, "admin", It.IsAny<DateTime>())).ReturnsAsync(1);
+			_repository.Setup(r => r.UpdatePermissionDataAsync(DepartmentId, (int)PermissionTypes.CreateCall, "9", (bool?)false, "admin", It.IsAny<DateTime>())).ReturnsAsync(1);
 			_repository.Setup(r => r.GetPermissionByDepartmentTypeAsync(DepartmentId, (int)PermissionTypes.CreateCall)).ReturnsAsync(stored);
 
-			var saved = await _service.SetPermissionRolesAsync(DepartmentId, "admin", PermissionTypes.CreateCall, PermissionActions.Everyone, "9", false);
+			var saved = await _service.SetPermissionRolesAsync(DepartmentId, "admin", PermissionTypes.CreateCall, PermissionActions.Everyone, "9", false, false);
 
 			saved.Action.Should().Be((int)PermissionActions.DepartmentAdminsOnly, "the action read before a concurrent action save is never written back");
-			_repository.Verify(r => r.UpdatePermissionActionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
+			_repository.Verify(r => r.UpdatePermissionActionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
 			_repository.Verify(r => r.SaveOrUpdateAsync(It.IsAny<Permission>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
 		}
 
@@ -62,17 +62,50 @@ namespace Resgrid.Tests.Services
 		public async Task A_row_saved_for_the_first_time_is_written_whole_with_the_other_controls_value()
 		{
 			Permission inserted = null;
-			_repository.Setup(r => r.UpdatePermissionDataAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<DateTime>())).ReturnsAsync(0);
+			_repository.Setup(r => r.UpdatePermissionDataAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<DateTime>())).ReturnsAsync(0);
 			_repository.Setup(r => r.SaveOrUpdateAsync(It.IsAny<Permission>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 				.Callback((Permission p, CancellationToken _, bool __) => inserted = p).ReturnsAsync((Permission p, CancellationToken _, bool __) => p);
 
-			var saved = await _service.SetPermissionRolesAsync(DepartmentId, "admin", PermissionTypes.CreateCall, PermissionActions.DepartmentAndGroupAdmins, "3", true);
+			var saved = await _service.SetPermissionRolesAsync(DepartmentId, "admin", PermissionTypes.CreateCall, PermissionActions.DepartmentAndGroupAdmins, "3", null, true);
 
 			inserted.Should().NotBeNull();
 			inserted.Action.Should().Be((int)PermissionActions.DepartmentAndGroupAdmins);
 			inserted.Data.Should().Be("3");
 			inserted.LockToGroup.Should().BeTrue();
 			saved.Should().BeSameAs(inserted);
+		}
+
+		[Test]
+		public async Task A_first_save_that_finds_the_row_a_concurrent_first_save_inserted_changes_only_its_own_column()
+		{
+			// PR #595: with no row, the roles save fell back to a whole-row save; if the action save inserted the row in between, that whole-row
+			// save replaced the action the other request had just stored with this request's default.
+			var stored = new Permission { DepartmentId = DepartmentId, PermissionType = (int)PermissionTypes.RecordInventoryUsage, Action = (int)PermissionActions.DepartmentAdminsOnly };
+			var updates = 0;
+			_repository.Setup(r => r.UpdatePermissionDataAsync(DepartmentId, (int)PermissionTypes.RecordInventoryUsage, "4", null, "admin", It.IsAny<DateTime>()))
+				.ReturnsAsync(() => ++updates == 1 ? 0 : 1);
+			_repository.Setup(r => r.GetPermissionByDepartmentTypeAsync(DepartmentId, (int)PermissionTypes.RecordInventoryUsage)).ReturnsAsync(stored);
+
+			var saved = await _service.SetPermissionRolesAsync(DepartmentId, "admin", PermissionTypes.RecordInventoryUsage, PermissionActions.Everyone, "4", null, false);
+
+			updates.Should().Be(2, "the scoped update runs again once the row exists");
+			saved.Action.Should().Be((int)PermissionActions.DepartmentAdminsOnly);
+			_repository.Verify(r => r.SaveOrUpdateAsync(It.IsAny<Permission>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never, "the other request's action is never overwritten");
+		}
+
+		[Test]
+		public async Task A_scoped_save_without_a_posted_lock_keeps_the_stored_lock_and_a_new_row_uses_the_screen_lock()
+		{
+			_repository.Setup(r => r.UpdatePermissionActionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool?>(), It.IsAny<string>(), It.IsAny<DateTime>())).ReturnsAsync(0);
+			Permission inserted = null;
+			_repository.Setup(r => r.SaveOrUpdateAsync(It.IsAny<Permission>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.Callback((Permission p, CancellationToken _, bool __) => inserted = p).ReturnsAsync((Permission p, CancellationToken _, bool __) => p);
+
+			await _service.SetPermissionActionAsync(DepartmentId, "admin", PermissionTypes.DeleteCall, PermissionActions.DepartmentAndGroupAdmins, null, null, true);
+
+			_repository.Verify(r => r.UpdatePermissionActionAsync(DepartmentId, (int)PermissionTypes.DeleteCall, (int)PermissionActions.DepartmentAndGroupAdmins, null, "admin", It.IsAny<DateTime>()),
+				Times.Once, "the existing-row update keeps whatever lock is stored");
+			inserted.LockToGroup.Should().BeTrue("a row saved for the first time takes the lock the screen shows");
 		}
 	}
 }

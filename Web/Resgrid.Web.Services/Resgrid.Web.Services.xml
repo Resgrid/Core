@@ -3523,6 +3523,9 @@
             keep their device time and are stored once per request id), hand over and close. Errors are ProblemDetails with a value-free code.
             </summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.FireProtectionController.ReplyList``1(System.Collections.Generic.List{``0})">
+            <summary>A whole (unpaged) list: PageSize is the number of records sent, as the response contract defines it.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.FireProtectionController.ReplyPage``1(System.Collections.Generic.List{``0},System.Int32)">
             <summary>
             One page of a list. The service reads PageSize + 1 rows to know whether another page follows; the extra row is not sent (it is the

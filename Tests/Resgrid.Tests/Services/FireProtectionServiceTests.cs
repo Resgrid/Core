@@ -1032,6 +1032,194 @@ namespace Resgrid.Tests.Services
 			view.Rounds.Should().HaveCount(5001);
 			view.Rounds.First().Sequence.Should().Be(5001, "the export keeps the latest rounds");
 		}
+
+		// ---------------------------------------------------------------- PR #595 review regressions, round 4
+
+		private int ImpairmentRevision => _rows.Rows.OfType<FireImpairment>().Single().Revision;
+
+		[Test]
+		public async Task A_notice_given_for_an_earlier_outage_does_not_cover_the_current_one()
+		{
+			var service = Service();
+			var id = await service.SaveImpairmentAsync(As(Admin), Impairment());
+			FireNotificationInput Notice(FireNotificationPhase phase) => new FireNotificationInput { ImpairmentId = id, Party = FireNotificationParty.FireDepartment, Phase = phase, Method = FireNotificationMethod.Phone };
+			FireNotificationRequirement Requirement(FireImpairmentView v, FireNotificationPhase phase) => v.Requirements.Single(r => r.Party == FireNotificationParty.FireDepartment && r.Phase == phase);
+			await service.RecordNotificationAsync(As(Admin), Notice(FireNotificationPhase.ShutOff));
+			Advance(TimeSpan.FromHours(1));
+			await service.SuspendImpairmentAsync(As(Admin), id, ImpairmentRevision);
+			Advance(TimeSpan.FromMinutes(10));
+			await service.RecordNotificationAsync(As(Admin), Notice(FireNotificationPhase.Restoration));
+			var suspended = await service.ImpairmentAsync(As(Member), id);
+			Requirement(suspended, FireNotificationPhase.ShutOff).Done.Should().NotBeNull("the shut-off notice was given for this outage");
+			Requirement(suspended, FireNotificationPhase.Restoration).Done.Should().NotBeNull();
+
+			Advance(TimeSpan.FromHours(1));
+			await service.StartImpairmentAsync(As(Admin), id, ImpairmentRevision);
+			var resumed = await service.ImpairmentAsync(As(Member), id);
+			Requirement(resumed, FireNotificationPhase.ShutOff).Done.Should().BeNull("the earlier outage's notice is not proof for the new one");
+			resumed.Notifications.Should().HaveCount(2, "every notice stays in the history");
+			Advance(TimeSpan.FromMinutes(5));
+			await service.RecordNotificationAsync(As(Admin), Notice(FireNotificationPhase.ShutOff));
+			Advance(TimeSpan.FromHours(1));
+			await service.SuspendImpairmentAsync(As(Admin), id, ImpairmentRevision);
+			var again = await service.ImpairmentAsync(As(Member), id);
+			Requirement(again, FireNotificationPhase.ShutOff).Done.Should().NotBeNull();
+			Requirement(again, FireNotificationPhase.Restoration).Done.Should().BeNull("the restoration notice was given before this outage began");
+		}
+
+		[Test]
+		public async Task The_permits_operator_never_watches_whoever_the_start_names_as_operator()
+		{
+			var service = Service();
+			var type = await TypeAsync(service);
+			var permit = Permit();
+			(await FluentActions.Awaiting(() => service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Source = FireWatchSource.Permit, RmsPermitId = permit.RmsPermitId, Title = "Post hot work", OperatorUserId = Member, WatcherUserIds = new List<string> { Operator } }))
+				.Should().ThrowAsync<FireProtectionException>()).Which.Code.Should().Be("OperatorCannotWatch");
+
+			// The operator is recorded on the permit between the first read and the read under the lock.
+			var id = Guid.NewGuid().ToString("D");
+			_permits.SetupSequence(p => p.GetByIdForDepartmentAsync(Department, id))
+				.ReturnsAsync(new RmsPermit { RmsPermitId = id, DepartmentId = Department, PermitNumber = "PRM-2" })
+				.ReturnsAsync(new RmsPermit { RmsPermitId = id, DepartmentId = Department, PermitNumber = "PRM-2", OperatorUserId = Watcher });
+			(await FluentActions.Awaiting(() => service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Source = FireWatchSource.Permit, RmsPermitId = id, Title = "Post hot work", WatcherUserIds = new List<string> { Watcher } }))
+				.Should().ThrowAsync<FireProtectionException>()).Which.Code.Should().Be("OperatorCannotWatch");
+			_rows.Rows.OfType<FireWatch>().Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task A_require_scan_watch_refuses_a_named_checkpoint_beside_a_labelled_one()
+		{
+			var service = Service();
+			var type = await TypeAsync(service);
+			type.RequireScan = true; await _rows.UpdateAsync(type);
+			var label = new ReadinessLabel { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = _now.UtcDateTime, Code = "7KQ2M9XZ4P", TargetType = (int)ReadinessLabelTarget.FireWatchCheckpoint, Caption = "Boiler door" };
+			await _rows.InsertAsync(label);
+			(await FluentActions.Awaiting(() => service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Title = "Boiler room", WatcherUserIds = new List<string> { Admin }, CheckpointLabelIds = new List<string> { label.Id }, CheckpointNames = new List<string> { "Gas valve" } }))
+				.Should().ThrowAsync<FireProtectionException>()).Which.Code.Should().Be("ScanCheckpointRequired");
+			_rows.Rows.OfType<FireWatch>().Should().BeEmpty();
+			type.RequireScan = false; await _rows.UpdateAsync(type);
+			await service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Title = "Boiler room", WatcherUserIds = new List<string> { Admin }, CheckpointLabelIds = new List<string> { label.Id }, CheckpointNames = new List<string> { "Gas valve" } });
+			_rows.Rows.OfType<FireWatchCheckpoint>().Should().HaveCount(2, "a watch that allows manual confirmation keeps its named checkpoints");
+		}
+
+		[Test]
+		public async Task A_departed_supervisor_leaves_the_issue_alert_to_the_managers_and_is_an_empty_ladder_step()
+		{
+			var service = Service();
+			var type = await TypeAsync(service);
+			type.SupervisorUserId = "removed-user"; type.LeadUserId = null; await _rows.UpdateAsync(type);
+			var watchId = await service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Title = "Weld bay", WatcherUserIds = new List<string> { Watcher } });
+			await service.AcceptWatchAsync(As(Watcher), watchId);
+			_sent.Clear();
+			await service.RecordRoundAsync(As(Watcher), new FireWatchRoundInput { WatchId = watchId, RequestId = Guid.NewGuid().ToString("D"), Observation = FireWatchObservation.IssueFound });
+			_sent.Select(s => s.User).Should().Contain(Admin, "nobody configured can receive it, so the managers do");
+
+			Advance(TimeSpan.FromMinutes(20));
+			await service.SweepAsync(_clock.Now.UtcDateTime);
+			Advance(TimeSpan.FromMinutes(5));
+			await service.SweepAsync(_clock.Now.UtcDateTime);
+			_rows.Rows.OfType<FireWatchEvent>().Where(e => e.Kind == (int)FireWatchEventKind.Escalated).Select(e => e.Step).Should().Equal(new[] { 1 }, "the departed supervisor's step has nobody and is passed over");
+		}
+
+		[Test]
+		public async Task Ending_an_impairments_watch_brings_back_the_measure_warning_unless_another_measure_or_watch_covers_it()
+		{
+			var service = Service();
+			var type = await TypeAsync(service, FireWatchKind.Impairment);
+			var input = Impairment(); input.ThresholdHours = 1m;
+			var id = await service.SaveImpairmentAsync(As(Admin), input);
+			var watchId = await service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Source = FireWatchSource.Impairment, FireImpairmentId = id, Title = "Riser 2 watch", WatcherUserIds = new List<string> { Watcher } });
+			Advance(TimeSpan.FromHours(2));
+			(await service.ImpairmentAsync(As(Member), id)).NeedsMeasure.Should().BeFalse("the watch is the measure");
+			await service.CancelWatchAsync(As(Admin), watchId, _rows.Rows.OfType<FireWatch>().Single().Revision);
+			var view = await service.ImpairmentAsync(As(Member), id);
+			view.Impairment.Measure.Should().Be((int)FireImpairmentMeasure.None);
+			view.NeedsMeasure.Should().BeTrue("nothing protects the impairment once its watch has ended");
+			view.Watch.Id.Should().Be(watchId, "the ended watch stays linked as history");
+
+			// Two watches for the impairment: ending the linked one hands the link to the one still running.
+			var first = await service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Source = FireWatchSource.Impairment, FireImpairmentId = id, Title = "Riser 2 watch A", WatcherUserIds = new List<string> { Watcher } });
+			var second = await service.StartWatchAsync(As(Admin), new FireWatchStartInput { FireWatchTypeId = type.Id, Source = FireWatchSource.Impairment, FireImpairmentId = id, Title = "Riser 2 watch B", WatcherUserIds = new List<string> { Watcher } });
+			await service.CancelWatchAsync(As(Admin), second, _rows.Rows.OfType<FireWatch>().Single(w => w.Id == second).Revision);
+			var handed = _rows.Rows.OfType<FireImpairment>().Single();
+			handed.FireWatchId.Should().Be(first); handed.Measure.Should().Be((int)FireImpairmentMeasure.FireWatch);
+
+			// An independent measure stays when the watch ends.
+			await service.SetMeasureAsync(As(Admin), id, ImpairmentRevision, FireImpairmentMeasure.Evacuation);
+			await service.CancelWatchAsync(As(Admin), first, _rows.Rows.OfType<FireWatch>().Single(w => w.Id == first).Revision);
+			_rows.Rows.OfType<FireImpairment>().Single().Measure.Should().Be((int)FireImpairmentMeasure.Evacuation);
+		}
+
+		[Test]
+		public async Task One_threshold_candidate_that_rolls_back_does_not_stop_the_next()
+		{
+			var started = _now.UtcDateTime.AddHours(-11);
+			for (var i = 0; i < 2; i++)
+			{
+				var impairment = new FireImpairment { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = started.AddSeconds(i), State = (int)FireImpairmentState.Active, ThresholdMinutes = 600, Title = "Zone " + i };
+				_rows.Rows.Add(impairment);
+				_rows.Rows.Add(new FireImpairmentInterval { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = started, FireImpairmentId = impairment.Id, StartedOn = started });
+			}
+			var failed = false;
+			var hook = new LockHookRows(_rows) { OnLock = () => { if (!failed) { failed = true; throw new InvalidOperationException("audit write failed"); } } };
+			var result = await Service(hook).SweepAsync(_clock.Now.UtcDateTime);
+			result.Failures.Should().Be(1); result.ThresholdAlerts.Should().Be(1);
+			_rows.Rows.OfType<FireImpairment>().Count(i => i.ThresholdExceededOn == null).Should().Be(1, "the failed candidate is left for the next pass");
+			(await Service().SweepAsync(_clock.Now.UtcDateTime)).ThresholdAlerts.Should().Be(1);
+		}
+
+		[Test]
+		public async Task One_watch_that_rolls_back_does_not_stop_the_next_watchs_escalation()
+		{
+			var created = _now.UtcDateTime.AddHours(-2);
+			for (var i = 0; i < 2; i++)
+				_rows.Rows.Add(new FireWatch
+				{
+					Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = created.AddSeconds(i), State = (int)FireWatchState.Active, StartedOn = created, RoundIntervalMinutes = 15,
+					GraceMinutes = 5, StepMinutes = 5, Title = "Watch " + i, NextRoundDueOn = _now.UtcDateTime.AddMinutes(-30)
+				});
+			var failed = false;
+			var hook = new LockHookRows(_rows) { OnLock = () => { if (!failed) { failed = true; throw new InvalidOperationException("outbox enqueue failed"); } } };
+			var result = await Service(hook).SweepAsync(_clock.Now.UtcDateTime);
+			result.Failures.Should().Be(1); result.RoundsMissed.Should().Be(1, "only the watch whose write committed counts");
+			_rows.Rows.OfType<FireWatch>().Count(w => w.MissedSince.HasValue).Should().Be(1);
+		}
+
+		[Test]
+		public async Task A_final_escalation_that_reaches_nobody_is_paged_again_on_the_next_step()
+		{
+			_groups.Setup(g => g.GetGroupByIdAsync(9, false)).ReturnsAsync(new DepartmentGroup { DepartmentGroupId = 9, DepartmentId = Department, Members = new List<DepartmentGroupMember> { new DepartmentGroupMember { UserId = Member } } });
+			_rows.Rows.Add(new FireWatch
+			{
+				Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = _now.UtcDateTime.AddHours(-2), State = (int)FireWatchState.Active, StartedOn = _now.UtcDateTime.AddHours(-2),
+				RoundIntervalMinutes = 15, GraceMinutes = 5, StepMinutes = 5, Title = "Unstaffed", PageGroupId = 9, NextRoundDueOn = _now.UtcDateTime.AddMinutes(-30)
+			});
+			_communication.Setup(c => c.SendNotificationDeliveredAsync(Member, Department, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Department>(), It.IsAny<string>(), It.IsAny<UserProfile>(), false, It.IsAny<string>())).ReturnsAsync(false);
+			var first = await Service().SweepAsync(_clock.Now.UtcDateTime);
+			first.EscalationsSent.Should().Be(0); first.Failures.Should().Be(1);
+			_rows.Rows.OfType<FireWatch>().Single().EscalationStep.Should().Be(3, "the page reached nobody, so the last step stays to do");
+
+			_communication.Setup(c => c.SendNotificationDeliveredAsync(Member, Department, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Department>(), It.IsAny<string>(), It.IsAny<UserProfile>(), false, It.IsAny<string>())).ReturnsAsync(true);
+			Advance(TimeSpan.FromMinutes(2));
+			(await Service().SweepAsync(_clock.Now.UtcDateTime)).EscalationsSent.Should().Be(0, "the retry waits StepMinutes like any step");
+			Advance(TimeSpan.FromMinutes(3));
+			(await Service().SweepAsync(_clock.Now.UtcDateTime)).EscalationsSent.Should().Be(1);
+			_rows.Rows.OfType<FireWatch>().Single().EscalationStep.Should().Be(4);
+			Advance(TimeSpan.FromMinutes(5));
+			(await Service().SweepAsync(_clock.Now.UtcDateTime)).EscalationsSent.Should().Be(0, "a delivered final page is not repeated");
+			_rows.Rows.OfType<FireWatch>().Single().MissedRounds.Should().Be(1, "retrying the page does not count the miss again");
+		}
+
+		[Test]
+		public async Task An_offline_round_timed_just_before_its_watch_started_counts_in_its_own_day()
+		{
+			var day = new DateTime(2026, 11, 28, 0, 0, 0, DateTimeKind.Utc);
+			var watch = new FireWatch { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = day.AddMinutes(2), State = (int)FireWatchState.Active, StartedOn = day.AddMinutes(2), RoundIntervalMinutes = 15, Title = "Night watch" };
+			_rows.Rows.Add(watch);
+			_rows.Rows.Add(new FireWatchRound { Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = day.AddMinutes(10), FireWatchId = watch.Id, Sequence = 1, PerformedOn = day.AddMinutes(-2), RecordedOffline = true, PerformedBy = Admin });
+			(await Service().CountsAsync(Department, day.AddDays(-1), day)).RoundsRecorded.Should().Be(1, "the round's accepted time is the previous day");
+			(await Service().CountsAsync(Department, day, day.AddDays(1))).RoundsRecorded.Should().Be(0);
+		}
 	}
 
 	[TestFixture]

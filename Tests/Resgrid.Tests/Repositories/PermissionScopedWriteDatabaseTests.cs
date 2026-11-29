@@ -192,6 +192,25 @@ namespace Resgrid.Tests.Repositories
 		}
 
 		[Test]
+		public async Task A_scoped_update_without_a_lock_keeps_the_stored_lock()
+		{
+			// PR #595: a save that did not post the lock wrote the lock it read, putting back one a concurrent save had just changed.
+			var repository = Repository();
+			var departmentId = await SeedAsync(PermissionTypes.DeleteCall, (int)PermissionActions.DepartmentAdminsAndSelectRoles, "4", true);
+			var on = new DateTime(2026, 11, 29, 6, 0, 0);
+
+			(await repository.UpdatePermissionActionAsync(departmentId, (int)PermissionTypes.DeleteCall, (int)PermissionActions.DepartmentAndGroupAdmins, null, "action-admin", on)).Should().Be(1);
+			(await repository.UpdatePermissionDataAsync(departmentId, (int)PermissionTypes.DeleteCall, "4,5", null, "roles-admin", on)).Should().Be(1);
+			var stored = await repository.GetPermissionByDepartmentTypeAsync(departmentId, (int)PermissionTypes.DeleteCall);
+			stored.Action.Should().Be((int)PermissionActions.DepartmentAndGroupAdmins);
+			stored.Data.Should().Be("4,5");
+			stored.LockToGroup.Should().BeTrue("neither write carried a lock");
+
+			(await repository.UpdatePermissionActionAsync(departmentId, (int)PermissionTypes.DeleteCall, (int)PermissionActions.DepartmentAndGroupAdmins, false, "action-admin", on)).Should().Be(1);
+			(await repository.GetPermissionByDepartmentTypeAsync(departmentId, (int)PermissionTypes.DeleteCall)).LockToGroup.Should().BeFalse("an explicit lock is written");
+		}
+
+		[Test]
 		public async Task A_department_without_a_row_of_the_type_changes_nothing()
 		{
 			var repository = Repository();

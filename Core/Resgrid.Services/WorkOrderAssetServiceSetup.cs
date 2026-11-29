@@ -57,7 +57,8 @@ namespace Resgrid.Services
 					{
 						input.ItemId, Presets = input.Presets.Select(p => (int)p).ToList(), input.AnchorLocal, input.TimeZoneId, input.LeadDays, input.AssignedToRoleId, Priority = (int)input.Priority,
 						result.Assets, result.Created, result.Existing, result.Skipped, result.Failed, result.Truncated, Completed = failure == null
-					}, failure == null);
+						// Completed says the run got to the end; the row is successful only when no schedule it tried to create failed either.
+					}, failure == null && result.Failed == 0);
 					return true;
 				});
 			}

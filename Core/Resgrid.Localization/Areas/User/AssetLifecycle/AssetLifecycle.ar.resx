@@ -147,4 +147,11 @@
   <data name="ErrorTextTooLong" xml:space="preserve"><value>أحد الحقول النصية طويل جدًا.</value></data>
   <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>لا يمكنك عرض أصناف المخزون هذه.</value></data>
   <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>تعذرت قراءة المخزون.</value></data>
+  <data name="ErrorImportInventoryTooLarge" xml:space="preserve"><value>تحتوي هذه الفئة على أصول أكثر مما يمكن للاستيراد مطابقته (20,000). قسّم الفئة قبل الاستيراد.</value></data>
+  <data name="ErrorCsvUnterminated" xml:space="preserve"><value>حقل بين علامتي اقتباس غير مغلق، لذلك لم يُقرأ هذا الصف.</value></data>
+  <data name="ImportPreviewChanged" xml:space="preserve"><value>تغيّر نص الاستيراد منذ المعاينة. راجع المعاينة الجديدة ثم استورد.</value></data>
+  <data name="ImportNothingCommitted" xml:space="preserve"><value>لم يُستورد شيء: لم يعد أي صف صالحًا. راجع المشكلات أدناه.</value></data>
+  <data name="ImportCommitted" xml:space="preserve"><value>استُورد {0} من الصفوف؛ {1} مسجّلة مسبقًا، و{2} مرفوضة.</value></data>
+  <data name="ImportPreviewShown" xml:space="preserve"><value>تُعرض أول 500 صف وكل صف به مشكلة ({0} صفًا في الملف).</value></data>
+  <data name="ItemNotListed" xml:space="preserve"><value>{0} (غير موجود في قائمة العناصر)</value></data>
 </root>

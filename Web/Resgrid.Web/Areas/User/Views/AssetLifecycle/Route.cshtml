@@ -9,9 +9,11 @@
     ViewData["Title"] = L["Route"].Value + ": " + view.Requirement?.Name;
     ViewData["Parent"] = view.Class.Name;
     ViewData["ParentId"] = view.Class.Id;
-    ViewData["Subtitle"] = string.Format(L["RouteProgress"].Value, run.Recorded, run.Assets, run.Failed, run.Missing);
+    ViewData["Subtitle"] = string.Format(L["RouteProgress"].Value, run.Recorded, view.Total, run.Failed, run.Missing);
     ViewData["AssetError"] = Model.Error;
     var done = run.CompletedOn.HasValue;
+    // Result and completion commands only for a member the service lets record; everyone else reads the route.
+    var canRecord = view.CanRecord && !done;
 }
 
 @await Html.PartialAsync("_Shell")
@@ -34,7 +36,7 @@
                                 <td>@(row.State?.NextDueOn?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))</td>
                                 <td class="rgw-row-actions">
                                     @if (recorded) { <span class="text-navy"><i class="fa fa-check" aria-hidden="true"></i> @L["Recorded"]</span> }
-                                    else if (!done)
+                                    else if (canRecord)
                                     {
                                         <form asp-action="RouteResult" method="post" style="display:inline">
                                             <input type="hidden" name="id" value="@run.Id" /><input type="hidden" name="assetId" value="@row.Asset.AssetId" />
@@ -50,7 +52,7 @@
                     </tbody>
                 </table>
             </div>
-            @if (!done)
+            @if (canRecord)
             {
                 <form asp-action="CompleteRoute" method="post"><input type="hidden" name="id" value="@run.Id" /><button type="submit" class="btn btn-primary">@L["CompleteRoute"]</button></form>
             }

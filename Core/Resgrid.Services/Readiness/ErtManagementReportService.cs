@@ -78,7 +78,9 @@ namespace Resgrid.Services
 			if (!await _access.CanUseMaintenanceAsync(actor.DepartmentId)) throw new WorkOrderException(402, "ReadinessProRequired");
 			var report = new ErtManagementReport { FromUtc = fromUtc, UntilUtc = untilUtc };
 			var compliance = await TryAsync(() => _checklists.GetComplianceSummaryAsync(actor, new ChecklistReportQuery { FromUtc = fromUtc, UntilUtc = untilUtc }));
-			if (compliance != null && !compliance.IsRedacted)
+			// A summary that left a source out (restricted checks are omitted and listed in UnavailableSources) is incomplete: its figures stay
+			// unavailable (a dash) rather than presenting the visible checks as the whole picture.
+			if (compliance != null && !compliance.IsRedacted && (compliance.UnavailableSources?.Count ?? 0) == 0)
 			{
 				var expected = compliance.Entries.Where(e => e.Expected).ToList();
 				// Missed is the compliance report's own classification (not done on time, so a late check counts as done and as missed).

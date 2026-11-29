@@ -211,6 +211,10 @@ namespace Resgrid.Services
 			}
 			if (input.Source == FireWatchSource.Call && (!input.CallId.HasValue || input.CallId.Value <= 0)) throw new FireProtectionException(400, "InvalidInput");
 			if (operatorId != null && watcherIds.Contains(operatorId, StringComparer.OrdinalIgnoreCase)) throw new FireProtectionException(400, "OperatorCannotWatch");
+			// The permit's recorded operator did the hot work, so that member never watches the job, whoever this start names as operator.
+			if (OperatorWatches(permit, watcherIds)) throw new FireProtectionException(400, "OperatorCannotWatch");
+			// A type that requires scanning needs every checkpoint scanned: a named (unlabelled) checkpoint could only ever be ticked by hand.
+			if (type.RequireScan && names.Count > 0) throw new FireProtectionException(400, "ScanCheckpointRequired");
 			var now = Now;
 			if (permit?.WorkCompletedOn == null) StartTime(input.StartedOn ?? now, now, false);
 
@@ -226,6 +230,7 @@ namespace Resgrid.Services
 					current = await _permits.GetByIdForDepartmentAsync(actor.DepartmentId, permit.RmsPermitId);
 					if (current == null || current.DeletedOn != null) throw new FireProtectionException(400, "PermitNotFound");
 					if (!string.IsNullOrWhiteSpace(current.FireWatchId)) throw new FireProtectionException(409, "PermitHasWatch");
+					if (OperatorWatches(current, watcherIds)) throw new FireProtectionException(400, "OperatorCannotWatch");
 					// A work completion records itself by moving the permit's row version on, without this lock. Claiming the version read
 					// here means a completion that commits after this read cannot be overwritten by this copy: if one already moved it on,
 					// the start stops before it writes anything and is retried.
@@ -243,7 +248,8 @@ namespace Resgrid.Services
 					if (label == null || label.RetiredOn != null || label.TargetType != (int)ReadinessLabelTarget.FireWatchCheckpoint) throw new FireProtectionException(400, "LabelNotFound");
 					labels.Add(label);
 				}
-				// A type that requires scanning needs something to scan: with named checkpoints only, every round would pass on a manual tick.
+				// A type that requires scanning needs something to scan (named checkpoints were refused above): with no label, every round would
+				// pass on a manual tick.
 				if (type.RequireScan && labels.Count == 0) throw new FireProtectionException(400, "ScanCheckpointRequired");
 				FireImpairment impairment = null;
 				if (input.Source == FireWatchSource.Impairment)
@@ -315,6 +321,10 @@ namespace Resgrid.Services
 			return existing.Id;
 		}
 
+		/// <summary>True when the permit's recorded hot-work operator is among the watchers (REQ-G3-04: the operator never watches the same job).</summary>
+		private static bool OperatorWatches(RmsPermit permit, List<string> watcherIds) =>
+			!string.IsNullOrWhiteSpace(permit?.OperatorUserId) && watcherIds.Contains(permit.OperatorUserId, StringComparer.OrdinalIgnoreCase);
+
 		/// <summary>
 		/// A watch start: never in the future, and a submitted time no more than the permit completion backdate window old. A permit's recorded
 		/// completion passed that window when it was recorded, so it stays startable however long ago that was (the watch then shows as overdue).
@@ -337,6 +347,12 @@ namespace Resgrid.Services
 		}
 
 		public static string PushCode(string watchId) => "FW:" + watchId;
+
+		/// <summary>
+		/// How far an offline round's device time may run ahead of its receipt, and how far before the watch's start it may fall, and still be
+		/// the round's time (clock drift between devices). The interval counts widen their watch selection by the same margins.
+		/// </summary>
+		internal const int RoundClockAheadMinutes = 2, RoundClockBehindMinutes = 5;
 
 		private async Task LogAsync(FireWatch watch, FireWatchEventKind kind, int step, DateTime? dueOn, int recipients, string subjectUserId)
 		{
@@ -496,7 +512,8 @@ namespace Resgrid.Services
 					throw new FireProtectionException(400, "ScanRequired");
 				var now = Now;
 				// An offline round keeps its device time when that time is plausible (inside the watch, not in the future).
-				var performed = input.RecordedOffline && input.DeviceRecordedOn.HasValue && input.DeviceRecordedOn.Value <= now.AddMinutes(2) && input.DeviceRecordedOn.Value >= watch.StartedOn.AddMinutes(-5)
+				var performed = input.RecordedOffline && input.DeviceRecordedOn.HasValue && input.DeviceRecordedOn.Value <= now.AddMinutes(RoundClockAheadMinutes)
+					&& input.DeviceRecordedOn.Value >= watch.StartedOn.AddMinutes(-RoundClockBehindMinutes)
 					? input.DeviceRecordedOn.Value : now;
 				var due = watch.NextRoundDueOn;
 				var row = new FireWatchRound
@@ -528,9 +545,10 @@ namespace Resgrid.Services
 				await AlertAfterCommitAsync(actor.DepartmentId, async () =>
 				{
 					var watch = await _rows.GetAsync<FireWatch>(actor.DepartmentId, round.FireWatchId);
-					// Blank ids (no supervisor or lead configured) are dropped before the count, so the managers fallback still applies.
-					var recipients = (await RoleMembersAsync(actor.DepartmentId, watch.SupervisorRoleId)).Append(watch.SupervisorUserId).Append(watch.LeadUserId)
-						.Where(u => !string.IsNullOrWhiteSpace(u) && !string.Equals(u, actor.UserId, StringComparison.OrdinalIgnoreCase)).ToList();
+					// Blank ids (no supervisor or lead configured) and members who have left are dropped before the count, so the managers
+					// fallback still applies when nobody configured can receive the alert.
+					var recipients = await ActiveMembersAsync(actor.DepartmentId, (await RoleMembersAsync(actor.DepartmentId, watch.SupervisorRoleId)).Append(watch.SupervisorUserId).Append(watch.LeadUserId)
+						.Where(u => !string.Equals(u, actor.UserId, StringComparison.OrdinalIgnoreCase)));
 					if (recipients.Count == 0) recipients = (await ManagersAsync(actor.DepartmentId)).Where(u => !string.Equals(u, actor.UserId, StringComparison.OrdinalIgnoreCase)).ToList();
 					await NotifyAsync(actor.DepartmentId, recipients, "AlertWatchTitle", "AlertWatchIssue", PushCode(watch.Id), watch.Title);
 				});
@@ -577,9 +595,31 @@ namespace Resgrid.Services
 			watch.State = (int)state; watch.ClosedOn = now; watch.ClosedBy = actor.UserId; watch.NextRoundDueOn = null; watch.MissedSince = null; watch.EscalationStep = 0;
 			await SaveWatchAsync(watch);
 			foreach (var watcher in active) { watcher.EndedOn = now; await _rows.UpdateAsync(watcher); }
+			await EndImpairmentMeasureAsync(actor, watch);
 			await LogAsync(watch, state == FireWatchState.Closed ? FireWatchEventKind.Closed : FireWatchEventKind.Cancelled, 0, null, 0, actor.UserId);
 			await AuditAsync(actor.DepartmentId, actor.UserId, AuditLogTypes.FireWatchChanged, watch.Id, new { Action = state.ToString(), watch.Id, watch.ClosedOn, watch.Rounds, watch.MissedRounds });
 			await EventAsync(events, watch.DepartmentId, WorkflowTriggerEventType.FireWatchClosed, "FireWatch", watch.Id, watch.Revision, WatchPayload(watch, active.Count(w => w.AcceptedOn.HasValue)));
+		}
+
+		/// <summary>
+		/// An impairment's fire watch measure lasts as long as the watch that provides it. When the impairment's linked watch ends while the
+		/// impairment is still open, another running watch for it takes over the link; with none, a fire watch measure goes back to none so the
+		/// board warns again and a replacement can be started. Another measure (evacuation, a temporary system) stays, and the ended watch and
+		/// its history are kept.
+		/// </summary>
+		private async Task EndImpairmentMeasureAsync(FireProtectionActor actor, FireWatch watch)
+		{
+			if (string.IsNullOrWhiteSpace(watch.FireImpairmentId)) return;
+			var impairment = await _rows.GetAsync<FireImpairment>(watch.DepartmentId, watch.FireImpairmentId);
+			if (impairment == null || !string.Equals(impairment.FireWatchId, watch.Id, StringComparison.OrdinalIgnoreCase)
+				|| impairment.State is not ((int)FireImpairmentState.Planned or (int)FireImpairmentState.Active or (int)FireImpairmentState.Suspended)) return;
+			var running = (await ListAllAsync<FireWatch>(watch.DepartmentId, new { FireImpairmentId = impairment.Id, State = (int)FireWatchState.Active }))
+				.FirstOrDefault(w => !string.Equals(w.Id, watch.Id, StringComparison.OrdinalIgnoreCase));
+			if (running != null) impairment.FireWatchId = running.Id;
+			else if (impairment.Measure == (int)FireImpairmentMeasure.FireWatch) impairment.Measure = (int)FireImpairmentMeasure.None;
+			else return;
+			await SaveRowAsync(impairment);
+			await AuditAsync(watch.DepartmentId, actor.UserId, AuditLogTypes.FireImpairmentChanged, impairment.Id, new { Action = "WatchEnded", impairment.Id, EndedWatchId = watch.Id, impairment.FireWatchId, impairment.Measure });
 		}
 
 		private static object WatchPayload(FireWatch watch, int watchers) => new
@@ -646,21 +686,17 @@ namespace Resgrid.Services
 			{
 				result.ImpairmentsChecked++;
 				if (FireImpairmentClock.RollingMinutes(intervals[candidate.Id], now) < candidate.ThresholdMinutes) continue;
-				var decided = await WriteAsync<(FireImpairment Row, double Minutes)?>(departmentId, async events =>
+				// One candidate whose write rolls back (an audit or outbox failure, a concurrent edit) is counted and left for the next pass;
+				// the impairments after it are still checked.
+				(FireImpairment Row, double Minutes)? decided;
+				try { decided = await DecideThresholdAsync(departmentId, candidate, now); }
+				catch (OperationCanceledException) { throw; }
+				catch (Exception ex)
 				{
-					var row = await _rows.GetAsync<FireImpairment>(departmentId, candidate.Id);
-					if (row == null || row.State != (int)FireImpairmentState.Active || row.ThresholdExceededOn.HasValue) return null;
-					// Decide again on the row and intervals read under the lock: an edit may have raised the threshold since the first read.
-					// The audit, the event and the alert all use these same minutes.
-					var current = FireImpairmentClock.RollingMinutes(await ListAllAsync<FireImpairmentInterval>(departmentId, new { FireImpairmentId = row.Id }), now);
-					if (current < row.ThresholdMinutes) return null;
-					row.ThresholdExceededOn = now;
-					await SaveRowAsync(row);
-					await AuditAsync(departmentId, null, AuditLogTypes.FireImpairmentChanged, row.Id, new { Action = "ThresholdExceeded", row.Id, OutOfServiceMinutes = (int)Math.Round(current), row.ThresholdMinutes, row.Measure });
-					var systems = await _rows.CountAsync<FireImpairmentSystem>(departmentId, new { FireImpairmentId = row.Id });
-					await EventAsync(events, departmentId, WorkflowTriggerEventType.FireImpairmentThresholdExceeded, "FireImpairment", row.Id, row.Revision, ImpairmentPayload(row, systems, (int)Math.Round(current)));
-					return (row, current);
-				});
+					result.Failures++;
+					Framework.Logging.LogException(ex, $"Fire protection threshold check failed for an impairment in department {departmentId}.");
+					continue;
+				}
 				if (decided == null) continue;
 				var (alert, minutes) = decided.Value;
 				result.ThresholdAlerts++;
@@ -681,8 +717,33 @@ namespace Resgrid.Services
 			}
 		}
 
-		/// <summary>The ladder: 1 the watchers, 2 the supervisor (person and role), 3 the lead or control room (person and group), 4 the page group.</summary>
-		private async Task<List<string>> StepRecipientsAsync(FireWatch watch, int step)
+		/// <summary>The threshold decision and marker for one impairment, in its own transaction under the department lock.</summary>
+		private Task<(FireImpairment Row, double Minutes)?> DecideThresholdAsync(int departmentId, FireImpairment candidate, DateTime now) =>
+			WriteAsync<(FireImpairment Row, double Minutes)?>(departmentId, async events =>
+			{
+				var row = await _rows.GetAsync<FireImpairment>(departmentId, candidate.Id);
+				if (row == null || row.State != (int)FireImpairmentState.Active || row.ThresholdExceededOn.HasValue) return null;
+				// Decide again on the row and intervals read under the lock: an edit may have raised the threshold since the first read.
+				// The audit, the event and the alert all use these same minutes. (Only candidates over the threshold on the batched read get
+				// here, and this read must stay inside the lock: it is the decision, not a lookup the batch could answer.)
+				var current = FireImpairmentClock.RollingMinutes(await ListAllAsync<FireImpairmentInterval>(departmentId, new { FireImpairmentId = row.Id }), now);
+				if (current < row.ThresholdMinutes) return null;
+				row.ThresholdExceededOn = now;
+				await SaveRowAsync(row);
+				await AuditAsync(departmentId, null, AuditLogTypes.FireImpairmentChanged, row.Id, new { Action = "ThresholdExceeded", row.Id, OutOfServiceMinutes = (int)Math.Round(current), row.ThresholdMinutes, row.Measure });
+				var systems = await _rows.CountAsync<FireImpairmentSystem>(departmentId, new { FireImpairmentId = row.Id });
+				await EventAsync(events, departmentId, WorkflowTriggerEventType.FireImpairmentThresholdExceeded, "FireImpairment", row.Id, row.Revision, ImpairmentPayload(row, systems, (int)Math.Round(current)));
+				return (row, current);
+			});
+
+		/// <summary>
+		/// The ladder: 1 the watchers, 2 the supervisor (person and role), 3 the lead or control room (person and group), 4 the page group.
+		/// Only active members count, so a step whose configured people have all left is an empty step and the ladder moves past it.
+		/// </summary>
+		private async Task<List<string>> StepRecipientsAsync(FireWatch watch, int step) =>
+			await ActiveMembersAsync(watch.DepartmentId, await ConfiguredStepRecipientsAsync(watch, step));
+
+		private async Task<List<string>> ConfiguredStepRecipientsAsync(FireWatch watch, int step)
 		{
 			switch (step)
 			{
@@ -719,7 +780,44 @@ namespace Resgrid.Services
 				if (now < missedAt) continue;
 				if (candidate.MissedSince.HasValue && (candidate.EscalationStep >= 4 || candidate.LastEscalatedOn.HasValue && now < candidate.LastEscalatedOn.Value.AddMinutes(Math.Max(1, candidate.StepMinutes)))) continue;
 
-				var sends = await WriteAsync<(FireWatch Watch, int Step, List<string> Recipients)?>(departmentId, async events =>
+				// One watch whose write rolls back (a recipient lookup or outbox failure, a concurrent change) is counted and left for the next
+				// pass; the watches after it still escalate.
+				(FireWatch Watch, int Step, List<string> Recipients, bool FirstMiss)? sends;
+				try { sends = await EscalateAsync(departmentId, candidate, missedAt, now); }
+				catch (OperationCanceledException) { throw; }
+				catch (Exception ex)
+				{
+					result.Failures++;
+					Framework.Logging.LogException(ex, $"Fire protection missed-round escalation failed for a watch in department {departmentId}.");
+					continue;
+				}
+				if (sends?.FirstMiss == true) result.RoundsMissed++;
+				if (sends == null || sends.Value.Recipients.Count == 0) continue;
+				var delivered = false;
+				try
+				{
+					var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
+					var dueLocal = department == null ? sends.Value.Watch.NextRoundDueOn.Value : sends.Value.Watch.NextRoundDueOn.Value.TimeConverter(department);
+					var sent = await NotifyAsync(departmentId, sends.Value.Recipients, "AlertWatchTitle", sends.Value.Step == 1 ? "AlertRoundMissedWatcher" : "AlertRoundMissedEscalation",
+						PushCode(sends.Value.Watch.Id), sends.Value.Watch.Title, dueLocal.ToString("HH:mm", CultureInfo.InvariantCulture), sends.Value.Step);
+					result.EscalationsSent += sent;
+					delivered = sent > 0;
+				}
+				catch (Exception ex)
+				{
+					// The step is committed; one watch's failed delivery is counted and the sweep goes on to the next watch.
+					result.Failures++;
+					Framework.Logging.LogException(ex, $"Fire protection escalation alert failed for department {departmentId}.");
+				}
+				// The last step has no later step to fall back on: when nobody received it, the watch goes back a step so the next sweep (after
+				// StepMinutes) pages the group again, instead of treating the miss as fully escalated.
+				if (!delivered && sends.Value.Step == 4) await RetryLastStepAsync(departmentId, sends.Value.Watch, result);
+			}
+		}
+
+		/// <summary>One missed-round escalation step for one watch, in its own transaction under the department lock.</summary>
+		private Task<(FireWatch Watch, int Step, List<string> Recipients, bool FirstMiss)?> EscalateAsync(int departmentId, FireWatch candidate, DateTime missedAt, DateTime now) =>
+			WriteAsync<(FireWatch Watch, int Step, List<string> Recipients, bool FirstMiss)?>(departmentId, async events =>
 				{
 					var watch = await _rows.GetAsync<FireWatch>(departmentId, candidate.Id);
 					if (watch == null || watch.State != (int)FireWatchState.Active || watch.NextRoundDueOn != candidate.NextRoundDueOn || watch.Revision != candidate.Revision) return null;
@@ -728,7 +826,6 @@ namespace Resgrid.Services
 					{
 						watch.MissedSince = missedAt; watch.MissedRounds++;
 						await LogAsync(watch, FireWatchEventKind.RoundMissed, 0, watch.NextRoundDueOn, 0, null);
-						result.RoundsMissed++;
 					}
 					// The next step that has anyone to reach (an empty step is skipped, so nobody waits a step for nothing).
 					var step = watch.EscalationStep; List<string> recipients = null;
@@ -747,23 +844,35 @@ namespace Resgrid.Services
 						await AuditAsync(departmentId, null, AuditLogTypes.FireWatchChanged, watch.Id, new { Action = "RoundMissed", watch.Id, DueOn = watch.NextRoundDueOn, watch.MissedRounds });
 						await EventAsync(events, departmentId, WorkflowTriggerEventType.FireWatchRoundMissed, "FireWatch", watch.Id, watch.Revision, WatchPayload(watch, watchers));
 					}
-					return (Watch: watch, Step: step, Recipients: recipients ?? new List<string>());
+					return (Watch: watch, Step: step, Recipients: recipients ?? new List<string>(), FirstMiss: firstMiss);
 				});
-				if (sends == null || sends.Value.Recipients.Count == 0) continue;
-				try
+
+		/// <summary>
+		/// Puts a watch whose last escalation step reached nobody back to the step before it, so the next sweep pages that step again. Only the
+		/// state this sweep committed is put back: a round, a close or another sweep since then leaves the watch as it is.
+		/// </summary>
+		private async Task RetryLastStepAsync(int departmentId, FireWatch committed, FireProtectionSweepResult result)
+		{
+			try
+			{
+				var retried = await WriteAsync(departmentId, async events =>
 				{
-					var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
-					var dueLocal = department == null ? sends.Value.Watch.NextRoundDueOn.Value : sends.Value.Watch.NextRoundDueOn.Value.TimeConverter(department);
-					var sent = await NotifyAsync(departmentId, sends.Value.Recipients, "AlertWatchTitle", sends.Value.Step == 1 ? "AlertRoundMissedWatcher" : "AlertRoundMissedEscalation",
-						PushCode(sends.Value.Watch.Id), sends.Value.Watch.Title, dueLocal.ToString("HH:mm", CultureInfo.InvariantCulture), sends.Value.Step);
-					result.EscalationsSent += sent;
-				}
-				catch (Exception ex)
+					var watch = await _rows.GetAsync<FireWatch>(departmentId, committed.Id);
+					if (watch == null || watch.State != (int)FireWatchState.Active || watch.Revision != committed.Revision || watch.EscalationStep != 4) return false;
+					watch.EscalationStep = 3;
+					await SaveWatchAsync(watch);
+					return true;
+				});
+				if (retried)
 				{
-					// The step is committed; one watch's failed delivery is counted and the sweep goes on to the next watch.
 					result.Failures++;
-					Framework.Logging.LogException(ex, $"Fire protection escalation alert failed for department {departmentId}.");
+					Framework.Logging.LogError($"Fire protection final escalation reached nobody in department {departmentId}; it is retried on the next sweep.");
 				}
+			}
+			catch (Exception ex)
+			{
+				result.Failures++;
+				Framework.Logging.LogException(ex, $"Fire protection final escalation retry could not be set for department {departmentId}.");
 			}
 		}
 	}

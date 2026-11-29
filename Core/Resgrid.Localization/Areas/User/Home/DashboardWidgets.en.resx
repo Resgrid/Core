@@ -4107,4 +4107,7 @@
   <data name="W.equipment.due.Failed" xml:space="preserve">
     <value>Failed</value>
   </data>
+  <data name="W.equipment.due.Incomplete" xml:space="preserve">
+    <value>Some classes have too many assets to count here. Open the full due list.</value>
+  </data>
 </root>

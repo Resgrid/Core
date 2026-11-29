@@ -207,7 +207,9 @@ namespace Resgrid.Services
 		public async Task<List<AssetClass>> ClassesAsync(ChecklistActor actor)
 		{
 			await RequireReadAsync(actor);
-			return (await _rows.ListAsync<AssetClass>(actor.DepartmentId, new { IsDeleted = false }, 0, 500)).OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+			// Every page of classes: a class past a first page would drop out of the due list, the report and the widget, which would then
+			// present the rest as complete.
+			return (await AllAsync<AssetClass>(actor.DepartmentId, new { IsDeleted = false })).OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
 		}
 
 		private async Task<AssetClass> ClassRowAsync(int departmentId, string id)
@@ -236,64 +238,92 @@ namespace Resgrid.Services
 			return new AssetClassView { Class = row, Requirements = requirements, Assets = assets, Due = due, Truncated = truncated, CanManage = await _authorization.CanManageAsync(actor, null) };
 		}
 
-		public async Task<string> SaveClassAsync(ChecklistActor actor, AssetClassInput input)
+		private static (string Name, List<string> Items) ClassFields(AssetClassInput input)
 		{
 			if (input == null || !Enum.IsDefined(input.Kind)) throw new WorkOrderException(400, "InvalidInput");
 			var name = Text(input.Name, 200, true);
 			var items = (input.ItemIds ?? new List<string>()).Where(i => Guid.TryParseExact(i, "D", out _)).Distinct().ToList();
 			if (items.Count > 50) throw new WorkOrderException(400, "InvalidInput");
+			return (name, items);
+		}
+
+		private static (string Name, string Code) RequirementFields(AssetRequirementInput input)
+		{
+			if (input == null || !Enum.IsDefined(input.IntervalUnit) || !Enum.IsDefined(input.Basis) || !Enum.IsDefined(input.Performer) || input.Interval is < 1 or > 400 || input.LeadDays is < 0 or > 365)
+				throw new WorkOrderException(400, "InvalidInput");
+			return (Text(input.Name, 200, true), Text(input.Code, 32)?.ToLowerInvariant());
+		}
+
+		public async Task<string> SaveClassAsync(ChecklistActor actor, AssetClassInput input)
+		{
+			var (name, items) = ClassFields(input);
 			await RequireManageAsync(actor);
-			return await WriteAsync(actor.DepartmentId, async events =>
-			{
-				var created = string.IsNullOrWhiteSpace(input.Id);
-				var row = created ? new AssetClass { Id = Guid.NewGuid().ToString("D"), DepartmentId = actor.DepartmentId, CreatedOn = Now, CreatedBy = actor.UserId } : await ClassRowAsync(actor.DepartmentId, input.Id);
-				row.Name = name; row.Kind = (int)input.Kind; row.ItemIdsJson = JsonConvert.SerializeObject(items); row.IsActive = input.IsActive; row.UpdatedOn = Now;
-				if (created) await _rows.InsertAsync(row); else await _rows.UpdateAsync(row);
-				await AuditAsync(actor, AuditLogTypes.AssetLifecycleChanged, row.Id, new { Action = created ? "ClassCreated" : "ClassUpdated", row.Id, row.Name, row.Kind, Items = items, row.IsActive });
-				return row.Id;
-			});
+			return await WriteAsync(actor.DepartmentId, events => WriteClassAsync(actor, input, name, items));
+		}
+
+		/// <summary>The class row and its audit; runs inside the caller's write (SaveClassAsync or a preset).</summary>
+		private async Task<string> WriteClassAsync(ChecklistActor actor, AssetClassInput input, string name, List<string> items)
+		{
+			var created = string.IsNullOrWhiteSpace(input.Id);
+			var row = created ? new AssetClass { Id = Guid.NewGuid().ToString("D"), DepartmentId = actor.DepartmentId, CreatedOn = Now, CreatedBy = actor.UserId } : await ClassRowAsync(actor.DepartmentId, input.Id);
+			row.Name = name; row.Kind = (int)input.Kind; row.ItemIdsJson = JsonConvert.SerializeObject(items); row.IsActive = input.IsActive; row.UpdatedOn = Now;
+			if (created) await _rows.InsertAsync(row); else await _rows.UpdateAsync(row);
+			await AuditAsync(actor, AuditLogTypes.AssetLifecycleChanged, row.Id, new { Action = created ? "ClassCreated" : "ClassUpdated", row.Id, row.Name, row.Kind, Items = items, row.IsActive });
+			return row.Id;
 		}
 
 		public async Task<string> SaveRequirementAsync(ChecklistActor actor, AssetRequirementInput input)
 		{
-			if (input == null || !Enum.IsDefined(input.IntervalUnit) || !Enum.IsDefined(input.Basis) || !Enum.IsDefined(input.Performer) || input.Interval is < 1 or > 400 || input.LeadDays is < 0 or > 365)
-				throw new WorkOrderException(400, "InvalidInput");
-			var name = Text(input.Name, 200, true); var code = Text(input.Code, 32)?.ToLowerInvariant();
+			var (name, code) = RequirementFields(input);
 			await RequireManageAsync(actor);
-			return await WriteAsync(actor.DepartmentId, async events =>
+			return await WriteAsync(actor.DepartmentId, events => WriteRequirementAsync(actor, input, name, code));
+		}
+
+		/// <summary>The requirement row, the next due of every confirmed asset and the audit; runs inside the caller's write.</summary>
+		private async Task<string> WriteRequirementAsync(ChecklistActor actor, AssetRequirementInput input, string name, string code)
+		{
+			await ClassRowAsync(actor.DepartmentId, input.AssetClassId);
+			var created = string.IsNullOrWhiteSpace(input.Id);
+			var row = created ? new AssetServiceRequirement { Id = Guid.NewGuid().ToString("D"), DepartmentId = actor.DepartmentId, CreatedOn = Now, CreatedBy = actor.UserId, AssetClassId = input.AssetClassId }
+				: await _rows.GetAsync<AssetServiceRequirement>(actor.DepartmentId, input.Id) ?? throw new WorkOrderException(404, "RequirementNotFound");
+			if (row.AssetClassId != input.AssetClassId) throw new WorkOrderException(400, "InvalidInput");
+			if (code != null && (await _rows.ListAsync<AssetServiceRequirement>(actor.DepartmentId, new { AssetClassId = input.AssetClassId, IsDeleted = false })).Any(r => r.Id != row.Id && r.Code == code))
+				throw new WorkOrderException(409, "RequirementCodeTaken");
+			row.Name = name; row.Code = code; row.IntervalUnit = (int)input.IntervalUnit; row.Interval = input.Interval; row.Basis = (int)input.Basis; row.Performer = (int)input.Performer;
+			row.LeadDays = input.LeadDays; row.IsActive = input.IsActive; row.UpdatedOn = Now;
+			if (created) await _rows.InsertAsync(row); else await _rows.UpdateAsync(row);
+			// An interval change moves every confirmed asset's next due.
+			foreach (var state in await AllAsync<AssetRequirementState>(actor.DepartmentId, new { RequirementId = row.Id }))
 			{
-				await ClassRowAsync(actor.DepartmentId, input.AssetClassId);
-				var created = string.IsNullOrWhiteSpace(input.Id);
-				var row = created ? new AssetServiceRequirement { Id = Guid.NewGuid().ToString("D"), DepartmentId = actor.DepartmentId, CreatedOn = Now, CreatedBy = actor.UserId, AssetClassId = input.AssetClassId }
-					: await _rows.GetAsync<AssetServiceRequirement>(actor.DepartmentId, input.Id) ?? throw new WorkOrderException(404, "RequirementNotFound");
-				if (row.AssetClassId != input.AssetClassId) throw new WorkOrderException(400, "InvalidInput");
-				if (code != null && (await _rows.ListAsync<AssetServiceRequirement>(actor.DepartmentId, new { AssetClassId = input.AssetClassId, IsDeleted = false })).Any(r => r.Id != row.Id && r.Code == code))
-					throw new WorkOrderException(409, "RequirementCodeTaken");
-				row.Name = name; row.Code = code; row.IntervalUnit = (int)input.IntervalUnit; row.Interval = input.Interval; row.Basis = (int)input.Basis; row.Performer = (int)input.Performer;
-				row.LeadDays = input.LeadDays; row.IsActive = input.IsActive; row.UpdatedOn = Now;
-				if (created) await _rows.InsertAsync(row); else await _rows.UpdateAsync(row);
-				// An interval change moves every confirmed asset's next due.
-				foreach (var state in await AllAsync<AssetRequirementState>(actor.DepartmentId, new { RequirementId = row.Id }))
-				{
-					var next = AssetDue.Next(row, state);
-					if (next != state.NextDueOn) { state.NextDueOn = next; state.UpdatedOn = Now; await _rows.UpdateAsync(state); }
-				}
-				await AuditAsync(actor, AuditLogTypes.AssetLifecycleChanged, row.Id, new { Action = created ? "RequirementCreated" : "RequirementUpdated", row.Id, row.AssetClassId, row.Name, row.Code, row.IntervalUnit, row.Interval, row.Basis, row.Performer, row.LeadDays, row.IsActive });
-				return row.Id;
-			});
+				var next = AssetDue.Next(row, state);
+				if (next != state.NextDueOn) { state.NextDueOn = next; state.UpdatedOn = Now; await _rows.UpdateAsync(state); }
+			}
+			await AuditAsync(actor, AuditLogTypes.AssetLifecycleChanged, row.Id, new { Action = created ? "RequirementCreated" : "RequirementUpdated", row.Id, row.AssetClassId, row.Name, row.Code, row.IntervalUnit, row.Interval, row.Basis, row.Performer, row.LeadDays, row.IsActive });
+			return row.Id;
 		}
 
 		public async Task<string> AddPresetAsync(ChecklistActor actor, AssetClassKind kind, List<string> itemIds)
 		{
 			var preset = AssetClassPresets.All().FirstOrDefault(p => p.Kind == kind) ?? throw new WorkOrderException(400, "InvalidInput");
-			var id = await SaveClassAsync(actor, new AssetClassInput { Name = preset.Name, Kind = kind, ItemIds = itemIds ?? new List<string>() });
-			foreach (var requirement in preset.Requirements)
-				await SaveRequirementAsync(actor, new AssetRequirementInput
+			var classInput = new AssetClassInput { Name = preset.Name, Kind = kind, ItemIds = itemIds ?? new List<string>() };
+			var (name, items) = ClassFields(classInput);
+			var requirements = preset.Requirements.Select(r => new AssetRequirementInput
+			{
+				Name = r.Name, Code = r.Code, IntervalUnit = (AssetIntervalUnit)r.IntervalUnit, Interval = r.Interval, Basis = (AssetDueBasis)r.Basis, Performer = (AssetServicePerformer)r.Performer, LeadDays = r.LeadDays
+			}).Select(r => (Input: r, Fields: RequirementFields(r))).ToList();
+			await RequireManageAsync(actor);
+			// The class, every preset requirement and their audits commit together: a failed requirement write leaves no half-made class for a
+			// retry to duplicate.
+			return await WriteAsync(actor.DepartmentId, async events =>
+			{
+				var id = await WriteClassAsync(actor, classInput, name, items);
+				foreach (var (input, fields) in requirements)
 				{
-					AssetClassId = id, Name = requirement.Name, Code = requirement.Code, IntervalUnit = (AssetIntervalUnit)requirement.IntervalUnit, Interval = requirement.Interval,
-					Basis = (AssetDueBasis)requirement.Basis, Performer = (AssetServicePerformer)requirement.Performer, LeadDays = requirement.LeadDays
-				});
-			return id;
+					input.AssetClassId = id;
+					await WriteRequirementAsync(actor, input, fields.Name, fields.Code);
+				}
+				return id;
+			});
 		}
 
 		// ---------------------------------------------------------------- confirm (never inferred)
@@ -337,7 +367,7 @@ namespace Resgrid.Services
 		public async Task<AssetLifecycleView> AssetAsync(ChecklistActor actor, string assetId)
 		{
 			await RequireReadAsync(actor);
-			var classes = (await _rows.ListAsync<AssetClass>(actor.DepartmentId, new { IsDeleted = false }, 0, 500));
+			var classes = await AllAsync<AssetClass>(actor.DepartmentId, new { IsDeleted = false });
 			InventoryAsset asset;
 			try { asset = await _catalog.GetAsync<InventoryAsset>(Inventory(actor), assetId); }
 			catch (InventoryException ex) { throw new WorkOrderException(ex.StatusCode == 403 ? 403 : 404, ex.StatusCode == 403 ? "InventoryPermissionRequired" : "AssetNotFound"); }
@@ -570,8 +600,20 @@ namespace Resgrid.Services
 			return new AssetRouteView
 			{
 				Run = run, Class = @class, Requirement = requirement, RecordedAssetIds = recorded,
-				Assets = assets.Select(a => { states.TryGetValue(a.AssetId, out var s); return new AssetDueRow { Asset = a, Requirement = requirement, State = s, Status = AssetDue.Status(requirement, s, today) }; }).ToList()
+				Assets = assets.Select(a => { states.TryGetValue(a.AssetId, out var s); return new AssetDueRow { Asset = a, Requirement = requirement, State = s, Status = AssetDue.Status(requirement, s, today) }; }).ToList(),
+				// A route is live: its assets are the ones at the location now plus the ones it already recorded, and its progress counts the same set.
+				Total = run.CompletedOn.HasValue ? run.Assets : RouteTotal(assets, recorded),
+				CanRecord = await CanRecordAsync(actor)
 			};
+		}
+
+		private static int RouteTotal(IEnumerable<AssetRow> assets, IEnumerable<string> recorded) => assets.Select(a => a.AssetId).Concat(recorded).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+
+		/// <summary>Whether the member may record service (route results, completing a route): the page hides commands the service would refuse.</summary>
+		private async Task<bool> CanRecordAsync(ChecklistActor actor)
+		{
+			try { await RequireRecordAsync(actor); return true; }
+			catch (WorkOrderException ex) when (ex.StatusCode is 402 or 403) { return false; }
 		}
 
 		public async Task RecordRouteAsync(ChecklistActor actor, string runId, string assetId, AssetServiceResult result)
@@ -591,6 +633,8 @@ namespace Resgrid.Services
 				if ((await _rows.ListAsync<AssetServiceEvent>(actor.DepartmentId, new { RouteRunId = runId, AssetId = recording.Asset.Id })).Count > 0) return false;
 				await AppendRecordingAsync(actor, recording, events);
 				current.Recorded++; if (result == AssetServiceResult.Fail) current.Failed++; if (result == AssetServiceResult.Missing) current.Missing++; current.UpdatedOn = Now;
+				// An asset that moved onto the route's location after it started is part of the (live) route, so the count grows with it.
+				if (current.Assets < current.Recorded) current.Assets = current.Recorded;
 				await _rows.UpdateAsync(current);
 				return true;
 			});
@@ -599,10 +643,14 @@ namespace Resgrid.Services
 		public async Task CompleteRouteAsync(ChecklistActor actor, string runId)
 		{
 			await RequireRecordAsync(actor);
+			var started = await _rows.GetAsync<AssetRouteRun>(actor.DepartmentId, runId) ?? throw new WorkOrderException(404, "RouteNotFound");
+			var (assets, _) = started.CompletedOn.HasValue ? (new List<AssetRow>(), false) : await AssetsAsync(actor, await ClassRowAsync(actor.DepartmentId, started.AssetClassId), started.LocationId);
 			await WriteAsync(actor.DepartmentId, async events =>
 			{
 				var run = await _rows.GetAsync<AssetRouteRun>(actor.DepartmentId, runId) ?? throw new WorkOrderException(404, "RouteNotFound");
 				if (run.CompletedOn.HasValue) return true;
+				// The completed route keeps the live set it ended with: the assets at the location now and every asset it recorded.
+				run.Assets = RouteTotal(assets, (await AllAsync<AssetServiceEvent>(actor.DepartmentId, new { RouteRunId = runId })).Select(e => e.AssetId));
 				run.CompletedOn = Now; run.UpdatedOn = Now;
 				await _rows.UpdateAsync(run);
 				await AuditAsync(actor, AuditLogTypes.AssetServiceRecorded, run.Id, new { Action = "RouteCompleted", run.Id, run.Assets, run.Recorded, run.Failed, run.Missing });
@@ -627,6 +675,51 @@ namespace Resgrid.Services
 			return values;
 		}
 
+		/// <summary>One logical CSV record: the physical line it starts on, its cells, and whether a quoted field was still open at the end of the text.</summary>
+		public sealed class CsvRecord
+		{
+			public int Line { get; set; }
+			public List<string> Cells { get; set; } = new List<string>();
+			public bool Unterminated { get; set; }
+		}
+
+		/// <summary>
+		/// The records of a CSV text: a line break inside a quoted field belongs to that field (a vendor name over two lines is one row), and a
+		/// quote left open at the end marks the last record unterminated instead of silently ending it. Blank lines are skipped.
+		/// </summary>
+		public static List<CsvRecord> ParseCsvRecords(string csv)
+		{
+			var records = new List<CsvRecord>();
+			var text = (csv ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
+			var cells = new List<string>(); var current = new System.Text.StringBuilder(); var quoted = false; var line = 1; var start = 1; var raw = new System.Text.StringBuilder();
+			void EndRecord(bool unterminated)
+			{
+				cells.Add(current.ToString().Trim());
+				if (!string.IsNullOrWhiteSpace(raw.ToString())) records.Add(new CsvRecord { Line = start, Cells = cells, Unterminated = unterminated });
+				cells = new List<string>(); current.Clear(); raw.Clear();
+			}
+			for (var i = 0; i < text.Length; i++)
+			{
+				var c = text[i];
+				if (c == '\n') line++;
+				if (quoted)
+				{
+					raw.Append(c);
+					if (c == '"' && i + 1 < text.Length && text[i + 1] == '"') { current.Append('"'); raw.Append('"'); i++; }
+					else if (c == '"') quoted = false;
+					else current.Append(c);
+					continue;
+				}
+				if (c == '\n') { EndRecord(false); start = line; continue; }
+				raw.Append(c);
+				if (c == '"') quoted = true;
+				else if (c == ',') { cells.Add(current.ToString().Trim()); current.Clear(); }
+				else current.Append(c);
+			}
+			if (quoted || raw.Length > 0 || cells.Count > 0) EndRecord(quoted);
+			return records;
+		}
+
 		/// <summary>
 		/// The contractor's annual service list (REQ-G6-02): a header row naming asset (tag or serial), service (a requirement code), date,
 		/// result, vendor, technician and tag; dates in ISO (yyyy-mm-dd). A dry run validates every row; commit writes the valid rows as service
@@ -639,15 +732,21 @@ namespace Resgrid.Services
 			var @class = await ClassRowAsync(actor.DepartmentId, classId);
 			var requirements = (await _rows.ListAsync<AssetServiceRequirement>(actor.DepartmentId, new { AssetClassId = classId, IsDeleted = false })).Where(r => !string.IsNullOrWhiteSpace(r.Code)).ToDictionary(r => r.Code, StringComparer.OrdinalIgnoreCase);
 			var zone = await ZoneAsync(actor.DepartmentId);
-			var (assets, _) = await AssetsAsync(actor, @class);
+			// Tags and serials are matched against the class's whole inventory: a lookup over part of it could miss a second asset with the same
+			// tag and record the contractor's row against the wrong one, so an inventory past the export limit is refused instead.
+			var (assets, assetsTruncated) = await AssetsAsync(actor, @class, null, ExportAssetLimit);
+			if (assetsTruncated) throw new WorkOrderException(409, "ImportInventoryTooLarge");
 			var byKey = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 			foreach (var asset in assets)
 				foreach (var key in new[] { asset.Tag, asset.Serial }.Where(k => !string.IsNullOrWhiteSpace(k)))
 					byKey[key.Trim()] = byKey.ContainsKey(key.Trim()) && byKey[key.Trim()] != asset.AssetId ? "" : asset.AssetId;
-			var lines = csv.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n').Where(l => !string.IsNullOrWhiteSpace(l)).ToList();
+			// Logical records, not physical lines: a quoted field can hold a line break, and an open quote is an error, not a shortened row.
+			var records = ParseCsvRecords(csv);
+			if (records.Count == 0) throw new WorkOrderException(400, "ImportEmpty");
 			// Every data row is validated and reported; a longer list is refused rather than silently cut to its first rows.
-			if (lines.Count - 1 > ImportLimit) throw new WorkOrderException(400, "ImportTooManyRows");
-			var header = SplitCsvLine(lines[0]).Select(h => h.Trim().ToLowerInvariant()).ToList();
+			if (records.Count - 1 > ImportLimit) throw new WorkOrderException(400, "ImportTooManyRows");
+			if (records[0].Unterminated) throw new WorkOrderException(400, "ImportHeaderInvalid");
+			var header = records[0].Cells.Select(h => h.Trim().ToLowerInvariant()).ToList();
 			int Col(params string[] names) => header.FindIndex(h => names.Contains(h));
 			int cAsset = Col("asset", "tag", "asset tag", "serial", "serial number"), cService = Col("service", "requirement", "code"), cDate = Col("date", "performed", "performed on", "service date"),
 				cResult = Col("result", "status"), cVendor = Col("vendor", "company"), cTech = Col("technician", "tech", "licence", "license"), cTag = Col("tag number", "service tag", "tag no");
@@ -657,11 +756,13 @@ namespace Resgrid.Services
 			// left out, so a retry records only what is missing.
 			var recorded = (await AllAsync<AssetServiceEvent>(actor.DepartmentId, new { AssetClassId = classId, Source = (int)AssetServiceSource.CsvImport }))
 				.Select(e => ImportKey(e.AssetId, e.RequirementId, e.PerformedOn, e.Result)).ToHashSet();
-			foreach (var (line, index) in lines.Skip(1).Select((l, i) => (l, i + 2)))
+			foreach (var record in records.Skip(1))
 			{
-				var cells = SplitCsvLine(line);
+				var cells = record.Cells;
 				string Cell(int c) => c >= 0 && c < cells.Count ? cells[c] : null;
-				var row = new AssetImportRow { Line = index, AssetKey = Cell(cAsset), RequirementCode = Cell(cService), Vendor = Cell(cVendor), Technician = Cell(cTech), TagNumber = Cell(cTag) };
+				var row = new AssetImportRow { Line = record.Line, AssetKey = Cell(cAsset), RequirementCode = Cell(cService), Vendor = Cell(cVendor), Technician = Cell(cTech), TagNumber = Cell(cTag) };
+				// A quote still open at the end of the file: the row's fields cannot be trusted, so it is reported and never committed.
+				if (record.Unterminated) { row.Error = "CsvUnterminated"; result.Rows.Add(row); continue; }
 				// The contractor's dates are the department's dates (a date alone is that day's midnight), stored as the UTC instant.
 				if (DateTime.TryParseExact(Cell(cDate), new[] { "yyyy-MM-dd", "yyyy/MM/dd", "yyyy-MM-ddTHH:mm" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) row.PerformedOn = LocalToUtc(date, zone);
 				var text = (Cell(cResult) ?? "").Trim().ToLowerInvariant();
@@ -717,6 +818,8 @@ namespace Resgrid.Services
 				if (departments.Count == 0) break;
 				foreach (var departmentId in departments)
 				{
+					// Cancellation stops the sweep between writes; a write already started commits or rolls back, and its due marker lets the next sweep skip it.
+					if (cancellationToken.IsCancellationRequested) break;
 					after = departmentId;
 					try
 					{
@@ -735,6 +838,7 @@ namespace Resgrid.Services
 							var states = await _rows.ListAsync<AssetRequirementState>(departmentId, new { Applies = true }, skip, RowPage);
 							foreach (var state in states)
 							{
+								if (cancellationToken.IsCancellationRequested) break;
 								if (!state.NextDueOn.HasValue || state.DueEmittedFor == state.NextDueOn || !requirements.TryGetValue(state.RequirementId, out var requirement) || !requirement.IsActive) continue;
 								if (!activeClasses.TryGetValue(requirement.AssetClassId, out var classItems) || !classItems.Contains(state.ItemId ?? string.Empty)
 									|| state.NextDueOn.Value.Date > today.AddDays(Math.Max(0, requirement.LeadDays))) continue;

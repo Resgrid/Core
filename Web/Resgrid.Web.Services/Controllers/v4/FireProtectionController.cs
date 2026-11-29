@@ -63,6 +63,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Ok(result);
 		}
 
+		/// <summary>A whole (unpaged) list: PageSize is the number of records sent, as the response contract defines it.</summary>
+		private OkObjectResult ReplyList<T>(List<T> rows)
+		{
+			var data = rows ?? new List<T>();
+			var result = new FireProtectionApiResult<List<T>> { Data = data, Status = ResponseHelper.Success, PageSize = data.Count };
+			ResponseHelper.PopulateV4ResponseData(result);
+			return Ok(result);
+		}
+
 		/// <summary>
 		/// One page of a list. The service reads PageSize + 1 rows to know whether another page follows; the extra row is not sent (it is the
 		/// first row of the next page) and becomes HasMore.
@@ -115,7 +124,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[HttpGet("MyWatches")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[Authorize(Policy = ResgridResources.Department_View)]
-		public async Task<ActionResult<FireProtectionApiResult<List<FireWatchSummary>>>> MyWatches() => Reply(await _fire.MyWatchesAsync(Actor));
+		public async Task<ActionResult<FireProtectionApiResult<List<FireWatchSummary>>>> MyWatches() => ReplyList(await _fire.MyWatchesAsync(Actor));
 
 		[HttpGet("Watches")]
 		[ProducesResponseType(StatusCodes.Status200OK)]

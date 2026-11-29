@@ -19,7 +19,8 @@ const BOARD_URL = '/User/FireProtection';
 /** fireProtection.status (Industrial ERT G11 MR1): impaired systems and fire watches in progress. */
 export default function FireProtectionStatusWidget({ data, t, ctx }: WidgetProps<FireProtectionStatusWidgetData>) {
   const k = 'W.fireProtection.status.';
-  if (!data.ActiveImpairments && !data.ActiveWatches) {
+  // A suspended impairment can still need a measure: keep that warning visible rather than the empty state.
+  if (!data.ActiveImpairments && !data.ActiveWatches && !data.NeedsMeasure) {
     return <EmptyState icon="fa-fire-extinguisher" text={t(`${k}Empty`)} linkText={t(`${k}OpenBoard`)} href={BOARD_URL} />;
   }
   return (

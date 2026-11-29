@@ -120,8 +120,10 @@ namespace Resgrid.Services.Records
 			}
 
 			var status = overlay?.ArtifactStatus ?? (profileKey == "generic" ? RmsArtifactStatus.DepartmentLocal : RmsArtifactStatus.Compatible);
-			var sources = overlay?.Sources?.Count > 0 ? overlay.Sources : RecordTemplateCatalog.PackOf(template.Key)?.Sources ?? new List<RmsSourceProvenance>();
-			var pack = RecordTemplateCatalog.PackOf(template.Key);
+			// The template is already resolved (an offered one through Find, an existing definition's through FindAny), so its pack is looked up
+			// regardless of whether unreviewed packs are on offer right now.
+			var pack = RecordTemplateCatalog.PackOfAny(template.Key);
+			var sources = overlay?.Sources?.Count > 0 ? overlay.Sources : pack?.Sources ?? new List<RmsSourceProvenance>();
 			var statement = status == RmsArtifactStatus.Exact
 				? $"Exact form output per {string.Join(", ", sources.Select(s => s.Identifier))}."
 				: status == RmsArtifactStatus.Compatible
@@ -180,7 +182,8 @@ namespace Resgrid.Services.Records
 
 		public RecordDefinitionDiff DiffAgainstTemplate(string templateKey, string profileKey, string locale, RecordDefinitionSchema departmentSchema, string definitionKey, int version)
 		{
-			var template = RecordTemplateCatalog.Find(templateKey);
+			// Diffs an existing department definition against the template it names, so a hidden (unreviewed) pack still resolves.
+			var template = RecordTemplateCatalog.FindAny(templateKey);
 			if (template == null) return null;
 			var profile = RecordTemplateCatalog.FindProfile(string.IsNullOrWhiteSpace(profileKey) ? "generic" : profileKey) ?? RecordTemplateCatalog.FindProfile("generic");
 			var rendering = Render(template, profile, profile.ProfileKey, locale ?? profile.DefaultLocale);

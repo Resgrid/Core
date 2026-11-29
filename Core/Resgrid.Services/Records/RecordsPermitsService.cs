@@ -16,6 +16,12 @@ namespace Resgrid.Services.Records
 		public const string PermitAggregate = "RmsPermit";
 		private const int SweepBatch = 500;
 
+		/// <summary>
+		/// How far back hot work completion can be recorded. Matches the earliest start a post-work fire watch accepts
+		/// (FireProtectionWatches.StartWatchAsync), so a recorded completion can always start its watch.
+		/// </summary>
+		public const int WorkCompletedBackdateHours = 24;
+
 		private readonly RecordsPreventionGate _gate;
 		private readonly IRmsPermitTypesRepository _types;
 		private readonly IRmsPermitsRepository _permits;
@@ -25,11 +31,13 @@ namespace Resgrid.Services.Records
 		private readonly IRecordsProtectionService _protection;
 		private readonly IDomainEventOutboxService _outbox;
 		private readonly IUnitOfWork _unitOfWork;
+		private readonly IReadinessRowRepository _readinessRows;
 
 		public RecordsPermitsService(RecordsPreventionGate gate, IRmsPermitTypesRepository types, IRmsPermitsRepository permits, IRmsPlanReviewsRepository reviews, IRmsOccupanciesRepository occupancies,
-			IRmsPreventionAttachmentsRepository attachments, IRecordsProtectionService protection, IDomainEventOutboxService outbox, IUnitOfWork unitOfWork)
+			IRmsPreventionAttachmentsRepository attachments, IRecordsProtectionService protection, IDomainEventOutboxService outbox, IUnitOfWork unitOfWork, IReadinessRowRepository readinessRows)
 		{
 			_gate = gate; _types = types; _permits = permits; _reviews = reviews; _occupancies = occupancies; _attachments = attachments; _protection = protection; _outbox = outbox; _unitOfWork = unitOfWork;
+			_readinessRows = readinessRows;
 		}
 
 		public Task<bool> IsModuleEnabledAsync(int departmentId) => _gate.IsEnabledAsync(departmentId, RecordsPreventionModule.Permits);
@@ -48,6 +56,14 @@ namespace Resgrid.Services.Records
 			if (input == null) throw new ArgumentNullException(nameof(input));
 			var now = DateTime.UtcNow;
 			var entity = string.IsNullOrWhiteSpace(input.RmsPermitTypeId) ? null : await _types.GetByIdForDepartmentAsync(departmentId, input.RmsPermitTypeId);
+			var watchTypeId = Guid.TryParse(input.FireWatchTypeId, out var watchType) ? watchType.ToString("D") : null;
+			if (watchTypeId != null && !string.Equals(watchTypeId, entity?.FireWatchTypeId, StringComparison.OrdinalIgnoreCase))
+			{
+				// A new link must name an active fire watch type of this department, or the permit's start form would offer a type
+				// StartWatchAsync refuses. An unchanged link stays when its type is deactivated later, so an unrelated edit keeps it.
+				var linked = await _readinessRows.GetAsync<Resgrid.Model.FireProtection.FireWatchType>(departmentId, watchTypeId);
+				if (linked == null || linked.IsDeleted || !linked.IsActive) throw new ArgumentException("Choose an active fire watch type.");
+			}
 			var isNew = entity == null;
 			if (isNew) entity = new RmsPermitType { RmsPermitTypeId = Guid.NewGuid().ToString(), DepartmentId = departmentId, ProtectionId = Guid.NewGuid().ToString(), CreatedOn = now, CreatedByUserId = userId, RowVersion = 1 };
 			else entity.RowVersion++;
@@ -55,7 +71,7 @@ namespace Resgrid.Services.Records
 			entity.Code = RecordsPreventionGate.Trim(input.Code, 32); entity.Description = RecordsPreventionGate.Trim(input.Description, 4000);
 			entity.DefaultValidityDays = Math.Clamp(input.DefaultValidityDays <= 0 ? 365 : input.DefaultValidityDays, 1, 3650);
 			entity.RequiresPlanReview = input.RequiresPlanReview; entity.FeeAmount = input.FeeAmount; entity.ConditionsTemplate = RecordsPreventionGate.Trim(input.ConditionsTemplate, 8000);
-			entity.FireWatchTypeId = Guid.TryParse(input.FireWatchTypeId, out var watchType) ? watchType.ToString("D") : null;
+			entity.FireWatchTypeId = watchTypeId;
 			entity.IsActive = input.IsActive; entity.ModifiedOn = now;
 			if (isNew) await _types.InsertAsync(entity, cancellationToken, true); else await _types.UpdateAsync(entity, cancellationToken, true);
 			await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Admin, isNew ? "Permit type created" : "Permit type updated", entity.RmsPermitTypeId, new { entity.Name, entity.Code }, cancellationToken: cancellationToken);
@@ -233,21 +249,51 @@ namespace Resgrid.Services.Records
 
 		/// <summary>
 		/// Hot work (Industrial ERT G3): records when the work ended on an issued permit; the post-work fire watch clock starts there. Free
-		/// (core Records Prevention); starting the watch itself is Readiness Pro. Set once: a later call with a different time is refused.
+		/// (core Records Prevention); starting the watch itself is Readiness Pro. Set once: a repeat of the recorded time succeeds without a
+		/// change, a different time is refused. The time can be at most <see cref="WorkCompletedBackdateHours"/> old.
 		/// </summary>
 		public async Task<RmsPermit> RecordWorkCompletedAsync(int departmentId, string userId, string permitId, DateTime completedOnUtc, CancellationToken cancellationToken = default)
 		{
 			await RequireAdminAsync(departmentId, userId);
 			var permit = await LiveAsync(departmentId, permitId) ?? throw new ArgumentException("The permit does not exist.");
 			if (permit.State != (int)RmsPermitState.Issued) throw new InvalidOperationException("Work can be marked completed only on an issued permit.");
+			if (permit.WorkCompletedOn.HasValue) return SameWorkCompletion(permit, completedOnUtc);
 			var now = DateTime.UtcNow;
-			if (completedOnUtc > now.AddMinutes(5) || completedOnUtc < now.AddDays(-2)) throw new ArgumentException("The work completion time is not valid.");
-			if (permit.WorkCompletedOn.HasValue) return permit;
-			permit.WorkCompletedOn = RecordsPreventionGate.RequireStorableDate(completedOnUtc, "The work completion time is not valid.");
-			permit.ModifiedOn = now; permit.RowVersion++;
-			await _permits.UpdateAsync(permit, cancellationToken, true);
-			await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, "Permit hot work completed", permit.RmsPermitId, new { permit.PermitNumber, permit.WorkCompletedOn }, cancellationToken: cancellationToken);
-			return permit;
+			if (completedOnUtc > now.AddMinutes(5) || completedOnUtc < now.AddHours(-WorkCompletedBackdateHours))
+				throw new ArgumentException($"Work completion can be recorded up to {WorkCompletedBackdateHours} hours after the work ended; the post-work fire watch cannot start from an older time.");
+			var completedOn = RecordsPreventionGate.RequireStorableDate(completedOnUtc, "The work completion time is not valid.");
+			bool claimed;
+			_unitOfWork.CreateOrGetConnection();
+			try
+			{
+				// Two completions can both read an unset time; only the one that moves the row version on writes, so the first recorded
+				// time is never replaced. The other reloads below and is judged against the time that won.
+				claimed = await _permits.TryBumpRowVersionAsync(departmentId, permit.RmsPermitId, permit.RowVersion, cancellationToken);
+				if (claimed)
+				{
+					permit.WorkCompletedOn = completedOn;
+					permit.ModifiedOn = now; permit.RowVersion++;
+					await _permits.UpdateAsync(permit, cancellationToken, true);
+					await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, "Permit hot work completed", permit.RmsPermitId, new { permit.PermitNumber, permit.WorkCompletedOn }, cancellationToken: cancellationToken);
+					_unitOfWork.CommitChanges();
+				}
+				else _unitOfWork.DiscardChanges();
+			}
+			catch { _unitOfWork.DiscardChanges(); throw; }
+			if (claimed) return permit;
+			var current = await LiveAsync(departmentId, permitId) ?? throw new ArgumentException("The permit does not exist.");
+			if (current.WorkCompletedOn.HasValue) return SameWorkCompletion(current, completedOnUtc);
+			throw new InvalidOperationException("The permit changed since it was loaded. Reload it before saving.");
+		}
+
+		/// <summary>
+		/// A completion on a permit that already has one: the same minute is a retry (a resubmitted form; the stored value can also differ in
+		/// the sub-second part, because Dapper binds DateTime as SQL datetime) and returns the permit unchanged; any other time is refused.
+		/// </summary>
+		private static RmsPermit SameWorkCompletion(RmsPermit permit, DateTime completedOnUtc)
+		{
+			if (Math.Abs((permit.WorkCompletedOn.Value - completedOnUtc).TotalMinutes) < 1) return permit;
+			throw new InvalidOperationException("Work completion was already recorded for this permit at a different time.");
 		}
 
 		public async Task<(int Expired, int Notified)> SweepExpiryAsync(int departmentId, DateTime utcNow, int noticeDays, CancellationToken cancellationToken = default)

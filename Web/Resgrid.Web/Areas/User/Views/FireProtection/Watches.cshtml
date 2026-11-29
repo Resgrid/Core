@@ -25,6 +25,7 @@
             @if (Model.Rows.Count == 0)
             {
                 <p class="text-muted">@localizer["NoWatches"]</p>
+                @if (Model.Page > 0) { <a asp-action="Watches" asp-route-closed="@Model.Closed" asp-route-page="@(Model.Page - 1)" class="btn btn-white btn-sm">@localizer["Previous"]</a> }
             }
             else
             {

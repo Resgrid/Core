@@ -29,7 +29,7 @@ namespace Resgrid.Services
 			catch (Exception ex)
 			{
 				// A catalog view must still open: an unreadable address only means the catalog shows everything.
-				Framework.Logging.LogException(ex);
+				Framework.Logging.LogException(ex, $"DepartmentJurisdictionService.GetJurisdictionAsync failed for department {departmentId}");
 				return null;
 			}
 		}

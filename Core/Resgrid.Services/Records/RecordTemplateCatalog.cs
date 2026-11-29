@@ -147,6 +147,13 @@ namespace Resgrid.Services.Records
 
 		public static RecordTemplatePack PackOf(string templateKey) => Packs.FirstOrDefault(p => p.Definitions.Any(d => string.Equals(d.Key, templateKey, StringComparison.OrdinalIgnoreCase)));
 
+		/// <summary>
+		/// The pack that carries a template, from the published and the pending packs alike. Pairs with <see cref="FindAny"/>: provenance and the
+		/// preview label of a definition that already names the template must not vanish when unreviewed packs are hidden again.
+		/// </summary>
+		public static RecordTemplatePack PackOfAny(string templateKey) => Published.Concat(PendingReview)
+			.FirstOrDefault(p => p.Definitions.Any(d => string.Equals(d.Key, templateKey, StringComparison.OrdinalIgnoreCase)));
+
 		public static RmsJurisdictionProfileVersion FindProfile(string key) => Profiles.FirstOrDefault(p => string.Equals(p.ProfileKey, key, StringComparison.OrdinalIgnoreCase));
 
 		// ---- builders ---------------------------------------------------------------------------------

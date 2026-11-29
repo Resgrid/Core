@@ -19,6 +19,7 @@
   <data name="DueList" xml:space="preserve"><value>Pendientes y vencidos</value></data>
   <data name="NothingDue" xml:space="preserve"><value>No hay nada pendiente, vencido ni con fallo.</value></data>
   <data name="DueHelp" xml:space="preserve"><value>Un requisito solo cuenta para un activo después de que alguien confirme que aplica; los requisitos sin confirmar nunca aparecen como pendientes.</value></data>
+  <data name="DueMore" xml:space="preserve"><value>Se muestran las primeras {0} de {1} entradas pendientes. Abra una clase para ver todos sus activos.</value></data>
   <data name="Asset" xml:space="preserve"><value>Activo</value></data>
   <data name="Assets" xml:space="preserve"><value>Activos</value></data>
   <data name="Location" xml:space="preserve"><value>Ubicación</value></data>
@@ -124,9 +125,11 @@
   <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>No se encontró la clase de equipo.</value></data>
   <data name="ErrorAssetNotFound" xml:space="preserve"><value>No se encontró el activo.</value></data>
   <data name="ErrorAssetNotInClass" xml:space="preserve"><value>El activo no pertenece a esta clase de equipo.</value></data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve"><value>El activo no está en la ubicación de esta ruta.</value></data>
   <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>Más de un activo tiene esta etiqueta o número de serie.</value></data>
   <data name="ErrorFutureTime" xml:space="preserve"><value>La fecha no puede estar en el futuro.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>La importación está vacía o es demasiado grande.</value></data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve"><value>La importación tiene más de 5000 filas. Divídala en archivos más pequeños.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>La fila de encabezado necesita las columnas asset, service y date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>El contenido del formulario no es válido.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>El mantenimiento no está activado para este departamento.</value></data>

@@ -19,6 +19,7 @@
   <data name="DueList" xml:space="preserve"><value>Οφειλόμενα και εκπρόθεσμα</value></data>
   <data name="NothingDue" xml:space="preserve"><value>Τίποτα δεν είναι οφειλόμενο, εκπρόθεσμο ή αποτυχημένο.</value></data>
   <data name="DueHelp" xml:space="preserve"><value>Μια απαίτηση μετρά για ένα πάγιο μόνο αφού κάποιος επιβεβαιώσει ότι ισχύει· οι μη επιβεβαιωμένες απαιτήσεις δεν εμφανίζονται ποτέ ως οφειλόμενες.</value></data>
+  <data name="DueMore" xml:space="preserve"><value>Εμφανίζονται οι πρώτες {0} από {1} εκκρεμείς εγγραφές. Ανοίξτε μια κατηγορία για να δείτε όλα τα πάγιά της.</value></data>
   <data name="Asset" xml:space="preserve"><value>Πάγιο</value></data>
   <data name="Assets" xml:space="preserve"><value>Πάγια</value></data>
   <data name="Location" xml:space="preserve"><value>Τοποθεσία</value></data>
@@ -124,9 +125,11 @@
   <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>Η κατηγορία εξοπλισμού δεν βρέθηκε.</value></data>
   <data name="ErrorAssetNotFound" xml:space="preserve"><value>Το πάγιο δεν βρέθηκε.</value></data>
   <data name="ErrorAssetNotInClass" xml:space="preserve"><value>Το πάγιο δεν ανήκει σε αυτή την κατηγορία εξοπλισμού.</value></data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve"><value>Το πάγιο δεν βρίσκεται στην τοποθεσία αυτής της διαδρομής.</value></data>
   <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>Περισσότερα από ένα πάγια έχουν αυτή την ετικέτα ή τον σειριακό αριθμό.</value></data>
   <data name="ErrorFutureTime" xml:space="preserve"><value>Η ημερομηνία δεν μπορεί να είναι στο μέλλον.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>Η εισαγωγή είναι κενή ή πολύ μεγάλη.</value></data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve"><value>Η εισαγωγή έχει περισσότερες από 5000 γραμμές. Χωρίστε τη σε μικρότερα αρχεία.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>Η γραμμή κεφαλίδας πρέπει να έχει τις στήλες asset, service και date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>Το περιεχόμενο της φόρμας δεν είναι έγκυρο.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Η συντήρηση δεν είναι ενεργοποιημένη για αυτό το τμήμα.</value></data>

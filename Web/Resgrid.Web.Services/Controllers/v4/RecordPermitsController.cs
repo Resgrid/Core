@@ -43,7 +43,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			if (!await FlagOnAsync()) return NotFound();
 			if (input == null) return BadRequest();
-			try { return Ok(Done(new PermitTypeResult { Data = RecordsRms5ApiMapper.ToPermitType(await _permits.SaveTypeAsync(DepartmentId, UserId, new RmsPermitType { RmsPermitTypeId = input.PermitTypeId, Name = input.Name, Code = input.Code, Description = input.Description, DefaultValidityDays = input.DefaultValidityDays, RequiresPlanReview = input.RequiresPlanReview, FeeAmount = input.FeeAmount, ConditionsTemplate = input.ConditionsTemplate, IsActive = input.IsActive }, cancellationToken)), PageSize = 1 })); }
+			try
+			{
+				var type = new RmsPermitType { RmsPermitTypeId = input.PermitTypeId, Name = input.Name, Code = input.Code, Description = input.Description, DefaultValidityDays = input.DefaultValidityDays, RequiresPlanReview = input.RequiresPlanReview, FeeAmount = input.FeeAmount, ConditionsTemplate = input.ConditionsTemplate, IsActive = input.IsActive };
+				// The v4 contract has no hot work watch type field (M0425): keep the stored link, or a v4 save would clear it.
+				if (!string.IsNullOrWhiteSpace(input.PermitTypeId))
+					type.FireWatchTypeId = (await _permits.GetTypesAsync(DepartmentId, UserId, true)).FirstOrDefault(t => t.RmsPermitTypeId == input.PermitTypeId)?.FireWatchTypeId;
+				return Ok(Done(new PermitTypeResult { Data = RecordsRms5ApiMapper.ToPermitType(await _permits.SaveTypeAsync(DepartmentId, UserId, type, cancellationToken)), PageSize = 1 }));
+			}
 			catch (Exception ex) { return Fail(ex); }
 		}
 
@@ -87,7 +94,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			if (!await FlagOnAsync()) return NotFound();
 			if (input == null) return BadRequest();
-			try { return Ok(Done(new PermitSavedResult { Data = RecordsRms5ApiMapper.ToPermit(await _permits.UpdateAsync(DepartmentId, UserId, RecordsRms5ApiMapper.FromPermit(input), cancellationToken)), PageSize = 1 })); }
+			try
+			{
+				var permit = RecordsRms5ApiMapper.FromPermit(input);
+				// The v4 contract has no hot work fields (M0425): keep the stored work area, operator and authorizer, or a v4 edit would clear them.
+				var stored = string.IsNullOrWhiteSpace(input.PermitId) ? null : (await _permits.GetAsync(DepartmentId, UserId, input.PermitId))?.Permit;
+				if (stored != null) { permit.WorkArea = stored.WorkArea; permit.OperatorUserId = stored.OperatorUserId; permit.AuthorizedByUserId = stored.AuthorizedByUserId; }
+				return Ok(Done(new PermitSavedResult { Data = RecordsRms5ApiMapper.ToPermit(await _permits.UpdateAsync(DepartmentId, UserId, permit, cancellationToken)), PageSize = 1 }));
+			}
 			catch (Exception ex) { return Fail(ex); }
 		}
 

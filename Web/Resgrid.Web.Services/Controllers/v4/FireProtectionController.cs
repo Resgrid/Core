@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -19,6 +20,8 @@ namespace Resgrid.Web.Services.Models.v4.FireProtection
 	{
 		public T Data { get; set; }
 		public int ContractVersion { get; set; } = 1;
+		/// <summary>On a paged list: another page follows (request Page + 1).</summary>
+		public bool HasMore { get; set; }
 	}
 
 	public sealed class FireWatchCommandInput
@@ -60,6 +63,18 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Ok(result);
 		}
 
+		/// <summary>
+		/// One page of a list. The service reads PageSize + 1 rows to know whether another page follows; the extra row is not sent (it is the
+		/// first row of the next page) and becomes HasMore.
+		/// </summary>
+		private OkObjectResult ReplyPage<T>(List<T> rows, int page)
+		{
+			var data = (rows ?? new List<T>()).Take(Resgrid.Services.FireProtectionService.PageSize).ToList();
+			var result = new FireProtectionApiResult<List<T>> { Data = data, Status = ResponseHelper.Success, PageSize = data.Count, Page = page, HasMore = (rows?.Count ?? 0) > data.Count };
+			ResponseHelper.PopulateV4ResponseData(result);
+			return Ok(result);
+		}
+
 		[NonAction]
 		public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
 		{
@@ -89,7 +104,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[HttpGet("Impairments")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[Authorize(Policy = ResgridResources.Department_View)]
-		public async Task<ActionResult<FireProtectionApiResult<List<FireImpairmentSummary>>>> Impairments(bool includeClosed = false, int page = 0) => Reply(await _fire.ImpairmentsAsync(Actor, includeClosed, page));
+		public async Task<ActionResult<FireProtectionApiResult<List<FireImpairmentSummary>>>> Impairments(bool includeClosed = false, int page = 0) => ReplyPage(await _fire.ImpairmentsAsync(Actor, includeClosed, page), page);
 
 		[HttpGet("Impairment/{id}")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
@@ -105,7 +120,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[HttpGet("Watches")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[Authorize(Policy = ResgridResources.Department_View)]
-		public async Task<ActionResult<FireProtectionApiResult<List<FireWatchSummary>>>> Watches(bool includeClosed = false, int page = 0) => Reply(await _fire.WatchesAsync(Actor, includeClosed, page));
+		public async Task<ActionResult<FireProtectionApiResult<List<FireWatchSummary>>>> Watches(bool includeClosed = false, int page = 0) => ReplyPage(await _fire.WatchesAsync(Actor, includeClosed, page), page);
 
 		[HttpGet("Watch/{id}")]
 		[ProducesResponseType(StatusCodes.Status200OK)]

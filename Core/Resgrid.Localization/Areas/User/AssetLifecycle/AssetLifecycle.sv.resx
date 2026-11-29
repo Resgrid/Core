@@ -19,6 +19,7 @@
   <data name="DueList" xml:space="preserve"><value>Förfaller och försenat</value></data>
   <data name="NothingDue" xml:space="preserve"><value>Inget förfaller, är försenat eller underkänt.</value></data>
   <data name="DueHelp" xml:space="preserve"><value>Ett krav räknas för en utrustningsenhet först när någon har bekräftat att det gäller; obekräftade krav visas aldrig som förfallna.</value></data>
+  <data name="DueMore" xml:space="preserve"><value>Visar de första {0} av {1} förfallande poster. Öppna en klass för att se alla dess utrustningsenheter.</value></data>
   <data name="Asset" xml:space="preserve"><value>Utrustningsenhet</value></data>
   <data name="Assets" xml:space="preserve"><value>Utrustningsenheter</value></data>
   <data name="Location" xml:space="preserve"><value>Lagerplats</value></data>
@@ -124,9 +125,11 @@
   <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>Utrustningsklassen hittades inte.</value></data>
   <data name="ErrorAssetNotFound" xml:space="preserve"><value>Utrustningsenheten hittades inte.</value></data>
   <data name="ErrorAssetNotInClass" xml:space="preserve"><value>Utrustningsenheten ingår inte i den här utrustningsklassen.</value></data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve"><value>Utrustningsenheten finns inte på den här rundans plats.</value></data>
   <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>Mer än en utrustningsenhet har denna märkning eller detta serienummer.</value></data>
   <data name="ErrorFutureTime" xml:space="preserve"><value>Datumet kan inte ligga i framtiden.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>Importen är tom eller för stor.</value></data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve"><value>Importen har fler än 5000 rader. Dela upp den i mindre filer.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>Rubrikraden måste ha kolumnerna asset, service och date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>Formulärets innehåll är ogiltigt.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Underhåll är inte aktiverat för den här avdelningen.</value></data>

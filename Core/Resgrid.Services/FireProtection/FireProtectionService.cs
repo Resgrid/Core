@@ -134,6 +134,30 @@ namespace Resgrid.Services
 			if (entry != null) events.Add(entry.DomainEventOutboxId);
 		}
 
+		/// <summary>The repository's largest page; <see cref="ListAllAsync{T}"/> reads past it instead of stopping at the first one.</summary>
+		private const int RowPage = 5000;
+
+		/// <summary>Every matching row, one repository page at a time, so a sweep, a board or a count never stops at the first page.</summary>
+		private async Task<List<T>> ListAllAsync<T>(int departmentId, object filter, bool newestFirst = false) where T : Resgrid.Model.Readiness.ReadinessRow
+		{
+			var all = new List<T>();
+			for (var skip = 0; ; skip += RowPage)
+			{
+				var rows = await _rows.ListAsync<T>(departmentId, filter, skip, RowPage, newestFirst);
+				all.AddRange(rows);
+				if (rows.Count < RowPage) return all;
+			}
+		}
+
+		/// <summary>Every child row of <paramref name="parentIds"/>, read in id chunks (each chunk is an IN list) and paged within each chunk.</summary>
+		private async Task<List<T>> ListForAsync<T>(int departmentId, IEnumerable<string> parentIds, Func<string[], object> filter) where T : Resgrid.Model.Readiness.ReadinessRow
+		{
+			var all = new List<T>();
+			foreach (var chunk in (parentIds ?? Enumerable.Empty<string>()).Where(i => !string.IsNullOrWhiteSpace(i)).Distinct(StringComparer.OrdinalIgnoreCase).Chunk(1000))
+				all.AddRange(await ListAllAsync<T>(departmentId, filter(chunk)));
+			return all;
+		}
+
 		private static string Text(string value, int max, bool required = false)
 		{
 			var trimmed = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -260,7 +284,7 @@ namespace Resgrid.Services
 			await RequireReadAsync(actor);
 			var board = new FireProtectionBoard { CanManage = await CanManageAsync(actor) };
 			board.Impairments = await OpenImpairmentSummariesAsync(actor.DepartmentId);
-			board.Watches = await WatchSummariesAsync(actor, (await _rows.ListAsync<FireWatch>(actor.DepartmentId, new { State = (int)FireWatchState.Active }, 0, 1000)));
+			board.Watches = await WatchSummariesAsync(actor, await ListAllAsync<FireWatch>(actor.DepartmentId, new { State = (int)FireWatchState.Active }));
 			board.ImpairedSystems = board.Impairments.Where(i => i.Impairment.State == (int)FireImpairmentState.Active).Sum(i => i.Systems);
 			board.OverThreshold = board.Impairments.Count(i => i.OverThreshold);
 			board.OverdueWatches = board.Watches.Count(w => w.Overdue);
@@ -276,23 +300,24 @@ namespace Resgrid.Services
 			counts.ImpairedSystems = open.Where(i => i.Impairment.State == (int)FireImpairmentState.Active).Sum(i => i.Systems);
 			counts.OverThreshold = open.Count(i => i.OverThreshold);
 			counts.NeedsMeasure = open.Count(i => i.NeedsMeasure);
-			var watches = await _rows.ListAsync<FireWatch>(departmentId, new { State = (int)FireWatchState.Active }, 0, 1000);
+			var watches = await ListAllAsync<FireWatch>(departmentId, new { State = (int)FireWatchState.Active });
 			counts.ActiveWatches = watches.Count;
 			var now = Now;
 			counts.OverdueWatches = watches.Count(w => w.MissedSince.HasValue);
-			foreach (var watch in watches)
-				if (!(await _rows.ListAsync<FireWatchWatcher>(departmentId, new { FireWatchId = watch.Id, EndedOn = (DateTime?)null })).Any(w => w.AcceptedOn.HasValue))
-					counts.WatchesWithoutWatcher++;
-			var all = await _rows.ListAsync<FireImpairment>(departmentId, null, 0, 5000, true);
+			// One batched read of the open assignments (not one query per watch).
+			var watched = new HashSet<string>((await ListForAsync<FireWatchWatcher>(departmentId, watches.Select(w => w.Id), ids => new { FireWatchId = ids, EndedOn = (DateTime?)null }))
+				.Where(w => w.AcceptedOn.HasValue).Select(w => w.FireWatchId), StringComparer.OrdinalIgnoreCase);
+			counts.WatchesWithoutWatcher = watches.Count(w => !watched.Contains(w.Id));
+			// The whole history is read before the interval filter, so older rows in the interval are never cut off by a page of newer ones.
+			var all = await ListAllAsync<FireImpairment>(departmentId, null, true);
 			counts.ImpairmentsOpened = all.Count(i => i.StartedOn >= fromUtc && i.StartedOn < toUtc);
 			counts.ImpairmentsRestored = all.Count(i => i.RestoredOn >= fromUtc && i.RestoredOn < toUtc);
-			var closed = await _rows.ListAsync<FireWatch>(departmentId, new { State = (int)FireWatchState.Closed }, 0, 5000, true);
+			var closed = await ListAllAsync<FireWatch>(departmentId, new { State = (int)FireWatchState.Closed }, true);
 			counts.WatchesClosed = closed.Count(w => w.ClosedOn >= fromUtc && w.ClosedOn < toUtc);
-			foreach (var watch in closed.Concat(watches).Where(w => w.StartedOn < toUtc && (w.ClosedOn ?? now) >= fromUtc))
-			{
-				counts.RoundsRecorded += (await _rows.ListAsync<FireWatchRound>(departmentId, new { FireWatchId = watch.Id }, 0, 5000)).Count(r => r.PerformedOn >= fromUtc && r.PerformedOn < toUtc);
-				counts.RoundsMissed += (await _rows.ListAsync<FireWatchEvent>(departmentId, new { FireWatchId = watch.Id, Kind = (int)FireWatchEventKind.RoundMissed }, 0, 5000)).Count(e => e.CreatedOn >= fromUtc && e.CreatedOn < toUtc);
-			}
+			var inInterval = closed.Concat(watches).Where(w => w.StartedOn < toUtc && (w.ClosedOn ?? now) >= fromUtc).Select(w => w.Id).ToList();
+			counts.RoundsRecorded = (await ListForAsync<FireWatchRound>(departmentId, inInterval, ids => new { FireWatchId = ids })).Count(r => r.PerformedOn >= fromUtc && r.PerformedOn < toUtc);
+			counts.RoundsMissed = (await ListForAsync<FireWatchEvent>(departmentId, inInterval, ids => new { FireWatchId = ids, Kind = (int)FireWatchEventKind.RoundMissed }))
+				.Count(e => e.CreatedOn >= fromUtc && e.CreatedOn < toUtc);
 			return counts;
 		}
 
@@ -300,7 +325,7 @@ namespace Resgrid.Services
 
 		private async Task<List<FireImpairmentSummary>> OpenImpairmentSummariesAsync(int departmentId)
 		{
-			var open = await _rows.ListAsync<FireImpairment>(departmentId, new { State = new[] { (int)FireImpairmentState.Planned, (int)FireImpairmentState.Active, (int)FireImpairmentState.Suspended } }, 0, 1000);
+			var open = await ListAllAsync<FireImpairment>(departmentId, new { State = new[] { (int)FireImpairmentState.Planned, (int)FireImpairmentState.Active, (int)FireImpairmentState.Suspended } });
 			return await SummariesAsync(departmentId, open);
 		}
 
@@ -308,9 +333,10 @@ namespace Resgrid.Services
 		{
 			var result = new List<FireImpairmentSummary>();
 			if (impairments.Count == 0) return result;
-			var ids = impairments.Select(i => i.Id).ToArray();
-			var intervals = (await _rows.ListAsync<FireImpairmentInterval>(departmentId, new { FireImpairmentId = ids }, 0, 5000)).ToLookup(i => i.FireImpairmentId);
-			var systems = (await _rows.ListAsync<FireImpairmentSystem>(departmentId, new { FireImpairmentId = ids }, 0, 5000)).ToLookup(s => s.FireImpairmentId);
+			var ids = impairments.Select(i => i.Id).ToList();
+			// Every child row: 101 impairments of 50 systems are 5,050 rows, past one repository page.
+			var intervals = (await ListForAsync<FireImpairmentInterval>(departmentId, ids, chunk => new { FireImpairmentId = chunk })).ToLookup(i => i.FireImpairmentId);
+			var systems = (await ListForAsync<FireImpairmentSystem>(departmentId, ids, chunk => new { FireImpairmentId = chunk })).ToLookup(s => s.FireImpairmentId);
 			var now = Now;
 			foreach (var impairment in impairments)
 			{
@@ -377,7 +403,9 @@ namespace Resgrid.Services
 			if (input == null || !Enum.IsDefined(input.Kind)) throw new FireProtectionException(400, "InvalidInput");
 			if (input.Systems == null || input.Systems.Count == 0) throw new FireProtectionException(400, "ImpairmentNeedsSystem");
 			if (input.Systems.Count > 50 || input.Systems.Any(s => s == null || !Enum.IsDefined(s.SystemType))) throw new FireProtectionException(400, "InvalidInput");
-			if (input.ThresholdHours.HasValue && (input.ThresholdHours.Value <= 0 || input.ThresholdHours.Value > 24)) throw new FireProtectionException(400, "ThresholdInvalid");
+			// The stored threshold is whole minutes: a value that rounds to 0 would be over the threshold the moment the impairment starts.
+			if (input.ThresholdHours.HasValue && (input.ThresholdHours.Value <= 0 || input.ThresholdHours.Value > 24 || Math.Round(input.ThresholdHours.Value * 60m) < 1))
+				throw new FireProtectionException(400, "ThresholdInvalid");
 			if (input.PlannedStartOn.HasValue && input.ExpectedRestoreOn.HasValue && input.ExpectedRestoreOn.Value < input.PlannedStartOn.Value) throw new FireProtectionException(400, "RestoreBeforeStart");
 			if ((input.Precautions ?? new List<FireImpairmentPrecautions>()).Any(p => !Enum.IsDefined(p))) throw new FireProtectionException(400, "InvalidInput");
 		}

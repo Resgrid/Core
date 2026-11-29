@@ -141,26 +141,32 @@ namespace Resgrid.Services
             await PinSlaAsync(order); await _store.AllocateAsync(order); await RecordGeneratedCreationAsync(order); await EventAsync(order, WorkflowTriggerEventType.WorkOrderCreated, events); result.Generated++;
             return order;
         }
+        private const int FailureReviewPageSize = 50;
         public async Task<WorkOrderFailureReviewPage> FailureReviewAsync(ChecklistActor actor, int page = 0)
         {
             RequireMaintenanceStore(); await RequireWriteAsync(actor);
-            if (page < 0) throw new WorkOrderException(400, "InvalidInput");
+            // The skip is page * 50: a page past that range would overflow it (and read as page 0).
+            if (page < 0 || page > int.MaxValue / FailureReviewPageSize) throw new WorkOrderException(400, "InvalidInput");
             if (!await _authorization.CanManageAsync(actor, null)) throw new WorkOrderException(403, "PermissionRequired");
-            var now = Now; var stale = new List<WorkOrderFailureIntent>();
-            for (var skip = 0; ; skip += 500)
+            var result = new WorkOrderFailureReviewPage { MaxAgeHours = Config.ReadinessProConfig.FailureIntentMaxAgeHours };
+            // Zero hours turns expiry off: nothing is stale, so the queue is empty.
+            var staleBefore = FailureIntentAging.StaleBefore(Now);
+            if (!staleBefore.HasValue) return result;
+            // Stale predicate, newest-first order and the page are applied in the query; one extra row says whether a next page exists.
+            result.Total = await _maintenance.CountStaleFailureIntentsAsync(actor.DepartmentId, staleBefore.Value);
+            var shown = await _maintenance.StaleFailureIntentsAsync(actor.DepartmentId, staleBefore.Value, page * FailureReviewPageSize, FailureReviewPageSize + 1);
+            result.HasMore = shown.Count > FailureReviewPageSize;
+            // Failures of one run share a completion (and often a unit): read each once per page.
+            var completions = new Dictionary<string, ChecklistCompletion>(StringComparer.Ordinal);
+            var units = new Dictionary<int, Unit>();
+            foreach (var intent in shown.Take(FailureReviewPageSize))
             {
-                var rows = await _maintenance.QueryMaintenanceAsync<WorkOrderFailureIntent>(actor.DepartmentId, skip: skip, pendingOnly: true);
-                stale.AddRange(rows.Where(r => !r.ProcessedOn.HasValue && FailureIntentAging.IsStale(r, now)));
-                if (rows.Count < 500) break;
-            }
-            var result = new WorkOrderFailureReviewPage { Total = stale.Count, MaxAgeHours = Config.ReadinessProConfig.FailureIntentMaxAgeHours };
-            var shown = stale.OrderByDescending(r => r.CreatedOn).ThenBy(r => r.Id, StringComparer.Ordinal).Skip(page * 50).Take(51).ToList();
-            result.HasMore = shown.Count > 50;
-            foreach (var intent in shown.Take(50))
-            {
-                var completion = _checklists == null ? null : await _checklists.GetAsync<ChecklistCompletion>(actor.DepartmentId, intent.CompletionId);
+                if (!completions.TryGetValue(intent.CompletionId, out var completion))
+                    completions[intent.CompletionId] = completion = _checklists == null ? null : await _checklists.GetAsync<ChecklistCompletion>(actor.DepartmentId, intent.CompletionId);
                 var unitId = intent.TargetType == (int)ChecklistTargetType.Unit && int.TryParse(intent.TargetId, out var u) ? (int?)u : null;
-                var unit = unitId.HasValue && _maintenanceUnits != null ? await _maintenanceUnits.GetUnitByIdAsync(unitId.Value) : null;
+                Unit unit = null;
+                if (unitId.HasValue && _maintenanceUnits != null && !units.TryGetValue(unitId.Value, out unit))
+                    units[unitId.Value] = unit = await _maintenanceUnits.GetUnitByIdAsync(unitId.Value);
                 result.Rows.Add(new WorkOrderFailureReviewRow
                 {
                     IntentId = intent.Id, RecordedOn = intent.CreatedOn, CompletionId = intent.CompletionId, ItemId = intent.ItemId, TargetType = intent.TargetType, TargetId = intent.TargetId,

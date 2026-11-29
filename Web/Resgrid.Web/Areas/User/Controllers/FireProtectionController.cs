@@ -106,8 +106,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				TempData[ErrorKey] = Message(code.Item2);
 				var back = Request.Headers.Referer.ToString();
-				executed.Result = !string.IsNullOrEmpty(back) && Uri.TryCreate(back, UriKind.Absolute, out var uri) && string.Equals(uri.Host, Request.Host.Host, StringComparison.OrdinalIgnoreCase)
-					? Redirect(uri.PathAndQuery) : RedirectToAction("Index");
+				// The extracted path is checked too: "https://host//evil.example/" passes the host check but its PathAndQuery is protocol-relative.
+				var path = !string.IsNullOrEmpty(back) && Uri.TryCreate(back, UriKind.Absolute, out var uri) && string.Equals(uri.Host, Request.Host.Host, StringComparison.OrdinalIgnoreCase)
+					? uri.PathAndQuery : null;
+				executed.Result = path != null && Url.IsLocalUrl(path) ? LocalRedirect(path) : RedirectToAction("Index");
 			}
 		}
 
@@ -243,7 +245,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				case "suspend": await _fire.SuspendImpairmentAsync(Actor, id, revision); break;
 				case "restore": await _fire.RestoreImpairmentAsync(Actor, id, revision, tested); break;
 				case "cancel": await _fire.CancelImpairmentAsync(Actor, id, revision); break;
-				case "measure": await _fire.SetMeasureAsync(Actor, id, revision, measure); break;
+				case "measure":
+					// A posted value that failed binding leaves the default (None): refuse it rather than clear the recorded measure.
+					if (!ModelState.IsValid) throw new FireProtectionException(400, "InvalidInput");
+					await _fire.SetMeasureAsync(Actor, id, revision, measure);
+					break;
 				default: throw new FireProtectionException(400, "InvalidInput");
 			}
 			return RedirectToAction("Impairment", new { id });
@@ -270,12 +276,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var title = string.Format(_strings["RepairWorkOrderTitle"].Value, view.Impairment.Title);
 			var detail = await _orders.CreateAsync(new ChecklistActor { DepartmentId = DepartmentId, UserId = UserId, GrantToken = _grant.GrantToken }, new WorkOrderInput
 			{
-				RequestId = Guid.NewGuid().ToString("D"), Type = WorkOrderType.Corrective, Priority = WorkOrderPriority.High, InventoryAssetId = asset,
+				// One request identity per impairment: if the link below failed after the order was created, a retry gets the same order back
+				// from the work-order request dedupe and finishes the link instead of creating a second order.
+				RequestId = RepairRequestId(DepartmentId, view.Impairment.Id), Type = WorkOrderType.Corrective, Priority = WorkOrderPriority.High, InventoryAssetId = asset,
 				Content = new WorkOrderContent { Title = title.Length > 200 ? title.Substring(0, 200) : title }
 			});
 			await _fire.LinkWorkOrderAsync(Actor, id, detail.Order.Id);
 			return RedirectToAction("Detail", "WorkOrders", new { id = detail.Order.Id });
 		}
+
+		/// <summary>The repair work order's request id for an impairment: a GUID derived from the department and the impairment.</summary>
+		public static string RepairRequestId(int departmentId, string impairmentId) =>
+			new Guid(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("fire-impairment-repair:" + departmentId + ":" + impairmentId)).Take(16).ToArray()).ToString("D");
 
 		// ---------------------------------------------------------------- watches
 
@@ -308,7 +320,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					input.Title = string.Format(_strings["PermitWatchTitle"].Value, permit.PermitNumber); input.Area = permit.WorkArea; input.OperatorUserId = permit.OperatorUserId; context = permit.PermitNumber;
 					input.StartedOn = Time.Local(permit.WorkCompletedOn);
-					input.FireWatchTypeId = aggregate.Type?.FireWatchTypeId ?? types.FirstOrDefault(t => t.Kind == (int)FireWatchKind.PostHotWork)?.Id;
+					// The permit type's default only when it is still an active choice (it can be deactivated after it was saved).
+					var preferred = aggregate.Type?.FireWatchTypeId;
+					input.FireWatchTypeId = types.Any(t => string.Equals(t.Id, preferred, StringComparison.OrdinalIgnoreCase)) ? preferred
+						: types.FirstOrDefault(t => t.Kind == (int)FireWatchKind.PostHotWork)?.Id;
 				}
 			}
 			if (source == FireWatchSource.Call && callId.HasValue) { input.Title = string.Format(_strings["CallWatchTitle"].Value, callId.Value); context = callId.Value.ToString(); }

@@ -30,7 +30,8 @@ namespace Resgrid.Workers.Console.Tasks
 				var result = await new FireProtectionLogic().Process(cancellationToken);
 
 				if (result.ThresholdAlerts > 0 || result.RoundsMissed > 0 || result.EscalationsSent > 0 || result.Failures > 0)
-					_logger.LogInformation($"FireProtection::Departments {result.Departments}, threshold alerts {result.ThresholdAlerts}, rounds missed {result.RoundsMissed}, escalations sent {result.EscalationsSent}, failures {result.Failures}");
+					_logger.LogInformation("FireProtection::Departments {Departments}, threshold alerts {ThresholdAlerts}, rounds missed {RoundsMissed}, escalations sent {EscalationsSent}, failures {Failures}",
+						result.Departments, result.ThresholdAlerts, result.RoundsMissed, result.EscalationsSent, result.Failures);
 
 				progress.Report(100, $"Finishing the {Name} Task");
 			}

@@ -3523,6 +3523,12 @@
             keep their device time and are stored once per request id), hand over and close. Errors are ProblemDetails with a value-free code.
             </summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.FireProtectionController.ReplyPage``1(System.Collections.Generic.List{``0},System.Int32)">
+            <summary>
+            One page of a list. The service reads PageSize + 1 rows to know whether another page follows; the extra row is not sent (it is the
+            first row of the next page) and becomes HasMore.
+            </summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.FireProtectionController.Board">
             <summary>Open impairments and active watches with the department's counts.</summary>
         </member>
@@ -10240,6 +10246,9 @@
             <summary>
             The Timestamp of the status
             </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FireProtection.FireProtectionApiResult`1.HasMore">
+            <summary>On a paged list: another page follows (request Page + 1).</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.AccountSecurity.AccountMethodsResult">
             <summary>

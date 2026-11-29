@@ -16,8 +16,8 @@ namespace Resgrid.Services
 	/// </summary>
 	public sealed partial class WorkOrdersService
 	{
-		/// <summary>Assets handled in one run; the result says when an item has more (run it again after the first batch).</summary>
-		public const int AssetServiceSetupLimit = 1000;
+		/// <summary>Assets one run sets up schedules on; the result says when an item has more (run it again to continue past this batch).</summary>
+		public static int AssetServiceSetupLimit => Math.Max(1, Config.ReadinessProConfig.AssetServiceSetupLimit);
 
 		public static string AssetServiceRequestId(int departmentId, string assetId, AssetServicePreset preset) =>
 			MaintenanceIdentity("asset-service:" + departmentId + ":" + assetId + ":" + (int)preset);
@@ -68,6 +68,9 @@ namespace Resgrid.Services
 
 		private async Task CreateAssetServiceAsync(ChecklistActor actor, AssetServiceSetupInput input, AssetServiceSetupResult result)
 		{
+			// The run's budget is the assets it sets something up on. Assets already set up for every preset (an earlier run's batch)
+			// and assets left out never use it, so the next run moves past the first batch instead of stopping on it again.
+			var configured = 0;
 			for (var page = 0; ; page++)
 			{
 				InventoryPage<InventoryAsset> assets;
@@ -76,13 +79,19 @@ namespace Resgrid.Services
 
 				foreach (var asset in assets.Items.Where(a => !a.IsDeleted && a.ItemId == input.ItemId))
 				{
-					if (result.Assets >= AssetServiceSetupLimit) { result.Truncated = true; return; }
-					result.Assets++;
-					if (asset.Status is (int)InventoryAssetStatus.Retired or (int)InventoryAssetStatus.Lost or (int)InventoryAssetStatus.Consumed) { result.Skipped++; continue; }
+					if (asset.Status is (int)InventoryAssetStatus.Retired or (int)InventoryAssetStatus.Lost or (int)InventoryAssetStatus.Consumed) { result.Assets++; result.Skipped++; continue; }
+					var missing = new System.Collections.Generic.List<(AssetServicePreset Preset, string RequestId)>();
 					foreach (var preset in input.Presets)
 					{
 						var requestId = AssetServiceRequestId(actor.DepartmentId, asset.Id, preset);
-						if ((await _maintenance.QueryMaintenanceAsync<WorkOrderRecurrence>(actor.DepartmentId, "RequestId", requestId)).Count > 0) { result.Existing++; continue; }
+						if ((await _maintenance.QueryMaintenanceAsync<WorkOrderRecurrence>(actor.DepartmentId, "RequestId", requestId)).Count == 0) missing.Add((preset, requestId));
+					}
+					if (missing.Count > 0 && configured >= AssetServiceSetupLimit) { result.Truncated = true; return; }
+					result.Assets++; result.Existing += input.Presets.Count - missing.Count;
+					if (missing.Count == 0) continue;
+					configured++;
+					foreach (var (preset, requestId) in missing)
+					{
 						try
 						{
 							await SaveRecurrenceAsync(actor, new WorkOrderRecurrenceInput

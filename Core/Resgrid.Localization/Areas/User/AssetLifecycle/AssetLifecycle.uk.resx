@@ -19,6 +19,7 @@
   <data name="DueList" xml:space="preserve"><value>Настає строк і прострочені</value></data>
   <data name="NothingDue" xml:space="preserve"><value>Немає нічого, для чого настав строк, простроченого чи непройденого.</value></data>
   <data name="DueHelp" xml:space="preserve"><value>Вимога враховується для одиниці майна лише після того, як хтось підтвердить, що вона застосовується; непідтверджені вимоги ніколи не показуються як такі, для яких настав строк.</value></data>
+  <data name="DueMore" xml:space="preserve"><value>Показано перші {0} з {1} записів до виконання. Відкрийте клас, щоб побачити всі його одиниці майна.</value></data>
   <data name="Asset" xml:space="preserve"><value>Одиниця майна</value></data>
   <data name="Assets" xml:space="preserve"><value>Одиниці майна</value></data>
   <data name="Location" xml:space="preserve"><value>Місце зберігання</value></data>
@@ -124,9 +125,11 @@
   <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>Клас обладнання не знайдено.</value></data>
   <data name="ErrorAssetNotFound" xml:space="preserve"><value>Одиницю майна не знайдено.</value></data>
   <data name="ErrorAssetNotInClass" xml:space="preserve"><value>Одиниця майна не належить до цього класу обладнання.</value></data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve"><value>Одиниця майна не перебуває в локації цього маршруту.</value></data>
   <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>Цю мітку або серійний номер має більше ніж одна одиниця майна.</value></data>
   <data name="ErrorFutureTime" xml:space="preserve"><value>Дата не може бути в майбутньому.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>Імпорт порожній або завеликий.</value></data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve"><value>Імпорт містить понад 5000 рядків. Розділіть його на менші файли.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>Рядок заголовків має містити стовпці asset, service і date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>Вміст форми недійсний.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Технічне обслуговування не ввімкнено для цього підрозділу.</value></data>

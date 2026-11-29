@@ -169,6 +169,23 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public void A_definition_cloned_from_an_unreviewed_pack_keeps_its_provenance_and_preview_label_after_the_packs_are_hidden()
+		{
+			var profile = RecordTemplateCatalog.FindProfile("ca");
+			RecordTemplateRendering shown = null, hidden = null;
+			ContentPacksConfigScope(true, () => shown = RecordTemplatePacksService.Render(RecordTemplateCatalog.Find(OntarioReport), profile, "ca", "en-CA"));
+			ContentPacksConfigScope(false, () =>
+			{
+				RecordTemplateCatalog.PackOf(OntarioReport).Should().BeNull("the gallery lookup stays filtered");
+				RecordTemplateCatalog.PackOfAny(OntarioReport).Key.Should().Be(RecordTemplateCatalog.IndustrialOntarioPackKey);
+				hidden = RecordTemplatePacksService.Render(RecordTemplateCatalog.FindAny(OntarioReport), profile, "ca", "en-CA");
+			});
+			shown.ProvenanceStatement.Should().Contain("Preview");
+			hidden.ProvenanceStatement.Should().Be(shown.ProvenanceStatement);
+			hidden.Sources.Select(s => s.Identifier).Should().Equal(shown.Sources.Select(s => s.Identifier)).And.NotBeEmpty();
+		}
+
+		[Test]
 		public void Pending_training_permit_and_protocol_content_is_well_formed_cites_its_basis_and_keeps_ids_unique()
 		{
 			ContentPacksConfigScope(true, () =>

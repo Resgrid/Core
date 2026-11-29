@@ -19,6 +19,7 @@
   <data name="DueList" xml:space="preserve"><value>In scadenza e scaduti</value></data>
   <data name="NothingDue" xml:space="preserve"><value>Nulla è in scadenza, scaduto o non superato.</value></data>
   <data name="DueHelp" xml:space="preserve"><value>Un requisito conta per un bene solo dopo che qualcuno ha confermato che si applica; i requisiti non confermati non risultano mai in scadenza.</value></data>
+  <data name="DueMore" xml:space="preserve"><value>Sono mostrate le prime {0} di {1} scadenze. Apri una classe per vedere tutti i suoi beni.</value></data>
   <data name="Asset" xml:space="preserve"><value>Bene</value></data>
   <data name="Assets" xml:space="preserve"><value>Beni</value></data>
   <data name="Location" xml:space="preserve"><value>Ubicazione</value></data>
@@ -124,9 +125,11 @@
   <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>Classe di attrezzature non trovata.</value></data>
   <data name="ErrorAssetNotFound" xml:space="preserve"><value>Bene non trovato.</value></data>
   <data name="ErrorAssetNotInClass" xml:space="preserve"><value>Il bene non appartiene a questa classe di attrezzature.</value></data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve"><value>Il bene non si trova nella sede di questo percorso.</value></data>
   <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>Più di un bene ha questa etichetta o questo numero di serie.</value></data>
   <data name="ErrorFutureTime" xml:space="preserve"><value>La data non può essere nel futuro.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>L’importazione è vuota o troppo grande.</value></data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve"><value>L’importazione ha più di 5000 righe. Dividila in file più piccoli.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>La riga di intestazione deve contenere le colonne asset, service e date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>Il contenuto del modulo non è valido.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>La manutenzione non è attivata per questo dipartimento.</value></data>

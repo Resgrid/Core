@@ -19,6 +19,7 @@
   <data name="DueList" xml:space="preserve"><value>Due and overdue</value></data>
   <data name="NothingDue" xml:space="preserve"><value>Nothing is due, overdue or failed.</value></data>
   <data name="DueHelp" xml:space="preserve"><value>A requirement counts for an asset only after someone confirms it applies; unconfirmed requirements never show as due.</value></data>
+  <data name="DueMore" xml:space="preserve"><value>Showing the first {0} of {1} due entries. Open a class to see all of its assets.</value></data>
   <data name="Asset" xml:space="preserve"><value>Asset</value></data>
   <data name="Assets" xml:space="preserve"><value>Assets</value></data>
   <data name="Location" xml:space="preserve"><value>Location</value></data>
@@ -124,9 +125,11 @@
   <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>The equipment class was not found.</value></data>
   <data name="ErrorAssetNotFound" xml:space="preserve"><value>The asset was not found.</value></data>
   <data name="ErrorAssetNotInClass" xml:space="preserve"><value>The asset is not in this equipment class.</value></data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve"><value>The asset is not at this route's location.</value></data>
   <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>More than one asset has this tag or serial.</value></data>
   <data name="ErrorFutureTime" xml:space="preserve"><value>The date cannot be in the future.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>The import is empty or too large.</value></data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve"><value>The import has more than 5000 rows. Split it into smaller files.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>The header row needs asset, service and date columns.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>The form content is invalid.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Maintenance is not turned on for this department.</value></data>

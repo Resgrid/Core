@@ -10,6 +10,9 @@
     ViewData["Subtitle"] = L["Kind" + ((AssetClassKind)c.Kind)].Value;
     ViewData["AssetError"] = Model.Error ?? TempData["AssetLifecycleError"] as string;
     var selectedItems = c.ItemIds();
+    // One lookup per asset and requirement cell instead of a scan of every due row.
+    var dueIndex = new Dictionary<(string, string), AssetDueRow>();
+    foreach (var d in view.Due) { dueIndex.TryAdd((d.Asset.AssetId, d.Requirement.Id), d); }
 }
 @functions {
     static string Name(Resgrid.Model.Inventories.InventoryItem item)
@@ -53,7 +56,7 @@
                                                 <td>@asset.LocationName</td>
                                                 @foreach (var r in view.Requirements.Where(r => r.IsActive))
                                                 {
-                                                    var due = view.Due.FirstOrDefault(d => d.Asset.AssetId == asset.AssetId && d.Requirement.Id == r.Id);
+                                                    dueIndex.TryGetValue((asset.AssetId, r.Id), out var due);
                                                     <td class="@(due?.Status is AssetDueStatus.Overdue or AssetDueStatus.Failed ? "text-danger" : due?.Status == AssetDueStatus.DueSoon ? "text-warning" : null)">
                                                         @if (due?.State == null) { <span class="text-muted">@L["Unconfirmed"]</span> }
                                                         else if (!due.State.Applies) { <span class="text-muted">@L["NotApplicable"]</span> }

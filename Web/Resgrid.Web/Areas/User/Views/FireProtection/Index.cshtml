@@ -141,7 +141,12 @@
                 button.disabled = true;
                 fetch(button.getAttribute('data-url'), { method: 'POST', headers: { 'RequestVerificationToken': token ? token.value : '' } })
                     .then(function (r) { return r.json(); })
-                    .then(function (r) { button.textContent = r && r.TemplateId ? button.getAttribute('data-done') : (r && r.Error) || '!'; })
+                    .then(function (r) {
+                        if (r && r.TemplateId) { button.textContent = button.getAttribute('data-done'); return; }
+                        // An application error comes back as JSON, not a rejected promise: show it and let the member try again.
+                        button.textContent = (r && r.Error) || '!';
+                        button.disabled = false;
+                    })
                     .catch(function () { button.disabled = false; });
             });
         })();

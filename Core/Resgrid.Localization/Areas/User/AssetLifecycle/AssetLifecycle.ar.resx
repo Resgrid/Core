@@ -19,6 +19,7 @@
   <data name="DueList" xml:space="preserve"><value>المستحق والمتأخر</value></data>
   <data name="NothingDue" xml:space="preserve"><value>لا يوجد شيء مستحق أو متأخر أو فاشل.</value></data>
   <data name="DueHelp" xml:space="preserve"><value>لا يُحتسب المتطلب لأصل ما إلا بعد أن يؤكد أحدهم أنه ينطبق عليه؛ ولا تظهر المتطلبات غير المؤكدة أبدًا على أنها مستحقة.</value></data>
+  <data name="DueMore" xml:space="preserve"><value>يُعرض أول {0} من {1} إدخالًا مستحقًا. افتح فئة لرؤية جميع أصولها.</value></data>
   <data name="Asset" xml:space="preserve"><value>الأصل</value></data>
   <data name="Assets" xml:space="preserve"><value>الأصول</value></data>
   <data name="Location" xml:space="preserve"><value>الموقع</value></data>
@@ -124,9 +125,11 @@
   <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>لم يتم العثور على فئة المعدات.</value></data>
   <data name="ErrorAssetNotFound" xml:space="preserve"><value>لم يتم العثور على الأصل.</value></data>
   <data name="ErrorAssetNotInClass" xml:space="preserve"><value>الأصل لا ينتمي إلى فئة المعدات هذه.</value></data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve"><value>الأصل ليس في موقع هذا المسار.</value></data>
   <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>يحمل أكثر من أصل هذا الوسم أو الرقم التسلسلي.</value></data>
   <data name="ErrorFutureTime" xml:space="preserve"><value>لا يمكن أن يكون التاريخ في المستقبل.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>الاستيراد فارغ أو كبير جدًا.</value></data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve"><value>يحتوي الاستيراد على أكثر من 5000 صف. قسّمه إلى ملفات أصغر.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>يجب أن يحتوي صف العناوين على الأعمدة asset و service و date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>محتوى النموذج غير صالح.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>الصيانة غير مفعلة لهذا القسم.</value></data>

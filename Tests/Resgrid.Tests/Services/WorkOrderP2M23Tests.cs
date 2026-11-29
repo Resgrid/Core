@@ -278,6 +278,35 @@ namespace Resgrid.Tests.Services
             (await FluentActions.Awaiting(() => _service.ResolveFailureReviewAsync(_actor, row.IntentId, false)).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("FailureReviewResolved");
         }
         [Test]
+        public async Task RF4_review_queue_pages_newest_first_in_the_query_and_reads_a_shared_completion_once()
+        {
+            // PR #595: the page used to read every pending intent (500 at a time) and sort the whole backlog for 50 rows, and it
+            // read the completion and unit again for every row.
+            Maintenance(); var completion = await RecordFailure();
+            var version = new ChecklistDefinitionVersion { Id = completion.VersionId, DepartmentId = 77, CreatedBy = "manager" };
+            for (var i = 0; i < 52; i++)
+            {
+                _maintenanceClock.Utc = _maintenanceClock.Utc.AddMinutes(1);
+                await _uow.Object.CreateOrGetConnectionAsync();
+                await _service.RecordFailureIntentAsync(_actor, completion, version, new ChecklistItem { Id = Guid.NewGuid().ToString("D"), CreateWorkOrderOnFail = true });
+                _uow.Object.CommitChanges();
+            }
+            var intents = _store.All<WorkOrderFailureIntent>().OrderByDescending(r => r.CreatedOn).ToList();
+            _maintenanceClock.Utc = _maintenanceClock.Utc.AddDays(30);
+            _maintenanceChecklists.Invocations.Clear(); _maintenanceUnitsMock.Invocations.Clear();
+            var first = await _service.FailureReviewAsync(_actor);
+            first.Total.Should().Be(53); first.Rows.Should().HaveCount(50); first.HasMore.Should().BeTrue();
+            first.Rows.Select(r => r.IntentId).Should().Equal(intents.Take(50).Select(r => r.Id), "newest first");
+            _store.StaleReviewReads.Should().Be(1, "the stale predicate and the page are applied in the query");
+            _maintenanceChecklists.Invocations.Count(i => i.Method.Name == nameof(IChecklistRepository.GetAsync)).Should().Be(1, "the 50 rows share one completion");
+            _maintenanceUnitsMock.Invocations.Count(i => i.Method.Name == nameof(IUnitsService.GetUnitByIdAsync)).Should().Be(1, "and one unit");
+            var second = await _service.FailureReviewAsync(_actor, 1);
+            second.Rows.Select(r => r.IntentId).Should().Equal(intents.Skip(50).Select(r => r.Id)); second.HasMore.Should().BeFalse();
+            (await _service.FailureReviewAsync(_actor, 2)).Rows.Should().BeEmpty();
+            // page * 50 past int.MaxValue used to wrap negative and show page 0 again.
+            (await FluentActions.Awaiting(() => _service.FailureReviewAsync(_actor, int.MaxValue)).Should().ThrowAsync<WorkOrderException>()).Which.StatusCode.Should().Be(400);
+        }
+        [Test]
         public async Task RF4_dismissing_a_stale_failure_creates_nothing()
         {
             Maintenance(); await RecordFailure();
@@ -331,6 +360,7 @@ namespace Resgrid.Tests.Services
             {
                 Resgrid.Config.ReadinessProConfig.FailureIntentMaxAgeHours = 0;
                 Maintenance(); await RecordFailure(); _maintenanceClock.Utc = _maintenanceClock.Utc.AddDays(365);
+                (await _service.FailureReviewAsync(_actor)).Total.Should().Be(0, "nothing is stale while expiry is off");
                 (await _service.GenerateMaintenanceAsync(77)).Generated.Should().Be(1);
                 FailureIntentAging.StaleBefore(DateTime.UtcNow).Should().BeNull();
             }
@@ -377,6 +407,30 @@ namespace Resgrid.Tests.Services
             again.Created.Should().Be(0); again.Existing.Should().Be(4);
             Audits(AuditLogTypes.WorkOrderAssetServiceSetup).Should().HaveCount(2, "every run is audited, also one that changed nothing");
             _store.All<WorkOrderRecurrence>().Should().HaveCount(4);
+        }
+        [Test]
+        public async Task WE1_a_second_run_continues_past_the_first_batch_and_left_out_assets_use_no_budget()
+        {
+            // PR #595: with limit + 1 eligible assets the second run counted the first run's batch (already set up) against its limit
+            // and stopped on the same batch again, so the last asset was never set up. Retired assets also used the budget.
+            var saved = Resgrid.Config.ReadinessProConfig.AssetServiceSetupLimit;
+            try
+            {
+                Resgrid.Config.ReadinessProConfig.AssetServiceSetupLimit = 3;
+                var retired = (Guid.NewGuid().ToString("D"), Resgrid.Model.Inventories.InventoryAssetStatus.Retired);
+                var eligible = Enumerable.Range(0, 4).Select(_ => (Guid.NewGuid().ToString("D"), Resgrid.Model.Inventories.InventoryAssetStatus.InService));
+                AssetCatalog(new[] { retired }.Concat(eligible).ToArray());
+                var input = ExtinguisherService(); input.Presets = new() { AssetServicePreset.AnnualMaintenance };
+                var first = await _service.SetupAssetServiceAsync(_actor, input);
+                first.Created.Should().Be(3, "the retired asset is left out without using the run's budget");
+                first.Skipped.Should().Be(1); first.Truncated.Should().BeTrue();
+                var second = await _service.SetupAssetServiceAsync(_actor, input);
+                second.Created.Should().Be(1); second.Existing.Should().Be(3); second.Truncated.Should().BeFalse();
+                _store.All<WorkOrderRecurrence>().Should().HaveCount(4);
+                var third = await _service.SetupAssetServiceAsync(_actor, input);
+                third.Created.Should().Be(0); third.Truncated.Should().BeFalse("assets already set up never use the budget");
+            }
+            finally { Resgrid.Config.ReadinessProConfig.AssetServiceSetupLimit = saved; }
         }
         [Test]
         public async Task WE1_asset_service_setup_needs_readiness_pro_department_wide_manage_and_valid_presets()
@@ -461,6 +515,11 @@ namespace Resgrid.Tests.Services
             public Task<List<T>> QueryMaintenanceAsync<T>(int d, string field = null, object value = null, int skip = 0, bool pendingOnly = false) where T : WorkOrderRow =>
                 Task.FromResult(All<T>().Where(r => r.DepartmentId == d && (field == null || Equals(typeof(T).GetProperty(field).GetValue(r), value)) && (!pendingOnly || r is WorkOrderRecurrence { IsActive: true } || r is WorkOrderFailureIntent { ProcessedOn: null })).Skip(skip).Take(500).ToList());
             public Task<List<int>> MaintenanceDepartmentsAsync(int after) => Task.FromResult(new List<int>());
+            public int StaleReviewReads { get; private set; }
+            public Task<List<WorkOrderFailureIntent>> StaleFailureIntentsAsync(int d, DateTime staleBefore, int skip, int take) { StaleReviewReads++; return Task.FromResult(StaleIntents(d, staleBefore).Skip(skip).Take(take).ToList()); }
+            public Task<int> CountStaleFailureIntentsAsync(int d, DateTime staleBefore) => Task.FromResult(StaleIntents(d, staleBefore).Count());
+            private IEnumerable<WorkOrderFailureIntent> StaleIntents(int d, DateTime staleBefore) =>
+                All<WorkOrderFailureIntent>().Where(r => r.DepartmentId == d && r.ProcessedOn == null && r.CreatedOn < staleBefore).OrderByDescending(r => r.CreatedOn).ThenBy(r => r.Id, StringComparer.Ordinal);
             public Task<List<WorkOrder>> OverdueAsync(int d, DateTime now) => Task.FromResult(All<WorkOrder>().Where(r => r.DepartmentId == d && r.Status < 5 && r.EscalatedOn == null && r.DueOn?.AddMinutes(r.EscalateAfterMinutes) < now).ToList());
             public Task<WorkOrderFailureIntent> FailureAsync(int d, string completion, string item) => Task.FromResult(All<WorkOrderFailureIntent>().SingleOrDefault(r => r.DepartmentId == d && r.CompletionId == completion && r.ItemId == item));
             public Task<List<WorkOrderSafetyHold>> ActiveHoldsAsync(int d, int? unit, string asset) => Task.FromResult(All<WorkOrderSafetyHold>().Where(r => r.DepartmentId == d && r.ReleasedOn == null && (unit.HasValue && r.UnitId == unit || asset != null && r.AssetId == asset)).ToList());

@@ -37,13 +37,23 @@ namespace Resgrid.Web.Areas.User.Controllers
 			_profiles = profiles;
 		}
 
-		private async Task<List<SelectListItem>> MembersAsync(string selected = null)
+		/// <summary>
+		/// Active members for the operator / authorizer pickers, plus each id in <paramref name="keep"/> (the permit's current assignments)
+		/// even when that member is no longer active: without its option the select would post the blank placeholder and an unrelated
+		/// edit would clear the assignment. Choosing "-" still clears it on purpose.
+		/// </summary>
+		private async Task<List<SelectListItem>> MembersAsync(params string[] keep)
 		{
 			var profiles = await _profiles.GetAllProfilesForDepartmentAsync(DepartmentId) ?? new Dictionary<string, UserProfile>();
-			return new[] { new SelectListItem { Value = "", Text = "-" } }.Concat(((await _departments.GetAllMembersForDepartmentAsync(DepartmentId)) ?? new List<DepartmentMember>())
+			string Name(string userId) => profiles.TryGetValue(userId, out var p) && p?.FullName != null ? p.FullName.AsFirstNameLastName : userId;
+			var members = ((await _departments.GetAllMembersForDepartmentAsync(DepartmentId)) ?? new List<DepartmentMember>())
 				.Where(m => Resgrid.Model.Helpers.DepartmentMemberStateHelper.IsActiveMember(m, DepartmentId))
-				.Select(m => new SelectListItem { Value = m.UserId, Text = profiles.TryGetValue(m.UserId, out var p) && p != null ? p.FullName.AsFirstNameLastName : m.UserId, Selected = m.UserId == selected })
-				.OrderBy(i => i.Text, StringComparer.CurrentCultureIgnoreCase)).ToList();
+				.Select(m => new SelectListItem { Value = m.UserId, Text = Name(m.UserId) })
+				.ToList();
+			foreach (var userId in (keep ?? Array.Empty<string>()).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct(StringComparer.OrdinalIgnoreCase))
+				if (!members.Any(m => string.Equals(m.Value, userId, StringComparison.OrdinalIgnoreCase)))
+					members.Add(new SelectListItem { Value = userId, Text = Name(userId) });
+			return new[] { new SelectListItem { Value = "", Text = "-" } }.Concat(members.OrderBy(i => i.Text, StringComparer.CurrentCultureIgnoreCase)).ToList();
 		}
 
 		/// <summary>Hot work: record when the work ended; with fire protection on and a watch type on the permit type, go start the post-work watch.</summary>
@@ -194,10 +204,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 			try
 			{
 				var model = Prepare(new RecordPermitTypesView { Types = await _permits.GetTypesAsync(DepartmentId, UserId, true) });
-				if (await _fire.IsAvailableAsync(DepartmentId))
-					model.WatchTypes = (await _fire.WatchTypesAsync(new Resgrid.Model.FireProtection.FireProtectionActor { DepartmentId = DepartmentId, UserId = UserId }, false))
-						.Select(t => new SelectListItem { Value = t.Id, Text = t.Name }).ToList();
 				if (!string.IsNullOrWhiteSpace(id)) model.Editing = model.Types.FirstOrDefault(t => t.RmsPermitTypeId == id) ?? model.Editing;
+				if (await _fire.IsAvailableAsync(DepartmentId))
+				{
+					// Active watch types, plus the one this permit type already links to even when it was deactivated since: without its
+					// option the select would post "Not hot work" and an unrelated edit would drop the link.
+					var linked = model.Editing?.FireWatchTypeId;
+					model.WatchTypes = (await _fire.WatchTypesAsync(new Resgrid.Model.FireProtection.FireProtectionActor { DepartmentId = DepartmentId, UserId = UserId }, true))
+						.Where(t => t.IsActive || string.Equals(t.Id, linked, StringComparison.OrdinalIgnoreCase))
+						.Select(t => new SelectListItem { Value = t.Id, Text = t.Name }).ToList();
+					if (!string.IsNullOrWhiteSpace(linked) && !model.WatchTypes.Any(t => string.Equals(t.Value, linked, StringComparison.OrdinalIgnoreCase)))
+						model.WatchTypes.Add(new SelectListItem { Value = linked, Text = linked });
+				}
 				return View(model);
 			}
 			catch (UnauthorizedAccessException) { return Forbid(); }
@@ -215,7 +233,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private async Task PopulateEditAsync(RecordPermitEditView model)
 		{
 			model.Types = (await _permits.GetTypesAsync(DepartmentId, UserId, false)).Select(t => new SelectListItem { Value = t.RmsPermitTypeId, Text = t.Name, Selected = t.RmsPermitTypeId == model.Permit?.RmsPermitTypeId }).ToList();
-			model.Members = await MembersAsync();
+			model.Members = await MembersAsync(model.Permit?.OperatorUserId, model.Permit?.AuthorizedByUserId);
 			try
 			{
 				model.Occupancies = new[] { new SelectListItem { Value = "", Text = "-" } }

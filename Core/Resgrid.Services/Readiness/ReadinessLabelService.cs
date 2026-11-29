@@ -10,6 +10,7 @@ using Resgrid.Model.Helpers;
 using Resgrid.Model.Inventories;
 using Resgrid.Model.Readiness;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 
 namespace Resgrid.Services
@@ -34,11 +35,20 @@ namespace Resgrid.Services
 		private readonly IPersonnelRolesService _roles;
 		private readonly IAuditLogsRepository _audit;
 		private readonly IInventoryAuthorizationService _inventory;
+		private readonly IUnitOfWork _uow;
 
 		public ReadinessLabelService(IReadinessRowRepository rows, IDepartmentsService departments, IPermissionsService permissions, IDepartmentGroupsService groups,
-			IPersonnelRolesService roles, IAuditLogsRepository audit, IInventoryAuthorizationService inventory)
+			IPersonnelRolesService roles, IAuditLogsRepository audit, IInventoryAuthorizationService inventory, IUnitOfWork uow)
 		{
-			_rows = rows; _departments = departments; _permissions = permissions; _groups = groups; _roles = roles; _audit = audit; _inventory = inventory;
+			_rows = rows; _departments = departments; _permissions = permissions; _groups = groups; _roles = roles; _audit = audit; _inventory = inventory; _uow = uow;
+		}
+
+		/// <summary>A label write and its audit record commit together (inside a caller's transaction when one is open).</summary>
+		private async Task WriteAsync(Func<Task> command)
+		{
+			if (_uow.Transaction != null) { await command(); return; }
+			try { await _uow.CreateOrGetConnectionAsync(CancellationToken.None); await command(); _uow.CommitChanges(); }
+			catch { _uow.DiscardChanges(); throw; }
 		}
 
 		public static string NewCode()
@@ -53,10 +63,13 @@ namespace Resgrid.Services
 		{
 			if (string.IsNullOrWhiteSpace(value)) return string.Empty;
 			var text = value.Trim();
+			// The code is in the path: drop the query and fragment first, so a "/r/" inside a query value is never read as the code.
+			var query = text.IndexOfAny(new[] { '?', '#' });
+			if (query >= 0) text = text.Substring(0, query);
 			var marker = text.LastIndexOf("/r/", StringComparison.OrdinalIgnoreCase);
 			if (marker >= 0) text = text.Substring(marker + 3);
-			var query = text.IndexOfAny(new[] { '?', '#', '/' });
-			if (query >= 0) text = text.Substring(0, query);
+			var slash = text.IndexOf('/');
+			if (slash >= 0) text = text.Substring(0, slash);
 			var normalized = new string(text.ToUpperInvariant().Where(c => c != '-' && c != ' ').Select(c => c == 'O' ? '0' : c == 'I' || c == 'L' ? '1' : c).ToArray());
 			return normalized.Length <= 32 ? normalized : string.Empty;
 		}
@@ -119,9 +132,9 @@ namespace Resgrid.Services
 			{
 				var label = new ReadinessLabel { Id = Guid.NewGuid().ToString("D"), DepartmentId = departmentId, CreatedOn = now, CreatedBy = userId, Code = NewCode(), TargetType = (int)target, TargetId = id, Caption = text };
 				if (await _rows.LabelByCodeAsync(label.Code) != null) continue;
-				try { await _rows.InsertAsync(label); }
+				// A duplicate code rolls back this attempt's transaction (PostgreSQL cannot continue in a failed one) and the next code is tried.
+				try { await WriteAsync(async () => { await _rows.InsertAsync(label); await AuditAsync(departmentId, userId, label, "Created"); }); }
 				catch (Exception ex) when (IsDuplicate(ex)) { continue; }
-				await AuditAsync(departmentId, userId, label, "Created");
 				return label;
 			}
 			throw new ReadinessLabelException(503, "LabelCodeUnavailable");
@@ -143,10 +156,16 @@ namespace Resgrid.Services
 
 		public async Task<List<ReadinessLabel>> ListAsync(int departmentId, ReadinessLabelTarget? target = null, string targetId = null, bool includeRetired = false)
 		{
-			object filter = target.HasValue && targetId != null ? new { TargetType = (int)target.Value, TargetId = targetId }
-				: target.HasValue ? new { TargetType = (int)target.Value } : null;
-			var rows = await _rows.ListAsync<ReadinessLabel>(departmentId, filter, 0, 2000);
-			return rows.Where(l => includeRetired || l.RetiredOn == null).ToList();
+			// The active-only condition is part of the query, so retired labels never take places in the 2000-row page.
+			DateTime? active = null;
+			object filter;
+			if (target.HasValue && targetId != null)
+				filter = includeRetired ? new { TargetType = (int)target.Value, TargetId = targetId } : new { TargetType = (int)target.Value, TargetId = targetId, RetiredOn = active };
+			else if (target.HasValue)
+				filter = includeRetired ? new { TargetType = (int)target.Value } : new { TargetType = (int)target.Value, RetiredOn = active };
+			else
+				filter = includeRetired ? null : new { RetiredOn = active };
+			return await _rows.ListAsync<ReadinessLabel>(departmentId, filter, 0, 2000);
 		}
 
 		public async Task RetireAsync(int departmentId, string userId, string labelId)
@@ -155,8 +174,7 @@ namespace Resgrid.Services
 			if (!await CanManageAsync(departmentId, userId, (ReadinessLabelTarget)label.TargetType)) throw new ReadinessLabelException(403, "PermissionRequired");
 			if (label.RetiredOn != null) return;
 			label.RetiredOn = DateTime.UtcNow; label.RetiredBy = userId;
-			await _rows.UpdateAsync(label);
-			await AuditAsync(departmentId, userId, label, "Retired");
+			await WriteAsync(async () => { await _rows.UpdateAsync(label); await AuditAsync(departmentId, userId, label, "Retired"); });
 		}
 
 		public async Task<ReadinessLabelResolution> ResolveAsync(int departmentId, string userId, string code)

@@ -264,6 +264,128 @@ namespace Resgrid.Tests.Services
 			csv.Split('\n')[0].Should().StartWith("Item,Asset tag,Serial");
 		}
 
+		// ---------------------------------------------------------------- PR #595 review
+
+		[Test]
+		public async Task A_route_at_one_location_refuses_an_asset_elsewhere_and_records_in_one_write()
+		{
+			const string bay = "dddddddd-0000-0000-0000-000000000001", office = "dddddddd-0000-0000-0000-000000000002";
+			var atBay = Asset(AssetA, "EXT-001", "S-1"); atBay.CurrentLocationId = bay;
+			var atOffice = Asset(AssetB, "EXT-002", "S-2"); atOffice.CurrentLocationId = office;
+			_catalog.Setup(c => c.QueryAsync<InventoryAsset>(It.IsAny<InventoryActor>(), It.Is<InventoryQuery>(q => q.ItemId == Item), 0))
+				.ReturnsAsync(new InventoryPage<InventoryAsset> { Items = new List<InventoryAsset> { atBay, atOffice } });
+			_catalog.Setup(c => c.GetAsync<InventoryAsset>(It.IsAny<InventoryActor>(), AssetA)).ReturnsAsync(atBay);
+			_catalog.Setup(c => c.GetAsync<InventoryAsset>(It.IsAny<InventoryActor>(), AssetB)).ReturnsAsync(atOffice);
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			var runId = await service.StartRouteAsync(As("keeper"), classId, requirements["monthly"].Id, bay);
+			(await FluentActions.Awaiting(() => service.RecordRouteAsync(As("keeper"), runId, AssetB, AssetServiceResult.Pass)).Should().ThrowAsync<WorkOrderException>())
+				.Which.Code.Should().Be("AssetNotOnRoute");
+			_rows.Rows.OfType<AssetServiceEvent>().Should().BeEmpty();
+			var locks = _rows.Locks;
+			await service.RecordRouteAsync(As("keeper"), runId, AssetA, AssetServiceResult.Pass);
+			(_rows.Locks - locks).Should().Be(1, "the duplicate check, the event and the progress count are one write");
+			_rows.Rows.OfType<AssetRouteRun>().Single().Recorded.Should().Be(1);
+			_rows.Rows.OfType<AssetServiceEvent>().Should().ContainSingle(e => e.AssetId == AssetA && e.RouteRunId == runId);
+		}
+
+		[Test]
+		public async Task An_older_imported_failure_joins_the_history_without_replacing_the_latest_result()
+		{
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["annual"].Id, Result = AssetServiceResult.Pass, PerformedOn = new DateTime(2026, 6, 10, 12, 0, 0, DateTimeKind.Utc) });
+			var import = await service.ImportAsync(As("keeper"), classId, "asset,service,date,result\nEXT-001,annual,2026-06-01,fail", true);
+			import.Rows.Single().Error.Should().BeNull();
+			_rows.Rows.OfType<AssetServiceEvent>().Should().HaveCount(2, "the older event is kept in the history");
+			var state = _rows.Rows.OfType<AssetRequirementState>().Single();
+			state.LastServiceOn.Should().Be(new DateTime(2026, 6, 10));
+			state.LastResult.Should().Be((int)AssetServiceResult.Pass, "the June 10 pass is still the latest observation");
+			_events.Should().NotContain(e => e.Trigger == WorkflowTriggerEventType.AssetServiceFailed, "a superseded failure raises no alert");
+		}
+
+		[Test]
+		public async Task A_successful_service_restores_applicability_but_an_older_not_applicable_does_not_remove_it()
+		{
+			var service = Service();
+			var (_, requirements) = await ExtinguishersAsync(service);
+			var monthly = requirements["monthly"].Id;
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = monthly, Result = AssetServiceResult.NotApplicable, PerformedOn = _now.AddDays(-20) });
+			_rows.Rows.OfType<AssetRequirementState>().Single().Applies.Should().BeFalse();
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = monthly, Result = AssetServiceResult.Pass, PerformedOn = _now.AddDays(-10) });
+			var state = _rows.Rows.OfType<AssetRequirementState>().Single();
+			state.Applies.Should().BeTrue("a passed service shows the requirement applies");
+			state.NextDueOn.Should().Be(_now.AddDays(-10).Date.AddMonths(1));
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = monthly, Result = AssetServiceResult.NotApplicable, PerformedOn = _now.AddDays(-15) });
+			_rows.Rows.OfType<AssetRequirementState>().Single().Applies.Should().BeTrue("an older not-applicable record does not override the later pass");
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = monthly, Result = AssetServiceResult.NotApplicable, PerformedOn = _now });
+			_rows.Rows.OfType<AssetRequirementState>().Single().Applies.Should().BeFalse("a current not-applicable still turns it off");
+		}
+
+		[Test]
+		public async Task An_asset_in_two_classes_shows_the_requirements_of_both()
+		{
+			var service = Service();
+			var (_, extinguisher) = await ExtinguishersAsync(service);
+			var otherId = await service.SaveClassAsync(As("manager"), new AssetClassInput { Name = "Site check", Kind = AssetClassKind.Other, ItemIds = new List<string> { Item }, IsActive = true });
+			var site = await service.SaveRequirementAsync(As("manager"), new AssetRequirementInput
+			{
+				AssetClassId = otherId, Name = "Site walk", Code = "site", IntervalUnit = AssetIntervalUnit.Months, Interval = 3, Basis = AssetDueBasis.FromLastService,
+				Performer = AssetServicePerformer.Member, LeadDays = 7, IsActive = true
+			});
+			var view = await service.AssetAsync(As("member"), AssetA);
+			view.Requirements.Select(r => r.Requirement.Id).Should().Contain(site).And.Contain(extinguisher["annual"].Id);
+		}
+
+		[Test]
+		public async Task The_import_applies_the_recording_date_bounds_and_refuses_more_rows_than_the_limit()
+		{
+			var service = Service();
+			var (classId, _) = await ExtinguishersAsync(service);
+			var preview = await service.ImportAsync(As("keeper"), classId, "asset,service,date,result\nEXT-001,annual,2026-11-02,pass\nEXT-002,annual,1900-01-01,pass", false);
+			preview.Rows.Select(r => r.Error).Should().Equal(null, "PerformedOnInvalid");
+			var committed = await service.ImportAsync(As("keeper"), classId, "asset,service,date,result\nEXT-001,annual,2026-11-02,pass\nEXT-002,annual,1900-01-01,pass", true);
+			committed.Committed.Should().BeTrue();
+			_rows.Rows.OfType<AssetServiceEvent>().Should().ContainSingle("the out-of-range row is excluded before the commit loop");
+			var csv = "asset,service,date\n" + string.Join("\n", Enumerable.Repeat("EXT-001,annual,2026-11-02", AssetLifecycleService.ImportLimit + 1));
+			(await FluentActions.Awaiting(() => service.ImportAsync(As("keeper"), classId, csv, false)).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("ImportTooManyRows");
+		}
+
+		[Test]
+		public async Task A_class_reads_every_page_of_requirement_states()
+		{
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			var annual = requirements["annual"];
+			for (var i = 0; i < 5000; i++)
+				_rows.Rows.Add(new AssetRequirementState
+				{
+					Id = Guid.NewGuid().ToString("D"), DepartmentId = Department, CreatedOn = _now.AddDays(-30), AssetId = Guid.NewGuid().ToString("D"), ItemId = Item,
+					AssetClassId = classId, RequirementId = annual.Id, Applies = true
+				});
+			await service.ConfirmAsync(As("manager"), new AssetConfirmInput { RequirementId = annual.Id, AssetIds = new List<string> { AssetA }, Applies = true, LastServiceOn = _now.AddMonths(-11).AddDays(-20) });
+			var view = await service.ClassAsync(As("member"), classId);
+			view.Due.Single(d => d.Asset.AssetId == AssetA && d.Requirement.Id == annual.Id).State.Should().NotBeNull("the confirmation is on the second page of states");
+		}
+
+		[Test]
+		public async Task The_sweep_uses_the_departments_date_and_skips_inactive_classes_and_requirements()
+		{
+			_zone = "Pacific Standard Time";
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			// 1 November in California: monthly (5 lead days) is due 1 December, so it is due soon from 26 November, California date.
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Pass, PerformedOn = new DateTime(2026, 11, 1, 20, 0, 0, DateTimeKind.Utc) });
+			_rows.Rows.OfType<AssetRequirementState>().Single().NextDueOn.Should().Be(new DateTime(2026, 12, 1));
+			(await service.SweepAsync(new DateTime(2026, 11, 26, 3, 0, 0, DateTimeKind.Utc))).DueRaised.Should().Be(0, "it is still 25 November in California");
+			var @class = _rows.Rows.OfType<AssetClass>().Single(c => c.Id == classId);
+			@class.IsActive = false;
+			(await service.SweepAsync(new DateTime(2026, 11, 26, 9, 0, 0, DateTimeKind.Utc))).DueRaised.Should().Be(0, "the due list hides an inactive class");
+			@class.IsActive = true;
+			(await service.SweepAsync(new DateTime(2026, 11, 26, 9, 0, 0, DateTimeKind.Utc))).DueRaised.Should().Be(1);
+			_events.Should().ContainSingle(e => e.Trigger == WorkflowTriggerEventType.AssetServiceDue);
+		}
+
 		[Test]
 		public void Asset_payloads_route_through_the_readiness_boundary()
 		{

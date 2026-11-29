@@ -19,6 +19,7 @@
   <data name="DueList" xml:space="preserve"><value>Do wykonania i zaległe</value></data>
   <data name="NothingDue" xml:space="preserve"><value>Nic nie jest do wykonania, zaległe ani niezaliczone.</value></data>
   <data name="DueHelp" xml:space="preserve"><value>Wymaganie liczy się dla egzemplarza dopiero po potwierdzeniu, że ma zastosowanie; niepotwierdzone wymagania nigdy nie są pokazywane jako do wykonania.</value></data>
+  <data name="DueMore" xml:space="preserve"><value>Wyświetlono pierwsze {0} z {1} pozycji do wykonania. Otwórz klasę, aby zobaczyć wszystkie jej egzemplarze.</value></data>
   <data name="Asset" xml:space="preserve"><value>Egzemplarz</value></data>
   <data name="Assets" xml:space="preserve"><value>Egzemplarze</value></data>
   <data name="Location" xml:space="preserve"><value>Lokalizacja</value></data>
@@ -124,9 +125,11 @@
   <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>Nie znaleziono klasy sprzętu.</value></data>
   <data name="ErrorAssetNotFound" xml:space="preserve"><value>Nie znaleziono egzemplarza.</value></data>
   <data name="ErrorAssetNotInClass" xml:space="preserve"><value>Egzemplarz nie należy do tej klasy sprzętu.</value></data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve"><value>Egzemplarz nie znajduje się w lokalizacji tej trasy.</value></data>
   <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>Więcej niż jeden egzemplarz ma ten numer inwentarzowy lub seryjny.</value></data>
   <data name="ErrorFutureTime" xml:space="preserve"><value>Data nie może być w przyszłości.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>Import jest pusty lub zbyt duży.</value></data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve"><value>Import ma więcej niż 5000 wierszy. Podziel go na mniejsze pliki.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>Wiersz nagłówka musi zawierać kolumny asset, service i date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>Zawartość formularza jest nieprawidłowa.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Konserwacja nie jest włączona dla tego działu.</value></data>

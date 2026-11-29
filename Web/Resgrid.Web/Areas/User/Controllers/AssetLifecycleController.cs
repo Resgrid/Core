@@ -85,15 +85,29 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				TempData[ErrorKey] = message;
 				var back = Request.Headers.Referer.ToString();
-				executed.Result = !string.IsNullOrEmpty(back) && Uri.TryCreate(back, UriKind.Absolute, out var uri) && string.Equals(uri.Host, Request.Host.Host, StringComparison.OrdinalIgnoreCase)
-					? Redirect(uri.PathAndQuery) : RedirectToAction("Index");
+				// The host check covers the Referer; the path itself must also be local ("//other.host/..." is a network path).
+				var path = !string.IsNullOrEmpty(back) && Uri.TryCreate(back, UriKind.Absolute, out var uri) && string.Equals(uri.Host, Request.Host.Host, StringComparison.OrdinalIgnoreCase) ? uri.PathAndQuery : null;
+				executed.Result = path != null && Url.IsLocalUrl(path) ? LocalRedirect(path) : RedirectToAction("Index");
 			}
 		}
 
+		/// <summary>Inventory pages hold 500 rows; read every page (up to 10,000 rows) so a class form offers, and posts back, every selected item.</summary>
+		private const int ChoicePages = 20;
+
 		private async Task<List<T>> ChoicesAsync<T>() where T : InventoryMutableRow
 		{
-			try { return (await _catalog.ListAsync<T>(InventoryActor)).Items.Where(i => !i.IsDeleted).ToList(); }
-			catch (InventoryException) { return new List<T>(); }
+			var choices = new List<T>();
+			try
+			{
+				for (var page = 0; page < ChoicePages; page++)
+				{
+					var rows = await _catalog.ListAsync<T>(InventoryActor, page);
+					choices.AddRange(rows.Items.Where(i => !i.IsDeleted));
+					if (!rows.HasMore) break;
+				}
+				return choices;
+			}
+			catch (InventoryException) { return choices; }
 		}
 
 		[HttpGet]
@@ -168,7 +182,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> RouteResult(string id, string assetId, AssetServiceResult result)
 		{
 			await _lifecycle.RecordRouteAsync(Actor, id, assetId, result);
-			return Redirect(Url.Action("Route", new { id }) + "#asset-" + assetId);
+			// Asset ids are GUIDs (RecordAsync refuses anything else); only a parsed one reaches the fragment.
+			var anchor = Guid.TryParseExact(assetId, "D", out var asset) ? "#asset-" + asset.ToString("D") : string.Empty;
+			return LocalRedirect(Url.Action("Route", new { id }) + anchor);
 		}
 
 		[HttpPost, ValidateAntiForgeryToken]

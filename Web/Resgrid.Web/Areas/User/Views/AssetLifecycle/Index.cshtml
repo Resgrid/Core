@@ -70,6 +70,7 @@
                                 </tbody>
                             </table>
                         </div>
+                        @if (Model.Due.Count > 200) { <p class="text-warning">@string.Format(L["DueMore"].Value, 200, Model.Due.Count)</p> }
                     }
                     <p class="text-muted">@L["DueHelp"]</p>
                 </div>

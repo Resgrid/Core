@@ -41,17 +41,15 @@ namespace Resgrid.Services.Dashboard.Widgets.Readiness
 		public async Task<object> GetDataAsync(DashboardWidgetContext context, CancellationToken cancellationToken)
 		{
 			var actor = ReadinessWidgetSupport.ChecklistActor(context);
-			try
+			// A refusal becomes the widget's forbidden / not-found / protected state and any other failure (an inventory read) its error state,
+			// never an empty "no classes" result.
+			var classes = await ReadinessWidgetSupport.WorkOrdersAsync(() => _lifecycle.ClassesAsync(actor));
+			var due = await ReadinessWidgetSupport.WorkOrdersAsync(() => _lifecycle.DueAsync(actor));
+			return new EquipmentDueWidgetData
 			{
-				var classes = await _lifecycle.ClassesAsync(actor);
-				var due = await _lifecycle.DueAsync(actor);
-				return new EquipmentDueWidgetData
-				{
-					Classes = classes.Count, DueSoon = due.Count(d => d.Status == Resgrid.Model.Readiness.AssetDueStatus.DueSoon),
-					Overdue = due.Count(d => d.Status == Resgrid.Model.Readiness.AssetDueStatus.Overdue), Failed = due.Count(d => d.Status == Resgrid.Model.Readiness.AssetDueStatus.Failed)
-				};
-			}
-			catch (Resgrid.Model.WorkOrders.WorkOrderException) { return new EquipmentDueWidgetData(); }
+				Classes = classes.Count, DueSoon = due.Count(d => d.Status == Resgrid.Model.Readiness.AssetDueStatus.DueSoon),
+				Overdue = due.Count(d => d.Status == Resgrid.Model.Readiness.AssetDueStatus.Overdue), Failed = due.Count(d => d.Status == Resgrid.Model.Readiness.AssetDueStatus.Failed)
+			};
 		}
 	}
 }

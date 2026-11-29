@@ -135,5 +135,22 @@ namespace Resgrid.Tests.Services
             owner.CommitChanges();
             (await repository.MaintenanceDepartmentsAsync(0)).Should().NotContain(88);
         }
+        [Test, Order(11)]
+        public async Task RF4_the_review_queue_pages_stale_intents_newest_first_in_the_query()
+        {
+            // PR #595: the review page read every pending intent and sorted the backlog in memory; the predicate, order and page are SQL now.
+            using var owner = new UnitOfWork(Connections()); var repository = Orders(owner); await owner.CreateOrGetConnectionAsync();
+            var cutoff = DateTime.UtcNow.AddHours(-1);
+            WorkOrderFailureIntent Intent(DateTime createdOn) => new() { DepartmentId = 99, CompletionId = Guid.NewGuid().ToString("D"), ItemId = Guid.NewGuid().ToString("D"), CreatedBy = "actor", CreatedOn = createdOn, UpdatedOn = createdOn };
+            var stale = Enumerable.Range(1, 5).Select(i => Intent(cutoff.AddMinutes(-i))).ToList();
+            var processed = Intent(cutoff.AddMinutes(-30)); processed.ProcessedOn = DateTime.UtcNow;
+            foreach (var intent in stale.Append(processed).Append(Intent(DateTime.UtcNow))) await repository.AllocateAsync(intent);
+            await repository.AllocateAsync(new WorkOrderFailureIntent { DepartmentId = 77, CompletionId = Guid.NewGuid().ToString("D"), ItemId = Guid.NewGuid().ToString("D"), CreatedBy = "actor", CreatedOn = cutoff.AddDays(-1), UpdatedOn = cutoff });
+            owner.CommitChanges();
+            (await repository.CountStaleFailureIntentsAsync(99, cutoff)).Should().Be(5, "fresh, processed and other departments' intents are not in the queue");
+            (await repository.StaleFailureIntentsAsync(99, cutoff, 0, 3)).Select(i => i.Id).Should().Equal(stale.Take(3).Select(i => i.Id), "newest first");
+            (await repository.StaleFailureIntentsAsync(99, cutoff, 3, 3)).Select(i => i.Id).Should().Equal(stale.Skip(3).Select(i => i.Id));
+            await FluentActions.Awaiting(() => repository.StaleFailureIntentsAsync(99, cutoff, 0, 501)).Should().ThrowAsync<ArgumentException>();
+        }
     }
 }

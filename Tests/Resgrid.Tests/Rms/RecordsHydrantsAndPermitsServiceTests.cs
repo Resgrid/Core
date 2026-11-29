@@ -266,5 +266,92 @@ namespace Resgrid.Tests.Rms
 			(await _h.PermitsService.SweepExpiryAsync(Dept, now.AddDays(1), 30)).Should().Be((0, 0), "no repeat notice, nothing else due");
 			(await _h.PermitsService.CountAsync(Dept, Member, new RmsPermitQuery { States = new List<int> { (int)RmsPermitState.Issued } })).Should().Be(2);
 		}
+
+		private async Task<RmsPermit> IssuedHotWorkAsync()
+		{
+			var permit = await _h.PermitsService.ApplyAsync(Dept, Admin, new RmsPermit { RmsPermitTypeId = _hotWork.RmsPermitTypeId, ApplicantName = "Welder", WorkArea = "Bay 4" });
+			await _h.PermitsService.TransitionAsync(Dept, Admin, permit.RmsPermitId, RmsPermitState.Approved, null, null, null);
+			await _h.PermitsService.TransitionAsync(Dept, Admin, permit.RmsPermitId, RmsPermitState.Issued, null, DateTime.UtcNow, DateTime.UtcNow.AddDays(5));
+			return permit;
+		}
+
+		[Test]
+		public async Task Work_completion_is_set_once_a_retry_succeeds_unchanged_and_a_different_time_is_refused()
+		{
+			var permit = await IssuedHotWorkAsync();
+			var ended = DateTime.UtcNow.AddMinutes(-30);
+			await _h.PermitsService.RecordWorkCompletedAsync(Dept, Admin, permit.RmsPermitId, ended);
+			permit.WorkCompletedOn.Should().Be(ended);
+			var audits = _h.Audits.Rows.Count; var updates = _h.Permits.Updates;
+
+			(await _h.PermitsService.RecordWorkCompletedAsync(Dept, Admin, permit.RmsPermitId, ended.AddSeconds(20))).WorkCompletedOn.Should().Be(ended, "a resubmitted form in the same minute is a retry");
+			Func<Task> other = () => _h.PermitsService.RecordWorkCompletedAsync(Dept, Admin, permit.RmsPermitId, ended.AddMinutes(15));
+			(await other.Should().ThrowAsync<InvalidOperationException>()).WithMessage("*already recorded*");
+			permit.WorkCompletedOn.Should().Be(ended, "the first recorded time is never replaced");
+			_h.Audits.Rows.Count.Should().Be(audits); _h.Permits.Updates.Should().Be(updates);
+		}
+
+		[Test]
+		public async Task Work_completion_accepts_the_same_window_a_post_work_fire_watch_can_start_from()
+		{
+			var recent = await IssuedHotWorkAsync();
+			await _h.PermitsService.RecordWorkCompletedAsync(Dept, Admin, recent.RmsPermitId, DateTime.UtcNow.AddHours(-(WorkWindowHours - 1)));
+			recent.WorkCompletedOn.Should().NotBeNull();
+
+			var old = await IssuedHotWorkAsync();
+			Func<Task> stale = () => _h.PermitsService.RecordWorkCompletedAsync(Dept, Admin, old.RmsPermitId, DateTime.UtcNow.AddHours(-(WorkWindowHours + 1)));
+			(await stale.Should().ThrowAsync<ArgumentException>()).WithMessage("*24 hours*");
+			old.WorkCompletedOn.Should().BeNull();
+		}
+
+		private const int WorkWindowHours = Resgrid.Services.Records.RecordsPermitsService.WorkCompletedBackdateHours;
+
+		[Test]
+		public async Task A_concurrent_completion_that_moved_the_row_on_first_keeps_its_time()
+		{
+			var permit = await IssuedHotWorkAsync();
+			var winner = DateTime.UtcNow.AddMinutes(-40);
+			_h.Permits.OnBump = row => { row.WorkCompletedOn = winner; return false; };
+			var updates = _h.Permits.Updates;
+
+			Func<Task> loser = () => _h.PermitsService.RecordWorkCompletedAsync(Dept, Admin, permit.RmsPermitId, DateTime.UtcNow.AddMinutes(-10));
+			await loser.Should().ThrowAsync<InvalidOperationException>("the other request recorded a different time first");
+			permit.WorkCompletedOn.Should().Be(winner);
+			_h.Permits.Updates.Should().Be(updates, "the losing request writes nothing");
+
+			permit.WorkCompletedOn = null;
+			_h.Permits.OnBump = row => { row.WorkCompletedOn = winner; return false; };
+			(await _h.PermitsService.RecordWorkCompletedAsync(Dept, Admin, permit.RmsPermitId, winner)).WorkCompletedOn.Should().Be(winner, "the same time from both requests is one completion");
+
+			permit.WorkCompletedOn = null;
+			_h.Permits.OnBump = row => false;
+			Func<Task> edited = () => _h.PermitsService.RecordWorkCompletedAsync(Dept, Admin, permit.RmsPermitId, winner);
+			(await edited.Should().ThrowAsync<InvalidOperationException>()).WithMessage("*changed since it was loaded*");
+		}
+
+		[Test]
+		public async Task A_permit_type_links_only_an_active_watch_type_of_its_department_and_keeps_a_link_that_was_deactivated_later()
+		{
+			var active = new Resgrid.Model.FireProtection.FireWatchType { Id = Guid.NewGuid().ToString("D"), DepartmentId = Dept, Name = "Post hot work", IsActive = true };
+			var inactive = new Resgrid.Model.FireProtection.FireWatchType { Id = Guid.NewGuid().ToString("D"), DepartmentId = Dept, Name = "Retired", IsActive = false };
+			var foreign = new Resgrid.Model.FireProtection.FireWatchType { Id = Guid.NewGuid().ToString("D"), DepartmentId = Dept + 1, Name = "Other department", IsActive = true };
+			_h.WatchTypes.AddRange(new[] { active, inactive, foreign });
+
+			foreach (var bad in new[] { inactive.Id, foreign.Id, Guid.NewGuid().ToString("D") })
+			{
+				Func<Task> link = () => _h.PermitsService.SaveTypeAsync(Dept, Admin, new RmsPermitType { Name = "Hot work 2", Code = "HW2", IsActive = true, FireWatchTypeId = bad });
+				await link.Should().ThrowAsync<ArgumentException>(bad);
+			}
+			var type = await _h.PermitsService.SaveTypeAsync(Dept, Admin, new RmsPermitType { Name = "Hot work 2", Code = "HW2", IsActive = true, FireWatchTypeId = active.Id.ToUpperInvariant() });
+			type.FireWatchTypeId.Should().Be(active.Id);
+
+			active.IsActive = false;
+			var resaved = await _h.PermitsService.SaveTypeAsync(Dept, Admin, new RmsPermitType { RmsPermitTypeId = type.RmsPermitTypeId, Name = "Hot work (renamed)", Code = "HW2", IsActive = true, FireWatchTypeId = active.Id });
+			resaved.FireWatchTypeId.Should().Be(active.Id, "an unchanged link survives its watch type being deactivated");
+			Func<Task> relink = () => _h.PermitsService.SaveTypeAsync(Dept, Admin, new RmsPermitType { RmsPermitTypeId = type.RmsPermitTypeId, Name = "Hot work (renamed)", Code = "HW2", IsActive = true, FireWatchTypeId = inactive.Id });
+			await relink.Should().ThrowAsync<ArgumentException>();
+			(await _h.PermitsService.SaveTypeAsync(Dept, Admin, new RmsPermitType { RmsPermitTypeId = type.RmsPermitTypeId, Name = "Hot work (renamed)", Code = "HW2", IsActive = true, FireWatchTypeId = null }))
+				.FireWatchTypeId.Should().BeNull("choosing Not hot work clears the link on purpose");
+		}
 	}
 }

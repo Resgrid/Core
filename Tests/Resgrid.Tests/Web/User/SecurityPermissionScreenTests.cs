@@ -636,6 +636,18 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		[Test]
+		public void Every_permission_write_surfaces_a_failure()
+		{
+			// PR #595: a rejected SetPermission left the dropdown on a value the server never stored, with no notice (the global
+			// handler only acts on 401 and step-up 403). Each write (action or roles) must carry the shared failure notice.
+			var script = File.ReadAllText(Path.Combine(RepositoryRoot(), "Web", "Resgrid.Web", "wwwroot", "js", "app", "internal", "security", "resgrid.security.permissions.js"));
+			var writes = Regex.Matches(script, @"/User/Security/SetPermission(Data)?\?").Count;
+			writes.Should().BeGreaterThan(50);
+			Regex.Matches(script, @"\.fail\(permissionNotSaved\)").Count.Should().Be(writes, "every permission write handles its failure");
+			script.Should().Contain("function permissionNotSaved()");
+		}
+
+		[Test]
 		public void The_permissions_page_posts_exactly_the_types_the_catalog_offers()
 		{
 			// Fixed and ADP rows are wired by hand in the script; Records rows come from the catalog through data attributes.

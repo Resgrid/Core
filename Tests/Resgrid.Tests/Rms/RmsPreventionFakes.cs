@@ -226,7 +226,10 @@ namespace Resgrid.Tests.Rms
 		public Task<IEnumerable<RmsPermit>> GetExpiringAsync(int departmentId, DateTime utcNow, DateTime horizonUtc, int take) => Task.FromResult<IEnumerable<RmsPermit>>(Live(departmentId).Where(p => p.State == (int)RmsPermitState.Issued && p.ExpiresOn != null && p.ExpiresOn <= horizonUtc).Take(take).ToList());
 		public Task<int> CountExpiringAsync(int departmentId, DateTime utcNow, DateTime horizonUtc) => Task.FromResult(Live(departmentId).Count(p => p.State == (int)RmsPermitState.Issued && p.ExpiresOn > utcNow && p.ExpiresOn <= horizonUtc));
 		public Task<IEnumerable<RmsPermit>> GetForRangeAsync(int departmentId, DateTime startUtc, DateTime endUtc, int take) => Task.FromResult<IEnumerable<RmsPermit>>(Live(departmentId).Where(p => p.AppliedOn >= startUtc && p.AppliedOn < endUtc).Take(take).ToList());
-		public Task<bool> TryBumpRowVersionAsync(int departmentId, string permitId, long expectedVersion, CancellationToken cancellationToken = default) => Task.FromResult(true);
+		/// <summary>Runs before the version fence answers; return false to act as a concurrent writer that moved the row on first.</summary>
+		public Func<RmsPermit, bool> OnBump { get; set; }
+		public Task<bool> TryBumpRowVersionAsync(int departmentId, string permitId, long expectedVersion, CancellationToken cancellationToken = default)
+			=> Task.FromResult(OnBump?.Invoke(Rows.FirstOrDefault(p => p.DepartmentId == departmentId && p.RmsPermitId == permitId)) ?? true);
 	}
 
 	public class FakePlanReviews : InMemoryRepo<RmsPlanReview>, IRmsPlanReviewsRepository
@@ -405,6 +408,9 @@ namespace Resgrid.Tests.Rms
 		public FakeMaintenance Maintenance { get; } = new FakeMaintenance();
 		public FakePermitTypes PermitTypes { get; } = new FakePermitTypes();
 		public FakePermits Permits { get; } = new FakePermits();
+		/// <summary>Readiness Pro fire watch types a permit type may link to (read through IReadinessRowRepository).</summary>
+		public List<Resgrid.Model.FireProtection.FireWatchType> WatchTypes { get; } = new List<Resgrid.Model.FireProtection.FireWatchType>();
+		public Mock<IReadinessRowRepository> ReadinessRows { get; } = new Mock<IReadinessRowRepository>();
 		public FakePlanReviews PlanReviews { get; } = new FakePlanReviews();
 		public FakeCrr Crr { get; } = new FakeCrr();
 		public FakeAlarmRequests AlarmRequests { get; } = new FakeAlarmRequests();
@@ -464,7 +470,9 @@ namespace Resgrid.Tests.Rms
 			OccupancyService = new RecordsOccupancyService(Gate, Occupancies, Links, Hazards, Crosswalks, Provenance, Ownerships, Violations, Hydrants, ContactPreplans.Object, ContactHazards.Object, Contacts.Object, Addresses.Object, Pois.Object, PoiTypes.Object, ProtectedReads.Object, Grant.Object, Protection, UnitOfWork.Object, Crr, AlarmRequests);
 			InspectionsService = new RecordsInspectionsService(Gate, CodeSets, CodeSections, Programs, Inspections, Violations, Occupancies, Attachments, Protection, Outbox, UnitOfWork.Object);
 			HydrantsService = new RecordsHydrantsService(Gate, Hydrants, FlowTests, Maintenance, Attachments, UnitOfWork.Object);
-			PermitsService = new RecordsPermitsService(Gate, PermitTypes, Permits, PlanReviews, Occupancies, Attachments, Protection, Outbox, UnitOfWork.Object);
+			ReadinessRows.Setup(r => r.GetAsync<Resgrid.Model.FireProtection.FireWatchType>(It.IsAny<int>(), It.IsAny<string>()))
+				.ReturnsAsync((int d, string id) => WatchTypes.FirstOrDefault(t => t.DepartmentId == d && t.Id == id));
+			PermitsService = new RecordsPermitsService(Gate, PermitTypes, Permits, PlanReviews, Occupancies, Attachments, Protection, Outbox, UnitOfWork.Object, ReadinessRows.Object);
 			CrrService = new RecordsCrrService(Gate, Crr, AlarmRequests, Occupancies, Calls.Object, Authorization.Object, UnitOfWork.Object);
 			AlarmRequestsService = new RecordsAlarmRequestsService(Gate, AlarmRequests, Crr, Occupancies, Contacts.Object, Calls.Object, Authorization.Object, UnitOfWork.Object);
 			AttachmentsService = new RecordsPreventionAttachmentsService(Gate, Attachments, CaseMembers, Evidence, Scanner.Object, Protection);

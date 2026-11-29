@@ -19,6 +19,7 @@
   <data name="DueList" xml:space="preserve"><value>Fällig und überfällig</value></data>
   <data name="NothingDue" xml:space="preserve"><value>Nichts ist fällig, überfällig oder nicht bestanden.</value></data>
   <data name="DueHelp" xml:space="preserve"><value>Eine Anforderung zählt für ein Gerät erst, nachdem jemand bestätigt hat, dass sie zutrifft; unbestätigte Anforderungen werden nie als fällig angezeigt.</value></data>
+  <data name="DueMore" xml:space="preserve"><value>Es werden die ersten {0} von {1} fälligen Einträgen angezeigt. Öffnen Sie eine Klasse, um alle ihre Geräte zu sehen.</value></data>
   <data name="Asset" xml:space="preserve"><value>Gerät</value></data>
   <data name="Assets" xml:space="preserve"><value>Geräte</value></data>
   <data name="Location" xml:space="preserve"><value>Lagerort</value></data>
@@ -124,9 +125,11 @@
   <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>Die Geräteklasse wurde nicht gefunden.</value></data>
   <data name="ErrorAssetNotFound" xml:space="preserve"><value>Das Gerät wurde nicht gefunden.</value></data>
   <data name="ErrorAssetNotInClass" xml:space="preserve"><value>Das Gerät gehört nicht zu dieser Geräteklasse.</value></data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve"><value>Das Gerät befindet sich nicht am Standort dieser Route.</value></data>
   <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>Mehr als ein Gerät hat diese Inventar- oder Seriennummer.</value></data>
   <data name="ErrorFutureTime" xml:space="preserve"><value>Das Datum darf nicht in der Zukunft liegen.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>Der Import ist leer oder zu groß.</value></data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve"><value>Der Import hat mehr als 5000 Zeilen. Teilen Sie ihn in kleinere Dateien auf.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>Die Kopfzeile benötigt die Spalten asset, service und date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>Der Formularinhalt ist ungültig.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Wartung ist für diese Organisation nicht aktiviert.</value></data>

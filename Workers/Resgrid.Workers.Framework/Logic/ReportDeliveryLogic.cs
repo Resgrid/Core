@@ -78,8 +78,14 @@ namespace Resgrid.Workers.Framework.Logic
 				}
 				catch (Resgrid.Model.WorkOrders.WorkOrderException ex) when (ex.StatusCode is 402 or 403)
 				{
-					// No Readiness Pro or the subscriber can no longer receive it: log the occurrence so it is not retried.
-					await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask);
+					// No Readiness Pro or the subscriber can no longer receive it: log the occurrence so it is not retried. The skip only
+					// succeeds once that log is written; a failed write is a failed run (retried), never an exception out of Process.
+					try { await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask); }
+					catch (Exception logEx)
+					{
+						Logging.LogException(logEx, $"ERT management report skip could not be logged for scheduled task {item.ScheduledTask.ScheduledTaskId} in department {item.ScheduledTask.DepartmentId}.");
+						return Tuple.Create(false, "ERT management report skip could not be logged.");
+					}
 					return Tuple.Create(true, "ERT management report skipped: " + ex.Code);
 				}
 				catch (Exception ex) { Logging.LogError($"ERT management report delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "ERT management report delivery failed."); }

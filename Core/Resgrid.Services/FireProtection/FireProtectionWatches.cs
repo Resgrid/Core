@@ -101,7 +101,7 @@ namespace Resgrid.Services
 		{
 			var result = new List<FireWatchSummary>();
 			if (watches.Count == 0) return result;
-			var watchers = (await _rows.ListAsync<FireWatchWatcher>(actor.DepartmentId, new { FireWatchId = watches.Select(w => w.Id).ToArray(), EndedOn = (DateTime?)null }, 0, 5000)).ToLookup(w => w.FireWatchId);
+			var watchers = (await ListForAsync<FireWatchWatcher>(actor.DepartmentId, watches.Select(w => w.Id), ids => new { FireWatchId = ids, EndedOn = (DateTime?)null })).ToLookup(w => w.FireWatchId);
 			var names = await NamesAsync(actor.DepartmentId, watchers.SelectMany(g => g).Select(w => w.UserId));
 			var now = Now;
 			foreach (var watch in watches)
@@ -189,25 +189,40 @@ namespace Resgrid.Services
 			var watcherIds = new List<string>();
 			foreach (var userId in (input.WatcherUserIds ?? new List<string>()).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct(StringComparer.OrdinalIgnoreCase))
 				watcherIds.Add(await MemberIdAsync(actor.DepartmentId, userId));
+			var id = Guid.TryParse(input.RequestId, out var requested) ? requested.ToString("D") : Guid.NewGuid().ToString("D");
 			RmsPermit permit = null;
 			if (input.Source == FireWatchSource.Permit)
 			{
 				permit = await _permits.GetByIdForDepartmentAsync(actor.DepartmentId, input.RmsPermitId);
 				if (permit == null || permit.DeletedOn != null) throw new FireProtectionException(400, "PermitNotFound");
-				operatorId ??= permit.OperatorUserId;
-				if (!string.IsNullOrWhiteSpace(permit.FireWatchId)) throw new FireProtectionException(409, "PermitHasWatch");
+				// The permit's operator passes the same membership check an explicit operator does (a departed or foreign id fails).
+				operatorId ??= await MemberIdAsync(actor.DepartmentId, permit.OperatorUserId);
+				// A retried start (same request id) finds its own watch in the write below; any other linked watch is a conflict.
+				if (!string.IsNullOrWhiteSpace(permit.FireWatchId) && !string.Equals(permit.FireWatchId, id, StringComparison.OrdinalIgnoreCase))
+					throw new FireProtectionException(409, "PermitHasWatch");
 			}
 			if (input.Source == FireWatchSource.Call && (!input.CallId.HasValue || input.CallId.Value <= 0)) throw new FireProtectionException(400, "InvalidInput");
 			if (operatorId != null && watcherIds.Contains(operatorId, StringComparer.OrdinalIgnoreCase)) throw new FireProtectionException(400, "OperatorCannotWatch");
 			var now = Now;
-			var startedOn = input.StartedOn ?? (permit?.WorkCompletedOn ?? now);
-			if (startedOn > now.AddMinutes(5) || startedOn < now.AddHours(-24)) throw new FireProtectionException(400, "StartTimeInvalid");
-			var id = Guid.TryParse(input.RequestId, out var requested) ? requested.ToString("D") : Guid.NewGuid().ToString("D");
+			// A permit that recorded its work completion starts the clock there, so the watch and the permit agree; the submitted time is the
+			// fallback for a permit with no completion recorded yet (and for every other source).
+			var startedOn = permit?.WorkCompletedOn ?? input.StartedOn ?? now;
+			// The same backdate window as a permit's recorded work completion, so a recorded completion can always start its watch.
+			if (startedOn > now.AddMinutes(5) || startedOn < now.AddHours(-Resgrid.Services.Records.RecordsPermitsService.WorkCompletedBackdateHours)) throw new FireProtectionException(400, "StartTimeInvalid");
 
 			var (watchId, notify) = await WriteAsync(actor.DepartmentId, async events =>
 			{
 				var existing = await _rows.GetAsync<FireWatch>(actor.DepartmentId, id);
 				if (existing != null) return (existing.Id, new List<string>());
+				// The permit read above was outside the lock: read it again here so two starts cannot both link it (the last would win and
+				// overwrite the permit with its stale copy).
+				RmsPermit current = null;
+				if (permit != null)
+				{
+					current = await _permits.GetByIdForDepartmentAsync(actor.DepartmentId, permit.RmsPermitId);
+					if (current == null || current.DeletedOn != null) throw new FireProtectionException(400, "PermitNotFound");
+					if (!string.IsNullOrWhiteSpace(current.FireWatchId)) throw new FireProtectionException(409, "PermitHasWatch");
+				}
 				var labels = new List<ReadinessLabel>();
 				foreach (var labelId in (input.CheckpointLabelIds ?? new List<string>()).Where(l => !string.IsNullOrWhiteSpace(l)).Distinct())
 				{
@@ -252,10 +267,10 @@ namespace Resgrid.Services
 					if (impairment.Measure == (int)FireImpairmentMeasure.None) impairment.Measure = (int)FireImpairmentMeasure.FireWatch;
 					await SaveRowAsync(impairment);
 				}
-				if (permit != null)
+				if (current != null)
 				{
-					permit.FireWatchId = watch.Id; permit.WorkCompletedOn ??= startedOn; permit.ModifiedOn = now; permit.RowVersion++;
-					await _permits.UpdateAsync(permit, CancellationToken.None, true);
+					current.FireWatchId = watch.Id; current.WorkCompletedOn ??= startedOn; current.ModifiedOn = now; current.RowVersion++;
+					await _permits.UpdateAsync(current, CancellationToken.None, true);
 				}
 				await AuditAsync(actor.DepartmentId, actor.UserId, AuditLogTypes.FireWatchChanged, watch.Id, new
 				{
@@ -315,8 +330,13 @@ namespace Resgrid.Services
 				var watch = await WatchRowAsync(actor.DepartmentId, watchId);
 				if (watch.State != (int)FireWatchState.Active) throw new FireProtectionException(409, "WatchClosed");
 				var active = await ActiveWatchersAsync(actor.DepartmentId, watchId);
-				var mine = active.FirstOrDefault(w => !w.AcceptedOn.HasValue && string.Equals(w.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase))
-					?? throw new FireProtectionException(409, "NoPendingAssignment");
+				var mine = active.FirstOrDefault(w => !w.AcceptedOn.HasValue && string.Equals(w.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase));
+				if (mine == null)
+				{
+					// A resent accept whose first try committed (the reply was lost) is the same command: success, nothing changes.
+					if (active.Any(w => w.AcceptedOn.HasValue && string.Equals(w.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase))) return true;
+					throw new FireProtectionException(409, "NoPendingAssignment");
+				}
 				var now = Now;
 				mine.AcceptedOn = now;
 				await _rows.UpdateAsync(mine);
@@ -343,17 +363,29 @@ namespace Resgrid.Services
 				var active = await ActiveWatchersAsync(actor.DepartmentId, watchId);
 				var isWatcher = active.Any(w => w.AcceptedOn.HasValue && string.Equals(w.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase));
 				if (!isWatcher && !canManage) throw new FireProtectionException(403, "PermissionRequired");
-				if (active.Any(w => string.Equals(w.UserId, to, StringComparison.OrdinalIgnoreCase))) throw new FireProtectionException(409, "AlreadyWatcher");
+				var giver = isWatcher ? actor.UserId : null;
+				var offered = active.FirstOrDefault(w => string.Equals(w.UserId, to, StringComparison.OrdinalIgnoreCase));
+				if (offered != null)
+				{
+					// A resent offer (same sender, same giver, still pending) is the committed command: nothing to add, nobody to tell again.
+					if (!offered.AcceptedOn.HasValue && string.Equals(offered.CreatedBy, actor.UserId, StringComparison.OrdinalIgnoreCase)
+						&& string.Equals(offered.HandoverFromUserId ?? string.Empty, giver ?? string.Empty, StringComparison.OrdinalIgnoreCase)) return null;
+					throw new FireProtectionException(409, "AlreadyWatcher");
+				}
+				// The assignment limit holds for offers too. A watcher's first open offer reserves the one replacement slot (the giver ends when
+				// the taker accepts); a second offer from the same giver, or a manager's offer, needs a free slot like an assignment does.
+				var replacesGiver = isWatcher && !active.Any(w => !w.AcceptedOn.HasValue && string.Equals(w.HandoverFromUserId, actor.UserId, StringComparison.OrdinalIgnoreCase));
+				if (!replacesGiver && active.Count >= MaxWatchers) throw new FireProtectionException(400, "TooMany");
 				await _rows.InsertAsync(new FireWatchWatcher
 				{
 					Id = Guid.NewGuid().ToString("D"), DepartmentId = actor.DepartmentId, CreatedOn = Now, CreatedBy = actor.UserId, FireWatchId = watchId, UserId = to,
-					HandoverFromUserId = isWatcher ? actor.UserId : null
+					HandoverFromUserId = giver
 				});
 				await LogAsync(watch, FireWatchEventKind.HandoverOffered, 0, null, 1, to);
 				await AuditAsync(actor.DepartmentId, actor.UserId, AuditLogTypes.FireWatchChanged, watchId, new { Action = "HandoverOffered", watchId, To = to });
 				return watch.Title;
 			});
-			await NotifyAsync(actor.DepartmentId, new[] { to }, "AlertWatchTitle", "AlertWatchHandover", PushCode(watchId), title);
+			if (title != null) await NotifyAsync(actor.DepartmentId, new[] { to }, "AlertWatchTitle", "AlertWatchHandover", PushCode(watchId), title);
 		}
 
 		// ---------------------------------------------------------------- rounds
@@ -374,25 +406,32 @@ namespace Resgrid.Services
 				var watch = await WatchRowAsync(actor.DepartmentId, input.WatchId);
 				var id = Guid.TryParse(input.RequestId, out var requested) ? requested.ToString("D") : Guid.NewGuid().ToString("D");
 				var stored = await _rows.GetAsync<FireWatchRound>(actor.DepartmentId, id);
-				if (stored != null) return (stored, false);
+				if (stored != null)
+				{
+					// A request id names one round of one watch: a resend for this watch returns it; the same id sent for another watch is refused
+					// (it would otherwise report another watch's round as this watch's success and record nothing).
+					if (!string.Equals(stored.FireWatchId, watch.Id, StringComparison.OrdinalIgnoreCase)) throw new FireProtectionException(400, "InvalidInput");
+					return (stored, false);
+				}
 				if (watch.State != (int)FireWatchState.Active) throw new FireProtectionException(409, "WatchClosed");
 				var active = await ActiveWatchersAsync(actor.DepartmentId, watch.Id);
 				if (!canManage && !active.Any(w => w.AcceptedOn.HasValue && string.Equals(w.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase)))
 					throw new FireProtectionException(403, "NotWatcher");
 				var checkpoints = await _rows.ListAsync<FireWatchCheckpoint>(actor.DepartmentId, new { FireWatchId = watch.Id, IsDeleted = false });
-				var scanned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+				// Scan evidence (checkpoints matched by a label code) is kept apart from manual ticks: only the former satisfies Require scan.
+				var byScan = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 				var codes = new HashSet<string>((input.LabelCodes ?? new List<string>()).Where(c => !string.IsNullOrWhiteSpace(c)).Select(ReadinessLabelService.NormalizeCode), StringComparer.Ordinal);
 				foreach (var checkpoint in checkpoints.Where(c => !string.IsNullOrWhiteSpace(c.LabelId)))
 				{
 					var label = await _rows.GetAsync<ReadinessLabel>(actor.DepartmentId, checkpoint.LabelId);
-					if (label != null && codes.Contains(label.Code)) scanned.Add(checkpoint.Id);
+					if (label != null && codes.Contains(label.Code)) byScan.Add(checkpoint.Id);
 				}
-				if (codes.Count > 0 && scanned.Count == 0) throw new FireProtectionException(400, "CheckpointNotOnWatch");
+				if (codes.Count > 0 && byScan.Count == 0) throw new FireProtectionException(400, "CheckpointNotOnWatch");
+				var scanned = new HashSet<string>(byScan, StringComparer.OrdinalIgnoreCase);
 				foreach (var confirmed in (input.CheckpointIds ?? new List<string>()).Where(c => checkpoints.Any(k => k.Id == c))) scanned.Add(confirmed);
-				var labelled = checkpoints.Count(c => !string.IsNullOrWhiteSpace(c.LabelId));
 				var method = input.Method;
 				if (method == FireWatchRoundMethod.Scan && codes.Count == 0) method = FireWatchRoundMethod.Attestation;
-				if (watch.RequireScan && labelled > 0 && checkpoints.Where(c => !string.IsNullOrWhiteSpace(c.LabelId)).Any(c => !scanned.Contains(c.Id) || codes.Count == 0))
+				if (watch.RequireScan && checkpoints.Any(c => !string.IsNullOrWhiteSpace(c.LabelId) && !byScan.Contains(c.Id)))
 					throw new FireProtectionException(400, "ScanRequired");
 				var now = Now;
 				// An offline round keeps its device time when that time is plausible (inside the watch, not in the future).
@@ -413,8 +452,10 @@ namespace Resgrid.Services
 				{
 					watch.LastRoundOn = performed;
 					watch.NextRoundDueOn = FireWatchClock.NextDue(watch, performed);
+					// Only a round that moves the deadline clears the missed state. An offline round older than the latest one is history:
+					// the deadline it leaves unchanged keeps its place on the escalation ladder (a reset would restart the ladder next sweep).
+					watch.MissedSince = null; watch.EscalationStep = 0;
 				}
-				watch.MissedSince = null; watch.EscalationStep = 0;
 				await SaveWatchAsync(watch);
 				var found = input.Observation == FireWatchObservation.IssueFound;
 				if (found) await LogAsync(watch, FireWatchEventKind.IssueReported, 0, due, 0, actor.UserId);
@@ -423,8 +464,9 @@ namespace Resgrid.Services
 			if (issue)
 			{
 				var watch = await _rows.GetAsync<FireWatch>(actor.DepartmentId, round.FireWatchId);
+				// Blank ids (no supervisor or lead configured) are dropped before the count, so the managers fallback still applies.
 				var recipients = (await RoleMembersAsync(actor.DepartmentId, watch.SupervisorRoleId)).Append(watch.SupervisorUserId).Append(watch.LeadUserId)
-					.Where(u => !string.Equals(u, actor.UserId, StringComparison.OrdinalIgnoreCase)).ToList();
+					.Where(u => !string.IsNullOrWhiteSpace(u) && !string.Equals(u, actor.UserId, StringComparison.OrdinalIgnoreCase)).ToList();
 				if (recipients.Count == 0) recipients = (await ManagersAsync(actor.DepartmentId)).Where(u => !string.Equals(u, actor.UserId, StringComparison.OrdinalIgnoreCase)).ToList();
 				await NotifyAsync(actor.DepartmentId, recipients, "AlertWatchTitle", "AlertWatchIssue", PushCode(watch.Id), watch.Title);
 			}
@@ -440,6 +482,8 @@ namespace Resgrid.Services
 			await WriteAsync(actor.DepartmentId, async events =>
 			{
 				var watch = await WatchRowAsync(actor.DepartmentId, watchId);
+				// A resent close of a watch this member already closed (the reply was lost) is the committed command: success, no second close.
+				if (watch.State == (int)FireWatchState.Closed && string.Equals(watch.ClosedBy, actor.UserId, StringComparison.OrdinalIgnoreCase)) return true;
 				if (watch.Revision != revision) throw new FireProtectionException(409, "ChangedSinceLoaded");
 				var active = await ActiveWatchersAsync(actor.DepartmentId, watchId);
 				if (!canManage && !active.Any(w => w.AcceptedOn.HasValue && string.Equals(w.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase))) throw new FireProtectionException(403, "NotWatcher");
@@ -517,25 +561,30 @@ namespace Resgrid.Services
 
 		private async Task SweepImpairmentsAsync(int departmentId, DateTime now, FireProtectionSweepResult result)
 		{
-			var active = await _rows.ListAsync<FireImpairment>(departmentId, new { State = (int)FireImpairmentState.Active, ThresholdExceededOn = (DateTime?)null }, 0, 1000);
+			// Every page of candidates is read before any is marked (marking removes a row from this filter and would shift an offset page).
+			var active = await ListAllAsync<FireImpairment>(departmentId, new { State = (int)FireImpairmentState.Active, ThresholdExceededOn = (DateTime?)null });
 			foreach (var candidate in active)
 			{
 				result.ImpairmentsChecked++;
 				var intervals = await _rows.ListAsync<FireImpairmentInterval>(departmentId, new { FireImpairmentId = candidate.Id });
-				var minutes = FireImpairmentClock.RollingMinutes(intervals, now);
-				if (minutes < candidate.ThresholdMinutes) continue;
-				var alert = await WriteAsync(departmentId, async events =>
+				if (FireImpairmentClock.RollingMinutes(intervals, now) < candidate.ThresholdMinutes) continue;
+				var decided = await WriteAsync<(FireImpairment Row, double Minutes)?>(departmentId, async events =>
 				{
 					var row = await _rows.GetAsync<FireImpairment>(departmentId, candidate.Id);
 					if (row == null || row.State != (int)FireImpairmentState.Active || row.ThresholdExceededOn.HasValue) return null;
+					// Decide again on the row and intervals read under the lock: an edit may have raised the threshold since the first read.
+					// The audit, the event and the alert all use these same minutes.
+					var current = FireImpairmentClock.RollingMinutes(await _rows.ListAsync<FireImpairmentInterval>(departmentId, new { FireImpairmentId = row.Id }), now);
+					if (current < row.ThresholdMinutes) return null;
 					row.ThresholdExceededOn = now;
 					await SaveRowAsync(row);
-					await AuditAsync(departmentId, null, AuditLogTypes.FireImpairmentChanged, row.Id, new { Action = "ThresholdExceeded", row.Id, OutOfServiceMinutes = (int)Math.Round(minutes), row.ThresholdMinutes, row.Measure });
+					await AuditAsync(departmentId, null, AuditLogTypes.FireImpairmentChanged, row.Id, new { Action = "ThresholdExceeded", row.Id, OutOfServiceMinutes = (int)Math.Round(current), row.ThresholdMinutes, row.Measure });
 					var systems = await _rows.CountAsync<FireImpairmentSystem>(departmentId, new { FireImpairmentId = row.Id });
-					await EventAsync(events, departmentId, WorkflowTriggerEventType.FireImpairmentThresholdExceeded, "FireImpairment", row.Id, row.Revision, ImpairmentPayload(row, systems, (int)Math.Round(minutes)));
-					return row;
+					await EventAsync(events, departmentId, WorkflowTriggerEventType.FireImpairmentThresholdExceeded, "FireImpairment", row.Id, row.Revision, ImpairmentPayload(row, systems, (int)Math.Round(current)));
+					return (row, current);
 				});
-				if (alert == null) continue;
+				if (decided == null) continue;
+				var (alert, minutes) = decided.Value;
 				result.ThresholdAlerts++;
 				var recipients = (await ManagersAsync(departmentId)).Append(alert.CoordinatorUserId).ToList();
 				var hours = Math.Round(minutes / 60d, 1).ToString("0.#", CultureInfo.InvariantCulture);
@@ -574,7 +623,7 @@ namespace Resgrid.Services
 
 		private async Task SweepWatchesAsync(int departmentId, DateTime now, FireProtectionSweepResult result)
 		{
-			var watches = await _rows.ListAsync<FireWatch>(departmentId, new { State = (int)FireWatchState.Active }, 0, 1000);
+			var watches = await ListAllAsync<FireWatch>(departmentId, new { State = (int)FireWatchState.Active });
 			foreach (var candidate in watches)
 			{
 				result.WatchesChecked++;

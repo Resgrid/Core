@@ -19,6 +19,7 @@
   <data name="DueList" xml:space="preserve"><value>À échéance et en retard</value></data>
   <data name="NothingDue" xml:space="preserve"><value>Rien n’est à échéance, en retard ou non conforme.</value></data>
   <data name="DueHelp" xml:space="preserve"><value>Une exigence ne compte pour un équipement qu’après confirmation qu’elle s’applique ; les exigences non confirmées n’apparaissent jamais comme à échéance.</value></data>
+  <data name="DueMore" xml:space="preserve"><value>Affichage des {0} premières échéances sur {1}. Ouvrez une classe pour voir tous ses équipements.</value></data>
   <data name="Asset" xml:space="preserve"><value>Équipement</value></data>
   <data name="Assets" xml:space="preserve"><value>Équipements</value></data>
   <data name="Location" xml:space="preserve"><value>Emplacement</value></data>
@@ -124,9 +125,11 @@
   <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>La classe d’équipement est introuvable.</value></data>
   <data name="ErrorAssetNotFound" xml:space="preserve"><value>L’équipement est introuvable.</value></data>
   <data name="ErrorAssetNotInClass" xml:space="preserve"><value>L’équipement n’appartient pas à cette classe d’équipement.</value></data>
+  <data name="ErrorAssetNotOnRoute" xml:space="preserve"><value>L’équipement ne se trouve pas à l’emplacement de cette tournée.</value></data>
   <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>Plusieurs équipements ont cette étiquette ou ce numéro de série.</value></data>
   <data name="ErrorFutureTime" xml:space="preserve"><value>La date ne peut pas être dans le futur.</value></data>
   <data name="ErrorImportEmpty" xml:space="preserve"><value>L’import est vide ou trop volumineux.</value></data>
+  <data name="ErrorImportTooManyRows" xml:space="preserve"><value>L’import contient plus de 5000 lignes. Divisez-le en fichiers plus petits.</value></data>
   <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>La ligne d’en-tête doit contenir les colonnes asset, service et date.</value></data>
   <data name="ErrorInvalidInput" xml:space="preserve"><value>Le contenu du formulaire n’est pas valide.</value></data>
   <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>La maintenance n’est pas activée pour ce service.</value></data>

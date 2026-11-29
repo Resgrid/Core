@@ -17,5 +17,12 @@ namespace Resgrid.Config
 		/// Environment key RESGRID:ReadinessProConfig:FailureIntentMaxAgeHours.
 		/// </summary>
 		public static int FailureIntentMaxAgeHours = 72;
+
+		/// <summary>
+		/// G6 WE1: assets one asset-service setup run creates schedules on. Assets already set up for every chosen preset and assets
+		/// left out (retired, lost, consumed) do not count, so the next run continues past this batch.
+		/// Environment key RESGRID:ReadinessProConfig:AssetServiceSetupLimit.
+		/// </summary>
+		public static int AssetServiceSetupLimit = 1000;
 	}
 }

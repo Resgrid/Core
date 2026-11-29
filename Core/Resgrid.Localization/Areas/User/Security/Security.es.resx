@@ -2102,6 +2102,40 @@
     <value>Revisión de fallos de órdenes de trabajo resuelta</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AuditLogTypeWorkOrderAssetServiceSetup" xml:space="preserve">
+    <value>Servicio de equipos de órdenes de trabajo configurado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermManageFireProtectionLabel" xml:space="preserve">
+    <value>Gestionar protección contra incendios</value>
+  </data>
+  <data name="PermManageFireProtectionNote" xml:space="preserve">
+    <value>Protección contra incendios de Readiness Pro: gestionar deterioros (autorizar, poner fuera de servicio, restablecer, notificaciones, medidas), administrar tipos de vigilancia y etiquetas de puntos de control, e iniciar, asignar, cerrar o cancelar cualquier vigilancia de incendios. Los vigilantes registran rondas, traspasan y cierran su propia vigilancia sin este permiso.</value>
+  </data>
+  <data name="AuditLogTypeFireImpairmentChanged" xml:space="preserve">
+    <value>Deterioro de protección contra incendios modificado</value>
+  </data>
+  <data name="AuditLogTypeFireWatchTypeChanged" xml:space="preserve">
+    <value>Tipo de vigilancia de incendios modificado</value>
+  </data>
+  <data name="AuditLogTypeFireWatchChanged" xml:space="preserve">
+    <value>Vigilancia de incendios modificada</value>
+  </data>
+  <data name="AuditLogTypeReadinessLabelChanged" xml:space="preserve">
+    <value>Etiqueta de escaneo modificada</value>
+  </data>
+  <data name="PermRecordInventoryUsageLabel" xml:space="preserve">
+    <value>Registrar uso de inventario</value>
+  </data>
+  <data name="PermRecordInventoryUsageNote" xml:space="preserve">
+    <value>Registrar los consumibles usados (un consumo de una ubicación a la que el miembro tiene acceso) en la web o en la aplicación. Ajustar inventario también lo cubre; las sustancias controladas mantienen su propio permiso y testigo.</value>
+  </data>
+  <data name="AuditLogTypeAssetLifecycleChanged" xml:space="preserve">
+    <value>Ciclo de vida del activo modificado</value>
+  </data>
+  <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
+    <value>Mantenimiento de activo registrado</value>
+  </data>
 </root>
 
 

@@ -12,5 +12,8 @@ namespace Resgrid.Model.Services
 		/// Not a gate for historical evidence reads or releasing an existing safety hold after expiry.
 		/// </summary>
 		Task<bool> CanUseMaintenanceAsync(int departmentId);
+
+		/// <summary>Fire protection (G3 impairments and watches): flag Readiness.FireWatch on and the Readiness Pro gate above.</summary>
+		Task<bool> CanUseFireProtectionAsync(int departmentId);
 	}
 }

@@ -304,6 +304,26 @@
                                         </td>
                                     </tr>
                                     <tr>
+                                        <td>@localizer["PermManageFireProtectionLabel"]</td>
+                                        <td style="max-width: 350px">@localizer["PermManageFireProtectionNote"]</td>
+                                        <td>@Html.DropDownListFor(m => m.ManageFireProtection, Model.ManageFireProtectionPermissions)</td>
+                                        <td>@localizer["PermissionNA"]</td>
+                                        <td>
+                                            <span id="manageFireProtectionNoRolesSpan">@localizer["PermissionNoRoles"]</span>
+                                            <div id="manageFireProtectionRolesDiv" style="display: none;"><select id="manageFireProtectionRoles" name="manageFireProtectionRoles"></select></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>@localizer["PermRecordInventoryUsageLabel"]</td>
+                                        <td style="max-width: 350px">@localizer["PermRecordInventoryUsageNote"]</td>
+                                        <td>@Html.DropDownListFor(m => m.RecordInventoryUsage, Model.RecordInventoryUsagePermissions)</td>
+                                        <td>@localizer["PermissionNA"]</td>
+                                        <td>
+                                            <span id="recordInventoryUsageNoRolesSpan">@localizer["PermissionNoRoles"]</span>
+                                            <div id="recordInventoryUsageRolesDiv" style="display: none;"><select id="recordInventoryUsageRoles" name="recordInventoryUsageRoles"></select></div>
+                                        </td>
+                                    </tr>
+                                    <tr>
                                         <td>@localizer["PermCreateDocumentLabel"]</td>
                                         <td style="max-width: 350px">@localizer["PermCreateDocumentNote"]</td>
                                         <td>@Html.DropDownListFor(m => m.CreateDocument, Model.CreateDocumentPermissions)</td>

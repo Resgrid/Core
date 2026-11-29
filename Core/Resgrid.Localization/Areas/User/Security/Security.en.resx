@@ -1955,6 +1955,39 @@
   <data name="AuditLogTypeWorkOrderFailureReviewResolved" xml:space="preserve">
     <value>Work Order Failure Review Resolved</value>
   </data>
+  <data name="AuditLogTypeWorkOrderAssetServiceSetup" xml:space="preserve">
+    <value>Work Order Asset Service Set Up</value>
+  </data>
+  <data name="PermManageFireProtectionLabel" xml:space="preserve">
+    <value>Manage Fire Protection</value>
+  </data>
+  <data name="PermManageFireProtectionNote" xml:space="preserve">
+    <value>Readiness Pro fire protection: run impairments (authorize, take out of service, restore, notifications, measures), manage watch types and checkpoint labels, and start, assign, close or cancel any fire watch. Watchers record rounds, hand over and close their own watch without it.</value>
+  </data>
+  <data name="AuditLogTypeFireImpairmentChanged" xml:space="preserve">
+    <value>Fire Protection Impairment Changed</value>
+  </data>
+  <data name="AuditLogTypeFireWatchTypeChanged" xml:space="preserve">
+    <value>Fire Watch Type Changed</value>
+  </data>
+  <data name="AuditLogTypeFireWatchChanged" xml:space="preserve">
+    <value>Fire Watch Changed</value>
+  </data>
+  <data name="AuditLogTypeReadinessLabelChanged" xml:space="preserve">
+    <value>Scan Label Changed</value>
+  </data>
+  <data name="PermRecordInventoryUsageLabel" xml:space="preserve">
+    <value>Record Inventory Usage</value>
+  </data>
+  <data name="PermRecordInventoryUsageNote" xml:space="preserve">
+    <value>Record consumables used (a consumption from a location the member can reach) on the web or in the app. Adjust inventory also covers it; controlled substances keep their own permission and witness.</value>
+  </data>
+  <data name="AuditLogTypeAssetLifecycleChanged" xml:space="preserve">
+    <value>Asset Lifecycle Changed</value>
+  </data>
+  <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
+    <value>Asset Service Recorded</value>
+  </data>
 </root>
 
 

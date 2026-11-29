@@ -504,4 +504,7 @@
   <data name="AssetServicePresetHydrostaticTwelveYear" xml:space="preserve">
     <value>Hydrostatic test (12-year)</value>
   </data>
+  <data name="WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Older checklist failure resolved</value>
+  </data>
 </root>

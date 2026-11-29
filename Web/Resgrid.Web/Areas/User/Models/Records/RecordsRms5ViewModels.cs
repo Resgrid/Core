@@ -283,6 +283,8 @@ namespace Resgrid.Web.Areas.User.Models.Records
 	{
 		public List<RmsPermitType> Types { get; set; } = new List<RmsPermitType>();
 		public RmsPermitType Editing { get; set; } = new RmsPermitType { DefaultValidityDays = 365, IsActive = true };
+		/// <summary>Fire watch types (Readiness Pro fire protection); empty when the module is off, and then the hot-work choice is hidden.</summary>
+		public List<SelectListItem> WatchTypes { get; set; } = new List<SelectListItem>();
 	}
 
 	public class RecordPermitEditView : RecordsPreventionBaseView
@@ -291,6 +293,8 @@ namespace Resgrid.Web.Areas.User.Models.Records
 		public bool IsNew => string.IsNullOrWhiteSpace(Permit?.RmsPermitId);
 		public List<SelectListItem> Types { get; set; } = new List<SelectListItem>();
 		public List<SelectListItem> Occupancies { get; set; } = new List<SelectListItem>();
+		/// <summary>Active members, for the hot-work operator and the permit-authorizing individual.</summary>
+		public List<SelectListItem> Members { get; set; } = new List<SelectListItem>();
 	}
 
 	public class RecordPermitDetailsView : RecordsPreventionBaseView
@@ -299,6 +303,11 @@ namespace Resgrid.Web.Areas.User.Models.Records
 		public RmsPermit Permit => Aggregate.Permit;
 		public List<SelectListItem> Transitions => RmsEnumDisplay.Items<RmsPermitState>(includeZero: false).Where(i => i.Value != Permit.State.ToString()).ToList();
 		public List<SelectListItem> Outcomes => RmsEnumDisplay.Items<RmsPlanReviewOutcome>(includeZero: false);
+		/// <summary>Member names for the hot-work operator and authorizer.</summary>
+		public Dictionary<string, string> Names { get; set; } = new Dictionary<string, string>();
+		/// <summary>Fire protection (Readiness Pro) is available, so a hot-work permit can start its fire watch here.</summary>
+		public bool FireProtectionAvailable { get; set; }
+		public Resgrid.Model.FireProtection.FireWatch Watch { get; set; }
 	}
 
 	// ---- Community risk reduction ------------------------------------------------------------------------------

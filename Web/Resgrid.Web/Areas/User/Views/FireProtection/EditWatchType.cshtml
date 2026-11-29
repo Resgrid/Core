@@ -1,0 +1,57 @@
+@model Resgrid.Web.Areas.User.Models.FireProtection.FireWatchTypeEditView
+@using Resgrid.Model.FireProtection
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> localizer
+@{
+    var title = string.IsNullOrEmpty(Model.Input.Id) ? localizer["NewWatchType"].Value : Model.Input.Name;
+    ViewBag.Title = "Resgrid | " + title;
+    ViewData["FireSection"] = "WatchTypes";
+    ViewData["Title"] = title;
+    ViewData["FireError"] = Model.Error;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <form asp-action="SaveWatchType" method="post" class="form-horizontal">
+        <input type="hidden" asp-for="Input.Id" />
+        <div class="ibox">
+            <div class="ibox-title"><h5>@localizer["WatchType"]</h5></div>
+            <div class="ibox-content">
+                <div class="form-group"><label class="col-sm-3 control-label" for="Input_Name">@localizer["Name"]</label><div class="col-sm-9"><input asp-for="Input.Name" class="form-control" maxlength="200" required /></div></div>
+                <div class="form-group"><label class="col-sm-3 control-label" for="Input_Kind">@localizer["Kind"]</label>
+                    <div class="col-sm-9"><select asp-for="Input.Kind" class="form-control">@foreach (var kind in Enum.GetValues<FireWatchKind>()) { <option value="@kind" selected="@(Model.Input.Kind == kind)">@localizer["WatchKind" + kind]</option> }</select></div></div>
+                <div class="form-group"><label class="col-sm-3 control-label" for="Input_MinimumMinutes">@localizer["WatchMinutes"]</label><div class="col-sm-2"><input asp-for="Input.MinimumMinutes" type="number" min="0" max="1440" class="form-control" /></div><div class="col-sm-7"><span class="help-block">@localizer["WatchMinutesHelp"]</span></div></div>
+                <div class="form-group"><label class="col-sm-3 control-label" for="Input_MonitoringMinutes">@localizer["MonitoringMinutes"]</label><div class="col-sm-2"><input asp-for="Input.MonitoringMinutes" type="number" min="0" max="1440" class="form-control" /></div><div class="col-sm-7"><span class="help-block">@localizer["MonitoringMinutesHelp"]</span></div></div>
+                <div class="form-group"><label class="col-sm-3 control-label" for="Input_RoundIntervalMinutes">@localizer["RoundInterval"]</label><div class="col-sm-2"><input asp-for="Input.RoundIntervalMinutes" type="number" min="5" max="240" class="form-control" /></div></div>
+                <div class="form-group"><label class="col-sm-3 control-label" for="Input_GraceMinutes">@localizer["GraceMinutes"]</label><div class="col-sm-2"><input asp-for="Input.GraceMinutes" type="number" min="0" max="60" class="form-control" /></div><div class="col-sm-7"><span class="help-block">@localizer["GraceHelp"]</span></div></div>
+                <div class="form-group"><label class="col-sm-3 control-label" for="Input_StepMinutes">@localizer["StepMinutes"]</label><div class="col-sm-2"><input asp-for="Input.StepMinutes" type="number" min="1" max="120" class="form-control" /></div><div class="col-sm-7"><span class="help-block">@localizer["StepHelp"]</span></div></div>
+                <div class="form-group"><div class="col-sm-offset-3 col-sm-9"><div class="checkbox"><label><input type="checkbox" name="Input.RequireScan" value="true" checked="@Model.Input.RequireScan" /> @localizer["RequireScan"]</label></div></div></div>
+                <div class="form-group"><div class="col-sm-offset-3 col-sm-9"><div class="checkbox"><label><input type="checkbox" name="Input.IsActive" value="true" checked="@Model.Input.IsActive" /> @localizer["Active"]</label></div><input type="hidden" name="Input.IsActive" value="false" /></div></div>
+            </div>
+        </div>
+        <div class="ibox">
+            <div class="ibox-title"><h5>@localizer["EscalationLadder"]</h5></div>
+            <div class="ibox-content">
+                <p class="text-muted">@localizer["EscalationHelp"]</p>
+                <div class="form-group"><label class="col-sm-3 control-label" for="Input_SupervisorUserId">@localizer["StepSupervisor"]</label>
+                    <div class="col-sm-5"><select asp-for="Input.SupervisorUserId" class="form-control"><option value="">@localizer["None"]</option>@foreach (var m in Model.Members) { <option value="@m.Value" selected="@(m.Value == Model.Input.SupervisorUserId)">@m.Text</option> }</select></div>
+                    <div class="col-sm-4"><select asp-for="Input.SupervisorRoleId" class="form-control" aria-label="@localizer["SupervisorRole"]"><option value="">@localizer["NoRole"]</option>@foreach (var r in Model.Roles) { <option value="@r.Value" selected="@(r.Value == Model.Input.SupervisorRoleId?.ToString())">@r.Text</option> }</select></div></div>
+                <div class="form-group"><label class="col-sm-3 control-label" for="Input_LeadUserId">@localizer["StepLead"]</label>
+                    <div class="col-sm-5"><select asp-for="Input.LeadUserId" class="form-control"><option value="">@localizer["None"]</option>@foreach (var m in Model.Members) { <option value="@m.Value" selected="@(m.Value == Model.Input.LeadUserId)">@m.Text</option> }</select></div>
+                    <div class="col-sm-4"><select asp-for="Input.LeadGroupId" class="form-control" aria-label="@localizer["LeadGroup"]"><option value="">@localizer["NoGroup"]</option>@foreach (var g in Model.Groups) { <option value="@g.Value" selected="@(g.Value == Model.Input.LeadGroupId?.ToString())">@g.Text</option> }</select></div></div>
+                <div class="form-group"><label class="col-sm-3 control-label" for="Input_PageGroupId">@localizer["StepPage"]</label>
+                    <div class="col-sm-5"><select asp-for="Input.PageGroupId" class="form-control"><option value="">@localizer["NoGroup"]</option>@foreach (var g in Model.Groups) { <option value="@g.Value" selected="@(g.Value == Model.Input.PageGroupId?.ToString())">@g.Text</option> }</select></div></div>
+                <p class="text-muted">@localizer["EscalationChannelsHelp"]</p>
+            </div>
+        </div>
+        <div class="m-b-lg">
+            <button type="submit" class="btn btn-primary">@localizer["Save"]</button>
+            <a asp-action="WatchTypes" class="btn btn-white">@localizer["Cancel"]</a>
+        </div>
+    </form>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

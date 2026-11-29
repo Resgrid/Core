@@ -20,6 +20,8 @@ namespace Resgrid.Web.Areas.User.Controllers
         {
             MaintenanceAvailable();
             if (!await _access.CanUseMaintenanceAsync(DepartmentId)) throw new WorkOrderException(402, "ReadinessProRequired");
+            // The setup creates schedules for the whole department: the same right the POST enforces (Manage work orders, department-wide).
+            if (!await _authorization.CanManageAsync(Actor, null)) throw new WorkOrderException(403, "PermissionRequired");
             var departmentTime = Resgrid.Web.Helpers.DepartmentTime.From(ViewData);
             return View("AssetService", new WorkOrderAssetServiceView
             {

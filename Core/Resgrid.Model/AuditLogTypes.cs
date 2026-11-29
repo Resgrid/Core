@@ -703,6 +703,21 @@ ChecklistReminderSettingsUpdated,
 		WorkforceProPacksChanged,
 		// Industrial ERT G12i (RF-4): a manager resolved a stale checklist failure intent in the Work Orders failure review queue
 		// (created a work order without a hold, or dismissed it)
-		WorkOrderFailureReviewResolved
+		WorkOrderFailureReviewResolved,
+		// Industrial ERT G6 WE1: a manager ran Set up asset service for an inventory item (item, services, first due, role and the counts
+		// created/already set up/left out/failed; never asset content). One row per run; each schedule also keeps its own change history.
+		WorkOrderAssetServiceSetup,
+		// Industrial ERT G3 FW1/FW2 (Readiness Pro): an impairment was created, edited, authorized, started, suspended, restored, cancelled,
+		// notified, given a measure or linked to a work order; a watch type was saved; a watch was started, assigned, accepted, handed over,
+		// closed or cancelled. Data: ids, states and the changed operational fields (never a round's observation text: rounds have none).
+		FireImpairmentChanged,
+		FireWatchTypeChanged,
+		FireWatchChanged,
+		// Industrial ERT G5 M3 (core): a scan label was created or retired (code, target type and id, caption).
+		ReadinessLabelChanged,
+		// Industrial ERT G6 RDY4-WE (Readiness Pro): an asset class or service requirement was saved, or requirements were confirmed for assets;
+		// a service event, a route or a contractor import was recorded (ids, dates, results, vendor and tag as on the service tag).
+		AssetLifecycleChanged,
+		AssetServiceRecorded
 	}
 }

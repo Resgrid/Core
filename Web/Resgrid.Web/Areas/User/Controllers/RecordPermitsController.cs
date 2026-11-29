@@ -22,12 +22,50 @@ namespace Resgrid.Web.Areas.User.Controllers
 	{
 		private readonly IRecordsPermitsService _permits;
 		private readonly IRecordsOccupancyService _occupancies;
+		private readonly IFireProtectionService _fire;
+		private readonly IDepartmentsService _departments;
+		private readonly IUserProfileService _profiles;
 
 		public RecordPermitsController(IRecordsPermitsService permits, IRecordsOccupancyService occupancies, IRecordsCutoverService cutover, IFeatureToggleService featureToggles,
-			IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer) : base(cutover, featureToggles, localizer)
+			IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer, IFireProtectionService fire, IDepartmentsService departments, IUserProfileService profiles)
+			: base(cutover, featureToggles, localizer)
 		{
 			_permits = permits;
 			_occupancies = occupancies;
+			_fire = fire;
+			_departments = departments;
+			_profiles = profiles;
+		}
+
+		private async Task<List<SelectListItem>> MembersAsync(string selected = null)
+		{
+			var profiles = await _profiles.GetAllProfilesForDepartmentAsync(DepartmentId) ?? new Dictionary<string, UserProfile>();
+			return new[] { new SelectListItem { Value = "", Text = "-" } }.Concat(((await _departments.GetAllMembersForDepartmentAsync(DepartmentId)) ?? new List<DepartmentMember>())
+				.Where(m => Resgrid.Model.Helpers.DepartmentMemberStateHelper.IsActiveMember(m, DepartmentId))
+				.Select(m => new SelectListItem { Value = m.UserId, Text = profiles.TryGetValue(m.UserId, out var p) && p != null ? p.FullName.AsFirstNameLastName : m.UserId, Selected = m.UserId == selected })
+				.OrderBy(i => i.Text, StringComparer.CurrentCultureIgnoreCase)).ToList();
+		}
+
+		/// <summary>Hot work: record when the work ended; with fire protection on and a watch type on the permit type, go start the post-work watch.</summary>
+		[HttpPost, ValidateAntiForgeryToken]
+		[Authorize(Policy = ResgridResources.Record_PreventionAdmin)]
+		public async Task<IActionResult> WorkCompleted(string id, string completedOn, CancellationToken cancellationToken)
+		{
+			if (!await ModuleOnAsync(Flag)) return NotFound();
+			try
+			{
+				var time = Resgrid.Web.Helpers.DepartmentTime.From(ViewData);
+				var local = DateTime.TryParse(completedOn, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var parsed) ? parsed : (DateTime?)null;
+				var utc = local.HasValue && time != null ? time.ToUtc(local.Value) : DateTime.UtcNow;
+				var permit = await _permits.RecordWorkCompletedAsync(DepartmentId, UserId, id, utc, cancellationToken);
+				Notify("PermitSaved");
+				var aggregate = await _permits.GetAsync(DepartmentId, UserId, id);
+				if (string.IsNullOrWhiteSpace(permit.FireWatchId) && !string.IsNullOrWhiteSpace(aggregate?.Type?.FireWatchTypeId) && await _fire.IsAvailableAsync(DepartmentId)
+					&& await _fire.CanManageAsync(new Resgrid.Model.FireProtection.FireProtectionActor { DepartmentId = DepartmentId, UserId = UserId }))
+					return RedirectToAction("NewWatch", "FireProtection", new { area = "User", source = "Permit", permitId = id });
+			}
+			catch (Exception ex) { var f = Fail(ex); if (f != null) return f; }
+			return RedirectToAction(nameof(Details), new { id });
 		}
 
 		private const string Flag = FeatureFlagKeys.RecordsPreventionPermits;
@@ -57,7 +95,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var aggregate = await _permits.GetAsync(DepartmentId, UserId, id);
 				if (aggregate == null) return NotFound();
-				return View(Prepare(new RecordPermitDetailsView { Aggregate = aggregate }));
+				var details = Prepare(new RecordPermitDetailsView { Aggregate = aggregate });
+				var permit = aggregate.Permit;
+				var profiles = await _profiles.GetAllProfilesForDepartmentAsync(DepartmentId) ?? new Dictionary<string, UserProfile>();
+				foreach (var memberId in new[] { permit.OperatorUserId, permit.AuthorizedByUserId, permit.ReviewedByUserId, permit.IssuedByUserId }.Concat((aggregate.PlanReviews ?? new List<RmsPlanReview>()).Select(r => r.ReviewerUserId)).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct())
+					details.Names[memberId] = profiles.TryGetValue(memberId, out var profile) && profile != null ? profile.FullName.AsFirstNameLastName : memberId;
+				details.FireProtectionAvailable = await _fire.IsAvailableAsync(DepartmentId);
+				if (details.FireProtectionAvailable && !string.IsNullOrWhiteSpace(permit.FireWatchId))
+				{
+					try { details.Watch = (await _fire.WatchAsync(new Resgrid.Model.FireProtection.FireProtectionActor { DepartmentId = DepartmentId, UserId = UserId }, permit.FireWatchId)).Watch; }
+					catch (Resgrid.Model.FireProtection.FireProtectionException) { details.Watch = null; }
+				}
+				return View(details);
 			}
 			catch (UnauthorizedAccessException) { return Forbid(); }
 		}
@@ -145,6 +194,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			try
 			{
 				var model = Prepare(new RecordPermitTypesView { Types = await _permits.GetTypesAsync(DepartmentId, UserId, true) });
+				if (await _fire.IsAvailableAsync(DepartmentId))
+					model.WatchTypes = (await _fire.WatchTypesAsync(new Resgrid.Model.FireProtection.FireProtectionActor { DepartmentId = DepartmentId, UserId = UserId }, false))
+						.Select(t => new SelectListItem { Value = t.Id, Text = t.Name }).ToList();
 				if (!string.IsNullOrWhiteSpace(id)) model.Editing = model.Types.FirstOrDefault(t => t.RmsPermitTypeId == id) ?? model.Editing;
 				return View(model);
 			}
@@ -163,6 +215,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private async Task PopulateEditAsync(RecordPermitEditView model)
 		{
 			model.Types = (await _permits.GetTypesAsync(DepartmentId, UserId, false)).Select(t => new SelectListItem { Value = t.RmsPermitTypeId, Text = t.Name, Selected = t.RmsPermitTypeId == model.Permit?.RmsPermitTypeId }).ToList();
+			model.Members = await MembersAsync();
 			try
 			{
 				model.Occupancies = new[] { new SelectListItem { Value = "", Text = "-" } }

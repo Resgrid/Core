@@ -1,4 +1,6 @@
 @inject Resgrid.Model.Services.IFeatureToggleService featureToggleService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> fireProtectionText
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.AssetLifecycle.AssetLifecycle> assetLifecycleText
 @inject Resgrid.Model.Services.IReadinessAccessService readinessAccess
 @inject Resgrid.Model.Services.IRecordsAuthorizationService recordsAuthorization
 @inject Resgrid.Model.Services.IRecordsCutoverService recordsCutover
@@ -39,6 +41,8 @@
 	var showCostRecovery = SettingsHelper.IsBusinessOperationsEnabled() && await businessOperationsAccess.CanUseCostRecoveryAsync(ClaimsAuthorizationHelper.GetDepartmentId());
 	var showWorkOrders = await readinessAccess.CanUseMaintenanceAsync(ClaimsAuthorizationHelper.GetDepartmentId());
 	var showChecklists = await readinessAccess.CanUseChecklistsAsync(ClaimsAuthorizationHelper.GetDepartmentId());
+	// Fire protection (Industrial ERT G3): Readiness Pro (already asked above) plus its flag; no further billing call from the navigation.
+	var showFireProtection = showWorkOrders && await featureToggleService.IsEnabledAsync(FeatureFlagKeys.ReadinessFireWatch, ClaimsAuthorizationHelper.GetDepartmentId());
 	var workforceEnabled = SettingsHelper.IsBusinessOperationsEnabled() && await businessOperationsAccess.CanUseWorkforceAsync(ClaimsAuthorizationHelper.GetDepartmentId());
 	var payDataEnabled = SettingsHelper.IsBusinessOperationsEnabled() && await businessOperationsAccess.CanUsePayDataReportingAsync(ClaimsAuthorizationHelper.GetDepartmentId());
 	var workforceManager = ClaimsAuthorizationHelper.IsUserDepartmentAdmin() || ClaimsAuthorizationHelper.CanViewWorkforce() || ClaimsAuthorizationHelper.CanViewInternalCosts() || ClaimsAuthorizationHelper.CanViewPayDataReporting();
@@ -54,7 +58,7 @@
 	var incidentSections = Resgrid.Web.Areas.User.Models.IncidentBackOffice.IncidentBackOfficeNavigation.Sections;
 	var incidentNavAccess = new Resgrid.Model.IncidentBackOfficeAccess { Enabled = incidentBackOfficeEnabled, BusinessEnabled = incidentBusinessEnabled, CoordinationEnabled = incidentCoordinationEnabled };
 	var onIncidentBackOfficePage = Html.IsController(incidentSections.SelectMany(s => s.Items).Select(i => i.Controller).Distinct().Append("IncidentBackOfficeBilling").ToArray());
-	var onReadinessPage = Html.IsController("WorkOrders", "WorkOrderMaintenance", "WorkOrderOperations", "WorkOrderReporting",
+	var onReadinessPage = Html.IsController("WorkOrders", "WorkOrderMaintenance", "WorkOrderOperations", "WorkOrderReporting", "FireProtection", "AssetLifecycle",
 		"Checklists", "ChecklistsScheduling", "ChecklistReports", "ChecklistReporting", "ChecklistReminders");
 	// Dispatcher Desk (M0324): dispatchers (Dispatch app login, a cached permission check), department admins and shift
 	// managers; the pages themselves decide who supervises. Settings are for department admins.
@@ -298,6 +302,14 @@
 						@if (showWorkOrders)
 						{
 							<li class="@(Html.IsController("WorkOrders", "WorkOrderMaintenance", "WorkOrderOperations", "WorkOrderReporting") ? "active" : null)"><a asp-controller="WorkOrders" asp-action="Index" asp-route-area="User"><i class="fa fa-wrench"></i> <span class="nav-label">@(await departmentTerms.NameAsync(DepartmentTerms.WorkOrders))</span></a></li>
+						}
+						@if (showWorkOrders)
+						{
+							<li class="@(Html.IsController("AssetLifecycle") ? "active" : null)"><a asp-controller="AssetLifecycle" asp-action="Index" asp-route-area="User"><i class="fa fa-calendar-check-o"></i> <span class="nav-label">@assetLifecycleText["EquipmentService"]</span></a></li>
+						}
+						@if (showFireProtection)
+						{
+							<li class="@(Html.IsController("FireProtection") ? "active" : null)"><a asp-controller="FireProtection" asp-action="Index" asp-route-area="User"><i class="fa fa-fire-extinguisher"></i> <span class="nav-label">@fireProtectionText["FireProtection"]</span></a></li>
 						}
 						@if (showChecklists)
 						{

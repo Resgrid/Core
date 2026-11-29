@@ -470,6 +470,9 @@ namespace Resgrid.Model
 		public decimal? FeeAmount { get; set; }
 		/// <summary>Default conditions pre-filled on a new permit, one per line.</summary>
 		public string ConditionsTemplate { get; set; }
+		/// <summary>Industrial ERT G3 (M0425): a hot-work type. When set, recording "work completed" on a permit of this type starts a fire
+		/// watch of this watch type (Readiness Pro + Readiness.FireWatch); without the module the completion time is still recorded.</summary>
+		public string FireWatchTypeId { get; set; }
 		public bool IsActive { get; set; }
 		public DateTime CreatedOn { get; set; }
 		public string CreatedByUserId { get; set; }
@@ -517,6 +520,16 @@ namespace Resgrid.Model
 		public string DecisionReason { get; set; }
 		/// <summary>Set once the expiring-soon event has been raised, so the sweep emits it exactly once.</summary>
 		public DateTime? ExpiringEmittedOn { get; set; }
+		/// <summary>Hot work (G3, M0425): the area within the site where the work is done (a location, not a narrative).</summary>
+		public string WorkArea { get; set; }
+		/// <summary>Hot work: the member doing the work. Never the fire watcher on the same permit (NFPA 51B).</summary>
+		public string OperatorUserId { get; set; }
+		/// <summary>Hot work: the permit-authorizing individual (PAI).</summary>
+		public string AuthorizedByUserId { get; set; }
+		/// <summary>Hot work: when the work ended; the post-work fire watch clock starts here.</summary>
+		public DateTime? WorkCompletedOn { get; set; }
+		/// <summary>The fire watch started from this permit (Readiness Pro).</summary>
+		public string FireWatchId { get; set; }
 		public bool IsProtected { get; set; }
 		public int ProtectedCatalogVersion { get; set; }
 		public DateTime CreatedOn { get; set; }

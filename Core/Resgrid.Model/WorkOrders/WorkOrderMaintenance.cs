@@ -186,6 +186,8 @@ namespace Resgrid.Model.WorkOrders
         public int Failed { get; set; }
         public bool Truncated { get; set; }
     }
+    /// <summary>Failure review outcome in the WorkOrderFailureReviewResolved (298) workflow payload ("Resolution").</summary>
+    public enum FailureReviewResolution { WorkOrderCreated = 1, Dismissed = 2 }
     /// <summary>One stale failure intent in the activation review queue. Routing metadata only (no answers or findings).</summary>
     public sealed class WorkOrderFailureReviewRow
     {

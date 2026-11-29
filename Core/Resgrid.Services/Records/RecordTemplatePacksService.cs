@@ -35,6 +35,7 @@ namespace Resgrid.Services.Records
 			{
 				PackKey = p.Key, Version = p.Version, Name = p.Name, Category = p.Category, Description = p.Description, IsPreview = p.IsPreview, ArtifactStatus = p.ArtifactStatus.ToString(),
 				SupportedProfiles = p.SupportedProfiles.ToList(), SupportedLocales = p.SupportedLocales.ToList(), ReviewedOn = p.ReviewedOn, Sources = p.Sources.ToList(),
+				Jurisdiction = p.Jurisdiction, Basis = p.Basis, IsUnreviewed = RecordTemplateCatalog.IsUnreviewed(p),
 				Definitions = p.Definitions.Select(d => new RecordTemplateSummary
 				{
 					Key = d.Key, Name = d.Name, Category = d.Category, Description = d.Description, LifecyclePreset = d.LifecyclePreset.ToString(),
@@ -52,7 +53,12 @@ namespace Resgrid.Services.Records
 
 		public Task<RmsJurisdictionProfileVersion> GetProfileAsync(string profileKey) => Task.FromResult(RecordTemplateCatalog.FindProfile(string.IsNullOrWhiteSpace(profileKey) ? "generic" : profileKey));
 
-		public RecordTemplateDefinition GetTemplate(string templateKey) => RecordTemplateCatalog.Find(templateKey);
+		/// <summary>
+		/// The product template a department definition names. Pending (unreviewed) templates resolve too, so a definition cloned while
+		/// unreviewed packs were shown keeps its pack floors and provenance; offering and cloning go through <see cref="RenderAsync"/>, which
+		/// only sees the packs on offer.
+		/// </summary>
+		public RecordTemplateDefinition GetTemplate(string templateKey) => RecordTemplateCatalog.FindAny(templateKey);
 
 		public Task<RecordTemplateRendering> RenderAsync(string templateKey, string profileKey, string locale)
 		{
@@ -135,7 +141,8 @@ namespace Resgrid.Services.Records
 			try
 			{
 				var existingPacks = (await _packs.GetCatalogAsync())?.ToList() ?? new List<RmsTemplatePackVersion>();
-				foreach (var pack in RecordTemplateCatalog.Packs)
+				// Published packs only: content held for review (G8 CA2) never lands in the product-scope tables.
+				foreach (var pack in RecordTemplateCatalog.Published)
 				{
 					var checksum = RecordSnapshotSerializer.Checksum(string.Join("|", pack.Definitions.Select(d => d.Key + ":" + RecordSnapshotSerializer.Checksum(d.Schema.Canonical()))));
 					var row = existingPacks.FirstOrDefault(p => p.PackKey == pack.Key && p.Version == pack.Version);

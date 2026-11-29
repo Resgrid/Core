@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="EquipmentService" xml:space="preserve"><value>Equipment service</value></data>
+  <data name="IndexSubtitle" xml:space="preserve"><value>Service requirements and due dates for extinguishers and other site fire protection equipment</value></data>
+  <data name="Classes" xml:space="preserve"><value>Equipment classes</value></data>
+  <data name="NoClasses" xml:space="preserve"><value>No equipment classes yet. Add one from a preset.</value></data>
+  <data name="AddClass" xml:space="preserve"><value>Add equipment class</value></data>
+  <data name="Preset" xml:space="preserve"><value>Preset</value></data>
+  <data name="InventoryItems" xml:space="preserve"><value>Inventory items</value></data>
+  <data name="InventoryItemsHelp" xml:space="preserve"><value>Every serialized asset of these items is in the class. Hold Ctrl or Cmd to pick several.</value></data>
+  <data name="ItemCount" xml:space="preserve"><value>{0} items</value></data>
+  <data name="RequirementCount" xml:space="preserve"><value>{0} requirements</value></data>
+  <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value></data>
+  <data name="RequirementCountOne" xml:space="preserve"><value>{0} requirement</value></data>
+  <data name="DueList" xml:space="preserve"><value>Due and overdue</value></data>
+  <data name="NothingDue" xml:space="preserve"><value>Nothing is due, overdue or failed.</value></data>
+  <data name="DueHelp" xml:space="preserve"><value>A requirement counts for an asset only after someone confirms it applies; unconfirmed requirements never show as due.</value></data>
+  <data name="Asset" xml:space="preserve"><value>Asset</value></data>
+  <data name="Assets" xml:space="preserve"><value>Assets</value></data>
+  <data name="Location" xml:space="preserve"><value>Location</value></data>
+  <data name="Requirement" xml:space="preserve"><value>Requirement</value></data>
+  <data name="Requirements" xml:space="preserve"><value>Service requirements</value></data>
+  <data name="NextDue" xml:space="preserve"><value>Next due</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Truncated" xml:space="preserve"><value>Only the first 2000 assets are shown.</value></data>
+  <data name="Register" xml:space="preserve"><value>Equipment register (CSV)</value></data>
+  <data name="NoAssets" xml:space="preserve"><value>No serialized assets of these items yet.</value></data>
+  <data name="Select" xml:space="preserve"><value>Select</value></data>
+  <data name="Unconfirmed" xml:space="preserve"><value>Not confirmed</value></data>
+  <data name="NotApplicable" xml:space="preserve"><value>Not applicable</value></data>
+  <data name="NoDateYet" xml:space="preserve"><value>No date yet</value></data>
+  <data name="ConfirmFor" xml:space="preserve"><value>Confirm for the selected assets:</value></data>
+  <data name="Applies" xml:space="preserve"><value>Applies</value></data>
+  <data name="AnchorOn" xml:space="preserve"><value>Manufacture or last test</value></data>
+  <data name="LastServiceOn" xml:space="preserve"><value>Last service</value></data>
+  <data name="ConfirmSelected" xml:space="preserve"><value>Confirm</value></data>
+  <data name="ConfirmHelp" xml:space="preserve"><value>Use the date on the label or tag. A cycle from manufacture (such as a hydrostatic test) needs the manufacture or last test date.</value></data>
+  <data name="ContractorImport" xml:space="preserve"><value>Contractor service import</value></data>
+  <data name="ImportHelp" xml:space="preserve"><value>A CSV with a header row: asset (tag or serial), service (a requirement code), date (yyyy-mm-dd), result (pass, fail, serviced, replaced, missing), vendor, technician, tag number. Preview first, then import the valid rows.</value></data>
+  <data name="ImportFile" xml:space="preserve"><value>CSV file</value></data>
+  <data name="ImportPaste" xml:space="preserve"><value>Or paste the rows</value></data>
+  <data name="ImportPreview" xml:space="preserve"><value>Preview</value></data>
+  <data name="ImportCommit" xml:space="preserve"><value>Import {0} rows</value></data>
+  <data name="ImportSummary" xml:space="preserve"><value>{0} rows ready, {1} with problems.</value></data>
+  <data name="Line" xml:space="preserve"><value>Line</value></data>
+  <data name="PerformedOn" xml:space="preserve"><value>Performed</value></data>
+  <data name="Result" xml:space="preserve"><value>Result</value></data>
+  <data name="Problem" xml:space="preserve"><value>Problem</value></data>
+  <data name="StartRoute" xml:space="preserve"><value>Start a route</value></data>
+  <data name="RouteHelp" xml:space="preserve"><value>Walk one requirement over every asset of this class at one location and record each result in one session.</value></data>
+  <data name="AllLocations" xml:space="preserve"><value>All locations</value></data>
+  <data name="Every" xml:space="preserve"><value>every {0} {1}</value></data>
+  <data name="EveryOneDays" xml:space="preserve"><value>every day</value></data>
+  <data name="EveryOneMonths" xml:space="preserve"><value>every month</value></data>
+  <data name="EveryOneYears" xml:space="preserve"><value>every year</value></data>
+  <data name="Inactive" xml:space="preserve"><value>inactive</value></data>
+  <data name="AddRequirement" xml:space="preserve"><value>Add requirement</value></data>
+  <data name="ClassSettings" xml:space="preserve"><value>Class settings</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="CodeHelp" xml:space="preserve"><value>Short code the contractor import uses, such as annual, 6-year or hydro-5.</value></data>
+  <data name="Interval" xml:space="preserve"><value>Interval</value></data>
+  <data name="Basis" xml:space="preserve"><value>Due from</value></data>
+  <data name="Performer" xml:space="preserve"><value>Done by</value></data>
+  <data name="LeadDays" xml:space="preserve"><value>Days of notice before due</value></data>
+  <data name="AssetNotInAnyClass" xml:space="preserve"><value>This asset's item is in no equipment class.</value></data>
+  <data name="ServiceHistory" xml:space="preserve"><value>Service history</value></data>
+  <data name="NoHistory" xml:space="preserve"><value>No service recorded yet.</value></data>
+  <data name="Vendor" xml:space="preserve"><value>Service company</value></data>
+  <data name="Technician" xml:space="preserve"><value>Technician</value></data>
+  <data name="TagNumber" xml:space="preserve"><value>Tag number</value></data>
+  <data name="Source" xml:space="preserve"><value>Source</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>Work order</value></data>
+  <data name="RecordService" xml:space="preserve"><value>Record service</value></data>
+  <data name="Other" xml:space="preserve"><value>Other</value></data>
+  <data name="CreateWorkOrderOnFail" xml:space="preserve"><value>Create a work order when it fails or is missing</value></data>
+  <data name="Record" xml:space="preserve"><value>Record</value></data>
+  <data name="Route" xml:space="preserve"><value>Route</value></data>
+  <data name="RouteProgress" xml:space="preserve"><value>{0} of {1} recorded, {2} failed, {3} missing</value></data>
+  <data name="RouteCompleted" xml:space="preserve"><value>Route completed {0}.</value></data>
+  <data name="RouteRunHelp" xml:space="preserve"><value>Record each asset as you reach it. A failure creates no work order here; open the asset to raise one.</value></data>
+  <data name="Recorded" xml:space="preserve"><value>Recorded</value></data>
+  <data name="CompleteRoute" xml:space="preserve"><value>Complete route</value></data>
+  <data name="ResultPass" xml:space="preserve"><value>Pass</value></data>
+  <data name="ResultFail" xml:space="preserve"><value>Fail</value></data>
+  <data name="ResultServiced" xml:space="preserve"><value>Serviced</value></data>
+  <data name="ResultReplaced" xml:space="preserve"><value>Replaced</value></data>
+  <data name="ResultRelocated" xml:space="preserve"><value>Relocated</value></data>
+  <data name="ResultMissing" xml:space="preserve"><value>Missing</value></data>
+  <data name="ResultNotApplicable" xml:space="preserve"><value>Not applicable</value></data>
+  <data name="StatusUnknown" xml:space="preserve"><value>Not confirmed</value></data>
+  <data name="StatusOk" xml:space="preserve"><value>OK</value></data>
+  <data name="StatusDueSoon" xml:space="preserve"><value>Due soon</value></data>
+  <data name="StatusOverdue" xml:space="preserve"><value>Overdue</value></data>
+  <data name="StatusFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="KindExtinguisher" xml:space="preserve"><value>Portable fire extinguishers</value></data>
+  <data name="KindHoseCabinet" xml:space="preserve"><value>Hose cabinets and standpipes</value></data>
+  <data name="KindFireDoor" xml:space="preserve"><value>Fire doors</value></data>
+  <data name="KindEmergencyLighting" xml:space="preserve"><value>Emergency lighting</value></data>
+  <data name="KindEyewashShower" xml:space="preserve"><value>Eyewash stations and showers</value></data>
+  <data name="KindAed" xml:space="preserve"><value>AEDs</value></data>
+  <data name="KindSpillKit" xml:space="preserve"><value>Spill kits</value></data>
+  <data name="KindGasDetector" xml:space="preserve"><value>Portable gas detectors</value></data>
+  <data name="KindScba" xml:space="preserve"><value>SCBA</value></data>
+  <data name="KindOther" xml:space="preserve"><value>Other equipment</value></data>
+  <data name="UnitDays" xml:space="preserve"><value>days</value></data>
+  <data name="UnitMonths" xml:space="preserve"><value>months</value></data>
+  <data name="UnitYears" xml:space="preserve"><value>years</value></data>
+  <data name="BasisFromLastService" xml:space="preserve"><value>Last service</value></data>
+  <data name="BasisFromAnchor" xml:space="preserve"><value>Manufacture or last test (fixed cycle)</value></data>
+  <data name="PerformerMember" xml:space="preserve"><value>Member</value></data>
+  <data name="PerformerContractor" xml:space="preserve"><value>Contractor</value></data>
+  <data name="SourceManual" xml:space="preserve"><value>Entered</value></data>
+  <data name="SourceRoute" xml:space="preserve"><value>Route</value></data>
+  <data name="SourceCsvImport" xml:space="preserve"><value>Contractor import</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>The request could not be completed.</value></data>
+  <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>The equipment class was not found.</value></data>
+  <data name="ErrorAssetNotFound" xml:space="preserve"><value>The asset was not found.</value></data>
+  <data name="ErrorAssetNotInClass" xml:space="preserve"><value>The asset is not in this equipment class.</value></data>
+  <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>More than one asset has this tag or serial.</value></data>
+  <data name="ErrorFutureTime" xml:space="preserve"><value>The date cannot be in the future.</value></data>
+  <data name="ErrorImportEmpty" xml:space="preserve"><value>The import is empty or too large.</value></data>
+  <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>The header row needs asset, service and date columns.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>The form content is invalid.</value></data>
+  <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Maintenance is not turned on for this department.</value></data>
+  <data name="ErrorPerformedOnInvalid" xml:space="preserve"><value>The service date is missing or not valid.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>You do not have permission to do this.</value></data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve"><value>This needs Readiness Pro.</value></data>
+  <data name="ErrorRequirementCodeTaken" xml:space="preserve"><value>Another requirement of this class already uses this code.</value></data>
+  <data name="ErrorRequirementNotFound" xml:space="preserve"><value>The requirement was not found.</value></data>
+  <data name="ErrorResultInvalid" xml:space="preserve"><value>The result is not one of pass, fail, serviced, replaced or missing.</value></data>
+  <data name="ErrorRouteCompleted" xml:space="preserve"><value>The route is already completed.</value></data>
+  <data name="ErrorRouteHasNoAssets" xml:space="preserve"><value>No assets of this class at that location.</value></data>
+  <data name="ErrorRouteNotFound" xml:space="preserve"><value>The route was not found.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>A text field is too long.</value></data>
+  <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>You cannot see these inventory items.</value></data>
+  <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>Inventory could not be read.</value></data>
+</root>

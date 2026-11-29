@@ -1742,4 +1742,32 @@
     <value>Über Annahme durch Einsatzpartner entschieden</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Älterer Checklistenfehler erledigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.FireImpairmentOpened" xml:space="preserve">
+    <value>Brandschutzanlage außer Betrieb genommen</value>
+  </data>
+  <data name="Trigger.FireImpairmentThresholdExceeded" xml:space="preserve">
+    <value>Außerbetriebnahme über ihrem Schwellenwert</value>
+  </data>
+  <data name="Trigger.FireImpairmentRestored" xml:space="preserve">
+    <value>Brandschutzanlage wieder in Betrieb</value>
+  </data>
+  <data name="Trigger.FireWatchStarted" xml:space="preserve">
+    <value>Brandwache gestartet</value>
+  </data>
+  <data name="Trigger.FireWatchRoundMissed" xml:space="preserve">
+    <value>Rundgang der Brandwache versäumt</value>
+  </data>
+  <data name="Trigger.FireWatchClosed" xml:space="preserve">
+    <value>Brandwache beendet</value>
+  </data>
+  <data name="Trigger.AssetServiceDue" xml:space="preserve">
+    <value>Gerätewartung fällig</value>
+  </data>
+  <data name="Trigger.AssetServiceFailed" xml:space="preserve">
+    <value>Gerätewartung nicht bestanden oder Gerät fehlt</value>
+  </data>
 </root>

@@ -1,0 +1,47 @@
+@using Resgrid.Web.Areas.User.Models
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> localizer
+@*
+    Heading and section strip of the fire protection pages (Industrial ERT G3, Readiness Pro). ViewData["Title"] heading,
+    ViewData["Subtitle"] optional, ViewData["FireSection"] the current section, ViewData["FireError"] a refused command's message.
+*@
+@{
+    var moduleName = localizer["FireProtection"].Value;
+    var title = (string)ViewData["Title"] ?? moduleName;
+    var subtitle = (string)ViewData["Subtitle"];
+    var section = (string)ViewData["FireSection"] ?? "Index";
+    var error = (string)ViewData["FireError"];
+    var tabs = new ModuleTabsView { Label = moduleName };
+    tabs.Tabs.Add(new ModuleTab(localizer["Board"].Value, "fa-th-large", "FireProtection", "Index", section == "Index"));
+    tabs.Tabs.Add(new ModuleTab(localizer["Impairments"].Value, "fa-chain-broken", "FireProtection", "Impairments", section == "Impairments"));
+    tabs.Tabs.Add(new ModuleTab(localizer["Watches"].Value, "fa-eye", "FireProtection", "Watches", section == "Watches"));
+    tabs.Tabs.Add(new ModuleTab(localizer["WatchTypes"].Value, "fa-sliders", "FireProtection", "WatchTypes", section == "WatchTypes"));
+    tabs.Tabs.Add(new ModuleTab(localizer["CheckpointLabels"].Value, "fa-qrcode", "FireProtection", "Checkpoints", section == "Checkpoints"));
+}
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            @if (title == moduleName)
+            {
+                <li class="active"><strong>@moduleName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="FireProtection" asp-action="Index" asp-route-area="User">@moduleName</a></li>
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <small class="text-muted">@subtitle</small>
+        }
+    </div>
+    <div class="col-sm-12 rgw-module-navigation">
+        @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger m-t-sm" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @error</div>
+}

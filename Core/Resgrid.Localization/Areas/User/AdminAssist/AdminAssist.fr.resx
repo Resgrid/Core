@@ -10553,4 +10553,82 @@
     <value>Dans Maintenance préventive, choisissez Configurer l'entretien des équipements, puis l'article et les services dont son type a besoin.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Permission.ManageFireProtection" xml:space="preserve">
+    <value>Gérer la protection incendie</value>
+  </data>
+  <data name="PermissionHelp.ManageFireProtection" xml:space="preserve">
+    <value>Qui peut gérer les mises hors service de la protection incendie, les types de surveillance, les étiquettes de points de contrôle et toute surveillance incendie (Readiness Pro). Sans paramètre, seuls les administrateurs du service ; les surveillants gèrent toujours leur propre surveillance.</value>
+  </data>
+  <data name="Feature.fire-protection-impairments" xml:space="preserve">
+    <value>Mises hors service de la protection incendie</value>
+  </data>
+  <data name="FeaturePurpose.fire-protection-impairments" xml:space="preserve">
+    <value>Systèmes hors service avec leur coordinateur, leur fiche rouge, leurs avis et un compteur glissant de 24 heures hors service.</value>
+  </data>
+  <data name="FeatureValue.fire-protection-impairments" xml:space="preserve">
+    <value>Aucune mise hors service ne dépasse 10 heures par jour sans surveillance incendie ou autre mesure, et l’assureur et les sapeurs-pompiers sont prévenus à temps.</value>
+  </data>
+  <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
+    <value>Dans Préparation opérationnelle, Protection incendie, enregistrez chaque mise hors service avant la coupure du système, ou comme mise hors service d’urgence.</value>
+  </data>
+  <data name="Feature.fire-watches" xml:space="preserve">
+    <value>Surveillances incendie</value>
+  </data>
+  <data name="FeaturePurpose.fire-watches" xml:space="preserve">
+    <value>Surveillances incendie à rondes programmées après travaux par point chaud, pendant les mises hors service et à titre préventif, avec escalade des rondes manquées.</value>
+  </data>
+  <data name="FeatureValue.fire-watches" xml:space="preserve">
+    <value>Une ronde manquée alerte le surveillant, puis le superviseur et la salle de contrôle, et chaque ronde est consignée pour l’assureur.</value>
+  </data>
+  <data name="FeatureSetup.fire-watches" xml:space="preserve">
+    <value>Ajoutez les préréglages de types de surveillance, définissez les niveaux d’escalade de chacun, puis démarrez une surveillance depuis un permis de feu ou une mise hors service.</value>
+  </data>
+  <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Étiquettes de points de contrôle</value>
+  </data>
+  <data name="FeaturePurpose.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Étiquettes QR le long d’un parcours de surveillance incendie que le surveillant scanne à chaque ronde.</value>
+  </data>
+  <data name="FeatureValue.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Les rondes prouvent que le surveillant a parcouru le circuit, pas seulement qu’une case a été cochée.</value>
+  </data>
+  <data name="FeatureSetup.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Créez et imprimez une étiquette pour chaque point de contrôle, fixez-les sur site et ajoutez-les au démarrage d’une surveillance.</value>
+  </data>
+  <data name="Permission.RecordInventoryUsage" xml:space="preserve">
+    <value>Enregistrer l’utilisation du stock</value>
+  </data>
+  <data name="PermissionHelp.RecordInventoryUsage" xml:space="preserve">
+    <value>Qui peut enregistrer les consommables utilisés depuis un emplacement auquel il a accès, sur le web ou dans l’application. Sans paramètre, tous les membres ; Ajuster l’inventaire le couvre aussi.</value>
+  </data>
+  <data name="Feature.equipment-service" xml:space="preserve">
+    <value>Entretien des équipements</value>
+  </data>
+  <data name="FeaturePurpose.equipment-service" xml:space="preserve">
+    <value>Exigences d’entretien et échéances des extincteurs et des autres équipements de protection incendie du site, avec tournées et import du prestataire.</value>
+  </data>
+  <data name="FeatureValue.equipment-service" xml:space="preserve">
+    <value>Les dates mensuelles, annuelles, sexennales et d’épreuve hydrostatique de chaque extincteur sur une seule liste pour l’assureur et l’inspecteur incendie.</value>
+  </data>
+  <data name="FeatureSetup.equipment-service" xml:space="preserve">
+    <value>Dans Préparation opérationnelle, Entretien des équipements, ajoutez une classe à partir d’un préréglage, liez les articles d’inventaire et confirmez chaque exigence sur les équipements.</value>
+  </data>
+  <data name="Rule.impairment-over-threshold" xml:space="preserve">
+    <value>Mise hors service au-delà de son seuil sans mesure</value>
+  </data>
+  <data name="RuleWhy.impairment-over-threshold" xml:space="preserve">
+    <value>Un système de protection incendie est resté hors service plus longtemps que son seuil au cours des dernières 24 heures et aucune surveillance incendie, évacuation ou autre mesure approuvée n’est enregistrée.</value>
+  </data>
+  <data name="RuleNext.impairment-over-threshold" xml:space="preserve">
+    <value>Ouvrez la mise hors service et démarrez une surveillance incendie ou enregistrez la mesure en place.</value>
+  </data>
+  <data name="Rule.watch-without-watcher" xml:space="preserve">
+    <value>Surveillance incendie sans surveillant</value>
+  </data>
+  <data name="RuleWhy.watch-without-watcher" xml:space="preserve">
+    <value>Une surveillance incendie active n’a aucun surveillant qui l’a acceptée : personne n’effectue les rondes et les rondes manquées remontent directement au superviseur.</value>
+  </data>
+  <data name="RuleNext.watch-without-watcher" xml:space="preserve">
+    <value>Ouvrez la surveillance et affectez un surveillant, ou annulez-la si elle n’est plus nécessaire.</value>
+  </data>
 </root>

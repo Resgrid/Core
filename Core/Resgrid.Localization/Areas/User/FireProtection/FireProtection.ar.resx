@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="FireProtection" xml:space="preserve"><value>الحماية من الحريق</value></data>
+  <data name="Board" xml:space="preserve"><value>اللوحة</value></data>
+  <data name="BoardSubtitle" xml:space="preserve"><value>أنظمة الحماية من الحريق المعطلة وحراسات الحريق الجارية</value></data>
+  <data name="Impairments" xml:space="preserve"><value>حالات التعطيل</value></data>
+  <data name="ImpairmentsSubtitle" xml:space="preserve"><value>أنظمة الحماية من الحريق خارج الخدمة، مع عداد مدة التعطيل والبطاقات والإشعارات</value></data>
+  <data name="Watches" xml:space="preserve"><value>حراسات الحريق</value></data>
+  <data name="WatchesSubtitle" xml:space="preserve"><value>حراسات حريق بجولات مجدولة بعد الأعمال الساخنة وأثناء حالات التعطيل وللاستعداد الوقائي</value></data>
+  <data name="WatchTypes" xml:space="preserve"><value>أنواع الحراسة</value></data>
+  <data name="WatchTypesSubtitle" xml:space="preserve"><value>إعدادات مسبقة للمدة والمراقبة اللاحقة والفاصل بين الجولات ومستويات التصعيد</value></data>
+  <data name="WatchTypesHelp" xml:space="preserve"><value>بعد الأعمال الساخنة: يتطلب NFPA 51B (2019) حراسة لمدة 60 دقيقة على الأقل بعد انتهاء العمل، وتضيف شركات التأمين مثل FM Global مراقبة لاحقة لمدة 3 ساعات. حراسة التعطيل مفتوحة المدة: تستمر حتى يغلقها أحد الأشخاص.</value></data>
+  <data name="CheckpointLabels" xml:space="preserve"><value>ملصقات نقاط التفتيش</value></data>
+  <data name="CheckpointLabelsSubtitle" xml:space="preserve"><value>ملصقات QR توضع على طول مسار الحراسة؛ ومسح أحدها يثبت أن الحارس كان هناك</value></data>
+  <data name="CheckpointLabelsHelp" xml:space="preserve"><value>اطبع الملصقات وثبّتها عند كل نقطة تفتيش. لا يفتح الملصق إلا لأعضاء قسمك الذين سجلوا الدخول.</value></data>
+  <data name="ActiveImpairments" xml:space="preserve"><value>حالات التعطيل النشطة</value></data>
+  <data name="ImpairedSystems" xml:space="preserve"><value>الأنظمة المعطلة</value></data>
+  <data name="OverThreshold" xml:space="preserve"><value>تجاوز الحد</value></data>
+  <data name="OverdueWatches" xml:space="preserve"><value>حراسات متأخرة</value></data>
+  <data name="MyWatches" xml:space="preserve"><value>حراسات الحريق الخاصة بي</value></data>
+  <data name="RoundOverdue" xml:space="preserve"><value>جولة متأخرة</value></data>
+  <data name="NextRoundDue" xml:space="preserve"><value>الجولة التالية</value></data>
+  <data name="OpenImpairments" xml:space="preserve"><value>حالات التعطيل المفتوحة</value></data>
+  <data name="AllImpairments" xml:space="preserve"><value>جميع حالات التعطيل</value></data>
+  <data name="NewImpairment" xml:space="preserve"><value>تعطيل جديد</value></data>
+  <data name="EmergencyImpairment" xml:space="preserve"><value>تعطيل طارئ</value></data>
+  <data name="EditImpairment" xml:space="preserve"><value>تعديل التعطيل</value></data>
+  <data name="NoOpenImpairments" xml:space="preserve"><value>لا يوجد أي نظام حماية من الحريق خارج الخدمة.</value></data>
+  <data name="NoImpairments" xml:space="preserve"><value>لا توجد حالات تعطيل مسجلة.</value></data>
+  <data name="Impairment" xml:space="preserve"><value>التعطيل</value></data>
+  <data name="State" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Systems" xml:space="preserve"><value>الأنظمة</value></data>
+  <data name="OutOfService24h" xml:space="preserve"><value>خارج الخدمة (24 ساعة)</value></data>
+  <data name="OutOfServiceTotal" xml:space="preserve"><value>إجمالي المدة خارج الخدمة</value></data>
+  <data name="HoursValue" xml:space="preserve"><value>{0} ساعة</value></data>
+  <data name="MinutesValue" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="MeasureRequired" xml:space="preserve"><value>يلزم إجراء</value></data>
+  <data name="OverThresholdLabel" xml:space="preserve"><value>فوق الحد</value></data>
+  <data name="ActiveWatches" xml:space="preserve"><value>حراسات الحريق النشطة</value></data>
+  <data name="AllWatches" xml:space="preserve"><value>جميع حراسات الحريق</value></data>
+  <data name="StartWatch" xml:space="preserve"><value>بدء حراسة حريق</value></data>
+  <data name="StartWatchSubtitle" xml:space="preserve"><value>حراسة مستقلة؛ لبدء حراسة بعد الأعمال الساخنة ابدأها من التصريح</value></data>
+  <data name="NoActiveWatches" xml:space="preserve"><value>لا توجد حراسة حريق جارية.</value></data>
+  <data name="NoWatches" xml:space="preserve"><value>لا توجد حراسات حريق مسجلة.</value></data>
+  <data name="Watch" xml:space="preserve"><value>حراسة الحريق</value></data>
+  <data name="Watchers" xml:space="preserve"><value>الحراس</value></data>
+  <data name="NoWatcher" xml:space="preserve"><value>لا يوجد حارس</value></data>
+  <data name="MonitoringDone" xml:space="preserve"><value>لا توجد جولات أخرى مستحقة</value></data>
+  <data name="ShowOpenOnly" xml:space="preserve"><value>عرض المفتوحة فقط</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>عرض الكل</value></data>
+  <data name="Kind" xml:space="preserve"><value>الفئة</value></data>
+  <data name="TagNumber" xml:space="preserve"><value>رقم البطاقة</value></data>
+  <data name="TagNumberHelp" xml:space="preserve"><value>رقم البطاقة الحمراء أو تصريح شركة التأمين المدون على البطاقات عند كل صمام تحكم وكل وصلة لفرق الإطفاء.</value></data>
+  <data name="StartedOn" xml:space="preserve"><value>البدء</value></data>
+  <data name="Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="ImpairmentDetails" xml:space="preserve"><value>التعطيل</value></data>
+  <data name="EmergencyHelp" xml:space="preserve"><value>يصبح التعطيل الطارئ خارج الخدمة منذ لحظة حفظه. أبلغ إدارة الإطفاء وشركة الإنذار وشركة التأمين في أقرب وقت ممكن.</value></data>
+  <data name="Title" xml:space="preserve"><value>العنوان</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>إغلاق صاعد الرشاشات 2 لإصلاح صمام</value></data>
+  <data name="Area" xml:space="preserve"><value>المنطقة</value></data>
+  <data name="AreaPlaceholder" xml:space="preserve"><value>المبنى أو الطابق أو المنطقة</value></data>
+  <data name="Coordinator" xml:space="preserve"><value>منسق التعطيل</value></data>
+  <data name="CoordinatorHelp" xml:space="preserve"><value>الشخص المسؤول عن التعطيل حتى يعود النظام إلى الخدمة.</value></data>
+  <data name="PlannedStartOn" xml:space="preserve"><value>البدء المخطط</value></data>
+  <data name="ExpectedRestoreOn" xml:space="preserve"><value>الإعادة المتوقعة إلى الخدمة</value></data>
+  <data name="ThresholdHours" xml:space="preserve"><value>الحد (ساعات خلال 24 ساعة)</value></data>
+  <data name="ThresholdHelp" xml:space="preserve"><value>يتطلب NFPA 25 حراسة حريق أو إخلاءً أو إجراءً معتمدًا آخر عندما يكون النظام خارج الخدمة أكثر من 10 ساعات خلال 24 ساعة. يُنبَّه المديرون والمنسق عندما يبلغ الإجمالي هذه القيمة.</value></data>
+  <data name="Precautions" xml:space="preserve"><value>الاحتياطات</value></data>
+  <data name="StartNow" xml:space="preserve"><value>خارج الخدمة الآن</value></data>
+  <data name="StartNowHelp" xml:space="preserve"><value>يبدأ عداد مدة التعطيل عند الحفظ. وتعتمد أنت التعطيل المخطط في الوقت نفسه.</value></data>
+  <data name="SystemsOutOfService" xml:space="preserve"><value>الأنظمة خارج الخدمة</value></data>
+  <data name="SystemsHelp" xml:space="preserve"><value>كل نظام معطل، بالاسم المستخدم له في الموقع. اربط أصل المخزون عندما يكون النظام متتبعًا في المخزون.</value></data>
+  <data name="SystemType" xml:space="preserve"><value>النظام</value></data>
+  <data name="SystemLabel" xml:space="preserve"><value>الاسم في الموقع</value></data>
+  <data name="SystemLabelPlaceholder" xml:space="preserve"><value>الصاعد 2، المنطقة 4 الشمالية</value></data>
+  <data name="InventoryAssetId" xml:space="preserve"><value>أصل المخزون</value></data>
+  <data name="Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="NeedsMeasureAlert" xml:space="preserve"><value>خارج الخدمة {0} ساعة خلال آخر 24 ساعة، متجاوزًا حد {1} ساعة، ولم يُسجل أي إجراء. ابدأ حراسة حريق أو سجّل إجراءً آخر.</value></data>
+  <data name="ReachesThresholdAt" xml:space="preserve"><value>إذا بقي النظام خارج الخدمة، فسيبلغ هذا التعطيل حده في {0}.</value></data>
+  <data name="Authorized" xml:space="preserve"><value>معتمد</value></data>
+  <data name="NotYet" xml:space="preserve"><value>ليس بعد</value></data>
+  <data name="RestoredOn" xml:space="preserve"><value>أُعيد إلى الخدمة</value></data>
+  <data name="RestorationTested" xml:space="preserve"><value>تم الاختبار</value></data>
+  <data name="Measure" xml:space="preserve"><value>الإجراء</value></data>
+  <data name="FireWatch" xml:space="preserve"><value>حراسة الحريق</value></data>
+  <data name="StartImpairmentWatch" xml:space="preserve"><value>بدء حراسة التعطيل</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>أمر العمل</value></data>
+  <data name="OpenWorkOrder" xml:space="preserve"><value>فتح أمر العمل</value></data>
+  <data name="CreateRepairWorkOrder" xml:space="preserve"><value>إنشاء أمر عمل إصلاح</value></data>
+  <data name="RepairWorkOrderTitle" xml:space="preserve"><value>إعادة الحماية من الحريق: {0}</value></data>
+  <data name="Authorize" xml:space="preserve"><value>اعتماد</value></data>
+  <data name="TakeOutOfService" xml:space="preserve"><value>إخراج من الخدمة</value></data>
+  <data name="ResumeImpairment" xml:space="preserve"><value>خارج الخدمة مجددًا</value></data>
+  <data name="Suspend" xml:space="preserve"><value>في الخدمة مؤقتًا</value></data>
+  <data name="SuspendHelp" xml:space="preserve"><value>يعود النظام إلى الخدمة بين فترات العمل؛ ويتوقف عداد مدة التعطيل حتى تخرجه من الخدمة مرة أخرى.</value></data>
+  <data name="RestorationTestedCheck" xml:space="preserve"><value>أُجريت اختبارات الإعادة إلى الخدمة</value></data>
+  <data name="Restore" xml:space="preserve"><value>إعادة إلى الخدمة</value></data>
+  <data name="CancelImpairment" xml:space="preserve"><value>إلغاء التعطيل</value></data>
+  <data name="RecordMeasure" xml:space="preserve"><value>الإجراء مطبق</value></data>
+  <data name="Asset" xml:space="preserve"><value>الأصل</value></data>
+  <data name="OutOfServicePeriods" xml:space="preserve"><value>فترات الخروج من الخدمة</value></data>
+  <data name="NotStarted" xml:space="preserve"><value>ليس خارج الخدمة بعد.</value></data>
+  <data name="Ongoing" xml:space="preserve"><value>جارٍ</value></data>
+  <data name="Notifications" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="NotificationsHelp" xml:space="preserve"><value>أبلغ إدارة الإطفاء وشركة مراقبة الإنذار وشركة التأمين والمتأثرين عند إيقاف النظام ومرة أخرى عند إعادته إلى الخدمة.</value></data>
+  <data name="Party" xml:space="preserve"><value>من</value></data>
+  <data name="Phase" xml:space="preserve"><value>متى</value></data>
+  <data name="Method" xml:space="preserve"><value>كيف</value></data>
+  <data name="NotifiedOn" xml:space="preserve"><value>وقت الإبلاغ</value></data>
+  <data name="ContactName" xml:space="preserve"><value>جهة الاتصال</value></data>
+  <data name="Reference" xml:space="preserve"><value>المرجع</value></data>
+  <data name="RecordNotification" xml:space="preserve"><value>تسجيل إشعار</value></data>
+  <data name="NotificationLog" xml:space="preserve"><value>سجل الإشعارات</value></data>
+  <data name="ImpairmentWatchTitle" xml:space="preserve"><value>حراسة تعطيل: {0}</value></data>
+  <data name="PermitWatchTitle" xml:space="preserve"><value>حراسة بعد الأعمال الساخنة: {0}</value></data>
+  <data name="CallWatchTitle" xml:space="preserve"><value>حراسة ما بعد الحريق: البلاغ {0}</value></data>
+  <data name="NoWatchTypes" xml:space="preserve"><value>لا توجد أنواع حراسة بعد. أضف الإعدادات المسبقة أو أنشئ نوعًا.</value></data>
+  <data name="WatchType" xml:space="preserve"><value>نوع الحراسة</value></data>
+  <data name="TypeSummary" xml:space="preserve"><value>الحراسة {0} دقيقة، المراقبة {1} دقيقة، جولة كل {2} دقيقة</value></data>
+  <data name="TypeSummaryOpenEnded" xml:space="preserve"><value>مفتوحة المدة، جولة كل {0} دقيقة</value></data>
+  <data name="TypeSummaryNoMonitoring" xml:space="preserve"><value>الحراسة {0} دقيقة، جولة كل {1} دقيقة</value></data>
+  <data name="ClockStartsAt" xml:space="preserve"><value>بدء الحراسة</value></data>
+  <data name="ClockStartsHelp" xml:space="preserve"><value>متى انتهت الأعمال الساخنة أو بدأت الحراسة. الفراغ يعني الآن.</value></data>
+  <data name="HotWorkOperator" xml:space="preserve"><value>منفذ الأعمال الساخنة</value></data>
+  <data name="OperatorHelp" xml:space="preserve"><value>لا يمكن أن يكون الشخص الذي ينفذ الأعمال الساخنة هو حارس الحريق.</value></data>
+  <data name="None" xml:space="preserve"><value>لا شيء</value></data>
+  <data name="WatchersHelp" xml:space="preserve"><value>اضغط مع الاستمرار على Ctrl أو Cmd لاختيار عدة أشخاص. يقبل كل حارس الحراسة على هاتفه أو هنا.</value></data>
+  <data name="Checkpoints" xml:space="preserve"><value>نقاط التفتيش</value></data>
+  <data name="NoCheckpointLabels" xml:space="preserve"><value>لا توجد ملصقات لنقاط التفتيش بعد.</value></data>
+  <data name="CheckpointsHelp" xml:space="preserve"><value>نقاط التفتيش ذات الملصقات بترتيب المسار؛ يمسح الحارس كل واحدة منها في كل جولة.</value></data>
+  <data name="UnlabelledCheckpoints" xml:space="preserve"><value>نقاط تفتيش بلا ملصق</value></data>
+  <data name="UnlabelledCheckpointsHelp" xml:space="preserve"><value>واحدة في كل سطر. يؤكدها الحارس يدويًا.</value></data>
+  <data name="RoundOverdueAlert" xml:space="preserve"><value>الجولة المستحقة في {0} متأخرة. أُرسل مستوى التصعيد {1}.</value></data>
+  <data name="PendingAssignment" xml:space="preserve"><value>أنت مكلّف بحراسة الحريق هذه.</value></data>
+  <data name="AcceptWatch" xml:space="preserve"><value>قبول الحراسة</value></data>
+  <data name="RecordRound" xml:space="preserve"><value>تسجيل جولة</value></data>
+  <data name="RoundCheckpointsHelp" xml:space="preserve"><value>حدد كل نقطة تفتيش فحصتها، أو أدخل الرموز التي مسحتها.</value></data>
+  <data name="ScannedCodes" xml:space="preserve"><value>رموز الملصقات الممسوحة</value></data>
+  <data name="ScannedCodesHelp" xml:space="preserve"><value>الرموز المطبوعة أسفل رموز QR، مفصولة بمسافات.</value></data>
+  <data name="ScanRequiredHelp" xml:space="preserve"><value>يتطلب نوع الحراسة هذا مسح كل نقطة تفتيش ذات ملصق في كل جولة.</value></data>
+  <data name="ObservationAllClear" xml:space="preserve"><value>لا توجد ملاحظات</value></data>
+  <data name="ObservationIssueFound" xml:space="preserve"><value>تم العثور على مشكلة</value></data>
+  <data name="RecordRoundButton" xml:space="preserve"><value>تسجيل الجولة</value></data>
+  <data name="RoundLog" xml:space="preserve"><value>سجل الجولات</value></data>
+  <data name="NoRounds" xml:space="preserve"><value>لم تُسجل أي جولات بعد.</value></data>
+  <data name="DueOn" xml:space="preserve"><value>الاستحقاق</value></data>
+  <data name="PerformedOn" xml:space="preserve"><value>التنفيذ</value></data>
+  <data name="PerformedBy" xml:space="preserve"><value>بواسطة</value></data>
+  <data name="RoundMethod" xml:space="preserve"><value>الطريقة</value></data>
+  <data name="Observation" xml:space="preserve"><value>الملاحظة</value></data>
+  <data name="Late" xml:space="preserve"><value>متأخرة</value></data>
+  <data name="RecordedOffline" xml:space="preserve"><value>سُجلت دون اتصال</value></data>
+  <data name="WatchLog" xml:space="preserve"><value>سجل الحراسة</value></data>
+  <data name="StepValue" xml:space="preserve"><value>المستوى {0}</value></data>
+  <data name="RecipientsValue" xml:space="preserve"><value>تم إبلاغ {0}</value></data>
+  <data name="WatchDetails" xml:space="preserve"><value>الحراسة</value></data>
+  <data name="Source" xml:space="preserve"><value>بدأت من</value></data>
+  <data name="OpenPermit" xml:space="preserve"><value>فتح التصريح</value></data>
+  <data name="OpenImpairment" xml:space="preserve"><value>فتح التعطيل</value></data>
+  <data name="OpenCall" xml:space="preserve"><value>فتح البلاغ</value></data>
+  <data name="WatchEndsAt" xml:space="preserve"><value>انتهاء الحراسة</value></data>
+  <data name="OpenEnded" xml:space="preserve"><value>مفتوحة المدة</value></data>
+  <data name="MonitoringEndsAt" xml:space="preserve"><value>انتهاء المراقبة</value></data>
+  <data name="RoundInterval" xml:space="preserve"><value>الفاصل بين الجولات (دقائق)</value></data>
+  <data name="Rounds" xml:space="preserve"><value>الجولات</value></data>
+  <data name="MissedCount" xml:space="preserve"><value>{0} فائتة</value></data>
+  <data name="ClosedOn" xml:space="preserve"><value>الإغلاق</value></data>
+  <data name="CloseWatch" xml:space="preserve"><value>إغلاق الحراسة</value></data>
+  <data name="CloseAfterMonitoring" xml:space="preserve"><value>يمكن إغلاق الحراسة عند انتهاء فترة المراقبة.</value></data>
+  <data name="CancelWatch" xml:space="preserve"><value>إلغاء الحراسة</value></data>
+  <data name="Accepted" xml:space="preserve"><value>مقبولة</value></data>
+  <data name="AwaitingAcceptance" xml:space="preserve"><value>بانتظار القبول</value></data>
+  <data name="HandoverFrom" xml:space="preserve"><value>تسليم من {0}</value></data>
+  <data name="Member" xml:space="preserve"><value>العضو</value></data>
+  <data name="HandOver" xml:space="preserve"><value>تسليم</value></data>
+  <data name="AssignWatcher" xml:space="preserve"><value>تعيين حارس</value></data>
+  <data name="AddPresets" xml:space="preserve"><value>إضافة الإعدادات المسبقة</value></data>
+  <data name="AddPresetsHelp" xml:space="preserve"><value>يضيف أنواع حراسة بعد الأعمال الساخنة وللتعطيل وللاستعداد.</value></data>
+  <data name="NewWatchType" xml:space="preserve"><value>نوع حراسة جديد</value></data>
+  <data name="Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="WatchMinutes" xml:space="preserve"><value>الحراسة (دقائق)</value></data>
+  <data name="WatchMinutesHelp" xml:space="preserve"><value>القيمة 0 تنشئ حراسة مفتوحة المدة تستمر حتى إغلاقها.</value></data>
+  <data name="MonitoringMinutes" xml:space="preserve"><value>المراقبة (دقائق)</value></data>
+  <data name="MonitoringMinutesHelp" xml:space="preserve"><value>جولات إضافية بعد الحراسة، قبل أن يمكن إغلاقها.</value></data>
+  <data name="GraceMinutes" xml:space="preserve"><value>مهلة السماح (دقائق)</value></data>
+  <data name="GraceHelp" xml:space="preserve"><value>مقدار التأخير المسموح للجولة قبل أن تُحتسب فائتة.</value></data>
+  <data name="StepMinutes" xml:space="preserve"><value>الدقائق بين مستويات التصعيد</value></data>
+  <data name="StepHelp" xml:space="preserve"><value>يُرسل كل مستوى تالٍ بعد هذه المدة من المستوى السابق ما دامت الجولة فائتة.</value></data>
+  <data name="RequireScan" xml:space="preserve"><value>يجب أن تشمل الجولات مسح كل نقطة تفتيش ذات ملصق</value></data>
+  <data name="Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Yes" xml:space="preserve"><value>نعم</value></data>
+  <data name="No" xml:space="preserve"><value>لا</value></data>
+  <data name="EscalationLadder" xml:space="preserve"><value>مستويات التصعيد</value></data>
+  <data name="EscalationHelp" xml:space="preserve"><value>عند فوات جولة يُنبَّه الحراس أولًا، ثم المشرف، ثم المسؤول أو غرفة التحكم، ثم مجموعة الاستدعاء. تُتخطى المستويات الفارغة.</value></data>
+  <data name="StepSupervisor" xml:space="preserve"><value>المستوى 2: المشرف</value></data>
+  <data name="SupervisorRole" xml:space="preserve"><value>دور المشرف</value></data>
+  <data name="NoRole" xml:space="preserve"><value>بدون دور</value></data>
+  <data name="StepLead" xml:space="preserve"><value>المستوى 3: المسؤول أو غرفة التحكم</value></data>
+  <data name="LeadGroup" xml:space="preserve"><value>مجموعة المسؤولين</value></data>
+  <data name="NoGroup" xml:space="preserve"><value>بدون مجموعة</value></data>
+  <data name="StepPage" xml:space="preserve"><value>المستوى 4: مجموعة الاستدعاء</value></data>
+  <data name="EscalationChannelsHelp" xml:space="preserve"><value>تُرسل التنبيهات وفق إعدادات الإشعارات الفورية والرسائل النصية والبريد الإلكتروني لكل عضو.</value></data>
+  <data name="NewCheckpointLabel" xml:space="preserve"><value>ملصق نقطة تفتيش جديد</value></data>
+  <data name="CheckpointPlaceholder" xml:space="preserve"><value>باب غرفة الغلايات</value></data>
+  <data name="CreateLabel" xml:space="preserve"><value>إنشاء ملصق</value></data>
+  <data name="PrintLabels" xml:space="preserve"><value>طباعة الملصقات</value></data>
+  <data name="QrAlt" xml:space="preserve"><value>رمز QR للملصق</value></data>
+  <data name="Retired" xml:space="preserve"><value>مسحوب</value></data>
+  <data name="RetireLabel" xml:space="preserve"><value>سحب</value></data>
+  <data name="ReadinessProHelp" xml:space="preserve"><value>الحماية من الحريق جزء من Readiness Pro.</value></data>
+  <data name="ScanLabel" xml:space="preserve"><value>مسح الملصق</value></data>
+  <data name="LabelNotFound" xml:space="preserve"><value>هذا الملصق غير معروف في قسمك.</value></data>
+  <data name="LabelNoAccess" xml:space="preserve"><value>سجّل الدخول بصفتك عضوًا في القسم الذي يتبعه الملصق لفتحه.</value></data>
+  <data name="LabelRetired" xml:space="preserve"><value>تم سحب هذا الملصق.</value></data>
+  <data name="LabelNoPage" xml:space="preserve"><value>ليست لهذا الملصق صفحة لفتحها هنا. امسحه في تطبيق Resgrid.</value></data>
+  <data name="HotWork" xml:space="preserve"><value>الأعمال الساخنة</value></data>
+  <data name="WorkArea" xml:space="preserve"><value>منطقة العمل</value></data>
+  <data name="WorkAreaHelp" xml:space="preserve"><value>مكان تنفيذ الأعمال الساخنة في الموقع.</value></data>
+  <data name="PermitAuthorizer" xml:space="preserve"><value>الشخص المخوّل بإصدار التصريح</value></data>
+  <data name="WorkCompletedOn" xml:space="preserve"><value>وقت انتهاء العمل</value></data>
+  <data name="RecordWorkCompleted" xml:space="preserve"><value>تسجيل انتهاء العمل</value></data>
+  <data name="RecordWorkCompletedHelp" xml:space="preserve"><value>تبدأ حراسة الحريق بعد الأعمال الساخنة من هذا الوقت.</value></data>
+  <data name="PermitWatchNeedsModule" xml:space="preserve"><value>تتطلب حراسات الحريق الحماية من الحريق في Readiness Pro.</value></data>
+  <data name="HotWorkWatchType" xml:space="preserve"><value>حراسة حريق للأعمال الساخنة</value></data>
+  <data name="NotHotWork" xml:space="preserve"><value>ليست أعمالًا ساخنة</value></data>
+  <data name="HotWorkWatchTypeHelp" xml:space="preserve"><value>تبدأ تصاريح هذا النوع حراسة الحريق هذه عند تسجيل العمل على أنه منتهٍ.</value></data>
+  <data name="AlertImpairmentTitle" xml:space="preserve"><value>تعطيل الحماية من الحريق</value></data>
+  <data name="AlertImpairmentThreshold" xml:space="preserve"><value>{0}: خارج الخدمة {1} ساعة خلال آخر 24 ساعة (الحد {2} ساعة). يلزم حراسة حريق أو إجراء آخر.</value></data>
+  <data name="AlertImpairmentThresholdMeasured" xml:space="preserve"><value>{0}: خارج الخدمة {1} ساعة خلال آخر 24 ساعة (الحد {2} ساعة). يوجد إجراء مسجل؛ تحقق من أنه مطبق.</value></data>
+  <data name="AlertWatchTitle" xml:space="preserve"><value>حراسة الحريق</value></data>
+  <data name="AlertWatchAssigned" xml:space="preserve"><value>أنت مكلّف بحراسة الحريق {0}. افتحها للقبول.</value></data>
+  <data name="AlertWatchHandover" xml:space="preserve"><value>يسلّمك أحد الحراس حراسة الحريق {0}. افتحها للقبول.</value></data>
+  <data name="AlertRoundMissedWatcher" xml:space="preserve"><value>حراسة الحريق {0}: الجولة المستحقة في {1} متأخرة. سجّلها الآن.</value></data>
+  <data name="AlertRoundMissedEscalation" xml:space="preserve"><value>حراسة الحريق {0}: فاتت الجولة المستحقة في {1} (مستوى التصعيد {2}). اطمئن على الحارس.</value></data>
+  <data name="AlertWatchIssue" xml:space="preserve"><value>حراسة الحريق {0}: أبلغ الحارس عن مشكلة في إحدى الجولات.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>تعذر إكمال الطلب.</value></data>
+  <data name="ErrorAlreadyWatcher" xml:space="preserve"><value>هذا العضو حارس بالفعل في هذه الحراسة.</value></data>
+  <data name="ErrorCaptionRequired" xml:space="preserve"><value>يحتاج ملصق نقطة التفتيش إلى تسمية.</value></data>
+  <data name="ErrorChangedSinceLoaded" xml:space="preserve"><value>تغيّر هذا منذ أن فتحته. أعد التحميل وحاول مرة أخرى.</value></data>
+  <data name="ErrorCheckpointNotOnWatch" xml:space="preserve"><value>لا يمثل أي من الملصقات الممسوحة نقطة تفتيش في هذه الحراسة.</value></data>
+  <data name="ErrorFireProtectionUnavailable" xml:space="preserve"><value>الحماية من الحريق غير مفعلة لهذا القسم.</value></data>
+  <data name="ErrorFutureTime" xml:space="preserve"><value>لا يمكن أن يكون الوقت في المستقبل.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>لم يتم العثور على المجموعة.</value></data>
+  <data name="ErrorImpairmentClosed" xml:space="preserve"><value>التعطيل مغلق.</value></data>
+  <data name="ErrorImpairmentNeedsSystem" xml:space="preserve"><value>أضف نظامًا واحدًا على الأقل خارج الخدمة.</value></data>
+  <data name="ErrorImpairmentNotActive" xml:space="preserve"><value>التعطيل غير نشط.</value></data>
+  <data name="ErrorImpairmentNotAuthorized" xml:space="preserve"><value>يجب اعتماد التعطيل المخطط قبل بدئه.</value></data>
+  <data name="ErrorImpairmentNotFound" xml:space="preserve"><value>لم يتم العثور على التعطيل.</value></data>
+  <data name="ErrorImpairmentNotPlanned" xml:space="preserve"><value>لا يمكن ذلك إلا لتعطيل مخطط.</value></data>
+  <data name="ErrorImpairmentNotStartable" xml:space="preserve"><value>لا يمكن بدء التعطيل الآن.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>محتوى النموذج غير صالح.</value></data>
+  <data name="ErrorLabelCodeUnavailable" xml:space="preserve"><value>تعذر إصدار رمز ملصق. حاول مرة أخرى.</value></data>
+  <data name="ErrorLabelNotFound" xml:space="preserve"><value>لم يتم العثور على الملصق.</value></data>
+  <data name="ErrorMemberNotFound" xml:space="preserve"><value>لم يتم العثور على العضو في هذا القسم.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>لست عضوًا نشطًا في هذا القسم.</value></data>
+  <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>ليس لديك تكليف في هذه الحراسة لقبوله.</value></data>
+  <data name="ErrorNotWatcher" xml:space="preserve"><value>لا يمكن القيام بذلك إلا لحارس في هذه الحراسة.</value></data>
+  <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>لا يمكن أن يكون منفذ الأعمال الساخنة هو حارس الحريق.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>ليست لديك صلاحية إدارة الحماية من الحريق.</value></data>
+  <data name="ErrorPermitHasWatch" xml:space="preserve"><value>لهذا التصريح حراسة حريق بالفعل.</value></data>
+  <data name="ErrorPermitNotFound" xml:space="preserve"><value>لم يتم العثور على التصريح.</value></data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve"><value>يتطلب هذا Readiness Pro.</value></data>
+  <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>موعد الإعادة المتوقعة إلى الخدمة يسبق البدء المخطط.</value></data>
+  <data name="ErrorRoleNotFound" xml:space="preserve"><value>لم يتم العثور على الدور.</value></data>
+  <data name="ErrorScanRequired" xml:space="preserve"><value>امسح كل نقطة تفتيش ذات ملصق في هذه الجولة.</value></data>
+  <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>يجب أن يكون بدء الحراسة خلال آخر 24 ساعة وألا يكون في المستقبل.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>أحد الحقول النصية طويل جدًا.</value></data>
+  <data name="ErrorThresholdInvalid" xml:space="preserve"><value>يجب أن يكون الحد أكبر من 0 وألا يتجاوز 24 ساعة.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>عناصر كثيرة جدًا في طلب واحد.</value></data>
+  <data name="ErrorTooManyLabels" xml:space="preserve"><value>لدى هذا العنصر بالفعل الحد الأقصى المسموح به من الملصقات.</value></data>
+  <data name="ErrorWatchClosed" xml:space="preserve"><value>الحراسة مغلقة.</value></data>
+  <data name="ErrorWatchNotFinished" xml:space="preserve"><value>لا يمكن إغلاق الحراسة قبل انتهاء فترة المراقبة.</value></data>
+  <data name="ErrorWatchNotFound" xml:space="preserve"><value>لم يتم العثور على الحراسة.</value></data>
+  <data name="ErrorWatchTypeNotFound" xml:space="preserve"><value>لم يتم العثور على نوع الحراسة أو أنه غير نشط.</value></data>
+  <data name="ErrorWatchTypeTimesInvalid" xml:space="preserve"><value>تحقق من أوقات نوع الحراسة: جولة كل 5 إلى 240 دقيقة، ومهلة سماح حتى 60، ومستويات من 1 إلى 120.</value></data>
+  <data name="ErrorWorkOrdersUnavailable" xml:space="preserve"><value>أوامر العمل غير متاحة.</value></data>
+  <data name="ImpairmentKindPlanned" xml:space="preserve"><value>مخطط</value></data>
+  <data name="ImpairmentKindEmergency" xml:space="preserve"><value>طارئ</value></data>
+  <data name="ImpairmentStatePlanned" xml:space="preserve"><value>مخطط</value></data>
+  <data name="ImpairmentStateActive" xml:space="preserve"><value>خارج الخدمة</value></data>
+  <data name="ImpairmentStateSuspended" xml:space="preserve"><value>في الخدمة مؤقتًا</value></data>
+  <data name="ImpairmentStateRestored" xml:space="preserve"><value>أُعيد إلى الخدمة</value></data>
+  <data name="ImpairmentStateCancelled" xml:space="preserve"><value>ملغى</value></data>
+  <data name="SystemSprinklerZone" xml:space="preserve"><value>منطقة رشاشات</value></data>
+  <data name="SystemSprinklerRiser" xml:space="preserve"><value>صاعد رشاشات</value></data>
+  <data name="SystemFireAlarm" xml:space="preserve"><value>إنذار الحريق</value></data>
+  <data name="SystemFirePump" xml:space="preserve"><value>مضخة الحريق</value></data>
+  <data name="SystemStandpipe" xml:space="preserve"><value>شبكة الخراطيم الرأسية</value></data>
+  <data name="SystemSpecialSuppression" xml:space="preserve"><value>إطفاء خاص</value></data>
+  <data name="SystemDetection" xml:space="preserve"><value>الكشف</value></data>
+  <data name="SystemFireDoors" xml:space="preserve"><value>أبواب مقاومة للحريق</value></data>
+  <data name="SystemWaterSupply" xml:space="preserve"><value>إمداد المياه</value></data>
+  <data name="SystemOther" xml:space="preserve"><value>أخرى</value></data>
+  <data name="MeasureNone" xml:space="preserve"><value>لم يُسجل</value></data>
+  <data name="MeasureFireWatch" xml:space="preserve"><value>حراسة الحريق</value></data>
+  <data name="MeasureEvacuation" xml:space="preserve"><value>الإخلاء</value></data>
+  <data name="MeasureOtherApproved" xml:space="preserve"><value>إجراء معتمد آخر</value></data>
+  <data name="PrecautionHotWorkProhibited" xml:space="preserve"><value>حظر الأعمال الساخنة في المنطقة</value></data>
+  <data name="PrecautionExtraExtinguishers" xml:space="preserve"><value>وضع طفايات إضافية</value></data>
+  <data name="PrecautionStandbyHose" xml:space="preserve"><value>خط خرطوم احتياطي</value></data>
+  <data name="PrecautionOccupantsNotified" xml:space="preserve"><value>إبلاغ شاغلي المبنى</value></data>
+  <data name="PrecautionAreaPatrolled" xml:space="preserve"><value>دوريات في المنطقة</value></data>
+  <data name="PrecautionValvesTagged" xml:space="preserve"><value>وضع بطاقات على الصمامات والوصلات</value></data>
+  <data name="PrecautionCombustiblesLimited" xml:space="preserve"><value>تقليل المواد القابلة للاحتراق</value></data>
+  <data name="PartyFireDepartment" xml:space="preserve"><value>إدارة الإطفاء أو AHJ</value></data>
+  <data name="PartyInsurer" xml:space="preserve"><value>شركة التأمين</value></data>
+  <data name="PartyAlarmMonitoring" xml:space="preserve"><value>شركة مراقبة الإنذار</value></data>
+  <data name="PartyInternal" xml:space="preserve"><value>داخلي (الإدارة، السلامة)</value></data>
+  <data name="PartyOccupants" xml:space="preserve"><value>شاغلو المبنى</value></data>
+  <data name="PhaseShutOff" xml:space="preserve"><value>الإيقاف</value></data>
+  <data name="PhaseRestoration" xml:space="preserve"><value>الإعادة إلى الخدمة</value></data>
+  <data name="MethodPhone" xml:space="preserve"><value>الهاتف</value></data>
+  <data name="MethodEmail" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="MethodInPerson" xml:space="preserve"><value>شخصيًا</value></data>
+  <data name="MethodPortal" xml:space="preserve"><value>بوابة إلكترونية</value></data>
+  <data name="MethodRadio" xml:space="preserve"><value>اللاسلكي</value></data>
+  <data name="MethodOther" xml:space="preserve"><value>أخرى</value></data>
+  <data name="WatchKindPostHotWork" xml:space="preserve"><value>بعد الأعمال الساخنة</value></data>
+  <data name="WatchKindImpairment" xml:space="preserve"><value>تعطيل</value></data>
+  <data name="WatchKindStandby" xml:space="preserve"><value>استعداد</value></data>
+  <data name="WatchSourceStandalone" xml:space="preserve"><value>مستقلة</value></data>
+  <data name="WatchSourcePermit" xml:space="preserve"><value>تصريح أعمال ساخنة</value></data>
+  <data name="WatchSourceImpairment" xml:space="preserve"><value>تعطيل</value></data>
+  <data name="WatchSourceCall" xml:space="preserve"><value>بلاغ</value></data>
+  <data name="WatchStateActive" xml:space="preserve"><value>نشطة</value></data>
+  <data name="WatchStateClosed" xml:space="preserve"><value>مغلقة</value></data>
+  <data name="WatchStateCancelled" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="RoundMethodScan" xml:space="preserve"><value>المسح</value></data>
+  <data name="RoundMethodGps" xml:space="preserve"><value>GPS</value></data>
+  <data name="RoundMethodAttestation" xml:space="preserve"><value>إقرار</value></data>
+  <data name="EventStarted" xml:space="preserve"><value>بدأت الحراسة</value></data>
+  <data name="EventRoundMissed" xml:space="preserve"><value>فاتت جولة</value></data>
+  <data name="EventEscalated" xml:space="preserve"><value>أُرسل تصعيد</value></data>
+  <data name="EventHandoverOffered" xml:space="preserve"><value>عُرض التسليم</value></data>
+  <data name="EventHandoverAccepted" xml:space="preserve"><value>قُبل التسليم</value></data>
+  <data name="EventWatcherAssigned" xml:space="preserve"><value>عُيّن حارس</value></data>
+  <data name="EventWatcherAccepted" xml:space="preserve"><value>قبل الحارس</value></data>
+  <data name="EventClosed" xml:space="preserve"><value>أُغلقت الحراسة</value></data>
+  <data name="EventCancelled" xml:space="preserve"><value>أُلغيت الحراسة</value></data>
+  <data name="EventIssueReported" xml:space="preserve"><value>أُبلغ عن مشكلة</value></data>
+  <data name="EvidencePdf" xml:space="preserve">
+    <value>ملف PDF للأدلة</value>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>تصدير CSV</value>
+  </data>
+  <data name="EvidenceReport" xml:space="preserve">
+    <value>أدلة الحماية من الحريق</value>
+  </data>
+  <data name="GeneratedAt" xml:space="preserve">
+    <value>تاريخ الإنشاء: {0}</value>
+  </data>
+  <data name="MrTitle" xml:space="preserve">
+    <value>تقرير إدارة ERT</value>
+  </data>
+  <data name="MrChecks" xml:space="preserve">
+    <value>فحوصات الجاهزية</value>
+  </data>
+  <data name="MrChecksExpected" xml:space="preserve">
+    <value>الفحوصات المستحقة</value>
+  </data>
+  <data name="MrChecksDone" xml:space="preserve">
+    <value>الفحوصات المنجزة</value>
+  </data>
+  <data name="MrChecksMissed" xml:space="preserve">
+    <value>الفحوصات الفائتة</value>
+  </data>
+  <data name="MrWorkOrders" xml:space="preserve">
+    <value>أوامر العمل</value>
+  </data>
+  <data name="MrWorkOrdersOpen" xml:space="preserve">
+    <value>أوامر العمل المفتوحة</value>
+  </data>
+  <data name="MrWorkOrdersOverdue" xml:space="preserve">
+    <value>أوامر العمل المتأخرة</value>
+  </data>
+  <data name="MrPreventiveOnTime" xml:space="preserve">
+    <value>الصيانة الوقائية في موعدها</value>
+  </data>
+  <data name="MrFireProtection" xml:space="preserve">
+    <value>حالات التعطيل وحراسات الحريق</value>
+  </data>
+  <data name="MrImpairmentsOpened" xml:space="preserve">
+    <value>حالات التعطيل التي بدأت</value>
+  </data>
+  <data name="MrImpairmentsRestored" xml:space="preserve">
+    <value>حالات التعطيل المعادة إلى الخدمة</value>
+  </data>
+  <data name="MrWatchesClosed" xml:space="preserve">
+    <value>حراسات الحريق المغلقة</value>
+  </data>
+  <data name="MrRoundsRecorded" xml:space="preserve">
+    <value>الجولات المسجلة</value>
+  </data>
+  <data name="MrRoundsMissed" xml:space="preserve">
+    <value>الجولات الفائتة</value>
+  </data>
+  <data name="MrEquipment" xml:space="preserve">
+    <value>صيانة المعدات</value>
+  </data>
+  <data name="MrEquipmentDueSoon" xml:space="preserve">
+    <value>صيانة تستحق قريبًا</value>
+  </data>
+  <data name="MrEquipmentOverdue" xml:space="preserve">
+    <value>صيانة متأخرة</value>
+  </data>
+  <data name="MrEquipmentFailed" xml:space="preserve">
+    <value>فاشلة أو مفقودة</value>
+  </data>
+  <data name="MrFooter" xml:space="preserve">
+    <value>أعداد فقط. افتح Resgrid لمعرفة الأسماء والتفاصيل. تعني الشرطة أن القيمة غير متاحة لك أو غير مفعلة.</value>
+  </data>
+  <data name="IndustrialTemplateName" xml:space="preserve">
+    <value>الاستجابة الصناعية</value>
+  </data>
+  <data name="IndustrialTemplateDescription" xml:space="preserve">
+    <value>الحماية من الحريق وفحوصات الجاهزية وصيانة المعدات وأوامر العمل والشهادات في صفحة واحدة.</value>
+  </data>
+  <data name="AddIndustrialDashboard" xml:space="preserve">
+    <value>إضافة لوحة المعلومات الصناعية</value>
+  </data>
+  <data name="IndustrialTemplateAdded" xml:space="preserve">
+    <value>تمت إضافة قالب لوحة المعلومات</value>
+  </data>
+</root>

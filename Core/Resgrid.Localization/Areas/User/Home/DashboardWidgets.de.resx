@@ -4070,4 +4070,55 @@
     <value>Workforce Pro</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="W.fireProtection.status.Title" xml:space="preserve">
+    <value>Brandschutz</value>
+  </data>
+  <data name="W.fireProtection.status.Description" xml:space="preserve">
+    <value>Außer Betrieb befindliche Brandschutzanlagen, Außerbetriebnahmen, die eine Maßnahme benötigen, sowie laufende oder überfällige Brandwachen.</value>
+  </data>
+  <data name="W.fireProtection.status.Empty" xml:space="preserve">
+    <value>Keine Außerbetriebnahme oder Brandwache ist offen.</value>
+  </data>
+  <data name="W.fireProtection.status.OpenBoard" xml:space="preserve">
+    <value>Brandschutz öffnen</value>
+  </data>
+  <data name="W.fireProtection.status.ImpairedSystems" xml:space="preserve">
+    <value>Anlagen außer Betrieb</value>
+  </data>
+  <data name="W.fireProtection.status.NeedsMeasure" xml:space="preserve">
+    <value>Maßnahme nötig</value>
+  </data>
+  <data name="W.fireProtection.status.ActiveWatches" xml:space="preserve">
+    <value>Brandwachen</value>
+  </data>
+  <data name="W.fireProtection.status.OverdueWatches" xml:space="preserve">
+    <value>Rundgänge überfällig</value>
+  </data>
+  <data name="W.fireProtection.status.NoWatcher" xml:space="preserve">
+    <value>{0} ohne Wachposten</value>
+  </data>
+  <data name="W.fireProtection.status.Mine" xml:space="preserve">
+    <value>{0} Ihnen zugewiesen</value>
+  </data>
+  <data name="W.equipment.due.Title" xml:space="preserve">
+    <value>Gerätewartung</value>
+  </data>
+  <data name="W.equipment.due.Description" xml:space="preserve">
+    <value>Bald fällige, überfällige und nicht bestandene Wartungen von Feuerlöschern und Ausrüstung am Standort.</value>
+  </data>
+  <data name="W.equipment.due.Empty" xml:space="preserve">
+    <value>Noch keine Geräteklassen.</value>
+  </data>
+  <data name="W.equipment.due.OpenList" xml:space="preserve">
+    <value>Gerätewartung öffnen</value>
+  </data>
+  <data name="W.equipment.due.DueSoon" xml:space="preserve">
+    <value>Bald fällig</value>
+  </data>
+  <data name="W.equipment.due.Overdue" xml:space="preserve">
+    <value>Überfällig</value>
+  </data>
+  <data name="W.equipment.due.Failed" xml:space="preserve">
+    <value>Nicht bestanden</value>
+  </data>
 </root>

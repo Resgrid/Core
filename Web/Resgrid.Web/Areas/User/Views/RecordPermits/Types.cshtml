@@ -2,6 +2,7 @@
 @using Resgrid.Web.Areas.User.Models.Records
 @model RecordPermitTypesView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> L
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> fp
 @{
 	ViewBag.Title = "Resgrid | " + L["PermitTypes"];
 }
@@ -45,6 +46,14 @@
 					<div class="form-group"><label class="col-sm-3 control-label">@L["ValidityDays"]</label><div class="col-sm-9"><input class="form-control" type="number" min="1" asp-for="Editing.DefaultValidityDays" /></div></div>
 					<div class="form-group"><label class="col-sm-3 control-label">@L["FeeAmount"]</label><div class="col-sm-9"><input class="form-control" type="number" step="0.01" asp-for="Editing.FeeAmount" /><span class="help-block">@L["FeeAmountHelp"]</span></div></div>
 					<div class="form-group"><label class="col-sm-3 control-label">@L["ConditionsTemplate"]</label><div class="col-sm-9"><textarea class="form-control" asp-for="Editing.ConditionsTemplate" rows="4" maxlength="4000"></textarea></div></div>
+					@if (Model.WatchTypes.Count > 0)
+					{
+						<div class="form-group"><label class="col-sm-3 control-label" for="Editing_FireWatchTypeId">@fp["HotWorkWatchType"]</label><div class="col-sm-9"><select class="form-control" asp-for="Editing.FireWatchTypeId"><option value="">@fp["NotHotWork"]</option>@foreach (var t in Model.WatchTypes) { <option value="@t.Value" selected="@(t.Value == Model.Editing.FireWatchTypeId)">@t.Text</option> }</select><span class="help-block">@fp["HotWorkWatchTypeHelp"]</span></div></div>
+					}
+					else
+					{
+						<input type="hidden" asp-for="Editing.FireWatchTypeId" />
+					}
 					<div class="form-group"><div class="col-sm-offset-3 col-sm-9"><label class="checkbox-inline"><input type="checkbox" asp-for="Editing.RequiresPlanReview" /> @L["RequiresPlanReview"]</label> <label class="checkbox-inline"><input type="checkbox" asp-for="Editing.IsActive" /> @L["Enabled"]</label></div></div>
 					<div class="form-group"><div class="col-sm-offset-3 col-sm-9"><button class="btn btn-primary"><i class="fa fa-save"></i> @L["Save"]</button></div></div>
 				</form>

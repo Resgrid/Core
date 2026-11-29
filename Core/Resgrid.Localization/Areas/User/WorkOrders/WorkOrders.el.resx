@@ -534,4 +534,8 @@
     <value>Υδραυλική δοκιμή (12ετής)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Παλαιότερη αστοχία λίστας ελέγχου επιλύθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

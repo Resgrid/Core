@@ -1,0 +1,36 @@
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.AssetLifecycle.AssetLifecycle> L
+@*
+    Heading of the equipment service pages (Industrial ERT G6, Readiness Pro). ViewData["Title"] heading, ViewData["Subtitle"],
+    ViewData["Parent"] (class name) with ViewData["ParentId"], ViewData["AssetError"] a refused command's message.
+*@
+@{
+    var moduleName = L["EquipmentService"].Value;
+    var title = (string)ViewData["Title"] ?? moduleName;
+    var subtitle = (string)ViewData["Subtitle"];
+    var parent = (string)ViewData["Parent"];
+    var parentId = (string)ViewData["ParentId"];
+    var error = (string)ViewData["AssetError"];
+}
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            @if (title == moduleName)
+            {
+                <li class="active"><strong>@moduleName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="AssetLifecycle" asp-action="Index" asp-route-area="User">@moduleName</a></li>
+                @if (!string.IsNullOrEmpty(parent)) { <li><a asp-controller="AssetLifecycle" asp-action="Class" asp-route-id="@parentId" asp-route-area="User">@parent</a></li> }
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle)) { <small class="text-muted">@subtitle</small> }
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger m-t-sm" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @error</div>
+}

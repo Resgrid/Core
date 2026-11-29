@@ -1,0 +1,20 @@
+@model Resgrid.Model.Readiness.AssetRequirementInput
+@using Resgrid.Model.Readiness
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.AssetLifecycle.AssetLifecycle> L
+@{ var prefix = "r" + (Model.Id ?? "new").Replace("-", ""); }
+<form asp-action="SaveRequirement" method="post" class="m-t-sm">
+    <input type="hidden" name="Id" value="@Model.Id" />
+    <input type="hidden" name="AssetClassId" value="@Model.AssetClassId" />
+    <div class="form-group"><label for="@(prefix)Name">@L["Name"]</label><input name="Name" id="@(prefix)Name" value="@Model.Name" class="form-control input-sm" maxlength="200" required /></div>
+    <div class="form-group"><label for="@(prefix)Code">@L["Code"]</label><input name="Code" id="@(prefix)Code" value="@Model.Code" class="form-control input-sm" maxlength="32" /><span class="help-block">@L["CodeHelp"]</span></div>
+    <div class="form-group form-inline">
+        <label for="@(prefix)Interval">@L["Interval"]</label>
+        <input name="Interval" id="@(prefix)Interval" type="number" min="1" max="400" value="@Model.Interval" class="form-control input-sm" style="width: 80px" />
+        <select name="IntervalUnit" class="form-control input-sm" aria-label="@L["Interval"]">@foreach (var unit in Enum.GetValues<AssetIntervalUnit>()) { <option value="@unit" selected="@(Model.IntervalUnit == unit)">@L["Unit" + unit]</option> }</select>
+    </div>
+    <div class="form-group"><label for="@(prefix)Basis">@L["Basis"]</label><select name="Basis" id="@(prefix)Basis" class="form-control input-sm">@foreach (var basis in Enum.GetValues<AssetDueBasis>()) { <option value="@basis" selected="@(Model.Basis == basis)">@L["Basis" + basis]</option> }</select></div>
+    <div class="form-group"><label for="@(prefix)Performer">@L["Performer"]</label><select name="Performer" id="@(prefix)Performer" class="form-control input-sm">@foreach (var performer in Enum.GetValues<AssetServicePerformer>()) { <option value="@performer" selected="@(Model.Performer == performer)">@L["Performer" + performer]</option> }</select></div>
+    <div class="form-group"><label for="@(prefix)LeadDays">@L["LeadDays"]</label><input name="LeadDays" id="@(prefix)LeadDays" type="number" min="0" max="365" value="@Model.LeadDays" class="form-control input-sm" /></div>
+    <div class="checkbox"><label><input type="checkbox" name="IsActive" value="true" checked="@Model.IsActive" /> @L["Active"]</label><input type="hidden" name="IsActive" value="false" /></div>
+    <button type="submit" class="btn btn-primary btn-xs">@L["Save"]</button>
+</form>

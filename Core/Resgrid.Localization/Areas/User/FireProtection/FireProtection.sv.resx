@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="FireProtection" xml:space="preserve"><value>Brandskydd</value></data>
+  <data name="Board" xml:space="preserve"><value>Tavla</value></data>
+  <data name="BoardSubtitle" xml:space="preserve"><value>Brandskyddsanläggningar ur drift och pågående brandbevakningar</value></data>
+  <data name="Impairments" xml:space="preserve"><value>Urdrifttagningar</value></data>
+  <data name="ImpairmentsSubtitle" xml:space="preserve"><value>Brandskyddsanläggningar ur drift, med tid ur drift, märklappar och aviseringar</value></data>
+  <data name="Watches" xml:space="preserve"><value>Brandbevakningar</value></data>
+  <data name="WatchesSubtitle" xml:space="preserve"><value>Brandbevakningar med tidsatta ronder efter heta arbeten, under urdrifttagningar och i beredskap</value></data>
+  <data name="WatchTypes" xml:space="preserve"><value>Bevakningstyper</value></data>
+  <data name="WatchTypesSubtitle" xml:space="preserve"><value>Förinställningar för varaktighet, efterkontroll, rondintervall och eskaleringssteg</value></data>
+  <data name="WatchTypesHelp" xml:space="preserve"><value>Efter heta arbeten: NFPA 51B (2019) kräver brandbevakning i minst 60 minuter efter att arbetet avslutats; försäkringsbolag som FM Global lägger till 3 timmars efterkontroll. En brandbevakning vid urdrifttagning har inget fast slut: den pågår tills någon avslutar den.</value></data>
+  <data name="CheckpointLabels" xml:space="preserve"><value>Kontrollpunktsetiketter</value></data>
+  <data name="CheckpointLabelsSubtitle" xml:space="preserve"><value>QR-etiketter placerade längs en bevakningsrutt; att skanna en visar att brandvakten var där</value></data>
+  <data name="CheckpointLabelsHelp" xml:space="preserve"><value>Skriv ut etiketterna och sätt upp dem vid varje kontrollpunkt. En etikett öppnas bara för inloggade medlemmar i din avdelning.</value></data>
+  <data name="ActiveImpairments" xml:space="preserve"><value>Aktiva urdrifttagningar</value></data>
+  <data name="ImpairedSystems" xml:space="preserve"><value>Anläggningar ur drift</value></data>
+  <data name="OverThreshold" xml:space="preserve"><value>Över gränsvärdet</value></data>
+  <data name="OverdueWatches" xml:space="preserve"><value>Försenade brandbevakningar</value></data>
+  <data name="MyWatches" xml:space="preserve"><value>Mina brandbevakningar</value></data>
+  <data name="RoundOverdue" xml:space="preserve"><value>Rond försenad</value></data>
+  <data name="NextRoundDue" xml:space="preserve"><value>Nästa rond</value></data>
+  <data name="OpenImpairments" xml:space="preserve"><value>Öppna urdrifttagningar</value></data>
+  <data name="AllImpairments" xml:space="preserve"><value>Alla urdrifttagningar</value></data>
+  <data name="NewImpairment" xml:space="preserve"><value>Ny urdrifttagning</value></data>
+  <data name="EmergencyImpairment" xml:space="preserve"><value>Akut urdrifttagning</value></data>
+  <data name="EditImpairment" xml:space="preserve"><value>Redigera urdrifttagning</value></data>
+  <data name="NoOpenImpairments" xml:space="preserve"><value>Ingen brandskyddsanläggning är ur drift.</value></data>
+  <data name="NoImpairments" xml:space="preserve"><value>Inga urdrifttagningar registrerade.</value></data>
+  <data name="Impairment" xml:space="preserve"><value>Urdrifttagning</value></data>
+  <data name="State" xml:space="preserve"><value>Status</value></data>
+  <data name="Systems" xml:space="preserve"><value>Anläggningar</value></data>
+  <data name="OutOfService24h" xml:space="preserve"><value>Ur drift (24 tim)</value></data>
+  <data name="OutOfServiceTotal" xml:space="preserve"><value>Ur drift totalt</value></data>
+  <data name="HoursValue" xml:space="preserve"><value>{0} tim</value></data>
+  <data name="MinutesValue" xml:space="preserve"><value>{0} min</value></data>
+  <data name="MeasureRequired" xml:space="preserve"><value>Åtgärd krävs</value></data>
+  <data name="OverThresholdLabel" xml:space="preserve"><value>Över gränsvärde</value></data>
+  <data name="ActiveWatches" xml:space="preserve"><value>Aktiva brandbevakningar</value></data>
+  <data name="AllWatches" xml:space="preserve"><value>Alla brandbevakningar</value></data>
+  <data name="StartWatch" xml:space="preserve"><value>Starta brandbevakning</value></data>
+  <data name="StartWatchSubtitle" xml:space="preserve"><value>En fristående brandbevakning; för bevakning efter heta arbeten startar du den från tillståndet</value></data>
+  <data name="NoActiveWatches" xml:space="preserve"><value>Ingen brandbevakning pågår.</value></data>
+  <data name="NoWatches" xml:space="preserve"><value>Inga brandbevakningar registrerade.</value></data>
+  <data name="Watch" xml:space="preserve"><value>Brandbevakning</value></data>
+  <data name="Watchers" xml:space="preserve"><value>Brandvakter</value></data>
+  <data name="NoWatcher" xml:space="preserve"><value>Ingen brandvakt</value></data>
+  <data name="MonitoringDone" xml:space="preserve"><value>Inga fler ronder planerade</value></data>
+  <data name="ShowOpenOnly" xml:space="preserve"><value>Visa bara öppna</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Visa alla</value></data>
+  <data name="Kind" xml:space="preserve"><value>Art</value></data>
+  <data name="TagNumber" xml:space="preserve"><value>Märklappsnummer</value></data>
+  <data name="TagNumberHelp" xml:space="preserve"><value>Numret på den röda märklappen eller försäkringsbolagets tillstånd på märklapparna vid varje sektionsventil och räddningstjänstens anslutning.</value></data>
+  <data name="StartedOn" xml:space="preserve"><value>Startad</value></data>
+  <data name="Previous" xml:space="preserve"><value>Föregående</value></data>
+  <data name="Next" xml:space="preserve"><value>Nästa</value></data>
+  <data name="ImpairmentDetails" xml:space="preserve"><value>Urdrifttagning</value></data>
+  <data name="EmergencyHelp" xml:space="preserve"><value>En akut urdrifttagning gäller från det ögonblick du sparar den. Meddela räddningstjänsten, larmföretaget och försäkringsbolaget så snart du kan.</value></data>
+  <data name="Title" xml:space="preserve"><value>Titel</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Sprinklerstigarledning 2 avstängd för ventilreparation</value></data>
+  <data name="Area" xml:space="preserve"><value>Område</value></data>
+  <data name="AreaPlaceholder" xml:space="preserve"><value>Byggnad, våning eller zon</value></data>
+  <data name="Coordinator" xml:space="preserve"><value>Samordnare för urdrifttagningen</value></data>
+  <data name="CoordinatorHelp" xml:space="preserve"><value>Den person som ansvarar för urdrifttagningen tills anläggningen är i drift igen.</value></data>
+  <data name="PlannedStartOn" xml:space="preserve"><value>Planerad start</value></data>
+  <data name="ExpectedRestoreOn" xml:space="preserve"><value>Förväntad återställning</value></data>
+  <data name="ThresholdHours" xml:space="preserve"><value>Gränsvärde (timmar per 24 tim)</value></data>
+  <data name="ThresholdHelp" xml:space="preserve"><value>NFPA 25 kräver brandbevakning, utrymning eller annan godkänd åtgärd när en anläggning är ur drift mer än 10 timmar under 24 timmar. Chefer och samordnaren larmas när summan når detta värde.</value></data>
+  <data name="Precautions" xml:space="preserve"><value>Försiktighetsåtgärder</value></data>
+  <data name="StartNow" xml:space="preserve"><value>Ur drift nu</value></data>
+  <data name="StartNowHelp" xml:space="preserve"><value>Startar tiden ur drift när du sparar. En planerad urdrifttagning godkänns samtidigt av dig.</value></data>
+  <data name="SystemsOutOfService" xml:space="preserve"><value>Anläggningar ur drift</value></data>
+  <data name="SystemsHelp" xml:space="preserve"><value>Varje anläggning som är ur drift, med det namn den har på plats. Länka inventarieobjektet när anläggningen följs i Inventarier.</value></data>
+  <data name="SystemType" xml:space="preserve"><value>Anläggning</value></data>
+  <data name="SystemLabel" xml:space="preserve"><value>Namn på plats</value></data>
+  <data name="SystemLabelPlaceholder" xml:space="preserve"><value>Stigarledning 2, zon 4 norr</value></data>
+  <data name="InventoryAssetId" xml:space="preserve"><value>Inventarieobjekt</value></data>
+  <data name="Save" xml:space="preserve"><value>Spara</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Avbryt</value></data>
+  <data name="Edit" xml:space="preserve"><value>Redigera</value></data>
+  <data name="NeedsMeasureAlert" xml:space="preserve"><value>Ur drift {0} tim under de senaste 24 timmarna, över gränsvärdet på {1} tim, och ingen åtgärd är registrerad. Starta en brandbevakning eller registrera en annan åtgärd.</value></data>
+  <data name="ReachesThresholdAt" xml:space="preserve"><value>Om anläggningen förblir ur drift når urdrifttagningen sitt gränsvärde {0}.</value></data>
+  <data name="Authorized" xml:space="preserve"><value>Godkänd</value></data>
+  <data name="NotYet" xml:space="preserve"><value>Inte än</value></data>
+  <data name="RestoredOn" xml:space="preserve"><value>Återställd</value></data>
+  <data name="RestorationTested" xml:space="preserve"><value>provad</value></data>
+  <data name="Measure" xml:space="preserve"><value>Åtgärd</value></data>
+  <data name="FireWatch" xml:space="preserve"><value>Brandbevakning</value></data>
+  <data name="StartImpairmentWatch" xml:space="preserve"><value>Starta brandbevakning för urdrifttagning</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>Arbetsorder</value></data>
+  <data name="OpenWorkOrder" xml:space="preserve"><value>Öppna arbetsorder</value></data>
+  <data name="CreateRepairWorkOrder" xml:space="preserve"><value>Skapa arbetsorder för reparation</value></data>
+  <data name="RepairWorkOrderTitle" xml:space="preserve"><value>Återställ brandskydd: {0}</value></data>
+  <data name="Authorize" xml:space="preserve"><value>Godkänn</value></data>
+  <data name="TakeOutOfService" xml:space="preserve"><value>Ta ur drift</value></data>
+  <data name="ResumeImpairment" xml:space="preserve"><value>Ur drift igen</value></data>
+  <data name="Suspend" xml:space="preserve"><value>I drift tills vidare</value></data>
+  <data name="SuspendHelp" xml:space="preserve"><value>Anläggningen är i drift igen mellan arbetspassen; tiden ur drift stoppas tills du tar den ur drift igen.</value></data>
+  <data name="RestorationTestedCheck" xml:space="preserve"><value>Prov efter återställning utförda</value></data>
+  <data name="Restore" xml:space="preserve"><value>Återställ</value></data>
+  <data name="CancelImpairment" xml:space="preserve"><value>Avbryt urdrifttagning</value></data>
+  <data name="RecordMeasure" xml:space="preserve"><value>Åtgärd på plats</value></data>
+  <data name="Asset" xml:space="preserve"><value>Inventarieobjekt</value></data>
+  <data name="OutOfServicePeriods" xml:space="preserve"><value>Perioder ur drift</value></data>
+  <data name="NotStarted" xml:space="preserve"><value>Inte ur drift än.</value></data>
+  <data name="Ongoing" xml:space="preserve"><value>pågår</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Aviseringar</value></data>
+  <data name="NotificationsHelp" xml:space="preserve"><value>Meddela räddningstjänsten, larmcentralen, försäkringsbolaget och berörda när anläggningen stängs av och igen när den återställs.</value></data>
+  <data name="Party" xml:space="preserve"><value>Vem</value></data>
+  <data name="Phase" xml:space="preserve"><value>När</value></data>
+  <data name="Method" xml:space="preserve"><value>Hur</value></data>
+  <data name="NotifiedOn" xml:space="preserve"><value>Meddelad</value></data>
+  <data name="ContactName" xml:space="preserve"><value>Kontaktperson</value></data>
+  <data name="Reference" xml:space="preserve"><value>Referens</value></data>
+  <data name="RecordNotification" xml:space="preserve"><value>Registrera avisering</value></data>
+  <data name="NotificationLog" xml:space="preserve"><value>Aviseringslogg</value></data>
+  <data name="ImpairmentWatchTitle" xml:space="preserve"><value>Brandbevakning vid urdrifttagning: {0}</value></data>
+  <data name="PermitWatchTitle" xml:space="preserve"><value>Brandbevakning efter heta arbeten: {0}</value></data>
+  <data name="CallWatchTitle" xml:space="preserve"><value>Brandbevakning efter brand: larm {0}</value></data>
+  <data name="NoWatchTypes" xml:space="preserve"><value>Inga bevakningstyper än. Lägg till förinställningarna eller skapa en.</value></data>
+  <data name="WatchType" xml:space="preserve"><value>Bevakningstyp</value></data>
+  <data name="TypeSummary" xml:space="preserve"><value>bevakning {0} min, efterkontroll {1} min, ronder var {2} min</value></data>
+  <data name="TypeSummaryOpenEnded" xml:space="preserve"><value>utan fast slut, ronder var {0} min</value></data>
+  <data name="TypeSummaryNoMonitoring" xml:space="preserve"><value>bevakning {0} min, ronder var {1} min</value></data>
+  <data name="ClockStartsAt" xml:space="preserve"><value>Bevakningen startar</value></data>
+  <data name="ClockStartsHelp" xml:space="preserve"><value>När de heta arbetena avslutades eller bevakningen började. Tomt betyder nu.</value></data>
+  <data name="HotWorkOperator" xml:space="preserve"><value>Utförare av heta arbeten</value></data>
+  <data name="OperatorHelp" xml:space="preserve"><value>Den som utför de heta arbetena kan inte vara brandvakt.</value></data>
+  <data name="None" xml:space="preserve"><value>Ingen</value></data>
+  <data name="WatchersHelp" xml:space="preserve"><value>Håll ned Ctrl eller Cmd för att välja flera. Varje brandvakt accepterar bevakningen i sin telefon eller här.</value></data>
+  <data name="Checkpoints" xml:space="preserve"><value>Kontrollpunkter</value></data>
+  <data name="NoCheckpointLabels" xml:space="preserve"><value>Inga kontrollpunktsetiketter än.</value></data>
+  <data name="CheckpointsHelp" xml:space="preserve"><value>Kontrollpunkter med etikett i ruttordning; brandvakten skannar var och en under en rond.</value></data>
+  <data name="UnlabelledCheckpoints" xml:space="preserve"><value>Kontrollpunkter utan etikett</value></data>
+  <data name="UnlabelledCheckpointsHelp" xml:space="preserve"><value>En per rad. Brandvakten bekräftar dessa manuellt.</value></data>
+  <data name="RoundOverdueAlert" xml:space="preserve"><value>Ronden som skulle göras {0} är försenad. Eskaleringssteg {1} har skickats.</value></data>
+  <data name="PendingAssignment" xml:space="preserve"><value>Du är tilldelad den här brandbevakningen.</value></data>
+  <data name="AcceptWatch" xml:space="preserve"><value>Acceptera bevakning</value></data>
+  <data name="RecordRound" xml:space="preserve"><value>Registrera en rond</value></data>
+  <data name="RoundCheckpointsHelp" xml:space="preserve"><value>Bocka för varje kontrollpunkt du kontrollerade, eller ange koderna du skannade.</value></data>
+  <data name="ScannedCodes" xml:space="preserve"><value>Skannade etikettkoder</value></data>
+  <data name="ScannedCodesHelp" xml:space="preserve"><value>Koder som är tryckta under QR-koderna, åtskilda med mellanslag.</value></data>
+  <data name="ScanRequiredHelp" xml:space="preserve"><value>Den här bevakningstypen kräver att varje kontrollpunkt med etikett skannas vid varje rond.</value></data>
+  <data name="ObservationAllClear" xml:space="preserve"><value>Allt i ordning</value></data>
+  <data name="ObservationIssueFound" xml:space="preserve"><value>Problem upptäckt</value></data>
+  <data name="RecordRoundButton" xml:space="preserve"><value>Registrera rond</value></data>
+  <data name="RoundLog" xml:space="preserve"><value>Rondlogg</value></data>
+  <data name="NoRounds" xml:space="preserve"><value>Inga ronder registrerade än.</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Planerad</value></data>
+  <data name="PerformedOn" xml:space="preserve"><value>Utförd</value></data>
+  <data name="PerformedBy" xml:space="preserve"><value>Av</value></data>
+  <data name="RoundMethod" xml:space="preserve"><value>Metod</value></data>
+  <data name="Observation" xml:space="preserve"><value>Iakttagelse</value></data>
+  <data name="Late" xml:space="preserve"><value>Sen</value></data>
+  <data name="RecordedOffline" xml:space="preserve"><value>Registrerad offline</value></data>
+  <data name="WatchLog" xml:space="preserve"><value>Bevakningslogg</value></data>
+  <data name="StepValue" xml:space="preserve"><value>steg {0}</value></data>
+  <data name="RecipientsValue" xml:space="preserve"><value>{0} meddelade</value></data>
+  <data name="WatchDetails" xml:space="preserve"><value>Bevakning</value></data>
+  <data name="Source" xml:space="preserve"><value>Startad från</value></data>
+  <data name="OpenPermit" xml:space="preserve"><value>Öppna tillstånd</value></data>
+  <data name="OpenImpairment" xml:space="preserve"><value>Öppna urdrifttagning</value></data>
+  <data name="OpenCall" xml:space="preserve"><value>Öppna larm</value></data>
+  <data name="WatchEndsAt" xml:space="preserve"><value>Bevakningen slutar</value></data>
+  <data name="OpenEnded" xml:space="preserve"><value>Utan fast slut</value></data>
+  <data name="MonitoringEndsAt" xml:space="preserve"><value>Efterkontrollen slutar</value></data>
+  <data name="RoundInterval" xml:space="preserve"><value>Rondintervall (minuter)</value></data>
+  <data name="Rounds" xml:space="preserve"><value>Ronder</value></data>
+  <data name="MissedCount" xml:space="preserve"><value>{0} missade</value></data>
+  <data name="ClosedOn" xml:space="preserve"><value>Avslutad</value></data>
+  <data name="CloseWatch" xml:space="preserve"><value>Avsluta bevakning</value></data>
+  <data name="CloseAfterMonitoring" xml:space="preserve"><value>Bevakningen kan avslutas när efterkontrollperioden är slut.</value></data>
+  <data name="CancelWatch" xml:space="preserve"><value>Avbryt bevakning</value></data>
+  <data name="Accepted" xml:space="preserve"><value>accepterad</value></data>
+  <data name="AwaitingAcceptance" xml:space="preserve"><value>väntar på accept</value></data>
+  <data name="HandoverFrom" xml:space="preserve"><value>överlämning från {0}</value></data>
+  <data name="Member" xml:space="preserve"><value>Medlem</value></data>
+  <data name="HandOver" xml:space="preserve"><value>Lämna över</value></data>
+  <data name="AssignWatcher" xml:space="preserve"><value>Tilldela brandvakt</value></data>
+  <data name="AddPresets" xml:space="preserve"><value>Lägg till förinställningar</value></data>
+  <data name="AddPresetsHelp" xml:space="preserve"><value>Lägger till bevakningstyperna efter heta arbeten, urdrifttagning och beredskap.</value></data>
+  <data name="NewWatchType" xml:space="preserve"><value>Ny bevakningstyp</value></data>
+  <data name="Name" xml:space="preserve"><value>Namn</value></data>
+  <data name="WatchMinutes" xml:space="preserve"><value>Bevakning (minuter)</value></data>
+  <data name="WatchMinutesHelp" xml:space="preserve"><value>0 ger en bevakning utan fast slut som pågår tills den avslutas.</value></data>
+  <data name="MonitoringMinutes" xml:space="preserve"><value>Efterkontroll (minuter)</value></data>
+  <data name="MonitoringMinutesHelp" xml:space="preserve"><value>Ytterligare ronder efter bevakningen, innan den kan avslutas.</value></data>
+  <data name="GraceMinutes" xml:space="preserve"><value>Tolerans (minuter)</value></data>
+  <data name="GraceHelp" xml:space="preserve"><value>Hur sen en rond får vara innan den räknas som missad.</value></data>
+  <data name="StepMinutes" xml:space="preserve"><value>Minuter mellan eskaleringssteg</value></data>
+  <data name="StepHelp" xml:space="preserve"><value>Varje ytterligare steg skickas så här länge efter det föregående medan ronden fortfarande är missad.</value></data>
+  <data name="RequireScan" xml:space="preserve"><value>Ronder måste skanna varje kontrollpunkt med etikett</value></data>
+  <data name="Active" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Yes" xml:space="preserve"><value>Ja</value></data>
+  <data name="No" xml:space="preserve"><value>Nej</value></data>
+  <data name="EscalationLadder" xml:space="preserve"><value>Eskaleringssteg</value></data>
+  <data name="EscalationHelp" xml:space="preserve"><value>När en rond missas larmas först brandvakterna, sedan arbetsledaren, sedan ledningen eller kontrollrummet, sedan sökgruppen. Tomma steg hoppas över.</value></data>
+  <data name="StepSupervisor" xml:space="preserve"><value>Steg 2: arbetsledare</value></data>
+  <data name="SupervisorRole" xml:space="preserve"><value>Roll för arbetsledare</value></data>
+  <data name="NoRole" xml:space="preserve"><value>Ingen roll</value></data>
+  <data name="StepLead" xml:space="preserve"><value>Steg 3: ledning eller kontrollrum</value></data>
+  <data name="LeadGroup" xml:space="preserve"><value>Ledningsgrupp</value></data>
+  <data name="NoGroup" xml:space="preserve"><value>Ingen grupp</value></data>
+  <data name="StepPage" xml:space="preserve"><value>Steg 4: sökgrupp</value></data>
+  <data name="EscalationChannelsHelp" xml:space="preserve"><value>Larm skickas enligt varje medlems inställningar för push, sms och e-post.</value></data>
+  <data name="NewCheckpointLabel" xml:space="preserve"><value>Ny kontrollpunktsetikett</value></data>
+  <data name="CheckpointPlaceholder" xml:space="preserve"><value>Dörr till pannrummet</value></data>
+  <data name="CreateLabel" xml:space="preserve"><value>Skapa etikett</value></data>
+  <data name="PrintLabels" xml:space="preserve"><value>Skriv ut etiketter</value></data>
+  <data name="QrAlt" xml:space="preserve"><value>QR-kod för etikett</value></data>
+  <data name="Retired" xml:space="preserve"><value>Avvecklad</value></data>
+  <data name="RetireLabel" xml:space="preserve"><value>Avveckla</value></data>
+  <data name="ReadinessProHelp" xml:space="preserve"><value>Brandskydd ingår i Readiness Pro.</value></data>
+  <data name="ScanLabel" xml:space="preserve"><value>Skanna etikett</value></data>
+  <data name="LabelNotFound" xml:space="preserve"><value>Den här etiketten är inte känd i din avdelning.</value></data>
+  <data name="LabelNoAccess" xml:space="preserve"><value>Logga in som medlem i etikettens avdelning för att öppna den.</value></data>
+  <data name="LabelRetired" xml:space="preserve"><value>Den här etiketten har avvecklats.</value></data>
+  <data name="LabelNoPage" xml:space="preserve"><value>Den här etiketten har ingen sida att öppna här. Skanna den i Resgrid-appen.</value></data>
+  <data name="HotWork" xml:space="preserve"><value>Heta arbeten</value></data>
+  <data name="WorkArea" xml:space="preserve"><value>Arbetsområde</value></data>
+  <data name="WorkAreaHelp" xml:space="preserve"><value>Var på anläggningen de heta arbetena utförs.</value></data>
+  <data name="PermitAuthorizer" xml:space="preserve"><value>Tillståndsansvarig</value></data>
+  <data name="WorkCompletedOn" xml:space="preserve"><value>Arbetet avslutat</value></data>
+  <data name="RecordWorkCompleted" xml:space="preserve"><value>Registrera avslutat arbete</value></data>
+  <data name="RecordWorkCompletedHelp" xml:space="preserve"><value>Brandbevakningen efter heta arbeten startar från denna tidpunkt.</value></data>
+  <data name="PermitWatchNeedsModule" xml:space="preserve"><value>Brandbevakningar kräver brandskydd i Readiness Pro.</value></data>
+  <data name="HotWorkWatchType" xml:space="preserve"><value>Brandbevakning för heta arbeten</value></data>
+  <data name="NotHotWork" xml:space="preserve"><value>Inte heta arbeten</value></data>
+  <data name="HotWorkWatchTypeHelp" xml:space="preserve"><value>Tillstånd av den här typen startar denna brandbevakning när arbetet registreras som avslutat.</value></data>
+  <data name="AlertImpairmentTitle" xml:space="preserve"><value>Urdrifttagning av brandskydd</value></data>
+  <data name="AlertImpairmentThreshold" xml:space="preserve"><value>{0}: ur drift {1} tim under de senaste 24 timmarna (gräns {2} tim). Brandbevakning eller annan åtgärd krävs.</value></data>
+  <data name="AlertImpairmentThresholdMeasured" xml:space="preserve"><value>{0}: ur drift {1} tim under de senaste 24 timmarna (gräns {2} tim). En åtgärd är registrerad; kontrollera att den är på plats.</value></data>
+  <data name="AlertWatchTitle" xml:space="preserve"><value>Brandbevakning</value></data>
+  <data name="AlertWatchAssigned" xml:space="preserve"><value>Du är tilldelad brandbevakningen {0}. Öppna den för att acceptera.</value></data>
+  <data name="AlertWatchHandover" xml:space="preserve"><value>En brandvakt lämnar över brandbevakningen {0} till dig. Öppna den för att acceptera.</value></data>
+  <data name="AlertRoundMissedWatcher" xml:space="preserve"><value>Brandbevakning {0}: ronden som skulle göras {1} är försenad. Registrera den nu.</value></data>
+  <data name="AlertRoundMissedEscalation" xml:space="preserve"><value>Brandbevakning {0}: ronden som skulle göras {1} missades (eskaleringssteg {2}). Kontrollera hur det är med brandvakten.</value></data>
+  <data name="AlertWatchIssue" xml:space="preserve"><value>Brandbevakning {0}: brandvakten rapporterade ett problem under en rond.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Begäran kunde inte slutföras.</value></data>
+  <data name="ErrorAlreadyWatcher" xml:space="preserve"><value>Den medlemmen är redan brandvakt för den här bevakningen.</value></data>
+  <data name="ErrorCaptionRequired" xml:space="preserve"><value>En kontrollpunktsetikett behöver en text.</value></data>
+  <data name="ErrorChangedSinceLoaded" xml:space="preserve"><value>Detta har ändrats sedan du öppnade det. Ladda om och försök igen.</value></data>
+  <data name="ErrorCheckpointNotOnWatch" xml:space="preserve"><value>Ingen av de skannade etiketterna är en kontrollpunkt för den här bevakningen.</value></data>
+  <data name="ErrorFireProtectionUnavailable" xml:space="preserve"><value>Brandskydd är inte aktiverat för den här avdelningen.</value></data>
+  <data name="ErrorFutureTime" xml:space="preserve"><value>Tiden kan inte ligga i framtiden.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>Gruppen hittades inte.</value></data>
+  <data name="ErrorImpairmentClosed" xml:space="preserve"><value>Urdrifttagningen är avslutad.</value></data>
+  <data name="ErrorImpairmentNeedsSystem" xml:space="preserve"><value>Lägg till minst en anläggning som är ur drift.</value></data>
+  <data name="ErrorImpairmentNotActive" xml:space="preserve"><value>Urdrifttagningen är inte aktiv.</value></data>
+  <data name="ErrorImpairmentNotAuthorized" xml:space="preserve"><value>En planerad urdrifttagning måste godkännas innan den startar.</value></data>
+  <data name="ErrorImpairmentNotFound" xml:space="preserve"><value>Urdrifttagningen hittades inte.</value></data>
+  <data name="ErrorImpairmentNotPlanned" xml:space="preserve"><value>Detta går bara för en planerad urdrifttagning.</value></data>
+  <data name="ErrorImpairmentNotStartable" xml:space="preserve"><value>Urdrifttagningen kan inte startas nu.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Formulärets innehåll är ogiltigt.</value></data>
+  <data name="ErrorLabelCodeUnavailable" xml:space="preserve"><value>Ingen etikettkod kunde utfärdas. Försök igen.</value></data>
+  <data name="ErrorLabelNotFound" xml:space="preserve"><value>Etiketten hittades inte.</value></data>
+  <data name="ErrorMemberNotFound" xml:space="preserve"><value>Medlemmen hittades inte i den här avdelningen.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Du är inte en aktiv medlem i den här avdelningen.</value></data>
+  <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>Du har ingen tilldelning att acceptera för den här bevakningen.</value></data>
+  <data name="ErrorNotWatcher" xml:space="preserve"><value>Endast en brandvakt för den här bevakningen kan göra detta.</value></data>
+  <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>Utföraren av de heta arbetena kan inte vara brandvakt.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Du har inte behörighet att hantera brandskydd.</value></data>
+  <data name="ErrorPermitHasWatch" xml:space="preserve"><value>Det här tillståndet har redan en brandbevakning.</value></data>
+  <data name="ErrorPermitNotFound" xml:space="preserve"><value>Tillståndet hittades inte.</value></data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve"><value>Detta kräver Readiness Pro.</value></data>
+  <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>Den förväntade återställningen ligger före den planerade starten.</value></data>
+  <data name="ErrorRoleNotFound" xml:space="preserve"><value>Rollen hittades inte.</value></data>
+  <data name="ErrorScanRequired" xml:space="preserve"><value>Skanna varje kontrollpunkt med etikett för den här ronden.</value></data>
+  <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>Bevakningens start måste ligga inom de senaste 24 timmarna och inte i framtiden.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Ett textfält är för långt.</value></data>
+  <data name="ErrorThresholdInvalid" xml:space="preserve"><value>Gränsvärdet måste vara mer än 0 och högst 24 timmar.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>För många poster i en begäran.</value></data>
+  <data name="ErrorTooManyLabels" xml:space="preserve"><value>Den här posten har redan det högsta tillåtna antalet etiketter.</value></data>
+  <data name="ErrorWatchClosed" xml:space="preserve"><value>Bevakningen är avslutad.</value></data>
+  <data name="ErrorWatchNotFinished" xml:space="preserve"><value>Bevakningen kan inte avslutas innan efterkontrollperioden är slut.</value></data>
+  <data name="ErrorWatchNotFound" xml:space="preserve"><value>Bevakningen hittades inte.</value></data>
+  <data name="ErrorWatchTypeNotFound" xml:space="preserve"><value>Bevakningstypen hittades inte eller är inaktiv.</value></data>
+  <data name="ErrorWatchTypeTimesInvalid" xml:space="preserve"><value>Kontrollera bevakningstypens tider: ronder var 5:e till 240:e minut, tolerans upp till 60, steg 1 till 120.</value></data>
+  <data name="ErrorWorkOrdersUnavailable" xml:space="preserve"><value>Arbetsorder är inte tillgängliga.</value></data>
+  <data name="ImpairmentKindPlanned" xml:space="preserve"><value>Planerad</value></data>
+  <data name="ImpairmentKindEmergency" xml:space="preserve"><value>Akut</value></data>
+  <data name="ImpairmentStatePlanned" xml:space="preserve"><value>Planerad</value></data>
+  <data name="ImpairmentStateActive" xml:space="preserve"><value>Ur drift</value></data>
+  <data name="ImpairmentStateSuspended" xml:space="preserve"><value>I drift tills vidare</value></data>
+  <data name="ImpairmentStateRestored" xml:space="preserve"><value>Återställd</value></data>
+  <data name="ImpairmentStateCancelled" xml:space="preserve"><value>Avbruten</value></data>
+  <data name="SystemSprinklerZone" xml:space="preserve"><value>Sprinklersektion</value></data>
+  <data name="SystemSprinklerRiser" xml:space="preserve"><value>Sprinklerstigarledning</value></data>
+  <data name="SystemFireAlarm" xml:space="preserve"><value>Brandlarm</value></data>
+  <data name="SystemFirePump" xml:space="preserve"><value>Brandpump</value></data>
+  <data name="SystemStandpipe" xml:space="preserve"><value>Stigarledning</value></data>
+  <data name="SystemSpecialSuppression" xml:space="preserve"><value>Särskilt släcksystem</value></data>
+  <data name="SystemDetection" xml:space="preserve"><value>Detektering</value></data>
+  <data name="SystemFireDoors" xml:space="preserve"><value>Branddörrar</value></data>
+  <data name="SystemWaterSupply" xml:space="preserve"><value>Vattenförsörjning</value></data>
+  <data name="SystemOther" xml:space="preserve"><value>Övrigt</value></data>
+  <data name="MeasureNone" xml:space="preserve"><value>Ingen registrerad</value></data>
+  <data name="MeasureFireWatch" xml:space="preserve"><value>Brandbevakning</value></data>
+  <data name="MeasureEvacuation" xml:space="preserve"><value>Utrymning</value></data>
+  <data name="MeasureOtherApproved" xml:space="preserve"><value>Annan godkänd åtgärd</value></data>
+  <data name="PrecautionHotWorkProhibited" xml:space="preserve"><value>Heta arbeten förbjudna i området</value></data>
+  <data name="PrecautionExtraExtinguishers" xml:space="preserve"><value>Extra brandsläckare utplacerade</value></data>
+  <data name="PrecautionStandbyHose" xml:space="preserve"><value>Slangledning i beredskap</value></data>
+  <data name="PrecautionOccupantsNotified" xml:space="preserve"><value>Brukare informerade</value></data>
+  <data name="PrecautionAreaPatrolled" xml:space="preserve"><value>Området patrullerat</value></data>
+  <data name="PrecautionValvesTagged" xml:space="preserve"><value>Ventiler och anslutningar märkta</value></data>
+  <data name="PrecautionCombustiblesLimited" xml:space="preserve"><value>Brännbart material begränsat</value></data>
+  <data name="PartyFireDepartment" xml:space="preserve"><value>Räddningstjänst eller AHJ</value></data>
+  <data name="PartyInsurer" xml:space="preserve"><value>Försäkringsbolag</value></data>
+  <data name="PartyAlarmMonitoring" xml:space="preserve"><value>Larmcentral</value></data>
+  <data name="PartyInternal" xml:space="preserve"><value>Internt (ledning, säkerhet)</value></data>
+  <data name="PartyOccupants" xml:space="preserve"><value>Brukare</value></data>
+  <data name="PhaseShutOff" xml:space="preserve"><value>Avstängning</value></data>
+  <data name="PhaseRestoration" xml:space="preserve"><value>Återställning</value></data>
+  <data name="MethodPhone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="MethodEmail" xml:space="preserve"><value>E-post</value></data>
+  <data name="MethodInPerson" xml:space="preserve"><value>Personligen</value></data>
+  <data name="MethodPortal" xml:space="preserve"><value>Webbportal</value></data>
+  <data name="MethodRadio" xml:space="preserve"><value>Kommunikationsradio</value></data>
+  <data name="MethodOther" xml:space="preserve"><value>Annat</value></data>
+  <data name="WatchKindPostHotWork" xml:space="preserve"><value>Efter heta arbeten</value></data>
+  <data name="WatchKindImpairment" xml:space="preserve"><value>Urdrifttagning</value></data>
+  <data name="WatchKindStandby" xml:space="preserve"><value>Beredskap</value></data>
+  <data name="WatchSourceStandalone" xml:space="preserve"><value>Fristående</value></data>
+  <data name="WatchSourcePermit" xml:space="preserve"><value>Tillstånd för heta arbeten</value></data>
+  <data name="WatchSourceImpairment" xml:space="preserve"><value>Urdrifttagning</value></data>
+  <data name="WatchSourceCall" xml:space="preserve"><value>Larm</value></data>
+  <data name="WatchStateActive" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="WatchStateClosed" xml:space="preserve"><value>Avslutad</value></data>
+  <data name="WatchStateCancelled" xml:space="preserve"><value>Avbruten</value></data>
+  <data name="RoundMethodScan" xml:space="preserve"><value>Skanning</value></data>
+  <data name="RoundMethodGps" xml:space="preserve"><value>GPS</value></data>
+  <data name="RoundMethodAttestation" xml:space="preserve"><value>Intygande</value></data>
+  <data name="EventStarted" xml:space="preserve"><value>Bevakning startad</value></data>
+  <data name="EventRoundMissed" xml:space="preserve"><value>Rond missad</value></data>
+  <data name="EventEscalated" xml:space="preserve"><value>Eskalering skickad</value></data>
+  <data name="EventHandoverOffered" xml:space="preserve"><value>Överlämning erbjuden</value></data>
+  <data name="EventHandoverAccepted" xml:space="preserve"><value>Överlämning accepterad</value></data>
+  <data name="EventWatcherAssigned" xml:space="preserve"><value>Brandvakt tilldelad</value></data>
+  <data name="EventWatcherAccepted" xml:space="preserve"><value>Brandvakt accepterade</value></data>
+  <data name="EventClosed" xml:space="preserve"><value>Bevakning avslutad</value></data>
+  <data name="EventCancelled" xml:space="preserve"><value>Bevakning avbruten</value></data>
+  <data name="EventIssueReported" xml:space="preserve"><value>Problem rapporterat</value></data>
+  <data name="EvidencePdf" xml:space="preserve">
+    <value>Underlag (PDF)</value>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>Exportera CSV</value>
+  </data>
+  <data name="EvidenceReport" xml:space="preserve">
+    <value>Underlag för brandskydd</value>
+  </data>
+  <data name="GeneratedAt" xml:space="preserve">
+    <value>Skapad {0}</value>
+  </data>
+  <data name="MrTitle" xml:space="preserve">
+    <value>Ledningsrapport för ERT</value>
+  </data>
+  <data name="MrChecks" xml:space="preserve">
+    <value>Beredskapskontroller</value>
+  </data>
+  <data name="MrChecksExpected" xml:space="preserve">
+    <value>Planerade kontroller</value>
+  </data>
+  <data name="MrChecksDone" xml:space="preserve">
+    <value>Utförda kontroller</value>
+  </data>
+  <data name="MrChecksMissed" xml:space="preserve">
+    <value>Missade kontroller</value>
+  </data>
+  <data name="MrWorkOrders" xml:space="preserve">
+    <value>Arbetsorder</value>
+  </data>
+  <data name="MrWorkOrdersOpen" xml:space="preserve">
+    <value>Öppna arbetsorder</value>
+  </data>
+  <data name="MrWorkOrdersOverdue" xml:space="preserve">
+    <value>Försenade arbetsorder</value>
+  </data>
+  <data name="MrPreventiveOnTime" xml:space="preserve">
+    <value>Förebyggande underhåll i tid</value>
+  </data>
+  <data name="MrFireProtection" xml:space="preserve">
+    <value>Urdrifttagningar och brandbevakningar</value>
+  </data>
+  <data name="MrImpairmentsOpened" xml:space="preserve">
+    <value>Påbörjade urdrifttagningar</value>
+  </data>
+  <data name="MrImpairmentsRestored" xml:space="preserve">
+    <value>Återställda urdrifttagningar</value>
+  </data>
+  <data name="MrWatchesClosed" xml:space="preserve">
+    <value>Avslutade brandbevakningar</value>
+  </data>
+  <data name="MrRoundsRecorded" xml:space="preserve">
+    <value>Registrerade ronder</value>
+  </data>
+  <data name="MrRoundsMissed" xml:space="preserve">
+    <value>Missade ronder</value>
+  </data>
+  <data name="MrEquipment" xml:space="preserve">
+    <value>Utrustningsservice</value>
+  </data>
+  <data name="MrEquipmentDueSoon" xml:space="preserve">
+    <value>Service förfaller snart</value>
+  </data>
+  <data name="MrEquipmentOverdue" xml:space="preserve">
+    <value>Försenad service</value>
+  </data>
+  <data name="MrEquipmentFailed" xml:space="preserve">
+    <value>Underkända eller saknade</value>
+  </data>
+  <data name="MrFooter" xml:space="preserve">
+    <value>Endast antal. Öppna Resgrid för namn och detaljer. Ett streck betyder att värdet inte är tillgängligt för dig eller inte är aktiverat.</value>
+  </data>
+  <data name="IndustrialTemplateName" xml:space="preserve">
+    <value>Industriell insats</value>
+  </data>
+  <data name="IndustrialTemplateDescription" xml:space="preserve">
+    <value>Brandskydd, beredskapskontroller, utrustningsservice, arbetsorder och certifieringar på en sida.</value>
+  </data>
+  <data name="AddIndustrialDashboard" xml:space="preserve">
+    <value>Lägg till industriöversikt</value>
+  </data>
+  <data name="IndustrialTemplateAdded" xml:space="preserve">
+    <value>Översiktsmall tillagd</value>
+  </data>
+</root>

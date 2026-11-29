@@ -18,12 +18,35 @@ namespace Resgrid.Model
 	public static class ProtocolTemplateLibrary
 	{
 		public const string ResourcePrefix = "Resgrid.Model.Protocols.Templates.";
+		/// <summary>G8 CA2: sets written but held for review (Protocols/Templates/Pending/*.json).</summary>
+		public const string PendingResourcePrefix = ResourcePrefix + "Pending.";
 		public const string SourceName = "Resgrid template library";
 
-		private static readonly Lazy<IReadOnlyList<ProtocolExchangeDocument>> Loaded = new Lazy<IReadOnlyList<ProtocolExchangeDocument>>(Load);
+		private static readonly Lazy<IReadOnlyList<ProtocolExchangeDocument>> Loaded = new Lazy<IReadOnlyList<ProtocolExchangeDocument>>(() => Load(ResourcePrefix, PendingResourcePrefix));
+		private static readonly Lazy<IReadOnlyList<ProtocolExchangeDocument>> LoadedPending = new Lazy<IReadOnlyList<ProtocolExchangeDocument>>(() => Load(PendingResourcePrefix, null));
+		private static readonly Lazy<IReadOnlyList<ProtocolExchangeDocument>> LoadedWithUnreviewed = new Lazy<IReadOnlyList<ProtocolExchangeDocument>>(() =>
+			Loaded.Value.Concat(LoadedPending.Value).OrderBy(s => s.Set.Title, StringComparer.OrdinalIgnoreCase).ToList());
 
-		/// <summary>Every set, ordered by title.</summary>
-		public static IReadOnlyList<ProtocolExchangeDocument> Sets => Loaded.Value;
+		/// <summary>Every published set, ordered by title (and, while <see cref="Resgrid.Config.ContentPacksConfig.ShowUnreviewedPacks"/> is on, the sets awaiting review).</summary>
+		public static IReadOnlyList<ProtocolExchangeDocument> Sets => Resgrid.Config.ContentPacksConfig.ShowUnreviewedPacks ? LoadedWithUnreviewed.Value : Loaded.Value;
+
+		/// <summary>
+		/// G8 CA2 (decision ERT-D10): starter sets written but not yet signed off by a reviewer; never offered unless the operator shows
+		/// unreviewed packs. Approval = move the file up to Protocols/Templates/ and add its seed translations.
+		/// </summary>
+		public static IReadOnlyList<ProtocolExchangeDocument> PendingReview => LoadedPending.Value;
+
+		/// <summary>True when the set is held for review.</summary>
+		public static bool IsUnreviewed(ProtocolExchangeDocument set) => set?.Set != null && PendingReview.Any(p => string.Equals(p.Set.Key, set.Set.Key, StringComparison.Ordinal));
+
+		/// <summary>
+		/// What each pending set is written from, for the reviewer ("Supports record keeping for" wording; nothing is copied from a standard).
+		/// Every pending set has an entry; the sets are generic (no jurisdiction) unless the entry says otherwise.
+		/// </summary>
+		public static readonly IReadOnlyDictionary<string, string> PendingBasis = new Dictionary<string, string>(StringComparer.Ordinal)
+		{
+			["lithium-ion-battery-starter"] = "No consensus response standard for lithium-ion battery fires yet: site procedures, the battery or system maker's emergency response guide and the fire department govern. Storage and energy storage system checks draw on NFPA 855 where it applies (edition to confirm)"
+		};
 
 		public static ProtocolExchangeDocument Get(string key) =>
 			string.IsNullOrWhiteSpace(key) ? null : Sets.FirstOrDefault(s => string.Equals(s.Set?.Key, key.Trim(), StringComparison.Ordinal));
@@ -75,11 +98,12 @@ namespace Resgrid.Model
 			SourceVersion = set.Set.SetVersion
 		};
 
-		private static IReadOnlyList<ProtocolExchangeDocument> Load()
+		private static IReadOnlyList<ProtocolExchangeDocument> Load(string prefix, string excludePrefix)
 		{
 			var assembly = typeof(ProtocolTemplateLibrary).GetTypeInfo().Assembly;
 			var sets = new List<ProtocolExchangeDocument>();
-			foreach (var name in assembly.GetManifestResourceNames().Where(n => n.StartsWith(ResourcePrefix, StringComparison.Ordinal) && n.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+			foreach (var name in assembly.GetManifestResourceNames().Where(n => n.StartsWith(prefix, StringComparison.Ordinal) && n.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
+				&& (excludePrefix == null || !n.StartsWith(excludePrefix, StringComparison.Ordinal)))
 				.OrderBy(n => n, StringComparer.Ordinal))
 			{
 				using var stream = assembly.GetManifestResourceStream(name);

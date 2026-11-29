@@ -124,7 +124,9 @@ namespace Resgrid.Model.Dashboard
 		ContactsEnabled = 29,
 		CertificationsEnabled = 30,
 		DeploymentsEnabled = 31,
-		ChatEnabled = 32
+		ChatEnabled = 32,
+		/// <summary>IReadinessAccessService.CanUseFireProtectionAsync (flag Readiness.FireWatch + Readiness Pro; Industrial ERT G3).</summary>
+		FireProtectionUsable = 33
 	}
 
 	public enum DashboardRoles

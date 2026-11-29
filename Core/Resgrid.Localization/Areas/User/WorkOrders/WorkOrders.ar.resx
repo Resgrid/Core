@@ -534,4 +534,8 @@
     <value>اختبار هيدروستاتيكي (كل 12 سنة)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>تمت معالجة عطل قديم في قائمة التحقق</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

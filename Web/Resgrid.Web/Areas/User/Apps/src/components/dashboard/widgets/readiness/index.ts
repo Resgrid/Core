@@ -11,6 +11,8 @@ const widgets: WidgetRegistry = {
   'inventory.valuation': lazy(() => import('./InventoryValuationWidget')),
   'certifications.expiry': lazy(() => import('./CertificationsExpiryWidget')),
   'certifications.mine': lazy(() => import('./CertificationsMineWidget')),
+  'fireProtection.status': lazy(() => import('./FireProtectionStatusWidget')),
+  'equipment.due': lazy(() => import('./EquipmentDueWidget')),
 };
 
 export default widgets;

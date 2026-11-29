@@ -1,0 +1,62 @@
+@model Resgrid.Web.Areas.User.Models.FireProtection.FireWatchListView
+@using Resgrid.Model.FireProtection
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> localizer
+@{
+    var time = DepartmentTime.From(ViewData);
+    ViewBag.Title = "Resgrid | " + localizer["Watches"];
+    ViewData["FireSection"] = "Watches";
+    ViewData["Title"] = localizer["Watches"].Value;
+    ViewData["Subtitle"] = localizer["WatchesSubtitle"].Value;
+    ViewData["FireError"] = TempData["FireProtectionError"] as string;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-title">
+            <h5>@(Model.Closed ? localizer["AllWatches"] : localizer["ActiveWatches"])</h5>
+            <div class="ibox-tools">
+                <a asp-action="Watches" asp-route-closed="@(!Model.Closed)" class="btn btn-xs btn-white">@(Model.Closed ? localizer["ShowOpenOnly"] : localizer["ShowAll"])</a>
+                @if (Model.CanManage) { <a asp-action="NewWatch" class="btn btn-xs btn-primary"><i class="fa fa-plus" aria-hidden="true"></i> @localizer["StartWatch"]</a> }
+            </div>
+        </div>
+        <div class="ibox-content">
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-muted">@localizer["NoWatches"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table">
+                        <thead><tr><th>@localizer["Watch"]</th><th>@localizer["Kind"]</th><th>@localizer["State"]</th><th>@localizer["Watchers"]</th><th>@localizer["StartedOn"]</th><th>@localizer["Rounds"]</th><th>@localizer["NextRoundDue"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr class="@(row.Overdue ? "danger" : null)">
+                                    <td><a asp-action="Watch" asp-route-id="@row.Watch.Id">@row.Watch.Title</a><br /><small class="text-muted">@localizer["WatchSource" + ((FireWatchSource)row.Watch.Source)] @(string.IsNullOrEmpty(row.Watch.Area) ? "" : "· " + row.Watch.Area)</small></td>
+                                    <td>@localizer["WatchKind" + ((FireWatchKind)row.Watch.Kind)]</td>
+                                    <td>@localizer["WatchState" + ((FireWatchState)row.Watch.State)]</td>
+                                    <td>@if (row.Watchers.Count == 0 && row.Watch.State == (int)FireWatchState.Active) { <span class="label label-warning">@localizer["NoWatcher"]</span> } else { @string.Join(", ", row.Watchers) }</td>
+                                    <td>@time.Format(row.Watch.StartedOn)</td>
+                                    <td>@row.Watch.Rounds @if (row.Watch.MissedRounds > 0) { <span class="label label-danger">@string.Format(localizer["MissedCount"].Value, row.Watch.MissedRounds)</span> }</td>
+                                    <td>@time.Format(row.Watch.NextRoundDueOn)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    @if (Model.Page > 0) { <a asp-action="Watches" asp-route-closed="@Model.Closed" asp-route-page="@(Model.Page - 1)" class="btn btn-white btn-sm">@localizer["Previous"]</a> }
+                    @if (Model.HasMore) { <a asp-action="Watches" asp-route-closed="@Model.Closed" asp-route-page="@(Model.Page + 1)" class="btn btn-white btn-sm">@localizer["Next"]</a> }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

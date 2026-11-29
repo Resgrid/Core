@@ -431,7 +431,28 @@ RecordPermitExpiring = 163,
 		// Round 10 A3 follow-up (296-297): a Records deployment fill's acceptance by the linked partner department (e-Sign §20), raised in both
 		// departments: the L2 request went to the partner, and the partner decided (State Signed, Declined or Lapsed).
 		RecordDeploymentPartnerSignRequested = 296,
-		RecordDeploymentPartnerSignDecided = 297
+		RecordDeploymentPartnerSignDecided = 297,
+
+		// Industrial ERT G12i (RF-4), 2026-11-28: a manager resolved an older checklist failure in Work Orders → Failure review, either
+		// by creating a work order (no hold) or by dismissing it. Producer "WorkOrders"; payload in WorkOrderWorkflowPayload.
+		WorkOrderFailureReviewResolved = 298,
+
+		// Industrial ERT G3 FW1/FW2 (Readiness Pro, flag Readiness.FireWatch), 2026-11-28: a fire-protection impairment went out of service
+		// (planned start or emergency), its out-of-service time reached the threshold in a rolling 24 hours, or it was restored; a fire watch
+		// started, a round was missed (once per miss, when the grace ends) or the watch was closed. Producer "FireProtection" (a readiness
+		// producer); payload FireProtectionWorkflowPayload: ids, states, counts, minutes, the tag number and UTC times only.
+		FireImpairmentOpened = 299,
+		FireImpairmentThresholdExceeded = 300,
+		FireImpairmentRestored = 301,
+		FireWatchStarted = 302,
+		FireWatchRoundMissed = 303,
+		FireWatchClosed = 304,
+
+		// Industrial ERT G6 RDY4-WE (Readiness Pro), 2026-11-28: a confirmed asset service requirement entered its lead window (once per due
+		// date, worker 102) or a service event recorded a fail or missing result. Producer "AssetLifecycle" (a readiness producer); payload
+		// AssetLifecycleWorkflowPayload: ids, the requirement code, the result and UTC dates only.
+		AssetServiceDue = 305,
+		AssetServiceFailed = 306
 	}
 
 	public static class WorkflowTriggerEventTypes

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Resgrid.Model;
 using Resgrid.Model.Checklists;
 using Resgrid.Model.Inventories;
 using Resgrid.Model.WorkOrders;
@@ -43,6 +44,30 @@ namespace Resgrid.Services
 			if (!await _authorization.CanManageAsync(actor, null)) throw new WorkOrderException(403, "PermissionRequired");
 
 			var result = new AssetServiceSetupResult();
+			System.Runtime.ExceptionServices.ExceptionDispatchInfo failure = null;
+			try { await CreateAssetServiceAsync(actor, input, result); }
+			catch (Exception ex) { failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex); }
+			// One audit row per run, also when it stopped partway (readiness history: Data is sealed in an ADP-enrolled department). Each
+			// schedule keeps its own "Configured" change; this row says who set up which item's service, when, and what came of it.
+			try
+			{
+				await TransactionAsync(actor, async events =>
+				{
+					await ProtectedAuditAsync(actor, AuditLogTypes.WorkOrderAssetServiceSetup, input.ItemId, nameof(AuditLogTypes.WorkOrderAssetServiceSetup), new
+					{
+						input.ItemId, Presets = input.Presets.Select(p => (int)p).ToList(), input.AnchorLocal, input.TimeZoneId, input.LeadDays, input.AssignedToRoleId, Priority = (int)input.Priority,
+						result.Assets, result.Created, result.Existing, result.Skipped, result.Failed, result.Truncated, Completed = failure == null
+					}, failure == null);
+					return true;
+				});
+			}
+			catch (Exception) when (failure != null) { /* Never hide the setup's own error behind an audit failure. */ }
+			failure?.Throw();
+			return result;
+		}
+
+		private async Task CreateAssetServiceAsync(ChecklistActor actor, AssetServiceSetupInput input, AssetServiceSetupResult result)
+		{
 			for (var page = 0; ; page++)
 			{
 				InventoryPage<InventoryAsset> assets;
@@ -51,7 +76,7 @@ namespace Resgrid.Services
 
 				foreach (var asset in assets.Items.Where(a => !a.IsDeleted && a.ItemId == input.ItemId))
 				{
-					if (result.Assets >= AssetServiceSetupLimit) { result.Truncated = true; return result; }
+					if (result.Assets >= AssetServiceSetupLimit) { result.Truncated = true; return; }
 					result.Assets++;
 					if (asset.Status is (int)InventoryAssetStatus.Retired or (int)InventoryAssetStatus.Lost or (int)InventoryAssetStatus.Consumed) { result.Skipped++; continue; }
 					foreach (var preset in input.Presets)
@@ -79,7 +104,6 @@ namespace Resgrid.Services
 				}
 				if (!assets.HasMore) break;
 			}
-			return result;
 		}
 	}
 }

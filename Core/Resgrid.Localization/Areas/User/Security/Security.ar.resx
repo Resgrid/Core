@@ -2091,4 +2091,38 @@
     <value>تمت معالجة مراجعة أعطال أوامر العمل</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AuditLogTypeWorkOrderAssetServiceSetup" xml:space="preserve">
+    <value>تم إعداد صيانة الأصول لأوامر العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermManageFireProtectionLabel" xml:space="preserve">
+    <value>إدارة الحماية من الحريق</value>
+  </data>
+  <data name="PermManageFireProtectionNote" xml:space="preserve">
+    <value>الحماية من الحريق في Readiness Pro: تشغيل حالات التعطيل (الاعتماد، والإخراج من الخدمة، والإعادة إلى الخدمة، والإشعارات، والإجراءات)، وإدارة أنواع الحراسة وملصقات نقاط التفتيش، وبدء أي حراسة حريق أو تعيينها أو إغلاقها أو إلغاؤها. يسجل الحراس الجولات ويسلّمون حراستهم ويغلقونها دون هذه الصلاحية.</value>
+  </data>
+  <data name="AuditLogTypeFireImpairmentChanged" xml:space="preserve">
+    <value>تم تغيير تعطيل الحماية من الحريق</value>
+  </data>
+  <data name="AuditLogTypeFireWatchTypeChanged" xml:space="preserve">
+    <value>تم تغيير نوع حراسة الحريق</value>
+  </data>
+  <data name="AuditLogTypeFireWatchChanged" xml:space="preserve">
+    <value>تم تغيير حراسة الحريق</value>
+  </data>
+  <data name="AuditLogTypeReadinessLabelChanged" xml:space="preserve">
+    <value>تم تغيير ملصق المسح</value>
+  </data>
+  <data name="PermRecordInventoryUsageLabel" xml:space="preserve">
+    <value>تسجيل استخدام المخزون</value>
+  </data>
+  <data name="PermRecordInventoryUsageNote" xml:space="preserve">
+    <value>تسجيل المواد الاستهلاكية المستخدمة (صرف من موقع يمكن للعضو الوصول إليه) على الويب أو في التطبيق. تشمل صلاحية تعديل المخزون ذلك أيضًا؛ وتحتفظ المواد الخاضعة للرقابة بصلاحيتها وشاهدها الخاصين.</value>
+  </data>
+  <data name="AuditLogTypeAssetLifecycleChanged" xml:space="preserve">
+    <value>تم تغيير دورة حياة الأصل</value>
+  </data>
+  <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
+    <value>تم تسجيل صيانة الأصل</value>
+  </data>
 </root>

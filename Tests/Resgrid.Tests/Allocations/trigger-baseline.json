@@ -285,5 +285,14 @@
   "MutualAidAgreementCountersigned": 294,
   "MutualAidCountersignDeclined": 295,
   "RecordDeploymentPartnerSignRequested": 296,
-  "RecordDeploymentPartnerSignDecided": 297
+  "RecordDeploymentPartnerSignDecided": 297,
+  "WorkOrderFailureReviewResolved": 298,
+  "FireImpairmentOpened": 299,
+  "FireImpairmentThresholdExceeded": 300,
+  "FireImpairmentRestored": 301,
+  "FireWatchStarted": 302,
+  "FireWatchRoundMissed": 303,
+  "FireWatchClosed": 304,
+  "AssetServiceDue": 305,
+  "AssetServiceFailed": 306
 }

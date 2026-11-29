@@ -220,6 +220,7 @@ namespace Resgrid.Services.Dashboard
 				case DashboardAccessChecks.ChatEnabled: return !modules.ChatDisabled;
 				case DashboardAccessChecks.ChecklistsUsable: return await _readinessAccessService.CanUseChecklistsAsync(departmentId);
 				case DashboardAccessChecks.MaintenanceUsable: return await _readinessAccessService.CanUseMaintenanceAsync(departmentId);
+				case DashboardAccessChecks.FireProtectionUsable: return await _readinessAccessService.CanUseFireProtectionAsync(departmentId);
 				case DashboardAccessChecks.RecordsUsable: return !modules.RecordsDisabled && records.FlagEnabled && records.RecordsUsable;
 				case DashboardAccessChecks.LegacyLogsOnly: return !modules.LogsDisabled && !records.RecordsUsable;
 				case DashboardAccessChecks.InvoicingVisible:

@@ -417,6 +417,16 @@ Default: No permission row: department admins only. Source: PermissionTypes.Reco
 
 Manage Content Sets. Allows publishing protocol and course sets to linked departments, subscribing to theirs, deciding the update inbox, customizing the blocks a publisher left open, answering proposals and sponsoring a linked department's LMS seats. Any member can propose a change upstream. With no saved rule only department administrators may.
 
+<a id="permission-managefireprotection"></a>
+## Manage Fire Protection
+
+Manage Fire Protection. Allows running fire protection impairments (authorize, take out of service, back in service for now, restore, record notifications and measures, create the repair work order), managing watch types and checkpoint labels, and starting, assigning, closing or cancelling any fire watch. Accepted watchers record rounds, hand over and close their own watch without it, and every member can read the board. With no saved rule only department administrators may. Part of Readiness Pro fire protection.
+
+<a id="permission-recordinventoryusage"></a>
+## Record Inventory Usage
+
+Record Inventory Usage. Allows recording consumables used from a location the member can reach (a consumption), on the web or in the Resgrid app, for example gloves and absorbent used on a spill call. Adjust inventory also covers it. Controlled substances keep their own permission and witness. With no saved rule every member may.
+
 <a id="setting-contentsetsettings"></a>
 ## Set update time
 
@@ -4184,7 +4194,22 @@ Preventive maintenance Recurring maintenance schedules. Plan equipment upkeep an
 <a id="asset-service-setup"></a>
 ## Asset service setup
 
-Asset service setup Annual, 6-year and hydrostatic test service schedules for every fire extinguisher or other serialized asset of an inventory item at once. Under Work Orders, Preventive maintenance, Set up asset service, choose the item, the first due date, the lead time, the role and the services its type needs. One completion-based yearly schedule is created per asset and service, named with the asset tag or serial number; running it again only adds assets added since. Keep the monthly visual inspection as a checklist on each extinguisher. Requires the Readiness Pro add-on.
+Asset service setup Annual, 6-year and hydrostatic test service schedules for every fire extinguisher or other serialized asset of an inventory item at once. Under Work Orders, Preventive maintenance, Set up asset service, choose the item, the first due date, the lead time, the role and the services its type needs. One completion-based yearly schedule is created per asset and service, named with the asset tag or serial number; running it again only adds assets added since. Keep the monthly visual inspection as a checklist on each extinguisher. Requires the Readiness Pro add-on. Needs Manage Work Orders for the whole department; each run is written to the audit log.
+
+<a id="fire-protection-impairments"></a>
+## Fire protection impairments
+
+Fire protection impairments Sprinkler, alarm, pump, standpipe and other fire protection systems out of service, each with its coordinator, red-tag number, authorization for planned work, precautions, and the fire department, alarm company, insurer and internal notifications at shut-off and restoration. The out-of-service clock counts the hours in any rolling 24 hours; at the threshold (10 hours by default, as NFPA 25 asks) the coordinator and managers are alerted and the impairment needs a fire watch or another recorded measure. Back in service for now stops the clock between work periods. A repair work order can be created from the impairment. Under Readiness, Fire protection. Requires the Readiness Pro add-on and the fire protection feature; Manage Fire Protection to run impairments. Workflow triggers: impairment out of service, over its threshold, restored.
+
+<a id="fire-watches"></a>
+## Fire watches
+
+Fire watches Timed-round fire watches after hot work, during an impairment or on standby. A watch type sets the watch time (60 minutes after hot work by default), the monitoring time after it (3 hours), the round interval, the grace and the escalation ladder: watchers, then the supervisor, then the lead or control room, then a page group. Watchers accept the watch, record rounds by scanning checkpoint labels or confirming each checkpoint, hand over and close it when monitoring ends; offline rounds from the app keep their time. Start one from a hot work permit after recording work completed, from an impairment, from a call or on its own. Requires the Readiness Pro add-on and the fire protection feature; Manage Fire Protection to start, assign or cancel. Workflow triggers: watch started, round missed, watch closed.
+
+<a id="fire-watch-checkpoint-labels"></a>
+## Checkpoint labels
+
+Checkpoint labels QR labels placed along a fire watch route. Print them under Fire protection, Checkpoint labels, fix one at each checkpoint and add them to a watch; scanning a label on a round proves the watcher was there. A label opens only for signed-in members of the department, and a retired label stops working. Requires the Readiness Pro add-on and the fire protection feature; Manage Fire Protection to create or retire labels.
 
 <a id="maintenance-policy"></a>
 ## Maintenance policies and approvals
@@ -4204,7 +4229,7 @@ Maintenance history and reports Maintenance history, repair costs and safety hol
 <a id="failure-review"></a>
 ## Failure review
 
-Failure review Older checklist failures that were not turned into work orders automatically. Checklist items set to create a work order on failure are handled automatically only while the failure is less than 72 hours old; older failures, such as those recorded before Readiness Pro was turned on, wait in Work Orders, Failure review. A manager creates a work order for each one (no unit or equipment hold is applied) or dismisses it. Turning on Readiness Pro never floods work orders or takes units out of service for old failures. Requires the Readiness Pro add-on and Manage Work Orders for the whole department.
+Failure review Older checklist failures that were not turned into work orders automatically. Checklist items set to create a work order on failure are handled automatically only while the failure is less than 72 hours old; older failures, such as those recorded before Readiness Pro was turned on, wait in Work Orders, Failure review. A manager creates a work order for each one (no unit or equipment hold is applied) or dismisses it. Turning on Readiness Pro never floods work orders or takes units out of service for old failures. Requires the Readiness Pro add-on and Manage Work Orders for the whole department. Each decision raises the Older checklist failure resolved workflow trigger.
 
 <a id="addon-readiness"></a>
 ## Readiness Pro

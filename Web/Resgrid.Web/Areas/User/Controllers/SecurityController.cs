@@ -151,6 +151,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.ManageContentSets = Value(PermissionTypes.ManageContentSets);
 			model.ManageContentSetsPermissions = Options(PermissionTypes.ManageContentSets);
 
+			// Industrial ERT G3 (137): manage fire protection (impairments, watch types, any fire watch). No row: admins only.
+			model.ManageFireProtection = Value(PermissionTypes.ManageFireProtection);
+			model.ManageFireProtectionPermissions = Options(PermissionTypes.ManageFireProtection);
+
+			// Industrial ERT G5 M4 (138): record inventory usage (consumables). No row: everyone.
+			model.RecordInventoryUsage = Value(PermissionTypes.RecordInventoryUsage);
+			model.RecordInventoryUsagePermissions = Options(PermissionTypes.RecordInventoryUsage);
+
 			model.CreateDocument = Value(PermissionTypes.CreateDocument);
 			model.CreateDocumentPermissions = Options(PermissionTypes.CreateDocument);
 

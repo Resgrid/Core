@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="FireProtection" xml:space="preserve"><value>Ochrona przeciwpożarowa</value></data>
+  <data name="Board" xml:space="preserve"><value>Tablica</value></data>
+  <data name="BoardSubtitle" xml:space="preserve"><value>Wyłączone instalacje przeciwpożarowe i trwające dozory pożarowe</value></data>
+  <data name="Impairments" xml:space="preserve"><value>Wyłączenia</value></data>
+  <data name="ImpairmentsSubtitle" xml:space="preserve"><value>Instalacje przeciwpożarowe poza eksploatacją, z licznikiem czasu wyłączenia, zawieszkami i powiadomieniami</value></data>
+  <data name="Watches" xml:space="preserve"><value>Dozory pożarowe</value></data>
+  <data name="WatchesSubtitle" xml:space="preserve"><value>Dozory pożarowe z obchodami w ustalonych odstępach po pracach niebezpiecznych pożarowo, podczas wyłączeń i jako asekuracja</value></data>
+  <data name="WatchTypes" xml:space="preserve"><value>Typy dozoru</value></data>
+  <data name="WatchTypesSubtitle" xml:space="preserve"><value>Ustawienia wstępne czasu trwania, monitorowania, odstępu obchodów i szczebli eskalacji</value></data>
+  <data name="WatchTypesHelp" xml:space="preserve"><value>Po pracach niebezpiecznych pożarowo: NFPA 51B (2019) wymaga dozoru przez co najmniej 60 minut po zakończeniu prac; ubezpieczyciele tacy jak FM Global dodają 3 godziny monitorowania. Dozór podczas wyłączenia jest bezterminowy: trwa, dopóki ktoś go nie zamknie.</value></data>
+  <data name="CheckpointLabels" xml:space="preserve"><value>Etykiety punktów kontrolnych</value></data>
+  <data name="CheckpointLabelsSubtitle" xml:space="preserve"><value>Etykiety QR rozmieszczone wzdłuż trasy dozoru; zeskanowanie etykiety potwierdza, że dozorujący tam był</value></data>
+  <data name="CheckpointLabelsHelp" xml:space="preserve"><value>Wydrukuj etykiety i przymocuj je w każdym punkcie kontrolnym. Etykieta otwiera się tylko dla zalogowanych członków twojego działu.</value></data>
+  <data name="ActiveImpairments" xml:space="preserve"><value>Aktywne wyłączenia</value></data>
+  <data name="ImpairedSystems" xml:space="preserve"><value>Wyłączone instalacje</value></data>
+  <data name="OverThreshold" xml:space="preserve"><value>Powyżej progu</value></data>
+  <data name="OverdueWatches" xml:space="preserve"><value>Zaległe dozory</value></data>
+  <data name="MyWatches" xml:space="preserve"><value>Moje dozory pożarowe</value></data>
+  <data name="RoundOverdue" xml:space="preserve"><value>Obchód zaległy</value></data>
+  <data name="NextRoundDue" xml:space="preserve"><value>Następny obchód</value></data>
+  <data name="OpenImpairments" xml:space="preserve"><value>Otwarte wyłączenia</value></data>
+  <data name="AllImpairments" xml:space="preserve"><value>Wszystkie wyłączenia</value></data>
+  <data name="NewImpairment" xml:space="preserve"><value>Nowe wyłączenie</value></data>
+  <data name="EmergencyImpairment" xml:space="preserve"><value>Wyłączenie awaryjne</value></data>
+  <data name="EditImpairment" xml:space="preserve"><value>Edytuj wyłączenie</value></data>
+  <data name="NoOpenImpairments" xml:space="preserve"><value>Żadna instalacja przeciwpożarowa nie jest wyłączona.</value></data>
+  <data name="NoImpairments" xml:space="preserve"><value>Brak zarejestrowanych wyłączeń.</value></data>
+  <data name="Impairment" xml:space="preserve"><value>Wyłączenie</value></data>
+  <data name="State" xml:space="preserve"><value>Stan</value></data>
+  <data name="Systems" xml:space="preserve"><value>Instalacje</value></data>
+  <data name="OutOfService24h" xml:space="preserve"><value>Poza eksploatacją (24 godz.)</value></data>
+  <data name="OutOfServiceTotal" xml:space="preserve"><value>Łącznie poza eksploatacją</value></data>
+  <data name="HoursValue" xml:space="preserve"><value>{0} godz.</value></data>
+  <data name="MinutesValue" xml:space="preserve"><value>{0} min</value></data>
+  <data name="MeasureRequired" xml:space="preserve"><value>Wymagany środek zaradczy</value></data>
+  <data name="OverThresholdLabel" xml:space="preserve"><value>Przekroczony próg</value></data>
+  <data name="ActiveWatches" xml:space="preserve"><value>Aktywne dozory pożarowe</value></data>
+  <data name="AllWatches" xml:space="preserve"><value>Wszystkie dozory pożarowe</value></data>
+  <data name="StartWatch" xml:space="preserve"><value>Rozpocznij dozór pożarowy</value></data>
+  <data name="StartWatchSubtitle" xml:space="preserve"><value>Samodzielny dozór; dozór po pracach niebezpiecznych pożarowo rozpocznij z zezwolenia</value></data>
+  <data name="NoActiveWatches" xml:space="preserve"><value>Żaden dozór pożarowy nie trwa.</value></data>
+  <data name="NoWatches" xml:space="preserve"><value>Brak zarejestrowanych dozorów pożarowych.</value></data>
+  <data name="Watch" xml:space="preserve"><value>Dozór pożarowy</value></data>
+  <data name="Watchers" xml:space="preserve"><value>Dozorujący</value></data>
+  <data name="NoWatcher" xml:space="preserve"><value>Brak dozorującego</value></data>
+  <data name="MonitoringDone" xml:space="preserve"><value>Brak kolejnych obchodów</value></data>
+  <data name="ShowOpenOnly" xml:space="preserve"><value>Pokaż tylko otwarte</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Pokaż wszystkie</value></data>
+  <data name="Kind" xml:space="preserve"><value>Rodzaj</value></data>
+  <data name="TagNumber" xml:space="preserve"><value>Numer zawieszki</value></data>
+  <data name="TagNumberHelp" xml:space="preserve"><value>Numer czerwonej zawieszki lub zezwolenia ubezpieczyciela umieszczony na zawieszkach przy każdym zaworze kontrolnym i przyłączu dla straży pożarnej.</value></data>
+  <data name="StartedOn" xml:space="preserve"><value>Rozpoczęto</value></data>
+  <data name="Previous" xml:space="preserve"><value>Poprzednie</value></data>
+  <data name="Next" xml:space="preserve"><value>Następne</value></data>
+  <data name="ImpairmentDetails" xml:space="preserve"><value>Wyłączenie</value></data>
+  <data name="EmergencyHelp" xml:space="preserve"><value>Wyłączenie awaryjne obowiązuje od chwili zapisania. Jak najszybciej powiadom straż pożarną, firmę alarmową i ubezpieczyciela.</value></data>
+  <data name="Title" xml:space="preserve"><value>Tytuł</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Pion tryskaczowy 2 zamknięty na czas naprawy zaworu</value></data>
+  <data name="Area" xml:space="preserve"><value>Obszar</value></data>
+  <data name="AreaPlaceholder" xml:space="preserve"><value>Budynek, piętro lub strefa</value></data>
+  <data name="Coordinator" xml:space="preserve"><value>Koordynator wyłączenia</value></data>
+  <data name="CoordinatorHelp" xml:space="preserve"><value>Osoba odpowiedzialna za wyłączenie do czasu przywrócenia instalacji do eksploatacji.</value></data>
+  <data name="PlannedStartOn" xml:space="preserve"><value>Planowany początek</value></data>
+  <data name="ExpectedRestoreOn" xml:space="preserve"><value>Przewidywane przywrócenie</value></data>
+  <data name="ThresholdHours" xml:space="preserve"><value>Próg (godziny w ciągu 24 godz.)</value></data>
+  <data name="ThresholdHelp" xml:space="preserve"><value>NFPA 25 wymaga dozoru pożarowego, ewakuacji lub innego zatwierdzonego środka, gdy instalacja jest poza eksploatacją dłużej niż 10 godzin w ciągu 24 godzin. Kierownicy i koordynator otrzymują alert, gdy suma osiągnie tę wartość.</value></data>
+  <data name="Precautions" xml:space="preserve"><value>Środki ostrożności</value></data>
+  <data name="StartNow" xml:space="preserve"><value>Poza eksploatacją od teraz</value></data>
+  <data name="StartNowHelp" xml:space="preserve"><value>Uruchamia licznik czasu wyłączenia po zapisaniu. Planowane wyłączenie zostaje jednocześnie przez ciebie zatwierdzone.</value></data>
+  <data name="SystemsOutOfService" xml:space="preserve"><value>Instalacje poza eksploatacją</value></data>
+  <data name="SystemsHelp" xml:space="preserve"><value>Każda wyłączona instalacja, nazwana tak jak na obiekcie. Powiąż składnik inwentarza, jeśli instalacja jest ewidencjonowana w Inwentarzu.</value></data>
+  <data name="SystemType" xml:space="preserve"><value>Instalacja</value></data>
+  <data name="SystemLabel" xml:space="preserve"><value>Nazwa na obiekcie</value></data>
+  <data name="SystemLabelPlaceholder" xml:space="preserve"><value>Pion 2, strefa 4 północ</value></data>
+  <data name="InventoryAssetId" xml:space="preserve"><value>Składnik inwentarza</value></data>
+  <data name="Save" xml:space="preserve"><value>Zapisz</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Anuluj</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edytuj</value></data>
+  <data name="NeedsMeasureAlert" xml:space="preserve"><value>Poza eksploatacją {0} godz. w ciągu ostatnich 24 godzin, powyżej progu {1} godz., i nie zarejestrowano żadnego środka zaradczego. Rozpocznij dozór pożarowy lub zarejestruj inny środek.</value></data>
+  <data name="ReachesThresholdAt" xml:space="preserve"><value>Jeśli instalacja pozostanie poza eksploatacją, to wyłączenie osiągnie próg o {0}.</value></data>
+  <data name="Authorized" xml:space="preserve"><value>Zatwierdzono</value></data>
+  <data name="NotYet" xml:space="preserve"><value>Jeszcze nie</value></data>
+  <data name="RestoredOn" xml:space="preserve"><value>Przywrócono</value></data>
+  <data name="RestorationTested" xml:space="preserve"><value>przetestowano</value></data>
+  <data name="Measure" xml:space="preserve"><value>Środek zaradczy</value></data>
+  <data name="FireWatch" xml:space="preserve"><value>Dozór pożarowy</value></data>
+  <data name="StartImpairmentWatch" xml:space="preserve"><value>Rozpocznij dozór na czas wyłączenia</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>Zlecenie pracy</value></data>
+  <data name="OpenWorkOrder" xml:space="preserve"><value>Otwórz zlecenie pracy</value></data>
+  <data name="CreateRepairWorkOrder" xml:space="preserve"><value>Utwórz zlecenie naprawy</value></data>
+  <data name="RepairWorkOrderTitle" xml:space="preserve"><value>Przywrócenie ochrony przeciwpożarowej: {0}</value></data>
+  <data name="Authorize" xml:space="preserve"><value>Zatwierdź</value></data>
+  <data name="TakeOutOfService" xml:space="preserve"><value>Wyłącz z eksploatacji</value></data>
+  <data name="ResumeImpairment" xml:space="preserve"><value>Ponownie poza eksploatacją</value></data>
+  <data name="Suspend" xml:space="preserve"><value>Tymczasowo w eksploatacji</value></data>
+  <data name="SuspendHelp" xml:space="preserve"><value>Instalacja wraca do eksploatacji między okresami prac; licznik czasu wyłączenia zatrzymuje się, dopóki ponownie jej nie wyłączysz.</value></data>
+  <data name="RestorationTestedCheck" xml:space="preserve"><value>Wykonano testy po przywróceniu</value></data>
+  <data name="Restore" xml:space="preserve"><value>Przywróć do eksploatacji</value></data>
+  <data name="CancelImpairment" xml:space="preserve"><value>Anuluj wyłączenie</value></data>
+  <data name="RecordMeasure" xml:space="preserve"><value>Środek zaradczy wdrożony</value></data>
+  <data name="Asset" xml:space="preserve"><value>Składnik</value></data>
+  <data name="OutOfServicePeriods" xml:space="preserve"><value>Okresy wyłączenia</value></data>
+  <data name="NotStarted" xml:space="preserve"><value>Jeszcze nie wyłączono.</value></data>
+  <data name="Ongoing" xml:space="preserve"><value>trwa</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Powiadomienia</value></data>
+  <data name="NotificationsHelp" xml:space="preserve"><value>Powiadom straż pożarną, firmę monitorującą alarmy, ubezpieczyciela i osoby, których to dotyczy, gdy instalacja zostaje wyłączona i ponownie, gdy zostaje przywrócona.</value></data>
+  <data name="Party" xml:space="preserve"><value>Kto</value></data>
+  <data name="Phase" xml:space="preserve"><value>Kiedy</value></data>
+  <data name="Method" xml:space="preserve"><value>Jak</value></data>
+  <data name="NotifiedOn" xml:space="preserve"><value>Powiadomiono o</value></data>
+  <data name="ContactName" xml:space="preserve"><value>Osoba kontaktowa</value></data>
+  <data name="Reference" xml:space="preserve"><value>Numer referencyjny</value></data>
+  <data name="RecordNotification" xml:space="preserve"><value>Zarejestruj powiadomienie</value></data>
+  <data name="NotificationLog" xml:space="preserve"><value>Dziennik powiadomień</value></data>
+  <data name="ImpairmentWatchTitle" xml:space="preserve"><value>Dozór podczas wyłączenia: {0}</value></data>
+  <data name="PermitWatchTitle" xml:space="preserve"><value>Dozór po pracach niebezpiecznych pożarowo: {0}</value></data>
+  <data name="CallWatchTitle" xml:space="preserve"><value>Dozór po pożarze: zgłoszenie {0}</value></data>
+  <data name="NoWatchTypes" xml:space="preserve"><value>Brak typów dozoru. Dodaj ustawienia wstępne lub utwórz własny.</value></data>
+  <data name="WatchType" xml:space="preserve"><value>Typ dozoru</value></data>
+  <data name="TypeSummary" xml:space="preserve"><value>dozór {0} min, monitorowanie {1} min, obchody co {2} min</value></data>
+  <data name="TypeSummaryOpenEnded" xml:space="preserve"><value>bezterminowy, obchody co {0} min</value></data>
+  <data name="TypeSummaryNoMonitoring" xml:space="preserve"><value>dozór {0} min, obchody co {1} min</value></data>
+  <data name="ClockStartsAt" xml:space="preserve"><value>Początek dozoru</value></data>
+  <data name="ClockStartsHelp" xml:space="preserve"><value>Kiedy zakończono prace niebezpieczne pożarowo lub rozpoczęto dozór. Puste oznacza teraz.</value></data>
+  <data name="HotWorkOperator" xml:space="preserve"><value>Wykonawca prac niebezpiecznych pożarowo</value></data>
+  <data name="OperatorHelp" xml:space="preserve"><value>Osoba wykonująca prace niebezpieczne pożarowo nie może być dozorującym.</value></data>
+  <data name="None" xml:space="preserve"><value>Brak</value></data>
+  <data name="WatchersHelp" xml:space="preserve"><value>Przytrzymaj Ctrl lub Cmd, aby wybrać kilka osób. Każdy dozorujący przyjmuje dozór na swoim telefonie lub tutaj.</value></data>
+  <data name="Checkpoints" xml:space="preserve"><value>Punkty kontrolne</value></data>
+  <data name="NoCheckpointLabels" xml:space="preserve"><value>Brak etykiet punktów kontrolnych.</value></data>
+  <data name="CheckpointsHelp" xml:space="preserve"><value>Oznaczone etykietą punkty kontrolne w kolejności trasy; dozorujący skanuje każdy z nich podczas obchodu.</value></data>
+  <data name="UnlabelledCheckpoints" xml:space="preserve"><value>Punkty kontrolne bez etykiety</value></data>
+  <data name="UnlabelledCheckpointsHelp" xml:space="preserve"><value>Jeden w wierszu. Dozorujący potwierdza je ręcznie.</value></data>
+  <data name="RoundOverdueAlert" xml:space="preserve"><value>Obchód zaplanowany na {0} jest zaległy. Wysłano szczebel eskalacji {1}.</value></data>
+  <data name="PendingAssignment" xml:space="preserve"><value>Przypisano cię do tego dozoru pożarowego.</value></data>
+  <data name="AcceptWatch" xml:space="preserve"><value>Przyjmij dozór</value></data>
+  <data name="RecordRound" xml:space="preserve"><value>Zarejestruj obchód</value></data>
+  <data name="RoundCheckpointsHelp" xml:space="preserve"><value>Zaznacz każdy sprawdzony punkt kontrolny lub wpisz zeskanowane kody.</value></data>
+  <data name="ScannedCodes" xml:space="preserve"><value>Zeskanowane kody etykiet</value></data>
+  <data name="ScannedCodesHelp" xml:space="preserve"><value>Kody wydrukowane pod kodami QR, oddzielone spacjami.</value></data>
+  <data name="ScanRequiredHelp" xml:space="preserve"><value>Ten typ dozoru wymaga zeskanowania każdego oznaczonego punktu kontrolnego podczas każdego obchodu.</value></data>
+  <data name="ObservationAllClear" xml:space="preserve"><value>Bez uwag</value></data>
+  <data name="ObservationIssueFound" xml:space="preserve"><value>Stwierdzono problem</value></data>
+  <data name="RecordRoundButton" xml:space="preserve"><value>Zapisz obchód</value></data>
+  <data name="RoundLog" xml:space="preserve"><value>Dziennik obchodów</value></data>
+  <data name="NoRounds" xml:space="preserve"><value>Brak zarejestrowanych obchodów.</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Termin</value></data>
+  <data name="PerformedOn" xml:space="preserve"><value>Wykonano</value></data>
+  <data name="PerformedBy" xml:space="preserve"><value>Osoba</value></data>
+  <data name="RoundMethod" xml:space="preserve"><value>Metoda</value></data>
+  <data name="Observation" xml:space="preserve"><value>Spostrzeżenia</value></data>
+  <data name="Late" xml:space="preserve"><value>Spóźniony</value></data>
+  <data name="RecordedOffline" xml:space="preserve"><value>Zarejestrowano offline</value></data>
+  <data name="WatchLog" xml:space="preserve"><value>Dziennik dozoru</value></data>
+  <data name="StepValue" xml:space="preserve"><value>szczebel {0}</value></data>
+  <data name="RecipientsValue" xml:space="preserve"><value>powiadomiono: {0}</value></data>
+  <data name="WatchDetails" xml:space="preserve"><value>Dozór</value></data>
+  <data name="Source" xml:space="preserve"><value>Źródło</value></data>
+  <data name="OpenPermit" xml:space="preserve"><value>Otwórz zezwolenie</value></data>
+  <data name="OpenImpairment" xml:space="preserve"><value>Otwórz wyłączenie</value></data>
+  <data name="OpenCall" xml:space="preserve"><value>Otwórz zgłoszenie</value></data>
+  <data name="WatchEndsAt" xml:space="preserve"><value>Koniec dozoru</value></data>
+  <data name="OpenEnded" xml:space="preserve"><value>Bezterminowy</value></data>
+  <data name="MonitoringEndsAt" xml:space="preserve"><value>Koniec monitorowania</value></data>
+  <data name="RoundInterval" xml:space="preserve"><value>Odstęp obchodów (minuty)</value></data>
+  <data name="Rounds" xml:space="preserve"><value>Obchody</value></data>
+  <data name="MissedCount" xml:space="preserve"><value>pominięte: {0}</value></data>
+  <data name="ClosedOn" xml:space="preserve"><value>Zamknięto</value></data>
+  <data name="CloseWatch" xml:space="preserve"><value>Zamknij dozór</value></data>
+  <data name="CloseAfterMonitoring" xml:space="preserve"><value>Dozór można zamknąć po zakończeniu okresu monitorowania.</value></data>
+  <data name="CancelWatch" xml:space="preserve"><value>Anuluj dozór</value></data>
+  <data name="Accepted" xml:space="preserve"><value>przyjęto</value></data>
+  <data name="AwaitingAcceptance" xml:space="preserve"><value>oczekuje na przyjęcie</value></data>
+  <data name="HandoverFrom" xml:space="preserve"><value>przekazanie od {0}</value></data>
+  <data name="Member" xml:space="preserve"><value>Członek</value></data>
+  <data name="HandOver" xml:space="preserve"><value>Przekaż</value></data>
+  <data name="AssignWatcher" xml:space="preserve"><value>Przypisz dozorującego</value></data>
+  <data name="AddPresets" xml:space="preserve"><value>Dodaj ustawienia wstępne</value></data>
+  <data name="AddPresetsHelp" xml:space="preserve"><value>Dodaje typy dozoru: po pracach niebezpiecznych pożarowo, podczas wyłączenia i asekuracja.</value></data>
+  <data name="NewWatchType" xml:space="preserve"><value>Nowy typ dozoru</value></data>
+  <data name="Name" xml:space="preserve"><value>Nazwa</value></data>
+  <data name="WatchMinutes" xml:space="preserve"><value>Dozór (minuty)</value></data>
+  <data name="WatchMinutesHelp" xml:space="preserve"><value>0 tworzy bezterminowy dozór, który trwa do zamknięcia.</value></data>
+  <data name="MonitoringMinutes" xml:space="preserve"><value>Monitorowanie (minuty)</value></data>
+  <data name="MonitoringMinutesHelp" xml:space="preserve"><value>Dodatkowe obchody po dozorze, zanim będzie można go zamknąć.</value></data>
+  <data name="GraceMinutes" xml:space="preserve"><value>Tolerancja (minuty)</value></data>
+  <data name="GraceHelp" xml:space="preserve"><value>Jak duże może być opóźnienie obchodu, zanim zostanie uznany za pominięty.</value></data>
+  <data name="StepMinutes" xml:space="preserve"><value>Minuty między szczeblami eskalacji</value></data>
+  <data name="StepHelp" xml:space="preserve"><value>Każdy kolejny szczebel jest wysyłany po tym czasie od poprzedniego, dopóki obchód pozostaje pominięty.</value></data>
+  <data name="RequireScan" xml:space="preserve"><value>Obchody muszą obejmować skanowanie każdego oznaczonego punktu kontrolnego</value></data>
+  <data name="Active" xml:space="preserve"><value>Aktywny</value></data>
+  <data name="Yes" xml:space="preserve"><value>Tak</value></data>
+  <data name="No" xml:space="preserve"><value>Nie</value></data>
+  <data name="EscalationLadder" xml:space="preserve"><value>Szczeble eskalacji</value></data>
+  <data name="EscalationHelp" xml:space="preserve"><value>Gdy obchód zostanie pominięty, najpierw alarmowani są dozorujący, następnie przełożony, potem kierownik lub dyspozytornia, a na końcu grupa przywoławcza. Puste szczeble są pomijane.</value></data>
+  <data name="StepSupervisor" xml:space="preserve"><value>Szczebel 2: przełożony</value></data>
+  <data name="SupervisorRole" xml:space="preserve"><value>Rola przełożonego</value></data>
+  <data name="NoRole" xml:space="preserve"><value>Brak roli</value></data>
+  <data name="StepLead" xml:space="preserve"><value>Szczebel 3: kierownik lub dyspozytornia</value></data>
+  <data name="LeadGroup" xml:space="preserve"><value>Grupa kierownicza</value></data>
+  <data name="NoGroup" xml:space="preserve"><value>Brak grupy</value></data>
+  <data name="StepPage" xml:space="preserve"><value>Szczebel 4: grupa przywoławcza</value></data>
+  <data name="EscalationChannelsHelp" xml:space="preserve"><value>Alerty są wysyłane zgodnie z ustawieniami push, SMS i e-mail każdego członka.</value></data>
+  <data name="NewCheckpointLabel" xml:space="preserve"><value>Nowa etykieta punktu kontrolnego</value></data>
+  <data name="CheckpointPlaceholder" xml:space="preserve"><value>Drzwi kotłowni</value></data>
+  <data name="CreateLabel" xml:space="preserve"><value>Utwórz etykietę</value></data>
+  <data name="PrintLabels" xml:space="preserve"><value>Drukuj etykiety</value></data>
+  <data name="QrAlt" xml:space="preserve"><value>Kod QR etykiety</value></data>
+  <data name="Retired" xml:space="preserve"><value>Wycofana</value></data>
+  <data name="RetireLabel" xml:space="preserve"><value>Wycofaj</value></data>
+  <data name="ReadinessProHelp" xml:space="preserve"><value>Ochrona przeciwpożarowa jest częścią Readiness Pro.</value></data>
+  <data name="ScanLabel" xml:space="preserve"><value>Skanuj etykietę</value></data>
+  <data name="LabelNotFound" xml:space="preserve"><value>Ta etykieta nie jest znana w twoim dziale.</value></data>
+  <data name="LabelNoAccess" xml:space="preserve"><value>Zaloguj się jako członek działu, do którego należy etykieta, aby ją otworzyć.</value></data>
+  <data name="LabelRetired" xml:space="preserve"><value>Ta etykieta została wycofana.</value></data>
+  <data name="LabelNoPage" xml:space="preserve"><value>Ta etykieta nie ma tu strony do otwarcia. Zeskanuj ją w aplikacji Resgrid.</value></data>
+  <data name="HotWork" xml:space="preserve"><value>Prace niebezpieczne pożarowo</value></data>
+  <data name="WorkArea" xml:space="preserve"><value>Miejsce prac</value></data>
+  <data name="WorkAreaHelp" xml:space="preserve"><value>Gdzie na terenie zakładu wykonywane są prace niebezpieczne pożarowo.</value></data>
+  <data name="PermitAuthorizer" xml:space="preserve"><value>Osoba wydająca zezwolenie</value></data>
+  <data name="WorkCompletedOn" xml:space="preserve"><value>Zakończenie prac</value></data>
+  <data name="RecordWorkCompleted" xml:space="preserve"><value>Zarejestruj zakończenie prac</value></data>
+  <data name="RecordWorkCompletedHelp" xml:space="preserve"><value>Dozór pożarowy po pracach niebezpiecznych pożarowo rozpoczyna się od tej godziny.</value></data>
+  <data name="PermitWatchNeedsModule" xml:space="preserve"><value>Dozory pożarowe wymagają ochrony przeciwpożarowej Readiness Pro.</value></data>
+  <data name="HotWorkWatchType" xml:space="preserve"><value>Dozór pożarowy po pracach niebezpiecznych pożarowo</value></data>
+  <data name="NotHotWork" xml:space="preserve"><value>To nie są prace niebezpieczne pożarowo</value></data>
+  <data name="HotWorkWatchTypeHelp" xml:space="preserve"><value>Zezwolenia tego typu rozpoczynają ten dozór pożarowy, gdy prace zostaną zarejestrowane jako zakończone.</value></data>
+  <data name="AlertImpairmentTitle" xml:space="preserve"><value>Wyłączenie ochrony przeciwpożarowej</value></data>
+  <data name="AlertImpairmentThreshold" xml:space="preserve"><value>{0}: poza eksploatacją {1} godz. w ciągu ostatnich 24 godzin (limit {2} godz.). Wymagany jest dozór pożarowy lub inny środek zaradczy.</value></data>
+  <data name="AlertImpairmentThresholdMeasured" xml:space="preserve"><value>{0}: poza eksploatacją {1} godz. w ciągu ostatnich 24 godzin (limit {2} godz.). Zarejestrowano środek zaradczy; sprawdź, czy jest wdrożony.</value></data>
+  <data name="AlertWatchTitle" xml:space="preserve"><value>Dozór pożarowy</value></data>
+  <data name="AlertWatchAssigned" xml:space="preserve"><value>Przypisano cię do dozoru pożarowego {0}. Otwórz go, aby przyjąć.</value></data>
+  <data name="AlertWatchHandover" xml:space="preserve"><value>Dozorujący przekazuje ci dozór pożarowy {0}. Otwórz go, aby przyjąć.</value></data>
+  <data name="AlertRoundMissedWatcher" xml:space="preserve"><value>Dozór pożarowy {0}: obchód zaplanowany na {1} jest zaległy. Zarejestruj go teraz.</value></data>
+  <data name="AlertRoundMissedEscalation" xml:space="preserve"><value>Dozór pożarowy {0}: obchód zaplanowany na {1} został pominięty (szczebel eskalacji {2}). Sprawdź, co z dozorującym.</value></data>
+  <data name="AlertWatchIssue" xml:space="preserve"><value>Dozór pożarowy {0}: dozorujący zgłosił problem podczas obchodu.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Nie udało się zrealizować żądania.</value></data>
+  <data name="ErrorAlreadyWatcher" xml:space="preserve"><value>Ten członek jest już dozorującym w tym dozorze.</value></data>
+  <data name="ErrorCaptionRequired" xml:space="preserve"><value>Etykieta punktu kontrolnego wymaga podpisu.</value></data>
+  <data name="ErrorChangedSinceLoaded" xml:space="preserve"><value>Dane zmieniły się od czasu otwarcia. Odśwież i spróbuj ponownie.</value></data>
+  <data name="ErrorCheckpointNotOnWatch" xml:space="preserve"><value>Żadna z zeskanowanych etykiet nie jest punktem kontrolnym tego dozoru.</value></data>
+  <data name="ErrorFireProtectionUnavailable" xml:space="preserve"><value>Ochrona przeciwpożarowa nie jest włączona dla tego działu.</value></data>
+  <data name="ErrorFutureTime" xml:space="preserve"><value>Czas nie może być w przyszłości.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>Nie znaleziono grupy.</value></data>
+  <data name="ErrorImpairmentClosed" xml:space="preserve"><value>Wyłączenie jest zamknięte.</value></data>
+  <data name="ErrorImpairmentNeedsSystem" xml:space="preserve"><value>Dodaj co najmniej jedną instalację poza eksploatacją.</value></data>
+  <data name="ErrorImpairmentNotActive" xml:space="preserve"><value>Wyłączenie nie jest aktywne.</value></data>
+  <data name="ErrorImpairmentNotAuthorized" xml:space="preserve"><value>Planowane wyłączenie musi zostać zatwierdzone przed rozpoczęciem.</value></data>
+  <data name="ErrorImpairmentNotFound" xml:space="preserve"><value>Nie znaleziono wyłączenia.</value></data>
+  <data name="ErrorImpairmentNotPlanned" xml:space="preserve"><value>Jest to możliwe tylko dla planowanego wyłączenia.</value></data>
+  <data name="ErrorImpairmentNotStartable" xml:space="preserve"><value>Tego wyłączenia nie można teraz rozpocząć.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Zawartość formularza jest nieprawidłowa.</value></data>
+  <data name="ErrorLabelCodeUnavailable" xml:space="preserve"><value>Nie udało się nadać kodu etykiety. Spróbuj ponownie.</value></data>
+  <data name="ErrorLabelNotFound" xml:space="preserve"><value>Nie znaleziono etykiety.</value></data>
+  <data name="ErrorMemberNotFound" xml:space="preserve"><value>Nie znaleziono członka w tym dziale.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Nie jesteś aktywnym członkiem tego działu.</value></data>
+  <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>Nie masz w tym dozorze przypisania do przyjęcia.</value></data>
+  <data name="ErrorNotWatcher" xml:space="preserve"><value>Może to zrobić tylko dozorujący w tym dozorze.</value></data>
+  <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>Wykonawca prac niebezpiecznych pożarowo nie może być dozorującym.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Nie masz uprawnień do zarządzania ochroną przeciwpożarową.</value></data>
+  <data name="ErrorPermitHasWatch" xml:space="preserve"><value>To zezwolenie ma już dozór pożarowy.</value></data>
+  <data name="ErrorPermitNotFound" xml:space="preserve"><value>Nie znaleziono zezwolenia.</value></data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve"><value>To wymaga Readiness Pro.</value></data>
+  <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>Przewidywane przywrócenie jest wcześniejsze niż planowany początek.</value></data>
+  <data name="ErrorRoleNotFound" xml:space="preserve"><value>Nie znaleziono roli.</value></data>
+  <data name="ErrorScanRequired" xml:space="preserve"><value>Zeskanuj każdy oznaczony punkt kontrolny w tym obchodzie.</value></data>
+  <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>Początek dozoru musi przypadać w ciągu ostatnich 24 godzin i nie może być w przyszłości.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Pole tekstowe jest za długie.</value></data>
+  <data name="ErrorThresholdInvalid" xml:space="preserve"><value>Próg musi być większy niż 0 i wynosić najwyżej 24 godziny.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>Zbyt wiele elementów w jednym żądaniu.</value></data>
+  <data name="ErrorTooManyLabels" xml:space="preserve"><value>Ten element ma już maksymalną dozwoloną liczbę etykiet.</value></data>
+  <data name="ErrorWatchClosed" xml:space="preserve"><value>Dozór jest zamknięty.</value></data>
+  <data name="ErrorWatchNotFinished" xml:space="preserve"><value>Dozoru nie można zamknąć przed końcem okresu monitorowania.</value></data>
+  <data name="ErrorWatchNotFound" xml:space="preserve"><value>Nie znaleziono dozoru.</value></data>
+  <data name="ErrorWatchTypeNotFound" xml:space="preserve"><value>Nie znaleziono typu dozoru lub jest on nieaktywny.</value></data>
+  <data name="ErrorWatchTypeTimesInvalid" xml:space="preserve"><value>Sprawdź czasy typu dozoru: obchody co 5–240 minut, tolerancja do 60, szczeble od 1 do 120.</value></data>
+  <data name="ErrorWorkOrdersUnavailable" xml:space="preserve"><value>Zlecenia pracy są niedostępne.</value></data>
+  <data name="ImpairmentKindPlanned" xml:space="preserve"><value>Planowane</value></data>
+  <data name="ImpairmentKindEmergency" xml:space="preserve"><value>Awaryjne</value></data>
+  <data name="ImpairmentStatePlanned" xml:space="preserve"><value>Planowane</value></data>
+  <data name="ImpairmentStateActive" xml:space="preserve"><value>Poza eksploatacją</value></data>
+  <data name="ImpairmentStateSuspended" xml:space="preserve"><value>Tymczasowo w eksploatacji</value></data>
+  <data name="ImpairmentStateRestored" xml:space="preserve"><value>Przywrócone</value></data>
+  <data name="ImpairmentStateCancelled" xml:space="preserve"><value>Anulowane</value></data>
+  <data name="SystemSprinklerZone" xml:space="preserve"><value>Strefa tryskaczowa</value></data>
+  <data name="SystemSprinklerRiser" xml:space="preserve"><value>Pion tryskaczowy</value></data>
+  <data name="SystemFireAlarm" xml:space="preserve"><value>System sygnalizacji pożarowej</value></data>
+  <data name="SystemFirePump" xml:space="preserve"><value>Pompa pożarowa</value></data>
+  <data name="SystemStandpipe" xml:space="preserve"><value>Instalacja hydrantowa</value></data>
+  <data name="SystemSpecialSuppression" xml:space="preserve"><value>Specjalne urządzenie gaśnicze</value></data>
+  <data name="SystemDetection" xml:space="preserve"><value>Detekcja</value></data>
+  <data name="SystemFireDoors" xml:space="preserve"><value>Drzwi przeciwpożarowe</value></data>
+  <data name="SystemWaterSupply" xml:space="preserve"><value>Zaopatrzenie w wodę</value></data>
+  <data name="SystemOther" xml:space="preserve"><value>Inne</value></data>
+  <data name="MeasureNone" xml:space="preserve"><value>Nie zarejestrowano</value></data>
+  <data name="MeasureFireWatch" xml:space="preserve"><value>Dozór pożarowy</value></data>
+  <data name="MeasureEvacuation" xml:space="preserve"><value>Ewakuacja</value></data>
+  <data name="MeasureOtherApproved" xml:space="preserve"><value>Inny zatwierdzony środek</value></data>
+  <data name="PrecautionHotWorkProhibited" xml:space="preserve"><value>Zakaz prac niebezpiecznych pożarowo w obszarze</value></data>
+  <data name="PrecautionExtraExtinguishers" xml:space="preserve"><value>Ustawiono dodatkowe gaśnice</value></data>
+  <data name="PrecautionStandbyHose" xml:space="preserve"><value>Linia wężowa w gotowości</value></data>
+  <data name="PrecautionOccupantsNotified" xml:space="preserve"><value>Powiadomiono użytkowników obiektu</value></data>
+  <data name="PrecautionAreaPatrolled" xml:space="preserve"><value>Obszar patrolowany</value></data>
+  <data name="PrecautionValvesTagged" xml:space="preserve"><value>Zawory i przyłącza oznaczone zawieszkami</value></data>
+  <data name="PrecautionCombustiblesLimited" xml:space="preserve"><value>Ograniczono materiały palne</value></data>
+  <data name="PartyFireDepartment" xml:space="preserve"><value>Straż pożarna lub AHJ</value></data>
+  <data name="PartyInsurer" xml:space="preserve"><value>Ubezpieczyciel</value></data>
+  <data name="PartyAlarmMonitoring" xml:space="preserve"><value>Firma monitorująca alarmy</value></data>
+  <data name="PartyInternal" xml:space="preserve"><value>Wewnętrzne (kierownictwo, BHP)</value></data>
+  <data name="PartyOccupants" xml:space="preserve"><value>Użytkownicy obiektu</value></data>
+  <data name="PhaseShutOff" xml:space="preserve"><value>Odcięcie</value></data>
+  <data name="PhaseRestoration" xml:space="preserve"><value>Przywrócenie</value></data>
+  <data name="MethodPhone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="MethodEmail" xml:space="preserve"><value>E-mail</value></data>
+  <data name="MethodInPerson" xml:space="preserve"><value>Osobiście</value></data>
+  <data name="MethodPortal" xml:space="preserve"><value>Portal internetowy</value></data>
+  <data name="MethodRadio" xml:space="preserve"><value>Łączność radiowa</value></data>
+  <data name="MethodOther" xml:space="preserve"><value>Inne</value></data>
+  <data name="WatchKindPostHotWork" xml:space="preserve"><value>Po pracach niebezpiecznych pożarowo</value></data>
+  <data name="WatchKindImpairment" xml:space="preserve"><value>Wyłączenie</value></data>
+  <data name="WatchKindStandby" xml:space="preserve"><value>Asekuracja</value></data>
+  <data name="WatchSourceStandalone" xml:space="preserve"><value>Samodzielny</value></data>
+  <data name="WatchSourcePermit" xml:space="preserve"><value>Zezwolenie na prace niebezpieczne pożarowo</value></data>
+  <data name="WatchSourceImpairment" xml:space="preserve"><value>Wyłączenie</value></data>
+  <data name="WatchSourceCall" xml:space="preserve"><value>Zgłoszenie</value></data>
+  <data name="WatchStateActive" xml:space="preserve"><value>Aktywny</value></data>
+  <data name="WatchStateClosed" xml:space="preserve"><value>Zamknięty</value></data>
+  <data name="WatchStateCancelled" xml:space="preserve"><value>Anulowany</value></data>
+  <data name="RoundMethodScan" xml:space="preserve"><value>Skanowanie</value></data>
+  <data name="RoundMethodGps" xml:space="preserve"><value>GPS</value></data>
+  <data name="RoundMethodAttestation" xml:space="preserve"><value>Oświadczenie</value></data>
+  <data name="EventStarted" xml:space="preserve"><value>Rozpoczęto dozór</value></data>
+  <data name="EventRoundMissed" xml:space="preserve"><value>Pominięto obchód</value></data>
+  <data name="EventEscalated" xml:space="preserve"><value>Wysłano eskalację</value></data>
+  <data name="EventHandoverOffered" xml:space="preserve"><value>Zaproponowano przekazanie</value></data>
+  <data name="EventHandoverAccepted" xml:space="preserve"><value>Przyjęto przekazanie</value></data>
+  <data name="EventWatcherAssigned" xml:space="preserve"><value>Przypisano dozorującego</value></data>
+  <data name="EventWatcherAccepted" xml:space="preserve"><value>Dozorujący przyjął dozór</value></data>
+  <data name="EventClosed" xml:space="preserve"><value>Zamknięto dozór</value></data>
+  <data name="EventCancelled" xml:space="preserve"><value>Anulowano dozór</value></data>
+  <data name="EventIssueReported" xml:space="preserve"><value>Zgłoszono problem</value></data>
+  <data name="EvidencePdf" xml:space="preserve">
+    <value>PDF z dokumentacją</value>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>Eksportuj CSV</value>
+  </data>
+  <data name="EvidenceReport" xml:space="preserve">
+    <value>Dokumentacja ochrony przeciwpożarowej</value>
+  </data>
+  <data name="GeneratedAt" xml:space="preserve">
+    <value>Wygenerowano: {0}</value>
+  </data>
+  <data name="MrTitle" xml:space="preserve">
+    <value>Raport kierowniczy ERT</value>
+  </data>
+  <data name="MrChecks" xml:space="preserve">
+    <value>Kontrole gotowości</value>
+  </data>
+  <data name="MrChecksExpected" xml:space="preserve">
+    <value>Kontrole do wykonania</value>
+  </data>
+  <data name="MrChecksDone" xml:space="preserve">
+    <value>Wykonane kontrole</value>
+  </data>
+  <data name="MrChecksMissed" xml:space="preserve">
+    <value>Niewykonane kontrole</value>
+  </data>
+  <data name="MrWorkOrders" xml:space="preserve">
+    <value>Zlecenia pracy</value>
+  </data>
+  <data name="MrWorkOrdersOpen" xml:space="preserve">
+    <value>Otwarte zlecenia pracy</value>
+  </data>
+  <data name="MrWorkOrdersOverdue" xml:space="preserve">
+    <value>Zaległe zlecenia pracy</value>
+  </data>
+  <data name="MrPreventiveOnTime" xml:space="preserve">
+    <value>Konserwacja zapobiegawcza na czas</value>
+  </data>
+  <data name="MrFireProtection" xml:space="preserve">
+    <value>Wyłączenia i dozory pożarowe</value>
+  </data>
+  <data name="MrImpairmentsOpened" xml:space="preserve">
+    <value>Rozpoczęte wyłączenia</value>
+  </data>
+  <data name="MrImpairmentsRestored" xml:space="preserve">
+    <value>Wyłączenia zakończone przywróceniem</value>
+  </data>
+  <data name="MrWatchesClosed" xml:space="preserve">
+    <value>Zamknięte dozory pożarowe</value>
+  </data>
+  <data name="MrRoundsRecorded" xml:space="preserve">
+    <value>Zarejestrowane obchody</value>
+  </data>
+  <data name="MrRoundsMissed" xml:space="preserve">
+    <value>Pominięte obchody</value>
+  </data>
+  <data name="MrEquipment" xml:space="preserve">
+    <value>Serwis sprzętu</value>
+  </data>
+  <data name="MrEquipmentDueSoon" xml:space="preserve">
+    <value>Serwis wkrótce</value>
+  </data>
+  <data name="MrEquipmentOverdue" xml:space="preserve">
+    <value>Zaległy serwis</value>
+  </data>
+  <data name="MrEquipmentFailed" xml:space="preserve">
+    <value>Niezaliczone lub brakujące</value>
+  </data>
+  <data name="MrFooter" xml:space="preserve">
+    <value>Tylko liczby. Otwórz Resgrid, aby zobaczyć nazwy i szczegóły. Myślnik oznacza, że wartość nie jest dla ciebie dostępna lub nie jest włączona.</value>
+  </data>
+  <data name="IndustrialTemplateName" xml:space="preserve">
+    <value>Ratownictwo przemysłowe</value>
+  </data>
+  <data name="IndustrialTemplateDescription" xml:space="preserve">
+    <value>Ochrona przeciwpożarowa, kontrole gotowości, serwis sprzętu, zlecenia pracy i certyfikaty na jednej stronie.</value>
+  </data>
+  <data name="AddIndustrialDashboard" xml:space="preserve">
+    <value>Dodaj pulpit przemysłowy</value>
+  </data>
+  <data name="IndustrialTemplateAdded" xml:space="preserve">
+    <value>Dodano szablon pulpitu</value>
+  </data>
+</root>

@@ -3496,4 +3496,38 @@
     <value>Revue des défaillances des bons de travail traitée</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AuditLogTypeWorkOrderAssetServiceSetup" xml:space="preserve">
+    <value>Entretien des équipements configuré (bons de travail)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermManageFireProtectionLabel" xml:space="preserve">
+    <value>Gérer la protection incendie</value>
+  </data>
+  <data name="PermManageFireProtectionNote" xml:space="preserve">
+    <value>Protection incendie de Readiness Pro : gérer les mises hors service (autoriser, mettre hors service, remettre en service, avis, mesures), gérer les types de surveillance et les étiquettes de points de contrôle, et démarrer, affecter, clôturer ou annuler toute surveillance incendie. Sans cette autorisation, les surveillants enregistrent les rondes, passent la relève et clôturent leur propre surveillance.</value>
+  </data>
+  <data name="AuditLogTypeFireImpairmentChanged" xml:space="preserve">
+    <value>Mise hors service de protection incendie modifiée</value>
+  </data>
+  <data name="AuditLogTypeFireWatchTypeChanged" xml:space="preserve">
+    <value>Type de surveillance incendie modifié</value>
+  </data>
+  <data name="AuditLogTypeFireWatchChanged" xml:space="preserve">
+    <value>Surveillance incendie modifiée</value>
+  </data>
+  <data name="AuditLogTypeReadinessLabelChanged" xml:space="preserve">
+    <value>Étiquette de scan modifiée</value>
+  </data>
+  <data name="PermRecordInventoryUsageLabel" xml:space="preserve">
+    <value>Enregistrer l’utilisation du stock</value>
+  </data>
+  <data name="PermRecordInventoryUsageNote" xml:space="preserve">
+    <value>Enregistrer les consommables utilisés (une consommation depuis un emplacement auquel le membre a accès) sur le web ou dans l’application. Ajuster l’inventaire le couvre aussi ; les substances contrôlées conservent leur propre autorisation et leur témoin.</value>
+  </data>
+  <data name="AuditLogTypeAssetLifecycleChanged" xml:space="preserve">
+    <value>Cycle de vie de l’équipement modifié</value>
+  </data>
+  <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
+    <value>Entretien d’équipement enregistré</value>
+  </data>
 </root>

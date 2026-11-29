@@ -2,12 +2,14 @@
 @using Resgrid.Web.Areas.User.Models.Records
 @model RecordPermitDetailsView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> L
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> fp
 @{
     var departmentTime = DepartmentTime.From(ViewData);
 	var p = Model.Permit;
 	ViewBag.Title = "Resgrid | " + L["Permits"] + " | " + p.PermitNumber;
 	var returnUrl = Url.Action("Details", "RecordPermits", new { area = "User", id = p.RmsPermitId });
 	string Text(string v) => Resgrid.Model.ProtectedDataEnvelope.SafeDisplay(v);
+	string Member(string id) => string.IsNullOrEmpty(id) ? "" : Model.Names.TryGetValue(id, out var n) ? n : id;
 	var terminal = p.State == (int)RmsPermitState.Closed || p.State == (int)RmsPermitState.Denied || p.State == (int)RmsPermitState.Revoked;
 }
 <div class="row wrapper border-bottom white-bg page-heading">
@@ -40,17 +42,42 @@
 					<dt>@L["PermitType"]</dt><dd>@Model.Aggregate.Type?.Name (@Model.Aggregate.Type?.Code)</dd>
 					<dt>@L["Occupancies"]</dt><dd>@if (Model.Aggregate.Occupancy != null) { <a asp-controller="RecordOccupancies" asp-action="Details" asp-route-area="User" asp-route-id="@p.RmsOccupancyId">@Model.Aggregate.Occupancy.OccupancyNumber @Text(Model.Aggregate.Occupancy.Name)</a> }</dd>
 					<dt>@L["Applicant"]</dt><dd>@Text(p.ApplicantName)<br /><small>@Text(p.ApplicantPhone) @Text(p.ApplicantEmail)</small></dd>
-					<dt>@L["DefinitionDescription"]</dt><dd style="white-space:pre-wrap">@Text(p.Description)</dd>
+					<dt>@L["DefinitionDescription"]</dt><dd><span style="white-space:pre-wrap">@Text(p.Description)</span></dd>
 					<dt>@L["AppliedOn"]</dt><dd>@departmentTime.Format(p.AppliedOn)</dd>
-					<dt>@L["ReviewedOn"]</dt><dd>@departmentTime.Format(p.ReviewedOn) @p.ReviewedByUserId</dd>
-					<dt>@L["IssuedOn"]</dt><dd>@departmentTime.Format(p.IssuedOn) @p.IssuedByUserId</dd>
+					<dt>@L["ReviewedOn"]</dt><dd>@departmentTime.Format(p.ReviewedOn) @Member(p.ReviewedByUserId)</dd>
+					<dt>@L["IssuedOn"]</dt><dd>@departmentTime.Format(p.IssuedOn) @Member(p.IssuedByUserId)</dd>
 					<dt>@L["EffectiveOn"]</dt><dd>@RmsEnumDisplay.Day(p.EffectiveOn) · @L["ExpiresOn"] @RmsEnumDisplay.Day(p.ExpiresOn)</dd>
-					<dt>@L["Conditions"]</dt><dd style="white-space:pre-wrap">@Text(p.Conditions)</dd>
-					<dt>@L["ReviewNotes"]</dt><dd style="white-space:pre-wrap">@Text(p.ReviewNotes)</dd>
+					<dt>@L["Conditions"]</dt><dd><span style="white-space:pre-wrap">@Text(p.Conditions)</span></dd>
+					<dt>@L["ReviewNotes"]</dt><dd><span style="white-space:pre-wrap">@Text(p.ReviewNotes)</span></dd>
 					<dt>@L["DecisionReason"]</dt><dd>@Text(p.DecisionReason)</dd>
 					<dt>@L["FeeAmount"]</dt><dd>@p.FeeAmount @(p.FeePaidOn.HasValue ? "· " + L["FeePaidOn"] + " " + departmentTime.Date(p.FeePaidOn) + " " + p.InvoiceReference : "")</dd>
 				</dl>
 			</div></div>
+			@if (!string.IsNullOrEmpty(p.WorkArea) || !string.IsNullOrEmpty(p.OperatorUserId) || !string.IsNullOrEmpty(Model.Aggregate.Type?.FireWatchTypeId) || p.WorkCompletedOn.HasValue)
+			{
+				<div class="ibox"><div class="ibox-title"><h5>@fp["HotWork"]</h5></div><div class="ibox-content">
+					<dl class="dl-horizontal">
+						<dt>@fp["WorkArea"]</dt><dd>@p.WorkArea</dd>
+						<dt>@fp["HotWorkOperator"]</dt><dd>@Member(p.OperatorUserId)</dd>
+						<dt style="white-space:normal">@fp["PermitAuthorizer"]</dt><dd>@Member(p.AuthorizedByUserId)</dd>
+						@if (p.WorkCompletedOn.HasValue) { <dt>@fp["WorkCompletedOn"]</dt><dd>@departmentTime.Format(p.WorkCompletedOn)</dd> }
+						@if (Model.Watch != null) { <dt>@fp["FireWatch"]</dt><dd><a asp-controller="FireProtection" asp-action="Watch" asp-route-area="User" asp-route-id="@Model.Watch.Id">@Model.Watch.Title</a></dd> }
+						else if (Model.FireProtectionAvailable && Model.CanAdminister && p.WorkCompletedOn.HasValue && string.IsNullOrEmpty(p.FireWatchId)) { <dt>@fp["FireWatch"]</dt><dd><a class="btn btn-xs btn-primary" asp-controller="FireProtection" asp-action="NewWatch" asp-route-area="User" asp-route-source="Permit" asp-route-permitId="@p.RmsPermitId">@fp["StartWatch"]</a></dd> }
+						else if (!Model.FireProtectionAvailable) { <dt>@fp["FireWatch"]</dt><dd><span class="text-muted">@fp["PermitWatchNeedsModule"]</span></dd> }
+					</dl>
+					@if (Model.CanAdminister && !p.WorkCompletedOn.HasValue && p.State == (int)RmsPermitState.Issued)
+					{
+						<form method="post" class="form-inline" asp-controller="RecordPermits" asp-action="WorkCompleted" asp-route-area="User">
+							@Html.AntiForgeryToken()
+							<input type="hidden" name="id" value="@p.RmsPermitId" />
+							<label for="completedOn">@fp["WorkCompletedOn"]</label>
+							<input type="datetime-local" class="form-control input-sm" name="completedOn" id="completedOn" value="@departmentTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+							<button class="btn btn-primary btn-sm">@fp["RecordWorkCompleted"]</button>
+						</form>
+						<p class="text-muted m-t-sm">@fp["RecordWorkCompletedHelp"]</p>
+					}
+				</div></div>
+			}
 			<partial name="_PreventionAttachments" model="new PreventionAttachmentsPartialView { ParentKind = RmsPreventionParentKind.Permit, ParentId = p.RmsPermitId, Attachments = Model.Aggregate.Attachments, CanWrite = Model.CanAdminister, ReturnUrl = returnUrl }" />
 		</div>
 		<div class="col-md-6">
@@ -63,7 +90,7 @@
 						<tbody>
 						@foreach (var r in Model.Aggregate.PlanReviews.OrderBy(r => r.CycleNumber))
 						{
-							<tr><td>@r.CycleNumber</td><td>@departmentTime.Date(r.SubmittedOn)</td><td>@departmentTime.Date(r.ReviewedOn) @r.ReviewerUserId</td><td>@(RmsEnumDisplay.Label<RmsPlanReviewOutcome>(r.Outcome))</td><td style="white-space:pre-wrap">@Text(r.Comments)</td></tr>
+							<tr><td>@r.CycleNumber</td><td>@departmentTime.Date(r.SubmittedOn)</td><td>@departmentTime.Date(r.ReviewedOn) @Member(r.ReviewerUserId)</td><td>@(RmsEnumDisplay.Label<RmsPlanReviewOutcome>(r.Outcome))</td><td style="white-space:pre-wrap">@Text(r.Comments)</td></tr>
 						}
 						</tbody>
 					</table>

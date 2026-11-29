@@ -1,0 +1,154 @@
+@model Resgrid.Web.Areas.User.Models.FireProtection.FireBoardView
+@using Resgrid.Model.FireProtection
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> localizer
+@{
+    var time = DepartmentTime.From(ViewData);
+    ViewBag.Title = "Resgrid | " + localizer["FireProtection"];
+    ViewData["Title"] = localizer["FireProtection"].Value;
+    ViewData["FireSection"] = "Index";
+    ViewData["Subtitle"] = localizer["BoardSubtitle"].Value;
+    ViewData["FireError"] = Model.Error;
+    var board = Model.Board;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <p class="text-right">
+        <a asp-controller="ErtReport" asp-action="Pdf" class="btn btn-white btn-sm"><i class="fa fa-file-pdf-o" aria-hidden="true"></i> @localizer["MrTitle"]</a>
+        @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
+        {
+            <button type="button" class="btn btn-white btn-sm" id="addIndustrialDashboard" data-url="@Url.Action("AddIndustrialTemplate", "Dashboard", new { area = "User" })" data-done="@localizer["IndustrialTemplateAdded"]"><i class="fa fa-th" aria-hidden="true"></i> @localizer["AddIndustrialDashboard"]</button>
+            @Html.AntiForgeryToken()
+        }
+    </p>
+    <div class="row">
+        <div class="col-sm-3"><div class="ibox"><div class="ibox-content text-center"><h1 class="no-margins">@board.Impairments.Count(i => i.Impairment.State == (int)FireImpairmentState.Active)</h1><small>@localizer["ActiveImpairments"]</small></div></div></div>
+        <div class="col-sm-3"><div class="ibox"><div class="ibox-content text-center"><h1 class="no-margins">@board.ImpairedSystems</h1><small>@localizer["ImpairedSystems"]</small></div></div></div>
+        <div class="col-sm-3"><div class="ibox"><div class="ibox-content text-center"><h1 class="no-margins @(board.OverThreshold > 0 ? "text-danger" : null)">@board.OverThreshold</h1><small>@localizer["OverThreshold"]</small></div></div></div>
+        <div class="col-sm-3"><div class="ibox"><div class="ibox-content text-center"><h1 class="no-margins @(board.OverdueWatches > 0 ? "text-danger" : null)">@board.OverdueWatches</h1><small>@localizer["OverdueWatches"]</small></div></div></div>
+    </div>
+
+    @if (Model.Mine.Count > 0)
+    {
+        <div class="ibox">
+            <div class="ibox-title"><h5>@localizer["MyWatches"]</h5></div>
+            <div class="ibox-content">
+                @foreach (var mine in Model.Mine)
+                {
+                    <p>
+                        <a asp-action="Watch" asp-route-id="@mine.Watch.Id" class="btn btn-primary btn-sm"><i class="fa fa-eye" aria-hidden="true"></i> @mine.Watch.Title</a>
+                        @if (mine.Overdue) { <span class="label label-danger">@localizer["RoundOverdue"]</span> }
+                        @if (mine.Watch.NextRoundDueOn.HasValue) { <span class="text-muted">@localizer["NextRoundDue"]: @time.Format(mine.Watch.NextRoundDueOn)</span> }
+                    </p>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="ibox">
+                <div class="ibox-title">
+                    <h5>@localizer["OpenImpairments"]</h5>
+                    @if (board.CanManage)
+                    {
+                        <div class="ibox-tools">
+                            <a asp-action="NewImpairment" class="btn btn-xs btn-primary"><i class="fa fa-plus" aria-hidden="true"></i> @localizer["NewImpairment"]</a>
+                            <a asp-action="NewImpairment" asp-route-emergency="true" class="btn btn-xs btn-danger"><i class="fa fa-bolt" aria-hidden="true"></i> @localizer["EmergencyImpairment"]</a>
+                        </div>
+                    }
+                </div>
+                <div class="ibox-content">
+                    @if (board.Impairments.Count == 0)
+                    {
+                        <p class="text-muted">@localizer["NoOpenImpairments"]</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped rgw-table">
+                                <thead><tr><th>@localizer["Impairment"]</th><th>@localizer["State"]</th><th>@localizer["Systems"]</th><th>@localizer["OutOfService24h"]</th></tr></thead>
+                                <tbody>
+                                    @foreach (var row in board.Impairments)
+                                    {
+                                        <tr class="@(row.NeedsMeasure ? "danger" : null)">
+                                            <td><a asp-action="Impairment" asp-route-id="@row.Impairment.Id">@row.Impairment.Title</a><br /><small class="text-muted">@row.Impairment.Area @(string.IsNullOrEmpty(row.Impairment.TagNumber) ? "" : "· " + row.Impairment.TagNumber)</small></td>
+                                            <td>@localizer["ImpairmentState" + ((FireImpairmentState)row.Impairment.State)]</td>
+                                            <td>@row.Systems</td>
+                                            <td>
+                                                @string.Format(localizer["HoursValue"].Value, Math.Round(row.RollingMinutes / 60d, 1))
+                                                @if (row.NeedsMeasure) { <br /><span class="label label-danger">@localizer["MeasureRequired"]</span> }
+                                                else if (row.OverThreshold) { <br /><span class="label label-warning">@localizer["OverThresholdLabel"]</span> }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="ibox">
+                <div class="ibox-title">
+                    <h5>@localizer["ActiveWatches"]</h5>
+                    @if (board.CanManage)
+                    {
+                        <div class="ibox-tools"><a asp-action="NewWatch" class="btn btn-xs btn-primary"><i class="fa fa-plus" aria-hidden="true"></i> @localizer["StartWatch"]</a></div>
+                    }
+                </div>
+                <div class="ibox-content">
+                    @if (board.Watches.Count == 0)
+                    {
+                        <p class="text-muted">@localizer["NoActiveWatches"]</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped rgw-table">
+                                <thead><tr><th>@localizer["Watch"]</th><th>@localizer["Watchers"]</th><th>@localizer["NextRoundDue"]</th></tr></thead>
+                                <tbody>
+                                    @foreach (var row in board.Watches)
+                                    {
+                                        <tr class="@(row.Overdue ? "danger" : null)">
+                                            <td><a asp-action="Watch" asp-route-id="@row.Watch.Id">@row.Watch.Title</a><br /><small class="text-muted">@localizer["WatchKind" + ((FireWatchKind)row.Watch.Kind)] @(string.IsNullOrEmpty(row.Watch.Area) ? "" : "· " + row.Watch.Area)</small></td>
+                                            <td>@if (row.Watchers.Count == 0) { <span class="label label-warning">@localizer["NoWatcher"]</span> } else { @string.Join(", ", row.Watchers) }</td>
+                                            <td>
+                                                @(row.Watch.NextRoundDueOn.HasValue ? time.Format(row.Watch.NextRoundDueOn) : localizer["MonitoringDone"].Value)
+                                                @if (row.Overdue) { <br /><span class="label label-danger">@localizer["RoundOverdue"]</span> }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var button = document.getElementById('addIndustrialDashboard');
+            if (!button) return;
+            button.addEventListener('click', function () {
+                var token = document.querySelector('input[name="__RequestVerificationToken"]');
+                button.disabled = true;
+                fetch(button.getAttribute('data-url'), { method: 'POST', headers: { 'RequestVerificationToken': token ? token.value : '' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (r) { button.textContent = r && r.TemplateId ? button.getAttribute('data-done') : (r && r.Error) || '!'; })
+                    .catch(function () { button.disabled = false; });
+            });
+        })();
+    </script>
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

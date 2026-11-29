@@ -1179,6 +1179,60 @@ var resgrid;
                 }
                 initPermRoles("#manageContentSetsRoles", 136);
                 ////////////////////////////////////////////////////////
+                // ManageFireProtection (Industrial ERT G3, 137)
+                ////////////////////////////////////////////////////////
+                $('#ManageFireProtection').change(function () {
+                    var val = this.value;
+                    $.ajax({
+                        url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=137&perm=' + val,
+                        type: 'POST',
+                        headers: { 'RequestVerificationToken': antiForgeryToken() }
+                    }).done(function (results) {
+                    });
+                    if ($("#ManageFireProtection").val() === "2") {
+                        $('#manageFireProtectionNoRolesSpan').hide();
+                        $('#manageFireProtectionRolesDiv').show();
+                    } else {
+                        $('#manageFireProtectionNoRolesSpan').show();
+                        $('#manageFireProtectionRolesDiv').hide();
+                    }
+                });
+                if ($("#ManageFireProtection").val() === "2") {
+                    $('#manageFireProtectionNoRolesSpan').hide();
+                    $('#manageFireProtectionRolesDiv').show();
+                } else {
+                    $('#manageFireProtectionNoRolesSpan').show();
+                    $('#manageFireProtectionRolesDiv').hide();
+                }
+                initPermRoles("#manageFireProtectionRoles", 137);
+                ////////////////////////////////////////////////////////
+                // RecordInventoryUsage (Industrial ERT G5 M4, 138)
+                ////////////////////////////////////////////////////////
+                $('#RecordInventoryUsage').change(function () {
+                    var val = this.value;
+                    $.ajax({
+                        url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=138&perm=' + val,
+                        type: 'POST',
+                        headers: { 'RequestVerificationToken': antiForgeryToken() }
+                    }).done(function (results) {
+                    });
+                    if ($("#RecordInventoryUsage").val() === "2") {
+                        $('#recordInventoryUsageNoRolesSpan').hide();
+                        $('#recordInventoryUsageRolesDiv').show();
+                    } else {
+                        $('#recordInventoryUsageNoRolesSpan').show();
+                        $('#recordInventoryUsageRolesDiv').hide();
+                    }
+                });
+                if ($("#RecordInventoryUsage").val() === "2") {
+                    $('#recordInventoryUsageNoRolesSpan').hide();
+                    $('#recordInventoryUsageRolesDiv').show();
+                } else {
+                    $('#recordInventoryUsageNoRolesSpan').show();
+                    $('#recordInventoryUsageRolesDiv').hide();
+                }
+                initPermRoles("#recordInventoryUsageRoles", 138);
+                ////////////////////////////////////////////////////////
                 // View Command Boards
                 ////////////////////////////////////////////////////////
                 $('#ViewCommandBoards').change(function () {

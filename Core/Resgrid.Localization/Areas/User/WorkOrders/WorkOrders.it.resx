@@ -534,4 +534,8 @@
     <value>Prova idrostatica (12 anni)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Guasto meno recente della checklist risolto</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

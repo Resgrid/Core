@@ -2136,6 +2136,40 @@
     <value>Η αναθεώρηση αστοχίας εντολής εργασίας ολοκληρώθηκε</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AuditLogTypeWorkOrderAssetServiceSetup" xml:space="preserve">
+    <value>Ρυθμίστηκε η συντήρηση εξοπλισμού εντολών εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermManageFireProtectionLabel" xml:space="preserve">
+    <value>Διαχείριση πυροπροστασίας</value>
+  </data>
+  <data name="PermManageFireProtectionNote" xml:space="preserve">
+    <value>Πυροπροστασία Readiness Pro: χειρισμός απενεργοποιήσεων (έγκριση, θέση εκτός λειτουργίας, αποκατάσταση, ειδοποιήσεις, μέτρα), διαχείριση τύπων πυροφύλαξης και ετικετών σημείων ελέγχου, καθώς και έναρξη, ανάθεση, κλείσιμο ή ακύρωση οποιασδήποτε πυροφύλαξης. Οι πυροφύλακες καταγράφουν περιπολίες, παραδίδουν και κλείνουν τη δική τους πυροφύλαξη χωρίς αυτό το δικαίωμα.</value>
+  </data>
+  <data name="AuditLogTypeFireImpairmentChanged" xml:space="preserve">
+    <value>Άλλαξε απενεργοποίηση πυροπροστασίας</value>
+  </data>
+  <data name="AuditLogTypeFireWatchTypeChanged" xml:space="preserve">
+    <value>Άλλαξε τύπος πυροφύλαξης</value>
+  </data>
+  <data name="AuditLogTypeFireWatchChanged" xml:space="preserve">
+    <value>Άλλαξε πυροφύλαξη</value>
+  </data>
+  <data name="AuditLogTypeReadinessLabelChanged" xml:space="preserve">
+    <value>Άλλαξε ετικέτα σάρωσης</value>
+  </data>
+  <data name="PermRecordInventoryUsageLabel" xml:space="preserve">
+    <value>Καταγραφή χρήσης αποθέματος</value>
+  </data>
+  <data name="PermRecordInventoryUsageNote" xml:space="preserve">
+    <value>Καταγραφή αναλώσιμων που χρησιμοποιήθηκαν (ανάλωση από τοποθεσία στην οποία έχει πρόσβαση το μέλος) στον ιστό ή στην εφαρμογή. Καλύπτεται επίσης από την Προσαρμογή αποθέματος· οι ελεγχόμενες ουσίες διατηρούν το δικό τους δικαίωμα και τον δικό τους μάρτυρα.</value>
+  </data>
+  <data name="AuditLogTypeAssetLifecycleChanged" xml:space="preserve">
+    <value>Άλλαξε κύκλος ζωής παγίου</value>
+  </data>
+  <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
+    <value>Καταγράφηκε συντήρηση παγίου</value>
+  </data>
 </root>
 
 

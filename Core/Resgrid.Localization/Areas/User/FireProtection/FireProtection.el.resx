@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="FireProtection" xml:space="preserve"><value>Πυροπροστασία</value></data>
+  <data name="Board" xml:space="preserve"><value>Πίνακας</value></data>
+  <data name="BoardSubtitle" xml:space="preserve"><value>Συστήματα πυροπροστασίας εκτός λειτουργίας και πυροφυλάξεις σε εξέλιξη</value></data>
+  <data name="Impairments" xml:space="preserve"><value>Απενεργοποιήσεις</value></data>
+  <data name="ImpairmentsSubtitle" xml:space="preserve"><value>Συστήματα πυροπροστασίας εκτός λειτουργίας, με χρονόμετρο εκτός λειτουργίας, καρτέλες και ειδοποιήσεις</value></data>
+  <data name="Watches" xml:space="preserve"><value>Πυροφυλάξεις</value></data>
+  <data name="WatchesSubtitle" xml:space="preserve"><value>Πυροφυλάξεις με χρονομετρημένες περιπολίες μετά από θερμές εργασίες, κατά τις απενεργοποιήσεις και σε ετοιμότητα</value></data>
+  <data name="WatchTypes" xml:space="preserve"><value>Τύποι πυροφύλαξης</value></data>
+  <data name="WatchTypesSubtitle" xml:space="preserve"><value>Προεπιλογές για διάρκεια, παρακολούθηση, διάστημα περιπολιών και επίπεδα κλιμάκωσης</value></data>
+  <data name="WatchTypesHelp" xml:space="preserve"><value>Μετά από θερμές εργασίες: το NFPA 51B (2019) απαιτεί πυροφύλαξη τουλάχιστον 60 λεπτών μετά το τέλος των εργασιών· ασφαλιστές όπως η FM Global προσθέτουν 3 ώρες παρακολούθησης. Η πυροφύλαξη απενεργοποίησης δεν έχει καθορισμένο τέλος: διαρκεί μέχρι κάποιος να την κλείσει.</value></data>
+  <data name="CheckpointLabels" xml:space="preserve"><value>Ετικέτες σημείων ελέγχου</value></data>
+  <data name="CheckpointLabelsSubtitle" xml:space="preserve"><value>Ετικέτες QR κατά μήκος μιας διαδρομής πυροφύλαξης· η σάρωση μιας ετικέτας αποδεικνύει ότι ο πυροφύλακας βρέθηκε εκεί</value></data>
+  <data name="CheckpointLabelsHelp" xml:space="preserve"><value>Εκτυπώστε τις ετικέτες και στερεώστε τες σε κάθε σημείο ελέγχου. Μια ετικέτα ανοίγει μόνο για συνδεδεμένα μέλη του τμήματός σας.</value></data>
+  <data name="ActiveImpairments" xml:space="preserve"><value>Τρέχουσες απενεργοποιήσεις</value></data>
+  <data name="ImpairedSystems" xml:space="preserve"><value>Συστήματα εκτός λειτουργίας</value></data>
+  <data name="OverThreshold" xml:space="preserve"><value>Πάνω από το όριο</value></data>
+  <data name="OverdueWatches" xml:space="preserve"><value>Καθυστερημένες πυροφυλάξεις</value></data>
+  <data name="MyWatches" xml:space="preserve"><value>Οι πυροφυλάξεις μου</value></data>
+  <data name="RoundOverdue" xml:space="preserve"><value>Καθυστερημένη περιπολία</value></data>
+  <data name="NextRoundDue" xml:space="preserve"><value>Επόμενη περιπολία</value></data>
+  <data name="OpenImpairments" xml:space="preserve"><value>Ανοιχτές απενεργοποιήσεις</value></data>
+  <data name="AllImpairments" xml:space="preserve"><value>Όλες οι απενεργοποιήσεις</value></data>
+  <data name="NewImpairment" xml:space="preserve"><value>Νέα απενεργοποίηση</value></data>
+  <data name="EmergencyImpairment" xml:space="preserve"><value>Έκτακτη απενεργοποίηση</value></data>
+  <data name="EditImpairment" xml:space="preserve"><value>Επεξεργασία απενεργοποίησης</value></data>
+  <data name="NoOpenImpairments" xml:space="preserve"><value>Κανένα σύστημα πυροπροστασίας δεν είναι εκτός λειτουργίας.</value></data>
+  <data name="NoImpairments" xml:space="preserve"><value>Δεν έχουν καταγραφεί απενεργοποιήσεις.</value></data>
+  <data name="Impairment" xml:space="preserve"><value>Απενεργοποίηση</value></data>
+  <data name="State" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="Systems" xml:space="preserve"><value>Συστήματα</value></data>
+  <data name="OutOfService24h" xml:space="preserve"><value>Εκτός λειτουργίας (24 ώρες)</value></data>
+  <data name="OutOfServiceTotal" xml:space="preserve"><value>Συνολικά εκτός λειτουργίας</value></data>
+  <data name="HoursValue" xml:space="preserve"><value>{0} ώρ.</value></data>
+  <data name="MinutesValue" xml:space="preserve"><value>{0} λεπ.</value></data>
+  <data name="MeasureRequired" xml:space="preserve"><value>Απαιτείται μέτρο</value></data>
+  <data name="OverThresholdLabel" xml:space="preserve"><value>Υπέρβαση ορίου</value></data>
+  <data name="ActiveWatches" xml:space="preserve"><value>Ενεργές πυροφυλάξεις</value></data>
+  <data name="AllWatches" xml:space="preserve"><value>Όλες οι πυροφυλάξεις</value></data>
+  <data name="StartWatch" xml:space="preserve"><value>Έναρξη πυροφύλαξης</value></data>
+  <data name="StartWatchSubtitle" xml:space="preserve"><value>Αυτόνομη πυροφύλαξη· για πυροφύλαξη μετά από θερμές εργασίες, ξεκινήστε την από την άδεια</value></data>
+  <data name="NoActiveWatches" xml:space="preserve"><value>Δεν υπάρχει πυροφύλαξη σε εξέλιξη.</value></data>
+  <data name="NoWatches" xml:space="preserve"><value>Δεν έχουν καταγραφεί πυροφυλάξεις.</value></data>
+  <data name="Watch" xml:space="preserve"><value>Πυροφύλαξη</value></data>
+  <data name="Watchers" xml:space="preserve"><value>Πυροφύλακες</value></data>
+  <data name="NoWatcher" xml:space="preserve"><value>Χωρίς πυροφύλακα</value></data>
+  <data name="MonitoringDone" xml:space="preserve"><value>Δεν οφείλονται άλλες περιπολίες</value></data>
+  <data name="ShowOpenOnly" xml:space="preserve"><value>Μόνο ανοιχτές</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Εμφάνιση όλων</value></data>
+  <data name="Kind" xml:space="preserve"><value>Είδος</value></data>
+  <data name="TagNumber" xml:space="preserve"><value>Αριθμός καρτέλας</value></data>
+  <data name="TagNumberHelp" xml:space="preserve"><value>Ο αριθμός της κόκκινης καρτέλας ή της άδειας του ασφαλιστή στις καρτέλες κάθε βάνας ελέγχου και κάθε σύνδεσης πυροσβεστικής.</value></data>
+  <data name="StartedOn" xml:space="preserve"><value>Έναρξη</value></data>
+  <data name="Previous" xml:space="preserve"><value>Προηγούμενο</value></data>
+  <data name="Next" xml:space="preserve"><value>Επόμενο</value></data>
+  <data name="ImpairmentDetails" xml:space="preserve"><value>Απενεργοποίηση</value></data>
+  <data name="EmergencyHelp" xml:space="preserve"><value>Μια έκτακτη απενεργοποίηση ισχύει από τη στιγμή που την αποθηκεύετε. Ειδοποιήστε το συντομότερο την πυροσβεστική υπηρεσία, την εταιρεία συναγερμού και τον ασφαλιστή.</value></data>
+  <data name="Title" xml:space="preserve"><value>Τίτλος</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Κατακόρυφος σωλήνας καταιονισμού 2 κλειστός για επισκευή βάνας</value></data>
+  <data name="Area" xml:space="preserve"><value>Περιοχή</value></data>
+  <data name="AreaPlaceholder" xml:space="preserve"><value>Κτίριο, όροφος ή ζώνη</value></data>
+  <data name="Coordinator" xml:space="preserve"><value>Συντονιστής απενεργοποίησης</value></data>
+  <data name="CoordinatorHelp" xml:space="preserve"><value>Το πρόσωπο που είναι υπεύθυνο για την απενεργοποίηση μέχρι το σύστημα να επανέλθει σε λειτουργία.</value></data>
+  <data name="PlannedStartOn" xml:space="preserve"><value>Προγραμματισμένη έναρξη</value></data>
+  <data name="ExpectedRestoreOn" xml:space="preserve"><value>Αναμενόμενη αποκατάσταση</value></data>
+  <data name="ThresholdHours" xml:space="preserve"><value>Όριο (ώρες ανά 24 ώρες)</value></data>
+  <data name="ThresholdHelp" xml:space="preserve"><value>Το NFPA 25 απαιτεί πυροφύλαξη, εκκένωση ή άλλο εγκεκριμένο μέτρο όταν ένα σύστημα είναι εκτός λειτουργίας περισσότερο από 10 ώρες σε 24 ώρες. Οι υπεύθυνοι και ο συντονιστής ειδοποιούνται όταν το σύνολο φτάσει αυτή την τιμή.</value></data>
+  <data name="Precautions" xml:space="preserve"><value>Προφυλάξεις</value></data>
+  <data name="StartNow" xml:space="preserve"><value>Εκτός λειτουργίας τώρα</value></data>
+  <data name="StartNowHelp" xml:space="preserve"><value>Ξεκινά το χρονόμετρο εκτός λειτουργίας κατά την αποθήκευση. Μια προγραμματισμένη απενεργοποίηση εγκρίνεται ταυτόχρονα από εσάς.</value></data>
+  <data name="SystemsOutOfService" xml:space="preserve"><value>Συστήματα εκτός λειτουργίας</value></data>
+  <data name="SystemsHelp" xml:space="preserve"><value>Κάθε σύστημα εκτός λειτουργίας, με την ονομασία που έχει στην εγκατάσταση. Συνδέστε το στοιχείο αποθέματος όταν το σύστημα παρακολουθείται στο Απόθεμα.</value></data>
+  <data name="SystemType" xml:space="preserve"><value>Σύστημα</value></data>
+  <data name="SystemLabel" xml:space="preserve"><value>Ονομασία στην εγκατάσταση</value></data>
+  <data name="SystemLabelPlaceholder" xml:space="preserve"><value>Σωλήνας 2, ζώνη 4 βόρεια</value></data>
+  <data name="InventoryAssetId" xml:space="preserve"><value>Στοιχείο αποθέματος</value></data>
+  <data name="Save" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Ακύρωση</value></data>
+  <data name="Edit" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="NeedsMeasureAlert" xml:space="preserve"><value>Εκτός λειτουργίας {0} ώρ. τις τελευταίες 24 ώρες, πάνω από το όριο των {1} ώρ., και δεν έχει καταγραφεί μέτρο. Ξεκινήστε πυροφύλαξη ή καταγράψτε άλλο μέτρο.</value></data>
+  <data name="ReachesThresholdAt" xml:space="preserve"><value>Αν παραμείνει εκτός λειτουργίας, αυτή η απενεργοποίηση θα φτάσει το όριό της στις {0}.</value></data>
+  <data name="Authorized" xml:space="preserve"><value>Εγκρίθηκε</value></data>
+  <data name="NotYet" xml:space="preserve"><value>Όχι ακόμη</value></data>
+  <data name="RestoredOn" xml:space="preserve"><value>Αποκαταστάθηκε</value></data>
+  <data name="RestorationTested" xml:space="preserve"><value>δοκιμάστηκε</value></data>
+  <data name="Measure" xml:space="preserve"><value>Μέτρο</value></data>
+  <data name="FireWatch" xml:space="preserve"><value>Πυροφύλαξη</value></data>
+  <data name="StartImpairmentWatch" xml:space="preserve"><value>Έναρξη πυροφύλαξης απενεργοποίησης</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>Εντολή εργασίας</value></data>
+  <data name="OpenWorkOrder" xml:space="preserve"><value>Άνοιγμα εντολής εργασίας</value></data>
+  <data name="CreateRepairWorkOrder" xml:space="preserve"><value>Δημιουργία εντολής εργασίας επισκευής</value></data>
+  <data name="RepairWorkOrderTitle" xml:space="preserve"><value>Αποκατάσταση πυροπροστασίας: {0}</value></data>
+  <data name="Authorize" xml:space="preserve"><value>Έγκριση</value></data>
+  <data name="TakeOutOfService" xml:space="preserve"><value>Θέση εκτός λειτουργίας</value></data>
+  <data name="ResumeImpairment" xml:space="preserve"><value>Ξανά εκτός λειτουργίας</value></data>
+  <data name="Suspend" xml:space="preserve"><value>Προσωρινά σε λειτουργία</value></data>
+  <data name="SuspendHelp" xml:space="preserve"><value>Το σύστημα είναι ξανά σε λειτουργία μεταξύ των περιόδων εργασιών· το χρονόμετρο εκτός λειτουργίας σταματά μέχρι να το θέσετε ξανά εκτός λειτουργίας.</value></data>
+  <data name="RestorationTestedCheck" xml:space="preserve"><value>Έγιναν δοκιμές αποκατάστασης</value></data>
+  <data name="Restore" xml:space="preserve"><value>Αποκατάσταση</value></data>
+  <data name="CancelImpairment" xml:space="preserve"><value>Ακύρωση απενεργοποίησης</value></data>
+  <data name="RecordMeasure" xml:space="preserve"><value>Μέτρο σε ισχύ</value></data>
+  <data name="Asset" xml:space="preserve"><value>Στοιχείο αποθέματος</value></data>
+  <data name="OutOfServicePeriods" xml:space="preserve"><value>Περίοδοι εκτός λειτουργίας</value></data>
+  <data name="NotStarted" xml:space="preserve"><value>Δεν είναι ακόμη εκτός λειτουργίας.</value></data>
+  <data name="Ongoing" xml:space="preserve"><value>σε εξέλιξη</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Ειδοποιήσεις</value></data>
+  <data name="NotificationsHelp" xml:space="preserve"><value>Ενημερώστε την πυροσβεστική υπηρεσία, την εταιρεία παρακολούθησης συναγερμών, τον ασφαλιστή και όσους επηρεάζονται όταν το σύστημα κλείνει και ξανά όταν αποκαθίσταται.</value></data>
+  <data name="Party" xml:space="preserve"><value>Ποιος</value></data>
+  <data name="Phase" xml:space="preserve"><value>Πότε</value></data>
+  <data name="Method" xml:space="preserve"><value>Πώς</value></data>
+  <data name="NotifiedOn" xml:space="preserve"><value>Ειδοποιήθηκε στις</value></data>
+  <data name="ContactName" xml:space="preserve"><value>Επαφή</value></data>
+  <data name="Reference" xml:space="preserve"><value>Αριθμός αναφοράς</value></data>
+  <data name="RecordNotification" xml:space="preserve"><value>Καταγραφή ειδοποίησης</value></data>
+  <data name="NotificationLog" xml:space="preserve"><value>Αρχείο ειδοποιήσεων</value></data>
+  <data name="ImpairmentWatchTitle" xml:space="preserve"><value>Πυροφύλαξη απενεργοποίησης: {0}</value></data>
+  <data name="PermitWatchTitle" xml:space="preserve"><value>Πυροφύλαξη μετά από θερμές εργασίες: {0}</value></data>
+  <data name="CallWatchTitle" xml:space="preserve"><value>Πυροφύλαξη μετά από πυρκαγιά: κλήση {0}</value></data>
+  <data name="NoWatchTypes" xml:space="preserve"><value>Δεν υπάρχουν ακόμη τύποι πυροφύλαξης. Προσθέστε τις προεπιλογές ή δημιουργήστε έναν.</value></data>
+  <data name="WatchType" xml:space="preserve"><value>Τύπος πυροφύλαξης</value></data>
+  <data name="TypeSummary" xml:space="preserve"><value>πυροφύλαξη {0} λεπ., παρακολούθηση {1} λεπ., περιπολίες κάθε {2} λεπ.</value></data>
+  <data name="TypeSummaryOpenEnded" xml:space="preserve"><value>χωρίς καθορισμένο τέλος, περιπολίες κάθε {0} λεπ.</value></data>
+  <data name="TypeSummaryNoMonitoring" xml:space="preserve"><value>πυροφύλαξη {0} λεπ., περιπολίες κάθε {1} λεπ.</value></data>
+  <data name="ClockStartsAt" xml:space="preserve"><value>Η πυροφύλαξη ξεκινά</value></data>
+  <data name="ClockStartsHelp" xml:space="preserve"><value>Πότε τελείωσαν οι θερμές εργασίες ή πότε ξεκίνησε η πυροφύλαξη. Κενό σημαίνει τώρα.</value></data>
+  <data name="HotWorkOperator" xml:space="preserve"><value>Εκτελών τις θερμές εργασίες</value></data>
+  <data name="OperatorHelp" xml:space="preserve"><value>Το πρόσωπο που εκτελεί τις θερμές εργασίες δεν μπορεί να είναι ο πυροφύλακας.</value></data>
+  <data name="None" xml:space="preserve"><value>Κανένας</value></data>
+  <data name="WatchersHelp" xml:space="preserve"><value>Κρατήστε πατημένο το Ctrl ή το Cmd για να επιλέξετε πολλούς. Κάθε πυροφύλακας αποδέχεται την πυροφύλαξη στο τηλέφωνό του ή εδώ.</value></data>
+  <data name="Checkpoints" xml:space="preserve"><value>Σημεία ελέγχου</value></data>
+  <data name="NoCheckpointLabels" xml:space="preserve"><value>Δεν υπάρχουν ακόμη ετικέτες σημείων ελέγχου.</value></data>
+  <data name="CheckpointsHelp" xml:space="preserve"><value>Σημεία ελέγχου με ετικέτα με τη σειρά της διαδρομής· ο πυροφύλακας σαρώνει το καθένα σε κάθε περιπολία.</value></data>
+  <data name="UnlabelledCheckpoints" xml:space="preserve"><value>Σημεία ελέγχου χωρίς ετικέτα</value></data>
+  <data name="UnlabelledCheckpointsHelp" xml:space="preserve"><value>Ένα ανά γραμμή. Ο πυροφύλακας τα επιβεβαιώνει χειροκίνητα.</value></data>
+  <data name="RoundOverdueAlert" xml:space="preserve"><value>Η περιπολία που οφειλόταν στις {0} καθυστερεί. Στάλθηκε το επίπεδο κλιμάκωσης {1}.</value></data>
+  <data name="PendingAssignment" xml:space="preserve"><value>Έχετε οριστεί σε αυτή την πυροφύλαξη.</value></data>
+  <data name="AcceptWatch" xml:space="preserve"><value>Αποδοχή πυροφύλαξης</value></data>
+  <data name="RecordRound" xml:space="preserve"><value>Καταγραφή περιπολίας</value></data>
+  <data name="RoundCheckpointsHelp" xml:space="preserve"><value>Επιλέξτε κάθε σημείο ελέγχου που ελέγξατε ή εισαγάγετε τους κωδικούς που σαρώσατε.</value></data>
+  <data name="ScannedCodes" xml:space="preserve"><value>Σαρωμένοι κωδικοί ετικετών</value></data>
+  <data name="ScannedCodesHelp" xml:space="preserve"><value>Κωδικοί τυπωμένοι κάτω από τους κωδικούς QR, χωρισμένοι με κενά.</value></data>
+  <data name="ScanRequiredHelp" xml:space="preserve"><value>Αυτός ο τύπος πυροφύλαξης απαιτεί σάρωση κάθε σημείου ελέγχου με ετικέτα σε κάθε περιπολία.</value></data>
+  <data name="ObservationAllClear" xml:space="preserve"><value>Όλα εντάξει</value></data>
+  <data name="ObservationIssueFound" xml:space="preserve"><value>Εντοπίστηκε πρόβλημα</value></data>
+  <data name="RecordRoundButton" xml:space="preserve"><value>Καταχώριση περιπολίας</value></data>
+  <data name="RoundLog" xml:space="preserve"><value>Αρχείο περιπολιών</value></data>
+  <data name="NoRounds" xml:space="preserve"><value>Δεν έχουν καταγραφεί ακόμη περιπολίες.</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Οφειλόμενη</value></data>
+  <data name="PerformedOn" xml:space="preserve"><value>Ολοκληρώθηκε</value></data>
+  <data name="PerformedBy" xml:space="preserve"><value>Από</value></data>
+  <data name="RoundMethod" xml:space="preserve"><value>Μέθοδος</value></data>
+  <data name="Observation" xml:space="preserve"><value>Παρατήρηση</value></data>
+  <data name="Late" xml:space="preserve"><value>Καθυστερημένη</value></data>
+  <data name="RecordedOffline" xml:space="preserve"><value>Καταγράφηκε εκτός σύνδεσης</value></data>
+  <data name="WatchLog" xml:space="preserve"><value>Αρχείο πυροφύλαξης</value></data>
+  <data name="StepValue" xml:space="preserve"><value>επίπεδο {0}</value></data>
+  <data name="RecipientsValue" xml:space="preserve"><value>{0} ειδοποιήθηκαν</value></data>
+  <data name="WatchDetails" xml:space="preserve"><value>Πυροφύλαξη</value></data>
+  <data name="Source" xml:space="preserve"><value>Ξεκίνησε από</value></data>
+  <data name="OpenPermit" xml:space="preserve"><value>Άνοιγμα άδειας</value></data>
+  <data name="OpenImpairment" xml:space="preserve"><value>Άνοιγμα απενεργοποίησης</value></data>
+  <data name="OpenCall" xml:space="preserve"><value>Άνοιγμα κλήσης</value></data>
+  <data name="WatchEndsAt" xml:space="preserve"><value>Λήξη πυροφύλαξης</value></data>
+  <data name="OpenEnded" xml:space="preserve"><value>Χωρίς καθορισμένο τέλος</value></data>
+  <data name="MonitoringEndsAt" xml:space="preserve"><value>Λήξη παρακολούθησης</value></data>
+  <data name="RoundInterval" xml:space="preserve"><value>Διάστημα περιπολιών (λεπτά)</value></data>
+  <data name="Rounds" xml:space="preserve"><value>Περιπολίες</value></data>
+  <data name="MissedCount" xml:space="preserve"><value>{0} χαμένες</value></data>
+  <data name="ClosedOn" xml:space="preserve"><value>Έκλεισε</value></data>
+  <data name="CloseWatch" xml:space="preserve"><value>Κλείσιμο πυροφύλαξης</value></data>
+  <data name="CloseAfterMonitoring" xml:space="preserve"><value>Η πυροφύλαξη μπορεί να κλείσει όταν λήξει η περίοδος παρακολούθησης.</value></data>
+  <data name="CancelWatch" xml:space="preserve"><value>Ακύρωση πυροφύλαξης</value></data>
+  <data name="Accepted" xml:space="preserve"><value>αποδεκτή</value></data>
+  <data name="AwaitingAcceptance" xml:space="preserve"><value>αναμένεται αποδοχή</value></data>
+  <data name="HandoverFrom" xml:space="preserve"><value>παράδοση από {0}</value></data>
+  <data name="Member" xml:space="preserve"><value>Μέλος</value></data>
+  <data name="HandOver" xml:space="preserve"><value>Παράδοση</value></data>
+  <data name="AssignWatcher" xml:space="preserve"><value>Ορισμός πυροφύλακα</value></data>
+  <data name="AddPresets" xml:space="preserve"><value>Προσθήκη προεπιλογών</value></data>
+  <data name="AddPresetsHelp" xml:space="preserve"><value>Προσθέτει τύπους πυροφύλαξης μετά από θερμές εργασίες, απενεργοποίησης και ετοιμότητας.</value></data>
+  <data name="NewWatchType" xml:space="preserve"><value>Νέος τύπος πυροφύλαξης</value></data>
+  <data name="Name" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="WatchMinutes" xml:space="preserve"><value>Πυροφύλαξη (λεπτά)</value></data>
+  <data name="WatchMinutesHelp" xml:space="preserve"><value>Το 0 δημιουργεί πυροφύλαξη χωρίς καθορισμένο τέλος, που διαρκεί μέχρι να κλείσει.</value></data>
+  <data name="MonitoringMinutes" xml:space="preserve"><value>Παρακολούθηση (λεπτά)</value></data>
+  <data name="MonitoringMinutesHelp" xml:space="preserve"><value>Επιπλέον περιπολίες μετά την πυροφύλαξη, πριν μπορέσει να κλείσει.</value></data>
+  <data name="GraceMinutes" xml:space="preserve"><value>Ανοχή (λεπτά)</value></data>
+  <data name="GraceHelp" xml:space="preserve"><value>Πόσο μπορεί να καθυστερήσει μια περιπολία πριν θεωρηθεί χαμένη.</value></data>
+  <data name="StepMinutes" xml:space="preserve"><value>Λεπτά μεταξύ επιπέδων κλιμάκωσης</value></data>
+  <data name="StepHelp" xml:space="preserve"><value>Κάθε επόμενο επίπεδο αποστέλλεται μετά από αυτό το διάστημα από το προηγούμενο, όσο η περιπολία παραμένει χαμένη.</value></data>
+  <data name="RequireScan" xml:space="preserve"><value>Οι περιπολίες πρέπει να σαρώνουν κάθε σημείο ελέγχου με ετικέτα</value></data>
+  <data name="Active" xml:space="preserve"><value>Ενεργός</value></data>
+  <data name="Yes" xml:space="preserve"><value>Ναι</value></data>
+  <data name="No" xml:space="preserve"><value>Όχι</value></data>
+  <data name="EscalationLadder" xml:space="preserve"><value>Επίπεδα κλιμάκωσης</value></data>
+  <data name="EscalationHelp" xml:space="preserve"><value>Όταν χαθεί μια περιπολία, ειδοποιούνται πρώτα οι πυροφύλακες, μετά ο επόπτης, μετά ο υπεύθυνος ή το κέντρο ελέγχου και μετά η ομάδα κλήσης. Τα κενά επίπεδα παραλείπονται.</value></data>
+  <data name="StepSupervisor" xml:space="preserve"><value>Επίπεδο 2: επόπτης</value></data>
+  <data name="SupervisorRole" xml:space="preserve"><value>Ρόλος επόπτη</value></data>
+  <data name="NoRole" xml:space="preserve"><value>Χωρίς ρόλο</value></data>
+  <data name="StepLead" xml:space="preserve"><value>Επίπεδο 3: υπεύθυνος ή κέντρο ελέγχου</value></data>
+  <data name="LeadGroup" xml:space="preserve"><value>Ομάδα υπευθύνων</value></data>
+  <data name="NoGroup" xml:space="preserve"><value>Χωρίς ομάδα</value></data>
+  <data name="StepPage" xml:space="preserve"><value>Επίπεδο 4: ομάδα κλήσης</value></data>
+  <data name="EscalationChannelsHelp" xml:space="preserve"><value>Οι ειδοποιήσεις αποστέλλονται σύμφωνα με τις ρυθμίσεις push, SMS και email κάθε μέλους.</value></data>
+  <data name="NewCheckpointLabel" xml:space="preserve"><value>Νέα ετικέτα σημείου ελέγχου</value></data>
+  <data name="CheckpointPlaceholder" xml:space="preserve"><value>Πόρτα λεβητοστασίου</value></data>
+  <data name="CreateLabel" xml:space="preserve"><value>Δημιουργία ετικέτας</value></data>
+  <data name="PrintLabels" xml:space="preserve"><value>Εκτύπωση ετικετών</value></data>
+  <data name="QrAlt" xml:space="preserve"><value>Κωδικός QR ετικέτας</value></data>
+  <data name="Retired" xml:space="preserve"><value>Αποσύρθηκε</value></data>
+  <data name="RetireLabel" xml:space="preserve"><value>Απόσυρση</value></data>
+  <data name="ReadinessProHelp" xml:space="preserve"><value>Η πυροπροστασία είναι μέρος του Readiness Pro.</value></data>
+  <data name="ScanLabel" xml:space="preserve"><value>Σάρωση ετικέτας</value></data>
+  <data name="LabelNotFound" xml:space="preserve"><value>Αυτή η ετικέτα δεν είναι γνωστή στο τμήμα σας.</value></data>
+  <data name="LabelNoAccess" xml:space="preserve"><value>Συνδεθείτε ως μέλος του τμήματος της ετικέτας για να την ανοίξετε.</value></data>
+  <data name="LabelRetired" xml:space="preserve"><value>Αυτή η ετικέτα έχει αποσυρθεί.</value></data>
+  <data name="LabelNoPage" xml:space="preserve"><value>Αυτή η ετικέτα δεν έχει σελίδα για άνοιγμα εδώ. Σαρώστε την στην εφαρμογή Resgrid.</value></data>
+  <data name="HotWork" xml:space="preserve"><value>Θερμές εργασίες</value></data>
+  <data name="WorkArea" xml:space="preserve"><value>Χώρος εργασίας</value></data>
+  <data name="WorkAreaHelp" xml:space="preserve"><value>Πού στην εγκατάσταση εκτελούνται οι θερμές εργασίες.</value></data>
+  <data name="PermitAuthorizer" xml:space="preserve"><value>Πρόσωπο που εγκρίνει την άδεια</value></data>
+  <data name="WorkCompletedOn" xml:space="preserve"><value>Ολοκλήρωση εργασιών στις</value></data>
+  <data name="RecordWorkCompleted" xml:space="preserve"><value>Καταγραφή ολοκλήρωσης εργασιών</value></data>
+  <data name="RecordWorkCompletedHelp" xml:space="preserve"><value>Η πυροφύλαξη μετά από θερμές εργασίες ξεκινά από αυτή την ώρα.</value></data>
+  <data name="PermitWatchNeedsModule" xml:space="preserve"><value>Οι πυροφυλάξεις απαιτούν την πυροπροστασία του Readiness Pro.</value></data>
+  <data name="HotWorkWatchType" xml:space="preserve"><value>Πυροφύλαξη θερμών εργασιών</value></data>
+  <data name="NotHotWork" xml:space="preserve"><value>Δεν είναι θερμές εργασίες</value></data>
+  <data name="HotWorkWatchTypeHelp" xml:space="preserve"><value>Οι άδειες αυτού του τύπου ξεκινούν αυτή την πυροφύλαξη όταν οι εργασίες καταγραφούν ως ολοκληρωμένες.</value></data>
+  <data name="AlertImpairmentTitle" xml:space="preserve"><value>Απενεργοποίηση πυροπροστασίας</value></data>
+  <data name="AlertImpairmentThreshold" xml:space="preserve"><value>{0}: εκτός λειτουργίας {1} ώρ. τις τελευταίες 24 ώρες (όριο {2} ώρ.). Απαιτείται πυροφύλαξη ή άλλο μέτρο.</value></data>
+  <data name="AlertImpairmentThresholdMeasured" xml:space="preserve"><value>{0}: εκτός λειτουργίας {1} ώρ. τις τελευταίες 24 ώρες (όριο {2} ώρ.). Έχει καταγραφεί μέτρο· ελέγξτε ότι είναι σε ισχύ.</value></data>
+  <data name="AlertWatchTitle" xml:space="preserve"><value>Πυροφύλαξη</value></data>
+  <data name="AlertWatchAssigned" xml:space="preserve"><value>Έχετε οριστεί στην πυροφύλαξη {0}. Ανοίξτε την για αποδοχή.</value></data>
+  <data name="AlertWatchHandover" xml:space="preserve"><value>Ένας πυροφύλακας σάς παραδίδει την πυροφύλαξη {0}. Ανοίξτε την για αποδοχή.</value></data>
+  <data name="AlertRoundMissedWatcher" xml:space="preserve"><value>Πυροφύλαξη {0}: η περιπολία που οφειλόταν στις {1} καθυστερεί. Καταγράψτε την τώρα.</value></data>
+  <data name="AlertRoundMissedEscalation" xml:space="preserve"><value>Πυροφύλαξη {0}: η περιπολία που οφειλόταν στις {1} χάθηκε (επίπεδο κλιμάκωσης {2}). Ελέγξτε τον πυροφύλακα.</value></data>
+  <data name="AlertWatchIssue" xml:space="preserve"><value>Πυροφύλαξη {0}: ο πυροφύλακας ανέφερε πρόβλημα σε μια περιπολία.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Δεν ήταν δυνατή η ολοκλήρωση του αιτήματος.</value></data>
+  <data name="ErrorAlreadyWatcher" xml:space="preserve"><value>Αυτό το μέλος είναι ήδη πυροφύλακας σε αυτή την πυροφύλαξη.</value></data>
+  <data name="ErrorCaptionRequired" xml:space="preserve"><value>Μια ετικέτα σημείου ελέγχου χρειάζεται λεζάντα.</value></data>
+  <data name="ErrorChangedSinceLoaded" xml:space="preserve"><value>Αυτό άλλαξε από τη στιγμή που το ανοίξατε. Ανανεώστε και δοκιμάστε ξανά.</value></data>
+  <data name="ErrorCheckpointNotOnWatch" xml:space="preserve"><value>Καμία από τις σαρωμένες ετικέτες δεν είναι σημείο ελέγχου αυτής της πυροφύλαξης.</value></data>
+  <data name="ErrorFireProtectionUnavailable" xml:space="preserve"><value>Η πυροπροστασία δεν είναι ενεργοποιημένη για αυτό το τμήμα.</value></data>
+  <data name="ErrorFutureTime" xml:space="preserve"><value>Η ώρα δεν μπορεί να είναι στο μέλλον.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>Η ομάδα δεν βρέθηκε.</value></data>
+  <data name="ErrorImpairmentClosed" xml:space="preserve"><value>Η απενεργοποίηση έχει κλείσει.</value></data>
+  <data name="ErrorImpairmentNeedsSystem" xml:space="preserve"><value>Προσθέστε τουλάχιστον ένα σύστημα εκτός λειτουργίας.</value></data>
+  <data name="ErrorImpairmentNotActive" xml:space="preserve"><value>Η απενεργοποίηση δεν είναι ενεργή.</value></data>
+  <data name="ErrorImpairmentNotAuthorized" xml:space="preserve"><value>Μια προγραμματισμένη απενεργοποίηση πρέπει να εγκριθεί πριν ξεκινήσει.</value></data>
+  <data name="ErrorImpairmentNotFound" xml:space="preserve"><value>Η απενεργοποίηση δεν βρέθηκε.</value></data>
+  <data name="ErrorImpairmentNotPlanned" xml:space="preserve"><value>Αυτό είναι δυνατό μόνο για προγραμματισμένη απενεργοποίηση.</value></data>
+  <data name="ErrorImpairmentNotStartable" xml:space="preserve"><value>Η απενεργοποίηση δεν μπορεί να ξεκινήσει τώρα.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Το περιεχόμενο της φόρμας δεν είναι έγκυρο.</value></data>
+  <data name="ErrorLabelCodeUnavailable" xml:space="preserve"><value>Δεν ήταν δυνατή η έκδοση κωδικού ετικέτας. Δοκιμάστε ξανά.</value></data>
+  <data name="ErrorLabelNotFound" xml:space="preserve"><value>Η ετικέτα δεν βρέθηκε.</value></data>
+  <data name="ErrorMemberNotFound" xml:space="preserve"><value>Το μέλος δεν βρέθηκε σε αυτό το τμήμα.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Δεν είστε ενεργό μέλος αυτού του τμήματος.</value></data>
+  <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>Δεν έχετε ανάθεση προς αποδοχή σε αυτή την πυροφύλαξη.</value></data>
+  <data name="ErrorNotWatcher" xml:space="preserve"><value>Μόνο πυροφύλακας αυτής της πυροφύλαξης μπορεί να το κάνει αυτό.</value></data>
+  <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>Ο εκτελών τις θερμές εργασίες δεν μπορεί να είναι ο πυροφύλακας.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Δεν έχετε δικαίωμα διαχείρισης της πυροπροστασίας.</value></data>
+  <data name="ErrorPermitHasWatch" xml:space="preserve"><value>Αυτή η άδεια έχει ήδη πυροφύλαξη.</value></data>
+  <data name="ErrorPermitNotFound" xml:space="preserve"><value>Η άδεια δεν βρέθηκε.</value></data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve"><value>Απαιτείται Readiness Pro.</value></data>
+  <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>Η αναμενόμενη αποκατάσταση είναι πριν από την προγραμματισμένη έναρξη.</value></data>
+  <data name="ErrorRoleNotFound" xml:space="preserve"><value>Ο ρόλος δεν βρέθηκε.</value></data>
+  <data name="ErrorScanRequired" xml:space="preserve"><value>Σαρώστε κάθε σημείο ελέγχου με ετικέτα για αυτή την περιπολία.</value></data>
+  <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>Η έναρξη της πυροφύλαξης πρέπει να είναι εντός των τελευταίων 24 ωρών και όχι στο μέλλον.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Ένα πεδίο κειμένου είναι πολύ μεγάλο.</value></data>
+  <data name="ErrorThresholdInvalid" xml:space="preserve"><value>Το όριο πρέπει να είναι μεγαλύτερο από 0 και έως 24 ώρες.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>Πάρα πολλά στοιχεία σε ένα αίτημα.</value></data>
+  <data name="ErrorTooManyLabels" xml:space="preserve"><value>Αυτό το στοιχείο έχει ήδη τον μέγιστο επιτρεπόμενο αριθμό ετικετών.</value></data>
+  <data name="ErrorWatchClosed" xml:space="preserve"><value>Η πυροφύλαξη έχει κλείσει.</value></data>
+  <data name="ErrorWatchNotFinished" xml:space="preserve"><value>Η πυροφύλαξη δεν μπορεί να κλείσει πριν λήξει η περίοδος παρακολούθησης.</value></data>
+  <data name="ErrorWatchNotFound" xml:space="preserve"><value>Η πυροφύλαξη δεν βρέθηκε.</value></data>
+  <data name="ErrorWatchTypeNotFound" xml:space="preserve"><value>Ο τύπος πυροφύλαξης δεν βρέθηκε ή είναι ανενεργός.</value></data>
+  <data name="ErrorWatchTypeTimesInvalid" xml:space="preserve"><value>Ελέγξτε τους χρόνους του τύπου πυροφύλαξης: περιπολίες κάθε 5 έως 240 λεπτά, ανοχή έως 60, επίπεδα 1 έως 120.</value></data>
+  <data name="ErrorWorkOrdersUnavailable" xml:space="preserve"><value>Οι εντολές εργασίας δεν είναι διαθέσιμες.</value></data>
+  <data name="ImpairmentKindPlanned" xml:space="preserve"><value>Προγραμματισμένη</value></data>
+  <data name="ImpairmentKindEmergency" xml:space="preserve"><value>Έκτακτη</value></data>
+  <data name="ImpairmentStatePlanned" xml:space="preserve"><value>Προγραμματισμένη</value></data>
+  <data name="ImpairmentStateActive" xml:space="preserve"><value>Εκτός λειτουργίας</value></data>
+  <data name="ImpairmentStateSuspended" xml:space="preserve"><value>Προσωρινά σε λειτουργία</value></data>
+  <data name="ImpairmentStateRestored" xml:space="preserve"><value>Αποκαταστάθηκε</value></data>
+  <data name="ImpairmentStateCancelled" xml:space="preserve"><value>Ακυρώθηκε</value></data>
+  <data name="SystemSprinklerZone" xml:space="preserve"><value>Ζώνη καταιονισμού</value></data>
+  <data name="SystemSprinklerRiser" xml:space="preserve"><value>Κατακόρυφος σωλήνας καταιονισμού</value></data>
+  <data name="SystemFireAlarm" xml:space="preserve"><value>Συναγερμός πυρκαγιάς</value></data>
+  <data name="SystemFirePump" xml:space="preserve"><value>Πυροσβεστική αντλία</value></data>
+  <data name="SystemStandpipe" xml:space="preserve"><value>Δίκτυο πυροσβεστικών φωλιών</value></data>
+  <data name="SystemSpecialSuppression" xml:space="preserve"><value>Ειδικό σύστημα κατάσβεσης</value></data>
+  <data name="SystemDetection" xml:space="preserve"><value>Ανίχνευση</value></data>
+  <data name="SystemFireDoors" xml:space="preserve"><value>Πυράντοχες πόρτες</value></data>
+  <data name="SystemWaterSupply" xml:space="preserve"><value>Υδροδότηση</value></data>
+  <data name="SystemOther" xml:space="preserve"><value>Άλλο</value></data>
+  <data name="MeasureNone" xml:space="preserve"><value>Δεν καταγράφηκε</value></data>
+  <data name="MeasureFireWatch" xml:space="preserve"><value>Πυροφύλαξη</value></data>
+  <data name="MeasureEvacuation" xml:space="preserve"><value>Εκκένωση</value></data>
+  <data name="MeasureOtherApproved" xml:space="preserve"><value>Άλλο εγκεκριμένο μέτρο</value></data>
+  <data name="PrecautionHotWorkProhibited" xml:space="preserve"><value>Απαγόρευση θερμών εργασιών στην περιοχή</value></data>
+  <data name="PrecautionExtraExtinguishers" xml:space="preserve"><value>Τοποθετήθηκαν επιπλέον πυροσβεστήρες</value></data>
+  <data name="PrecautionStandbyHose" xml:space="preserve"><value>Γραμμή σωλήνα σε ετοιμότητα</value></data>
+  <data name="PrecautionOccupantsNotified" xml:space="preserve"><value>Οι χρήστες του κτιρίου ενημερώθηκαν</value></data>
+  <data name="PrecautionAreaPatrolled" xml:space="preserve"><value>Η περιοχή περιπολείται</value></data>
+  <data name="PrecautionValvesTagged" xml:space="preserve"><value>Βάνες και συνδέσεις με καρτέλα</value></data>
+  <data name="PrecautionCombustiblesLimited" xml:space="preserve"><value>Περιορισμός καύσιμων υλικών</value></data>
+  <data name="PartyFireDepartment" xml:space="preserve"><value>Πυροσβεστική υπηρεσία ή AHJ</value></data>
+  <data name="PartyInsurer" xml:space="preserve"><value>Ασφαλιστής</value></data>
+  <data name="PartyAlarmMonitoring" xml:space="preserve"><value>Εταιρεία παρακολούθησης συναγερμών</value></data>
+  <data name="PartyInternal" xml:space="preserve"><value>Εσωτερικά (διοίκηση, ασφάλεια)</value></data>
+  <data name="PartyOccupants" xml:space="preserve"><value>Χρήστες του κτιρίου</value></data>
+  <data name="PhaseShutOff" xml:space="preserve"><value>Διακοπή</value></data>
+  <data name="PhaseRestoration" xml:space="preserve"><value>Αποκατάσταση</value></data>
+  <data name="MethodPhone" xml:space="preserve"><value>Τηλέφωνο</value></data>
+  <data name="MethodEmail" xml:space="preserve"><value>Ηλ. ταχυδρομείο</value></data>
+  <data name="MethodInPerson" xml:space="preserve"><value>Αυτοπροσώπως</value></data>
+  <data name="MethodPortal" xml:space="preserve"><value>Διαδικτυακή πύλη</value></data>
+  <data name="MethodRadio" xml:space="preserve"><value>Ασύρματος</value></data>
+  <data name="MethodOther" xml:space="preserve"><value>Άλλο</value></data>
+  <data name="WatchKindPostHotWork" xml:space="preserve"><value>Μετά από θερμές εργασίες</value></data>
+  <data name="WatchKindImpairment" xml:space="preserve"><value>Απενεργοποίηση</value></data>
+  <data name="WatchKindStandby" xml:space="preserve"><value>Ετοιμότητα</value></data>
+  <data name="WatchSourceStandalone" xml:space="preserve"><value>Αυτόνομη</value></data>
+  <data name="WatchSourcePermit" xml:space="preserve"><value>Άδεια θερμών εργασιών</value></data>
+  <data name="WatchSourceImpairment" xml:space="preserve"><value>Απενεργοποίηση</value></data>
+  <data name="WatchSourceCall" xml:space="preserve"><value>Κλήση</value></data>
+  <data name="WatchStateActive" xml:space="preserve"><value>Ενεργή</value></data>
+  <data name="WatchStateClosed" xml:space="preserve"><value>Κλειστή</value></data>
+  <data name="WatchStateCancelled" xml:space="preserve"><value>Ακυρωμένη</value></data>
+  <data name="RoundMethodScan" xml:space="preserve"><value>Σάρωση</value></data>
+  <data name="RoundMethodGps" xml:space="preserve"><value>GPS</value></data>
+  <data name="RoundMethodAttestation" xml:space="preserve"><value>Βεβαίωση</value></data>
+  <data name="EventStarted" xml:space="preserve"><value>Η πυροφύλαξη ξεκίνησε</value></data>
+  <data name="EventRoundMissed" xml:space="preserve"><value>Χαμένη περιπολία</value></data>
+  <data name="EventEscalated" xml:space="preserve"><value>Στάλθηκε κλιμάκωση</value></data>
+  <data name="EventHandoverOffered" xml:space="preserve"><value>Προτάθηκε παράδοση</value></data>
+  <data name="EventHandoverAccepted" xml:space="preserve"><value>Η παράδοση έγινε αποδεκτή</value></data>
+  <data name="EventWatcherAssigned" xml:space="preserve"><value>Ορίστηκε πυροφύλακας</value></data>
+  <data name="EventWatcherAccepted" xml:space="preserve"><value>Ο πυροφύλακας αποδέχτηκε</value></data>
+  <data name="EventClosed" xml:space="preserve"><value>Η πυροφύλαξη έκλεισε</value></data>
+  <data name="EventCancelled" xml:space="preserve"><value>Η πυροφύλαξη ακυρώθηκε</value></data>
+  <data name="EventIssueReported" xml:space="preserve"><value>Αναφέρθηκε πρόβλημα</value></data>
+  <data name="EvidencePdf" xml:space="preserve">
+    <value>PDF τεκμηρίωσης</value>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>Εξαγωγή CSV</value>
+  </data>
+  <data name="EvidenceReport" xml:space="preserve">
+    <value>Τεκμηρίωση πυροπροστασίας</value>
+  </data>
+  <data name="GeneratedAt" xml:space="preserve">
+    <value>Δημιουργήθηκε {0}</value>
+  </data>
+  <data name="MrTitle" xml:space="preserve">
+    <value>Αναφορά διοίκησης ERT</value>
+  </data>
+  <data name="MrChecks" xml:space="preserve">
+    <value>Έλεγχοι ετοιμότητας</value>
+  </data>
+  <data name="MrChecksExpected" xml:space="preserve">
+    <value>Οφειλόμενοι έλεγχοι</value>
+  </data>
+  <data name="MrChecksDone" xml:space="preserve">
+    <value>Ολοκληρωμένοι έλεγχοι</value>
+  </data>
+  <data name="MrChecksMissed" xml:space="preserve">
+    <value>Χαμένοι έλεγχοι</value>
+  </data>
+  <data name="MrWorkOrders" xml:space="preserve">
+    <value>Εντολές εργασίας</value>
+  </data>
+  <data name="MrWorkOrdersOpen" xml:space="preserve">
+    <value>Ανοιχτές εντολές εργασίας</value>
+  </data>
+  <data name="MrWorkOrdersOverdue" xml:space="preserve">
+    <value>Εκπρόθεσμες εντολές εργασίας</value>
+  </data>
+  <data name="MrPreventiveOnTime" xml:space="preserve">
+    <value>Προληπτική συντήρηση εγκαίρως</value>
+  </data>
+  <data name="MrFireProtection" xml:space="preserve">
+    <value>Απενεργοποιήσεις και πυροφυλάξεις</value>
+  </data>
+  <data name="MrImpairmentsOpened" xml:space="preserve">
+    <value>Απενεργοποιήσεις που ξεκίνησαν</value>
+  </data>
+  <data name="MrImpairmentsRestored" xml:space="preserve">
+    <value>Απενεργοποιήσεις που αποκαταστάθηκαν</value>
+  </data>
+  <data name="MrWatchesClosed" xml:space="preserve">
+    <value>Πυροφυλάξεις που έκλεισαν</value>
+  </data>
+  <data name="MrRoundsRecorded" xml:space="preserve">
+    <value>Περιπολίες που καταγράφηκαν</value>
+  </data>
+  <data name="MrRoundsMissed" xml:space="preserve">
+    <value>Χαμένες περιπολίες</value>
+  </data>
+  <data name="MrEquipment" xml:space="preserve">
+    <value>Συντήρηση εξοπλισμού</value>
+  </data>
+  <data name="MrEquipmentDueSoon" xml:space="preserve">
+    <value>Συντήρηση που λήγει σύντομα</value>
+  </data>
+  <data name="MrEquipmentOverdue" xml:space="preserve">
+    <value>Εκπρόθεσμη συντήρηση</value>
+  </data>
+  <data name="MrEquipmentFailed" xml:space="preserve">
+    <value>Αποτυχημένα ή ελλείποντα</value>
+  </data>
+  <data name="MrFooter" xml:space="preserve">
+    <value>Μόνο αριθμοί. Ανοίξτε το Resgrid για ονόματα και λεπτομέρειες. Μια παύλα σημαίνει ότι η τιμή δεν είναι διαθέσιμη για εσάς ή δεν είναι ενεργοποιημένη.</value>
+  </data>
+  <data name="IndustrialTemplateName" xml:space="preserve">
+    <value>Βιομηχανική απόκριση</value>
+  </data>
+  <data name="IndustrialTemplateDescription" xml:space="preserve">
+    <value>Πυροπροστασία, έλεγχοι ετοιμότητας, συντήρηση εξοπλισμού, εντολές εργασίας και πιστοποιήσεις σε μία σελίδα.</value>
+  </data>
+  <data name="AddIndustrialDashboard" xml:space="preserve">
+    <value>Προσθήκη βιομηχανικού πίνακα ελέγχου</value>
+  </data>
+  <data name="IndustrialTemplateAdded" xml:space="preserve">
+    <value>Το πρότυπο πίνακα ελέγχου προστέθηκε</value>
+  </data>
+</root>

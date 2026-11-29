@@ -1,0 +1,278 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using Resgrid.Model;
+using Resgrid.Model.Checklists;
+using Resgrid.Model.Inventories;
+using Resgrid.Model.Readiness;
+using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
+using Resgrid.Model.Services;
+using Resgrid.Model.WorkOrders;
+using Resgrid.Services;
+
+namespace Resgrid.Tests.Services
+{
+	[TestFixture]
+	public class AssetLifecycleServiceTests
+	{
+		private const int Department = 77;
+		private static readonly string Item = "11111111-1111-1111-1111-111111111111";
+		private static readonly string AssetA = "aaaaaaaa-0000-0000-0000-000000000001";
+		private static readonly string AssetB = "aaaaaaaa-0000-0000-0000-000000000002";
+		private InMemoryReadinessRows _rows;
+		private Mock<IReadinessAccessService> _access;
+		private Mock<IWorkOrderAuthorizationService> _authorization;
+		private Mock<IInventoryCatalogService> _catalog;
+		private Mock<IDomainEventOutboxService> _outbox;
+		private Mock<IWorkOrdersService> _orders;
+		private List<DomainEventEnvelope> _events;
+		private DateTime _now;
+
+		private sealed class Clock : TimeProvider { public DateTimeOffset Now; public override DateTimeOffset GetUtcNow() => Now; }
+		private Clock _clock;
+		private string _zone;
+
+		private static InventoryAsset Asset(string id, string tag, string serial) => new InventoryAsset
+		{
+			Id = id, DepartmentId = Department, ItemId = Item, Status = (int)InventoryAssetStatus.InService,
+			Content = JsonConvert.SerializeObject(new InventoryAssetContent { AssetTag = tag, SerialNumber = serial })
+		};
+
+		[SetUp]
+		public void SetUp()
+		{
+			_rows = new InMemoryReadinessRows();
+			_zone = null;
+			_now = new DateTime(2026, 11, 28, 12, 0, 0, DateTimeKind.Utc);
+			_clock = new Clock { Now = new DateTimeOffset(_now) };
+			_access = new Mock<IReadinessAccessService>();
+			_access.Setup(a => a.CanUseMaintenanceAsync(Department)).ReturnsAsync(true);
+			_authorization = new Mock<IWorkOrderAuthorizationService>();
+			_authorization.Setup(a => a.CanManageAsync(It.Is<ChecklistActor>(x => x.UserId == "manager"), null)).ReturnsAsync(true);
+			_catalog = new Mock<IInventoryCatalogService>();
+			_catalog.Setup(c => c.GetAsync<InventoryItem>(It.IsAny<InventoryActor>(), Item)).ReturnsAsync(new InventoryItem { Id = Item, DepartmentId = Department, Content = JsonConvert.SerializeObject(new InventoryItemContent { Name = "5 lb ABC" }) });
+			_catalog.Setup(c => c.QueryAsync<InventoryAsset>(It.IsAny<InventoryActor>(), It.Is<InventoryQuery>(q => q.ItemId == Item), 0))
+				.ReturnsAsync(new InventoryPage<InventoryAsset> { Items = new List<InventoryAsset> { Asset(AssetA, "EXT-001", "S-1"), Asset(AssetB, "EXT-002", "S-2") } });
+			_catalog.Setup(c => c.GetAsync<InventoryAsset>(It.IsAny<InventoryActor>(), AssetA)).ReturnsAsync(Asset(AssetA, "EXT-001", "S-1"));
+			_catalog.Setup(c => c.GetAsync<InventoryAsset>(It.IsAny<InventoryActor>(), AssetB)).ReturnsAsync(Asset(AssetB, "EXT-002", "S-2"));
+			_events = new List<DomainEventEnvelope>();
+			_outbox = new Mock<IDomainEventOutboxService>();
+			_outbox.Setup(o => o.EnqueueAsync(Department, AssetLifecycleWorkflowPayload.Producer, It.IsAny<DomainEventEnvelope>(), It.IsAny<CancellationToken>()))
+				.Callback((int _, string _, DomainEventEnvelope e, CancellationToken _) => _events.Add(e)).ReturnsAsync(() => new DomainEventOutboxEntry { DomainEventOutboxId = _events.Count });
+			_orders = new Mock<IWorkOrdersService>();
+		}
+
+		private AssetLifecycleService Service()
+		{
+			var flags = new Mock<IFeatureToggleService>();
+			flags.Setup(f => f.EvaluateFreshAsync(FeatureFlagKeys.MaintenanceWorkOrders, Department)).ReturnsAsync(new FeatureFlagEvaluation { IsEnabled = true });
+			var inventory = new Mock<IInventoryAuthorizationService>();
+			inventory.Setup(i => i.RequireAsync(It.Is<InventoryActor>(a => a.UserId == "keeper"), true, PermissionTypes.AdjustInventory, null)).Returns(Task.CompletedTask);
+			inventory.Setup(i => i.RequireAsync(It.Is<InventoryActor>(a => a.UserId == "member"), true, PermissionTypes.AdjustInventory, null)).ThrowsAsync(new InventoryException(403, "PermissionRequired"));
+			var audit = new Mock<IAuditLogsRepository>();
+			audit.Setup(a => a.InsertAsync(It.IsAny<AuditLog>(), It.IsAny<CancellationToken>(), It.IsAny<bool>())).ReturnsAsync((AuditLog l, CancellationToken _, bool _) => l);
+			var profiles = new Mock<IUserProfileService>();
+			profiles.Setup(p => p.GetAllProfilesForDepartmentAsync(Department, It.IsAny<bool>())).ReturnsAsync(new Dictionary<string, UserProfile>());
+			var departments = new Mock<IDepartmentsService>();
+			departments.Setup(d => d.GetDepartmentByIdAsync(Department, It.IsAny<bool>())).ReturnsAsync(() => new Resgrid.Model.Department { DepartmentId = Department, TimeZone = _zone });
+			return new AssetLifecycleService(_rows, _access.Object, _authorization.Object, _catalog.Object, inventory.Object, Mock.Of<IUnitOfWork>(), audit.Object, _outbox.Object,
+				profiles.Object, new Lazy<IWorkOrdersService>(() => _orders.Object), flags.Object, departments.Object, _clock);
+		}
+
+		private static ChecklistActor As(string user) => new ChecklistActor { DepartmentId = Department, UserId = user };
+
+		private async Task<(string ClassId, Dictionary<string, AssetServiceRequirement> Requirements)> ExtinguishersAsync(AssetLifecycleService service)
+		{
+			var id = await service.AddPresetAsync(As("manager"), AssetClassKind.Extinguisher, new List<string> { Item });
+			return (id, _rows.Rows.OfType<AssetServiceRequirement>().ToDictionary(r => r.Code));
+		}
+
+		[Test]
+		public void Due_dates_step_from_the_last_service_or_on_a_fixed_cycle_from_the_anchor()
+		{
+			var annual = new AssetServiceRequirement { IntervalUnit = (int)AssetIntervalUnit.Years, Interval = 1, Basis = (int)AssetDueBasis.FromLastService };
+			AssetDue.Next(annual, new AssetRequirementState { Applies = true, LastServiceOn = new DateTime(2026, 3, 1) }).Should().Be(new DateTime(2027, 3, 1));
+			AssetDue.Next(annual, new AssetRequirementState { Applies = true }).Should().BeNull("nothing is inferred without a date");
+			AssetDue.Next(annual, new AssetRequirementState { Applies = false, LastServiceOn = new DateTime(2026, 3, 1) }).Should().BeNull();
+			var hydro = new AssetServiceRequirement { IntervalUnit = (int)AssetIntervalUnit.Years, Interval = 5, Basis = (int)AssetDueBasis.FromAnchor, LeadDays = 60 };
+			AssetDue.Next(hydro, new AssetRequirementState { Applies = true, AnchorOn = new DateTime(2020, 6, 1) }).Should().Be(new DateTime(2025, 6, 1));
+			AssetDue.Next(hydro, new AssetRequirementState { Applies = true, AnchorOn = new DateTime(2020, 6, 1), LastServiceOn = new DateTime(2025, 5, 20) }).Should().Be(new DateTime(2030, 6, 1), "a test 12 days early counts for the 2025 date");
+			AssetDue.Next(hydro, new AssetRequirementState { Applies = true, AnchorOn = new DateTime(2020, 6, 1), LastServiceOn = new DateTime(2024, 1, 10) }).Should().Be(new DateTime(2025, 6, 1), "a service long before the window does not move the cycle");
+			var state = new AssetRequirementState { Applies = true, NextDueOn = new DateTime(2026, 12, 10) };
+			AssetDue.Status(new AssetServiceRequirement { LeadDays = 30 }, state, new DateTime(2026, 11, 28)).Should().Be(AssetDueStatus.DueSoon);
+			AssetDue.Status(new AssetServiceRequirement { LeadDays = 5 }, state, new DateTime(2026, 11, 28)).Should().Be(AssetDueStatus.Ok);
+			AssetDue.Status(new AssetServiceRequirement { LeadDays = 5 }, state, new DateTime(2026, 12, 11)).Should().Be(AssetDueStatus.Overdue);
+			AssetDue.Status(null, new AssetRequirementState { Applies = true, LastResult = (int)AssetServiceResult.Missing }, _now()).Should().Be(AssetDueStatus.Failed);
+			static DateTime _now() => DateTime.UtcNow;
+		}
+
+		[Test]
+		public async Task A_requirement_applies_only_after_confirmation_and_never_to_assets_outside_the_class()
+		{
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			requirements.Keys.Should().Contain(new[] { "monthly", "annual", "6-year", "hydro-5", "hydro-12" });
+			(await service.DueAsync(As("member"))).Should().BeEmpty("unconfirmed requirements never show as due");
+			(await FluentActions.Awaiting(() => service.ConfirmAsync(As("manager"), new AssetConfirmInput { RequirementId = requirements["annual"].Id, AssetIds = new List<string> { "bbbbbbbb-0000-0000-0000-000000000009" } }))
+				.Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("AssetNotInClass");
+			(await FluentActions.Awaiting(() => service.ConfirmAsync(As("member"), new AssetConfirmInput { RequirementId = requirements["annual"].Id, AssetIds = new List<string> { AssetA } }))
+				.Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("PermissionRequired");
+			await service.ConfirmAsync(As("manager"), new AssetConfirmInput { RequirementId = requirements["annual"].Id, AssetIds = new List<string> { AssetA }, LastServiceOn = _now.AddMonths(-11).AddDays(-20) });
+			var due = await service.DueAsync(As("member"));
+			due.Should().ContainSingle(d => d.Asset.AssetId == AssetA && d.Requirement.Code == "annual" && d.Status == AssetDueStatus.DueSoon);
+			var view = await service.ClassAsync(As("member"), classId);
+			view.Assets.Select(a => a.Tag).Should().BeEquivalentTo(new[] { "EXT-001", "EXT-002" });
+		}
+
+		[Test]
+		public async Task Requirement_dates_are_the_departments_calendar_dates()
+		{
+			_zone = "Pacific Standard Time";
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			// 17:30 on 3 November in California is already 4 November in UTC: the service date is the department's date.
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Pass, PerformedOn = new DateTime(2026, 11, 4, 1, 30, 0, DateTimeKind.Utc) });
+			var state = _rows.Rows.OfType<AssetRequirementState>().Single();
+			state.LastServiceOn.Should().Be(new DateTime(2026, 11, 3));
+			state.NextDueOn.Should().Be(new DateTime(2026, 12, 3));
+			// 22:00 on 2 December in California (06:00 UTC on 3 December): due today is not overdue yet; the next morning it is.
+			_clock.Now = new DateTimeOffset(new DateTime(2026, 12, 3, 6, 0, 0, DateTimeKind.Utc));
+			(await service.ClassAsync(As("member"), classId)).Due.Single(d => d.Asset.AssetId == AssetA && d.Requirement.Id == requirements["monthly"].Id).Status.Should().Be(AssetDueStatus.DueSoon);
+			_clock.Now = new DateTimeOffset(new DateTime(2026, 12, 4, 9, 0, 0, DateTimeKind.Utc));
+			(await service.ClassAsync(As("member"), classId)).Due.Single(d => d.Asset.AssetId == AssetA && d.Requirement.Id == requirements["monthly"].Id).Status.Should().Be(AssetDueStatus.Overdue);
+		}
+
+		[Test]
+		public async Task A_contractor_date_is_the_departments_date()
+		{
+			_zone = "Pacific Standard Time";
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			var result = await service.ImportAsync(As("keeper"), classId, "asset,service,date,result\nEXT-001,annual,2026-01-14,serviced", true);
+			result.Rows.Single().Error.Should().BeNull();
+			_rows.Rows.OfType<AssetServiceEvent>().Single().PerformedOn.Should().Be(new DateTime(2026, 1, 14, 8, 0, 0, DateTimeKind.Utc), "midnight in California");
+			_rows.Rows.OfType<AssetRequirementState>().Single().LastServiceOn.Should().Be(new DateTime(2026, 1, 14));
+		}
+
+		[Test]
+		public async Task A_route_at_one_location_walks_only_the_assets_there()
+		{
+			const string bay = "dddddddd-0000-0000-0000-000000000001", office = "dddddddd-0000-0000-0000-000000000002";
+			var atBay = Asset(AssetA, "EXT-001", "S-1"); atBay.CurrentLocationId = bay;
+			var atOffice = Asset(AssetB, "EXT-002", "S-2"); atOffice.CurrentLocationId = office;
+			_catalog.Setup(c => c.QueryAsync<InventoryAsset>(It.IsAny<InventoryActor>(), It.Is<InventoryQuery>(q => q.ItemId == Item && q.LocationId == null), 0))
+				.ReturnsAsync(new InventoryPage<InventoryAsset> { Items = new List<InventoryAsset> { atBay, atOffice } });
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			var runId = await service.StartRouteAsync(As("keeper"), classId, requirements["monthly"].Id, bay);
+			var route = await service.RouteAsync(As("keeper"), runId);
+			route.Assets.Select(a => a.Asset.AssetId).Should().Equal(AssetA);
+			_rows.Rows.OfType<AssetRouteRun>().Single().Assets.Should().Be(1);
+		}
+
+		[Test]
+		public async Task A_failed_service_raises_trigger_306_and_creates_the_work_order_first()
+		{
+			var service = Service();
+			var (_, requirements) = await ExtinguishersAsync(service);
+			_orders.Setup(o => o.CreateAsync(It.IsAny<ChecklistActor>(), It.Is<WorkOrderInput>(i => i.InventoryAssetId == AssetA && i.Type == WorkOrderType.Corrective)))
+				.ReturnsAsync(new WorkOrderDetail { Order = new WorkOrderSummary { Id = "cccccccc-0000-0000-0000-000000000001" } });
+			var record = await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Fail, CreateWorkOrder = true, TagNumber = "T-44" });
+			record.WorkOrderId.Should().Be("cccccccc-0000-0000-0000-000000000001");
+			_rows.Rows.OfType<AssetServiceEvent>().Single().WorkOrderId.Should().Be(record.WorkOrderId);
+			var state = _rows.Rows.OfType<AssetRequirementState>().Single();
+			state.Applies.Should().BeTrue(); state.LastResult.Should().Be((int)AssetServiceResult.Fail); state.LastServiceOn.Should().BeNull("a failure is not a completed service");
+			var payload = JObject.Parse(AssetLifecycleWorkflowPayload.Routing(JObject.FromObject(_events.Single(e => e.Trigger == WorkflowTriggerEventType.AssetServiceFailed).Payload)));
+			payload["AssetId"].Value<string>().Should().Be(AssetA); payload["Result"].Value<int>().Should().Be((int)AssetServiceResult.Fail); payload["RequirementCode"].Value<string>().Should().Be("monthly");
+			payload.ToString().Should().NotContain("T-44").And.NotContain("EXT-001");
+			(await FluentActions.Awaiting(() => service.RecordAsync(As("member"), new AssetServiceInput { AssetId = AssetA, Result = AssetServiceResult.Pass })).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("PermissionRequired");
+		}
+
+		[Test]
+		public async Task A_pass_moves_the_next_due_and_the_sweep_raises_due_once_per_cycle()
+		{
+			var service = Service();
+			var (_, requirements) = await ExtinguishersAsync(service);
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Pass, PerformedOn = _now.AddDays(-28) });
+			_rows.Rows.OfType<AssetRequirementState>().Single().NextDueOn.Should().Be(_now.AddDays(-28).Date.AddMonths(1), "requirement dates are calendar dates");
+			var first = await service.SweepAsync(_now);
+			first.DueRaised.Should().Be(1);
+			(await service.SweepAsync(_now.AddHours(1))).DueRaised.Should().Be(0);
+			_events.Count(e => e.Trigger == WorkflowTriggerEventType.AssetServiceDue).Should().Be(1);
+			_access.Setup(a => a.CanUseMaintenanceAsync(Department)).ReturnsAsync(false);
+			await service.RecordAsync(As("keeper"), new AssetServiceInput { AssetId = AssetA, RequirementId = requirements["monthly"].Id, Result = AssetServiceResult.Pass, PerformedOn = _now })
+				.ContinueWith(t => t.Exception.InnerException.Should().BeOfType<WorkOrderException>());
+		}
+
+		[Test]
+		public async Task A_route_records_each_asset_once_and_counts_results()
+		{
+			var service = Service();
+			var (classId, requirements) = await ExtinguishersAsync(service);
+			var runId = await service.StartRouteAsync(As("keeper"), classId, requirements["monthly"].Id, null);
+			await service.RecordRouteAsync(As("keeper"), runId, AssetA, AssetServiceResult.Pass);
+			await service.RecordRouteAsync(As("keeper"), runId, AssetA, AssetServiceResult.Fail);
+			await service.RecordRouteAsync(As("keeper"), runId, AssetB, AssetServiceResult.Missing);
+			var view = await service.RouteAsync(As("member"), runId);
+			view.RecordedAssetIds.Should().BeEquivalentTo(new[] { AssetA, AssetB });
+			view.Run.Recorded.Should().Be(2); view.Run.Missing.Should().Be(1); view.Run.Failed.Should().Be(0);
+			await service.CompleteRouteAsync(As("keeper"), runId);
+			(await FluentActions.Awaiting(() => service.RecordRouteAsync(As("keeper"), runId, AssetB, AssetServiceResult.Pass)).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("RouteCompleted");
+			_rows.Rows.OfType<AssetServiceEvent>().Should().OnlyContain(e => e.Source == (int)AssetServiceSource.Route && e.RouteRunId == runId);
+		}
+
+		[Test]
+		public async Task The_contractor_import_previews_every_row_and_commits_only_valid_ones()
+		{
+			var service = Service();
+			var (classId, _) = await ExtinguishersAsync(service);
+			var csv = "Asset,Service,Date,Result,Vendor,Technician,Tag number\n" +
+				"EXT-001,annual,2026-11-02,serviced,\"Acme Fire, Ltd\",J. Ortiz,A-1001\n" +
+				"S-2,hydro-5,2026-11-02,pass,Acme,J. Ortiz,A-1002\n" +
+				"EXT-999,annual,2026-11-02,pass,,,\n" +
+				"EXT-001,weekly,2026-11-02,pass,,,\n" +
+				"EXT-002,annual,02/11/2026,pass,,,\n" +
+				"EXT-002,annual,2026-11-02,exploded,,,";
+			var preview = await service.ImportAsync(As("keeper"), classId, csv, false);
+			preview.Valid.Should().Be(2); preview.Invalid.Should().Be(4);
+			preview.Rows.Select(r => r.Error).Should().Equal(null, null, "AssetNotFound", "RequirementNotFound", "PerformedOnInvalid", "ResultInvalid");
+			preview.Rows[0].Vendor.Should().Be("Acme Fire, Ltd");
+			_rows.Rows.OfType<AssetServiceEvent>().Should().BeEmpty("a preview writes nothing");
+			var committed = await service.ImportAsync(As("keeper"), classId, csv, true);
+			committed.Committed.Should().BeTrue();
+			_rows.Rows.OfType<AssetServiceEvent>().Should().HaveCount(2).And.OnlyContain(e => e.Source == (int)AssetServiceSource.CsvImport && e.ImportBatchId == committed.BatchId);
+			(await FluentActions.Awaiting(() => service.ImportAsync(As("keeper"), classId, "Tag,When\nEXT-001,2026-11-02", false)).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("ImportHeaderInvalid");
+		}
+
+		[Test]
+		public async Task The_register_escapes_spreadsheet_formulas()
+		{
+			var service = Service();
+			_catalog.Setup(c => c.QueryAsync<InventoryAsset>(It.IsAny<InventoryActor>(), It.Is<InventoryQuery>(q => q.ItemId == Item), 0))
+				.ReturnsAsync(new InventoryPage<InventoryAsset> { Items = new List<InventoryAsset> { Asset(AssetA, "=HYPERLINK(\"x\")", "S-1") } });
+			var (classId, _) = await ExtinguishersAsync(service);
+			var csv = await service.RegisterCsvAsync(As("member"), classId);
+			csv.Should().Contain("\"'=HYPERLINK(\"\"x\"\")\"").And.NotContain(",=HYPERLINK");
+			csv.Split('\n')[0].Should().StartWith("Item,Asset tag,Serial");
+		}
+
+		[Test]
+		public void Asset_payloads_route_through_the_readiness_boundary()
+		{
+			var payload = JObject.FromObject(new { StateId = Guid.NewGuid().ToString("D"), AssetId = AssetA, RequirementId = Guid.NewGuid().ToString("D"), RequirementCode = "annual", Result = 2, DueOn = "2026-12-15T00:00:00Z", Vendor = "Acme" });
+			var routed = JObject.Parse(Resgrid.Model.Checklists.ChecklistWorkflowPayload.Routing(payload.ToString(), "x"));
+			routed["StateId"].Should().NotBeNull(); routed["Vendor"].Should().BeNull();
+			Resgrid.Model.Checklists.ChecklistWorkflowPayload.IsReadinessProducer(AssetLifecycleWorkflowPayload.Producer).Should().BeTrue();
+			Resgrid.Model.Checklists.ChecklistWorkflowPayload.IsChecklist((int)WorkflowTriggerEventType.AssetServiceDue).Should().BeTrue();
+			WorkflowTemplateVariableCatalog.GetVariableCatalog(WorkflowTriggerEventType.AssetServiceFailed).Select(v => v.Name).Should().Contain("asset_service.requirement_code");
+		}
+	}
+}

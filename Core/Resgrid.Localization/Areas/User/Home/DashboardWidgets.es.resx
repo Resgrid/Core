@@ -4070,4 +4070,55 @@
     <value>Workforce Pro</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="W.fireProtection.status.Title" xml:space="preserve">
+    <value>Protección contra incendios</value>
+  </data>
+  <data name="W.fireProtection.status.Description" xml:space="preserve">
+    <value>Sistemas de protección contra incendios con deterioro, deterioros que necesitan una medida y vigilancias de incendios en curso o atrasadas.</value>
+  </data>
+  <data name="W.fireProtection.status.Empty" xml:space="preserve">
+    <value>No hay ningún deterioro ni vigilancia de incendios abiertos.</value>
+  </data>
+  <data name="W.fireProtection.status.OpenBoard" xml:space="preserve">
+    <value>Abrir protección contra incendios</value>
+  </data>
+  <data name="W.fireProtection.status.ImpairedSystems" xml:space="preserve">
+    <value>Sistemas con deterioro</value>
+  </data>
+  <data name="W.fireProtection.status.NeedsMeasure" xml:space="preserve">
+    <value>Necesitan una medida</value>
+  </data>
+  <data name="W.fireProtection.status.ActiveWatches" xml:space="preserve">
+    <value>Vigilancias de incendios</value>
+  </data>
+  <data name="W.fireProtection.status.OverdueWatches" xml:space="preserve">
+    <value>Rondas atrasadas</value>
+  </data>
+  <data name="W.fireProtection.status.NoWatcher" xml:space="preserve">
+    <value>{0} sin vigilante</value>
+  </data>
+  <data name="W.fireProtection.status.Mine" xml:space="preserve">
+    <value>{0} asignadas a usted</value>
+  </data>
+  <data name="W.equipment.due.Title" xml:space="preserve">
+    <value>Mantenimiento de equipos</value>
+  </data>
+  <data name="W.equipment.due.Description" xml:space="preserve">
+    <value>Mantenimiento de extintores y equipos del sitio próximo a vencer, vencido y con fallo.</value>
+  </data>
+  <data name="W.equipment.due.Empty" xml:space="preserve">
+    <value>Todavía no hay clases de equipo.</value>
+  </data>
+  <data name="W.equipment.due.OpenList" xml:space="preserve">
+    <value>Abrir mantenimiento de equipos</value>
+  </data>
+  <data name="W.equipment.due.DueSoon" xml:space="preserve">
+    <value>Vence pronto</value>
+  </data>
+  <data name="W.equipment.due.Overdue" xml:space="preserve">
+    <value>Vencido</value>
+  </data>
+  <data name="W.equipment.due.Failed" xml:space="preserve">
+    <value>Con fallo</value>
+  </data>
 </root>

@@ -1742,4 +1742,32 @@
     <value>Acceptation du partenaire de déploiement tranchée</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Ancienne défaillance de liste de contrôle traitée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.FireImpairmentOpened" xml:space="preserve">
+    <value>Protection incendie mise hors service</value>
+  </data>
+  <data name="Trigger.FireImpairmentThresholdExceeded" xml:space="preserve">
+    <value>Mise hors service au-delà de son seuil</value>
+  </data>
+  <data name="Trigger.FireImpairmentRestored" xml:space="preserve">
+    <value>Protection incendie remise en service</value>
+  </data>
+  <data name="Trigger.FireWatchStarted" xml:space="preserve">
+    <value>Surveillance incendie démarrée</value>
+  </data>
+  <data name="Trigger.FireWatchRoundMissed" xml:space="preserve">
+    <value>Ronde de surveillance incendie manquée</value>
+  </data>
+  <data name="Trigger.FireWatchClosed" xml:space="preserve">
+    <value>Surveillance incendie clôturée</value>
+  </data>
+  <data name="Trigger.AssetServiceDue" xml:space="preserve">
+    <value>Entretien d’équipement à échéance</value>
+  </data>
+  <data name="Trigger.AssetServiceFailed" xml:space="preserve">
+    <value>Entretien d’équipement non conforme ou équipement manquant</value>
+  </data>
 </root>

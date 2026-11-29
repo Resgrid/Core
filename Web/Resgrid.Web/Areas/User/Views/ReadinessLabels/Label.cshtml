@@ -1,0 +1,27 @@
+@model Resgrid.Web.Areas.User.Models.FireProtection.ReadinessLabelPageView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> localizer
+@{
+    ViewBag.Title = "Resgrid | " + localizer["ScanLabel"];
+    ViewData["Title"] = localizer["ScanLabel"].Value;
+}
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@localizer["ScanLabel"]</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            <li class="active"><strong>@localizer["ScanLabel"]</strong></li>
+        </ol>
+    </div>
+</div>
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox"><div class="ibox-content text-center m-t-lg m-b-lg">
+        <i class="fa fa-qrcode fa-3x text-muted" aria-hidden="true"></i>
+        @if (Model.Resolution != null)
+        {
+            <h3 class="m-t-sm">@Model.Resolution.Caption</h3>
+            <p class="font-bold" style="letter-spacing: 2px;">@Model.Resolution.Code</p>
+        }
+        <p>@Model.Message</p>
+        <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User" class="btn btn-white">@commonLocalizer["HomeModule"]</a>
+    </div></div>
+</div>

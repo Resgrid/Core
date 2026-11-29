@@ -1595,5 +1595,32 @@
   <data name="Trigger.RecordDeploymentPartnerSignDecided" xml:space="preserve">
     <value>Deployment partner acceptance decided</value>
   </data>
+  <data name="Trigger.WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Older checklist failure resolved</value>
+  </data>
+  <data name="Trigger.FireImpairmentOpened" xml:space="preserve">
+    <value>Fire protection impairment out of service</value>
+  </data>
+  <data name="Trigger.FireImpairmentThresholdExceeded" xml:space="preserve">
+    <value>Impairment over its out-of-service threshold</value>
+  </data>
+  <data name="Trigger.FireImpairmentRestored" xml:space="preserve">
+    <value>Fire protection impairment restored</value>
+  </data>
+  <data name="Trigger.FireWatchStarted" xml:space="preserve">
+    <value>Fire watch started</value>
+  </data>
+  <data name="Trigger.FireWatchRoundMissed" xml:space="preserve">
+    <value>Fire watch round missed</value>
+  </data>
+  <data name="Trigger.FireWatchClosed" xml:space="preserve">
+    <value>Fire watch closed</value>
+  </data>
+  <data name="Trigger.AssetServiceDue" xml:space="preserve">
+    <value>Equipment service due</value>
+  </data>
+  <data name="Trigger.AssetServiceFailed" xml:space="preserve">
+    <value>Equipment service failed or missing</value>
+  </data>
 </root>
 

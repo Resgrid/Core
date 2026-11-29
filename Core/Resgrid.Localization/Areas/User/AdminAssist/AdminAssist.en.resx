@@ -9981,4 +9981,82 @@
   <data name="FeatureSetup.asset-service-setup" xml:space="preserve">
     <value>Under Preventive maintenance, choose Set up asset service, pick the item and the services its type needs.</value>
   </data>
+  <data name="Permission.ManageFireProtection" xml:space="preserve">
+    <value>Manage fire protection</value>
+  </data>
+  <data name="PermissionHelp.ManageFireProtection" xml:space="preserve">
+    <value>Who can run fire protection impairments, watch types, checkpoint labels and any fire watch (Readiness Pro). With no setting, department admins only; watchers always work their own watch.</value>
+  </data>
+  <data name="Feature.fire-protection-impairments" xml:space="preserve">
+    <value>Fire protection impairments</value>
+  </data>
+  <data name="FeaturePurpose.fire-protection-impairments" xml:space="preserve">
+    <value>Systems out of service with their coordinator, red tag, notifications and a rolling 24-hour out-of-service clock.</value>
+  </data>
+  <data name="FeatureValue.fire-protection-impairments" xml:space="preserve">
+    <value>No impairment passes 10 hours in a day without a fire watch or another measure, and the insurer and fire department are told on time.</value>
+  </data>
+  <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
+    <value>Under Readiness, Fire protection, record each impairment before the system is shut off, or as an emergency impairment.</value>
+  </data>
+  <data name="Feature.fire-watches" xml:space="preserve">
+    <value>Fire watches</value>
+  </data>
+  <data name="FeaturePurpose.fire-watches" xml:space="preserve">
+    <value>Timed-round fire watches after hot work, during impairments and on standby, with missed-round escalation.</value>
+  </data>
+  <data name="FeatureValue.fire-watches" xml:space="preserve">
+    <value>A missed round reaches the watcher, then the supervisor and the control room, and every round is on record for the insurer.</value>
+  </data>
+  <data name="FeatureSetup.fire-watches" xml:space="preserve">
+    <value>Add the watch type presets, set each ladder, then start a watch from a hot work permit or an impairment.</value>
+  </data>
+  <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Checkpoint labels</value>
+  </data>
+  <data name="FeaturePurpose.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>QR labels along a fire watch route that the watcher scans on each round.</value>
+  </data>
+  <data name="FeatureValue.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Rounds prove the watcher walked the route, not only that a box was ticked.</value>
+  </data>
+  <data name="FeatureSetup.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Create and print a label for each checkpoint, fix them on site and add them when you start a watch.</value>
+  </data>
+  <data name="Permission.RecordInventoryUsage" xml:space="preserve">
+    <value>Record inventory usage</value>
+  </data>
+  <data name="PermissionHelp.RecordInventoryUsage" xml:space="preserve">
+    <value>Who can record consumables used from a location they can reach, on the web or in the app. With no setting, every member; Adjust inventory also covers it.</value>
+  </data>
+  <data name="Feature.equipment-service" xml:space="preserve">
+    <value>Equipment service</value>
+  </data>
+  <data name="FeaturePurpose.equipment-service" xml:space="preserve">
+    <value>Service requirements and due dates for extinguishers and other site fire protection equipment, with routes and the contractor import.</value>
+  </data>
+  <data name="FeatureValue.equipment-service" xml:space="preserve">
+    <value>Every extinguisher's monthly, annual, 6-year and hydrostatic dates on one list for the insurer and the fire inspector.</value>
+  </data>
+  <data name="FeatureSetup.equipment-service" xml:space="preserve">
+    <value>Under Readiness, Equipment service, add a class from a preset, link the inventory items and confirm each requirement on the assets.</value>
+  </data>
+  <data name="Rule.impairment-over-threshold" xml:space="preserve">
+    <value>Impairment over its threshold without a measure</value>
+  </data>
+  <data name="RuleWhy.impairment-over-threshold" xml:space="preserve">
+    <value>A fire protection system has been out of service longer than its threshold in the last 24 hours and no fire watch, evacuation or other approved measure is recorded.</value>
+  </data>
+  <data name="RuleNext.impairment-over-threshold" xml:space="preserve">
+    <value>Open the impairment and start a fire watch or record the measure in place.</value>
+  </data>
+  <data name="Rule.watch-without-watcher" xml:space="preserve">
+    <value>Fire watch with no watcher</value>
+  </data>
+  <data name="RuleWhy.watch-without-watcher" xml:space="preserve">
+    <value>An active fire watch has no watcher who accepted it, so nobody is doing the rounds and missed rounds go straight to the supervisor.</value>
+  </data>
+  <data name="RuleNext.watch-without-watcher" xml:space="preserve">
+    <value>Open the watch and assign a watcher, or cancel it if it is no longer needed.</value>
+  </data>
 </root>

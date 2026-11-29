@@ -55,6 +55,7 @@ namespace Resgrid.Services.Records
 			entity.Code = RecordsPreventionGate.Trim(input.Code, 32); entity.Description = RecordsPreventionGate.Trim(input.Description, 4000);
 			entity.DefaultValidityDays = Math.Clamp(input.DefaultValidityDays <= 0 ? 365 : input.DefaultValidityDays, 1, 3650);
 			entity.RequiresPlanReview = input.RequiresPlanReview; entity.FeeAmount = input.FeeAmount; entity.ConditionsTemplate = RecordsPreventionGate.Trim(input.ConditionsTemplate, 8000);
+			entity.FireWatchTypeId = Guid.TryParse(input.FireWatchTypeId, out var watchType) ? watchType.ToString("D") : null;
 			entity.IsActive = input.IsActive; entity.ModifiedOn = now;
 			if (isNew) await _types.InsertAsync(entity, cancellationToken, true); else await _types.UpdateAsync(entity, cancellationToken, true);
 			await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Admin, isNew ? "Permit type created" : "Permit type updated", entity.RmsPermitTypeId, new { entity.Name, entity.Code }, cancellationToken: cancellationToken);
@@ -113,6 +114,7 @@ namespace Resgrid.Services.Records
 				RmsPermitId = Guid.NewGuid().ToString(), DepartmentId = departmentId, ProtectionId = Guid.NewGuid().ToString(), RmsPermitTypeId = type.RmsPermitTypeId, RmsOccupancyId = RecordsPreventionGate.Trim(input.RmsOccupancyId, 36),
 				PermitNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.Permit, now, cancellationToken),
 				ApplicantContactId = RecordsPreventionGate.Trim(input.ApplicantContactId, 128), ApplicantName = RecordsPreventionGate.Trim(input.ApplicantName, 250), ApplicantPhone = RecordsPreventionGate.Trim(input.ApplicantPhone, 50), ApplicantEmail = RecordsPreventionGate.Trim(input.ApplicantEmail, 250),
+				WorkArea = RecordsPreventionGate.Trim(input.WorkArea, 500), OperatorUserId = RecordsPreventionGate.Trim(input.OperatorUserId, 128), AuthorizedByUserId = RecordsPreventionGate.Trim(input.AuthorizedByUserId, 128),
 				Description = RecordsPreventionGate.Trim(input.Description, 4000), State = type.RequiresPlanReview ? (int)RmsPermitState.UnderReview : (int)RmsPermitState.Applied, AppliedOn = input.AppliedOn == default ? now : input.AppliedOn,
 				Conditions = RecordsPreventionGate.Trim(string.IsNullOrWhiteSpace(input.Conditions) ? type.ConditionsTemplate : input.Conditions, 8000), FeeAmount = input.FeeAmount ?? type.FeeAmount,
 				CreatedOn = now, CreatedByUserId = userId, ModifiedOn = now, RowVersion = 1
@@ -136,6 +138,7 @@ namespace Resgrid.Services.Records
 			permit.ApplicantContactId = RecordsPreventionGate.Trim(input.ApplicantContactId, 128); permit.ApplicantName = RecordsPreventionGate.Trim(input.ApplicantName, 250); permit.ApplicantPhone = RecordsPreventionGate.Trim(input.ApplicantPhone, 50); permit.ApplicantEmail = RecordsPreventionGate.Trim(input.ApplicantEmail, 250);
 			permit.Description = RecordsPreventionGate.Trim(input.Description, 4000); permit.Conditions = RecordsPreventionGate.Trim(input.Conditions, 8000); permit.ReviewNotes = RecordsPreventionGate.Trim(input.ReviewNotes, 8000);
 			permit.RmsOccupancyId = RecordsPreventionGate.Trim(input.RmsOccupancyId, 36); permit.FeeAmount = input.FeeAmount;
+			permit.WorkArea = RecordsPreventionGate.Trim(input.WorkArea, 500); permit.OperatorUserId = RecordsPreventionGate.Trim(input.OperatorUserId, 128); permit.AuthorizedByUserId = RecordsPreventionGate.Trim(input.AuthorizedByUserId, 128);
 			if (input.ExpiresOn.HasValue) permit.ExpiresOn = RecordsPreventionGate.RequireStorableDate(input.ExpiresOn, "The expiry date is not valid."); if (input.EffectiveOn.HasValue) permit.EffectiveOn = RecordsPreventionGate.RequireStorableDate(input.EffectiveOn, "The effective date is not valid.");
 			permit.ModifiedOn = DateTime.UtcNow; permit.RowVersion++;
 			var plaintext = PlaintextSnapshot<RmsPermit>.Take(permit, RmsProtectedFields.Permits);
@@ -225,6 +228,25 @@ namespace Resgrid.Services.Records
 			permit.FeeAmount = amount; permit.FeePaidOn = DateTime.UtcNow; permit.InvoiceReference = RecordsPreventionGate.Trim(invoiceReference, 100); permit.ModifiedOn = permit.FeePaidOn.Value; permit.RowVersion++;
 			await _permits.UpdateAsync(permit, cancellationToken, true);
 			await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, "Permit fee recorded", permit.RmsPermitId, new { amount, permit.InvoiceReference }, cancellationToken: cancellationToken);
+			return permit;
+		}
+
+		/// <summary>
+		/// Hot work (Industrial ERT G3): records when the work ended on an issued permit; the post-work fire watch clock starts there. Free
+		/// (core Records Prevention); starting the watch itself is Readiness Pro. Set once: a later call with a different time is refused.
+		/// </summary>
+		public async Task<RmsPermit> RecordWorkCompletedAsync(int departmentId, string userId, string permitId, DateTime completedOnUtc, CancellationToken cancellationToken = default)
+		{
+			await RequireAdminAsync(departmentId, userId);
+			var permit = await LiveAsync(departmentId, permitId) ?? throw new ArgumentException("The permit does not exist.");
+			if (permit.State != (int)RmsPermitState.Issued) throw new InvalidOperationException("Work can be marked completed only on an issued permit.");
+			var now = DateTime.UtcNow;
+			if (completedOnUtc > now.AddMinutes(5) || completedOnUtc < now.AddDays(-2)) throw new ArgumentException("The work completion time is not valid.");
+			if (permit.WorkCompletedOn.HasValue) return permit;
+			permit.WorkCompletedOn = RecordsPreventionGate.RequireStorableDate(completedOnUtc, "The work completion time is not valid.");
+			permit.ModifiedOn = now; permit.RowVersion++;
+			await _permits.UpdateAsync(permit, cancellationToken, true);
+			await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, "Permit hot work completed", permit.RmsPermitId, new { permit.PermitNumber, permit.WorkCompletedOn }, cancellationToken: cancellationToken);
 			return permit;
 		}
 

@@ -1742,4 +1742,32 @@
     <value>Ухвалено рішення щодо прийняття партнером розгортання</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Давню несправність із контрольного списку опрацьовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.FireImpairmentOpened" xml:space="preserve">
+    <value>Систему протипожежного захисту відключено</value>
+  </data>
+  <data name="Trigger.FireImpairmentThresholdExceeded" xml:space="preserve">
+    <value>Відключення перевищило поріг часу поза експлуатацією</value>
+  </data>
+  <data name="Trigger.FireImpairmentRestored" xml:space="preserve">
+    <value>Систему протипожежного захисту відновлено</value>
+  </data>
+  <data name="Trigger.FireWatchStarted" xml:space="preserve">
+    <value>Пожежне чергування розпочато</value>
+  </data>
+  <data name="Trigger.FireWatchRoundMissed" xml:space="preserve">
+    <value>Обхід пожежного чергування пропущено</value>
+  </data>
+  <data name="Trigger.FireWatchClosed" xml:space="preserve">
+    <value>Пожежне чергування закрито</value>
+  </data>
+  <data name="Trigger.AssetServiceDue" xml:space="preserve">
+    <value>Настає строк обслуговування обладнання</value>
+  </data>
+  <data name="Trigger.AssetServiceFailed" xml:space="preserve">
+    <value>Обслуговування обладнання не пройдено або обладнання відсутнє</value>
+  </data>
 </root>

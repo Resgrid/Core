@@ -165,6 +165,43 @@ namespace Resgrid.Services
 					if (eventType == WorkflowTriggerEventType.ContractStatusChanged) sampleContract["old_status"] = 0;
 					if (eventType == WorkflowTriggerEventType.ContractExpiring) sampleContract["days_until_end"] = 21;
 					break;
+				case WorkflowTriggerEventType.FireImpairmentOpened:
+				case WorkflowTriggerEventType.FireImpairmentThresholdExceeded:
+				case WorkflowTriggerEventType.FireImpairmentRestored:
+					obj["impairment"] = new ScriptObject
+					{
+						["id"] = "00000000-0000-0000-0000-000000000424", ["state"] = eventType == WorkflowTriggerEventType.FireImpairmentRestored ? 4 : 2, ["kind"] = 1, ["tag_number"] = "RT-2026-031",
+						["systems"] = 2, ["out_of_service_minutes"] = eventType == WorkflowTriggerEventType.FireImpairmentOpened ? 0 : 612, ["threshold_minutes"] = 600,
+						["measure"] = eventType == WorkflowTriggerEventType.FireImpairmentThresholdExceeded ? 0 : 1, ["watch_id"] = null, ["work_order_id"] = null,
+						["coordinator_user_id"] = "00000000-0000-0000-0000-000000000001", ["started_on"] = "2026-11-28T07:30:00Z",
+						["restored_on"] = eventType == WorkflowTriggerEventType.FireImpairmentRestored ? "2026-11-28T17:42:00Z" : null,
+						["restoration_tested"] = eventType == WorkflowTriggerEventType.FireImpairmentRestored,
+						["url"] = $"{(Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/')}/User/FireProtection/Impairment/00000000-0000-0000-0000-000000000424"
+					};
+					break;
+				case WorkflowTriggerEventType.AssetServiceDue:
+				case WorkflowTriggerEventType.AssetServiceFailed:
+					obj["asset_service"] = new ScriptObject
+					{
+						["id"] = "00000000-0000-0000-0000-000000000427", ["asset_id"] = "00000000-0000-0000-0000-000000000428", ["item_id"] = "00000000-0000-0000-0000-000000000429",
+						["class_id"] = "00000000-0000-0000-0000-000000000430", ["requirement_id"] = "00000000-0000-0000-0000-000000000431", ["requirement_code"] = "annual",
+						["result"] = eventType == WorkflowTriggerEventType.AssetServiceFailed ? 2 : null, ["due_on"] = "2026-12-15T00:00:00Z", ["last_service_on"] = "2025-12-15T00:00:00Z", ["performer"] = 2,
+						["url"] = $"{(Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/')}/User/AssetLifecycle/Asset/00000000-0000-0000-0000-000000000428"
+					};
+					break;
+				case WorkflowTriggerEventType.FireWatchStarted:
+				case WorkflowTriggerEventType.FireWatchRoundMissed:
+				case WorkflowTriggerEventType.FireWatchClosed:
+					obj["fire_watch"] = new ScriptObject
+					{
+						["id"] = "00000000-0000-0000-0000-000000000425", ["kind"] = 1, ["source"] = 1, ["state"] = eventType == WorkflowTriggerEventType.FireWatchClosed ? 2 : 1,
+						["permit_id"] = "00000000-0000-0000-0000-000000000163", ["impairment_id"] = null, ["call_id"] = null, ["round_interval_minutes"] = 15,
+						["rounds"] = eventType == WorkflowTriggerEventType.FireWatchClosed ? 16 : 3, ["missed_rounds"] = eventType == WorkflowTriggerEventType.FireWatchStarted ? 0 : 1,
+						["escalation_step"] = eventType == WorkflowTriggerEventType.FireWatchRoundMissed ? 1 : 0, ["due_on"] = eventType == WorkflowTriggerEventType.FireWatchClosed ? null : "2026-11-28T15:45:00Z",
+						["started_on"] = "2026-11-28T15:00:00Z", ["closed_on"] = eventType == WorkflowTriggerEventType.FireWatchClosed ? "2026-11-28T19:02:00Z" : null, ["watchers"] = 1,
+						["url"] = $"{(Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/')}/User/FireProtection/Watch/00000000-0000-0000-0000-000000000425"
+					};
+					break;
 				case WorkflowTriggerEventType.AdminAssistFindingOpened:
 				case WorkflowTriggerEventType.AdminAssistFindingResolved:
 				case WorkflowTriggerEventType.AdminAssistFindingReopened:
@@ -186,12 +223,19 @@ namespace Resgrid.Services
 				case WorkflowTriggerEventType.WorkOrderSlaBreached:
 				case WorkflowTriggerEventType.WorkOrderVendorChargeChanged:
 				case WorkflowTriggerEventType.WorkOrderPolicyChanged:
+				case WorkflowTriggerEventType.WorkOrderFailureReviewResolved:
 
-					obj["work_order"] = new ScriptObject { ["id"] = 123, ["revision"] = 2, ["status"] = 2, ["priority"] = 1, ["unit_id"] = 12, ["group_id"] = 3, ["role_id"] = 4, ["asset_id"] = null, ["due_on"] = "2026-09-09T08:00:00Z", ["title"] = ProtectedDataEnvelope.RedactionValue, ["url"] = $"{(Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/')}/User/WorkOrders/Detail/123" };
+					obj["work_order"] = new ScriptObject { ["id"] = "00000000-0000-0000-0000-000000000123", ["revision"] = 2, ["status"] = 2, ["priority"] = 1, ["unit_id"] = 12, ["group_id"] = 3, ["role_id"] = 4, ["asset_id"] = null, ["due_on"] = "2026-09-09T08:00:00Z", ["title"] = ProtectedDataEnvelope.RedactionValue, ["url"] = $"{(Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/')}/User/WorkOrders/Detail/00000000-0000-0000-0000-000000000123" };
                     var sampleOrder = (ScriptObject)obj["work_order"];
                     foreach (var variable in Resgrid.Model.WorkOrders.WorkOrderWorkflowPayload.Variables) if (!sampleOrder.ContainsKey(variable.Variable)) sampleOrder[variable.Variable] = null;
-                    if (eventType == WorkflowTriggerEventType.WorkOrderPolicyChanged) { sampleOrder["id"] = null; sampleOrder["policy_id"] = 1; sampleOrder["url"] = $"{(Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/')}/User/WorkOrders/Policy"; }
+                    if (eventType == WorkflowTriggerEventType.WorkOrderPolicyChanged) { sampleOrder["id"] = null; sampleOrder["policy_id"] = "00000000-0000-0000-0000-000000000001"; sampleOrder["url"] = $"{(Resgrid.Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/')}/User/WorkOrders/Policy"; }
                     if (eventType == WorkflowTriggerEventType.WorkOrderApprovalChanged) sampleOrder["approval_state"] = 1;
+                    if (eventType == WorkflowTriggerEventType.WorkOrderFailureReviewResolved)
+                    {
+                        sampleOrder["failure_intent_id"] = "00000000-0000-0000-0000-000000000298"; sampleOrder["completion_id"] = "00000000-0000-0000-0000-000000000299";
+                        sampleOrder["item_id"] = "00000000-0000-0000-0000-000000000300"; sampleOrder["resolution"] = (int)Resgrid.Model.WorkOrders.FailureReviewResolution.WorkOrderCreated;
+                        sampleOrder["recorded_on"] = "2026-10-24T16:48:00Z"; sampleOrder["status"] = 0;
+                    }
                     sampleOrder["response_due_on"] = "2026-09-09T09:00:00Z"; sampleOrder["repair_due_on"] = "2026-09-10T09:00:00Z";
 					obj["protection"] = new ScriptObject { ["is_redacted"] = true, ["redacted_fields"] = new ScriptArray { "Title" }, ["catalog_version"] = Resgrid.Model.WorkOrders.WorkOrderTables.OperationsCatalogVersion };
 					break;

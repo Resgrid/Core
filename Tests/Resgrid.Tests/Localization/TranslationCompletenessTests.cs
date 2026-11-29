@@ -105,6 +105,9 @@ namespace Resgrid.Tests.Localization
 			"Areas/User/Addons/Addons",
 			// Outbound e-mail, push and SMS text of the Protocols + Training/LMS work, in the recipient's language (round 9C).
 			"Areas/User/ContentNotices/ContentNotices",
+			// Industrial ERT G3 (2026-11-28): fire protection impairments, fire watches and checkpoint labels; G6 equipment service.
+			"Areas/User/FireProtection/FireProtection",
+			"Areas/User/AssetLifecycle/AssetLifecycle",
 		};
 
 		private static string LocalizationRoot()
@@ -172,6 +175,8 @@ namespace Resgrid.Tests.Localization
 			"Addons|EnhancedAiTitle", "Addons|IncidentBackOfficeTitle", "Addons|LmsTitle", "Addons|PttTitle", "Addons|ReadinessProTitle",
 			// Workforce Pro (2026-11-26): the add-on name, kept in English like the other add-ons.
 			"Addons|WorkforceProTitle", "DashboardWidgets|W.admin.plan.Addon.WorkforcePro",
+			// Industrial ERT G3 (2026-11-28): the round method "GPS" is the same abbreviation in every language.
+			"FireProtection|RoundMethodGps",
 		};
 
 		private static readonly HashSet<string> KnownIdentical = new HashSet<string>(StringComparer.Ordinal)
@@ -568,6 +573,9 @@ namespace Resgrid.Tests.Localization
 			"ContentNotices|fr|Certification.Title",
 			// Round 9A certification requirements, checked side by side: "Certification" and "Type" are the French words too.
 			"Trainings|fr|CertReq.Col.Certification", "Trainings|fr|CertReq.ItemKind",
+			// Industrial ERT G3 (2026-11-28), checked side by side: "{0} h" and "{0} min" are the same abbreviations, "No" the same word.
+			"FireProtection|es|HoursValue", "FireProtection|fr|HoursValue", "FireProtection|es|MinutesValue", "FireProtection|fr|MinutesValue",
+			"FireProtection|pl|MinutesValue", "FireProtection|sv|MinutesValue", "FireProtection|es|No", "FireProtection|it|No",
 		};
 
 		[Test]

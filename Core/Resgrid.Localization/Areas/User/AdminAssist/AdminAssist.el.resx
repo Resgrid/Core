@@ -10553,4 +10553,82 @@
     <value>Στην Προληπτική συντήρηση επιλέξτε Ρύθμιση συντήρησης εξοπλισμού, το είδος και τις εργασίες που χρειάζεται ο τύπος του.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Permission.ManageFireProtection" xml:space="preserve">
+    <value>Διαχείριση πυροπροστασίας</value>
+  </data>
+  <data name="PermissionHelp.ManageFireProtection" xml:space="preserve">
+    <value>Ποιος μπορεί να χειρίζεται απενεργοποιήσεις πυροπροστασίας, τύπους πυροφύλαξης, ετικέτες σημείων ελέγχου και οποιαδήποτε πυροφύλαξη (Readiness Pro). Χωρίς ρύθμιση, μόνο οι διαχειριστές του τμήματος· οι πυροφύλακες χειρίζονται πάντα τη δική τους πυροφύλαξη.</value>
+  </data>
+  <data name="Feature.fire-protection-impairments" xml:space="preserve">
+    <value>Απενεργοποιήσεις πυροπροστασίας</value>
+  </data>
+  <data name="FeaturePurpose.fire-protection-impairments" xml:space="preserve">
+    <value>Συστήματα εκτός λειτουργίας με συντονιστή, κόκκινη καρτέλα, ειδοποιήσεις και κυλιόμενο 24ωρο χρονόμετρο εκτός λειτουργίας.</value>
+  </data>
+  <data name="FeatureValue.fire-protection-impairments" xml:space="preserve">
+    <value>Καμία απενεργοποίηση δεν ξεπερνά τις 10 ώρες την ημέρα χωρίς πυροφύλαξη ή άλλο μέτρο, και ο ασφαλιστής και η πυροσβεστική ενημερώνονται έγκαιρα.</value>
+  </data>
+  <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
+    <value>Στην ενότητα Ετοιμότητα, Πυροπροστασία, καταγράψτε κάθε απενεργοποίηση πριν κλείσει το σύστημα ή ως έκτακτη απενεργοποίηση.</value>
+  </data>
+  <data name="Feature.fire-watches" xml:space="preserve">
+    <value>Πυροφυλάξεις</value>
+  </data>
+  <data name="FeaturePurpose.fire-watches" xml:space="preserve">
+    <value>Πυροφυλάξεις με χρονομετρημένες περιπολίες μετά από θερμές εργασίες, κατά τις απενεργοποιήσεις και σε ετοιμότητα, με κλιμάκωση για χαμένες περιπολίες.</value>
+  </data>
+  <data name="FeatureValue.fire-watches" xml:space="preserve">
+    <value>Μια χαμένη περιπολία φτάνει στον πυροφύλακα, μετά στον επόπτη και στο κέντρο ελέγχου, και κάθε περιπολία καταγράφεται για τον ασφαλιστή.</value>
+  </data>
+  <data name="FeatureSetup.fire-watches" xml:space="preserve">
+    <value>Προσθέστε τις προεπιλογές τύπων πυροφύλαξης, ορίστε τα επίπεδα κλιμάκωσης για τον καθένα και μετά ξεκινήστε πυροφύλαξη από άδεια θερμών εργασιών ή από απενεργοποίηση.</value>
+  </data>
+  <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Ετικέτες σημείων ελέγχου</value>
+  </data>
+  <data name="FeaturePurpose.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Ετικέτες QR κατά μήκος μιας διαδρομής πυροφύλαξης, που ο πυροφύλακας σαρώνει σε κάθε περιπολία.</value>
+  </data>
+  <data name="FeatureValue.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Οι περιπολίες αποδεικνύουν ότι ο πυροφύλακας περπάτησε τη διαδρομή, όχι μόνο ότι τσεκαρίστηκε ένα πλαίσιο.</value>
+  </data>
+  <data name="FeatureSetup.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Δημιουργήστε και εκτυπώστε μια ετικέτα για κάθε σημείο ελέγχου, στερεώστε τες στην εγκατάσταση και προσθέστε τες όταν ξεκινάτε μια πυροφύλαξη.</value>
+  </data>
+  <data name="Permission.RecordInventoryUsage" xml:space="preserve">
+    <value>Καταγραφή χρήσης αποθέματος</value>
+  </data>
+  <data name="PermissionHelp.RecordInventoryUsage" xml:space="preserve">
+    <value>Ποιος μπορεί να καταγράφει αναλώσιμα που χρησιμοποιήθηκαν από μια τοποθεσία στην οποία έχει πρόσβαση, στον ιστό ή στην εφαρμογή. Χωρίς ρύθμιση, κάθε μέλος· καλύπτεται επίσης από την Προσαρμογή αποθέματος.</value>
+  </data>
+  <data name="Feature.equipment-service" xml:space="preserve">
+    <value>Συντήρηση εξοπλισμού</value>
+  </data>
+  <data name="FeaturePurpose.equipment-service" xml:space="preserve">
+    <value>Απαιτήσεις συντήρησης και προθεσμίες για πυροσβεστήρες και άλλο εξοπλισμό πυροπροστασίας της εγκατάστασης, με διαδρομές και εισαγωγή εξωτερικού συνεργάτη.</value>
+  </data>
+  <data name="FeatureValue.equipment-service" xml:space="preserve">
+    <value>Οι μηνιαίες, ετήσιες, εξαετείς και υδροστατικές ημερομηνίες κάθε πυροσβεστήρα σε μία λίστα για τον ασφαλιστή και τον επιθεωρητή πυρασφάλειας.</value>
+  </data>
+  <data name="FeatureSetup.equipment-service" xml:space="preserve">
+    <value>Στην ενότητα Ετοιμότητα, Συντήρηση εξοπλισμού, προσθέστε μια κατηγορία από προεπιλογή, συνδέστε τα είδη αποθέματος και επιβεβαιώστε κάθε απαίτηση στα πάγια.</value>
+  </data>
+  <data name="Rule.impairment-over-threshold" xml:space="preserve">
+    <value>Απενεργοποίηση πάνω από το όριο χωρίς μέτρο</value>
+  </data>
+  <data name="RuleWhy.impairment-over-threshold" xml:space="preserve">
+    <value>Ένα σύστημα πυροπροστασίας ήταν εκτός λειτουργίας περισσότερο από το όριό του τις τελευταίες 24 ώρες και δεν έχει καταγραφεί πυροφύλαξη, εκκένωση ή άλλο εγκεκριμένο μέτρο.</value>
+  </data>
+  <data name="RuleNext.impairment-over-threshold" xml:space="preserve">
+    <value>Ανοίξτε την απενεργοποίηση και ξεκινήστε πυροφύλαξη ή καταγράψτε το μέτρο που ισχύει.</value>
+  </data>
+  <data name="Rule.watch-without-watcher" xml:space="preserve">
+    <value>Πυροφύλαξη χωρίς πυροφύλακα</value>
+  </data>
+  <data name="RuleWhy.watch-without-watcher" xml:space="preserve">
+    <value>Μια ενεργή πυροφύλαξη δεν έχει πυροφύλακα που να την έχει αποδεχτεί, οπότε κανείς δεν κάνει τις περιπολίες και οι χαμένες περιπολίες πηγαίνουν κατευθείαν στον επόπτη.</value>
+  </data>
+  <data name="RuleNext.watch-without-watcher" xml:space="preserve">
+    <value>Ανοίξτε την πυροφύλαξη και ορίστε πυροφύλακα ή ακυρώστε την αν δεν χρειάζεται πια.</value>
+  </data>
 </root>

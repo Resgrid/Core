@@ -191,9 +191,10 @@ namespace Resgrid.Services
                     orderId = order.Id;
                 }
                 intent.WorkOrderId = orderId; intent.ProcessedOn = Now; intent.UpdatedOn = Now; intent.Revision++; await _store.WriteAsync(intent);
-                await _audit.InsertAsync(new AuditLog { DepartmentId = actor.DepartmentId, ObjectDepartmentId = actor.DepartmentId, UserId = actor.UserId, ObjectId = intent.Id,
-                    LogType = (int)AuditLogTypes.WorkOrderFailureReviewResolved, LoggedOn = Now, Successful = true, Message = createWorkOrder ? "FailureReviewCreated" : "FailureReviewDismissed",
-                    Data = JsonConvert.SerializeObject(new { IntentId = intent.Id, intent.CompletionId, intent.ItemId, WorkOrderId = orderId, Created = createWorkOrder, RecordedOn = intent.CreatedOn }), ServerName = Environment.MachineName }, CancellationToken.None);
+                // Seal the audit first: an ADP department that cannot seal it rolls the decision back before any event is queued.
+                await ProtectedAuditAsync(actor, AuditLogTypes.WorkOrderFailureReviewResolved, intent.Id, createWorkOrder ? "FailureReviewCreated" : "FailureReviewDismissed",
+                    new { IntentId = intent.Id, intent.CompletionId, intent.ItemId, WorkOrderId = orderId, Created = createWorkOrder, RecordedOn = intent.CreatedOn });
+                await FailureReviewEventAsync(intent, orderId, events);
                 return orderId;
             });
         }
@@ -313,6 +314,40 @@ namespace Resgrid.Services
                 await ChangedAsync(actor, order, WorkOrderActivityType.SafetyReleased, events, input.Evidence);
                 await MaintenanceEventAsync(order, WorkflowTriggerEventType.WorkOrderSafetyHoldReleased, events, holdId: hold.Id); return true;
             }, safetyRelease: true);
+        }
+        /// <summary>
+        /// Every WorkOrder* audit type is readiness history (ReadinessHistoryFields.AuditTypes), whose Data ADP seals in an enrolled
+        /// department: insert the row first, then write Data through the protected-write path (the ActivityAsync and policy pattern).
+        /// </summary>
+        private async Task ProtectedAuditAsync(ChecklistActor actor, AuditLogTypes type, string objectId, string message, object data, bool successful = true)
+        {
+            var audit = await _audit.InsertAsync(new AuditLog { DepartmentId = actor.DepartmentId, ObjectDepartmentId = actor.DepartmentId, UserId = actor.UserId, ObjectId = objectId,
+                LogType = (int)type, LoggedOn = Now, Successful = successful, Message = message, ServerName = Environment.MachineName }, CancellationToken.None);
+            audit.Data = JsonConvert.SerializeObject(data);
+            var protection = await _write.Value.PrepareRecordsEntityWriteAsync(actor.DepartmentId, audit, null, audit.AuditLogId.ToString(CultureInfo.InvariantCulture), ReadinessHistoryFields.Audits, null, actor.GrantToken, actor.UserId, false);
+            if (protection?.Success != true || protection.IsProtected && !ProtectedDataEnvelope.HasEnvelopePrefix(audit.Data)) throw new WorkOrderException(403, "ProtectedDataRequired");
+            await _audit.UpdateAsync(audit, CancellationToken.None);
+        }
+        /// <summary>
+        /// Workflow trigger 298: routing facts only (ids, target, priority, outcome, when the failure was recorded); never the
+        /// checklist answers or the work-order text. AggregateId is the intent id (36 characters).
+        /// </summary>
+        private async Task FailureReviewEventAsync(WorkOrderFailureIntent intent, string orderId, List<long> events)
+        {
+            var unitId = intent.TargetType == (int)ChecklistTargetType.Unit && int.TryParse(intent.TargetId, out var u) ? (int?)u : null;
+            var entry = await _outbox.EnqueueAsync(intent.DepartmentId, "WorkOrders", new DomainEventEnvelope
+            {
+                EventName = nameof(WorkflowTriggerEventType.WorkOrderFailureReviewResolved), AggregateType = "WorkOrderFailureIntent", AggregateId = intent.Id,
+                AggregateVersion = intent.Revision, Trigger = WorkflowTriggerEventType.WorkOrderFailureReviewResolved, OccurredOn = Now,
+                Payload = new
+                {
+                    WorkOrderId = orderId, FailureIntentId = intent.Id, intent.CompletionId, intent.ItemId,
+                    Resolution = (int)(orderId == null ? FailureReviewResolution.Dismissed : FailureReviewResolution.WorkOrderCreated),
+                    RecordedOn = intent.CreatedOn, intent.Priority, TargetUnitId = unitId, intent.TargetGroupId,
+                    InventoryAssetId = intent.TargetType == (int)ChecklistTargetType.InventoryAsset ? intent.TargetId : null
+                }
+            });
+            events.Add(entry.DomainEventOutboxId);
         }
         private async Task MaintenanceEventAsync(WorkOrder order, WorkflowTriggerEventType trigger, List<long> events, string holdId = null, string recurrenceId = null)
         {

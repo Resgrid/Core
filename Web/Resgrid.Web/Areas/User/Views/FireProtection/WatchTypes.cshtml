@@ -1,0 +1,61 @@
+@model Resgrid.Web.Areas.User.Models.FireProtection.FireWatchTypesView
+@using Resgrid.Model.FireProtection
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> localizer
+@{
+    ViewBag.Title = "Resgrid | " + localizer["WatchTypes"];
+    ViewData["FireSection"] = "WatchTypes";
+    ViewData["Title"] = localizer["WatchTypes"].Value;
+    ViewData["Subtitle"] = localizer["WatchTypesSubtitle"].Value;
+    ViewData["FireError"] = Model.Error;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-title">
+            <h5>@localizer["WatchTypes"]</h5>
+            @if (Model.CanManage)
+            {
+                <div class="ibox-tools">
+                    <form asp-action="AddPresets" method="post" style="display:inline"><button type="submit" class="btn btn-xs btn-white" title="@localizer["AddPresetsHelp"]">@localizer["AddPresets"]</button></form>
+                    <a asp-action="EditWatchType" class="btn btn-xs btn-primary"><i class="fa fa-plus" aria-hidden="true"></i> @localizer["NewWatchType"]</a>
+                </div>
+            }
+        </div>
+        <div class="ibox-content">
+            @if (Model.Types.Count == 0)
+            {
+                <p class="text-muted">@localizer["NoWatchTypes"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table">
+                        <thead><tr><th>@localizer["Name"]</th><th>@localizer["Kind"]</th><th>@localizer["WatchMinutes"]</th><th>@localizer["MonitoringMinutes"]</th><th>@localizer["RoundInterval"]</th><th>@localizer["GraceMinutes"]</th><th>@localizer["Active"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var type in Model.Types)
+                            {
+                                <tr>
+                                    <td>@if (Model.CanManage) { <a asp-action="EditWatchType" asp-route-id="@type.Id">@type.Name</a> } else { @type.Name }</td>
+                                    <td>@localizer["WatchKind" + ((FireWatchKind)type.Kind)]</td>
+                                    <td>@(type.MinimumMinutes == 0 ? localizer["OpenEnded"].Value : type.MinimumMinutes.ToString())</td>
+                                    <td>@type.MonitoringMinutes</td>
+                                    <td>@type.RoundIntervalMinutes</td>
+                                    <td>@type.GraceMinutes</td>
+                                    <td>@(type.IsActive ? localizer["Yes"] : localizer["No"])</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            <p class="text-muted m-t-md">@localizer["WatchTypesHelp"]</p>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

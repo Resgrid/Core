@@ -1,0 +1,187 @@
+@model Resgrid.Web.Areas.User.Models.FireProtection.FireImpairmentDetailView
+@using Resgrid.Model.FireProtection
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> localizer
+@{
+    var time = DepartmentTime.From(ViewData);
+    var view = Model.View;
+    var row = view.Impairment;
+    var state = (FireImpairmentState)row.State;
+    ViewBag.Title = "Resgrid | " + row.Title;
+    ViewData["FireSection"] = "Impairments";
+    ViewData["Title"] = row.Title;
+    ViewData["Subtitle"] = localizer["ImpairmentKind" + ((FireImpairmentKind)row.Kind)].Value + " · " + localizer["ImpairmentState" + state].Value;
+    ViewData["FireError"] = Model.Error;
+    string Name(string id) => string.IsNullOrEmpty(id) ? "" : view.Names.TryGetValue(id, out var n) && !string.IsNullOrEmpty(n) ? n : id;
+    var open = state is FireImpairmentState.Planned or FireImpairmentState.Active or FireImpairmentState.Suspended;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (view.NeedsMeasure)
+    {
+        <div class="alert alert-danger" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @string.Format(localizer["NeedsMeasureAlert"].Value, Math.Round(view.RollingMinutes / 60d, 1), Math.Round(row.ThresholdMinutes / 60d, 1))</div>
+    }
+    else if (view.ReachesThresholdOn.HasValue)
+    {
+        <div class="alert alert-warning" role="status"><i class="fa fa-clock-o" aria-hidden="true"></i> @string.Format(localizer["ReachesThresholdAt"].Value, time.Format(view.ReachesThresholdOn))</div>
+    }
+
+    <div class="row">
+        <div class="col-lg-7">
+            <div class="ibox">
+                <div class="ibox-title">
+                    <h5>@localizer["ImpairmentDetails"]</h5>
+                    <div class="ibox-tools">
+                        <a asp-action="ImpairmentEvidence" asp-route-id="@row.Id" class="btn btn-xs btn-white"><i class="fa fa-file-pdf-o" aria-hidden="true"></i> @localizer["EvidencePdf"]</a>
+                        @if (view.CanManage && open) { <a asp-action="EditImpairment" asp-route-id="@row.Id" class="btn btn-xs btn-white"><i class="fa fa-pencil" aria-hidden="true"></i> @localizer["Edit"]</a> }
+                    </div>
+                </div>
+                <div class="ibox-content">
+                    <dl class="dl-horizontal">
+                        <dt>@localizer["Area"]</dt><dd>@row.Area</dd>
+                        <dt>@localizer["TagNumber"]</dt><dd>@row.TagNumber</dd>
+                        <dt>@localizer["Coordinator"]</dt><dd>@Name(row.CoordinatorUserId)</dd>
+                        @if (row.AuthorizedOn.HasValue || row.Kind == (int)FireImpairmentKind.Planned) { <dt>@localizer["Authorized"]</dt><dd>@(row.AuthorizedOn.HasValue ? Name(row.AuthorizedBy) + " · " + time.Format(row.AuthorizedOn) : localizer["NotYet"].Value)</dd> }
+                        @if (row.PlannedStartOn.HasValue) { <dt>@localizer["PlannedStartOn"]</dt><dd>@time.Format(row.PlannedStartOn)</dd> }
+                        @if (row.StartedOn.HasValue) { <dt>@localizer["StartedOn"]</dt><dd>@time.Format(row.StartedOn)</dd> }
+                        @if (row.ExpectedRestoreOn.HasValue) { <dt>@localizer["ExpectedRestoreOn"]</dt><dd>@time.Format(row.ExpectedRestoreOn)</dd> }
+                        @if (row.RestoredOn.HasValue) { <dt>@localizer["RestoredOn"]</dt><dd>@(time.Format(row.RestoredOn) + " · " + Name(row.RestoredBy) + (row.RestorationTested ? " · " + localizer["RestorationTested"].Value : ""))</dd> }
+                        <dt>@localizer["OutOfService24h"]</dt><dd>@string.Format(localizer["HoursValue"].Value, Math.Round(view.RollingMinutes / 60d, 1)) / @string.Format(localizer["HoursValue"].Value, Math.Round(row.ThresholdMinutes / 60d, 1))</dd>
+                        <dt>@localizer["OutOfServiceTotal"]</dt><dd>@string.Format(localizer["HoursValue"].Value, Math.Round(view.TotalMinutes / 60d, 1))</dd>
+                        <dt>@localizer["Measure"]</dt><dd>@localizer["Measure" + ((FireImpairmentMeasure)row.Measure)]</dd>
+                        <dt>@localizer["Precautions"]</dt>
+                        <dd>@string.Join(", ", Enum.GetValues<FireImpairmentPrecautions>().Where(p => p != FireImpairmentPrecautions.None && (row.Precautions & (int)p) != 0).Select(p => localizer["Precaution" + p].Value))</dd>
+                        <dt>@localizer["FireWatch"]</dt>
+                        <dd>
+                            @if (view.Watch != null) { <a asp-action="Watch" asp-route-id="@view.Watch.Id">@view.Watch.Title</a> <span class="text-muted">(@localizer["WatchState" + ((FireWatchState)view.Watch.State)])</span> }
+                            else if (view.CanManage && open) { <a asp-action="NewWatch" asp-route-source="Impairment" asp-route-impairmentId="@row.Id" class="btn btn-xs btn-primary">@localizer["StartImpairmentWatch"]</a> }
+                        </dd>
+                        <dt>@localizer["WorkOrder"]</dt>
+                        <dd>
+                            @if (!string.IsNullOrEmpty(row.WorkOrderId)) { <a asp-controller="WorkOrders" asp-action="Detail" asp-route-id="@row.WorkOrderId">@localizer["OpenWorkOrder"]</a> }
+                            else if (view.CanManage && open && Model.WorkOrdersAvailable)
+                            {
+                                <form asp-action="RepairWorkOrder" method="post" style="display:inline"><input type="hidden" name="id" value="@row.Id" /><button type="submit" class="btn btn-xs btn-white">@localizer["CreateRepairWorkOrder"]</button></form>
+                            }
+                        </dd>
+                    </dl>
+
+                    @if (view.CanManage && open)
+                    {
+                        <div class="m-t-md">
+                            @if (state == FireImpairmentState.Planned && row.Kind == (int)FireImpairmentKind.Planned && !row.AuthorizedOn.HasValue)
+                            {
+                                <form asp-action="ImpairmentCommand" method="post" style="display:inline"><input type="hidden" name="id" value="@row.Id" /><input type="hidden" name="revision" value="@row.Revision" /><input type="hidden" name="command" value="authorize" /><button type="submit" class="btn btn-white">@localizer["Authorize"]</button></form>
+                            }
+                            @if (state is FireImpairmentState.Planned or FireImpairmentState.Suspended)
+                            {
+                                <form asp-action="ImpairmentCommand" method="post" style="display:inline"><input type="hidden" name="id" value="@row.Id" /><input type="hidden" name="revision" value="@row.Revision" /><input type="hidden" name="command" value="start" /><button type="submit" class="btn btn-danger">@(state == FireImpairmentState.Suspended ? localizer["ResumeImpairment"] : localizer["TakeOutOfService"])</button></form>
+                            }
+                            @if (state == FireImpairmentState.Active)
+                            {
+                                <form asp-action="ImpairmentCommand" method="post" style="display:inline"><input type="hidden" name="id" value="@row.Id" /><input type="hidden" name="revision" value="@row.Revision" /><input type="hidden" name="command" value="suspend" /><button type="submit" class="btn btn-white" title="@localizer["SuspendHelp"]">@localizer["Suspend"]</button></form>
+                            }
+                            @if (state is FireImpairmentState.Active or FireImpairmentState.Suspended)
+                            {
+                                <form asp-action="ImpairmentCommand" method="post" style="display:inline">
+                                    <input type="hidden" name="id" value="@row.Id" /><input type="hidden" name="revision" value="@row.Revision" /><input type="hidden" name="command" value="restore" />
+                                    <label class="checkbox-inline"><input type="checkbox" name="tested" value="true" /> @localizer["RestorationTestedCheck"]</label>
+                                    <button type="submit" class="btn btn-primary">@localizer["Restore"]</button>
+                                </form>
+                            }
+                            @if (state == FireImpairmentState.Planned)
+                            {
+                                <form asp-action="ImpairmentCommand" method="post" style="display:inline"><input type="hidden" name="id" value="@row.Id" /><input type="hidden" name="revision" value="@row.Revision" /><input type="hidden" name="command" value="cancel" /><button type="submit" class="btn btn-white">@localizer["CancelImpairment"]</button></form>
+                            }
+                        </div>
+                        <form asp-action="ImpairmentCommand" method="post" class="form-inline m-t-md">
+                            <input type="hidden" name="id" value="@row.Id" /><input type="hidden" name="revision" value="@row.Revision" /><input type="hidden" name="command" value="measure" />
+                            <label for="measure">@localizer["RecordMeasure"]</label>
+                            <select name="measure" id="measure" class="form-control input-sm">
+                                @foreach (var measure in Enum.GetValues<FireImpairmentMeasure>())
+                                {
+                                    <option value="@measure" selected="@(row.Measure == (int)measure)">@localizer["Measure" + measure]</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-white btn-sm">@localizer["Save"]</button>
+                        </form>
+                    }
+                </div>
+            </div>
+            <div class="ibox">
+                <div class="ibox-title"><h5>@localizer["SystemsOutOfService"]</h5></div>
+                <div class="ibox-content">
+                    <ul class="list-unstyled">
+                        @foreach (var system in view.Systems)
+                        {
+                            <li><i class="fa fa-chain-broken text-danger" aria-hidden="true"></i> @localizer["System" + ((FireProtectionSystemType)system.SystemType)] @(string.IsNullOrEmpty(system.Label) ? "" : "· " + system.Label)
+                                @if (!string.IsNullOrEmpty(system.InventoryAssetId)) { <a asp-controller="Inventory" asp-action="Index" asp-route-tab="Assets" asp-route-id="@system.InventoryAssetId">@localizer["Asset"]</a> }</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            <div class="ibox">
+                <div class="ibox-title"><h5>@localizer["OutOfServicePeriods"]</h5></div>
+                <div class="ibox-content">
+                    @if (view.Intervals.Count == 0) { <p class="text-muted">@localizer["NotStarted"]</p> }
+                    <ul class="list-unstyled">
+                        @foreach (var interval in view.Intervals)
+                        {
+                            <li>@time.Format(interval.StartedOn) – @(interval.EndedOn.HasValue ? time.Format(interval.EndedOn) : localizer["Ongoing"].Value)</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@localizer["Notifications"]</h5></div>
+                <div class="ibox-content">
+                    <p class="text-muted">@localizer["NotificationsHelp"]</p>
+                    <ul class="list-unstyled">
+                        @foreach (var requirement in view.Requirements)
+                        {
+                            <li>
+                                <i class="fa @(requirement.Done != null ? "fa-check-square-o text-navy" : "fa-square-o text-warning")" aria-hidden="true"></i>
+                                @localizer["Phase" + requirement.Phase]: @localizer["Party" + requirement.Party]
+                                @if (requirement.Done != null) { <small class="text-muted">· @time.Format(requirement.Done.NotifiedOn) · @localizer["Method" + ((FireNotificationMethod)requirement.Done.Method)]</small> }
+                            </li>
+                        }
+                    </ul>
+                    @if (view.CanManage && state != FireImpairmentState.Cancelled)
+                    {
+                        <form asp-action="Notify" method="post" class="m-t-md">
+                            <input type="hidden" name="ImpairmentId" value="@row.Id" />
+                            <div class="form-group"><label for="Party">@localizer["Party"]</label>
+                                <select name="Party" id="Party" class="form-control">@foreach (var party in Enum.GetValues<FireNotificationParty>()) { <option value="@party">@localizer["Party" + party]</option> }</select></div>
+                            <div class="form-group"><label for="Phase">@localizer["Phase"]</label>
+                                <select name="Phase" id="Phase" class="form-control">@foreach (var phase in Enum.GetValues<FireNotificationPhase>()) { <option value="@phase" selected="@(phase == (state == FireImpairmentState.Restored ? FireNotificationPhase.Restoration : FireNotificationPhase.ShutOff))">@localizer["Phase" + phase]</option> }</select></div>
+                            <div class="form-group"><label for="Method">@localizer["Method"]</label>
+                                <select name="Method" id="Method" class="form-control">@foreach (var method in Enum.GetValues<FireNotificationMethod>()) { <option value="@method">@localizer["Method" + method]</option> }</select></div>
+                            <div class="form-group"><label for="NotifiedOn">@localizer["NotifiedOn"]</label><input type="datetime-local" name="NotifiedOn" id="NotifiedOn" class="form-control" value="@time.Now.ToString("yyyy-MM-ddTHH:mm")" /></div>
+                            <div class="form-group"><label for="ContactName">@localizer["ContactName"]</label><input name="ContactName" id="ContactName" class="form-control" maxlength="200" /></div>
+                            <div class="form-group"><label for="Reference">@localizer["Reference"]</label><input name="Reference" id="Reference" class="form-control" maxlength="100" /></div>
+                            <button type="submit" class="btn btn-primary btn-sm">@localizer["RecordNotification"]</button>
+                        </form>
+                    }
+                    @if (view.Notifications.Count > 0)
+                    {
+                        <h4 class="m-t-md">@localizer["NotificationLog"]</h4>
+                        <ul class="list-unstyled">
+                            @foreach (var notice in view.Notifications.OrderByDescending(n => n.NotifiedOn))
+                            {
+                                <li><small>@time.Format(notice.NotifiedOn) · @localizer["Phase" + ((FireNotificationPhase)notice.Phase)] · @localizer["Party" + ((FireNotificationParty)notice.Party)] · @localizer["Method" + ((FireNotificationMethod)notice.Method)] @(string.IsNullOrEmpty(notice.ContactName) ? "" : "· " + notice.ContactName) @(string.IsNullOrEmpty(notice.Reference) ? "" : "· " + notice.Reference) · @Name(notice.CreatedBy)</small></li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

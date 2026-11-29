@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="FireProtection" xml:space="preserve"><value>Fire protection</value></data>
+  <data name="Board" xml:space="preserve"><value>Board</value></data>
+  <data name="BoardSubtitle" xml:space="preserve"><value>Impaired fire protection systems and fire watches in progress</value></data>
+  <data name="Impairments" xml:space="preserve"><value>Impairments</value></data>
+  <data name="ImpairmentsSubtitle" xml:space="preserve"><value>Fire protection systems out of service, with their out-of-service clock, tags and notifications</value></data>
+  <data name="Watches" xml:space="preserve"><value>Fire watches</value></data>
+  <data name="WatchesSubtitle" xml:space="preserve"><value>Timed-round fire watches after hot work, during impairments and on standby</value></data>
+  <data name="WatchTypes" xml:space="preserve"><value>Watch types</value></data>
+  <data name="WatchTypesSubtitle" xml:space="preserve"><value>Presets for duration, monitoring, round interval and the escalation ladder</value></data>
+  <data name="WatchTypesHelp" xml:space="preserve"><value>Post hot work: NFPA 51B (2019) asks for a watch of at least 60 minutes after the work ends; insurers such as FM Global add 3 hours of monitoring. An impairment watch is open-ended: it runs until a person closes it.</value></data>
+  <data name="CheckpointLabels" xml:space="preserve"><value>Checkpoint labels</value></data>
+  <data name="CheckpointLabelsSubtitle" xml:space="preserve"><value>QR labels placed along a watch route; scanning one proves the watcher was there</value></data>
+  <data name="CheckpointLabelsHelp" xml:space="preserve"><value>Print the labels and fix them at each checkpoint. A label opens only for signed-in members of your department.</value></data>
+  <data name="ActiveImpairments" xml:space="preserve"><value>Active impairments</value></data>
+  <data name="ImpairedSystems" xml:space="preserve"><value>Impaired systems</value></data>
+  <data name="OverThreshold" xml:space="preserve"><value>Over the threshold</value></data>
+  <data name="OverdueWatches" xml:space="preserve"><value>Overdue watches</value></data>
+  <data name="MyWatches" xml:space="preserve"><value>My fire watches</value></data>
+  <data name="RoundOverdue" xml:space="preserve"><value>Round overdue</value></data>
+  <data name="NextRoundDue" xml:space="preserve"><value>Next round due</value></data>
+  <data name="OpenImpairments" xml:space="preserve"><value>Open impairments</value></data>
+  <data name="AllImpairments" xml:space="preserve"><value>All impairments</value></data>
+  <data name="NewImpairment" xml:space="preserve"><value>New impairment</value></data>
+  <data name="EmergencyImpairment" xml:space="preserve"><value>Emergency impairment</value></data>
+  <data name="EditImpairment" xml:space="preserve"><value>Edit impairment</value></data>
+  <data name="NoOpenImpairments" xml:space="preserve"><value>No fire protection system is out of service.</value></data>
+  <data name="NoImpairments" xml:space="preserve"><value>No impairments recorded.</value></data>
+  <data name="Impairment" xml:space="preserve"><value>Impairment</value></data>
+  <data name="State" xml:space="preserve"><value>State</value></data>
+  <data name="Systems" xml:space="preserve"><value>Systems</value></data>
+  <data name="OutOfService24h" xml:space="preserve"><value>Out of service (24 h)</value></data>
+  <data name="OutOfServiceTotal" xml:space="preserve"><value>Out of service in total</value></data>
+  <data name="HoursValue" xml:space="preserve"><value>{0} h</value></data>
+  <data name="MinutesValue" xml:space="preserve"><value>{0} min</value></data>
+  <data name="MeasureRequired" xml:space="preserve"><value>Measure required</value></data>
+  <data name="OverThresholdLabel" xml:space="preserve"><value>Over threshold</value></data>
+  <data name="ActiveWatches" xml:space="preserve"><value>Active fire watches</value></data>
+  <data name="AllWatches" xml:space="preserve"><value>All fire watches</value></data>
+  <data name="StartWatch" xml:space="preserve"><value>Start fire watch</value></data>
+  <data name="StartWatchSubtitle" xml:space="preserve"><value>A standalone watch; to watch after hot work start it from the permit</value></data>
+  <data name="NoActiveWatches" xml:space="preserve"><value>No fire watch is in progress.</value></data>
+  <data name="NoWatches" xml:space="preserve"><value>No fire watches recorded.</value></data>
+  <data name="Watch" xml:space="preserve"><value>Fire watch</value></data>
+  <data name="Watchers" xml:space="preserve"><value>Watchers</value></data>
+  <data name="NoWatcher" xml:space="preserve"><value>No watcher</value></data>
+  <data name="MonitoringDone" xml:space="preserve"><value>No more rounds due</value></data>
+  <data name="ShowOpenOnly" xml:space="preserve"><value>Show open only</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Show all</value></data>
+  <data name="Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="TagNumber" xml:space="preserve"><value>Tag number</value></data>
+  <data name="TagNumberHelp" xml:space="preserve"><value>The red-tag or insurer permit number on the tags at each control valve and fire department connection.</value></data>
+  <data name="StartedOn" xml:space="preserve"><value>Started</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="ImpairmentDetails" xml:space="preserve"><value>Impairment</value></data>
+  <data name="EmergencyHelp" xml:space="preserve"><value>An emergency impairment is out of service from the moment you save it. Notify the fire department, the alarm company and the insurer as soon as you can.</value></data>
+  <data name="Title" xml:space="preserve"><value>Title</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Sprinkler riser 2 shut for valve repair</value></data>
+  <data name="Area" xml:space="preserve"><value>Area</value></data>
+  <data name="AreaPlaceholder" xml:space="preserve"><value>Building, floor or zone</value></data>
+  <data name="Coordinator" xml:space="preserve"><value>Impairment coordinator</value></data>
+  <data name="CoordinatorHelp" xml:space="preserve"><value>The person responsible for the impairment until the system is back in service.</value></data>
+  <data name="PlannedStartOn" xml:space="preserve"><value>Planned start</value></data>
+  <data name="ExpectedRestoreOn" xml:space="preserve"><value>Expected restoration</value></data>
+  <data name="ThresholdHours" xml:space="preserve"><value>Threshold (hours in 24 h)</value></data>
+  <data name="ThresholdHelp" xml:space="preserve"><value>NFPA 25 asks for a fire watch, an evacuation or another approved measure when a system is out of service more than 10 hours in 24 hours. Managers and the coordinator are alerted when the total reaches this.</value></data>
+  <data name="Precautions" xml:space="preserve"><value>Precautions</value></data>
+  <data name="StartNow" xml:space="preserve"><value>Out of service now</value></data>
+  <data name="StartNowHelp" xml:space="preserve"><value>Starts the out-of-service clock when you save. A planned impairment is authorized by you at the same time.</value></data>
+  <data name="SystemsOutOfService" xml:space="preserve"><value>Systems out of service</value></data>
+  <data name="SystemsHelp" xml:space="preserve"><value>Each system that is impaired, as it is named on site. Link the inventory asset when the system is tracked in Inventory.</value></data>
+  <data name="SystemType" xml:space="preserve"><value>System</value></data>
+  <data name="SystemLabel" xml:space="preserve"><value>Name on site</value></data>
+  <data name="SystemLabelPlaceholder" xml:space="preserve"><value>Riser 2, zone 4 north</value></data>
+  <data name="InventoryAssetId" xml:space="preserve"><value>Inventory asset</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="NeedsMeasureAlert" xml:space="preserve"><value>Out of service {0} h in the last 24 hours, over the {1} h threshold, and no measure is recorded. Start a fire watch or record another measure.</value></data>
+  <data name="ReachesThresholdAt" xml:space="preserve"><value>If it stays out of service, this impairment reaches its threshold at {0}.</value></data>
+  <data name="Authorized" xml:space="preserve"><value>Authorized</value></data>
+  <data name="NotYet" xml:space="preserve"><value>Not yet</value></data>
+  <data name="RestoredOn" xml:space="preserve"><value>Restored</value></data>
+  <data name="RestorationTested" xml:space="preserve"><value>tested</value></data>
+  <data name="Measure" xml:space="preserve"><value>Measure</value></data>
+  <data name="FireWatch" xml:space="preserve"><value>Fire watch</value></data>
+  <data name="StartImpairmentWatch" xml:space="preserve"><value>Start impairment watch</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>Work order</value></data>
+  <data name="OpenWorkOrder" xml:space="preserve"><value>Open work order</value></data>
+  <data name="CreateRepairWorkOrder" xml:space="preserve"><value>Create repair work order</value></data>
+  <data name="RepairWorkOrderTitle" xml:space="preserve"><value>Restore fire protection: {0}</value></data>
+  <data name="Authorize" xml:space="preserve"><value>Authorize</value></data>
+  <data name="TakeOutOfService" xml:space="preserve"><value>Take out of service</value></data>
+  <data name="ResumeImpairment" xml:space="preserve"><value>Out of service again</value></data>
+  <data name="Suspend" xml:space="preserve"><value>Back in service for now</value></data>
+  <data name="SuspendHelp" xml:space="preserve"><value>The system is back in service between work periods; the out-of-service clock stops until you take it out again.</value></data>
+  <data name="RestorationTestedCheck" xml:space="preserve"><value>Restoration tests done</value></data>
+  <data name="Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="CancelImpairment" xml:space="preserve"><value>Cancel impairment</value></data>
+  <data name="RecordMeasure" xml:space="preserve"><value>Measure in place</value></data>
+  <data name="Asset" xml:space="preserve"><value>Asset</value></data>
+  <data name="OutOfServicePeriods" xml:space="preserve"><value>Out-of-service periods</value></data>
+  <data name="NotStarted" xml:space="preserve"><value>Not out of service yet.</value></data>
+  <data name="Ongoing" xml:space="preserve"><value>ongoing</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="NotificationsHelp" xml:space="preserve"><value>Tell the fire department, the alarm monitoring company, the insurer and those affected when the system is shut off and again when it is restored.</value></data>
+  <data name="Party" xml:space="preserve"><value>Who</value></data>
+  <data name="Phase" xml:space="preserve"><value>When</value></data>
+  <data name="Method" xml:space="preserve"><value>How</value></data>
+  <data name="NotifiedOn" xml:space="preserve"><value>Notified at</value></data>
+  <data name="ContactName" xml:space="preserve"><value>Contact</value></data>
+  <data name="Reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="RecordNotification" xml:space="preserve"><value>Record notification</value></data>
+  <data name="NotificationLog" xml:space="preserve"><value>Notification log</value></data>
+  <data name="ImpairmentWatchTitle" xml:space="preserve"><value>Impairment watch: {0}</value></data>
+  <data name="PermitWatchTitle" xml:space="preserve"><value>Post hot work watch: {0}</value></data>
+  <data name="CallWatchTitle" xml:space="preserve"><value>Post-fire watch: call {0}</value></data>
+  <data name="NoWatchTypes" xml:space="preserve"><value>No watch types yet. Add the presets or create one.</value></data>
+  <data name="WatchType" xml:space="preserve"><value>Watch type</value></data>
+  <data name="TypeSummary" xml:space="preserve"><value>watch {0} min, monitoring {1} min, rounds every {2} min</value></data>
+  <data name="TypeSummaryOpenEnded" xml:space="preserve"><value>open-ended, rounds every {0} min</value></data>
+  <data name="TypeSummaryNoMonitoring" xml:space="preserve"><value>watch {0} min, rounds every {1} min</value></data>
+  <data name="ClockStartsAt" xml:space="preserve"><value>Watch starts</value></data>
+  <data name="ClockStartsHelp" xml:space="preserve"><value>When the hot work ended or the watch began. Empty is now.</value></data>
+  <data name="HotWorkOperator" xml:space="preserve"><value>Hot work operator</value></data>
+  <data name="OperatorHelp" xml:space="preserve"><value>The person doing the hot work cannot be the fire watcher.</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="WatchersHelp" xml:space="preserve"><value>Hold Ctrl or Cmd to pick several. Each watcher accepts the watch on their phone or here.</value></data>
+  <data name="Checkpoints" xml:space="preserve"><value>Checkpoints</value></data>
+  <data name="NoCheckpointLabels" xml:space="preserve"><value>No checkpoint labels yet.</value></data>
+  <data name="CheckpointsHelp" xml:space="preserve"><value>Labelled checkpoints in route order; the watcher scans each one on a round.</value></data>
+  <data name="UnlabelledCheckpoints" xml:space="preserve"><value>Checkpoints without a label</value></data>
+  <data name="UnlabelledCheckpointsHelp" xml:space="preserve"><value>One per line. The watcher confirms these by hand.</value></data>
+  <data name="RoundOverdueAlert" xml:space="preserve"><value>The round due at {0} is overdue. Escalation step {1} has been sent.</value></data>
+  <data name="PendingAssignment" xml:space="preserve"><value>You are assigned to this fire watch.</value></data>
+  <data name="AcceptWatch" xml:space="preserve"><value>Accept watch</value></data>
+  <data name="RecordRound" xml:space="preserve"><value>Record a round</value></data>
+  <data name="RoundCheckpointsHelp" xml:space="preserve"><value>Tick each checkpoint you checked, or enter the codes you scanned.</value></data>
+  <data name="ScannedCodes" xml:space="preserve"><value>Scanned label codes</value></data>
+  <data name="ScannedCodesHelp" xml:space="preserve"><value>Codes printed under the QR codes, separated by spaces.</value></data>
+  <data name="ScanRequiredHelp" xml:space="preserve"><value>This watch type needs every labelled checkpoint scanned on each round.</value></data>
+  <data name="ObservationAllClear" xml:space="preserve"><value>All clear</value></data>
+  <data name="ObservationIssueFound" xml:space="preserve"><value>Issue found</value></data>
+  <data name="RecordRoundButton" xml:space="preserve"><value>Record round</value></data>
+  <data name="RoundLog" xml:space="preserve"><value>Round log</value></data>
+  <data name="NoRounds" xml:space="preserve"><value>No rounds recorded yet.</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Due</value></data>
+  <data name="PerformedOn" xml:space="preserve"><value>Done</value></data>
+  <data name="PerformedBy" xml:space="preserve"><value>By</value></data>
+  <data name="RoundMethod" xml:space="preserve"><value>Method</value></data>
+  <data name="Observation" xml:space="preserve"><value>Observation</value></data>
+  <data name="Late" xml:space="preserve"><value>Late</value></data>
+  <data name="RecordedOffline" xml:space="preserve"><value>Recorded offline</value></data>
+  <data name="WatchLog" xml:space="preserve"><value>Watch log</value></data>
+  <data name="StepValue" xml:space="preserve"><value>step {0}</value></data>
+  <data name="RecipientsValue" xml:space="preserve"><value>{0} notified</value></data>
+  <data name="WatchDetails" xml:space="preserve"><value>Watch</value></data>
+  <data name="Source" xml:space="preserve"><value>Started from</value></data>
+  <data name="OpenPermit" xml:space="preserve"><value>Open permit</value></data>
+  <data name="OpenImpairment" xml:space="preserve"><value>Open impairment</value></data>
+  <data name="OpenCall" xml:space="preserve"><value>Open call</value></data>
+  <data name="WatchEndsAt" xml:space="preserve"><value>Watch ends</value></data>
+  <data name="OpenEnded" xml:space="preserve"><value>Open-ended</value></data>
+  <data name="MonitoringEndsAt" xml:space="preserve"><value>Monitoring ends</value></data>
+  <data name="RoundInterval" xml:space="preserve"><value>Round interval (minutes)</value></data>
+  <data name="Rounds" xml:space="preserve"><value>Rounds</value></data>
+  <data name="MissedCount" xml:space="preserve"><value>{0} missed</value></data>
+  <data name="ClosedOn" xml:space="preserve"><value>Closed</value></data>
+  <data name="CloseWatch" xml:space="preserve"><value>Close watch</value></data>
+  <data name="CloseAfterMonitoring" xml:space="preserve"><value>The watch can be closed when the monitoring period ends.</value></data>
+  <data name="CancelWatch" xml:space="preserve"><value>Cancel watch</value></data>
+  <data name="Accepted" xml:space="preserve"><value>accepted</value></data>
+  <data name="AwaitingAcceptance" xml:space="preserve"><value>waiting for acceptance</value></data>
+  <data name="HandoverFrom" xml:space="preserve"><value>handover from {0}</value></data>
+  <data name="Member" xml:space="preserve"><value>Member</value></data>
+  <data name="HandOver" xml:space="preserve"><value>Hand over</value></data>
+  <data name="AssignWatcher" xml:space="preserve"><value>Assign watcher</value></data>
+  <data name="AddPresets" xml:space="preserve"><value>Add presets</value></data>
+  <data name="AddPresetsHelp" xml:space="preserve"><value>Adds post hot work, impairment and standby watch types.</value></data>
+  <data name="NewWatchType" xml:space="preserve"><value>New watch type</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="WatchMinutes" xml:space="preserve"><value>Watch (minutes)</value></data>
+  <data name="WatchMinutesHelp" xml:space="preserve"><value>0 makes an open-ended watch that runs until it is closed.</value></data>
+  <data name="MonitoringMinutes" xml:space="preserve"><value>Monitoring (minutes)</value></data>
+  <data name="MonitoringMinutesHelp" xml:space="preserve"><value>Further rounds after the watch, before it can be closed.</value></data>
+  <data name="GraceMinutes" xml:space="preserve"><value>Grace (minutes)</value></data>
+  <data name="GraceHelp" xml:space="preserve"><value>How late a round can be before it counts as missed.</value></data>
+  <data name="StepMinutes" xml:space="preserve"><value>Minutes between escalation steps</value></data>
+  <data name="StepHelp" xml:space="preserve"><value>Each further step goes out this long after the one before while the round stays missed.</value></data>
+  <data name="RequireScan" xml:space="preserve"><value>Rounds must scan every labelled checkpoint</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="EscalationLadder" xml:space="preserve"><value>Escalation ladder</value></data>
+  <data name="EscalationHelp" xml:space="preserve"><value>When a round is missed the watchers are alerted first, then the supervisor, then the lead or control room, then the page group. Empty steps are skipped.</value></data>
+  <data name="StepSupervisor" xml:space="preserve"><value>Step 2: supervisor</value></data>
+  <data name="SupervisorRole" xml:space="preserve"><value>Supervisor role</value></data>
+  <data name="NoRole" xml:space="preserve"><value>No role</value></data>
+  <data name="StepLead" xml:space="preserve"><value>Step 3: lead or control room</value></data>
+  <data name="LeadGroup" xml:space="preserve"><value>Lead group</value></data>
+  <data name="NoGroup" xml:space="preserve"><value>No group</value></data>
+  <data name="StepPage" xml:space="preserve"><value>Step 4: page group</value></data>
+  <data name="EscalationChannelsHelp" xml:space="preserve"><value>Alerts go out over each member's push, text message and email settings.</value></data>
+  <data name="NewCheckpointLabel" xml:space="preserve"><value>New checkpoint label</value></data>
+  <data name="CheckpointPlaceholder" xml:space="preserve"><value>Boiler room door</value></data>
+  <data name="CreateLabel" xml:space="preserve"><value>Create label</value></data>
+  <data name="PrintLabels" xml:space="preserve"><value>Print labels</value></data>
+  <data name="QrAlt" xml:space="preserve"><value>QR code for label</value></data>
+  <data name="Retired" xml:space="preserve"><value>Retired</value></data>
+  <data name="RetireLabel" xml:space="preserve"><value>Retire</value></data>
+  <data name="ReadinessProHelp" xml:space="preserve"><value>Fire protection is part of Readiness Pro.</value></data>
+  <data name="ScanLabel" xml:space="preserve"><value>Scan label</value></data>
+  <data name="LabelNotFound" xml:space="preserve"><value>This label is not known in your department.</value></data>
+  <data name="LabelNoAccess" xml:space="preserve"><value>Sign in as a member of the label's department to open it.</value></data>
+  <data name="LabelRetired" xml:space="preserve"><value>This label has been retired.</value></data>
+  <data name="LabelNoPage" xml:space="preserve"><value>This label has no page to open here. Scan it in the Resgrid app.</value></data>
+  <data name="HotWork" xml:space="preserve"><value>Hot work</value></data>
+  <data name="WorkArea" xml:space="preserve"><value>Work area</value></data>
+  <data name="WorkAreaHelp" xml:space="preserve"><value>Where on the site the hot work is done.</value></data>
+  <data name="PermitAuthorizer" xml:space="preserve"><value>Permit authorizing individual</value></data>
+  <data name="WorkCompletedOn" xml:space="preserve"><value>Work completed at</value></data>
+  <data name="RecordWorkCompleted" xml:space="preserve"><value>Record work completed</value></data>
+  <data name="RecordWorkCompletedHelp" xml:space="preserve"><value>The post hot work fire watch starts from this time.</value></data>
+  <data name="PermitWatchNeedsModule" xml:space="preserve"><value>Fire watches need Readiness Pro fire protection.</value></data>
+  <data name="HotWorkWatchType" xml:space="preserve"><value>Hot work fire watch</value></data>
+  <data name="NotHotWork" xml:space="preserve"><value>Not hot work</value></data>
+  <data name="HotWorkWatchTypeHelp" xml:space="preserve"><value>Permits of this type start this fire watch when the work is recorded as completed.</value></data>
+  <data name="AlertImpairmentTitle" xml:space="preserve"><value>Fire protection impairment</value></data>
+  <data name="AlertImpairmentThreshold" xml:space="preserve"><value>{0}: out of service {1} h in the last 24 hours (limit {2} h). A fire watch or other measure is required.</value></data>
+  <data name="AlertImpairmentThresholdMeasured" xml:space="preserve"><value>{0}: out of service {1} h in the last 24 hours (limit {2} h). A measure is recorded; check it is in place.</value></data>
+  <data name="AlertWatchTitle" xml:space="preserve"><value>Fire watch</value></data>
+  <data name="AlertWatchAssigned" xml:space="preserve"><value>You are assigned to the fire watch {0}. Open it to accept.</value></data>
+  <data name="AlertWatchHandover" xml:space="preserve"><value>A watcher is handing the fire watch {0} to you. Open it to accept.</value></data>
+  <data name="AlertRoundMissedWatcher" xml:space="preserve"><value>Fire watch {0}: the round due at {1} is overdue. Record it now.</value></data>
+  <data name="AlertRoundMissedEscalation" xml:space="preserve"><value>Fire watch {0}: the round due at {1} was missed (escalation step {2}). Check on the watcher.</value></data>
+  <data name="AlertWatchIssue" xml:space="preserve"><value>Fire watch {0}: the watcher reported an issue on a round.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>The request could not be completed.</value></data>
+  <data name="ErrorAlreadyWatcher" xml:space="preserve"><value>That member is already a watcher on this watch.</value></data>
+  <data name="ErrorCaptionRequired" xml:space="preserve"><value>A checkpoint label needs a caption.</value></data>
+  <data name="ErrorChangedSinceLoaded" xml:space="preserve"><value>This changed since you opened it. Reload and try again.</value></data>
+  <data name="ErrorCheckpointNotOnWatch" xml:space="preserve"><value>None of the scanned labels is a checkpoint of this watch.</value></data>
+  <data name="ErrorFireProtectionUnavailable" xml:space="preserve"><value>Fire protection is not turned on for this department.</value></data>
+  <data name="ErrorFutureTime" xml:space="preserve"><value>The time cannot be in the future.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>The group was not found.</value></data>
+  <data name="ErrorImpairmentClosed" xml:space="preserve"><value>The impairment is closed.</value></data>
+  <data name="ErrorImpairmentNeedsSystem" xml:space="preserve"><value>Add at least one system that is out of service.</value></data>
+  <data name="ErrorImpairmentNotActive" xml:space="preserve"><value>The impairment is not out of service.</value></data>
+  <data name="ErrorImpairmentNotAuthorized" xml:space="preserve"><value>A planned impairment must be authorized before it starts.</value></data>
+  <data name="ErrorImpairmentNotFound" xml:space="preserve"><value>The impairment was not found.</value></data>
+  <data name="ErrorImpairmentNotPlanned" xml:space="preserve"><value>Only a planned impairment can do this.</value></data>
+  <data name="ErrorImpairmentNotStartable" xml:space="preserve"><value>The impairment cannot be taken out of service now.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>The form content is invalid.</value></data>
+  <data name="ErrorLabelCodeUnavailable" xml:space="preserve"><value>No label code could be issued. Try again.</value></data>
+  <data name="ErrorLabelNotFound" xml:space="preserve"><value>The label was not found.</value></data>
+  <data name="ErrorMemberNotFound" xml:space="preserve"><value>The member was not found in this department.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>You are not an active member of this department.</value></data>
+  <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>You have no assignment on this watch to accept.</value></data>
+  <data name="ErrorNotWatcher" xml:space="preserve"><value>Only a watcher on this watch can do this.</value></data>
+  <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>The hot work operator cannot be the fire watcher.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>You do not have permission to manage fire protection.</value></data>
+  <data name="ErrorPermitHasWatch" xml:space="preserve"><value>This permit already has a fire watch.</value></data>
+  <data name="ErrorPermitNotFound" xml:space="preserve"><value>The permit was not found.</value></data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve"><value>This needs Readiness Pro.</value></data>
+  <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>The expected restoration is before the planned start.</value></data>
+  <data name="ErrorRoleNotFound" xml:space="preserve"><value>The role was not found.</value></data>
+  <data name="ErrorScanRequired" xml:space="preserve"><value>Scan every labelled checkpoint for this round.</value></data>
+  <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>The watch start must be within the last 24 hours and not in the future.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>A text field is too long.</value></data>
+  <data name="ErrorThresholdInvalid" xml:space="preserve"><value>The threshold must be more than 0 and at most 24 hours.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>Too many items in one request.</value></data>
+  <data name="ErrorTooManyLabels" xml:space="preserve"><value>This item already has the most labels allowed.</value></data>
+  <data name="ErrorWatchClosed" xml:space="preserve"><value>The watch is closed.</value></data>
+  <data name="ErrorWatchNotFinished" xml:space="preserve"><value>The watch cannot be closed before its monitoring period ends.</value></data>
+  <data name="ErrorWatchNotFound" xml:space="preserve"><value>The watch was not found.</value></data>
+  <data name="ErrorWatchTypeNotFound" xml:space="preserve"><value>The watch type was not found or is inactive.</value></data>
+  <data name="ErrorWatchTypeTimesInvalid" xml:space="preserve"><value>Check the watch type times: rounds every 5 to 240 minutes, grace up to 60, steps 1 to 120.</value></data>
+  <data name="ErrorWorkOrdersUnavailable" xml:space="preserve"><value>Work orders are not available.</value></data>
+  <data name="ImpairmentKindPlanned" xml:space="preserve"><value>Planned</value></data>
+  <data name="ImpairmentKindEmergency" xml:space="preserve"><value>Emergency</value></data>
+  <data name="ImpairmentStatePlanned" xml:space="preserve"><value>Planned</value></data>
+  <data name="ImpairmentStateActive" xml:space="preserve"><value>Out of service</value></data>
+  <data name="ImpairmentStateSuspended" xml:space="preserve"><value>Back in service for now</value></data>
+  <data name="ImpairmentStateRestored" xml:space="preserve"><value>Restored</value></data>
+  <data name="ImpairmentStateCancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="SystemSprinklerZone" xml:space="preserve"><value>Sprinkler zone</value></data>
+  <data name="SystemSprinklerRiser" xml:space="preserve"><value>Sprinkler riser</value></data>
+  <data name="SystemFireAlarm" xml:space="preserve"><value>Fire alarm</value></data>
+  <data name="SystemFirePump" xml:space="preserve"><value>Fire pump</value></data>
+  <data name="SystemStandpipe" xml:space="preserve"><value>Standpipe</value></data>
+  <data name="SystemSpecialSuppression" xml:space="preserve"><value>Special suppression</value></data>
+  <data name="SystemDetection" xml:space="preserve"><value>Detection</value></data>
+  <data name="SystemFireDoors" xml:space="preserve"><value>Fire doors</value></data>
+  <data name="SystemWaterSupply" xml:space="preserve"><value>Water supply</value></data>
+  <data name="SystemOther" xml:space="preserve"><value>Other</value></data>
+  <data name="MeasureNone" xml:space="preserve"><value>None recorded</value></data>
+  <data name="MeasureFireWatch" xml:space="preserve"><value>Fire watch</value></data>
+  <data name="MeasureEvacuation" xml:space="preserve"><value>Evacuation</value></data>
+  <data name="MeasureOtherApproved" xml:space="preserve"><value>Other approved measure</value></data>
+  <data name="PrecautionHotWorkProhibited" xml:space="preserve"><value>Hot work prohibited in the area</value></data>
+  <data name="PrecautionExtraExtinguishers" xml:space="preserve"><value>Extra extinguishers placed</value></data>
+  <data name="PrecautionStandbyHose" xml:space="preserve"><value>Standby hose line</value></data>
+  <data name="PrecautionOccupantsNotified" xml:space="preserve"><value>Occupants notified</value></data>
+  <data name="PrecautionAreaPatrolled" xml:space="preserve"><value>Area patrolled</value></data>
+  <data name="PrecautionValvesTagged" xml:space="preserve"><value>Valves and connections tagged</value></data>
+  <data name="PrecautionCombustiblesLimited" xml:space="preserve"><value>Combustibles limited</value></data>
+  <data name="PartyFireDepartment" xml:space="preserve"><value>Fire department or AHJ</value></data>
+  <data name="PartyInsurer" xml:space="preserve"><value>Insurer</value></data>
+  <data name="PartyAlarmMonitoring" xml:space="preserve"><value>Alarm monitoring company</value></data>
+  <data name="PartyInternal" xml:space="preserve"><value>Internal (management, safety)</value></data>
+  <data name="PartyOccupants" xml:space="preserve"><value>Occupants</value></data>
+  <data name="PhaseShutOff" xml:space="preserve"><value>Shut-off</value></data>
+  <data name="PhaseRestoration" xml:space="preserve"><value>Restoration</value></data>
+  <data name="MethodPhone" xml:space="preserve"><value>Phone</value></data>
+  <data name="MethodEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="MethodInPerson" xml:space="preserve"><value>In person</value></data>
+  <data name="MethodPortal" xml:space="preserve"><value>Online portal</value></data>
+  <data name="MethodRadio" xml:space="preserve"><value>Radio</value></data>
+  <data name="MethodOther" xml:space="preserve"><value>Other</value></data>
+  <data name="WatchKindPostHotWork" xml:space="preserve"><value>Post hot work</value></data>
+  <data name="WatchKindImpairment" xml:space="preserve"><value>Impairment</value></data>
+  <data name="WatchKindStandby" xml:space="preserve"><value>Standby</value></data>
+  <data name="WatchSourceStandalone" xml:space="preserve"><value>Standalone</value></data>
+  <data name="WatchSourcePermit" xml:space="preserve"><value>Hot work permit</value></data>
+  <data name="WatchSourceImpairment" xml:space="preserve"><value>Impairment</value></data>
+  <data name="WatchSourceCall" xml:space="preserve"><value>Call</value></data>
+  <data name="WatchStateActive" xml:space="preserve"><value>Active</value></data>
+  <data name="WatchStateClosed" xml:space="preserve"><value>Closed</value></data>
+  <data name="WatchStateCancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="RoundMethodScan" xml:space="preserve"><value>Scan</value></data>
+  <data name="RoundMethodGps" xml:space="preserve"><value>GPS</value></data>
+  <data name="RoundMethodAttestation" xml:space="preserve"><value>Attestation</value></data>
+  <data name="EventStarted" xml:space="preserve"><value>Watch started</value></data>
+  <data name="EventRoundMissed" xml:space="preserve"><value>Round missed</value></data>
+  <data name="EventEscalated" xml:space="preserve"><value>Escalation sent</value></data>
+  <data name="EventHandoverOffered" xml:space="preserve"><value>Handover offered</value></data>
+  <data name="EventHandoverAccepted" xml:space="preserve"><value>Handover accepted</value></data>
+  <data name="EventWatcherAssigned" xml:space="preserve"><value>Watcher assigned</value></data>
+  <data name="EventWatcherAccepted" xml:space="preserve"><value>Watcher accepted</value></data>
+  <data name="EventClosed" xml:space="preserve"><value>Watch closed</value></data>
+  <data name="EventCancelled" xml:space="preserve"><value>Watch cancelled</value></data>
+  <data name="EventIssueReported" xml:space="preserve"><value>Issue reported</value></data>
+  <data name="EvidencePdf" xml:space="preserve">
+    <value>Evidence PDF</value>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>Export CSV</value>
+  </data>
+  <data name="EvidenceReport" xml:space="preserve">
+    <value>Fire protection evidence</value>
+  </data>
+  <data name="GeneratedAt" xml:space="preserve">
+    <value>Generated {0}</value>
+  </data>
+  <data name="MrTitle" xml:space="preserve">
+    <value>ERT management report</value>
+  </data>
+  <data name="MrChecks" xml:space="preserve">
+    <value>Readiness checks</value>
+  </data>
+  <data name="MrChecksExpected" xml:space="preserve">
+    <value>Checks due</value>
+  </data>
+  <data name="MrChecksDone" xml:space="preserve">
+    <value>Checks done</value>
+  </data>
+  <data name="MrChecksMissed" xml:space="preserve">
+    <value>Checks missed</value>
+  </data>
+  <data name="MrWorkOrders" xml:space="preserve">
+    <value>Work orders</value>
+  </data>
+  <data name="MrWorkOrdersOpen" xml:space="preserve">
+    <value>Open work orders</value>
+  </data>
+  <data name="MrWorkOrdersOverdue" xml:space="preserve">
+    <value>Overdue work orders</value>
+  </data>
+  <data name="MrPreventiveOnTime" xml:space="preserve">
+    <value>Preventive maintenance on time</value>
+  </data>
+  <data name="MrFireProtection" xml:space="preserve">
+    <value>Impairments and fire watches</value>
+  </data>
+  <data name="MrImpairmentsOpened" xml:space="preserve">
+    <value>Impairments started</value>
+  </data>
+  <data name="MrImpairmentsRestored" xml:space="preserve">
+    <value>Impairments restored</value>
+  </data>
+  <data name="MrWatchesClosed" xml:space="preserve">
+    <value>Fire watches closed</value>
+  </data>
+  <data name="MrRoundsRecorded" xml:space="preserve">
+    <value>Rounds recorded</value>
+  </data>
+  <data name="MrRoundsMissed" xml:space="preserve">
+    <value>Rounds missed</value>
+  </data>
+  <data name="MrEquipment" xml:space="preserve">
+    <value>Equipment service</value>
+  </data>
+  <data name="MrEquipmentDueSoon" xml:space="preserve">
+    <value>Service due soon</value>
+  </data>
+  <data name="MrEquipmentOverdue" xml:space="preserve">
+    <value>Service overdue</value>
+  </data>
+  <data name="MrEquipmentFailed" xml:space="preserve">
+    <value>Failed or missing</value>
+  </data>
+  <data name="MrFooter" xml:space="preserve">
+    <value>Counts only. Open Resgrid for names and details. A dash means the figure is not available to you or not turned on.</value>
+  </data>
+  <data name="IndustrialTemplateName" xml:space="preserve">
+    <value>Industrial response</value>
+  </data>
+  <data name="IndustrialTemplateDescription" xml:space="preserve">
+    <value>Fire protection, readiness checks, equipment service, work orders and certifications on one page.</value>
+  </data>
+  <data name="AddIndustrialDashboard" xml:space="preserve">
+    <value>Add industrial dashboard</value>
+  </data>
+  <data name="IndustrialTemplateAdded" xml:space="preserve">
+    <value>Dashboard template added</value>
+  </data>
+</root>

@@ -3516,6 +3516,28 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.FieldRecordsController.AppVersion(System.String)">
             <summary>The body value when present, otherwise the standard app header.</summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.FireProtectionController">
+            <summary>
+            Industrial ERT G3 (Readiness Pro + flag Readiness.FireWatch): fire protection for Omni (FW3). The board, impairments (read on
+            phones; edit on the web), my watches, a watch with its rounds, and the watcher's commands: accept, record a round (offline rounds
+            keep their device time and are stored once per request id), hand over and close. Errors are ProblemDetails with a value-free code.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.FireProtectionController.Board">
+            <summary>Open impairments and active watches with the department's counts.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.FireProtectionController.MyWatches">
+            <summary>The watches the member is assigned to (accepted or waiting for acceptance).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.FireProtectionController.RecordRound(Resgrid.Model.FireProtection.FireWatchRoundInput)">
+            <summary>Records a round. Send a GUID RequestId: a resent round (offline sync) returns the stored one.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.LabelsController">
+            <summary>
+            Scan labels (Industrial ERT G5 M3 / RDY2, core): resolve a scanned code or /r/{code} URL to its target for Omni's scanner. Another
+            department's code reads as not found.
+            </summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.FormsController">
             <summary>
             User generated forms that are displayed to get custom information for New Calls, Unit Checks, etc
@@ -10218,822 +10240,6 @@
             <summary>
             The Timestamp of the status
             </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Filters.AllowDuringDepartmentLockAttribute">
-            <summary>
-            Exempts an endpoint (or a whole controller) from <see cref="T:Resgrid.Web.Services.Filters.DepartmentLockActionFilter"/>
-            mutation blocking. Use ONLY for operations that must stay available while a department
-            operation lock is active: authentication/session flows, capability/status reads that happen
-            to use POST, and the ADP lock-abort path itself (dispatch beats migration — the abort can
-            never be blocked by the very lock it releases).
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Filters.CancelOnClientDisconnectAttribute">
-            <summary>
-            Gives a POST/PUT/PATCH/DELETE action (or a whole controller) the request-aborted token instead of the one
-            <see cref="T:Resgrid.Web.Services.Filters.MutationCancellationTokenBinder"/> hands writes, so the work stops when the client goes away. Use ONLY
-            where stopping partway leaves nothing half saved: a read that is posted (a preview, a report run) or work built to
-            settle its own cancellation (Admin Assist Ask and diagnostics release their lease and meter the outcome).
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Filters.DepartmentLockActionFilter">
-             <summary>
-             Global department-operation-lock mutation gate (ADP plan section 20.2). While a department's
-             lock is active, every authenticated mutating request (POST/PUT/PATCH/DELETE) for that
-             department is refused with 423 Locked and problem type "department_locked"; reads always
-             continue. Department identity comes from the signed authentication state
-             (ClaimTypes.PrimaryGroupSid), never from the request body, so a caller cannot dodge the gate
-             by naming another department. Endpoints that must work during a lock (auth/session flows,
-             status reads over POST, the lock-abort path) opt out with
-             <see cref="T:Resgrid.Web.Services.Filters.AllowDuringDepartmentLockAttribute"/>.
-            
-             Failure posture matches IDepartmentLockService: a lock-store outage fails OPEN — the lock
-             protects a migration, but dispatch availability beats migration progress, and the migration
-             worker separately refuses to proceed when it cannot verify its own lock.
-             </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Filters.MutationCancellationTokenBinder">
-            <summary>
-            Binds the <see cref="T:System.Threading.CancellationToken"/> an action takes. A read gets the request-aborted token, as MVC's own binder
-            gives it, so a client that went away stops work nobody will see. A mutating request (POST/PUT/PATCH/DELETE) gets a
-            token that never fires: its writes go out in several steps with no transaction around them (a call's row, then its
-            dispatches and unit statuses), and an app that drops its connection partway (a phone changing networks, a request
-            timed out on the device) would otherwise leave the record half saved -- a call closed with its units never
-            released, which no retry can release because the call is no longer active. Opt back in with
-            <see cref="T:Resgrid.Web.Services.Filters.CancelOnClientDisconnectAttribute"/>. Code that reads HttpContext.RequestAborted itself is unaffected.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Filters.MutationCancellationTokenBinderProvider">
-            <summary>
-            Puts <see cref="T:Resgrid.Web.Services.Filters.MutationCancellationTokenBinder"/> ahead of MVC's own CancellationToken binder.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Filters.ProtectedDataEgressFilter">
-             <summary>
-             API twin of the MVC response-boundary net (plan section 7.5). For a department whose
-             protection is enforced, the outgoing result object is walked and any value still carrying an
-             rgdp/rgdpb envelope is replaced with the REDACTED placeholder before serialization.
-            
-             The v4 surface is where this matters most: a result DTO is mapped field by field from an
-             entity, so forgetting the resolve call ships ciphertext to every mobile client. Two of the
-             four leaks found by hand were exactly this shape.
-            
-             Redacts AND logs — a silent redaction would hide the missing resolve call, and the log line
-             with the member path is what makes the missed surface findable.
-             </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Filters.RecordsModuleDisabledExceptionFilter">
-            <summary>
-            A Records module that is not enabled for the department is a message for the caller, not a server fault. The prevention
-            controllers map it themselves (RecordsPreventionApiControllerBase.Fail); any other endpoint that lets
-            <see cref="T:Resgrid.Model.RecordsModuleDisabledException"/> escape answers 404 with the message instead of a 500.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute">
-             <summary>
-             Per-endpoint, incident-scoped capability gate (§3.11). Layered ON TOP of the broad
-             <c>[Authorize(Policy = Command_*)]</c> claims that already protect every IC endpoint, this filter
-             additionally enforces that the calling user's effective <see cref="T:Resgrid.Model.IncidentCapabilities"/> for the
-             target incident include <see cref="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.Required"/>. The Incident Commander / Deputy / Unified-Command roles
-             (and the user who established command) get <see cref="F:Resgrid.Model.IncidentCapabilities.All"/>, so they pass every
-             gate — see <see cref="T:Resgrid.Model.IncidentRoleCapabilityMap"/> and
-             <see cref="M:Resgrid.Model.Services.IIncidentCommandService.GetCapabilitiesForUserAsync(System.Int32,System.Int32,System.String)"/>.
-            
-             It runs as an action filter (after model binding) so it can read the target Call from the bound request —
-             either an explicit <c>callId</c> route value, an <c>IncidentCommandId</c> on the body/route (resolved to
-             its Call, department-ownership checked), or a <c>CallId</c> on the request body. If the Call cannot be
-             determined the filter does NOT block: the broad Command_* claim and the service-layer department-ownership
-             guards still apply, so this filter only ever ADDS protection, never removes it.
-            
-             The entity-id "second action" verbs (delete/release/complete/acknowledge/move an existing row) name only the row:
-             they set <see cref="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.Entity"/> and <see cref="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.EntityIdName"/>, and the row's Call is looked up
-             (<see cref="M:Resgrid.Model.Services.IIncidentCommandService.ResolveCallIdForEntityAsync(System.Int32,Resgrid.Model.IncidentEntityKind,System.String)"/>, department-ownership checked). A row that
-             doesn't exist resolves to no Call, so the action runs and its service answers not_found.
-             </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.Required">
-            <summary>The capability the caller must hold for the target incident to proceed.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.Entity">
-            <summary>The kind of row the request names by id alone, when its incident isn't otherwise on the request.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.EntityIdName">
-            <summary>
-            The route value, action argument or bound-body string property that carries the <see cref="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.Entity"/> row's id.
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.ResolveCallIdAsync(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext,Resgrid.Model.Services.IIncidentCommandService,System.Int32,Resgrid.Model.IncidentEntityKind,System.String)">
-            <summary>
-            Determines the target Call for the request, preferring the most authoritative source:
-            (1) an explicit <c>callId</c> route/argument, (2) an <c>IncidentCommandId</c> (route/arg/body) resolved
-            to its Call and department-ownership checked, then (3) a <c>CallId</c> on a bound request body object.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Filters.StatusWriteActorFilter">
-            <summary>
-            Opens a <see cref="T:Resgrid.Model.StatusWriteActor"/> scope for every signed-in API request, so a unit state or personnel status the
-            request saves records who submitted it and from which app (M0260). The app comes from the session's
-            <c>client_app</c> claim, which the app asserted at sign-in; a token without it reads as a plain API client.
-            Anonymous endpoints (SMS, voice) open their own scopes.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Health.FullHealthCheckAccess">
-            <summary>
-            Gates the deep /health/full endpoint. The probes it triggers (SQL, Redis, TTS
-            microservice) and the dependency detail it returns are for trusted monitoring
-            only, so callers must present the configured shared key. An unconfigured key
-            fails closed and disables the endpoint. The shallow /health liveness endpoint
-            stays public.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Health.HealthResponseWriter">
-            <summary>
-            Shared JSON writer for the /health and /health/full endpoints. Matches the payload
-            shape the TTS microservice emits so monitoring can consume both uniformly.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Health.RedisHealthCheck">
-            <summary>
-            Full-health probe: proves Redis is reachable through the same cache provider the
-            application uses, via a write/read round-trip. Not part of the shallow /health
-            liveness endpoint.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Health.SqlDatabaseHealthCheck">
-            <summary>
-            Full-health probe: proves the primary SQL database accepts connections and
-            executes a query. Not part of the shallow /health liveness endpoint.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Health.TtsServiceHealthCheck">
-            <summary>
-            Full-health probe: proves the TTS microservice is reachable by calling its shallow
-            /health endpoint. Deliberately does NOT call the TTS /health/full endpoint — that
-            spawns real synthesis work and belongs to the TTS service's own monitoring. Not
-            part of the shallow /health liveness endpoint.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.ApiClientApplication">
-            <summary>
-            The client application a sign-in request says it is (<c>X-Resgrid-Client</c>). A label for session metadata and for
-            binding a login transaction to the app that started it; never proof of the app's identity.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.ApiPasskeys">
-            <summary>
-            Shared v4 plumbing for passkey ceremonies: the caller comes from the session that request validation accepted, and
-            each service outcome maps to one status and one code from the shared vocabulary (workbook section 7.6).
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.ApiPasskeys.CredentialJson(Newtonsoft.Json.Linq.JToken)">
-            <summary>
-            The WebAuthn credential JSON as the client sent it: a JSON object (PublicKeyCredential.toJSON()) or a string
-            holding one. Null when absent.
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.ApiPasskeys.Options(System.String)">
-            <summary>Embeds the server's options JSON unchanged, as an object rather than an escaped string.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.ApiPasskeys.ClientName(Resgrid.Model.UserSessionClientApplication)">
-            <summary>The API name of a client, as the relying-party configuration uses it.</summary>
-        </member>
-        <member name="F:Resgrid.Web.Services.Helpers.ApiPasskeys.PasskeyClients">
-            <summary>The clients a passkey can be bound to, in display order (plan section 6.5).</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.ApiQrCode">
-            <summary>
-            A URL as an inline PNG QR code (round 10: the certificate's verification QR), drawn with the same generator, error correction and module
-            size as the web's WebQrCode, so a certificate downloaded from the app prints the same image the web prints.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.ApiSignatureProof">
-            <summary>
-            What an API caller can prove for a signature (S0): the validated session's latest second-factor evidence, and its latest password
-            or SSO reauthentication, read from the server-side evidence store (never from the request body or token claims). Evidence that
-            names another department is not offered. The signing service decides the level under the department's step-up rule.
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.ApiSignatureProof.InDepartment(Resgrid.Model.Security.MfaEvidence,System.Int32)">
-            <summary>Evidence recorded for one department (a step-up made there) never serves another; sign-in evidence names none.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.ApiStepUp">
-            <summary>
-            The one v4 <c>step_up_required</c> refusal (owner decision 2026-11-26): HTTP 403, an RFC 7807 body whose <c>type</c> is
-            <c>step_up_required</c>, extended with the department area, whether it is required, the allowed kinds of proof, the kinds this member
-            can use, their usable second factors and the window; plus the <c>X-Resgrid-Step-Up</c> header naming the area. Every value comes from
-            the server; nothing in it is a secret. The app completes the step-up with <c>StepUp/Verify</c> and retries the same request.
-            </summary>
-        </member>
-        <member name="F:Resgrid.Web.Services.Helpers.ApiStepUp.AreaHeader">
-            <summary>The response header naming the area a refusal is for.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.ApiStepUp.ClientOf(Microsoft.AspNetCore.Http.HttpContext)">
-            <summary>The client application of the validated session (the API's own when it has none).</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.ApiStepUp.Refusal(Microsoft.AspNetCore.Http.HttpContext,Resgrid.Model.Security.StepUpRequirement)">
-            <summary>The refusal for a described requirement (pure apart from the header, for tests).</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.ApiStepUpEvidence">
-            <summary>
-            Server-side MFA evidence for the API caller's validated session (passkey plan section 7.6). The session and the
-            generation come from session validation, never from token claims; without a tracked session there is no evidence.
-            A Web session's API bridge carries the Web session's id, so evidence recorded on Web counts here too.
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.ApiStepUpEvidence.HasRecentSecondFactorAsync(Resgrid.Model.Services.IMfaEvidenceService,Resgrid.Model.Services.IMfaPolicyService,System.String,Microsoft.AspNetCore.Http.HttpContext,System.Nullable{System.Int32},Resgrid.Model.Security.MfaMethodScope,System.TimeSpan,System.Threading.CancellationToken,System.Boolean)">
-            <summary>
-            True when this session completed an actual second factor within <paramref name="window"/>, with a method the
-            department accepts for <paramref name="scope"/> now (passkey plan section 10.1). With
-            <paramref name="excludeFederated"/>, provider step-up does not count: it cannot authorize turning itself on or
-            changing its own mapping (plan section 7.8).
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.CallbackRecordForm">
-            <summary>Exposes the locked Callback's text fields to field clients that render Records schemas.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.ConfigTrafficFields">
-            <summary>
-            Fills the Config/GetConfig traffic fields from the department's traffic layer. Mapbox Traffic v1 vector tiles go in
-            TrafficTileUrl (with TrafficAvailable); a department's own image tiles (e.g. TomTom flow) go only in
-            TrafficRasterTileUrl, because app builds that predate that field read TrafficTileUrl as vector tiles and would try
-            to parse the images as vector data. Those builds show no traffic for such a department instead.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.HttpProtectedGrantContext">
-            <summary>
-            Request-bound <see cref="T:Resgrid.Model.Services.IProtectedGrantContext"/> (ADP plan 3.3 / 7.2): the caller's Protected Data
-            Grant is the <c>X-Resgrid-Protected-Grant</c> header of the current request, and a request without an
-            authenticated user is a workload (relay or system principal). Registered after ServicesModule so it
-            replaces the workload default the module ships for hosts without requests.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Helpers.HttpProtectedGrantContext.Session">
-            <summary>
-            The session the request's session validation accepted (passkey plan section 8.3); null for a workload, an
-            untracked session, or a request that did not pass session validation.
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.HttpProtectedGrantContext.SessionOf(Microsoft.AspNetCore.Http.HttpContext)">
-            <summary>The validated session of an HTTP request, for controllers that check a grant themselves.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.LegacyOmniPinIcons">
-            <summary>
-            TEMP (2026-11-11): Omni store builds released before the pin icon fix draw map markers as a MapLibre symbol layer at
-            each image's own pixel size, so an uploaded 128 px icon shows four times the size of the 32 px built-in pins.
-            Until those builds age out, GetMapDataAndMarkers links their markers' IconUrl to the 32 px rendition instead.
-            <para>
-            Fixed Omni builds send <c>fullSizeIcons=true</c> and scale the 128 px icon themselves; the legacy store apps (an older
-            major of the same app, see <see cref="F:Resgrid.Web.Services.Helpers.LegacyOmniPinIcons.FirstOmniMajor"/>) and the web map draw icons into a 32 px box and keep the
-            128 px icon, which stays sharp on high-density screens. Builds that send no app version (web and Electron) are not
-            recognised and keep the 128 px icon.
-            </para>
-            Remove this class, <see cref="M:Resgrid.Model.TypeIcons.AtMapSize(System.String)"/>, the TypeIcons endpoint's <c>px</c> parameter and
-            MapIconPinRenderer.RenderAtMapSize once the Omni fleet is on fixed builds.
-            </summary>
-        </member>
-        <member name="F:Resgrid.Web.Services.Helpers.LegacyOmniPinIcons.AppVersionHeader">
-            <summary>The app version header every Omni and legacy store build sends with <see cref="F:Resgrid.Web.Services.Helpers.ApiClientApplication.Header"/>.</summary>
-        </member>
-        <member name="F:Resgrid.Web.Services.Helpers.LegacyOmniPinIcons.FirstOmniMajor">
-            <summary>
-            The first Omni major of each app, by <c>X-Resgrid-Client</c>: Omni took over each legacy app's store listing with a
-            new major (legacy Responder 10, Unit 7, IC, Dispatch and BigBoard 1).
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.LegacyOmniPinIcons.Applies(System.String,System.String,System.Boolean)">
-            <summary>True for an Omni store build that draws a marker's image at its pixel size and has not said it scales icons.</summary>
-            <param name="client">The <c>X-Resgrid-Client</c> header.</param>
-            <param name="appVersion">The <c>X-Resgrid-App-Version</c> header ("8.25").</param>
-            <param name="fullSizeIcons">The request's <c>fullSizeIcons</c> flag, sent by builds that scale the 128 px icon themselves.</param>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.LegacyOmniPinIcons.Apply(System.Collections.Generic.IEnumerable{Resgrid.Web.Services.Models.v4.Mapping.MapMakerInfoData})">
-            <summary>Points every marker's uploaded icon at the 32 px rendition.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.LegacySamlRelay">
-            <summary>
-            Where the legacy SAML relay (<c>connect/saml-mobile-callback</c>) sends the app back. Every department registers the
-            same ACS URL with its IdP, so the only per-sign-in value that comes back is the RelayState the app sent. An app tags
-            it with its own name (<c>unit.&lt;nonce&gt;</c>), and the relay returns to that app's own <c>auth/callback</c>,
-            echoing the RelayState as <c>relay_state</c> so the app can check that the sign-in is the one it started (login CSRF).
-            The return targets are the fixed ones in <see cref="T:Resgrid.Model.Security.LegacyAppCallbacks"/>, one custom scheme per app; a RelayState
-            naming a target is never trusted. An untagged or unrecognized RelayState keeps the original behavior: Responder's
-            scheme, with nothing echoed.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Helpers.LegacySamlRelay.DefaultClient">
-            <summary>The app an untagged RelayState returns to, as the relay always did before apps tagged it.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.LegacySamlRelay.AppReturn">
-            <summary>The app to return to, its callback, and the RelayState to echo (null when there is nothing to echo).</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.LegacySamlRelay.AppReturn.#ctor(System.String,System.String,System.String)">
-            <summary>The app to return to, its callback, and the RelayState to echo (null when there is nothing to echo).</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.LegacySamlRelay.DeepLink(Resgrid.Web.Services.Helpers.LegacySamlRelay.AppReturn,System.String,System.String)">
-            <summary>
-            The deep link for the app: the single-use relay token (never the assertion), the encrypted department token the app
-            sends back to <c>external-token</c>, and the echoed RelayState when the app sent one.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.LegacyZonelessUtcDateTimeConverter">
-             <summary>
-             TEMPORARY (RG-T132): serialises a UTC instant WITHOUT the trailing "Z".
-            
-             Deployed app builds compute "time ago" for <c>CallResult.LoggedOnUtc</c> by parsing the value
-             as device-local time and shifting "now" by the device's UTC offset -- math that is only
-             correct when the value is zone-less. The "Z" added by <see cref="T:Resgrid.Web.Services.Helpers.UtcDateTimeConverter"/> made
-             those builds show call times off by the device's UTC offset. Updated app builds handle both
-             formats, so once the fixed apps are rolled out, delete this class and restore
-             <see cref="T:Resgrid.Web.Services.Helpers.UtcDateTimeConverter"/> on the properties using it.
-            
-             Reads are inherited from <see cref="T:Resgrid.Web.Services.Helpers.UtcDateTimeConverter"/> and accept both formats.
-             </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.LmsMediaLinks">
-            <summary>
-            Round 10 (Omni): short-lived signed links to a hosted LMS video's playlist and caption tracks for players that cannot send the bearer
-            token (a native video player loads the playlist URL itself; a web &lt;track&gt; loads its file). The member asks for the links with their
-            bearer token (Lms/GetLessonPlaylist). A link names the department, the enrollment, the lesson, the kind (and a caption track's locale)
-            and an expiry, all covered by its HMAC, so it opens only that lesson of that enrollment (whose learner it runs as) until it expires
-            (<see cref="P:Resgrid.Web.Services.Helpers.LmsMediaLinks.Lifetime"/>). The signature is checked before anything is read; every use then runs the player's rules again as the
-            enrollment's learner (module, lapse, lock, seat, hosted-video playability). The key is derived from the external-link passphrase (a
-            map URL or any other signed value never verifies here); without the passphrase no link is issued or accepted.
-            </summary>
-        </member>
-        <member name="F:Resgrid.Web.Services.Helpers.LmsMediaLinks.PlaylistRoute">
-            <summary>The playlist route ends in .m3u8 so players that pick the format from the path (ExoPlayer) treat it as HLS.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Helpers.LmsMediaLinks.Lifetime">
-            <summary>How long a link opens: the LMS signed-URL lifetime (at least 5 minutes), the same as the segment URLs inside the playlist.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.LmsMediaLinks.Build(System.String,System.Int32,System.Int32,System.Int32,System.String,System.DateTime)">
-            <summary>The absolute signed URL, or null when links cannot be signed (no passphrase) or the input does not name a lesson (or a caption locale).</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.LmsMediaLinks.TryValidate(System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.DateTime,System.Int32@,System.Int32@,System.Int32@,System.String@)">
-            <summary>
-            True when the link is well formed, not expired, not further out than this server issues, and its signature matches the kind, the ids
-            and (captions) the locale; returns them.
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.LmsMediaLinks.NormalizeLocale(System.String)">
-            <summary>A caption locale as the media service stores it (ASCII letters, digits and '-', at most 16), lower case; null otherwise.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.ProtectedWorkflowCallerHelper">
-            <summary>
-            Who is calling a Protected Workflows v4 command. Approve, renew and the department toggle refuse any caller that
-            is not an interactive user: the SystemApiKey scheme, client_credentials tokens (ServiceAccount claim) and the
-            system_* subjects the token endpoint issues to integrations and publishers.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.RecordsApiHelper">
-            <summary>Shared plumbing for the v4 Records contract: origin/field-flag resolution, ETag headers, UTC normalization.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.RecordsApiHelper.FieldFlagFor(Resgrid.Model.RmsOriginClient)">
-            <summary>The Records.Field.* flag a field client must have on to create or edit; null for non-field origins.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.RecordsApiHelper.ResolveRowVersion(System.Nullable{System.Int64},Microsoft.AspNetCore.Http.HttpRequest)">
-            <summary>Body RowVersion wins; otherwise If-Match; null when neither is usable.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.RecordsApiHelper.Utc(System.Nullable{System.DateTime})">
-            <summary>Clients send UTC; a local-kind value is converted, an unspecified one is taken as UTC.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.RecordsApiHelper.ChangesCursor(System.DateTime,System.String)">
-            <summary>Opaque page cursor preserves sub-millisecond database precision independently of the display timestamp.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.RecordsApiMapper">
-            <summary>Entity to DTO mapping for the v4 Records controller. Restricted detail fields are withheld here, never downstream.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.RecordsApiMapper.ToTombstone(Resgrid.Model.RmsRecordSearchProjection)">
-            <summary>Content-free eviction, including when a previously cached record is no longer visible.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.IncidentReportsApiMapper">
-            <summary>Entity to DTO mapping for the v4 IncidentReports controller. Submissions are sanitized: no payload, no response body.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.IncidentReportsApiMapper.BuildSections(Resgrid.Model.IncidentReportAggregate,System.Collections.Generic.IEnumerable{Resgrid.Model.NerisSectionRequirement})">
-            <summary>
-            The progressive section requirements, each marked with whether the report already carries that section,
-            plus the contract's payload path and schema so a client can render and post the right shape.
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.IncidentReportsApiMapper.ToCasualty(Resgrid.Model.RmsCasualtyRescue,System.Boolean,System.Collections.Generic.List{System.String})">
-            <summary>
-            A casualty or rescue. The entry itself is not secret — that somebody was hurt is part of the report —
-            but demographics, the personnel link and the injury detail are restricted, so they are dropped and named
-            rather than the whole row disappearing, which would misrepresent the incident.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.RecordsRms1bApiMapper">
-            <summary>Entity to DTO mapping for the RMS-1B/1C v4 surfaces. Restricted typed values are withheld here, never in the client.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.RecordsRms1bApiMapper.ToDefinitionData(Resgrid.Model.RmsRecordDefinitionVersion,Resgrid.Model.RmsRecordDefinition)">
-            <summary>Department definitions as the capability manifest lists them (plan 5.4), beside the locked ones.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.IncidentAnalysisApiMapper">
-            <summary>
-            v4 mapping for the RMS-3 surfaces: the incident-analysis filing, evidence artifacts, public-records
-            disclosures and the Records dashboard. Kept apart from <see cref="T:Resgrid.Web.Services.Helpers.IncidentReportsApiMapper"/> because these
-            are separate aggregates with their own lifecycles, not sections of the incident report.
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.IncidentAnalysisApiMapper.ToVehicle(Resgrid.Model.RmsIncidentVehicle,System.Boolean,System.Collections.Generic.List{System.String})">
-            <summary>
-            The vehicle row stays visible without the restricted grant — that a vehicle burned is part of the
-            incident — but VIN, plate and registration state identify a person's property, so those three are
-            dropped and named instead of the row disappearing.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.RecordEvidenceApiMapper">
-            <summary>Evidence artifacts (RMS plan section 4.5).</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.RecordEvidenceApiMapper.ToArtifact(Resgrid.Model.RmsEvidenceArtifact,System.Boolean,System.Boolean)">
-            <summary>
-            <paramref name="includeManifest"/> is only ever true for a single-artifact read. A restricted artifact's
-            manifest is withheld and flagged rather than omitted silently, so the caller knows there is content they
-            are not seeing.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.DisclosuresApiMapper">
-            <summary>Public-records requests and productions (RMS plan section 4.7).</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.DisclosuresApiMapper.ToProduction(Resgrid.Model.RmsDisclosureProduction,System.Boolean)">
-            <summary>The redacted artifact is only carried on a single-production read; a listing would ship the whole release.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.DisclosuresApiMapper.ToScopeQuery(Resgrid.Web.Services.Models.v4.Records.DisclosureScopeQueryInput)">
-            <summary>
-            The scope query as the Records queue runs it. The viewer fields are deliberately not accepted from the
-            client — the service sets them from the caller, so a scope can never be widened past what its author
-            may see.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.RecordsDashboardApiMapper">
-            <summary>Dashboard counts and crosswalk coverage.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.RecordsSystemPrincipal">
-            <summary>
-            Request-side resolution of the Record grant a system principal is acting under (Identifier Allocation
-            Registry section 4.4). The claim issued at sign-in only says "some grant exists"; this re-reads the
-            configuration against the department the request actually resolved to, so a token minted while a grant
-            existed stops working the moment the grant is removed or points at another department.
-            <para>
-            Nothing here can widen access. Mutating and restricted Record policies are unreachable for a system
-            principal because the claim is never issued, not because this class declines to hand one out.
-            </para>
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.RecordsSystemPrincipal.IsSystemPrincipal(System.Security.Claims.ClaimsPrincipal)">
-            <summary>
-            Whether the caller is a non-user principal — the SMTP relay key or a client_credentials service
-            account. A real member never carries either marker.
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.RecordsSystemPrincipal.ResolveGrant(System.Security.Claims.ClaimsPrincipal,System.Int32)">
-            <summary>
-            The grant covering this request, or null when the caller is a user principal or has no grant for
-            the department. Callers treat null-with-a-system-principal as a denial, not as "unrestricted".
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.ResgridAppClients">
-            <summary>
-            The OAuth clients of the Resgrid apps (omni-plan section 8.6 item 5). Each app sends its own <c>client_id</c> on the
-            token grants. OpenIddict accepts a request with no <c>client_id</c> as anonymous, but answers <c>invalid_client</c> to
-            one it cannot find in its application store, so every id the apps send has to be registered here.
-            </summary>
-            <remarks>
-            These are public clients: an app cannot keep a secret, so a <c>client_id</c> says which app is calling, not who is.
-            Registering one limits what a caller using it may do (the token endpoint and the grants below, never
-            client_credentials); it proves nothing about the caller.
-            </remarks>
-        </member>
-        <member name="F:Resgrid.Web.Services.Helpers.ResgridAppClients.DisplayNames">
-            <summary>Every app client id, with the name shown for it in the OpenIddict store.</summary>
-        </member>
-        <member name="F:Resgrid.Web.Services.Helpers.ResgridAppClients.ClientPermissions">
-            <summary>
-            What the apps do at the token endpoints (both token paths are the one OpenIddict token endpoint): sign in with a
-            password, refresh, complete a login MFA transaction, and exchange a legacy SSO token. The openid and
-            offline_access scopes are protocol scopes OpenIddict does not check against permissions (offline_access follows
-            the refresh_token grant permission), so only the other scopes the apps request are listed.
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.ResgridAppClients.RegisterAsync(System.IServiceProvider,System.Threading.CancellationToken)">
-            <summary>
-            Registers each app client that is missing, and brings back in line one whose type or permissions differ from
-            <see cref="M:Resgrid.Web.Services.Helpers.ResgridAppClients.Describe(System.String)"/>, so a permission added here reaches stores registered earlier. Safe on every start and on
-            several instances at once: when another instance created or updated the same client first, that is kept. Each
-            client gets its own scope, so a failed write leaves nothing tracked for the next. A client that still cannot be
-            registered is logged and skipped, and the API starts anyway. Until a later start registers it, the token endpoint
-            refuses its client_id as invalid_client; the apps then retry without a client_id (anonymous, with the short
-            refresh-token lifetime).
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.ResgridTokenEndpoints">
-            <summary>
-            The OpenIddict token endpoints and grants the API serves, shared by Startup and the HTTP tests so both run the same
-            configuration.
-            </summary>
-        </member>
-        <member name="F:Resgrid.Web.Services.Helpers.ResgridTokenEndpoints.ExternalTokenPath">
-            <summary>The legacy SSO exchange (plan section 7.7.4), which answers with a token response like the token endpoint.</summary>
-        </member>
-        <member name="F:Resgrid.Web.Services.Helpers.ResgridTokenEndpoints.ExternalTokenGrantType">
-            <summary>
-            The grant every request to <see cref="F:Resgrid.Web.Services.Helpers.ResgridTokenEndpoints.ExternalTokenPath"/> carries. App builds post there without a
-            <c>grant_type</c>, so the server supplies it; the route only ever performs the SSO exchange.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.SharedSessionEndpoints">
-            <summary>
-            The narrow set of API endpoints a locked shared session may still reach (passkey plan section 12.5.3): its own status,
-            lock, unlock and end shift. Everything else refuses it, including refresh, grants and SignalR.
-            </summary>
-        </member>
-        <member name="F:Resgrid.Web.Services.Helpers.SharedSessionEndpoints.SessionItemKey">
-            <summary>HttpContext.Items key under which session validation leaves the validated (or locked) session row.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.SharedSessionEndpoints.SessionOf(Microsoft.AspNetCore.Http.HttpContext)">
-            <summary>The session row this request was validated against (locked only on the endpoints above); null otherwise.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.SharedSessionEndpoints.IsOperatorActivity(Microsoft.AspNetCore.Http.HttpRequest)">
-            <summary>True when the client marked this request as caused by the operator (<c>X-Resgrid-Operator-Activity: 1</c>).</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.StatusWriteReplayKeys">
-            <summary>
-            Idempotency keys for v4 status writes replayed from an app's offline outbox (InboundEmailReceipts kinds 7 to 9). Omni queues
-            every unit status, personnel status and staffing write and, when the answer is lost (15 s timeout, dropped connection),
-            sends the same body again with the same <c>EventId</c> (its outbox event id). Without a key each replay saved a second
-            status, announced it again and re-ran call attribution, auto-close and outstanding requirements.
-            <para>
-            <c>EventId</c> alone is not a safe key: apps that have no outbox send it blank, and Responder puts the destination's call or
-            station id in it, so two different statuses to the same call share one. The key therefore covers the subject (unit or
-            member), the status type, the destination and the client's timestamps as well: a replay matches on all of them, while two
-            real statuses differ at least in the time they were set. Without a client timestamp a replay cannot be told apart from a
-            deliberate repeat, so such a write is not tracked. Null means untracked: the write is saved as it always was.
-            </para>
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.StatusWriteReplayKeys.Build(System.String,System.String,System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime},System.String,System.Nullable{System.Int32})">
-            <summary>
-            "sha256:{hex}" of the fields that identify the write, so the receipt key ("{kind}:{departmentId}:sha256:{hex}") always
-            fits the column and carries no member id or client text.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.UnitLocationVisibility">
-            <summary>
-            The one rule for a unit's coordinates leaving the v4 API, the same one the map applies: they go out only when
-            the caller passes See Unit Locations for that unit (the unit-location visibility matrix). A unit the caller may
-            see but not locate is still returned, with its coordinates withheld (null). An endpoint that returns nothing
-            but a location refuses the request instead.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Helpers.UtcDateTimeConverter">
-             <summary>
-             Serialises a <see cref="T:System.DateTime"/> that is known to hold a UTC instant with an explicit "Z".
-            
-             Values read back from the repositories carry <see cref="F:System.DateTimeKind.Unspecified"/>, and
-             Newtonsoft's default round-trip handling writes those with no zone marker at all
-             ("2026-08-12T13:05:22"). Every JavaScript client then parses that as *local* time, so a unit
-             whose status changed a moment ago reads as hours old in any department that is not on UTC.
-            
-             Apply this to response properties whose value is a UTC instant. Do not apply it to the
-             department-local companions (e.g. CurrentStatusTimestamp) -- those really are local wall time
-             and marking them UTC would shift them the other way.
-             </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Helpers.UtcDateTimeConverter.NormalizeToUtc(System.Object)">
-            <summary>
-            A JsonToken.Date comes back from the reader untouched, so whatever Kind the reader inferred
-            survives. Normalised the same way WriteJson does, otherwise a value only round-trips when
-            the reader happened to see a "Z".
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Hubs.EventingHub.SubscribeToDepartmentLink(System.Int32)">
-            <summary>
-            Joins the per-kind share groups of the other department for the kinds it shares toward the caller over an
-            enabled link — never the other department's own group, which carries all of its traffic. The groups carry the
-            other department's access epoch, so disabling, deleting or narrowing the link later strands this subscription.
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Hubs.EventingHub.UnsubscribeToDepartmentLink(System.Int32)">
-            <summary>
-            Leaves the groups this connection joined for the link. Nothing is looked up: the link may be gone and the
-            epoch rotated since, and a connection that never subscribed has nothing to leave.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Hubs.EventingHub.ConnectionClosed">
-            <summary>
-            True when the connection closed while this call was running (SignalR does not wait for in-flight
-            calls before disconnecting). No server holds the connection any more, so the Redis backplane would
-            wait 30 seconds for a group ack that never comes and then throw.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Intake.ChatIntakeMessage">
-            <summary>A channel / group chat message that may be intake, read from a platform webhook the controller already verified.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Intake.ChatIntakeMessage.Address">
-            <summary>The chat's intake address (IntakeChannel.Address format for the platform).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Intake.ChatIntakeMessage.ProviderMessageId">
-            <summary>Stable per message across the platform's retries and event types (Slack message + app_mention share it).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Intake.ChatIntakeMessage.AddressesBot">
-            <summary>The message addresses the bot (mention, slash command, reply to the bot).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Intake.ChatIntakeMessage.Reply">
-            <summary>What the platform needs to answer in the same chat (acknowledgement).</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Intake.ChatIntakeRouting">
-            <summary>
-            Which channel / group chat messages become intake (call-intake-and-ai-destinations-plan.md D3). Direct messages are never
-            read here: they keep today's chatbot path. The rule, for a chat the department linked as an intake channel:
-            <list type="bullet">
-            <item>a linked chat is intake-only: every top-level human message in it is intake, with or without a mention;</item>
-            <item>a thread reply (Slack thread, Telegram reply to someone else) is intake only when it addresses the bot, so people
-            discussing a request under it do not create more calls;</item>
-            <item>bot, edited, joined/left and other system messages are ignored;</item>
-            <item>platforms that only deliver messages that address the bot in channels (Teams, Google Chat spaces, Discord slash
-            commands, Telegram groups with privacy mode on) therefore need the mention or command there.</item>
-            </list>
-            Unlinked chats are ignored exactly as before (the caller falls through to its existing handling).
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.Slack(Newtonsoft.Json.Linq.JObject)">
-            <summary>Slack Events API callback: a message (or app_mention) in a public or private channel.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.Teams(Newtonsoft.Json.Linq.JObject)">
-            <summary>Bot Framework activity: a message in a team channel or group chat (Teams delivers only those that mention the bot).</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.Telegram(Newtonsoft.Json.Linq.JObject)">
-            <summary>Telegram update: a group / supergroup message or a channel post.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.Discord(Newtonsoft.Json.Linq.JObject)">
-            <summary>Discord interaction: the /resgrid (or /intake) slash command used in a server channel.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.GoogleChat(Newtonsoft.Json.Linq.JObject)">
-            <summary>Google Chat event: a message in a space or group chat (the app receives those that mention it).</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.TelegramBotId(System.String)">
-            <summary>The bot's numeric id: the part of its token before the colon ("123456789:AA…"), or null.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.TelegramEntityAddressesBot(Newtonsoft.Json.Linq.JToken,System.String,System.String,System.String)">
-            <summary>
-            Whether one message entity addresses this bot: a mention (@name), a text mention of its id, or a bot command with no
-            "@name" suffix or with this bot's name. With no configured username, a name only counts when it is a bot's (Telegram bot
-            usernames end in "bot"), so "@anotheruser" never does.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Middleware.ResgridAuthenticationEvents.OnAuthenticationFailed">
-            <summary>
-            Gets or sets the on authentication failed.
-            </summary>
-            <value>The on authentication failed.</value>
-        </member>
-        <member name="P:Resgrid.Web.Services.Middleware.ResgridAuthenticationEvents.OnValidateCredentials">
-            <summary>
-            Gets or sets the on validate credentials.
-            </summary>
-            <value>The on validate credentials.</value>
-        </member>
-        <member name="M:Resgrid.Web.Services.Middleware.ResgridAuthenticationEvents.AuthenticationFailed(Resgrid.Web.Services.Middleware.AuthenticationFailedContext)">
-            <summary>
-            Authentications the failed.
-            </summary>
-            <param name="context">The context.</param>
-            <returns>Task.</returns>
-        </member>
-        <member name="M:Resgrid.Web.Services.Middleware.ResgridAuthenticationEvents.ValidateCredentials(Resgrid.Web.Services.Middleware.ValidateCredentialsContext)">
-            <summary>
-            Validates the credentials.
-            </summary>
-            <param name="context">The context.</param>
-            <returns>Task.</returns>
-        </member>
-        <member name="T:Resgrid.Web.Services.Middleware.DepartmentApiKeyAuthHandler">
-             <summary>
-             Authenticates requests that carry a department API key in the X-Resgrid-ApiKey header. The scheme only runs on
-             v4 actions marked with <see cref="T:Resgrid.Web.Services.Attributes.DepartmentApiKeyScopeAttribute"/>, so a key cannot reach any other
-             endpoint, and the attribute's policy requires the key to hold that action's scope.
-            
-             The principal is department-scoped: PrimaryGroupSid is the key's department, and PrimarySid is the department's
-             managing user, so per-user checks in the existing actions evaluate as the department owner (narrowed by the scope).
-             It is never a service account: the cross-department behaviour of the system key does not apply. It carries only the
-             resource claims its scopes need, one scope claim per scope, and the key id.
-             </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Middleware.DepartmentApiKeyAuthHandler.ResourceClaimsFor(System.String)">
-            <summary>The resource claims the existing policies on a scope's endpoints require.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Middleware.DepartmentApiKeyAuthHandler.IsDepartmentApiKeyPrincipal(System.Security.Claims.ClaimsPrincipal)">
-            <summary>True when the principal (or one of its identities) came from a department API key.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Middleware.FeatureToggleUsageFlushService">
-            <summary>
-            Writes this host's feature flag evaluation counts to FeatureFlagUsages (and LastEvaluatedOn) every
-            <c>FeatureFlagsConfig.EvaluationFlushIntervalSeconds</c> and once more on shutdown; see <see cref="T:Resgrid.Services.FeatureToggleUsageFlusher"/>.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Middleware.SessionConnectionSweepService">
-            <summary>
-            Closes this host's SignalR connections whose session ended, locked or passed its idle deadline, every
-            <c>SessionSecurityConfig.ConnectionSweepIntervalSeconds</c> (passkey workbook section 12, slice 16). Invocations are
-            validated as they arrive; this stops a connection that only listens from receiving broadcasts after its session ends.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Middleware.SessionValidationHubFilter">
-            <summary>Revalidates user session state for every invocation on an open API SignalR connection.</summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Middleware.SessionValidationHubFilter.OnConnectedAsync(Microsoft.AspNetCore.SignalR.HubLifetimeContext,System.Func{Microsoft.AspNetCore.SignalR.HubLifetimeContext,System.Threading.Tasks.Task})">
-            <summary>
-            A connection with a user session joins that session's group, for events meant for it alone, and is tracked so the
-            sweep can close it once the session ends or locks (slice 16).
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Middleware.SessionValidationHubFilter.SessionIdOf(System.Security.Claims.ClaimsPrincipal)">
-            <summary>The tracked user session a connection belongs to; null for workloads and pre-session tokens.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Middleware.SessionValidationMiddleware">
-            <summary>
-            Enforces account-wide credential cutoffs and per-session revocation on every
-            authenticated user API request. Pre-feature tokens without a session claim remain
-            valid until their natural expiry unless the account has subsequently been revoked.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Middleware.SystemApiKeyAuthHandler">
-            <summary>
-            Authentication handler that validates requests bearing the X-Resgrid-SystemApiKey header.
-            Used by the SMTP Relay in hosted multi-department mode to bypass OAuth 2.0 entirely.
-            The handler creates a ClaimsPrincipal with full permissions across all departments.
-            Department scoping is achieved via the DepartmentId field on individual API request models.
-            Records (RMS) is the one exception to "full permissions": the principal gets Record_View only when a
-            department+purpose grant is configured, and never a mutating or restricted Record claim.
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Middleware.SystemApiKeyAuthHandler.FixedTimeApiKeyEquals(System.String,System.String)">
-            <summary>
-            Performs a timing-safe comparison of two API key strings to prevent timing attacks.
-            Unlike string.Equals with Ordinal, this compares every byte regardless of where
-            the first mismatch occurs.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Middleware.ValidateCredentialsContext">
-            <summary>
-            Class ValidateCredentialsContext.
-            Implements the <see cref="!:Microsoft.AspNetCore.Authentication.ResultContext&lt;Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions&gt;" />
-            </summary>
-            <seealso cref="!:Microsoft.AspNetCore.Authentication.ResultContext&lt;Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions&gt;" />
-        </member>
-        <member name="P:Resgrid.Web.Services.Middleware.ValidateCredentialsContext.Principal">
-            <summary>
-            Gets or sets the <see cref="T:System.Security.Claims.ClaimsPrincipal" /> containing the user claims.
-            </summary>
-            <value>The principal.</value>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgUrl">
-            <summary>
-            your image path (the one we recieved after successfull upload)
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgInitW">
-            <summary>
-            your image original width (the one we recieved after upload)
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgInitH">
-            <summary>
-            your image original height (the one we recieved after upload)
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgW">
-            <summary>
-            your new scaled image width
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgH">
-            <summary>
-            your new scaled image height
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgX1">
-            <summary>
-            top left corner of the cropped image in relation to scaled image
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgY1">
-            <summary>
-            top left corner of the cropped image in relation to scaled image
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.CropRequest.cropW">
-            <summary>
-            cropped image width
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.CropRequest.cropH">
-            <summary>
-            cropped image height
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.TwilioGatherRequest.CallSid">
-            <summary>The carrier's call id; voice intake keys its session on it so Twilio's retries resume the same call.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.AccountSecurity.AccountMethodsResult">
             <summary>
@@ -25470,6 +24676,822 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Workforce.AddResourceUsageInput.DistanceUnit">
             <summary>"mi" or "km"; the server keeps the reading and stores canonical miles.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgUrl">
+            <summary>
+            your image path (the one we recieved after successfull upload)
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgInitW">
+            <summary>
+            your image original width (the one we recieved after upload)
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgInitH">
+            <summary>
+            your image original height (the one we recieved after upload)
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgW">
+            <summary>
+            your new scaled image width
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgH">
+            <summary>
+            your new scaled image height
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgX1">
+            <summary>
+            top left corner of the cropped image in relation to scaled image
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.CropRequest.imgY1">
+            <summary>
+            top left corner of the cropped image in relation to scaled image
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.CropRequest.cropW">
+            <summary>
+            cropped image width
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.CropRequest.cropH">
+            <summary>
+            cropped image height
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.TwilioGatherRequest.CallSid">
+            <summary>The carrier's call id; voice intake keys its session on it so Twilio's retries resume the same call.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Filters.AllowDuringDepartmentLockAttribute">
+            <summary>
+            Exempts an endpoint (or a whole controller) from <see cref="T:Resgrid.Web.Services.Filters.DepartmentLockActionFilter"/>
+            mutation blocking. Use ONLY for operations that must stay available while a department
+            operation lock is active: authentication/session flows, capability/status reads that happen
+            to use POST, and the ADP lock-abort path itself (dispatch beats migration — the abort can
+            never be blocked by the very lock it releases).
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Filters.CancelOnClientDisconnectAttribute">
+            <summary>
+            Gives a POST/PUT/PATCH/DELETE action (or a whole controller) the request-aborted token instead of the one
+            <see cref="T:Resgrid.Web.Services.Filters.MutationCancellationTokenBinder"/> hands writes, so the work stops when the client goes away. Use ONLY
+            where stopping partway leaves nothing half saved: a read that is posted (a preview, a report run) or work built to
+            settle its own cancellation (Admin Assist Ask and diagnostics release their lease and meter the outcome).
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Filters.DepartmentLockActionFilter">
+             <summary>
+             Global department-operation-lock mutation gate (ADP plan section 20.2). While a department's
+             lock is active, every authenticated mutating request (POST/PUT/PATCH/DELETE) for that
+             department is refused with 423 Locked and problem type "department_locked"; reads always
+             continue. Department identity comes from the signed authentication state
+             (ClaimTypes.PrimaryGroupSid), never from the request body, so a caller cannot dodge the gate
+             by naming another department. Endpoints that must work during a lock (auth/session flows,
+             status reads over POST, the lock-abort path) opt out with
+             <see cref="T:Resgrid.Web.Services.Filters.AllowDuringDepartmentLockAttribute"/>.
+            
+             Failure posture matches IDepartmentLockService: a lock-store outage fails OPEN — the lock
+             protects a migration, but dispatch availability beats migration progress, and the migration
+             worker separately refuses to proceed when it cannot verify its own lock.
+             </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Filters.MutationCancellationTokenBinder">
+            <summary>
+            Binds the <see cref="T:System.Threading.CancellationToken"/> an action takes. A read gets the request-aborted token, as MVC's own binder
+            gives it, so a client that went away stops work nobody will see. A mutating request (POST/PUT/PATCH/DELETE) gets a
+            token that never fires: its writes go out in several steps with no transaction around them (a call's row, then its
+            dispatches and unit statuses), and an app that drops its connection partway (a phone changing networks, a request
+            timed out on the device) would otherwise leave the record half saved -- a call closed with its units never
+            released, which no retry can release because the call is no longer active. Opt back in with
+            <see cref="T:Resgrid.Web.Services.Filters.CancelOnClientDisconnectAttribute"/>. Code that reads HttpContext.RequestAborted itself is unaffected.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Filters.MutationCancellationTokenBinderProvider">
+            <summary>
+            Puts <see cref="T:Resgrid.Web.Services.Filters.MutationCancellationTokenBinder"/> ahead of MVC's own CancellationToken binder.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Filters.ProtectedDataEgressFilter">
+             <summary>
+             API twin of the MVC response-boundary net (plan section 7.5). For a department whose
+             protection is enforced, the outgoing result object is walked and any value still carrying an
+             rgdp/rgdpb envelope is replaced with the REDACTED placeholder before serialization.
+            
+             The v4 surface is where this matters most: a result DTO is mapped field by field from an
+             entity, so forgetting the resolve call ships ciphertext to every mobile client. Two of the
+             four leaks found by hand were exactly this shape.
+            
+             Redacts AND logs — a silent redaction would hide the missing resolve call, and the log line
+             with the member path is what makes the missed surface findable.
+             </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Filters.RecordsModuleDisabledExceptionFilter">
+            <summary>
+            A Records module that is not enabled for the department is a message for the caller, not a server fault. The prevention
+            controllers map it themselves (RecordsPreventionApiControllerBase.Fail); any other endpoint that lets
+            <see cref="T:Resgrid.Model.RecordsModuleDisabledException"/> escape answers 404 with the message instead of a 500.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute">
+             <summary>
+             Per-endpoint, incident-scoped capability gate (§3.11). Layered ON TOP of the broad
+             <c>[Authorize(Policy = Command_*)]</c> claims that already protect every IC endpoint, this filter
+             additionally enforces that the calling user's effective <see cref="T:Resgrid.Model.IncidentCapabilities"/> for the
+             target incident include <see cref="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.Required"/>. The Incident Commander / Deputy / Unified-Command roles
+             (and the user who established command) get <see cref="F:Resgrid.Model.IncidentCapabilities.All"/>, so they pass every
+             gate — see <see cref="T:Resgrid.Model.IncidentRoleCapabilityMap"/> and
+             <see cref="M:Resgrid.Model.Services.IIncidentCommandService.GetCapabilitiesForUserAsync(System.Int32,System.Int32,System.String)"/>.
+            
+             It runs as an action filter (after model binding) so it can read the target Call from the bound request —
+             either an explicit <c>callId</c> route value, an <c>IncidentCommandId</c> on the body/route (resolved to
+             its Call, department-ownership checked), or a <c>CallId</c> on the request body. If the Call cannot be
+             determined the filter does NOT block: the broad Command_* claim and the service-layer department-ownership
+             guards still apply, so this filter only ever ADDS protection, never removes it.
+            
+             The entity-id "second action" verbs (delete/release/complete/acknowledge/move an existing row) name only the row:
+             they set <see cref="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.Entity"/> and <see cref="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.EntityIdName"/>, and the row's Call is looked up
+             (<see cref="M:Resgrid.Model.Services.IIncidentCommandService.ResolveCallIdForEntityAsync(System.Int32,Resgrid.Model.IncidentEntityKind,System.String)"/>, department-ownership checked). A row that
+             doesn't exist resolves to no Call, so the action runs and its service answers not_found.
+             </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.Required">
+            <summary>The capability the caller must hold for the target incident to proceed.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.Entity">
+            <summary>The kind of row the request names by id alone, when its incident isn't otherwise on the request.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.EntityIdName">
+            <summary>
+            The route value, action argument or bound-body string property that carries the <see cref="P:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.Entity"/> row's id.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Filters.RequiresIncidentCapabilityAttribute.ResolveCallIdAsync(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext,Resgrid.Model.Services.IIncidentCommandService,System.Int32,Resgrid.Model.IncidentEntityKind,System.String)">
+            <summary>
+            Determines the target Call for the request, preferring the most authoritative source:
+            (1) an explicit <c>callId</c> route/argument, (2) an <c>IncidentCommandId</c> (route/arg/body) resolved
+            to its Call and department-ownership checked, then (3) a <c>CallId</c> on a bound request body object.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Filters.StatusWriteActorFilter">
+            <summary>
+            Opens a <see cref="T:Resgrid.Model.StatusWriteActor"/> scope for every signed-in API request, so a unit state or personnel status the
+            request saves records who submitted it and from which app (M0260). The app comes from the session's
+            <c>client_app</c> claim, which the app asserted at sign-in; a token without it reads as a plain API client.
+            Anonymous endpoints (SMS, voice) open their own scopes.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Health.FullHealthCheckAccess">
+            <summary>
+            Gates the deep /health/full endpoint. The probes it triggers (SQL, Redis, TTS
+            microservice) and the dependency detail it returns are for trusted monitoring
+            only, so callers must present the configured shared key. An unconfigured key
+            fails closed and disables the endpoint. The shallow /health liveness endpoint
+            stays public.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Health.HealthResponseWriter">
+            <summary>
+            Shared JSON writer for the /health and /health/full endpoints. Matches the payload
+            shape the TTS microservice emits so monitoring can consume both uniformly.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Health.RedisHealthCheck">
+            <summary>
+            Full-health probe: proves Redis is reachable through the same cache provider the
+            application uses, via a write/read round-trip. Not part of the shallow /health
+            liveness endpoint.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Health.SqlDatabaseHealthCheck">
+            <summary>
+            Full-health probe: proves the primary SQL database accepts connections and
+            executes a query. Not part of the shallow /health liveness endpoint.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Health.TtsServiceHealthCheck">
+            <summary>
+            Full-health probe: proves the TTS microservice is reachable by calling its shallow
+            /health endpoint. Deliberately does NOT call the TTS /health/full endpoint — that
+            spawns real synthesis work and belongs to the TTS service's own monitoring. Not
+            part of the shallow /health liveness endpoint.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.ApiClientApplication">
+            <summary>
+            The client application a sign-in request says it is (<c>X-Resgrid-Client</c>). A label for session metadata and for
+            binding a login transaction to the app that started it; never proof of the app's identity.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.ApiPasskeys">
+            <summary>
+            Shared v4 plumbing for passkey ceremonies: the caller comes from the session that request validation accepted, and
+            each service outcome maps to one status and one code from the shared vocabulary (workbook section 7.6).
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.ApiPasskeys.CredentialJson(Newtonsoft.Json.Linq.JToken)">
+            <summary>
+            The WebAuthn credential JSON as the client sent it: a JSON object (PublicKeyCredential.toJSON()) or a string
+            holding one. Null when absent.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.ApiPasskeys.Options(System.String)">
+            <summary>Embeds the server's options JSON unchanged, as an object rather than an escaped string.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.ApiPasskeys.ClientName(Resgrid.Model.UserSessionClientApplication)">
+            <summary>The API name of a client, as the relying-party configuration uses it.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Helpers.ApiPasskeys.PasskeyClients">
+            <summary>The clients a passkey can be bound to, in display order (plan section 6.5).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.ApiQrCode">
+            <summary>
+            A URL as an inline PNG QR code (round 10: the certificate's verification QR), drawn with the same generator, error correction and module
+            size as the web's WebQrCode, so a certificate downloaded from the app prints the same image the web prints.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.ApiSignatureProof">
+            <summary>
+            What an API caller can prove for a signature (S0): the validated session's latest second-factor evidence, and its latest password
+            or SSO reauthentication, read from the server-side evidence store (never from the request body or token claims). Evidence that
+            names another department is not offered. The signing service decides the level under the department's step-up rule.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.ApiSignatureProof.InDepartment(Resgrid.Model.Security.MfaEvidence,System.Int32)">
+            <summary>Evidence recorded for one department (a step-up made there) never serves another; sign-in evidence names none.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.ApiStepUp">
+            <summary>
+            The one v4 <c>step_up_required</c> refusal (owner decision 2026-11-26): HTTP 403, an RFC 7807 body whose <c>type</c> is
+            <c>step_up_required</c>, extended with the department area, whether it is required, the allowed kinds of proof, the kinds this member
+            can use, their usable second factors and the window; plus the <c>X-Resgrid-Step-Up</c> header naming the area. Every value comes from
+            the server; nothing in it is a secret. The app completes the step-up with <c>StepUp/Verify</c> and retries the same request.
+            </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Helpers.ApiStepUp.AreaHeader">
+            <summary>The response header naming the area a refusal is for.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.ApiStepUp.ClientOf(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>The client application of the validated session (the API's own when it has none).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.ApiStepUp.Refusal(Microsoft.AspNetCore.Http.HttpContext,Resgrid.Model.Security.StepUpRequirement)">
+            <summary>The refusal for a described requirement (pure apart from the header, for tests).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.ApiStepUpEvidence">
+            <summary>
+            Server-side MFA evidence for the API caller's validated session (passkey plan section 7.6). The session and the
+            generation come from session validation, never from token claims; without a tracked session there is no evidence.
+            A Web session's API bridge carries the Web session's id, so evidence recorded on Web counts here too.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.ApiStepUpEvidence.HasRecentSecondFactorAsync(Resgrid.Model.Services.IMfaEvidenceService,Resgrid.Model.Services.IMfaPolicyService,System.String,Microsoft.AspNetCore.Http.HttpContext,System.Nullable{System.Int32},Resgrid.Model.Security.MfaMethodScope,System.TimeSpan,System.Threading.CancellationToken,System.Boolean)">
+            <summary>
+            True when this session completed an actual second factor within <paramref name="window"/>, with a method the
+            department accepts for <paramref name="scope"/> now (passkey plan section 10.1). With
+            <paramref name="excludeFederated"/>, provider step-up does not count: it cannot authorize turning itself on or
+            changing its own mapping (plan section 7.8).
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.CallbackRecordForm">
+            <summary>Exposes the locked Callback's text fields to field clients that render Records schemas.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.ConfigTrafficFields">
+            <summary>
+            Fills the Config/GetConfig traffic fields from the department's traffic layer. Mapbox Traffic v1 vector tiles go in
+            TrafficTileUrl (with TrafficAvailable); a department's own image tiles (e.g. TomTom flow) go only in
+            TrafficRasterTileUrl, because app builds that predate that field read TrafficTileUrl as vector tiles and would try
+            to parse the images as vector data. Those builds show no traffic for such a department instead.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.HttpProtectedGrantContext">
+            <summary>
+            Request-bound <see cref="T:Resgrid.Model.Services.IProtectedGrantContext"/> (ADP plan 3.3 / 7.2): the caller's Protected Data
+            Grant is the <c>X-Resgrid-Protected-Grant</c> header of the current request, and a request without an
+            authenticated user is a workload (relay or system principal). Registered after ServicesModule so it
+            replaces the workload default the module ships for hosts without requests.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Helpers.HttpProtectedGrantContext.Session">
+            <summary>
+            The session the request's session validation accepted (passkey plan section 8.3); null for a workload, an
+            untracked session, or a request that did not pass session validation.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.HttpProtectedGrantContext.SessionOf(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>The validated session of an HTTP request, for controllers that check a grant themselves.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.LegacyOmniPinIcons">
+            <summary>
+            TEMP (2026-11-11): Omni store builds released before the pin icon fix draw map markers as a MapLibre symbol layer at
+            each image's own pixel size, so an uploaded 128 px icon shows four times the size of the 32 px built-in pins.
+            Until those builds age out, GetMapDataAndMarkers links their markers' IconUrl to the 32 px rendition instead.
+            <para>
+            Fixed Omni builds send <c>fullSizeIcons=true</c> and scale the 128 px icon themselves; the legacy store apps (an older
+            major of the same app, see <see cref="F:Resgrid.Web.Services.Helpers.LegacyOmniPinIcons.FirstOmniMajor"/>) and the web map draw icons into a 32 px box and keep the
+            128 px icon, which stays sharp on high-density screens. Builds that send no app version (web and Electron) are not
+            recognised and keep the 128 px icon.
+            </para>
+            Remove this class, <see cref="M:Resgrid.Model.TypeIcons.AtMapSize(System.String)"/>, the TypeIcons endpoint's <c>px</c> parameter and
+            MapIconPinRenderer.RenderAtMapSize once the Omni fleet is on fixed builds.
+            </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Helpers.LegacyOmniPinIcons.AppVersionHeader">
+            <summary>The app version header every Omni and legacy store build sends with <see cref="F:Resgrid.Web.Services.Helpers.ApiClientApplication.Header"/>.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Helpers.LegacyOmniPinIcons.FirstOmniMajor">
+            <summary>
+            The first Omni major of each app, by <c>X-Resgrid-Client</c>: Omni took over each legacy app's store listing with a
+            new major (legacy Responder 10, Unit 7, IC, Dispatch and BigBoard 1).
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.LegacyOmniPinIcons.Applies(System.String,System.String,System.Boolean)">
+            <summary>True for an Omni store build that draws a marker's image at its pixel size and has not said it scales icons.</summary>
+            <param name="client">The <c>X-Resgrid-Client</c> header.</param>
+            <param name="appVersion">The <c>X-Resgrid-App-Version</c> header ("8.25").</param>
+            <param name="fullSizeIcons">The request's <c>fullSizeIcons</c> flag, sent by builds that scale the 128 px icon themselves.</param>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.LegacyOmniPinIcons.Apply(System.Collections.Generic.IEnumerable{Resgrid.Web.Services.Models.v4.Mapping.MapMakerInfoData})">
+            <summary>Points every marker's uploaded icon at the 32 px rendition.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.LegacySamlRelay">
+            <summary>
+            Where the legacy SAML relay (<c>connect/saml-mobile-callback</c>) sends the app back. Every department registers the
+            same ACS URL with its IdP, so the only per-sign-in value that comes back is the RelayState the app sent. An app tags
+            it with its own name (<c>unit.&lt;nonce&gt;</c>), and the relay returns to that app's own <c>auth/callback</c>,
+            echoing the RelayState as <c>relay_state</c> so the app can check that the sign-in is the one it started (login CSRF).
+            The return targets are the fixed ones in <see cref="T:Resgrid.Model.Security.LegacyAppCallbacks"/>, one custom scheme per app; a RelayState
+            naming a target is never trusted. An untagged or unrecognized RelayState keeps the original behavior: Responder's
+            scheme, with nothing echoed.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Helpers.LegacySamlRelay.DefaultClient">
+            <summary>The app an untagged RelayState returns to, as the relay always did before apps tagged it.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.LegacySamlRelay.AppReturn">
+            <summary>The app to return to, its callback, and the RelayState to echo (null when there is nothing to echo).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.LegacySamlRelay.AppReturn.#ctor(System.String,System.String,System.String)">
+            <summary>The app to return to, its callback, and the RelayState to echo (null when there is nothing to echo).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.LegacySamlRelay.DeepLink(Resgrid.Web.Services.Helpers.LegacySamlRelay.AppReturn,System.String,System.String)">
+            <summary>
+            The deep link for the app: the single-use relay token (never the assertion), the encrypted department token the app
+            sends back to <c>external-token</c>, and the echoed RelayState when the app sent one.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.LegacyZonelessUtcDateTimeConverter">
+             <summary>
+             TEMPORARY (RG-T132): serialises a UTC instant WITHOUT the trailing "Z".
+            
+             Deployed app builds compute "time ago" for <c>CallResult.LoggedOnUtc</c> by parsing the value
+             as device-local time and shifting "now" by the device's UTC offset -- math that is only
+             correct when the value is zone-less. The "Z" added by <see cref="T:Resgrid.Web.Services.Helpers.UtcDateTimeConverter"/> made
+             those builds show call times off by the device's UTC offset. Updated app builds handle both
+             formats, so once the fixed apps are rolled out, delete this class and restore
+             <see cref="T:Resgrid.Web.Services.Helpers.UtcDateTimeConverter"/> on the properties using it.
+            
+             Reads are inherited from <see cref="T:Resgrid.Web.Services.Helpers.UtcDateTimeConverter"/> and accept both formats.
+             </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.LmsMediaLinks">
+            <summary>
+            Round 10 (Omni): short-lived signed links to a hosted LMS video's playlist and caption tracks for players that cannot send the bearer
+            token (a native video player loads the playlist URL itself; a web &lt;track&gt; loads its file). The member asks for the links with their
+            bearer token (Lms/GetLessonPlaylist). A link names the department, the enrollment, the lesson, the kind (and a caption track's locale)
+            and an expiry, all covered by its HMAC, so it opens only that lesson of that enrollment (whose learner it runs as) until it expires
+            (<see cref="P:Resgrid.Web.Services.Helpers.LmsMediaLinks.Lifetime"/>). The signature is checked before anything is read; every use then runs the player's rules again as the
+            enrollment's learner (module, lapse, lock, seat, hosted-video playability). The key is derived from the external-link passphrase (a
+            map URL or any other signed value never verifies here); without the passphrase no link is issued or accepted.
+            </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Helpers.LmsMediaLinks.PlaylistRoute">
+            <summary>The playlist route ends in .m3u8 so players that pick the format from the path (ExoPlayer) treat it as HLS.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Helpers.LmsMediaLinks.Lifetime">
+            <summary>How long a link opens: the LMS signed-URL lifetime (at least 5 minutes), the same as the segment URLs inside the playlist.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.LmsMediaLinks.Build(System.String,System.Int32,System.Int32,System.Int32,System.String,System.DateTime)">
+            <summary>The absolute signed URL, or null when links cannot be signed (no passphrase) or the input does not name a lesson (or a caption locale).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.LmsMediaLinks.TryValidate(System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.DateTime,System.Int32@,System.Int32@,System.Int32@,System.String@)">
+            <summary>
+            True when the link is well formed, not expired, not further out than this server issues, and its signature matches the kind, the ids
+            and (captions) the locale; returns them.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.LmsMediaLinks.NormalizeLocale(System.String)">
+            <summary>A caption locale as the media service stores it (ASCII letters, digits and '-', at most 16), lower case; null otherwise.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.ProtectedWorkflowCallerHelper">
+            <summary>
+            Who is calling a Protected Workflows v4 command. Approve, renew and the department toggle refuse any caller that
+            is not an interactive user: the SystemApiKey scheme, client_credentials tokens (ServiceAccount claim) and the
+            system_* subjects the token endpoint issues to integrations and publishers.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.RecordsApiHelper">
+            <summary>Shared plumbing for the v4 Records contract: origin/field-flag resolution, ETag headers, UTC normalization.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.RecordsApiHelper.FieldFlagFor(Resgrid.Model.RmsOriginClient)">
+            <summary>The Records.Field.* flag a field client must have on to create or edit; null for non-field origins.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.RecordsApiHelper.ResolveRowVersion(System.Nullable{System.Int64},Microsoft.AspNetCore.Http.HttpRequest)">
+            <summary>Body RowVersion wins; otherwise If-Match; null when neither is usable.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.RecordsApiHelper.Utc(System.Nullable{System.DateTime})">
+            <summary>Clients send UTC; a local-kind value is converted, an unspecified one is taken as UTC.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.RecordsApiHelper.ChangesCursor(System.DateTime,System.String)">
+            <summary>Opaque page cursor preserves sub-millisecond database precision independently of the display timestamp.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.RecordsApiMapper">
+            <summary>Entity to DTO mapping for the v4 Records controller. Restricted detail fields are withheld here, never downstream.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.RecordsApiMapper.ToTombstone(Resgrid.Model.RmsRecordSearchProjection)">
+            <summary>Content-free eviction, including when a previously cached record is no longer visible.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.IncidentReportsApiMapper">
+            <summary>Entity to DTO mapping for the v4 IncidentReports controller. Submissions are sanitized: no payload, no response body.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.IncidentReportsApiMapper.BuildSections(Resgrid.Model.IncidentReportAggregate,System.Collections.Generic.IEnumerable{Resgrid.Model.NerisSectionRequirement})">
+            <summary>
+            The progressive section requirements, each marked with whether the report already carries that section,
+            plus the contract's payload path and schema so a client can render and post the right shape.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.IncidentReportsApiMapper.ToCasualty(Resgrid.Model.RmsCasualtyRescue,System.Boolean,System.Collections.Generic.List{System.String})">
+            <summary>
+            A casualty or rescue. The entry itself is not secret — that somebody was hurt is part of the report —
+            but demographics, the personnel link and the injury detail are restricted, so they are dropped and named
+            rather than the whole row disappearing, which would misrepresent the incident.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.RecordsRms1bApiMapper">
+            <summary>Entity to DTO mapping for the RMS-1B/1C v4 surfaces. Restricted typed values are withheld here, never in the client.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.RecordsRms1bApiMapper.ToDefinitionData(Resgrid.Model.RmsRecordDefinitionVersion,Resgrid.Model.RmsRecordDefinition)">
+            <summary>Department definitions as the capability manifest lists them (plan 5.4), beside the locked ones.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.IncidentAnalysisApiMapper">
+            <summary>
+            v4 mapping for the RMS-3 surfaces: the incident-analysis filing, evidence artifacts, public-records
+            disclosures and the Records dashboard. Kept apart from <see cref="T:Resgrid.Web.Services.Helpers.IncidentReportsApiMapper"/> because these
+            are separate aggregates with their own lifecycles, not sections of the incident report.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.IncidentAnalysisApiMapper.ToVehicle(Resgrid.Model.RmsIncidentVehicle,System.Boolean,System.Collections.Generic.List{System.String})">
+            <summary>
+            The vehicle row stays visible without the restricted grant — that a vehicle burned is part of the
+            incident — but VIN, plate and registration state identify a person's property, so those three are
+            dropped and named instead of the row disappearing.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.RecordEvidenceApiMapper">
+            <summary>Evidence artifacts (RMS plan section 4.5).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.RecordEvidenceApiMapper.ToArtifact(Resgrid.Model.RmsEvidenceArtifact,System.Boolean,System.Boolean)">
+            <summary>
+            <paramref name="includeManifest"/> is only ever true for a single-artifact read. A restricted artifact's
+            manifest is withheld and flagged rather than omitted silently, so the caller knows there is content they
+            are not seeing.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.DisclosuresApiMapper">
+            <summary>Public-records requests and productions (RMS plan section 4.7).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.DisclosuresApiMapper.ToProduction(Resgrid.Model.RmsDisclosureProduction,System.Boolean)">
+            <summary>The redacted artifact is only carried on a single-production read; a listing would ship the whole release.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.DisclosuresApiMapper.ToScopeQuery(Resgrid.Web.Services.Models.v4.Records.DisclosureScopeQueryInput)">
+            <summary>
+            The scope query as the Records queue runs it. The viewer fields are deliberately not accepted from the
+            client — the service sets them from the caller, so a scope can never be widened past what its author
+            may see.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.RecordsDashboardApiMapper">
+            <summary>Dashboard counts and crosswalk coverage.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.RecordsSystemPrincipal">
+            <summary>
+            Request-side resolution of the Record grant a system principal is acting under (Identifier Allocation
+            Registry section 4.4). The claim issued at sign-in only says "some grant exists"; this re-reads the
+            configuration against the department the request actually resolved to, so a token minted while a grant
+            existed stops working the moment the grant is removed or points at another department.
+            <para>
+            Nothing here can widen access. Mutating and restricted Record policies are unreachable for a system
+            principal because the claim is never issued, not because this class declines to hand one out.
+            </para>
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.RecordsSystemPrincipal.IsSystemPrincipal(System.Security.Claims.ClaimsPrincipal)">
+            <summary>
+            Whether the caller is a non-user principal — the SMTP relay key or a client_credentials service
+            account. A real member never carries either marker.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.RecordsSystemPrincipal.ResolveGrant(System.Security.Claims.ClaimsPrincipal,System.Int32)">
+            <summary>
+            The grant covering this request, or null when the caller is a user principal or has no grant for
+            the department. Callers treat null-with-a-system-principal as a denial, not as "unrestricted".
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.ResgridAppClients">
+            <summary>
+            The OAuth clients of the Resgrid apps (omni-plan section 8.6 item 5). Each app sends its own <c>client_id</c> on the
+            token grants. OpenIddict accepts a request with no <c>client_id</c> as anonymous, but answers <c>invalid_client</c> to
+            one it cannot find in its application store, so every id the apps send has to be registered here.
+            </summary>
+            <remarks>
+            These are public clients: an app cannot keep a secret, so a <c>client_id</c> says which app is calling, not who is.
+            Registering one limits what a caller using it may do (the token endpoint and the grants below, never
+            client_credentials); it proves nothing about the caller.
+            </remarks>
+        </member>
+        <member name="F:Resgrid.Web.Services.Helpers.ResgridAppClients.DisplayNames">
+            <summary>Every app client id, with the name shown for it in the OpenIddict store.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Helpers.ResgridAppClients.ClientPermissions">
+            <summary>
+            What the apps do at the token endpoints (both token paths are the one OpenIddict token endpoint): sign in with a
+            password, refresh, complete a login MFA transaction, and exchange a legacy SSO token. The openid and
+            offline_access scopes are protocol scopes OpenIddict does not check against permissions (offline_access follows
+            the refresh_token grant permission), so only the other scopes the apps request are listed.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.ResgridAppClients.RegisterAsync(System.IServiceProvider,System.Threading.CancellationToken)">
+            <summary>
+            Registers each app client that is missing, and brings back in line one whose type or permissions differ from
+            <see cref="M:Resgrid.Web.Services.Helpers.ResgridAppClients.Describe(System.String)"/>, so a permission added here reaches stores registered earlier. Safe on every start and on
+            several instances at once: when another instance created or updated the same client first, that is kept. Each
+            client gets its own scope, so a failed write leaves nothing tracked for the next. A client that still cannot be
+            registered is logged and skipped, and the API starts anyway. Until a later start registers it, the token endpoint
+            refuses its client_id as invalid_client; the apps then retry without a client_id (anonymous, with the short
+            refresh-token lifetime).
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.ResgridTokenEndpoints">
+            <summary>
+            The OpenIddict token endpoints and grants the API serves, shared by Startup and the HTTP tests so both run the same
+            configuration.
+            </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Helpers.ResgridTokenEndpoints.ExternalTokenPath">
+            <summary>The legacy SSO exchange (plan section 7.7.4), which answers with a token response like the token endpoint.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Helpers.ResgridTokenEndpoints.ExternalTokenGrantType">
+            <summary>
+            The grant every request to <see cref="F:Resgrid.Web.Services.Helpers.ResgridTokenEndpoints.ExternalTokenPath"/> carries. App builds post there without a
+            <c>grant_type</c>, so the server supplies it; the route only ever performs the SSO exchange.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.SharedSessionEndpoints">
+            <summary>
+            The narrow set of API endpoints a locked shared session may still reach (passkey plan section 12.5.3): its own status,
+            lock, unlock and end shift. Everything else refuses it, including refresh, grants and SignalR.
+            </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Helpers.SharedSessionEndpoints.SessionItemKey">
+            <summary>HttpContext.Items key under which session validation leaves the validated (or locked) session row.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.SharedSessionEndpoints.SessionOf(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>The session row this request was validated against (locked only on the endpoints above); null otherwise.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.SharedSessionEndpoints.IsOperatorActivity(Microsoft.AspNetCore.Http.HttpRequest)">
+            <summary>True when the client marked this request as caused by the operator (<c>X-Resgrid-Operator-Activity: 1</c>).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.StatusWriteReplayKeys">
+            <summary>
+            Idempotency keys for v4 status writes replayed from an app's offline outbox (InboundEmailReceipts kinds 7 to 9). Omni queues
+            every unit status, personnel status and staffing write and, when the answer is lost (15 s timeout, dropped connection),
+            sends the same body again with the same <c>EventId</c> (its outbox event id). Without a key each replay saved a second
+            status, announced it again and re-ran call attribution, auto-close and outstanding requirements.
+            <para>
+            <c>EventId</c> alone is not a safe key: apps that have no outbox send it blank, and Responder puts the destination's call or
+            station id in it, so two different statuses to the same call share one. The key therefore covers the subject (unit or
+            member), the status type, the destination and the client's timestamps as well: a replay matches on all of them, while two
+            real statuses differ at least in the time they were set. Without a client timestamp a replay cannot be told apart from a
+            deliberate repeat, so such a write is not tracked. Null means untracked: the write is saved as it always was.
+            </para>
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.StatusWriteReplayKeys.Build(System.String,System.String,System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime},System.String,System.Nullable{System.Int32})">
+            <summary>
+            "sha256:{hex}" of the fields that identify the write, so the receipt key ("{kind}:{departmentId}:sha256:{hex}") always
+            fits the column and carries no member id or client text.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.UnitLocationVisibility">
+            <summary>
+            The one rule for a unit's coordinates leaving the v4 API, the same one the map applies: they go out only when
+            the caller passes See Unit Locations for that unit (the unit-location visibility matrix). A unit the caller may
+            see but not locate is still returned, with its coordinates withheld (null). An endpoint that returns nothing
+            but a location refuses the request instead.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Helpers.UtcDateTimeConverter">
+             <summary>
+             Serialises a <see cref="T:System.DateTime"/> that is known to hold a UTC instant with an explicit "Z".
+            
+             Values read back from the repositories carry <see cref="F:System.DateTimeKind.Unspecified"/>, and
+             Newtonsoft's default round-trip handling writes those with no zone marker at all
+             ("2026-08-12T13:05:22"). Every JavaScript client then parses that as *local* time, so a unit
+             whose status changed a moment ago reads as hours old in any department that is not on UTC.
+            
+             Apply this to response properties whose value is a UTC instant. Do not apply it to the
+             department-local companions (e.g. CurrentStatusTimestamp) -- those really are local wall time
+             and marking them UTC would shift them the other way.
+             </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Helpers.UtcDateTimeConverter.NormalizeToUtc(System.Object)">
+            <summary>
+            A JsonToken.Date comes back from the reader untouched, so whatever Kind the reader inferred
+            survives. Normalised the same way WriteJson does, otherwise a value only round-trips when
+            the reader happened to see a "Z".
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Hubs.EventingHub.SubscribeToDepartmentLink(System.Int32)">
+            <summary>
+            Joins the per-kind share groups of the other department for the kinds it shares toward the caller over an
+            enabled link — never the other department's own group, which carries all of its traffic. The groups carry the
+            other department's access epoch, so disabling, deleting or narrowing the link later strands this subscription.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Hubs.EventingHub.UnsubscribeToDepartmentLink(System.Int32)">
+            <summary>
+            Leaves the groups this connection joined for the link. Nothing is looked up: the link may be gone and the
+            epoch rotated since, and a connection that never subscribed has nothing to leave.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Hubs.EventingHub.ConnectionClosed">
+            <summary>
+            True when the connection closed while this call was running (SignalR does not wait for in-flight
+            calls before disconnecting). No server holds the connection any more, so the Redis backplane would
+            wait 30 seconds for a group ack that never comes and then throw.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Intake.ChatIntakeMessage">
+            <summary>A channel / group chat message that may be intake, read from a platform webhook the controller already verified.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Intake.ChatIntakeMessage.Address">
+            <summary>The chat's intake address (IntakeChannel.Address format for the platform).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Intake.ChatIntakeMessage.ProviderMessageId">
+            <summary>Stable per message across the platform's retries and event types (Slack message + app_mention share it).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Intake.ChatIntakeMessage.AddressesBot">
+            <summary>The message addresses the bot (mention, slash command, reply to the bot).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Intake.ChatIntakeMessage.Reply">
+            <summary>What the platform needs to answer in the same chat (acknowledgement).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Intake.ChatIntakeRouting">
+            <summary>
+            Which channel / group chat messages become intake (call-intake-and-ai-destinations-plan.md D3). Direct messages are never
+            read here: they keep today's chatbot path. The rule, for a chat the department linked as an intake channel:
+            <list type="bullet">
+            <item>a linked chat is intake-only: every top-level human message in it is intake, with or without a mention;</item>
+            <item>a thread reply (Slack thread, Telegram reply to someone else) is intake only when it addresses the bot, so people
+            discussing a request under it do not create more calls;</item>
+            <item>bot, edited, joined/left and other system messages are ignored;</item>
+            <item>platforms that only deliver messages that address the bot in channels (Teams, Google Chat spaces, Discord slash
+            commands, Telegram groups with privacy mode on) therefore need the mention or command there.</item>
+            </list>
+            Unlinked chats are ignored exactly as before (the caller falls through to its existing handling).
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.Slack(Newtonsoft.Json.Linq.JObject)">
+            <summary>Slack Events API callback: a message (or app_mention) in a public or private channel.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.Teams(Newtonsoft.Json.Linq.JObject)">
+            <summary>Bot Framework activity: a message in a team channel or group chat (Teams delivers only those that mention the bot).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.Telegram(Newtonsoft.Json.Linq.JObject)">
+            <summary>Telegram update: a group / supergroup message or a channel post.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.Discord(Newtonsoft.Json.Linq.JObject)">
+            <summary>Discord interaction: the /resgrid (or /intake) slash command used in a server channel.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.GoogleChat(Newtonsoft.Json.Linq.JObject)">
+            <summary>Google Chat event: a message in a space or group chat (the app receives those that mention it).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.TelegramBotId(System.String)">
+            <summary>The bot's numeric id: the part of its token before the colon ("123456789:AA…"), or null.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Intake.ChatIntakeRouting.TelegramEntityAddressesBot(Newtonsoft.Json.Linq.JToken,System.String,System.String,System.String)">
+            <summary>
+            Whether one message entity addresses this bot: a mention (@name), a text mention of its id, or a bot command with no
+            "@name" suffix or with this bot's name. With no configured username, a name only counts when it is a bot's (Telegram bot
+            usernames end in "bot"), so "@anotheruser" never does.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Middleware.ResgridAuthenticationEvents.OnAuthenticationFailed">
+            <summary>
+            Gets or sets the on authentication failed.
+            </summary>
+            <value>The on authentication failed.</value>
+        </member>
+        <member name="P:Resgrid.Web.Services.Middleware.ResgridAuthenticationEvents.OnValidateCredentials">
+            <summary>
+            Gets or sets the on validate credentials.
+            </summary>
+            <value>The on validate credentials.</value>
+        </member>
+        <member name="M:Resgrid.Web.Services.Middleware.ResgridAuthenticationEvents.AuthenticationFailed(Resgrid.Web.Services.Middleware.AuthenticationFailedContext)">
+            <summary>
+            Authentications the failed.
+            </summary>
+            <param name="context">The context.</param>
+            <returns>Task.</returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Middleware.ResgridAuthenticationEvents.ValidateCredentials(Resgrid.Web.Services.Middleware.ValidateCredentialsContext)">
+            <summary>
+            Validates the credentials.
+            </summary>
+            <param name="context">The context.</param>
+            <returns>Task.</returns>
+        </member>
+        <member name="T:Resgrid.Web.Services.Middleware.DepartmentApiKeyAuthHandler">
+             <summary>
+             Authenticates requests that carry a department API key in the X-Resgrid-ApiKey header. The scheme only runs on
+             v4 actions marked with <see cref="T:Resgrid.Web.Services.Attributes.DepartmentApiKeyScopeAttribute"/>, so a key cannot reach any other
+             endpoint, and the attribute's policy requires the key to hold that action's scope.
+            
+             The principal is department-scoped: PrimaryGroupSid is the key's department, and PrimarySid is the department's
+             managing user, so per-user checks in the existing actions evaluate as the department owner (narrowed by the scope).
+             It is never a service account: the cross-department behaviour of the system key does not apply. It carries only the
+             resource claims its scopes need, one scope claim per scope, and the key id.
+             </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Middleware.DepartmentApiKeyAuthHandler.ResourceClaimsFor(System.String)">
+            <summary>The resource claims the existing policies on a scope's endpoints require.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Middleware.DepartmentApiKeyAuthHandler.IsDepartmentApiKeyPrincipal(System.Security.Claims.ClaimsPrincipal)">
+            <summary>True when the principal (or one of its identities) came from a department API key.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Middleware.FeatureToggleUsageFlushService">
+            <summary>
+            Writes this host's feature flag evaluation counts to FeatureFlagUsages (and LastEvaluatedOn) every
+            <c>FeatureFlagsConfig.EvaluationFlushIntervalSeconds</c> and once more on shutdown; see <see cref="T:Resgrid.Services.FeatureToggleUsageFlusher"/>.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Middleware.SessionConnectionSweepService">
+            <summary>
+            Closes this host's SignalR connections whose session ended, locked or passed its idle deadline, every
+            <c>SessionSecurityConfig.ConnectionSweepIntervalSeconds</c> (passkey workbook section 12, slice 16). Invocations are
+            validated as they arrive; this stops a connection that only listens from receiving broadcasts after its session ends.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Middleware.SessionValidationHubFilter">
+            <summary>Revalidates user session state for every invocation on an open API SignalR connection.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Middleware.SessionValidationHubFilter.OnConnectedAsync(Microsoft.AspNetCore.SignalR.HubLifetimeContext,System.Func{Microsoft.AspNetCore.SignalR.HubLifetimeContext,System.Threading.Tasks.Task})">
+            <summary>
+            A connection with a user session joins that session's group, for events meant for it alone, and is tracked so the
+            sweep can close it once the session ends or locks (slice 16).
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Middleware.SessionValidationHubFilter.SessionIdOf(System.Security.Claims.ClaimsPrincipal)">
+            <summary>The tracked user session a connection belongs to; null for workloads and pre-session tokens.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Middleware.SessionValidationMiddleware">
+            <summary>
+            Enforces account-wide credential cutoffs and per-session revocation on every
+            authenticated user API request. Pre-feature tokens without a session claim remain
+            valid until their natural expiry unless the account has subsequently been revoked.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Middleware.SystemApiKeyAuthHandler">
+            <summary>
+            Authentication handler that validates requests bearing the X-Resgrid-SystemApiKey header.
+            Used by the SMTP Relay in hosted multi-department mode to bypass OAuth 2.0 entirely.
+            The handler creates a ClaimsPrincipal with full permissions across all departments.
+            Department scoping is achieved via the DepartmentId field on individual API request models.
+            Records (RMS) is the one exception to "full permissions": the principal gets Record_View only when a
+            department+purpose grant is configured, and never a mutating or restricted Record claim.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Middleware.SystemApiKeyAuthHandler.FixedTimeApiKeyEquals(System.String,System.String)">
+            <summary>
+            Performs a timing-safe comparison of two API key strings to prevent timing attacks.
+            Unlike string.Equals with Ordinal, this compares every byte regardless of where
+            the first mismatch occurs.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Middleware.ValidateCredentialsContext">
+            <summary>
+            Class ValidateCredentialsContext.
+            Implements the <see cref="!:Microsoft.AspNetCore.Authentication.ResultContext&lt;Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions&gt;" />
+            </summary>
+            <seealso cref="!:Microsoft.AspNetCore.Authentication.ResultContext&lt;Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions&gt;" />
+        </member>
+        <member name="P:Resgrid.Web.Services.Middleware.ValidateCredentialsContext.Principal">
+            <summary>
+            Gets or sets the <see cref="T:System.Security.Claims.ClaimsPrincipal" /> containing the user claims.
+            </summary>
+            <value>The principal.</value>
         </member>
         <member name="T:Resgrid.Web.Services.OidcTokenPruneService">
             <summary>

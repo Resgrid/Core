@@ -1,0 +1,134 @@
+{
+  "format": "resgrid-protocols",
+  "version": 2,
+  "exportedOn": "2026-11-28T00:00:00Z",
+  "set": {
+    "key": "lithium-ion-battery-starter",
+    "title": "Lithium-ion battery incident starter set",
+    "description": "Four site procedures written by Resgrid as a starting point for lithium-ion battery incidents: thermal runaway response with cooling and isolation, the re-ignition watch and damaged-battery quarantine, off-gas and vapour hazards, and storage and charging area checks. There is no consensus response standard yet: your site procedures, the battery or system maker's emergency response guide and your fire department govern.",
+    "publisher": "Resgrid",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "setVersion": "1.0"
+  },
+  "protocols": [
+    {
+      "code": "LIB-101",
+      "name": "Lithium-ion battery fire and thermal runaway",
+      "kind": "Procedure",
+      "tags": "lithium-ion,battery,thermal runaway,fire",
+      "description": "Responding to a lithium-ion battery that is overheating, venting or burning: devices, battery packs, vehicles and stored batteries. A battery energy storage system follows its own emergency response plan.",
+      "requiresAcknowledgment": true,
+      "reviewIntervalDays": 365,
+      "versionLabel": "1.0",
+      "content": {
+        "schema": 2,
+        "blocks": [
+          { "type": "paragraph", "key": "signs", "html": "<p>Thermal runaway is a cell heating itself faster than it can cool, and it spreads from cell to cell. Signs include swelling, hissing or popping, a sweet or chemical smell, white or grey vapour, sparks or jets of flame, and heat that keeps rising after the charger is unplugged.</p>" },
+          { "type": "steps", "key": "first", "title": "First actions", "items": [
+            { "key": "f1", "html": "<p>Raise the alarm and clear the area. Keep people upwind and well back from the vapour and smoke.</p>" },
+            { "key": "f2", "html": "<p>If it is safe, stop the charging and isolate the power at the charger or the breaker. Do not handle a battery that is hot, swelling or venting.</p>" },
+            { "key": "f3", "html": "<p>Close doors to hold the smoke and vapour in, and tell the fire department it is a lithium-ion battery, with its type and size if known.</p>" }
+          ] },
+          { "type": "steps", "key": "cool", "title": "Cooling and isolation", "items": [
+            { "key": "c1", "html": "<p>An extinguisher can knock down the flame but does not stop thermal runaway. Cool the battery and everything next to it with large amounts of water, for as long as your procedure or the fire department says.</p>" },
+            { "key": "c2", "html": "<p>Keep cooling the neighbouring cells, packs and racks so the runaway does not spread.</p>" },
+            { "key": "c3", "html": "<p>Move a small battery or device only if your procedure allows it, with tools and protective equipment, into a non-combustible container or a container of water kept for the purpose.</p>" },
+            { "key": "c4", "html": "<p>Keep the area cordoned off and controlled until the battery is cold and has been removed.</p>" }
+          ] },
+          { "type": "warning", "key": "vapour", "title": "Battery vapour can explode", "html": "<p>The vapour from a venting battery is flammable and toxic. In a room, container or vehicle it can build up and ignite all at once. Do not enter or open an enclosed space filled with vapour; wait for the fire department and its gas monitoring.</p>" },
+          { "type": "caution", "key": "reignite", "title": "It can start again", "html": "<p>A battery that looks out can reignite hours or days later. Start the re-ignition watch (LIB-102) before anyone leaves the scene.</p>" }
+        ]
+      }
+    },
+    {
+      "code": "LIB-102",
+      "name": "Battery re-ignition watch and quarantine",
+      "kind": "Procedure",
+      "tags": "lithium-ion,battery,re-ignition,fire watch,quarantine",
+      "description": "Watching a battery after a fire or overheating until it is cold, then quarantining it until a qualified contractor removes it.",
+      "requiresAcknowledgment": true,
+      "reviewIntervalDays": 365,
+      "versionLabel": "1.0",
+      "content": {
+        "schema": 2,
+        "blocks": [
+          { "type": "steps", "key": "watch", "title": "Re-ignition watch", "items": [
+            { "key": "w1", "html": "<p>Post a watch at a safe distance with a charged hose line or a suitable extinguisher and a way to raise the alarm.</p>" },
+            { "key": "w2", "html": "<p>Check the battery's temperature with a thermal imager at the interval your procedure sets, and record each reading with the time.</p>" },
+            { "key": "w3", "html": "<p>Start cooling again at once if the temperature rises or there is smoke, vapour, hissing or popping.</p>" },
+            { "key": "w4", "html": "<p>Keep the watch for the period your procedure or the fire department sets; large packs need far longer than small devices.</p>" }
+          ] },
+          { "type": "steps", "key": "quarantine", "title": "Quarantine and removal", "items": [
+            { "key": "q1", "html": "<p>Once the battery is cold, move it outdoors to the quarantine area, away from buildings, vehicles and combustibles, in a non-combustible container.</p>" },
+            { "key": "q2", "html": "<p>Label it as damaged with the date and time, and keep it out of the normal waste and recycling streams.</p>" },
+            { "key": "q3", "html": "<p>Hand it to a qualified battery or hazardous waste contractor and record the handover.</p>" }
+          ] },
+          { "type": "caution", "key": "evidence", "title": "Before it is removed", "html": "<p>Photograph the battery, the charger and the scene, and keep the charger and any packaging for the investigation.</p>" }
+        ]
+      }
+    },
+    {
+      "code": "LIB-103",
+      "name": "Battery off-gas and vapour hazards",
+      "kind": "Procedure",
+      "tags": "lithium-ion,battery,off-gas,toxic gas,energy storage",
+      "description": "Protecting responders and occupants from the flammable and toxic gases a failing lithium-ion battery gives off.",
+      "requiresAcknowledgment": true,
+      "reviewIntervalDays": 365,
+      "versionLabel": "1.0",
+      "content": {
+        "schema": 2,
+        "blocks": [
+          { "type": "paragraph", "key": "gases", "html": "<p>A failing battery can give off hydrogen, carbon monoxide, hydrocarbons and hydrogen fluoride, among other gases. The mix depends on the battery, and some of these gases cannot be seen or smelled.</p>" },
+          { "type": "steps", "key": "protect", "title": "Protecting people", "items": [
+            { "key": "p1", "html": "<p>Approach from upwind and uphill. Anyone in the smoke or vapour wears self-contained breathing apparatus and full protective clothing.</p>" },
+            { "key": "p2", "html": "<p>Monitor the air with the instruments you have (combustible gas, carbon monoxide and, where available, hydrogen fluoride) before and during any entry.</p>" },
+            { "key": "p3", "html": "<p>Ventilate only as the incident commander directs; moving air can carry the vapour toward an ignition source or toward people.</p>" },
+            { "key": "p4", "html": "<p>Shelter in place or evacuate the downwind areas as the plume requires.</p>" }
+          ] },
+          { "type": "steps", "key": "after", "title": "After the incident", "items": [
+            { "key": "a1", "html": "<p>Decontaminate protective clothing and equipment that was in the smoke; battery residue can be corrosive.</p>" },
+            { "key": "a2", "html": "<p>Record who was exposed, for how long, and the readings taken.</p>" }
+          ] },
+          { "type": "warning", "key": "ess", "title": "Battery energy storage systems", "html": "<p>Do not open the doors of a battery energy storage container or room that is in alarm or venting. Follow the system's emergency response plan and the maker's guidance, and wait for the fire department.</p>" }
+        ]
+      }
+    },
+    {
+      "code": "LIB-104",
+      "name": "Battery storage and charging area checks",
+      "kind": "Procedure",
+      "tags": "lithium-ion,battery,charging,storage,inspection",
+      "description": "A periodic walk-through of the places where lithium-ion batteries are stored and charged.",
+      "requiresAcknowledgment": false,
+      "reviewIntervalDays": 365,
+      "versionLabel": "1.0",
+      "content": {
+        "schema": 2,
+        "blocks": [
+          { "type": "steps", "key": "charging", "title": "Charging areas", "items": [
+            { "key": "c1", "html": "<p>Chargers are the maker's or approved for the battery, in good condition, and plugged into a fixed outlet rather than an extension cord or power strip, unless the site allows one.</p>" },
+            { "key": "c2", "html": "<p>Batteries on charge are not damaged, swollen, hot or leaking.</p>" },
+            { "key": "c3", "html": "<p>Charging stations are away from exits, escape routes and combustible storage, with the spacing the site sets.</p>" },
+            { "key": "c4", "html": "<p>Charging outside working hours happens only where the site procedure allows it.</p>" }
+          ] },
+          { "type": "steps", "key": "storage", "title": "Storage areas", "items": [
+            { "key": "s1", "html": "<p>Stored batteries are kept at the charge level and in the packaging the maker or the site sets, away from heat and combustibles.</p>" },
+            { "key": "s2", "html": "<p>Damaged or recalled batteries are in the quarantine container and labelled, not with good stock.</p>" },
+            { "key": "s3", "html": "<p>The quantity stored is within the limit set for the area.</p>" }
+          ] },
+          { "type": "table", "key": "protection", "title": "Fire protection in the area", "headerRow": true, "rows": [
+            [ "Item", "Check" ],
+            [ "Detection", "Smoke or heat detection covers the area and is in service" ],
+            [ "Sprinklers or suppression", "In service, with storage kept clear of the heads" ],
+            [ "Extinguishers", "Present, charged and of the type the site chose for battery areas" ],
+            [ "Quarantine container", "Available, with the tools to move a battery safely" ],
+            [ "Signs and plans", "Signs posted; the emergency response plan for any energy storage system is at hand" ]
+          ] },
+          { "type": "caution", "key": "report", "title": "Report and fix", "html": "<p>Take any battery or charger that fails a check out of use, and record the finding and who fixed it.</p>" }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="FireProtection" xml:space="preserve"><value>Brandschutz</value></data>
+  <data name="Board" xml:space="preserve"><value>Übersicht</value></data>
+  <data name="BoardSubtitle" xml:space="preserve"><value>Außer Betrieb befindliche Brandschutzanlagen und laufende Brandwachen</value></data>
+  <data name="Impairments" xml:space="preserve"><value>Außerbetriebnahmen</value></data>
+  <data name="ImpairmentsSubtitle" xml:space="preserve"><value>Brandschutzanlagen außer Betrieb, mit Außerbetriebszeit, Anhängern und Benachrichtigungen</value></data>
+  <data name="Watches" xml:space="preserve"><value>Brandwachen</value></data>
+  <data name="WatchesSubtitle" xml:space="preserve"><value>Brandwachen mit getakteten Rundgängen nach Heißarbeiten, während Außerbetriebnahmen und in Bereitschaft</value></data>
+  <data name="WatchTypes" xml:space="preserve"><value>Wachtypen</value></data>
+  <data name="WatchTypesSubtitle" xml:space="preserve"><value>Vorlagen für Dauer, Nachüberwachung, Rundgangintervall und Eskalationsstufen</value></data>
+  <data name="WatchTypesHelp" xml:space="preserve"><value>Nach Heißarbeiten: NFPA 51B (2019) verlangt eine Brandwache von mindestens 60 Minuten nach Ende der Arbeiten; Versicherer wie FM Global fügen 3 Stunden Nachüberwachung hinzu. Eine Brandwache bei Außerbetriebnahme ist unbefristet: sie läuft, bis jemand sie beendet.</value></data>
+  <data name="CheckpointLabels" xml:space="preserve"><value>Kontrollpunkt-Etiketten</value></data>
+  <data name="CheckpointLabelsSubtitle" xml:space="preserve"><value>QR-Etiketten entlang einer Wachroute; das Scannen eines Etiketts belegt, dass der Wachposten vor Ort war</value></data>
+  <data name="CheckpointLabelsHelp" xml:space="preserve"><value>Drucken Sie die Etiketten aus und bringen Sie sie an jedem Kontrollpunkt an. Ein Etikett öffnet sich nur für angemeldete Mitglieder Ihrer Organisation.</value></data>
+  <data name="ActiveImpairments" xml:space="preserve"><value>Aktive Außerbetriebnahmen</value></data>
+  <data name="ImpairedSystems" xml:space="preserve"><value>Anlagen außer Betrieb</value></data>
+  <data name="OverThreshold" xml:space="preserve"><value>Über dem Schwellenwert</value></data>
+  <data name="OverdueWatches" xml:space="preserve"><value>Überfällige Brandwachen</value></data>
+  <data name="MyWatches" xml:space="preserve"><value>Meine Brandwachen</value></data>
+  <data name="RoundOverdue" xml:space="preserve"><value>Rundgang überfällig</value></data>
+  <data name="NextRoundDue" xml:space="preserve"><value>Nächster Rundgang fällig</value></data>
+  <data name="OpenImpairments" xml:space="preserve"><value>Offene Außerbetriebnahmen</value></data>
+  <data name="AllImpairments" xml:space="preserve"><value>Alle Außerbetriebnahmen</value></data>
+  <data name="NewImpairment" xml:space="preserve"><value>Neue Außerbetriebnahme</value></data>
+  <data name="EmergencyImpairment" xml:space="preserve"><value>Notfall-Außerbetriebnahme</value></data>
+  <data name="EditImpairment" xml:space="preserve"><value>Außerbetriebnahme bearbeiten</value></data>
+  <data name="NoOpenImpairments" xml:space="preserve"><value>Keine Brandschutzanlage ist außer Betrieb.</value></data>
+  <data name="NoImpairments" xml:space="preserve"><value>Keine Außerbetriebnahmen erfasst.</value></data>
+  <data name="Impairment" xml:space="preserve"><value>Außerbetriebnahme</value></data>
+  <data name="State" xml:space="preserve"><value>Status</value></data>
+  <data name="Systems" xml:space="preserve"><value>Anlagen</value></data>
+  <data name="OutOfService24h" xml:space="preserve"><value>Außer Betrieb (24 Std.)</value></data>
+  <data name="OutOfServiceTotal" xml:space="preserve"><value>Außer Betrieb insgesamt</value></data>
+  <data name="HoursValue" xml:space="preserve"><value>{0} Std.</value></data>
+  <data name="MinutesValue" xml:space="preserve"><value>{0} Min.</value></data>
+  <data name="MeasureRequired" xml:space="preserve"><value>Maßnahme erforderlich</value></data>
+  <data name="OverThresholdLabel" xml:space="preserve"><value>Über Schwellenwert</value></data>
+  <data name="ActiveWatches" xml:space="preserve"><value>Aktive Brandwachen</value></data>
+  <data name="AllWatches" xml:space="preserve"><value>Alle Brandwachen</value></data>
+  <data name="StartWatch" xml:space="preserve"><value>Brandwache starten</value></data>
+  <data name="StartWatchSubtitle" xml:space="preserve"><value>Eine eigenständige Brandwache; eine Brandwache nach Heißarbeiten starten Sie aus der Genehmigung</value></data>
+  <data name="NoActiveWatches" xml:space="preserve"><value>Es läuft keine Brandwache.</value></data>
+  <data name="NoWatches" xml:space="preserve"><value>Keine Brandwachen erfasst.</value></data>
+  <data name="Watch" xml:space="preserve"><value>Brandwache</value></data>
+  <data name="Watchers" xml:space="preserve"><value>Wachposten</value></data>
+  <data name="NoWatcher" xml:space="preserve"><value>Kein Wachposten</value></data>
+  <data name="MonitoringDone" xml:space="preserve"><value>Keine weiteren Rundgänge fällig</value></data>
+  <data name="ShowOpenOnly" xml:space="preserve"><value>Nur offene anzeigen</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Alle anzeigen</value></data>
+  <data name="Kind" xml:space="preserve"><value>Art</value></data>
+  <data name="TagNumber" xml:space="preserve"><value>Anhängernummer</value></data>
+  <data name="TagNumberHelp" xml:space="preserve"><value>Die Nummer des roten Anhängers oder der Versicherergenehmigung auf den Anhängern an jeder Absperrarmatur und jeder Feuerwehreinspeisung.</value></data>
+  <data name="StartedOn" xml:space="preserve"><value>Gestartet</value></data>
+  <data name="Previous" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Next" xml:space="preserve"><value>Weiter</value></data>
+  <data name="ImpairmentDetails" xml:space="preserve"><value>Außerbetriebnahme</value></data>
+  <data name="EmergencyHelp" xml:space="preserve"><value>Eine Notfall-Außerbetriebnahme gilt ab dem Speichern als außer Betrieb. Benachrichtigen Sie so bald wie möglich die Feuerwehr, die Alarmempfangsstelle und den Versicherer.</value></data>
+  <data name="Title" xml:space="preserve"><value>Titel</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Sprinklersteigleitung 2 für Ventilreparatur abgesperrt</value></data>
+  <data name="Area" xml:space="preserve"><value>Bereich</value></data>
+  <data name="AreaPlaceholder" xml:space="preserve"><value>Gebäude, Etage oder Zone</value></data>
+  <data name="Coordinator" xml:space="preserve"><value>Koordinator der Außerbetriebnahme</value></data>
+  <data name="CoordinatorHelp" xml:space="preserve"><value>Die Person, die für die Außerbetriebnahme verantwortlich ist, bis die Anlage wieder in Betrieb ist.</value></data>
+  <data name="PlannedStartOn" xml:space="preserve"><value>Geplanter Beginn</value></data>
+  <data name="ExpectedRestoreOn" xml:space="preserve"><value>Voraussichtliche Wiederinbetriebnahme</value></data>
+  <data name="ThresholdHours" xml:space="preserve"><value>Schwellenwert (Stunden in 24 Std.)</value></data>
+  <data name="ThresholdHelp" xml:space="preserve"><value>NFPA 25 verlangt eine Brandwache, eine Evakuierung oder eine andere genehmigte Maßnahme, wenn eine Anlage mehr als 10 Stunden innerhalb von 24 Stunden außer Betrieb ist. Verantwortliche und der Koordinator werden alarmiert, wenn die Summe diesen Wert erreicht.</value></data>
+  <data name="Precautions" xml:space="preserve"><value>Vorsichtsmaßnahmen</value></data>
+  <data name="StartNow" xml:space="preserve"><value>Jetzt außer Betrieb</value></data>
+  <data name="StartNowHelp" xml:space="preserve"><value>Startet die Außerbetriebszeit beim Speichern. Eine geplante Außerbetriebnahme wird dabei gleichzeitig von Ihnen freigegeben.</value></data>
+  <data name="SystemsOutOfService" xml:space="preserve"><value>Anlagen außer Betrieb</value></data>
+  <data name="SystemsHelp" xml:space="preserve"><value>Jede beeinträchtigte Anlage, so benannt wie vor Ort. Verknüpfen Sie das Inventarobjekt, wenn die Anlage im Inventar geführt wird.</value></data>
+  <data name="SystemType" xml:space="preserve"><value>Anlage</value></data>
+  <data name="SystemLabel" xml:space="preserve"><value>Bezeichnung vor Ort</value></data>
+  <data name="SystemLabelPlaceholder" xml:space="preserve"><value>Steigleitung 2, Zone 4 Nord</value></data>
+  <data name="InventoryAssetId" xml:space="preserve"><value>Inventarobjekt</value></data>
+  <data name="Save" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
+  <data name="NeedsMeasureAlert" xml:space="preserve"><value>In den letzten 24 Stunden {0} Std. außer Betrieb, über dem Schwellenwert von {1} Std., und es ist keine Maßnahme erfasst. Starten Sie eine Brandwache oder erfassen Sie eine andere Maßnahme.</value></data>
+  <data name="ReachesThresholdAt" xml:space="preserve"><value>Bleibt die Anlage außer Betrieb, erreicht diese Außerbetriebnahme ihren Schwellenwert um {0}.</value></data>
+  <data name="Authorized" xml:space="preserve"><value>Freigegeben</value></data>
+  <data name="NotYet" xml:space="preserve"><value>Noch nicht</value></data>
+  <data name="RestoredOn" xml:space="preserve"><value>Wieder in Betrieb</value></data>
+  <data name="RestorationTested" xml:space="preserve"><value>geprüft</value></data>
+  <data name="Measure" xml:space="preserve"><value>Maßnahme</value></data>
+  <data name="FireWatch" xml:space="preserve"><value>Brandwache</value></data>
+  <data name="StartImpairmentWatch" xml:space="preserve"><value>Brandwache für Außerbetriebnahme starten</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>Arbeitsauftrag</value></data>
+  <data name="OpenWorkOrder" xml:space="preserve"><value>Arbeitsauftrag öffnen</value></data>
+  <data name="CreateRepairWorkOrder" xml:space="preserve"><value>Reparaturauftrag erstellen</value></data>
+  <data name="RepairWorkOrderTitle" xml:space="preserve"><value>Brandschutz wiederherstellen: {0}</value></data>
+  <data name="Authorize" xml:space="preserve"><value>Freigeben</value></data>
+  <data name="TakeOutOfService" xml:space="preserve"><value>Außer Betrieb nehmen</value></data>
+  <data name="ResumeImpairment" xml:space="preserve"><value>Wieder außer Betrieb</value></data>
+  <data name="Suspend" xml:space="preserve"><value>Vorübergehend wieder in Betrieb</value></data>
+  <data name="SuspendHelp" xml:space="preserve"><value>Die Anlage ist zwischen Arbeitsabschnitten wieder in Betrieb; die Außerbetriebszeit stoppt, bis Sie sie erneut außer Betrieb nehmen.</value></data>
+  <data name="RestorationTestedCheck" xml:space="preserve"><value>Prüfungen nach Wiederinbetriebnahme durchgeführt</value></data>
+  <data name="Restore" xml:space="preserve"><value>Wieder in Betrieb nehmen</value></data>
+  <data name="CancelImpairment" xml:space="preserve"><value>Außerbetriebnahme abbrechen</value></data>
+  <data name="RecordMeasure" xml:space="preserve"><value>Maßnahme umgesetzt</value></data>
+  <data name="Asset" xml:space="preserve"><value>Inventarobjekt</value></data>
+  <data name="OutOfServicePeriods" xml:space="preserve"><value>Außerbetriebszeiträume</value></data>
+  <data name="NotStarted" xml:space="preserve"><value>Noch nicht außer Betrieb.</value></data>
+  <data name="Ongoing" xml:space="preserve"><value>laufend</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Benachrichtigungen</value></data>
+  <data name="NotificationsHelp" xml:space="preserve"><value>Informieren Sie die Feuerwehr, die Alarmempfangsstelle, den Versicherer und die Betroffenen, wenn die Anlage abgeschaltet und wenn sie wieder in Betrieb genommen wird.</value></data>
+  <data name="Party" xml:space="preserve"><value>Wer</value></data>
+  <data name="Phase" xml:space="preserve"><value>Wann</value></data>
+  <data name="Method" xml:space="preserve"><value>Wie</value></data>
+  <data name="NotifiedOn" xml:space="preserve"><value>Benachrichtigt um</value></data>
+  <data name="ContactName" xml:space="preserve"><value>Kontakt</value></data>
+  <data name="Reference" xml:space="preserve"><value>Referenz</value></data>
+  <data name="RecordNotification" xml:space="preserve"><value>Benachrichtigung erfassen</value></data>
+  <data name="NotificationLog" xml:space="preserve"><value>Benachrichtigungsprotokoll</value></data>
+  <data name="ImpairmentWatchTitle" xml:space="preserve"><value>Brandwache bei Außerbetriebnahme: {0}</value></data>
+  <data name="PermitWatchTitle" xml:space="preserve"><value>Brandwache nach Heißarbeiten: {0}</value></data>
+  <data name="CallWatchTitle" xml:space="preserve"><value>Brandnachwache: Einsatz {0}</value></data>
+  <data name="NoWatchTypes" xml:space="preserve"><value>Noch keine Wachtypen. Fügen Sie die Vorlagen hinzu oder erstellen Sie einen.</value></data>
+  <data name="WatchType" xml:space="preserve"><value>Wachtyp</value></data>
+  <data name="TypeSummary" xml:space="preserve"><value>Brandwache {0} Min., Nachüberwachung {1} Min., Rundgänge alle {2} Min.</value></data>
+  <data name="TypeSummaryOpenEnded" xml:space="preserve"><value>unbefristet, Rundgänge alle {0} Min.</value></data>
+  <data name="TypeSummaryNoMonitoring" xml:space="preserve"><value>Brandwache {0} Min., Rundgänge alle {1} Min.</value></data>
+  <data name="ClockStartsAt" xml:space="preserve"><value>Beginn der Brandwache</value></data>
+  <data name="ClockStartsHelp" xml:space="preserve"><value>Wann die Heißarbeiten endeten oder die Brandwache begann. Leer bedeutet jetzt.</value></data>
+  <data name="HotWorkOperator" xml:space="preserve"><value>Ausführende Person der Heißarbeiten</value></data>
+  <data name="OperatorHelp" xml:space="preserve"><value>Die Person, die die Heißarbeiten ausführt, kann nicht Wachposten sein.</value></data>
+  <data name="None" xml:space="preserve"><value>Keine</value></data>
+  <data name="WatchersHelp" xml:space="preserve"><value>Halten Sie Ctrl oder Cmd gedrückt, um mehrere auszuwählen. Jeder Wachposten nimmt die Brandwache auf seinem Telefon oder hier an.</value></data>
+  <data name="Checkpoints" xml:space="preserve"><value>Kontrollpunkte</value></data>
+  <data name="NoCheckpointLabels" xml:space="preserve"><value>Noch keine Kontrollpunkt-Etiketten.</value></data>
+  <data name="CheckpointsHelp" xml:space="preserve"><value>Etikettierte Kontrollpunkte in Routenreihenfolge; der Wachposten scannt bei jedem Rundgang jeden davon.</value></data>
+  <data name="UnlabelledCheckpoints" xml:space="preserve"><value>Kontrollpunkte ohne Etikett</value></data>
+  <data name="UnlabelledCheckpointsHelp" xml:space="preserve"><value>Einer pro Zeile. Der Wachposten bestätigt diese manuell.</value></data>
+  <data name="RoundOverdueAlert" xml:space="preserve"><value>Der um {0} fällige Rundgang ist überfällig. Eskalationsstufe {1} wurde gesendet.</value></data>
+  <data name="PendingAssignment" xml:space="preserve"><value>Sie sind dieser Brandwache zugewiesen.</value></data>
+  <data name="AcceptWatch" xml:space="preserve"><value>Brandwache annehmen</value></data>
+  <data name="RecordRound" xml:space="preserve"><value>Einen Rundgang erfassen</value></data>
+  <data name="RoundCheckpointsHelp" xml:space="preserve"><value>Haken Sie jeden geprüften Kontrollpunkt ab oder geben Sie die gescannten Codes ein.</value></data>
+  <data name="ScannedCodes" xml:space="preserve"><value>Gescannte Etikettcodes</value></data>
+  <data name="ScannedCodesHelp" xml:space="preserve"><value>Die unter den QR-Codes gedruckten Codes, durch Leerzeichen getrennt.</value></data>
+  <data name="ScanRequiredHelp" xml:space="preserve"><value>Bei diesem Wachtyp muss bei jedem Rundgang jeder etikettierte Kontrollpunkt gescannt werden.</value></data>
+  <data name="ObservationAllClear" xml:space="preserve"><value>Alles in Ordnung</value></data>
+  <data name="ObservationIssueFound" xml:space="preserve"><value>Problem festgestellt</value></data>
+  <data name="RecordRoundButton" xml:space="preserve"><value>Rundgang erfassen</value></data>
+  <data name="RoundLog" xml:space="preserve"><value>Rundgangprotokoll</value></data>
+  <data name="NoRounds" xml:space="preserve"><value>Noch keine Rundgänge erfasst.</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Fällig</value></data>
+  <data name="PerformedOn" xml:space="preserve"><value>Erledigt</value></data>
+  <data name="PerformedBy" xml:space="preserve"><value>Von</value></data>
+  <data name="RoundMethod" xml:space="preserve"><value>Methode</value></data>
+  <data name="Observation" xml:space="preserve"><value>Beobachtung</value></data>
+  <data name="Late" xml:space="preserve"><value>Verspätet</value></data>
+  <data name="RecordedOffline" xml:space="preserve"><value>Offline erfasst</value></data>
+  <data name="WatchLog" xml:space="preserve"><value>Wachprotokoll</value></data>
+  <data name="StepValue" xml:space="preserve"><value>Stufe {0}</value></data>
+  <data name="RecipientsValue" xml:space="preserve"><value>{0} benachrichtigt</value></data>
+  <data name="WatchDetails" xml:space="preserve"><value>Brandwache</value></data>
+  <data name="Source" xml:space="preserve"><value>Gestartet aus</value></data>
+  <data name="OpenPermit" xml:space="preserve"><value>Genehmigung öffnen</value></data>
+  <data name="OpenImpairment" xml:space="preserve"><value>Außerbetriebnahme öffnen</value></data>
+  <data name="OpenCall" xml:space="preserve"><value>Einsatz öffnen</value></data>
+  <data name="WatchEndsAt" xml:space="preserve"><value>Ende der Brandwache</value></data>
+  <data name="OpenEnded" xml:space="preserve"><value>Unbefristet</value></data>
+  <data name="MonitoringEndsAt" xml:space="preserve"><value>Ende der Nachüberwachung</value></data>
+  <data name="RoundInterval" xml:space="preserve"><value>Rundgangintervall (Minuten)</value></data>
+  <data name="Rounds" xml:space="preserve"><value>Rundgänge</value></data>
+  <data name="MissedCount" xml:space="preserve"><value>{0} versäumt</value></data>
+  <data name="ClosedOn" xml:space="preserve"><value>Beendet</value></data>
+  <data name="CloseWatch" xml:space="preserve"><value>Brandwache beenden</value></data>
+  <data name="CloseAfterMonitoring" xml:space="preserve"><value>Die Brandwache kann beendet werden, wenn die Nachüberwachung endet.</value></data>
+  <data name="CancelWatch" xml:space="preserve"><value>Brandwache abbrechen</value></data>
+  <data name="Accepted" xml:space="preserve"><value>angenommen</value></data>
+  <data name="AwaitingAcceptance" xml:space="preserve"><value>wartet auf Annahme</value></data>
+  <data name="HandoverFrom" xml:space="preserve"><value>Übergabe von {0}</value></data>
+  <data name="Member" xml:space="preserve"><value>Mitglied</value></data>
+  <data name="HandOver" xml:space="preserve"><value>Übergeben</value></data>
+  <data name="AssignWatcher" xml:space="preserve"><value>Wachposten zuweisen</value></data>
+  <data name="AddPresets" xml:space="preserve"><value>Vorlagen hinzufügen</value></data>
+  <data name="AddPresetsHelp" xml:space="preserve"><value>Fügt die Wachtypen Nach Heißarbeiten, Außerbetriebnahme und Bereitschaft hinzu.</value></data>
+  <data name="NewWatchType" xml:space="preserve"><value>Neuer Wachtyp</value></data>
+  <data name="Name" xml:space="preserve"><value>Bezeichnung</value></data>
+  <data name="WatchMinutes" xml:space="preserve"><value>Brandwache (Minuten)</value></data>
+  <data name="WatchMinutesHelp" xml:space="preserve"><value>0 erzeugt eine unbefristete Brandwache, die läuft, bis sie beendet wird.</value></data>
+  <data name="MonitoringMinutes" xml:space="preserve"><value>Nachüberwachung (Minuten)</value></data>
+  <data name="MonitoringMinutesHelp" xml:space="preserve"><value>Weitere Rundgänge nach der Brandwache, bevor sie beendet werden kann.</value></data>
+  <data name="GraceMinutes" xml:space="preserve"><value>Toleranz (Minuten)</value></data>
+  <data name="GraceHelp" xml:space="preserve"><value>Wie viel später ein Rundgang erfolgen darf, bevor er als versäumt gilt.</value></data>
+  <data name="StepMinutes" xml:space="preserve"><value>Minuten zwischen Eskalationsstufen</value></data>
+  <data name="StepHelp" xml:space="preserve"><value>Jede weitere Stufe folgt mit diesem Abstand auf die vorherige, solange der Rundgang versäumt bleibt.</value></data>
+  <data name="RequireScan" xml:space="preserve"><value>Rundgänge müssen jeden etikettierten Kontrollpunkt scannen</value></data>
+  <data name="Active" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Yes" xml:space="preserve"><value>Ja</value></data>
+  <data name="No" xml:space="preserve"><value>Nein</value></data>
+  <data name="EscalationLadder" xml:space="preserve"><value>Eskalationsstufen</value></data>
+  <data name="EscalationHelp" xml:space="preserve"><value>Wird ein Rundgang versäumt, werden zuerst die Wachposten alarmiert, dann der Vorgesetzte, dann die Leitung oder Leitstelle, dann die Alarmierungsgruppe. Leere Stufen werden übersprungen.</value></data>
+  <data name="StepSupervisor" xml:space="preserve"><value>Stufe 2: Vorgesetzter</value></data>
+  <data name="SupervisorRole" xml:space="preserve"><value>Rolle des Vorgesetzten</value></data>
+  <data name="NoRole" xml:space="preserve"><value>Keine Rolle</value></data>
+  <data name="StepLead" xml:space="preserve"><value>Stufe 3: Leitung oder Leitstelle</value></data>
+  <data name="LeadGroup" xml:space="preserve"><value>Leitungsgruppe</value></data>
+  <data name="NoGroup" xml:space="preserve"><value>Keine Gruppe</value></data>
+  <data name="StepPage" xml:space="preserve"><value>Stufe 4: Alarmierungsgruppe</value></data>
+  <data name="EscalationChannelsHelp" xml:space="preserve"><value>Alarme werden über die Push-, SMS- und E-Mail-Einstellungen jedes Mitglieds gesendet.</value></data>
+  <data name="NewCheckpointLabel" xml:space="preserve"><value>Neues Kontrollpunkt-Etikett</value></data>
+  <data name="CheckpointPlaceholder" xml:space="preserve"><value>Tür Kesselraum</value></data>
+  <data name="CreateLabel" xml:space="preserve"><value>Etikett erstellen</value></data>
+  <data name="PrintLabels" xml:space="preserve"><value>Etiketten drucken</value></data>
+  <data name="QrAlt" xml:space="preserve"><value>QR-Code für Etikett</value></data>
+  <data name="Retired" xml:space="preserve"><value>Ausgemustert</value></data>
+  <data name="RetireLabel" xml:space="preserve"><value>Ausmustern</value></data>
+  <data name="ReadinessProHelp" xml:space="preserve"><value>Brandschutz ist Teil von Readiness Pro.</value></data>
+  <data name="ScanLabel" xml:space="preserve"><value>Etikett scannen</value></data>
+  <data name="LabelNotFound" xml:space="preserve"><value>Dieses Etikett ist in Ihrer Organisation nicht bekannt.</value></data>
+  <data name="LabelNoAccess" xml:space="preserve"><value>Melden Sie sich als Mitglied der Organisation des Etiketts an, um es zu öffnen.</value></data>
+  <data name="LabelRetired" xml:space="preserve"><value>Dieses Etikett wurde ausgemustert.</value></data>
+  <data name="LabelNoPage" xml:space="preserve"><value>Für dieses Etikett gibt es hier keine Seite. Scannen Sie es in der Resgrid-App.</value></data>
+  <data name="HotWork" xml:space="preserve"><value>Heißarbeiten</value></data>
+  <data name="WorkArea" xml:space="preserve"><value>Arbeitsbereich</value></data>
+  <data name="WorkAreaHelp" xml:space="preserve"><value>Wo auf dem Gelände die Heißarbeiten ausgeführt werden.</value></data>
+  <data name="PermitAuthorizer" xml:space="preserve"><value>Genehmigungsberechtigte Person</value></data>
+  <data name="WorkCompletedOn" xml:space="preserve"><value>Arbeiten abgeschlossen um</value></data>
+  <data name="RecordWorkCompleted" xml:space="preserve"><value>Abschluss der Arbeiten erfassen</value></data>
+  <data name="RecordWorkCompletedHelp" xml:space="preserve"><value>Die Brandwache nach Heißarbeiten beginnt ab diesem Zeitpunkt.</value></data>
+  <data name="PermitWatchNeedsModule" xml:space="preserve"><value>Brandwachen erfordern den Brandschutz von Readiness Pro.</value></data>
+  <data name="HotWorkWatchType" xml:space="preserve"><value>Brandwache für Heißarbeiten</value></data>
+  <data name="NotHotWork" xml:space="preserve"><value>Keine Heißarbeiten</value></data>
+  <data name="HotWorkWatchTypeHelp" xml:space="preserve"><value>Genehmigungen dieses Typs starten diese Brandwache, wenn die Arbeiten als abgeschlossen erfasst werden.</value></data>
+  <data name="AlertImpairmentTitle" xml:space="preserve"><value>Brandschutz-Außerbetriebnahme</value></data>
+  <data name="AlertImpairmentThreshold" xml:space="preserve"><value>{0}: in den letzten 24 Stunden {1} Std. außer Betrieb (Grenze {2} Std.). Eine Brandwache oder andere Maßnahme ist erforderlich.</value></data>
+  <data name="AlertImpairmentThresholdMeasured" xml:space="preserve"><value>{0}: in den letzten 24 Stunden {1} Std. außer Betrieb (Grenze {2} Std.). Eine Maßnahme ist erfasst; prüfen Sie, ob sie umgesetzt ist.</value></data>
+  <data name="AlertWatchTitle" xml:space="preserve"><value>Brandwache</value></data>
+  <data name="AlertWatchAssigned" xml:space="preserve"><value>Sie sind der Brandwache {0} zugewiesen. Öffnen Sie sie, um sie anzunehmen.</value></data>
+  <data name="AlertWatchHandover" xml:space="preserve"><value>Ein Wachposten übergibt Ihnen die Brandwache {0}. Öffnen Sie sie, um sie anzunehmen.</value></data>
+  <data name="AlertRoundMissedWatcher" xml:space="preserve"><value>Brandwache {0}: Der um {1} fällige Rundgang ist überfällig. Erfassen Sie ihn jetzt.</value></data>
+  <data name="AlertRoundMissedEscalation" xml:space="preserve"><value>Brandwache {0}: Der um {1} fällige Rundgang wurde versäumt (Eskalationsstufe {2}). Sehen Sie nach dem Wachposten.</value></data>
+  <data name="AlertWatchIssue" xml:space="preserve"><value>Brandwache {0}: Der Wachposten hat bei einem Rundgang ein Problem gemeldet.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Die Anfrage konnte nicht abgeschlossen werden.</value></data>
+  <data name="ErrorAlreadyWatcher" xml:space="preserve"><value>Dieses Mitglied ist bereits Wachposten dieser Brandwache.</value></data>
+  <data name="ErrorCaptionRequired" xml:space="preserve"><value>Ein Kontrollpunkt-Etikett benötigt eine Beschriftung.</value></data>
+  <data name="ErrorChangedSinceLoaded" xml:space="preserve"><value>Dies wurde geändert, seit Sie es geöffnet haben. Laden Sie neu und versuchen Sie es erneut.</value></data>
+  <data name="ErrorCheckpointNotOnWatch" xml:space="preserve"><value>Keines der gescannten Etiketten ist ein Kontrollpunkt dieser Brandwache.</value></data>
+  <data name="ErrorFireProtectionUnavailable" xml:space="preserve"><value>Brandschutz ist für diese Organisation nicht aktiviert.</value></data>
+  <data name="ErrorFutureTime" xml:space="preserve"><value>Die Zeit darf nicht in der Zukunft liegen.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>Die Gruppe wurde nicht gefunden.</value></data>
+  <data name="ErrorImpairmentClosed" xml:space="preserve"><value>Die Außerbetriebnahme ist abgeschlossen.</value></data>
+  <data name="ErrorImpairmentNeedsSystem" xml:space="preserve"><value>Fügen Sie mindestens eine Anlage hinzu, die außer Betrieb ist.</value></data>
+  <data name="ErrorImpairmentNotActive" xml:space="preserve"><value>Die Außerbetriebnahme ist derzeit nicht aktiv.</value></data>
+  <data name="ErrorImpairmentNotAuthorized" xml:space="preserve"><value>Eine geplante Außerbetriebnahme muss vor Beginn freigegeben werden.</value></data>
+  <data name="ErrorImpairmentNotFound" xml:space="preserve"><value>Die Außerbetriebnahme wurde nicht gefunden.</value></data>
+  <data name="ErrorImpairmentNotPlanned" xml:space="preserve"><value>Dies ist nur bei einer geplanten Außerbetriebnahme möglich.</value></data>
+  <data name="ErrorImpairmentNotStartable" xml:space="preserve"><value>Die Anlagen können jetzt nicht außer Betrieb genommen werden.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Der Formularinhalt ist ungültig.</value></data>
+  <data name="ErrorLabelCodeUnavailable" xml:space="preserve"><value>Es konnte kein Etikettcode vergeben werden. Versuchen Sie es erneut.</value></data>
+  <data name="ErrorLabelNotFound" xml:space="preserve"><value>Das Etikett wurde nicht gefunden.</value></data>
+  <data name="ErrorMemberNotFound" xml:space="preserve"><value>Das Mitglied wurde in dieser Organisation nicht gefunden.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Sie sind kein aktives Mitglied dieser Organisation.</value></data>
+  <data name="ErrorNoPendingAssignment" xml:space="preserve"><value>Sie haben bei dieser Brandwache keine Zuweisung, die Sie annehmen können.</value></data>
+  <data name="ErrorNotWatcher" xml:space="preserve"><value>Dies kann nur ein Wachposten dieser Brandwache.</value></data>
+  <data name="ErrorOperatorCannotWatch" xml:space="preserve"><value>Die ausführende Person der Heißarbeiten kann nicht Wachposten sein.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Sie haben keine Berechtigung, den Brandschutz zu verwalten.</value></data>
+  <data name="ErrorPermitHasWatch" xml:space="preserve"><value>Diese Genehmigung hat bereits eine Brandwache.</value></data>
+  <data name="ErrorPermitNotFound" xml:space="preserve"><value>Die Genehmigung wurde nicht gefunden.</value></data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve"><value>Dafür ist Readiness Pro erforderlich.</value></data>
+  <data name="ErrorRestoreBeforeStart" xml:space="preserve"><value>Die voraussichtliche Wiederinbetriebnahme liegt vor dem geplanten Beginn.</value></data>
+  <data name="ErrorRoleNotFound" xml:space="preserve"><value>Die Rolle wurde nicht gefunden.</value></data>
+  <data name="ErrorScanRequired" xml:space="preserve"><value>Scannen Sie bei diesem Rundgang jeden etikettierten Kontrollpunkt.</value></data>
+  <data name="ErrorStartTimeInvalid" xml:space="preserve"><value>Der Beginn der Brandwache muss innerhalb der letzten 24 Stunden liegen und darf nicht in der Zukunft sein.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Ein Textfeld ist zu lang.</value></data>
+  <data name="ErrorThresholdInvalid" xml:space="preserve"><value>Der Schwellenwert muss größer als 0 und höchstens 24 Stunden sein.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>Zu viele Einträge in einer Anfrage.</value></data>
+  <data name="ErrorTooManyLabels" xml:space="preserve"><value>Dieser Eintrag hat bereits die maximal zulässige Anzahl an Etiketten.</value></data>
+  <data name="ErrorWatchClosed" xml:space="preserve"><value>Die Brandwache ist beendet.</value></data>
+  <data name="ErrorWatchNotFinished" xml:space="preserve"><value>Die Brandwache kann nicht vor Ende der Nachüberwachung beendet werden.</value></data>
+  <data name="ErrorWatchNotFound" xml:space="preserve"><value>Die Brandwache wurde nicht gefunden.</value></data>
+  <data name="ErrorWatchTypeNotFound" xml:space="preserve"><value>Der Wachtyp wurde nicht gefunden oder ist inaktiv.</value></data>
+  <data name="ErrorWatchTypeTimesInvalid" xml:space="preserve"><value>Prüfen Sie die Zeiten des Wachtyps: Rundgänge alle 5 bis 240 Minuten, Toleranz bis 60, Stufen 1 bis 120.</value></data>
+  <data name="ErrorWorkOrdersUnavailable" xml:space="preserve"><value>Arbeitsaufträge sind nicht verfügbar.</value></data>
+  <data name="ImpairmentKindPlanned" xml:space="preserve"><value>Geplant</value></data>
+  <data name="ImpairmentKindEmergency" xml:space="preserve"><value>Notfall</value></data>
+  <data name="ImpairmentStatePlanned" xml:space="preserve"><value>Geplant</value></data>
+  <data name="ImpairmentStateActive" xml:space="preserve"><value>Außer Betrieb</value></data>
+  <data name="ImpairmentStateSuspended" xml:space="preserve"><value>Vorübergehend wieder in Betrieb</value></data>
+  <data name="ImpairmentStateRestored" xml:space="preserve"><value>Wieder in Betrieb</value></data>
+  <data name="ImpairmentStateCancelled" xml:space="preserve"><value>Abgebrochen</value></data>
+  <data name="SystemSprinklerZone" xml:space="preserve"><value>Sprinklerbereich</value></data>
+  <data name="SystemSprinklerRiser" xml:space="preserve"><value>Sprinklersteigleitung</value></data>
+  <data name="SystemFireAlarm" xml:space="preserve"><value>Brandmeldeanlage</value></data>
+  <data name="SystemFirePump" xml:space="preserve"><value>Feuerlöschpumpe</value></data>
+  <data name="SystemStandpipe" xml:space="preserve"><value>Löschwassersteigleitung</value></data>
+  <data name="SystemSpecialSuppression" xml:space="preserve"><value>Sonderlöschanlage</value></data>
+  <data name="SystemDetection" xml:space="preserve"><value>Branderkennung</value></data>
+  <data name="SystemFireDoors" xml:space="preserve"><value>Brandschutztüren</value></data>
+  <data name="SystemWaterSupply" xml:space="preserve"><value>Löschwasserversorgung</value></data>
+  <data name="SystemOther" xml:space="preserve"><value>Sonstige</value></data>
+  <data name="MeasureNone" xml:space="preserve"><value>Keine erfasst</value></data>
+  <data name="MeasureFireWatch" xml:space="preserve"><value>Brandwache</value></data>
+  <data name="MeasureEvacuation" xml:space="preserve"><value>Evakuierung</value></data>
+  <data name="MeasureOtherApproved" xml:space="preserve"><value>Andere genehmigte Maßnahme</value></data>
+  <data name="PrecautionHotWorkProhibited" xml:space="preserve"><value>Heißarbeiten im Bereich verboten</value></data>
+  <data name="PrecautionExtraExtinguishers" xml:space="preserve"><value>Zusätzliche Feuerlöscher bereitgestellt</value></data>
+  <data name="PrecautionStandbyHose" xml:space="preserve"><value>Schlauchleitung in Bereitschaft</value></data>
+  <data name="PrecautionOccupantsNotified" xml:space="preserve"><value>Gebäudenutzer informiert</value></data>
+  <data name="PrecautionAreaPatrolled" xml:space="preserve"><value>Bereich bestreift</value></data>
+  <data name="PrecautionValvesTagged" xml:space="preserve"><value>Ventile und Anschlüsse gekennzeichnet</value></data>
+  <data name="PrecautionCombustiblesLimited" xml:space="preserve"><value>Brennbare Stoffe begrenzt</value></data>
+  <data name="PartyFireDepartment" xml:space="preserve"><value>Feuerwehr oder AHJ</value></data>
+  <data name="PartyInsurer" xml:space="preserve"><value>Versicherer</value></data>
+  <data name="PartyAlarmMonitoring" xml:space="preserve"><value>Alarmempfangsstelle</value></data>
+  <data name="PartyInternal" xml:space="preserve"><value>Intern (Leitung, Sicherheit)</value></data>
+  <data name="PartyOccupants" xml:space="preserve"><value>Gebäudenutzer</value></data>
+  <data name="PhaseShutOff" xml:space="preserve"><value>Abschaltung</value></data>
+  <data name="PhaseRestoration" xml:space="preserve"><value>Wiederinbetriebnahme</value></data>
+  <data name="MethodPhone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="MethodEmail" xml:space="preserve"><value>E-Mail</value></data>
+  <data name="MethodInPerson" xml:space="preserve"><value>Persönlich</value></data>
+  <data name="MethodPortal" xml:space="preserve"><value>Onlineportal</value></data>
+  <data name="MethodRadio" xml:space="preserve"><value>Funk</value></data>
+  <data name="MethodOther" xml:space="preserve"><value>Sonstige</value></data>
+  <data name="WatchKindPostHotWork" xml:space="preserve"><value>Nach Heißarbeiten</value></data>
+  <data name="WatchKindImpairment" xml:space="preserve"><value>Außerbetriebnahme</value></data>
+  <data name="WatchKindStandby" xml:space="preserve"><value>Bereitschaft</value></data>
+  <data name="WatchSourceStandalone" xml:space="preserve"><value>Eigenständig</value></data>
+  <data name="WatchSourcePermit" xml:space="preserve"><value>Heißarbeitsgenehmigung</value></data>
+  <data name="WatchSourceImpairment" xml:space="preserve"><value>Außerbetriebnahme</value></data>
+  <data name="WatchSourceCall" xml:space="preserve"><value>Einsatz</value></data>
+  <data name="WatchStateActive" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="WatchStateClosed" xml:space="preserve"><value>Beendet</value></data>
+  <data name="WatchStateCancelled" xml:space="preserve"><value>Abgebrochen</value></data>
+  <data name="RoundMethodScan" xml:space="preserve"><value>Scannen</value></data>
+  <data name="RoundMethodGps" xml:space="preserve"><value>GPS</value></data>
+  <data name="RoundMethodAttestation" xml:space="preserve"><value>Bestätigung</value></data>
+  <data name="EventStarted" xml:space="preserve"><value>Brandwache gestartet</value></data>
+  <data name="EventRoundMissed" xml:space="preserve"><value>Rundgang versäumt</value></data>
+  <data name="EventEscalated" xml:space="preserve"><value>Eskalation gesendet</value></data>
+  <data name="EventHandoverOffered" xml:space="preserve"><value>Übergabe angeboten</value></data>
+  <data name="EventHandoverAccepted" xml:space="preserve"><value>Übergabe angenommen</value></data>
+  <data name="EventWatcherAssigned" xml:space="preserve"><value>Wachposten zugewiesen</value></data>
+  <data name="EventWatcherAccepted" xml:space="preserve"><value>Wachposten hat angenommen</value></data>
+  <data name="EventClosed" xml:space="preserve"><value>Brandwache beendet</value></data>
+  <data name="EventCancelled" xml:space="preserve"><value>Brandwache abgebrochen</value></data>
+  <data name="EventIssueReported" xml:space="preserve"><value>Problem gemeldet</value></data>
+  <data name="EvidencePdf" xml:space="preserve">
+    <value>Nachweis-PDF</value>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>CSV exportieren</value>
+  </data>
+  <data name="EvidenceReport" xml:space="preserve">
+    <value>Brandschutznachweis</value>
+  </data>
+  <data name="GeneratedAt" xml:space="preserve">
+    <value>Erstellt am {0}</value>
+  </data>
+  <data name="MrTitle" xml:space="preserve">
+    <value>ERT-Managementbericht</value>
+  </data>
+  <data name="MrChecks" xml:space="preserve">
+    <value>Bereitschaftsprüfungen</value>
+  </data>
+  <data name="MrChecksExpected" xml:space="preserve">
+    <value>Fällige Prüfungen</value>
+  </data>
+  <data name="MrChecksDone" xml:space="preserve">
+    <value>Erledigte Prüfungen</value>
+  </data>
+  <data name="MrChecksMissed" xml:space="preserve">
+    <value>Versäumte Prüfungen</value>
+  </data>
+  <data name="MrWorkOrders" xml:space="preserve">
+    <value>Arbeitsaufträge</value>
+  </data>
+  <data name="MrWorkOrdersOpen" xml:space="preserve">
+    <value>Offene Arbeitsaufträge</value>
+  </data>
+  <data name="MrWorkOrdersOverdue" xml:space="preserve">
+    <value>Überfällige Arbeitsaufträge</value>
+  </data>
+  <data name="MrPreventiveOnTime" xml:space="preserve">
+    <value>Vorbeugende Wartung pünktlich erledigt</value>
+  </data>
+  <data name="MrFireProtection" xml:space="preserve">
+    <value>Außerbetriebnahmen und Brandwachen</value>
+  </data>
+  <data name="MrImpairmentsOpened" xml:space="preserve">
+    <value>Begonnene Außerbetriebnahmen</value>
+  </data>
+  <data name="MrImpairmentsRestored" xml:space="preserve">
+    <value>Aufgehobene Außerbetriebnahmen</value>
+  </data>
+  <data name="MrWatchesClosed" xml:space="preserve">
+    <value>Beendete Brandwachen</value>
+  </data>
+  <data name="MrRoundsRecorded" xml:space="preserve">
+    <value>Erfasste Rundgänge</value>
+  </data>
+  <data name="MrRoundsMissed" xml:space="preserve">
+    <value>Versäumte Rundgänge</value>
+  </data>
+  <data name="MrEquipment" xml:space="preserve">
+    <value>Gerätewartung</value>
+  </data>
+  <data name="MrEquipmentDueSoon" xml:space="preserve">
+    <value>Wartung bald fällig</value>
+  </data>
+  <data name="MrEquipmentOverdue" xml:space="preserve">
+    <value>Wartung überfällig</value>
+  </data>
+  <data name="MrEquipmentFailed" xml:space="preserve">
+    <value>Nicht bestanden oder fehlend</value>
+  </data>
+  <data name="MrFooter" xml:space="preserve">
+    <value>Nur Anzahlen. Namen und Details finden Sie in Resgrid. Ein Strich bedeutet, dass der Wert für Sie nicht verfügbar oder nicht aktiviert ist.</value>
+  </data>
+  <data name="IndustrialTemplateName" xml:space="preserve">
+    <value>Industrielle Gefahrenabwehr</value>
+  </data>
+  <data name="IndustrialTemplateDescription" xml:space="preserve">
+    <value>Brandschutz, Bereitschaftsprüfungen, Gerätewartung, Arbeitsaufträge und Zertifizierungen auf einer Seite.</value>
+  </data>
+  <data name="AddIndustrialDashboard" xml:space="preserve">
+    <value>Industrie-Dashboard hinzufügen</value>
+  </data>
+  <data name="IndustrialTemplateAdded" xml:space="preserve">
+    <value>Dashboard-Vorlage hinzugefügt</value>
+  </data>
+</root>

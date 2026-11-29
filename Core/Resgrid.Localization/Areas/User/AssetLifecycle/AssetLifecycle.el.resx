@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="EquipmentService" xml:space="preserve"><value>Συντήρηση εξοπλισμού</value></data>
+  <data name="IndexSubtitle" xml:space="preserve"><value>Απαιτήσεις συντήρησης και προθεσμίες για πυροσβεστήρες και άλλο εξοπλισμό πυροπροστασίας της εγκατάστασης</value></data>
+  <data name="Classes" xml:space="preserve"><value>Κατηγορίες εξοπλισμού</value></data>
+  <data name="NoClasses" xml:space="preserve"><value>Δεν υπάρχουν ακόμη κατηγορίες εξοπλισμού. Προσθέστε μία από προεπιλογή.</value></data>
+  <data name="AddClass" xml:space="preserve"><value>Προσθήκη κατηγορίας εξοπλισμού</value></data>
+  <data name="Preset" xml:space="preserve"><value>Προεπιλογή</value></data>
+  <data name="InventoryItems" xml:space="preserve"><value>Είδη αποθέματος</value></data>
+  <data name="InventoryItemsHelp" xml:space="preserve"><value>Κάθε πάγιο με σειριακό αριθμό από αυτά τα είδη ανήκει στην κατηγορία. Κρατήστε πατημένο το Ctrl ή το Cmd για να επιλέξετε πολλά.</value></data>
+  <data name="ItemCount" xml:space="preserve"><value>{0} είδη</value></data>
+  <data name="RequirementCount" xml:space="preserve"><value>{0} απαιτήσεις</value></data>
+  <data name="ItemCountOne" xml:space="preserve"><value>{0} είδος</value></data>
+  <data name="RequirementCountOne" xml:space="preserve"><value>{0} απαίτηση</value></data>
+  <data name="DueList" xml:space="preserve"><value>Οφειλόμενα και εκπρόθεσμα</value></data>
+  <data name="NothingDue" xml:space="preserve"><value>Τίποτα δεν είναι οφειλόμενο, εκπρόθεσμο ή αποτυχημένο.</value></data>
+  <data name="DueHelp" xml:space="preserve"><value>Μια απαίτηση μετρά για ένα πάγιο μόνο αφού κάποιος επιβεβαιώσει ότι ισχύει· οι μη επιβεβαιωμένες απαιτήσεις δεν εμφανίζονται ποτέ ως οφειλόμενες.</value></data>
+  <data name="Asset" xml:space="preserve"><value>Πάγιο</value></data>
+  <data name="Assets" xml:space="preserve"><value>Πάγια</value></data>
+  <data name="Location" xml:space="preserve"><value>Τοποθεσία</value></data>
+  <data name="Requirement" xml:space="preserve"><value>Απαίτηση</value></data>
+  <data name="Requirements" xml:space="preserve"><value>Απαιτήσεις συντήρησης</value></data>
+  <data name="NextDue" xml:space="preserve"><value>Επόμενη προθεσμία</value></data>
+  <data name="Status" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="Truncated" xml:space="preserve"><value>Εμφανίζονται μόνο τα πρώτα 2000 πάγια.</value></data>
+  <data name="Register" xml:space="preserve"><value>Μητρώο εξοπλισμού (CSV)</value></data>
+  <data name="NoAssets" xml:space="preserve"><value>Δεν υπάρχουν ακόμη πάγια με σειριακό αριθμό από αυτά τα είδη.</value></data>
+  <data name="Select" xml:space="preserve"><value>Επιλογή</value></data>
+  <data name="Unconfirmed" xml:space="preserve"><value>Μη επιβεβαιωμένο</value></data>
+  <data name="NotApplicable" xml:space="preserve"><value>Δεν ισχύει</value></data>
+  <data name="NoDateYet" xml:space="preserve"><value>Χωρίς ημερομηνία ακόμη</value></data>
+  <data name="ConfirmFor" xml:space="preserve"><value>Επιβεβαίωση για τα επιλεγμένα πάγια:</value></data>
+  <data name="Applies" xml:space="preserve"><value>Ισχύει</value></data>
+  <data name="AnchorOn" xml:space="preserve"><value>Κατασκευή ή τελευταία δοκιμή</value></data>
+  <data name="LastServiceOn" xml:space="preserve"><value>Τελευταία συντήρηση</value></data>
+  <data name="ConfirmSelected" xml:space="preserve"><value>Επιβεβαίωση</value></data>
+  <data name="ConfirmHelp" xml:space="preserve"><value>Χρησιμοποιήστε την ημερομηνία στην ετικέτα ή την καρτέλα. Ένας κύκλος από την κατασκευή (όπως μια υδροστατική δοκιμή) χρειάζεται την ημερομηνία κατασκευής ή τελευταίας δοκιμής.</value></data>
+  <data name="ContractorImport" xml:space="preserve"><value>Εισαγωγή συντηρήσεων εξωτερικού συνεργάτη</value></data>
+  <data name="ImportHelp" xml:space="preserve"><value>Ένα αρχείο CSV με γραμμή κεφαλίδας: asset (ετικέτα ή σειριακός αριθμός), service (κωδικός απαίτησης), date (yyyy-mm-dd), result (pass, fail, serviced, replaced, missing), vendor, technician, tag number. Ελέγξτε πρώτα την προεπισκόπηση και μετά εισαγάγετε τις έγκυρες γραμμές.</value></data>
+  <data name="ImportFile" xml:space="preserve"><value>Αρχείο CSV</value></data>
+  <data name="ImportPaste" xml:space="preserve"><value>Ή επικολλήστε τις γραμμές</value></data>
+  <data name="ImportPreview" xml:space="preserve"><value>Προεπισκόπηση</value></data>
+  <data name="ImportCommit" xml:space="preserve"><value>Εισαγωγή {0} γραμμών</value></data>
+  <data name="ImportSummary" xml:space="preserve"><value>{0} γραμμές έτοιμες, {1} με προβλήματα.</value></data>
+  <data name="Line" xml:space="preserve"><value>Γραμμή</value></data>
+  <data name="PerformedOn" xml:space="preserve"><value>Εκτελέστηκε</value></data>
+  <data name="Result" xml:space="preserve"><value>Αποτέλεσμα</value></data>
+  <data name="Problem" xml:space="preserve"><value>Πρόβλημα</value></data>
+  <data name="StartRoute" xml:space="preserve"><value>Έναρξη διαδρομής</value></data>
+  <data name="RouteHelp" xml:space="preserve"><value>Ελέγξτε μία απαίτηση σε όλα τα πάγια αυτής της κατηγορίας σε μία τοποθεσία και καταγράψτε κάθε αποτέλεσμα σε μία συνεδρία.</value></data>
+  <data name="AllLocations" xml:space="preserve"><value>Όλες οι τοποθεσίες</value></data>
+  <data name="Every" xml:space="preserve"><value>κάθε {0} {1}</value></data>
+  <data name="EveryOneDays" xml:space="preserve"><value>κάθε μέρα</value></data>
+  <data name="EveryOneMonths" xml:space="preserve"><value>κάθε μήνα</value></data>
+  <data name="EveryOneYears" xml:space="preserve"><value>κάθε χρόνο</value></data>
+  <data name="Inactive" xml:space="preserve"><value>ανενεργή</value></data>
+  <data name="AddRequirement" xml:space="preserve"><value>Προσθήκη απαίτησης</value></data>
+  <data name="ClassSettings" xml:space="preserve"><value>Ρυθμίσεις κατηγορίας</value></data>
+  <data name="Name" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="Kind" xml:space="preserve"><value>Είδος</value></data>
+  <data name="Active" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="Save" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="Code" xml:space="preserve"><value>Κωδικός</value></data>
+  <data name="CodeHelp" xml:space="preserve"><value>Σύντομος κωδικός που χρησιμοποιεί η εισαγωγή του εξωτερικού συνεργάτη, όπως annual, 6-year ή hydro-5.</value></data>
+  <data name="Interval" xml:space="preserve"><value>Διάστημα</value></data>
+  <data name="Basis" xml:space="preserve"><value>Προθεσμία από</value></data>
+  <data name="Performer" xml:space="preserve"><value>Εκτελείται από</value></data>
+  <data name="LeadDays" xml:space="preserve"><value>Ημέρες ειδοποίησης πριν από την προθεσμία</value></data>
+  <data name="AssetNotInAnyClass" xml:space="preserve"><value>Το είδος αυτού του παγίου δεν ανήκει σε καμία κατηγορία εξοπλισμού.</value></data>
+  <data name="ServiceHistory" xml:space="preserve"><value>Ιστορικό συντήρησης</value></data>
+  <data name="NoHistory" xml:space="preserve"><value>Δεν έχει καταγραφεί ακόμη συντήρηση.</value></data>
+  <data name="Vendor" xml:space="preserve"><value>Εταιρεία συντήρησης</value></data>
+  <data name="Technician" xml:space="preserve"><value>Τεχνικός</value></data>
+  <data name="TagNumber" xml:space="preserve"><value>Αριθμός καρτέλας</value></data>
+  <data name="Source" xml:space="preserve"><value>Προέλευση</value></data>
+  <data name="WorkOrder" xml:space="preserve"><value>Εντολή εργασίας</value></data>
+  <data name="RecordService" xml:space="preserve"><value>Καταγραφή συντήρησης</value></data>
+  <data name="Other" xml:space="preserve"><value>Άλλο</value></data>
+  <data name="CreateWorkOrderOnFail" xml:space="preserve"><value>Δημιουργία εντολής εργασίας σε αποτυχία ή απουσία</value></data>
+  <data name="Record" xml:space="preserve"><value>Καταγραφή</value></data>
+  <data name="Route" xml:space="preserve"><value>Διαδρομή</value></data>
+  <data name="RouteProgress" xml:space="preserve"><value>Καταγράφηκαν {0} από {1}, {2} απέτυχαν, {3} λείπουν</value></data>
+  <data name="RouteCompleted" xml:space="preserve"><value>Η διαδρομή ολοκληρώθηκε {0}.</value></data>
+  <data name="RouteRunHelp" xml:space="preserve"><value>Καταγράψτε κάθε πάγιο μόλις φτάσετε σε αυτό. Μια αποτυχία δεν δημιουργεί εδώ εντολή εργασίας· ανοίξτε το πάγιο για να δημιουργήσετε μία.</value></data>
+  <data name="Recorded" xml:space="preserve"><value>Καταγράφηκε</value></data>
+  <data name="CompleteRoute" xml:space="preserve"><value>Ολοκλήρωση διαδρομής</value></data>
+  <data name="ResultPass" xml:space="preserve"><value>Επιτυχία</value></data>
+  <data name="ResultFail" xml:space="preserve"><value>Αποτυχία</value></data>
+  <data name="ResultServiced" xml:space="preserve"><value>Συντηρήθηκε</value></data>
+  <data name="ResultReplaced" xml:space="preserve"><value>Αντικαταστάθηκε</value></data>
+  <data name="ResultRelocated" xml:space="preserve"><value>Μετακινήθηκε</value></data>
+  <data name="ResultMissing" xml:space="preserve"><value>Λείπει</value></data>
+  <data name="ResultNotApplicable" xml:space="preserve"><value>Δεν ισχύει</value></data>
+  <data name="StatusUnknown" xml:space="preserve"><value>Μη επιβεβαιωμένο</value></data>
+  <data name="StatusOk" xml:space="preserve"><value>Εντάξει</value></data>
+  <data name="StatusDueSoon" xml:space="preserve"><value>Λήγει σύντομα</value></data>
+  <data name="StatusOverdue" xml:space="preserve"><value>Εκπρόθεσμο</value></data>
+  <data name="StatusFailed" xml:space="preserve"><value>Απέτυχε</value></data>
+  <data name="KindExtinguisher" xml:space="preserve"><value>Φορητοί πυροσβεστήρες</value></data>
+  <data name="KindHoseCabinet" xml:space="preserve"><value>Πυροσβεστικές φωλιές και κατακόρυφοι σωλήνες</value></data>
+  <data name="KindFireDoor" xml:space="preserve"><value>Πυράντοχες πόρτες</value></data>
+  <data name="KindEmergencyLighting" xml:space="preserve"><value>Φωτισμός ασφαλείας</value></data>
+  <data name="KindEyewashShower" xml:space="preserve"><value>Πλυντήρια ματιών και ντους ασφαλείας</value></data>
+  <data name="KindAed" xml:space="preserve"><value>Απινιδωτές (AED)</value></data>
+  <data name="KindSpillKit" xml:space="preserve"><value>Κιτ αντιμετώπισης διαρροών</value></data>
+  <data name="KindGasDetector" xml:space="preserve"><value>Φορητοί ανιχνευτές αερίων</value></data>
+  <data name="KindScba" xml:space="preserve"><value>Αυτόνομες αναπνευστικές συσκευές</value></data>
+  <data name="KindOther" xml:space="preserve"><value>Άλλος εξοπλισμός</value></data>
+  <data name="UnitDays" xml:space="preserve"><value>ημέρες</value></data>
+  <data name="UnitMonths" xml:space="preserve"><value>μήνες</value></data>
+  <data name="UnitYears" xml:space="preserve"><value>έτη</value></data>
+  <data name="BasisFromLastService" xml:space="preserve"><value>Τελευταία συντήρηση</value></data>
+  <data name="BasisFromAnchor" xml:space="preserve"><value>Κατασκευή ή τελευταία δοκιμή (σταθερός κύκλος)</value></data>
+  <data name="PerformerMember" xml:space="preserve"><value>Μέλος</value></data>
+  <data name="PerformerContractor" xml:space="preserve"><value>Εξωτερικός συνεργάτης</value></data>
+  <data name="SourceManual" xml:space="preserve"><value>Καταχωρίστηκε</value></data>
+  <data name="SourceRoute" xml:space="preserve"><value>Διαδρομή</value></data>
+  <data name="SourceCsvImport" xml:space="preserve"><value>Εισαγωγή εξωτερικού συνεργάτη</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Δεν ήταν δυνατή η ολοκλήρωση του αιτήματος.</value></data>
+  <data name="ErrorAssetClassNotFound" xml:space="preserve"><value>Η κατηγορία εξοπλισμού δεν βρέθηκε.</value></data>
+  <data name="ErrorAssetNotFound" xml:space="preserve"><value>Το πάγιο δεν βρέθηκε.</value></data>
+  <data name="ErrorAssetNotInClass" xml:space="preserve"><value>Το πάγιο δεν ανήκει σε αυτή την κατηγορία εξοπλισμού.</value></data>
+  <data name="ErrorAssetAmbiguous" xml:space="preserve"><value>Περισσότερα από ένα πάγια έχουν αυτή την ετικέτα ή τον σειριακό αριθμό.</value></data>
+  <data name="ErrorFutureTime" xml:space="preserve"><value>Η ημερομηνία δεν μπορεί να είναι στο μέλλον.</value></data>
+  <data name="ErrorImportEmpty" xml:space="preserve"><value>Η εισαγωγή είναι κενή ή πολύ μεγάλη.</value></data>
+  <data name="ErrorImportHeaderInvalid" xml:space="preserve"><value>Η γραμμή κεφαλίδας πρέπει να έχει τις στήλες asset, service και date.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Το περιεχόμενο της φόρμας δεν είναι έγκυρο.</value></data>
+  <data name="ErrorMaintenanceUnavailable" xml:space="preserve"><value>Η συντήρηση δεν είναι ενεργοποιημένη για αυτό το τμήμα.</value></data>
+  <data name="ErrorPerformedOnInvalid" xml:space="preserve"><value>Η ημερομηνία συντήρησης λείπει ή δεν είναι έγκυρη.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Δεν έχετε δικαίωμα να το κάνετε αυτό.</value></data>
+  <data name="ErrorReadinessProRequired" xml:space="preserve"><value>Απαιτείται Readiness Pro.</value></data>
+  <data name="ErrorRequirementCodeTaken" xml:space="preserve"><value>Άλλη απαίτηση αυτής της κατηγορίας χρησιμοποιεί ήδη αυτόν τον κωδικό.</value></data>
+  <data name="ErrorRequirementNotFound" xml:space="preserve"><value>Η απαίτηση δεν βρέθηκε.</value></data>
+  <data name="ErrorResultInvalid" xml:space="preserve"><value>Το αποτέλεσμα δεν είναι ένα από τα pass, fail, serviced, replaced ή missing.</value></data>
+  <data name="ErrorRouteCompleted" xml:space="preserve"><value>Η διαδρομή έχει ήδη ολοκληρωθεί.</value></data>
+  <data name="ErrorRouteHasNoAssets" xml:space="preserve"><value>Δεν υπάρχουν πάγια αυτής της κατηγορίας σε αυτή την τοποθεσία.</value></data>
+  <data name="ErrorRouteNotFound" xml:space="preserve"><value>Η διαδρομή δεν βρέθηκε.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Ένα πεδίο κειμένου είναι πολύ μεγάλο.</value></data>
+  <data name="ErrorInventoryPermissionRequired" xml:space="preserve"><value>Δεν μπορείτε να δείτε αυτά τα είδη αποθέματος.</value></data>
+  <data name="ErrorInventoryOperationFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση του αποθέματος.</value></data>
+</root>

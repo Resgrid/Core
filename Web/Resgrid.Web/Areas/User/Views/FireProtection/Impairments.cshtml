@@ -1,0 +1,67 @@
+@model Resgrid.Web.Areas.User.Models.FireProtection.FireImpairmentListView
+@using Resgrid.Model.FireProtection
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> localizer
+@{
+    var time = DepartmentTime.From(ViewData);
+    ViewBag.Title = "Resgrid | " + localizer["Impairments"];
+    ViewData["FireSection"] = "Impairments";
+    ViewData["Title"] = localizer["Impairments"].Value;
+    ViewData["Subtitle"] = localizer["ImpairmentsSubtitle"].Value;
+    ViewData["FireError"] = TempData["FireProtectionError"] as string;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-title">
+            <h5>@(Model.Closed ? localizer["AllImpairments"] : localizer["OpenImpairments"])</h5>
+            <div class="ibox-tools">
+                <a asp-action="Impairments" asp-route-closed="@(!Model.Closed)" class="btn btn-xs btn-white">@(Model.Closed ? localizer["ShowOpenOnly"] : localizer["ShowAll"])</a>
+                <a asp-action="ExportImpairments" asp-route-closed="@Model.Closed" class="btn btn-xs btn-white"><i class="fa fa-download" aria-hidden="true"></i> @localizer["ExportCsv"]</a>
+                @if (Model.CanManage)
+                {
+                    <a asp-action="NewImpairment" class="btn btn-xs btn-primary"><i class="fa fa-plus" aria-hidden="true"></i> @localizer["NewImpairment"]</a>
+                    <a asp-action="NewImpairment" asp-route-emergency="true" class="btn btn-xs btn-danger"><i class="fa fa-bolt" aria-hidden="true"></i> @localizer["EmergencyImpairment"]</a>
+                }
+            </div>
+        </div>
+        <div class="ibox-content">
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-muted">@localizer["NoImpairments"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table">
+                        <thead><tr><th>@localizer["Impairment"]</th><th>@localizer["Kind"]</th><th>@localizer["State"]</th><th>@localizer["TagNumber"]</th><th>@localizer["Systems"]</th><th>@localizer["StartedOn"]</th><th>@localizer["OutOfService24h"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr class="@(row.NeedsMeasure ? "danger" : null)">
+                                    <td><a asp-action="Impairment" asp-route-id="@row.Impairment.Id">@row.Impairment.Title</a><br /><small class="text-muted">@row.Impairment.Area</small></td>
+                                    <td>@localizer["ImpairmentKind" + ((FireImpairmentKind)row.Impairment.Kind)]</td>
+                                    <td>@localizer["ImpairmentState" + ((FireImpairmentState)row.Impairment.State)]</td>
+                                    <td>@row.Impairment.TagNumber</td>
+                                    <td>@row.Systems</td>
+                                    <td>@time.Format(row.Impairment.StartedOn)</td>
+                                    <td>@string.Format(localizer["HoursValue"].Value, Math.Round(row.RollingMinutes / 60d, 1)) @if (row.NeedsMeasure) { <span class="label label-danger">@localizer["MeasureRequired"]</span> }</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    @if (Model.Page > 0) { <a asp-action="Impairments" asp-route-closed="@Model.Closed" asp-route-page="@(Model.Page - 1)" class="btn btn-white btn-sm">@localizer["Previous"]</a> }
+                    @if (Model.HasMore) { <a asp-action="Impairments" asp-route-closed="@Model.Closed" asp-route-page="@(Model.Page + 1)" class="btn btn-white btn-sm">@localizer["Next"]</a> }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

@@ -10553,4 +10553,82 @@
     <value>Wählen Sie unter Vorbeugende Wartung „Anlagenwartung einrichten“, dann den Artikel und die Leistungen, die sein Typ braucht.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Permission.ManageFireProtection" xml:space="preserve">
+    <value>Brandschutz verwalten</value>
+  </data>
+  <data name="PermissionHelp.ManageFireProtection" xml:space="preserve">
+    <value>Wer Brandschutz-Außerbetriebnahmen, Wachtypen, Kontrollpunkt-Etiketten und jede Brandwache verwalten darf (Readiness Pro). Ohne Einstellung nur Administratoren der Organisation; Wachposten bearbeiten ihre eigene Brandwache immer.</value>
+  </data>
+  <data name="Feature.fire-protection-impairments" xml:space="preserve">
+    <value>Brandschutz-Außerbetriebnahmen</value>
+  </data>
+  <data name="FeaturePurpose.fire-protection-impairments" xml:space="preserve">
+    <value>Anlagen außer Betrieb mit Koordinator, rotem Anhänger, Benachrichtigungen und einer gleitenden 24-Stunden-Außerbetriebszeit.</value>
+  </data>
+  <data name="FeatureValue.fire-protection-impairments" xml:space="preserve">
+    <value>Keine Außerbetriebnahme überschreitet 10 Stunden am Tag ohne Brandwache oder andere Maßnahme, und Versicherer und Feuerwehr werden rechtzeitig informiert.</value>
+  </data>
+  <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
+    <value>Erfassen Sie unter Einsatzbereitschaft, Brandschutz jede Außerbetriebnahme, bevor die Anlage abgeschaltet wird, oder als Notfall-Außerbetriebnahme.</value>
+  </data>
+  <data name="Feature.fire-watches" xml:space="preserve">
+    <value>Brandwachen</value>
+  </data>
+  <data name="FeaturePurpose.fire-watches" xml:space="preserve">
+    <value>Brandwachen mit getakteten Rundgängen nach Heißarbeiten, während Außerbetriebnahmen und in Bereitschaft, mit Eskalation bei versäumten Rundgängen.</value>
+  </data>
+  <data name="FeatureValue.fire-watches" xml:space="preserve">
+    <value>Ein versäumter Rundgang erreicht den Wachposten, dann den Vorgesetzten und die Leitstelle, und jeder Rundgang ist für den Versicherer dokumentiert.</value>
+  </data>
+  <data name="FeatureSetup.fire-watches" xml:space="preserve">
+    <value>Fügen Sie die Wachtyp-Vorlagen hinzu, legen Sie jeweils die Eskalationsstufen fest und starten Sie dann eine Brandwache aus einer Heißarbeitsgenehmigung oder einer Außerbetriebnahme.</value>
+  </data>
+  <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Kontrollpunkt-Etiketten</value>
+  </data>
+  <data name="FeaturePurpose.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>QR-Etiketten entlang einer Brandwachen-Route, die der Wachposten bei jedem Rundgang scannt.</value>
+  </data>
+  <data name="FeatureValue.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Rundgänge belegen, dass der Wachposten die Route abgegangen ist, und nicht nur, dass ein Kästchen angehakt wurde.</value>
+  </data>
+  <data name="FeatureSetup.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>Erstellen und drucken Sie für jeden Kontrollpunkt ein Etikett, bringen Sie die Etiketten vor Ort an und fügen Sie sie beim Starten einer Brandwache hinzu.</value>
+  </data>
+  <data name="Permission.RecordInventoryUsage" xml:space="preserve">
+    <value>Inventarverbrauch erfassen</value>
+  </data>
+  <data name="PermissionHelp.RecordInventoryUsage" xml:space="preserve">
+    <value>Wer Verbrauchsmaterial erfassen darf, das an einem erreichbaren Lagerort entnommen wurde, im Web oder in der App. Ohne Einstellung jedes Mitglied; Inventar anpassen deckt dies ebenfalls ab.</value>
+  </data>
+  <data name="Feature.equipment-service" xml:space="preserve">
+    <value>Gerätewartung</value>
+  </data>
+  <data name="FeaturePurpose.equipment-service" xml:space="preserve">
+    <value>Wartungsanforderungen und Fälligkeiten für Feuerlöscher und andere Brandschutzausrüstung am Standort, mit Begehungen und dem Fremdfirmen-Import.</value>
+  </data>
+  <data name="FeatureValue.equipment-service" xml:space="preserve">
+    <value>Die monatlichen, jährlichen, 6-jährlichen und Druckprüfungstermine jedes Feuerlöschers in einer Liste für den Versicherer und den Brandschutzprüfer.</value>
+  </data>
+  <data name="FeatureSetup.equipment-service" xml:space="preserve">
+    <value>Fügen Sie unter Einsatzbereitschaft, Gerätewartung eine Klasse aus einer Vorlage hinzu, verknüpfen Sie die Inventarartikel und bestätigen Sie jede Anforderung an den Geräten.</value>
+  </data>
+  <data name="Rule.impairment-over-threshold" xml:space="preserve">
+    <value>Außerbetriebnahme über Schwellenwert ohne Maßnahme</value>
+  </data>
+  <data name="RuleWhy.impairment-over-threshold" xml:space="preserve">
+    <value>Eine Brandschutzanlage war in den letzten 24 Stunden länger als ihr Schwellenwert außer Betrieb, und es ist keine Brandwache, Evakuierung oder andere genehmigte Maßnahme erfasst.</value>
+  </data>
+  <data name="RuleNext.impairment-over-threshold" xml:space="preserve">
+    <value>Öffnen Sie die Außerbetriebnahme und starten Sie eine Brandwache oder erfassen Sie die umgesetzte Maßnahme.</value>
+  </data>
+  <data name="Rule.watch-without-watcher" xml:space="preserve">
+    <value>Brandwache ohne Wachposten</value>
+  </data>
+  <data name="RuleWhy.watch-without-watcher" xml:space="preserve">
+    <value>Eine aktive Brandwache hat keinen Wachposten, der sie angenommen hat; niemand macht die Rundgänge, und versäumte Rundgänge gehen direkt an den Vorgesetzten.</value>
+  </data>
+  <data name="RuleNext.watch-without-watcher" xml:space="preserve">
+    <value>Öffnen Sie die Brandwache und weisen Sie einen Wachposten zu, oder brechen Sie sie ab, wenn sie nicht mehr benötigt wird.</value>
+  </data>
 </root>

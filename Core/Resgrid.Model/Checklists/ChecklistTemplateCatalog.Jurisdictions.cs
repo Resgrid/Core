@@ -5,7 +5,7 @@ namespace Resgrid.Model.Checklists
 {
 	/// <summary>
 	/// Industrial ERT G8 CA2: Canadian and Ontario workplace fire-protection and OHS checks, plus the generic post-hot-work fire
-	/// watch (G3 FW0). Resgrid-authored and paraphrased; nothing is copied from a standard or regulation. Each template names its
+	/// watch (G3 FW0) and the generic impairment-precautions and standby-watch packs (G3 FW4). Resgrid-authored and paraphrased; nothing is copied from a standard or regulation. Each template names its
 	/// basis with the edition where known; "(article to confirm)" marks a citation the gap plan §7 still asks to check against the
 	/// primary text. These stay out of the catalog until a Canadian fire-protection or OHS reviewer signs them off (decision
 	/// ERT-D10): move a template into BuildAll() when it is approved. "Supports record keeping for", never "complies with".
@@ -85,7 +85,37 @@ namespace Resgrid.Model.Checklists
 				C("start", "Watch started when hot work ended (time noted on the permit)"), C("extinguisher", "Extinguisher or charged hose is at hand"),
 				C("round1", "First round: no smoke, heat, glow or fire found"), C("round2", "Next round: no smoke, heat, glow or fire found"),
 				C("round3", "Next round: no smoke, heat, glow or fire found"), C("round4", "Last round of the 60 minutes: no smoke, heat, glow or fire found"),
-				I("monitoring", "Further monitoring period on the permit completed"), C("signoff", "Area left safe and the permit signed off by the watcher"))
+				I("monitoring", "Further monitoring period on the permit completed"), C("signoff", "Area left safe and the permit signed off by the watcher")),
+			// G3 FW4 content packs (hot work, impairment, standby), generic: the precautions around an impairment and a continuous-presence
+			// watch, as attestations on today's build. The impairment register and watch engine (Readiness Pro) keep the clock itself.
+			J("impairment-precautions", "Fire Protection Impairment Precautions", "Facilities / Industry",
+				"Precautions while a sprinkler system, fire pump, fire alarm or other fire protection system is out of service, from the shut-off to the restoration. Record the impairment itself (system, tag number, hours out of service) in the impairment register where you have one.",
+				null, "NFPA 25 Chapter 15 (impairments: tag, precautions, notifications and restoration; confirm the adopted edition); insurers may add their own rules, such as a red-tag permit",
+				ChecklistCategory.SafetyAudit, ChecklistScheduleFrequency.OnDemand, ChecklistTargetType.Department,
+				C("coordinator", "An impairment coordinator is named and the impairment is authorized (planned) or reported (emergency)"),
+				C("tagged", "Control valves and fire department connections of the impaired system are tagged"),
+				C("hotwork", "Hot work is prohibited in the affected area until the system is back in service"),
+				C("extinguishers", "Extra extinguishers of the right type are placed in the affected area"),
+				I("hose", "A charged standby hose line is in place where the hazard needs one"),
+				C("occupants", "Occupants and supervisors in the affected area are told"),
+				C("fire-department", "The fire department is told the system is out of service"),
+				C("alarm-company", "The alarm monitoring company is told"),
+				I("insurer", "The insurer is told, where the policy or insurer requires it"),
+				C("watch", "A fire watch or another recorded measure is in place once the system is out longer than the threshold (commonly 10 hours in 24; confirm)"),
+				C("restored", "On restoration the system is tested, the tags are removed and everyone told above is told it is back in service")),
+			J("standby-fire-watch", "Standby Fire Watch (Continuous Presence)", "Industry / Facilities",
+				"A fire watch posted for a whole period rather than walking rounds: for a special hazard, construction, failed detection or an impaired system. One attestation per period the watch order sets. This check has no timer and no missed-period alert; set reminders and follow the watch order.",
+				null, "NFPA 25 Chapter 15 and NFPA 51B fire watch duties (confirm the adopted editions); the fire department, the insurer or the site's watch order sets when a standby watch is needed and how long it runs",
+				ChecklistCategory.SafetyAudit, ChecklistScheduleFrequency.OnDemand, ChecklistTargetType.Department,
+				C("briefed", "Watcher is briefed on the hazard, the area covered and how to raise the alarm"),
+				C("means", "Watcher has a phone or radio to call the fire department and site security or control"),
+				C("extinguisher", "An extinguisher of the right type is at hand"),
+				C("period1", "First period: watcher present in the area throughout; no smoke, heat or fire found"),
+				C("period2", "Next period: watcher present in the area throughout; no smoke, heat or fire found"),
+				C("period3", "Next period: watcher present in the area throughout; no smoke, heat or fire found"),
+				C("period4", "Last period: watcher present in the area throughout; no smoke, heat or fire found"),
+				I("handover", "Any handover to another watcher is recorded with the time and both names"),
+				C("signoff", "Watch ended only when the watch order allowed it, and was signed off by the watcher"))
 		};
 	}
 }

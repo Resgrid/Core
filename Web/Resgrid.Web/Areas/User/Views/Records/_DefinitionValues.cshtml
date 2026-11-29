@@ -25,7 +25,7 @@
 					<dl class="dl-horizontal">
 						@foreach (var cell in sec.Rows.SelectMany(r => r.Cells).Where(Visible))
 						{
-							<dt>@cell.Label</dt><dd style="white-space:pre-wrap">@Cell(cell)</dd>
+							<dt>@cell.Label</dt><dd><span style="white-space:pre-wrap">@Cell(cell)</span></dd>
 						}
 					</dl>
 				}

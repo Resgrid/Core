@@ -534,4 +534,8 @@
     <value>Druckprüfung (12 Jahre)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Älterer Checklistenfehler erledigt</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

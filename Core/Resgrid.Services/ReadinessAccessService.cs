@@ -40,6 +40,26 @@ namespace Resgrid.Services
 			}
 		}
 
+		public async Task<bool> CanUseFireProtectionAsync(int departmentId)
+		{
+			if (departmentId <= 0)
+				return false;
+
+			try
+			{
+				// The flag first: it is cheap, and an install that never turned fire protection on makes no billing call for it.
+				if ((await _flags.EvaluateFreshAsync(FeatureFlagKeys.ReadinessFireWatch, departmentId))?.IsEnabled != true)
+					return false;
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex);
+				return false;
+			}
+
+			return await CanUseMaintenanceAsync(departmentId);
+		}
+
 		public async Task<bool> CanUseMaintenanceAsync(int departmentId)
 		{
 			if (departmentId <= 0)

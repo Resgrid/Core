@@ -376,7 +376,21 @@ ViewChecklistResults = 113,
 		/// subscribe to a linked department's sets, decide the pending-update inbox (accept, defer, decline) and customize the blocks the
 		/// publisher left open. Any member who can read a set copy may propose a change upstream. No-row default: department admins only.
 		/// </summary>
-		ManageContentSets = 136
+		ManageContentSets = 136,
+
+		/// <summary>
+		/// Industrial ERT G3 (Readiness Pro): manage fire protection: create and run impairments (authorize, start, suspend, restore, record
+		/// notifications and measures), manage watch types and checkpoint labels, start, assign, close and cancel any fire watch. Watchers
+		/// record rounds, hand over and close their own watch without it; every member reads the board. No-row default: department admins only.
+		/// </summary>
+		ManageFireProtection = 137,
+
+		/// <summary>
+		/// Industrial ERT G5 M4 (ERT-D8, core Inventory): record usage: post a consumption (a Consume line that reverses nothing) from a location
+		/// the member can reach, for consumables used on a call, a drill or a check, from the web or Omni. Adjust inventory still covers it.
+		/// Controlled substances keep their own permission and witness. No-row default: everyone (ERT-D8: open to every member).
+		/// </summary>
+		RecordInventoryUsage = 138
 	}
 
 }

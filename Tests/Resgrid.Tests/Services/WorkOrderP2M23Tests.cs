@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Checklists;
@@ -24,6 +25,10 @@ namespace Resgrid.Tests.Services
         private Mock<IChecklistRepository> _maintenanceChecklists;
         private HashSet<string> _inactiveMaintenanceMembers;
         private Mock<IUnitsService> _maintenanceUnitsMock;
+        private Mock<IAuditLogsRepository> _maintenanceAudit;
+        /// <summary>Audit rows of one type as finally written (Data set and passed through the protected-write path).</summary>
+        private List<AuditLog> Audits(AuditLogTypes type) => _maintenanceAudit.Invocations.Where(i => i.Method.Name == nameof(IAuditLogsRepository.UpdateAsync)).Select(i => (AuditLog)i.Arguments[0]).Where(a => a.LogType == (int)type).ToList();
+        private bool SealedThroughProtectedWrite(AuditLog audit) => _write.Invocations.Any(i => i.Method.Name == nameof(IProtectedWriteService.PrepareRecordsEntityWriteAsync) && ReferenceEquals(i.Arguments[1], audit));
         private void Maintenance()
         {
             _maintenanceClock = new(); _maintenanceChecklists = new();
@@ -33,7 +38,7 @@ namespace Resgrid.Tests.Services
             _uow.Setup(u => u.CommitChanges()).Callback(() => transaction = null);
             _uow.Setup(u => u.DiscardChanges()).Callback(() => { _store.Rollback(); transaction = null; });
             var audit = new Mock<IAuditLogsRepository>();
-            audit.Setup(a => a.InsertAsync(It.IsAny<AuditLog>(), It.IsAny<CancellationToken>(), It.IsAny<bool>())).ReturnsAsync((AuditLog a, CancellationToken c, bool b) => { a.AuditLogId = 1; return a; });
+            audit.Setup(a => a.InsertAsync(It.IsAny<AuditLog>(), It.IsAny<CancellationToken>(), It.IsAny<bool>())).ReturnsAsync((AuditLog a, CancellationToken c, bool b) => { a.AuditLogId = 1; return a; }); _maintenanceAudit = audit;
             var units = new Mock<IUnitsService>(); units.Setup(u => u.GetUnitByIdAsync(10)).ReturnsAsync(new Unit { UnitId = 10, DepartmentId = 77 }); _maintenanceUnitsMock = units;
             // Everyone a schedule names is an active member unless a test says otherwise.
             _inactiveMaintenanceMembers = new HashSet<string>();
@@ -257,7 +262,19 @@ namespace Resgrid.Tests.Services
             _store.All<WorkOrderSafetyHold>().Should().BeEmpty("an old failure never applies a unit or asset hold");
             _store.UnitStates.Should().BeEmpty();
             var intent = _store.All<WorkOrderFailureIntent>().Single(); intent.ProcessedOn.Should().NotBeNull(); intent.WorkOrderId.Should().Be(orderId);
+            // Workflow: WorkOrderCreated for the order, then trigger 298 with the failure facts (routing ids only).
+            _events.Should().Contain(e => e.Trigger == WorkflowTriggerEventType.WorkOrderCreated);
+            var resolved = _events.Single(e => e.Trigger == WorkflowTriggerEventType.WorkOrderFailureReviewResolved);
+            resolved.AggregateId.Should().Be(intent.Id); resolved.AggregateId.Length.Should().BeLessThanOrEqualTo(36);
+            var payload = Newtonsoft.Json.Linq.JObject.FromObject(resolved.Payload);
+            payload["WorkOrderId"]!.Value<string>().Should().Be(orderId); payload["FailureIntentId"]!.Value<string>().Should().Be(intent.Id);
+            payload["CompletionId"]!.Value<string>().Should().Be(completion.Id); payload["Resolution"]!.Value<int>().Should().Be((int)FailureReviewResolution.WorkOrderCreated);
+            payload["TargetUnitId"]!.Value<int>().Should().Be(10);
             (await _service.FailureReviewAsync(_actor)).Total.Should().Be(0);
+            // Audit: one row, details through the protected-write path (readiness history is sealed in an ADP department), ids only.
+            var audit = Audits(AuditLogTypes.WorkOrderFailureReviewResolved).Single();
+            audit.ObjectId.Should().Be(intent.Id); audit.UserId.Should().Be("manager"); audit.Message.Should().Be("FailureReviewCreated");
+            audit.Data.Should().Contain(orderId).And.Contain(completion.Id); SealedThroughProtectedWrite(audit).Should().BeTrue();
             (await FluentActions.Awaiting(() => _service.ResolveFailureReviewAsync(_actor, row.IntentId, false)).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("FailureReviewResolved");
         }
         [Test]
@@ -268,6 +285,8 @@ namespace Resgrid.Tests.Services
             var id = (await _service.FailureReviewAsync(_actor)).Rows.Single().IntentId;
             (await _service.ResolveFailureReviewAsync(_actor, id, false)).Should().BeNull();
             _store.All<WorkOrder>().Should().BeEmpty();
+            var dismissed = Newtonsoft.Json.Linq.JObject.FromObject(_events.Single(e => e.Trigger == WorkflowTriggerEventType.WorkOrderFailureReviewResolved).Payload);
+            dismissed["Resolution"]!.Value<int>().Should().Be((int)FailureReviewResolution.Dismissed); dismissed["WorkOrderId"]!.Type.Should().Be(Newtonsoft.Json.Linq.JTokenType.Null);
             var intent = _store.All<WorkOrderFailureIntent>().Single(); intent.ProcessedOn.Should().NotBeNull(); intent.WorkOrderId.Should().BeNull();
             (await _service.GenerateMaintenanceAsync(77)).Generated.Should().Be(0);
         }
@@ -283,6 +302,18 @@ namespace Resgrid.Tests.Services
             (await FluentActions.Awaiting(() => _service.FailureReviewAsync(_actor)).Should().ThrowAsync<WorkOrderException>()).Which.StatusCode.Should().Be(402);
         }
         [Test]
+        public async Task RF4_a_protected_department_that_cannot_seal_the_audit_resolves_nothing()
+        {
+            // ADP enrolled but the broker did not return an envelope: the decision rolls back rather than leave plaintext audit details.
+            Maintenance(); await RecordFailure();
+            _maintenanceClock.Utc = _maintenanceClock.Utc.AddDays(5);
+            var id = (await _service.FailureReviewAsync(_actor)).Rows.Single().IntentId;
+            _write.SetReturnsDefault(Task.FromResult(ProtectedWriteResult.Allowed(isProtected: true)));
+            (await FluentActions.Awaiting(() => _service.ResolveFailureReviewAsync(_actor, id, false)).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("ProtectedDataRequired");
+            _store.All<WorkOrderFailureIntent>().Single().ProcessedOn.Should().BeNull();
+            _events.Should().NotContain(e => e.Trigger == WorkflowTriggerEventType.WorkOrderFailureReviewResolved);
+        }
+        [Test]
         public async Task RF4_a_stale_failure_whose_run_was_reopened_can_only_be_dismissed()
         {
             Maintenance(); var completion = await RecordFailure(); completion.State = (int)ChecklistRunState.InProgress;
@@ -290,6 +321,7 @@ namespace Resgrid.Tests.Services
             var row = (await _service.FailureReviewAsync(_actor)).Rows.Single(); row.CanCreate.Should().BeFalse();
             (await FluentActions.Awaiting(() => _service.ResolveFailureReviewAsync(_actor, row.IntentId, true)).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("FailureReviewSourceUnavailable");
             _store.All<WorkOrderFailureIntent>().Single().ProcessedOn.Should().BeNull("a refused create rolls back");
+            _events.Should().NotContain(e => e.Trigger == WorkflowTriggerEventType.WorkOrderFailureReviewResolved, "nothing was resolved");
         }
         [Test]
         public async Task RF4_zero_hours_turns_expiry_off()
@@ -311,7 +343,7 @@ namespace Resgrid.Tests.Services
             catalog.Setup(c => c.QueryAsync<Resgrid.Model.Inventories.InventoryAsset>(It.IsAny<Resgrid.Model.Inventories.InventoryActor>(), It.Is<Resgrid.Model.Inventories.InventoryQuery>(q => q.ItemId == ExtinguisherItem), 0))
                 .ReturnsAsync(new Resgrid.Model.Inventories.InventoryPage<Resgrid.Model.Inventories.InventoryAsset> { Items = assets.Select((a, i) => new Resgrid.Model.Inventories.InventoryAsset { Id = a.Id, DepartmentId = 77, ItemId = ExtinguisherItem, Status = (int)a.Status, Content = i == 0 ? "{\"SerialNumber\":\"FX-011\",\"AssetTag\":\"CVFR-FX-101\"}" : null }).ToList() });
             var audit = new Mock<IAuditLogsRepository>();
-            audit.Setup(a => a.InsertAsync(It.IsAny<AuditLog>(), It.IsAny<CancellationToken>(), It.IsAny<bool>())).ReturnsAsync((AuditLog a, CancellationToken c, bool b) => { a.AuditLogId = 1; return a; });
+            audit.Setup(a => a.InsertAsync(It.IsAny<AuditLog>(), It.IsAny<CancellationToken>(), It.IsAny<bool>())).ReturnsAsync((AuditLog a, CancellationToken c, bool b) => { a.AuditLogId = 1; return a; }); _maintenanceAudit = audit;
             _service = new WorkOrdersService(_store, _auth.Object, _access.Object, _uow.Object, audit.Object, _outbox.Object, new(() => _read.Object), new(() => _write.Object), _scanner.Object,
                 _maintenanceClock, _store, checklists: _maintenanceChecklists.Object, maintenanceUnits: _maintenanceUnitsMock.Object, inventoryCatalog: new Lazy<Resgrid.Model.Services.IInventoryCatalogService>(() => catalog.Object));
             return catalog;
@@ -328,14 +360,22 @@ namespace Resgrid.Tests.Services
             var schedules = _store.All<WorkOrderRecurrence>().ToList();
             schedules.Should().HaveCount(4).And.OnlyContain(r => r.CompletionBased && r.Calendar == (int)MaintenanceCalendar.Yearly && (r.InventoryAssetId == a || r.InventoryAssetId == b));
             schedules.Select(r => r.Interval).OrderBy(i => i).Should().Equal(1, 1, 12, 12);
+            // Each schedule reaches Workflows as WorkOrderRecurrenceChanged with its asset.
+            _events.Where(e => e.Trigger == WorkflowTriggerEventType.WorkOrderRecurrenceChanged).Should().HaveCount(4)
+                .And.OnlyContain(e => schedules.Any(r => r.Id == e.AggregateId && Newtonsoft.Json.Linq.JObject.FromObject(e.Payload)["InventoryAssetId"]!.Value<string>() == r.InventoryAssetId));
             schedules.Should().NotContain(r => r.InventoryAssetId == retired);
             WorkOrdersService.AssetServiceTitle("Annual maintenance", new Resgrid.Model.Inventories.InventoryAsset { Content = "{\"SerialNumber\":\"FX-011\",\"AssetTag\":\"CVFR-FX-101\"}" }).Should().Be("Annual maintenance — CVFR-FX-101", "the tag tells one extinguisher's schedule from another's");
             WorkOrdersService.AssetServiceTitle("Annual maintenance", new Resgrid.Model.Inventories.InventoryAsset { Content = "{\"SerialNumber\":\"FX-011\"}" }).Should().Be("Annual maintenance — FX-011");
             WorkOrdersService.AssetServiceTitle("Annual maintenance", new Resgrid.Model.Inventories.InventoryAsset()).Should().Be("Annual maintenance");
 
             // Running it again (for assets added later) never duplicates a schedule.
+            var run = Audits(AuditLogTypes.WorkOrderAssetServiceSetup).Single();
+            run.ObjectId.Should().Be(ExtinguisherItem); run.Successful.Should().BeTrue(); SealedThroughProtectedWrite(run).Should().BeTrue();
+            var detail = JObject.Parse(run.Data); detail["Created"]!.Value<int>().Should().Be(4); detail["Skipped"]!.Value<int>().Should().Be(1); detail["Completed"]!.Value<bool>().Should().BeTrue();
+            run.Data.Should().NotContain("CVFR-FX", "asset content is never copied into the audit");
             var again = await _service.SetupAssetServiceAsync(_actor, ExtinguisherService());
             again.Created.Should().Be(0); again.Existing.Should().Be(4);
+            Audits(AuditLogTypes.WorkOrderAssetServiceSetup).Should().HaveCount(2, "every run is audited, also one that changed nothing");
             _store.All<WorkOrderRecurrence>().Should().HaveCount(4);
         }
         [Test]
@@ -362,6 +402,16 @@ namespace Resgrid.Tests.Services
             _events.Should().NotBeEmpty();
             _events.Should().OnlyContain(e => e.AggregateId != null && e.AggregateId.Length <= 36);
             _events.Should().Contain(e => e.AggregateType == "WorkOrderRecurrence" && e.AggregateId == id);
+        }
+        [Test]
+        public async Task WE1_a_run_that_stops_partway_is_still_audited_and_the_error_is_kept()
+        {
+            var catalog = AssetCatalog();
+            catalog.Setup(c => c.QueryAsync<Resgrid.Model.Inventories.InventoryAsset>(It.IsAny<Resgrid.Model.Inventories.InventoryActor>(), It.IsAny<Resgrid.Model.Inventories.InventoryQuery>(), 0))
+                .ThrowsAsync(new Resgrid.Model.Inventories.InventoryException(403, "InventoryPermissionRequired"));
+            (await FluentActions.Awaiting(() => _service.SetupAssetServiceAsync(_actor, ExtinguisherService())).Should().ThrowAsync<WorkOrderException>()).Which.Code.Should().Be("InventoryPermissionRequired");
+            var run = Audits(AuditLogTypes.WorkOrderAssetServiceSetup).Single();
+            run.Successful.Should().BeFalse(); JObject.Parse(run.Data)["Completed"]!.Value<bool>().Should().BeFalse();
         }
         [TestCase(AssetServicePreset.AnnualMaintenance, 1)]
         [TestCase(AssetServicePreset.SixYearMaintenance, 6)]

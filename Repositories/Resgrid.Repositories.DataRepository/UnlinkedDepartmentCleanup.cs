@@ -41,6 +41,9 @@ namespace Resgrid.Repositories.DataRepository
 			"ContentAudienceChanges", "MemberLeavePeriods", "MemberPinnedItems", "SignatureRecords", "ProtocolCategories", "TrainingCompletionRecordings", "LearningRecordReviewEvents", "TrainingReviewDigests", "LearningRecords",
 			"LearningRecordFiles", "LearningRecordBackfills", "CategoryCreditMappings", "LmsCertificateTemplates", "TrainingCategories",
 			"LmsMemberSeats", "LmsAddonLapses", "LmsAddonStates", "WorkforceProSeats", "WorkforceProAddonStates",
+			"FireImpairmentNotifications", "FireImpairmentIntervals", "FireImpairmentSystems", "FireImpairments", "FireWatchEvents", "FireWatchRounds",
+			"FireWatchCheckpoints", "FireWatchWatchers", "FireWatches", "FireWatchTypes", "ReadinessLabels",
+			"AssetServiceEvents", "AssetRequirementStates", "AssetRouteRuns", "AssetServiceRequirements", "AssetClasses",
 			"KnowledgeChunks", "KnowledgeIndexRequests", "KnowledgeIndexStates", "KnowledgeGaps", "AcademyGuidanceStates",
 			"SignatureCaptures", "SignatureRequestSigners", "SignatureRequests", "SealedDocumentInputs", "SealedDocuments", "ESignProviderAccounts",
 			"ApprovalRequestSteps", "ApprovalRequests", "ApprovalChainSteps", "ApprovalChains", "ApprovalDelegates", "MutualAidAgreements",
@@ -191,6 +194,12 @@ namespace Resgrid.Repositories.DataRepository
 
 			// Workforce Pro seats and add-on state (M0422, M0423; the member wellness records themselves are RMS rows, purged by the RMS cleanup)
 			await Delete("WorkforceProSeats", "WorkforceProAddonStates");
+
+			// Industrial ERT fire protection (M0424, M0425) and scan labels (M0426); no foreign keys
+			await Delete("FireImpairmentNotifications", "FireImpairmentIntervals", "FireImpairmentSystems", "FireImpairments");
+			await Delete("FireWatchEvents", "FireWatchRounds", "FireWatchCheckpoints", "FireWatchWatchers", "FireWatches", "FireWatchTypes", "ReadinessLabels");
+			// Asset lifecycle (M0427); no foreign keys
+			await Delete("AssetServiceEvents", "AssetRequirementStates", "AssetRouteRuns", "AssetServiceRequirements", "AssetClasses");
 
 			// K1 knowledge index (M0353) and gaps (M0354): derived chunks with their embeddings, the reindex queue, the index state and the
 			// gaps report; no keys. The Academy system corpus (DepartmentId 0) belongs to no department and is never deleted here

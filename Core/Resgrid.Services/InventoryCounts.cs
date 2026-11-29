@@ -155,6 +155,7 @@ namespace Resgrid.Services
 				access.CanCount = await Allowed(() => _auth.RequireAsync(actor, false, PermissionTypes.AdjustInventory));
 				access.CanIssue = await Allowed(() => _auth.RequireAsync(actor, false, PermissionTypes.IssueInventory));
 				access.CanTransfer = await Allowed(() => _auth.RequireAsync(actor, false, PermissionTypes.TransferInventory));
+				access.CanRecordUsage = access.CanCount || await Allowed(() => _auth.RequireAsync(actor, false, PermissionTypes.RecordInventoryUsage));
 				return access;
 			}
 			var all = (await AllAsync<InventoryLocation>(actor.DepartmentId)).Where(l => !l.IsDeleted).ToList();
@@ -175,6 +176,7 @@ namespace Resgrid.Services
 			access.CanCount = await Allowed(() => LocationAsync(actor, root.Id, false, PermissionTypes.AdjustInventory));
 			access.CanIssue = await Allowed(() => LocationAsync(actor, root.Id, false, PermissionTypes.IssueInventory));
 			access.CanTransfer = await Allowed(() => LocationAsync(actor, root.Id, false, PermissionTypes.TransferInventory));
+			access.CanRecordUsage = access.CanCount || await Allowed(() => LocationAsync(actor, root.Id, false, PermissionTypes.RecordInventoryUsage));
 			return access;
 		}
 		public Task CancelCountAsync(InventoryActor actor, string id, int revision) => TransactionAsync(actor, async events =>

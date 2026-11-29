@@ -21,6 +21,9 @@ namespace Resgrid.Model
 		/// <summary>Incident Back Office (registry 15, plan §9.29): the scheduled situation report of each open activation.</summary>
 		IncidentSituationReport = 15,
 		/// <summary>Incident Back Office (registry 16, plan §9.29): the daily cost report of each open activation (LI-C).</summary>
-		IncidentDailyCost = 16
+		IncidentDailyCost = 16,
+		/// <summary>Industrial ERT G11 MR2 (Readiness Pro, registry 17): the ERT management report: checks done and missed, work orders,
+		/// impairments and fire watches, equipment service due. Counts only, so the scheduled PDF carries no names or protected values.</summary>
+		ErtManagement = 17
 	}
 }

@@ -10553,4 +10553,82 @@
     <value>من الصيانة الوقائية اختر إعداد صيانة الأصول، ثم الصنف والخدمات التي يحتاجها نوعه.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Permission.ManageFireProtection" xml:space="preserve">
+    <value>إدارة الحماية من الحريق</value>
+  </data>
+  <data name="PermissionHelp.ManageFireProtection" xml:space="preserve">
+    <value>من يمكنه إدارة حالات تعطيل الحماية من الحريق وأنواع الحراسة وملصقات نقاط التفتيش وأي حراسة حريق (Readiness Pro). دون إعداد، يقتصر ذلك على مسؤولي القسم؛ ويعمل الحراس دائمًا على حراستهم.</value>
+  </data>
+  <data name="Feature.fire-protection-impairments" xml:space="preserve">
+    <value>حالات تعطيل الحماية من الحريق</value>
+  </data>
+  <data name="FeaturePurpose.fire-protection-impairments" xml:space="preserve">
+    <value>أنظمة خارج الخدمة مع منسقها وبطاقتها الحمراء وإشعاراتها وعداد متجدد لمدة الخروج من الخدمة خلال 24 ساعة.</value>
+  </data>
+  <data name="FeatureValue.fire-protection-impairments" xml:space="preserve">
+    <value>لا يتجاوز أي تعطيل 10 ساعات في اليوم دون حراسة حريق أو إجراء آخر، ويُبلَّغ كل من شركة التأمين وإدارة الإطفاء في الوقت المناسب.</value>
+  </data>
+  <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
+    <value>من الجاهزية، الحماية من الحريق، سجّل كل تعطيل قبل إيقاف النظام، أو كتعطيل طارئ.</value>
+  </data>
+  <data name="Feature.fire-watches" xml:space="preserve">
+    <value>حراسات الحريق</value>
+  </data>
+  <data name="FeaturePurpose.fire-watches" xml:space="preserve">
+    <value>حراسات حريق بجولات مجدولة بعد الأعمال الساخنة وأثناء حالات التعطيل وللاستعداد الوقائي، مع تصعيد الجولات الفائتة.</value>
+  </data>
+  <data name="FeatureValue.fire-watches" xml:space="preserve">
+    <value>تصل الجولة الفائتة إلى الحارس، ثم إلى المشرف وغرفة التحكم، وتبقى كل جولة مسجلة لشركة التأمين.</value>
+  </data>
+  <data name="FeatureSetup.fire-watches" xml:space="preserve">
+    <value>أضف الإعدادات المسبقة لأنواع الحراسة، واضبط مستويات التصعيد لكل نوع، ثم ابدأ حراسة من تصريح أعمال ساخنة أو من تعطيل.</value>
+  </data>
+  <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>ملصقات نقاط التفتيش</value>
+  </data>
+  <data name="FeaturePurpose.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>ملصقات QR على طول مسار حراسة الحريق يمسحها الحارس في كل جولة.</value>
+  </data>
+  <data name="FeatureValue.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>تثبت الجولات أن الحارس قطع المسار فعلًا، لا أنه وضع علامة في مربع فقط.</value>
+  </data>
+  <data name="FeatureSetup.fire-watch-checkpoint-labels" xml:space="preserve">
+    <value>أنشئ ملصقًا لكل نقطة تفتيش واطبعه، وثبّت الملصقات في الموقع، وأضفها عند بدء حراسة.</value>
+  </data>
+  <data name="Permission.RecordInventoryUsage" xml:space="preserve">
+    <value>تسجيل استخدام المخزون</value>
+  </data>
+  <data name="PermissionHelp.RecordInventoryUsage" xml:space="preserve">
+    <value>من يمكنه تسجيل المواد الاستهلاكية المستخدمة من موقع يمكنه الوصول إليه، على الويب أو في التطبيق. دون إعداد، كل عضو؛ وتشمل صلاحية تعديل المخزون ذلك أيضًا.</value>
+  </data>
+  <data name="Feature.equipment-service" xml:space="preserve">
+    <value>صيانة المعدات</value>
+  </data>
+  <data name="FeaturePurpose.equipment-service" xml:space="preserve">
+    <value>متطلبات الصيانة ومواعيد استحقاقها لطفايات الحريق ومعدات الحماية من الحريق الأخرى في الموقع، مع المسارات واستيراد المقاول.</value>
+  </data>
+  <data name="FeatureValue.equipment-service" xml:space="preserve">
+    <value>مواعيد الفحص الشهري والسنوي وكل 6 سنوات والاختبار الهيدروستاتيكي لكل طفاية في قائمة واحدة لشركة التأمين ومفتش الحريق.</value>
+  </data>
+  <data name="FeatureSetup.equipment-service" xml:space="preserve">
+    <value>من الجاهزية، صيانة المعدات، أضف فئة من إعداد مسبق، واربط أصناف المخزون، وأكّد كل متطلب على الأصول.</value>
+  </data>
+  <data name="Rule.impairment-over-threshold" xml:space="preserve">
+    <value>تعطيل تجاوز حده دون إجراء</value>
+  </data>
+  <data name="RuleWhy.impairment-over-threshold" xml:space="preserve">
+    <value>ظل نظام حماية من الحريق خارج الخدمة مدة أطول من حده خلال آخر 24 ساعة، ولم تُسجل حراسة حريق أو إخلاء أو أي إجراء معتمد آخر.</value>
+  </data>
+  <data name="RuleNext.impairment-over-threshold" xml:space="preserve">
+    <value>افتح التعطيل وابدأ حراسة حريق أو سجّل الإجراء المطبق.</value>
+  </data>
+  <data name="Rule.watch-without-watcher" xml:space="preserve">
+    <value>حراسة حريق بلا حارس</value>
+  </data>
+  <data name="RuleWhy.watch-without-watcher" xml:space="preserve">
+    <value>لا يوجد لحراسة حريق نشطة حارس قبلها، لذا لا أحد ينفذ الجولات، وتذهب الجولات الفائتة مباشرة إلى المشرف.</value>
+  </data>
+  <data name="RuleNext.watch-without-watcher" xml:space="preserve">
+    <value>افتح الحراسة وعيّن حارسًا، أو ألغها إذا لم تعد مطلوبة.</value>
+  </data>
 </root>

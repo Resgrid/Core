@@ -534,4 +534,8 @@
     <value>Гідровипробування (12 років)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="WorkOrderFailureReviewResolved" xml:space="preserve">
+    <value>Давню несправність із контрольного списку опрацьовано</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -29,7 +29,11 @@
             <div class="rgw-stat-tiles">
                 <div class="rgw-stat-tile"><div class="rgw-stat-label">@addonLocalizer["PacksLabel"]</div><div class="rgw-stat-value">@summary.PurchasedPacks</div></div>
                 <div class="rgw-stat-tile"><div class="rgw-stat-label">@addonLocalizer["LmsSeatHeading"]</div><div class="rgw-stat-value">@string.Format(addonLocalizer["LmsSeatCounter"].Value, summary.EnabledSeats, summary.PurchasedSeats)</div></div>
-                <div class="rgw-stat-tile"><div class="rgw-stat-label">@addonLocalizer["PacksNextMonthLabel"]</div><div class="rgw-stat-value">@Model.CurrencySymbol@Model.NextMonthly.ToString("N0")</div></div>
+                @if (Model.NextMonthly.HasValue)
+                {
+                    @* The Billing API's figure; without its status no price is shown. *@
+                    <div class="rgw-stat-tile"><div class="rgw-stat-label">@addonLocalizer["PacksNextMonthLabel"]</div><div class="rgw-stat-value">@Model.CurrencySymbol@Model.NextMonthly.Value.ToString("N0")</div></div>
+                }
             </div>
             @if (Model.ScheduledPacks.HasValue && Model.ScheduledPacks.Value != summary.PurchasedPacks && summary.PaidThroughUtc.HasValue)
             {

@@ -100,6 +100,8 @@
   <data name="SelectRow" xml:space="preserve"><value>تحديد {0}</value></data>
   <data name="SeparationNote" xml:space="preserve"><value>أنت من أرسل عملية التنفيذ هذه، لذا يراجعها شخص آخر.</value></data>
   <data name="ShowAll" xml:space="preserve"><value>عرض الكل</value></data>
+  <data name="ShowAllGrading" xml:space="preserve"><value>عرض كل التقييمات المطلوب تصحيحها</value></data>
+  <data name="ShowAllTrainingHours" xml:space="preserve"><value>عرض كل ساعات التدريب</value></data>
   <data name="ShowingFirst" xml:space="preserve"><value>يُعرض {0} من {1}.</value></data>
   <data name="SignatureLabel" xml:space="preserve"><value>توقيع الموافقة</value></data>
   <data name="SignatureLevel0" xml:space="preserve"><value>بلا توقيع</value></data>

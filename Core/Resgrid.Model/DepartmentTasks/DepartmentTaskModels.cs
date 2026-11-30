@@ -27,8 +27,10 @@ namespace Resgrid.Model.DepartmentTasks
 		WellnessFollowUp = 8
 	}
 
-	/// <summary>Why a task was cancelled: a plain cancel, a skipped recurrence occurrence, or promoted to a Readiness Pro work order.</summary>
-	public enum DepartmentTaskCancelKinds { Cancelled = 1, Skipped = 2, Promoted = 3 }
+	/// <summary>Why a task was cancelled: a plain cancel, a skipped recurrence occurrence, or promoted to a Readiness Pro work order.
+	/// Unscheduled is a recurrence occurrence nobody had touched that its recurrence withdrew (switched off, or an edit dropped its time): unlike
+	/// a skip or a manager's cancel, it is restored when the recurrence schedules that start again while it is still ahead.</summary>
+	public enum DepartmentTaskCancelKinds { Cancelled = 1, Skipped = 2, Promoted = 3, Unscheduled = 4 }
 
 	/// <summary>The append-only task timeline (DepartmentTaskEvents). Routine member steps are events, not audit rows (§12.3).</summary>
 	public enum DepartmentTaskEventKinds
@@ -127,6 +129,9 @@ namespace Resgrid.Model.DepartmentTasks
 		public bool IsProtected { get; set; }
 		public DateTime UpdatedOn { get; set; }
 		public int Revision { get; set; } = 1;
+		/// <summary>The client's id for the create (<c>DepartmentTaskInput.RequestId</c>, Omni's offline outbox), unique per creator in the
+		/// department (M0433): a resent create returns this task whatever its source. Kept apart from SourceRef, which names the source.</summary>
+		public string RequestId { get; set; }
 	}
 
 	/// <summary>The private members of a task (free text that can describe or name a person).</summary>

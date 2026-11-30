@@ -615,7 +615,7 @@ namespace Resgrid.Tests.Services
 		public async Task The_assist_evidence_source_reports_counts_and_reads_an_off_module_as_not_applicable()
 		{
 			var tasks = new Mock<IDepartmentTasksService>();
-			tasks.Setup(t => t.GetAssistEvidenceAsync(It.IsAny<DepartmentTaskActor>())).ReturnsAsync(new DepartmentTaskAssistEvidence { OverdueWithoutOwner = 2, CorrectiveCategoriesWithoutVerification = 1 });
+			tasks.Setup(t => t.GetAssistEvidenceAsync(It.IsAny<DepartmentTaskActor>(), It.IsAny<CancellationToken>())).ReturnsAsync(new DepartmentTaskAssistEvidence { OverdueWithoutOwner = 2, CorrectiveCategoriesWithoutVerification = 1 });
 			var source = new Resgrid.Services.AdminAssist.DepartmentTasksEvidenceSource(tasks.Object);
 			var actor = new Resgrid.Model.AdminAssist.AdminAssistActor(Dept, Admin);
 
@@ -624,9 +624,9 @@ namespace Resgrid.Tests.Services
 			known.Single(e => e.Id == "unownedOverdueTaskCount").Number.Should().Be(2);
 			known.Should().OnlyContain(e => e.State == Resgrid.Model.AdminAssist.EvidenceState.Known);
 
-			tasks.Setup(t => t.GetAssistEvidenceAsync(It.IsAny<DepartmentTaskActor>())).ThrowsAsync(new DepartmentTaskException(404, "TasksUnavailable"));
+			tasks.Setup(t => t.GetAssistEvidenceAsync(It.IsAny<DepartmentTaskActor>(), It.IsAny<CancellationToken>())).ThrowsAsync(new DepartmentTaskException(404, "TasksUnavailable"));
 			(await source.ReadAsync(actor, Now, CancellationToken.None)).Should().OnlyContain(e => e.State == Resgrid.Model.AdminAssist.EvidenceState.NotApplicable);
-			tasks.Setup(t => t.GetAssistEvidenceAsync(It.IsAny<DepartmentTaskActor>())).ThrowsAsync(new DepartmentTaskException(403, "PermissionRequired"));
+			tasks.Setup(t => t.GetAssistEvidenceAsync(It.IsAny<DepartmentTaskActor>(), It.IsAny<CancellationToken>())).ThrowsAsync(new DepartmentTaskException(403, "PermissionRequired"));
 			(await source.ReadAsync(actor, Now, CancellationToken.None)).Should().OnlyContain(e => e.State == Resgrid.Model.AdminAssist.EvidenceState.Redacted);
 		}
 	}

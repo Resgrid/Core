@@ -71,6 +71,8 @@ namespace Resgrid.Model.DepartmentTasks
 		public int? AudienceKind { get; set; }
 		public string AudienceId { get; set; }
 		public bool OverdueOnly { get; set; }
+		/// <summary>Only Done tasks whose category requires verification (the board's "awaiting verification" tile), before the count and page.</summary>
+		public bool AwaitingVerificationOnly { get; set; }
 		public int Skip { get; set; }
 		public int Take { get; set; } = 50;
 	}
@@ -138,6 +140,8 @@ namespace Resgrid.Model.DepartmentTasks
 		public DepartmentTaskWorkOrderLink WorkOrder { get; set; }
 		public List<DepartmentTaskFileView> Files { get; set; } = new List<DepartmentTaskFileView>();
 		public List<DepartmentTaskTimelineEntry> Timeline { get; set; } = new List<DepartmentTaskTimelineEntry>();
+		/// <summary>The timeline holds the newest entries only: earlier ones exist and are not shown.</summary>
+		public bool TimelineTruncated { get; set; }
 		public DepartmentTaskPermissions Can { get; set; } = new DepartmentTaskPermissions();
 	}
 

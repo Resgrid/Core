@@ -41,12 +41,15 @@ namespace Resgrid.Services
 
 		/// <summary>
 		/// Creates a task. A Person audience equal to the actor is a self task (D35: the licence only); anything else is managing others (seat +
-		/// Manage tasks, within a locked manager's group). With <see cref="DepartmentTaskInput.RequestId"/> on a manual task the create is
-		/// idempotent: the id is kept in SourceRef as "req:{id}" and a resent request returns the task already stored by the same member.
+		/// Manage tasks, within a locked manager's group). With <see cref="DepartmentTaskInput.RequestId"/> the create is idempotent for every
+		/// source: the id is stored in <see cref="DepartmentTask.RequestId"/> (unique per creator in the department, never in SourceRef) and a
+		/// resent request returns the task the same member already stored, before the mutable inputs (category, audience, source) are checked
+		/// again. The same id with a different source is refused (409 Conflict), never answered with another task.
 		/// </summary>
 		public async Task<DepartmentTaskSummary> CreateAsync(DepartmentTaskActor actor, DepartmentTaskInput input, CancellationToken cancellationToken = default)
 		{
 			if (input == null) throw Fail(400, "InvalidInput");
+			cancellationToken.ThrowIfCancellationRequested();
 			var ctx = await WriteGateAsync(actor);
 			var title = Text(input.Title, DepartmentTaskRules.TitleMaxLength, true);
 			var description = Text(input.Description, DepartmentTaskRules.TextMaxLength);
@@ -55,9 +58,16 @@ namespace Resgrid.Services
 			if (input.Priority.HasValue && !Enum.IsDefined(typeof(DepartmentTaskPriorities), input.Priority.Value)) throw Fail(400, "InvalidInput");
 			var requestId = string.IsNullOrWhiteSpace(input.RequestId) ? null : input.RequestId.Trim();
 			if (requestId != null && !RequestIdPattern.IsMatch(requestId)) throw Fail(400, "InvalidInput");
-			var sourceRef = input.SourceKind == (int)DepartmentTaskSourceKinds.Manual ? (requestId == null ? null : RequestRefPrefix + requestId) : Text(input.SourceRef, 200);
-			var sourceLabel = Text(input.SourceLabel, 500);
 			if (input.CallId.HasValue && input.CallId.Value <= 0) throw Fail(400, "InvalidInput");
+			// A create that was stored and whose response was lost: answered as stored, before the category (since archived), the audience (since
+			// inactive) or the source (since deleted) could refuse the replay. The lookup repeats under the lock for concurrent duplicates.
+			if (requestId != null)
+			{
+				var replay = await StoredRequestAsync(ctx, requestId, input);
+				if (replay != null) return await SummaryAsync(ctx.DepartmentId, replay);
+			}
+			var sourceRef = input.SourceKind == (int)DepartmentTaskSourceKinds.Manual ? null : Text(input.SourceRef, 200);
+			var sourceLabel = Text(input.SourceLabel, 500);
 			// SM10b sources: the call or violation must exist in the department and be visible to the member; the reference, label and call id
 			// are taken from the source, never from the request.
 			var callId = input.CallId;
@@ -84,11 +94,13 @@ namespace Resgrid.Services
 			var recipients = self ? new HashSet<string>() : await AudienceMembersAsync(ctx.DepartmentId, audience.Kind, audience.Id, await ActiveMembersAsync(ctx.DepartmentId));
 			recipients.RemoveWhere(u => Same(u, ctx.UserId));
 
+			// The last point a cancelled request stops at: once the write starts, the create commits and its notices go out.
+			cancellationToken.ThrowIfCancellationRequested();
 			return await WriteAsync(ctx.DepartmentId, async after =>
 			{
-				if (sourceRef != null && requestId != null)
+				if (requestId != null)
 				{
-					var existing = (await _rows.ListAsync<DepartmentTask>(ctx.DepartmentId, new { CreatedBy = ctx.UserId, SourceKind = (int)DepartmentTaskSourceKinds.Manual, SourceRef = sourceRef }, 0, 1))?.FirstOrDefault();
+					var existing = await StoredRequestAsync(ctx, requestId, input);
 					if (existing != null) return await SummaryAsync(ctx.DepartmentId, existing);
 				}
 				var now = Now;
@@ -97,7 +109,7 @@ namespace Resgrid.Services
 					Id = Guid.NewGuid().ToString("D"), DepartmentId = ctx.DepartmentId, CreatedOn = now, CreatedBy = ctx.UserId, Title = title, CategoryId = category?.Id,
 					Priority = input.Priority ?? category?.DefaultPriority ?? (int)DepartmentTaskPriorities.Normal, State = (int)DepartmentTaskStates.Open, DueOn = due,
 					AudienceKind = audience.Kind, AudienceId = audience.Id, SourceKind = input.SourceKind, SourceRef = sourceRef, SourceLabel = sourceLabel, CallId = callId,
-					Content = Encode(new DepartmentTaskContent { Description = description }), UpdatedOn = now, Revision = 1
+					Content = Encode(new DepartmentTaskContent { Description = description }), UpdatedOn = now, Revision = 1, RequestId = requestId
 				};
 				if (!Enum.IsDefined(typeof(DepartmentTaskPriorities), task.Priority)) task.Priority = (int)DepartmentTaskPriorities.Normal;
 				await NumberAsync(task, department);
@@ -115,6 +127,22 @@ namespace Resgrid.Services
 				}
 				return await SummaryAsync(ctx.DepartmentId, task);
 			});
+		}
+
+		/// <summary>
+		/// The task this member already created under the request id, or null. One request id names one create: a stored task from another
+		/// source (another kind, reference or call) is refused 409 Conflict, so a manual task never answers a sourced create or the reverse.
+		/// </summary>
+		private async Task<DepartmentTask> StoredRequestAsync(Ctx ctx, string requestId, DepartmentTaskInput input)
+		{
+			var stored = (await _rows.ListAsync<DepartmentTask>(ctx.DepartmentId, new { CreatedBy = ctx.UserId, RequestId = requestId }, 0, 1))?.FirstOrDefault();
+			if (stored == null || stored.DepartmentId != ctx.DepartmentId) return null;
+			var sourceRef = string.IsNullOrWhiteSpace(input.SourceRef) ? null : input.SourceRef.Trim();
+			if (stored.SourceKind != input.SourceKind
+				|| stored.SourceKind != (int)DepartmentTaskSourceKinds.Manual && sourceRef != null && !Same(stored.SourceRef, sourceRef)
+				|| input.CallId.HasValue && stored.CallId != input.CallId)
+				throw Fail(409, "Conflict");
+			return stored;
 		}
 
 		/// <summary>A detached copy for after-commit work (the workflow payload never sees later mutations or revealed text).</summary>

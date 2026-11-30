@@ -248,16 +248,34 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		[Test]
-		public async Task Board_is_refused_while_Workforce_Pro_is_lapsed()
+		public async Task Board_is_read_only_while_Workforce_Pro_is_lapsed()
 		{
-			_access = new DepartmentTaskModuleAccess { Offered = true, Writable = false, ReadOnly = true, HoldsSeat = true, HasManagePermission = true };
+			// D34: a lapse leaves the module read-only. Nobody holds a licensed seat then, so Manage tasks alone opens the board (the service's board read
+			// and counts apply the same rule); the bulk actions need CanManage and stay off.
+			_access = new DepartmentTaskModuleAccess { Offered = true, Writable = false, ReadOnly = true, HoldsSeat = false, HasManagePermission = true };
+			M<IDepartmentTasksService>().Setup(x => x.ListAsync(It.IsAny<DepartmentTaskActor>(), It.IsAny<DepartmentTaskQuery>()))
+				.ReturnsAsync(new DepartmentTaskPage { Items = new List<DepartmentTaskSummary> { new DepartmentTaskSummary { Id = "t-1", Title = "Check" } }, Total = 1 });
 			var controller = Build();
 
 			var (result, _) = await Run(controller, () => controller.Board(new TaskBoardFilter()));
 
-			var model = (TaskUnavailableView)((ViewResult)result).Model;
-			model.StatusCode.Should().Be(402);
-			model.Message.Should().Be("ErrorWorkforceProRequired");
+			var model = result.Should().BeOfType<ViewResult>().Which.Model.Should().BeOfType<TaskBoardView>().Subject;
+			model.Counts.Open.Should().Be(4);
+			model.Page.Items.Should().ContainSingle();
+			model.CanBulk.Should().BeFalse("bulk reassign and cancel are writes");
+			M<IDepartmentsService>().Verify(x => x.GetAllMembersForDepartmentAsync(It.IsAny<int>()), Times.Never(), "no reassign targets are built for a read-only board");
+		}
+
+		[Test]
+		public async Task Board_after_a_lapse_still_needs_the_permission()
+		{
+			_access = new DepartmentTaskModuleAccess { Offered = true, Writable = false, ReadOnly = true, HoldsSeat = false, HasManagePermission = false };
+			var controller = Build();
+
+			var (result, _) = await Run(controller, () => controller.Board(new TaskBoardFilter()));
+
+			((TaskUnavailableView)((ViewResult)result).Model).Message.Should().Be("ErrorPermissionRequired");
+			M<IDepartmentTasksService>().Verify(x => x.GetBoardCountsAsync(It.IsAny<DepartmentTaskActor>()), Times.Never);
 		}
 
 		[Test]
@@ -276,11 +294,31 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		[Test]
+		public async Task Board_awaiting_verification_filter_lists_what_the_tile_counts()
+		{
+			// PR #596 CR60: the tile counts Done tasks in verification-required categories, so its drill must not be a plain state=Done list.
+			_access = new DepartmentTaskModuleAccess { Offered = true, Writable = true, HoldsSeat = true, HasManagePermission = true };
+			var controller = Build();
+
+			await Run(controller, () => controller.Board(new TaskBoardFilter { AwaitingVerification = true }));
+
+			M<IDepartmentTasksService>().Verify(x => x.ListAsync(It.IsAny<DepartmentTaskActor>(), It.Is<DepartmentTaskQuery>(q =>
+				q.Lane == DepartmentTaskLanes.Board && q.AwaitingVerificationOnly && q.States == null)), Times.Once);
+
+			var board = System.IO.File.ReadAllText(RepositoryFile("Web/Resgrid.Web/Areas/User/Views/Tasks/Board.cshtml"));
+			board.Should().Contain("id=\"tile-awaiting-verification\" asp-action=\"Board\" asp-route-awaitingVerification=\"true\"");
+			var widget = System.IO.File.ReadAllText(RepositoryFile("Web/Resgrid.Web/Areas/User/Apps/src/components/dashboard/widgets/planning/TasksOverdueWidget.tsx"));
+			widget.Should().Contain("?awaitingVerification=true").And.NotContain("?state=4");
+		}
+
+		[Test]
 		public void The_board_tab_is_shown_only_to_managers()
 		{
 			var shell = System.IO.File.ReadAllText(RepositoryFile("Web/Resgrid.Web/Areas/User/Views/Tasks/_Shell.cshtml"));
-			Regex.IsMatch(shell, @"if \(access\.CanManage\)\s*\{\s*tabs\.Tabs\.Add\(new ModuleTab\(localizer\[""Board""\]", RegexOptions.Singleline)
-				.Should().BeTrue("the Board section is only for members who may open it (Manage tasks + seat + licence)");
+			shell.Should().Contain("var canReadManaged = access.HasManagePermission && (access.HoldsSeat || !access.Writable);",
+				"the manager sections follow RequireManagerRead: Manage tasks with the seat while licensed, read-only after a lapse (D34)");
+			Regex.IsMatch(shell, @"if \(canReadManaged\)\s*\{\s*tabs\.Tabs\.Add\(new ModuleTab\(localizer\[""Board""\]", RegexOptions.Singleline)
+				.Should().BeTrue("the Board section is only for members who may open it");
 			Regex.IsMatch(shell, @"if \(access\.IsDepartmentAdmin\)\s*\{\s*tabs\.Tabs\.Add\(new ModuleTab\(localizer\[""Categories""\]", RegexOptions.Singleline)
 				.Should().BeTrue("categories stay department-admin only");
 			shell.Should().Contain("Post = true", "the section strip is the POST variant so a page can be reopened with the grant");

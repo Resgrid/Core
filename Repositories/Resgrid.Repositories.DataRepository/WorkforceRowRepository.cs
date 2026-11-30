@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Reflection;
+using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
 using Resgrid.Model.DepartmentTasks;
@@ -25,6 +27,8 @@ namespace Resgrid.Repositories.DataRepository
 	{
 		private const int MaxPage = 5000;
 		private const int ListChunk = 1000;
+		/// <summary>The most ids of one audience kind bound as separate SQL Server parameters (larger lists go as one JSON array).</summary>
+		private const int MaxExpandedIds = 200;
 
 		private static readonly ConcurrentDictionary<Type, PropertyInfo[]> ColumnCache = new ConcurrentDictionary<Type, PropertyInfo[]>();
 
@@ -63,6 +67,8 @@ namespace Resgrid.Repositories.DataRepository
 		private static string TaskTable => WorkforceTables.All[typeof(DepartmentTask)];
 
 		private static string EventTable => WorkforceTables.All[typeof(DepartmentTaskEvent)];
+
+		private static string CategoryTable => WorkforceTables.All[typeof(DepartmentTaskCategory)];
 
 		private static string OpenStateList => string.Join(", ", OpenStates);
 
@@ -201,87 +207,189 @@ namespace Resgrid.Repositories.DataRepository
 
 		public Task LockDepartmentAsync(int departmentId) => LockRecordsDepartmentAsync(departmentId, default);
 
-		public async Task<(List<DepartmentTask> Items, int Total)> QueryTasksAsync(int departmentId, IReadOnlyCollection<int> states,
+		public Task LockDepartmentAsync(int departmentId, CancellationToken cancellationToken) => LockRecordsDepartmentAsync(departmentId, cancellationToken);
+
+		public Task<(List<DepartmentTask> Items, int Total)> QueryTasksAsync(int departmentId, IReadOnlyCollection<int> states,
 			IReadOnlyCollection<(int Kind, string Id)> audiences, string claimedBy, string createdBy, bool unclaimedOnly, string categoryId,
-			DateTime? dueBefore, int skip, int take)
+			DateTime? dueBefore, int skip, int take) =>
+			QueryTasksAsync(departmentId, new DepartmentTaskRowQuery
+			{
+				States = states, Audiences = audiences, ClaimedBy = claimedBy, CreatedBy = createdBy, UnclaimedOnly = unclaimedOnly, CategoryId = categoryId, DueBefore = dueBefore
+			}, skip, take);
+
+		public async Task<(List<DepartmentTask> Items, int Total)> QueryTasksAsync(int departmentId, DepartmentTaskRowQuery query, int skip, int take, CancellationToken cancellationToken = default)
 		{
 			if (skip < 0 || take <= 0 || take > MaxPage) throw new ArgumentException("Invalid workforce page.");
 			var parameters = new DynamicParameters();
-			parameters.Add("DepartmentId", departmentId);
-			var conditions = new List<string> { $"{Col("DepartmentId")} = {P}DepartmentId" };
-
-			// Every filter given narrows the list (AND); null means "no limit", an empty list matches nothing.
-			parameters.Add("States", InListValue(states ?? ListStates));
-			conditions.Add(InList("State", "States"));
-
-			if (audiences != null)
-			{
-				var byKind = audiences.Where(a => !string.IsNullOrWhiteSpace(a.Id)).GroupBy(a => a.Kind).ToList();
-				if (byKind.Count == 0)
-					conditions.Add("1 = 0");
-				else
-				{
-					var alternatives = new List<string>();
-					for (var i = 0; i < byKind.Count; i++)
-					{
-						parameters.Add("AudienceKind" + i, byKind[i].Key);
-						parameters.Add("AudienceIds" + i, InListValue(byKind[i].Select(a => a.Id).Distinct(StringComparer.OrdinalIgnoreCase)));
-						alternatives.Add($"({Col("AudienceKind")} = {P}AudienceKind{i} AND {In("AudienceId", "AudienceIds" + i)})");
-					}
-					conditions.Add("(" + string.Join(" OR ", alternatives) + ")");
-				}
-			}
-
-			if (claimedBy != null)
-			{
-				parameters.Add("ClaimedBy", claimedBy);
-				conditions.Add(Equal("ClaimedByUserId", "ClaimedBy"));
-			}
-
-			if (createdBy != null)
-			{
-				parameters.Add("CreatedBy", createdBy);
-				conditions.Add(Equal("CreatedBy", "CreatedBy"));
-			}
-
-			// A shared task nobody took: a Person task is the member's own whether or not it was started.
-			if (unclaimedOnly)
-				conditions.Add($"{Col("ClaimedByUserId")} IS NULL AND {Col("AudienceKind")} <> {(int)DepartmentTaskAudienceKinds.Person}");
-
-			if (categoryId != null)
-			{
-				parameters.Add("CategoryId", categoryId);
-				conditions.Add($"{Col("CategoryId")} = {P}CategoryId");
-			}
-
-			if (dueBefore.HasValue)
-			{
-				AddTimestamp(parameters, "DueBefore", dueBefore.Value);
-				conditions.Add($"{Col("DueOn")} IS NOT NULL AND {Col("DueOn")} <= {P}DueBefore");
-			}
-
-			var where = string.Join(" AND ", conditions);
-			var total = await ScalarAsync<int>($"SELECT COUNT(1) FROM {Tbl(TaskTable)} WHERE {where}", parameters);
+			var where = TaskConditions(departmentId, query, parameters);
+			var total = await ScalarAsync<int>($"SELECT COUNT(1) FROM {Tbl(TaskTable)} t WHERE {where}", parameters, cancellationToken);
 			if (total == 0 || skip >= total)
 				return (new List<DepartmentTask>(), total);
 
 			parameters.Add("Skip", skip); parameters.Add("Take", take);
 			// Soonest due first, undated last, then newest created; the id keeps pages stable.
-			var sql = $"SELECT {Select<DepartmentTask>()} FROM {Tbl(TaskTable)} WHERE {where} " +
+			var sql = $"SELECT {Select<DepartmentTask>()} FROM {Tbl(TaskTable)} t WHERE {where} " +
 				$"ORDER BY CASE WHEN {Col("DueOn")} IS NULL THEN 1 ELSE 0 END, {Col("DueOn")} ASC, {Col("CreatedOn")} DESC, {Col("Id")} ASC {Paging()}";
-			return ((await QueryAsync<DepartmentTask>(sql, parameters)).ToList(), total);
+			return ((await QueryAsync<DepartmentTask>(sql, parameters, cancellationToken)).ToList(), total);
 		}
 
-		public async Task<List<DepartmentTask>> DueTasksAsync(int departmentId, DateTime horizon, int take = 1000)
+		public async Task<List<DepartmentTaskOwnerCount>> TaskOwnerCountsAsync(int departmentId, DepartmentTaskRowQuery query, CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			var where = TaskConditions(departmentId, query, parameters);
+			var person = (int)DepartmentTaskAudienceKinds.Person;
+			// The owner as DepartmentTasksService.OwnerOf names it: the claimer, else the Person audience; null for an unclaimed shared task.
+			var owner = $"CASE WHEN {Col("ClaimedByUserId")} IS NOT NULL AND {Col("ClaimedByUserId")} <> '' THEN {Col("ClaimedByUserId")} " +
+				$"WHEN {Col("AudienceKind")} = {person} THEN {Col("AudienceId")} ELSE NULL END";
+			var sql = $"SELECT o.{Col("OwnerUserId")} AS {Col("OwnerUserId")}, o.{Col("Shared")} AS {Col("Shared")}, COUNT(1) AS {Col("Total")} FROM " +
+				$"(SELECT {owner} AS {Col("OwnerUserId")}, CASE WHEN {Col("AudienceKind")} = {person} THEN 0 ELSE 1 END AS {Col("Shared")} FROM {Tbl(TaskTable)} t WHERE {where}) o " +
+				$"GROUP BY o.{Col("OwnerUserId")}, o.{Col("Shared")}";
+			return (await QueryAsync<OwnerCountRow>(sql, parameters, cancellationToken))
+				.Select(r => new DepartmentTaskOwnerCount { OwnerUserId = r.OwnerUserId, Shared = r.Shared != 0, Count = (int)Math.Min(int.MaxValue, Math.Max(0, r.Total ?? 0)) }).ToList();
+		}
+
+		private sealed class OwnerCountRow
+		{
+			public string OwnerUserId { get; set; }
+			public int Shared { get; set; }
+			public long? Total { get; set; }
+		}
+
+		public async Task<List<string>> TaskCategoryIdsAsync(int departmentId, IReadOnlyCollection<int> sourceKinds, CancellationToken cancellationToken = default)
+		{
+			var kinds = (sourceKinds ?? Array.Empty<int>()).Distinct().ToArray();
+			if (kinds.Length == 0) return new List<string>();
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("SourceKinds", InListValue(kinds));
+			return (await QueryAsync<string>($"SELECT DISTINCT {Col("CategoryId")} FROM {Tbl(TaskTable)} WHERE {Col("DepartmentId")} = {P}DepartmentId " +
+				$"AND {Col("CategoryId")} IS NOT NULL AND {InList("SourceKind", "SourceKinds")}", parameters, cancellationToken)).ToList();
+		}
+
+		/// <summary>
+		/// The WHERE clause of a task list over "{TaskTable} t": every filter given narrows the list (AND); null means "no limit", an empty list
+		/// matches nothing. The SQL shape is built here from the values (never a null parameter tested in SQL, which PostgreSQL cannot type).
+		/// </summary>
+		private string TaskConditions(int departmentId, DepartmentTaskRowQuery query, DynamicParameters parameters)
+		{
+			query ??= new DepartmentTaskRowQuery();
+			parameters.Add("DepartmentId", departmentId);
+			var conditions = new List<string> { $"{Col("DepartmentId")} = {P}DepartmentId" };
+
+			parameters.Add("States", InListValue(query.States ?? ListStates));
+			conditions.Add(InList("State", "States"));
+
+			if (query.Audiences != null)
+				conditions.Add(AudienceMatch(query.Audiences, parameters));
+
+			if (query.ClaimedBy != null)
+			{
+				parameters.Add("ClaimedBy", query.ClaimedBy);
+				conditions.Add(Equal("ClaimedByUserId", "ClaimedBy"));
+			}
+
+			if (query.CreatedBy != null)
+			{
+				parameters.Add("CreatedBy", query.CreatedBy);
+				conditions.Add(Equal("CreatedBy", "CreatedBy"));
+			}
+
+			// The member's own work: the Person audience is them, or they claimed it (the Mine lane, one paged read).
+			if (query.MineOf != null)
+			{
+				parameters.Add("MineOf", query.MineOf);
+				conditions.Add($"(({Col("AudienceKind")} = {(int)DepartmentTaskAudienceKinds.Person} AND {Equal("AudienceId", "MineOf")}) OR {Equal("ClaimedByUserId", "MineOf")})");
+			}
+
+			// A shared task nobody took: a Person task is the member's own whether or not it was started.
+			if (query.UnclaimedOnly)
+				conditions.Add($"{Col("ClaimedByUserId")} IS NULL AND {Col("AudienceKind")} <> {(int)DepartmentTaskAudienceKinds.Person}");
+
+			// "Created by me for others": a Person task for its own creator is a self task (D35). Both columns are citext on PostgreSQL and use
+			// the case-insensitive collation on SQL Server, as the service's comparison does; the IS NOT NULL guards keep the NOT two-valued.
+			if (query.ExcludeSelfTasks)
+				conditions.Add($"NOT ({Col("AudienceKind")} = {(int)DepartmentTaskAudienceKinds.Person} AND {Col("AudienceId")} IS NOT NULL AND {Col("CreatedBy")} IS NOT NULL " +
+					$"AND {Col("AudienceId")} = {Col("CreatedBy")})");
+
+			if (query.CategoryId != null)
+			{
+				parameters.Add("CategoryId", query.CategoryId);
+				conditions.Add($"{Col("CategoryId")} = {P}CategoryId");
+			}
+
+			if (query.DueFrom.HasValue)
+			{
+				AddTimestamp(parameters, "DueFrom", query.DueFrom.Value);
+				conditions.Add($"{Col("DueOn")} IS NOT NULL AND {Col("DueOn")} >= {P}DueFrom");
+			}
+
+			if (query.DueBefore.HasValue)
+			{
+				AddTimestamp(parameters, "DueBefore", query.DueBefore.Value);
+				conditions.Add($"{Col("DueOn")} IS NOT NULL AND {Col("DueOn")} <= {P}DueBefore");
+			}
+
+			// Done is final unless its category requires verification (then it awaits a verifier); other states pass.
+			if (query.DoneAwaitingVerificationOnly)
+			{
+				parameters.Add("Verifying", true);
+				conditions.Add($"({Col("State")} <> {(int)DepartmentTaskStates.Done} OR EXISTS (SELECT 1 FROM {Tbl(CategoryTable)} c WHERE c.{Col("DepartmentId")} = t.{Col("DepartmentId")} " +
+					$"AND c.{Col("Id")} = t.{Col("CategoryId")} AND c.{Col("RequiresVerification")} = {P}Verifying))");
+			}
+
+			return string.Join(" AND ", conditions);
+		}
+
+		/// <summary>
+		/// (AudienceKind, AudienceId) pairs, ids matched case-insensitively. On SQL Server Dapper expands an IN list into one parameter per id (2,100
+		/// per command at most), so a long list (a locked manager's group members) goes as one JSON array read with OPENJSON; PostgreSQL binds any
+		/// list as one array parameter already.
+		/// </summary>
+		private string AudienceMatch(IReadOnlyCollection<(int Kind, string Id)> audiences, DynamicParameters parameters)
+		{
+			var byKind = audiences.Where(a => !string.IsNullOrWhiteSpace(a.Id)).GroupBy(a => a.Kind).ToList();
+			if (byKind.Count == 0) return "1 = 0";
+			var alternatives = new List<string>();
+			for (var i = 0; i < byKind.Count; i++)
+			{
+				var ids = byKind[i].Select(a => a.Id).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+				parameters.Add("AudienceKind" + i, byKind[i].Key);
+				string match;
+				if (!IsPostgres && ids.Length > MaxExpandedIds)
+				{
+					parameters.Add("AudienceIds" + i, JsonSerializer.Serialize(ids), System.Data.DbType.String, size: -1);
+					match = $"{Col("AudienceId")} IN (SELECT [value] FROM OPENJSON({P}AudienceIds{i}))";
+				}
+				else
+				{
+					parameters.Add("AudienceIds" + i, InListValue(ids));
+					match = In("AudienceId", "AudienceIds" + i);
+				}
+				alternatives.Add($"({Col("AudienceKind")} = {P}AudienceKind{i} AND {match})");
+			}
+			return "(" + string.Join(" OR ", alternatives) + ")";
+		}
+
+		public Task<List<DepartmentTask>> DueTasksAsync(int departmentId, DateTime horizon, int take = 1000) => DueTasksPageAsync(departmentId, horizon, null, null, take);
+
+		public async Task<List<DepartmentTask>> DueTasksPageAsync(int departmentId, DateTime horizon, DateTime? afterDueOn, string afterId, int take, CancellationToken cancellationToken = default)
 		{
 			var parameters = new DynamicParameters();
 			parameters.Add("DepartmentId", departmentId);
 			AddTimestamp(parameters, "Horizon", horizon);
 			parameters.Add("Skip", 0); parameters.Add("Take", Math.Clamp(take, 1, MaxPage));
+			// Keyset paging on the (DueOn, Id) order: the next page starts after the previous page's last task, whatever changed meanwhile.
+			var after = string.Empty;
+			if (afterDueOn.HasValue && afterId != null)
+			{
+				AddTimestamp(parameters, "AfterDueOn", afterDueOn.Value);
+				parameters.Add("AfterId", afterId);
+				after = $"AND ({Col("DueOn")} > {P}AfterDueOn OR ({Col("DueOn")} = {P}AfterDueOn AND {Col("Id")} > {P}AfterId)) ";
+			}
 			var sql = $"SELECT {Select<DepartmentTask>()} FROM {Tbl(TaskTable)} WHERE {Col("DepartmentId")} = {P}DepartmentId " +
-				$"AND {Col("State")} IN ({OpenStateList}) AND {Col("DueOn")} IS NOT NULL AND {Col("DueOn")} <= {P}Horizon " +
+				$"AND {Col("State")} IN ({OpenStateList}) AND {Col("DueOn")} IS NOT NULL AND {Col("DueOn")} <= {P}Horizon {after}" +
 				$"ORDER BY {Col("DueOn")} ASC, {Col("Id")} ASC {Paging()}";
-			return (await QueryAsync<DepartmentTask>(sql, parameters)).ToList();
+			return (await QueryAsync<DepartmentTask>(sql, parameters, cancellationToken)).ToList();
 		}
 
 		public async Task<List<int>> DepartmentsWithDueTasksAsync(DateTime horizon, int afterDepartmentId, int take = 500)
@@ -311,9 +419,12 @@ namespace Resgrid.Repositories.DataRepository
 			parameters.Add("DepartmentId", departmentId);
 			parameters.Add("TaskId", taskId);
 			parameters.Add("Skip", 0); parameters.Add("Take", Math.Clamp(take, 1, MaxPage));
+			// The newest page (a comment added after the first thousand events still shows), handed back in timeline order.
 			var sql = $"SELECT {Select<DepartmentTaskEvent>()} FROM {Tbl(EventTable)} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("TaskId")} = {P}TaskId " +
-				$"ORDER BY {Col("CreatedOn")} ASC, {Col("Id")} ASC {Paging()}";
-			return (await QueryAsync<DepartmentTaskEvent>(sql, parameters)).ToList();
+				$"ORDER BY {Col("CreatedOn")} DESC, {Col("Id")} DESC {Paging()}";
+			var rows = (await QueryAsync<DepartmentTaskEvent>(sql, parameters)).ToList();
+			rows.Reverse();
+			return rows;
 		}
 
 		public async Task<List<(string TaskId, int Kind, int Step)>> SentStepsAsync(int departmentId, IReadOnlyCollection<string> taskIds)
@@ -426,18 +537,24 @@ namespace Resgrid.Repositories.DataRepository
 			await ScalarAsync<int>($"SELECT COUNT(1) FROM {Tbl("Shifts")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("ShiftId")} = {P}ShiftId",
 				new { DepartmentId = departmentId, ShiftId = shiftId }) == 1;
 
-		public async Task<List<DepartmentTask>> TasksForReportAsync(int departmentId, DateTime fromUtc, DateTime untilUtc, int take)
+		public async Task<List<DepartmentTask>> TasksForReportAsync(int departmentId, DateTime fromUtc, DateTime untilUtc, IReadOnlyCollection<(int Kind, string Id)> audiences, int take,
+			CancellationToken cancellationToken = default)
 		{
 			var columns = Properties(typeof(DepartmentTask)).Select(p => p.Name).Where(n => n != nameof(DepartmentTask.Content)).ToArray();
 			var parameters = new DynamicParameters();
 			parameters.Add("DepartmentId", departmentId);
 			AddTimestamp(parameters, "From", fromUtc); AddTimestamp(parameters, "Until", untilUtc);
-			parameters.Add("Skip", 0); parameters.Add("Take", Math.Clamp(take, 1, MaxPage * 4));
+			parameters.Add("Skip", 0); parameters.Add("Take", Math.Clamp(take, 1, MaxPage * 4 + 1)); // the report reads its cap plus one (Truncated)
 			string Within(string column) => $"({Col(column)} >= {P}From AND {Col(column)} < {P}Until)";
+			// A locked manager's scope narrows the rows before the limit, so other groups' tasks never fill the report or mark it truncated.
+			var scope = audiences == null ? string.Empty : "AND " + AudienceMatch(audiences, parameters) + " ";
 			var sql = $"SELECT {Cols(columns)} FROM {Tbl(TaskTable)} WHERE {Col("DepartmentId")} = {P}DepartmentId " +
-				$"AND ({Within("CreatedOn")} OR {Within("DueOn")} OR {Within("CompletedOn")} OR {Within("CancelledOn")}) ORDER BY {Col("CreatedOn")} ASC, {Col("Id")} ASC {Paging()}";
-			return (await QueryAsync<DepartmentTask>(sql, parameters)).ToList();
+				$"AND ({Within("CreatedOn")} OR {Within("DueOn")} OR {Within("CompletedOn")} OR {Within("CancelledOn")}) {scope}ORDER BY {Col("CreatedOn")} ASC, {Col("Id")} ASC {Paging()}";
+			return (await QueryAsync<DepartmentTask>(sql, parameters, cancellationToken)).ToList();
 		}
+
+		public Task<List<DepartmentTask>> TasksForReportAsync(int departmentId, DateTime fromUtc, DateTime untilUtc, int take) =>
+			TasksForReportAsync(departmentId, fromUtc, untilUtc, null, take);
 
 		private sealed class ShiftDayRow
 		{

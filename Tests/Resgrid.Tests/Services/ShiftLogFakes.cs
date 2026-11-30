@@ -112,5 +112,18 @@ namespace Resgrid.Tests.Services
 				&& !Same(l.HandoverSignedByUserId) && !Same(l.FinalizedByUserId)).OrderBy(l => l.FinalizedOn).ThenBy(l => l.Id, StringComparer.Ordinal).ToList();
 			return (matching.Take(take).ToList(), matching.Count);
 		}
+
+		/// <summary>Work orders the digest's closed-in-window read sees (ShiftLogRepository's semantics: live, Closed, ClosedOn in the window, the
+		/// group or one of its units, earliest closed first, the true count).</summary>
+		public readonly List<Resgrid.Model.WorkOrders.WorkOrder> WorkOrders = new List<Resgrid.Model.WorkOrders.WorkOrder>();
+
+		public Task<(List<Resgrid.Model.WorkOrders.WorkOrder> Items, int Total)> ClosedWorkOrdersAsync(int departmentId, int groupId, IReadOnlyCollection<int> unitIds, DateTime fromUtc, DateTime untilUtc, int take)
+		{
+			var units = new HashSet<int>(unitIds ?? Array.Empty<int>());
+			var matching = WorkOrders.Where(o => o.DepartmentId == departmentId && !o.IsDeleted && o.Status == (int)Resgrid.Model.WorkOrders.WorkOrderStatus.Closed
+				&& o.ClosedOn.HasValue && o.ClosedOn >= fromUtc && o.ClosedOn < untilUtc && (o.TargetGroupId == groupId || o.TargetUnitId.HasValue && units.Contains(o.TargetUnitId.Value)))
+				.OrderBy(o => o.ClosedOn).ThenBy(o => o.Id, StringComparer.Ordinal).ToList();
+			return Task.FromResult((matching.Take(take).ToList(), matching.Count));
+		}
 	}
 }

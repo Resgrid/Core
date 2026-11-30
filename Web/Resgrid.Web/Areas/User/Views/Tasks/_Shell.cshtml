@@ -16,7 +16,9 @@
     var section = (string)ViewData["TaskSection"] ?? "Index";
     var tabs = new ModuleTabsView { Post = true, FormClass = "task-navigation", Label = moduleName };
     tabs.Tabs.Add(new ModuleTab(localizer["MyTasks"].Value, "fa-check-square-o", "Tasks", "Reopen", section == "Index") { RouteValues = new Dictionary<string, string> { ["destination"] = "Index" } });
-    if (access.CanManage)
+    // The manager sections open for Manage tasks with the seat while licensed, and read-only after a lapse (D34), as the controller's RequireManagerRead.
+    var canReadManaged = access.HasManagePermission && (access.HoldsSeat || !access.Writable);
+    if (canReadManaged)
     {
         tabs.Tabs.Add(new ModuleTab(localizer["Board"].Value, "fa-th-large", "Tasks", "Reopen", section == "Board") { RouteValues = new Dictionary<string, string> { ["destination"] = "Board" } });
         tabs.Tabs.Add(new ModuleTab(localizer["Recurring"].Value, "fa-repeat", "Tasks", "Reopen", section == "Recurring") { RouteValues = new Dictionary<string, string> { ["destination"] = "Recurring" } });

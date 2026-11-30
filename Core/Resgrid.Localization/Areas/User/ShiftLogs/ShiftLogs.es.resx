@@ -132,4 +132,8 @@
   <data name="LogReviewedMessage" xml:space="preserve"><value>Registro marcado como revisado.</value></data>
   <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Este registro ya ha sido revisado.</value></data>
   <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Otro responsable debe revisar este registro: usted firmó su relevo o lo finalizó.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>Otros registros</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>Registros de su grupo cuya programación de registro ha cambiado desde que se abrieron.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>El resumen del relevo no está disponible para usted, por lo que no puede reemplazarse aquí. Desbloquéelo primero en la página de Records del registro.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Este departamento tiene el máximo de programaciones de registro permitido. Edite una inactiva y vuelva a activarla en su lugar.</value></data>
 </root>

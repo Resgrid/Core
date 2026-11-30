@@ -51,34 +51,24 @@ namespace Resgrid.Workers.Console.Tasks
 				var logic = new StaffingScheduleLogic();
 
 				var allDepartments = await _departmentsService.GetAllAsync();
-				var allItems = await _scheduledTasksService.GetAllUpcomingStaffingScheduledTasksAsync();
+				// Upcoming: no run logged for the task's local day yet; RanToday: already run that day (they decide what a late occurrence supersedes).
+				var (allItems, ranToday) = await _scheduledTasksService.GetStaffingScheduledTasksForLocalDayAsync();
 
 				if (allItems != null && allItems.Any())
 				{
 					// Due now: up to 5 minutes 30 seconds ahead, or passed earlier on the department's local day within the catch-up window
-					// (a missed tick, lock deferral or failed attempt runs late instead of never). allItems has no run logged for that local day.
+					// (a missed tick, lock deferral or failed attempt runs late instead of never). Oldest occurrence first, so a member's latest
+					// change is applied last; an occurrence a later change that already ran today would undo is logged and skipped (DueItems).
 					var utcNow = DateTime.UtcNow;
 					var catchUp = TimeSpan.FromMinutes(Math.Max(0, Resgrid.Config.WorkerConfig.ScheduledTaskCatchUpMinutes));
-					var items = (from st in allItems
-								 let department = allDepartments.FirstOrDefault(x => x.DepartmentId == st.DepartmentId)
-								 let runTime = st.GetDueOccurrence(department, utcNow, LookAhead, catchUp)
-								 where runTime.HasValue
-								 select new
-								 {
-									 ScheduledTask = st,
-									 Department = department
-								 }).ToList();
+					var items = StaffingScheduleLogic.DueItems(allItems, ranToday, allDepartments, utcNow, LookAhead, catchUp);
 
 					if (items != null && items.Any())
 					{
 						_logger.LogInformation("StaffingSchedule::Staffing Levels to Change: " + items.Count());
 
-						foreach (var i in items)
+						foreach (var qi in items)
 						{
-							var qi = new StaffingScheduleQueueItem();
-							qi.ScheduledTask = i.ScheduledTask;
-							qi.Department = i.Department;
-
 							_logger.LogInformation("StaffingSchedule::Processing Staffing Schedule:" + qi.ScheduledTask.ScheduledTaskId);
 
 							var result = await logic.Process(qi);

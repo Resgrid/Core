@@ -332,8 +332,9 @@ namespace Resgrid.Services
 
 		/// <summary>
 		/// After an edit or a switch-off: future occurrences that are still Open and unclaimed follow the template (title, category, priority,
-		/// audience, due) when the schedule still has them, and are cancelled otherwise (or all of them when the recurrence is off). Anything a
-		/// member already took, started, blocked or finished is left as it is.
+		/// audience, due) when the schedule still has them, and are withdrawn otherwise (or all of them when the recurrence is off): Cancelled
+		/// with CancelKind Unscheduled, which <see cref="GenerateAsync"/> restores when the schedule has the start again while it is still ahead.
+		/// Anything a member already took, started, blocked or finished, and anything a manager skipped or cancelled, is left as it is.
 		/// </summary>
 		private async Task ReconcileOccurrencesAsync(DepartmentTaskActor actor, DepartmentTaskRecurrence row, DateTime now, bool keepScheduled)
 		{
@@ -369,18 +370,26 @@ namespace Resgrid.Services
 				else
 				{
 					task.State = (int)DepartmentTaskStates.Cancelled; task.CancelledOn = now; task.CancelledByUserId = actor?.UserId ?? SystemUserId;
-					task.CancelKind = (int)DepartmentTaskCancelKinds.Cancelled;
+					task.CancelKind = (int)DepartmentTaskCancelKinds.Unscheduled;
 					await SaveTaskAsync(actor, task, false);
 					await AppendEventAsync(actor, task, DepartmentTaskEventKinds.Cancelled, from, task.State);
 				}
 			}
 		}
 
+		/// <summary>An occurrence its recurrence withdrew (switched off, or an edit dropped its start), as opposed to one a manager skipped or
+		/// cancelled or a member worked on.</summary>
+		private static bool IsUnscheduled(DepartmentTask task) =>
+			task.State == (int)DepartmentTaskStates.Cancelled && task.CancelKind == (int)DepartmentTaskCancelKinds.Unscheduled;
+
 		/// <summary>
 		/// Generates the recurrence's missing occurrences in [GenerationStart, now + horizon) inside the caller's transaction (under the department
-		/// lock): one task per start whose (RecurrenceId, OccurrenceKey) does not exist yet (any state: a skipped occurrence stays skipped). A
-		/// Person audience who is no longer an active member gets none (inactive-member policy; nothing is backfilled on return). Returns how
-		/// many were created. Occurrences carry no private text: their description is the recurrence's, shown through the reveal path.
+		/// lock): one task per start whose (RecurrenceId, OccurrenceKey) does not exist yet. An existing key keeps its task as it is (a skipped,
+		/// cancelled, promoted or worked occurrence stays so), except an occurrence the recurrence itself withdrew (CancelKind Unscheduled): it is
+		/// opened again, following the template, when the start is still ahead (switching a recurrence off and on, or an edit and its undo, never
+		/// leaves an active recurrence without its scheduled tasks; a start already passed is not brought back). A Person audience who is no
+		/// longer an active member gets none (inactive-member policy; nothing is backfilled on return). Returns how many were created or restored.
+		/// Occurrences carry no private text: their description is the recurrence's, shown through the reveal path.
 		/// </summary>
 		private async Task<int> GenerateAsync(WorkforceProAccess access, DepartmentTaskRecurrence row, DateTime now, List<Func<Task>> after)
 		{
@@ -402,29 +411,50 @@ namespace Resgrid.Services
 			var generated = 0;
 			if (keys.Count > 0)
 			{
-				var existing = new HashSet<string>(((await _rows.ListAsync<DepartmentTask>(row.DepartmentId, new { RecurrenceId = row.Id, OccurrenceKey = keys.ToArray() }, 0, Math.Max(1, keys.Count)))
-					?? new List<DepartmentTask>()).Select(t => t.OccurrenceKey), StringComparer.Ordinal);
+				var stored = new Dictionary<string, DepartmentTask>(StringComparer.Ordinal);
+				foreach (var occurrence in (await _rows.ListAsync<DepartmentTask>(row.DepartmentId, new { RecurrenceId = row.Id, OccurrenceKey = keys.ToArray() }, 0, Math.Max(1, keys.Count)))
+					?? new List<DepartmentTask>())
+					if (occurrence?.OccurrenceKey != null && occurrence.DepartmentId == row.DepartmentId) stored[occurrence.OccurrenceKey] = occurrence;
+				var handled = new HashSet<string>(StringComparer.Ordinal);
 				var department = await _departments.GetDepartmentByIdAsync(row.DepartmentId, false);
 				// SM10b part 2: each new occurrence is assigned to the audience (F12 TaskAssigned and the assigned notice), once: an occurrence is
 				// created once per key, and the sweep only generates while licensed, so nothing is announced for time the department was not.
+				// A restored occurrence was withdrawn from its audience's work, so it is assigned again the same way.
 				HashSet<string> recipients = null;
 				DepartmentTaskCategory category = null;
 				foreach (var start in starts)
 				{
 					var key = DepartmentTaskRules.OccurrenceKey(start);
-					if (!existing.Add(key)) continue;
-					var task = new DepartmentTask
+					if (!handled.Add(key)) continue;
+					DepartmentTask task;
+					var person = row.AudienceKind == (int)DepartmentTaskAudienceKinds.Person ? row.AudienceId : null;
+					if (stored.TryGetValue(key, out var existing))
 					{
-						Id = Guid.NewGuid().ToString("D"), DepartmentId = row.DepartmentId, CreatedOn = now, CreatedBy = SystemUserId, Title = row.Title, CategoryId = row.CategoryId,
-						Priority = Enum.IsDefined(typeof(DepartmentTaskPriorities), row.Priority) ? row.Priority : (int)DepartmentTaskPriorities.Normal,
-						State = (int)DepartmentTaskStates.Open, DueOn = start.AddMinutes(row.DueAfterMinutes), AudienceKind = row.AudienceKind, AudienceId = row.AudienceId,
-						SourceKind = (int)DepartmentTaskSourceKinds.Recurrence, SourceRef = row.Id, SourceLabel = row.Title, RecurrenceId = row.Id, OccurrenceKey = key,
-						UpdatedOn = now, Revision = 1
-					};
-					await NumberAsync(task, department);
-					await _rows.InsertAsync(task);
-					var person = task.AudienceKind == (int)DepartmentTaskAudienceKinds.Person ? task.AudienceId : null;
-					await AppendEventAsync(null, task, DepartmentTaskEventKinds.Created, null, task.State, subjectUserId: person);
+						if (!IsUnscheduled(existing) || start < now) continue;
+						task = existing;
+						var withdrawnState = task.State;
+						task.State = (int)DepartmentTaskStates.Open; task.CancelledOn = null; task.CancelledByUserId = null; task.CancelKind = null;
+						task.ClaimedByUserId = null; task.StartedOn = null; task.OverdueRaisedOn = null;
+						task.Title = row.Title; task.CategoryId = row.CategoryId; task.AudienceKind = row.AudienceKind; task.AudienceId = row.AudienceId;
+						task.Priority = Enum.IsDefined(typeof(DepartmentTaskPriorities), row.Priority) ? row.Priority : (int)DepartmentTaskPriorities.Normal;
+						task.DueOn = start.AddMinutes(row.DueAfterMinutes);
+						await SaveTaskAsync(null, task, false);
+						await AppendEventAsync(null, task, DepartmentTaskEventKinds.Reopened, withdrawnState, task.State, subjectUserId: person);
+					}
+					else
+					{
+						task = new DepartmentTask
+						{
+							Id = Guid.NewGuid().ToString("D"), DepartmentId = row.DepartmentId, CreatedOn = now, CreatedBy = SystemUserId, Title = row.Title, CategoryId = row.CategoryId,
+							Priority = Enum.IsDefined(typeof(DepartmentTaskPriorities), row.Priority) ? row.Priority : (int)DepartmentTaskPriorities.Normal,
+							State = (int)DepartmentTaskStates.Open, DueOn = start.AddMinutes(row.DueAfterMinutes), AudienceKind = row.AudienceKind, AudienceId = row.AudienceId,
+							SourceKind = (int)DepartmentTaskSourceKinds.Recurrence, SourceRef = row.Id, SourceLabel = row.Title, RecurrenceId = row.Id, OccurrenceKey = key,
+							UpdatedOn = now, Revision = 1
+						};
+						await NumberAsync(task, department);
+						await _rows.InsertAsync(task);
+						await AppendEventAsync(null, task, DepartmentTaskEventKinds.Created, null, task.State, subjectUserId: person);
+					}
 					if (recipients == null)
 					{
 						recipients = await AudienceMembersAsync(row.DepartmentId, row.AudienceKind, row.AudienceId, active);
@@ -448,24 +478,39 @@ namespace Resgrid.Services
 			return generated;
 		}
 
-		/// <summary>The sweep's generation pass: each active recurrence in its own transaction (one bad schedule never stops the rest).</summary>
+		/// <summary>How many recurrences the sweep reads at a time, and how many pages it reads at most in one department and pass.</summary>
+		public const int RecurrenceSweepPage = 500;
+		public const int RecurrenceSweepMaxPages = 200;
+
+		/// <summary>
+		/// The sweep's generation pass: every active recurrence of the department, read a page at a time in creation order (CreatedOn, Id: a new
+		/// recurrence sorts last and generating never removes one from the list, so each is reached on every pass; a department with more than
+		/// one page no longer starves the rest; one switched off during the pass can shift its successor into a page already read, and that one
+		/// is reached on the next pass), each in its own transaction with the row read again under the lock (one bad schedule never stops the rest).
+		/// </summary>
 		private async Task<int> GenerateOccurrencesAsync(WorkforceProAccess access, int departmentId, CancellationToken cancellationToken)
 		{
 			var total = 0;
-			var recurrences = (await _rows.ListAsync<DepartmentTaskRecurrence>(departmentId, new { IsActive = true }, 0, 500)) ?? new List<DepartmentTaskRecurrence>();
-			foreach (var candidate in recurrences.Where(r => r != null && r.DepartmentId == departmentId))
+			for (var page = 0; page < RecurrenceSweepMaxPages; page++)
 			{
 				cancellationToken.ThrowIfCancellationRequested();
-				try
+				var recurrences = (await _rows.ListAsync<DepartmentTaskRecurrence>(departmentId, new { IsActive = true }, page * RecurrenceSweepPage, RecurrenceSweepPage))
+					?? new List<DepartmentTaskRecurrence>();
+				foreach (var candidate in recurrences.Where(r => r != null && r.DepartmentId == departmentId))
 				{
-					total += await WriteAsync(departmentId, async after =>
+					cancellationToken.ThrowIfCancellationRequested();
+					try
 					{
-						var row = await _rows.GetAsync<DepartmentTaskRecurrence>(departmentId, candidate.Id);
-						return row == null || !row.IsActive ? 0 : await GenerateAsync(access, row, Now, after);
-					});
+						total += await WriteAsync(departmentId, async after =>
+						{
+							var row = await _rows.GetAsync<DepartmentTaskRecurrence>(departmentId, candidate.Id);
+							return row == null || !row.IsActive ? 0 : await GenerateAsync(access, row, Now, after);
+						});
+					}
+					catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+					catch (Exception ex) { Framework.Logging.LogException(ex, $"Task recurrence {candidate.Id} could not be generated for department {departmentId}."); }
 				}
-				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-				catch (Exception ex) { Framework.Logging.LogException(ex, $"Task recurrence {candidate.Id} could not be generated for department {departmentId}."); }
+				if (recurrences.Count < RecurrenceSweepPage) break;
 			}
 			return total;
 		}

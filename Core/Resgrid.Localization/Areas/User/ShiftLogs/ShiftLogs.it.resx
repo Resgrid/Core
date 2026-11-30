@@ -132,4 +132,8 @@
   <data name="LogReviewedMessage" xml:space="preserve"><value>Registro segnato come revisionato.</value></data>
   <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Questo registro è già stato revisionato.</value></data>
   <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Un altro responsabile deve revisionare questo registro: hai firmato la consegna o l'hai finalizzato.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>Altri registri</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>Registri del tuo gruppo la cui pianificazione è cambiata dopo l'apertura.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Il riepilogo della consegna non è visibile per te, quindi non può essere sostituito qui. Sbloccalo prima nella pagina Records del record.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Questo dipartimento ha il numero massimo di pianificazioni consentito. Modifica invece una pianificazione inattiva e riattivala.</value></data>
 </root>

@@ -331,6 +331,8 @@ namespace Resgrid.Services
 			builder.RegisterType<WorkforceProStateAnnouncer>().As<IWorkforceProStateAnnouncer>().InstancePerLifetimeScope();
 			// Workforce Pro SM11 Supervisor review (shifts plan §11.5); the checklist cycle is broken with Lazy<T> on both sides.
 			builder.RegisterType<ChecklistReviewService>().As<IChecklistReviewService>().InstancePerLifetimeScope();
+			// The submit hook's durable retry: ChecklistCompleted outbox rows open a missing review (throws so the outbox redelivers).
+			builder.RegisterType<ChecklistReviewOutboxListener>().AsSelf().SingleInstance().AutoActivate();
 			// Workforce Pro SM12 Shift log and handover (§11.6): the digest service also computes Records' ActivityDigest fields.
 			builder.RegisterType<ShiftLogDigestService>().As<IShiftLogDigestService>().As<IRecordActivityDigestSource>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftLogService>().As<IShiftLogService>().InstancePerLifetimeScope();

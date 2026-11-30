@@ -90,7 +90,7 @@ namespace Resgrid.Services
 			html.Append("<table><tr>");
 			foreach (var header in headers) html.Append("<th>").Append(E(header)).Append("</th>");
 			html.Append("</tr>");
-			foreach (var row in DepartmentTaskReportDocuments.Rows(report))
+			foreach (var row in DepartmentTaskReportDocuments.Rows(report, culture)) // the reader's number format, as the dates
 			{
 				html.Append("<tr>");
 				for (var i = 0; i < row.Length; i++) html.Append(i == 0 ? "<td>" : "<td class=\"n\">").Append(E(row[i])).Append("</td>");

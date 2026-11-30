@@ -13,6 +13,21 @@
 			field.focus();
 	}
 
+	// The conceal target is read from the page, so it is only ever followed as a path on this site: an absolute or protocol-relative URL
+	// ("//host", "/\host"), a script URL or anything that parses to another origin is ignored.
+	function sameOriginPath(value) {
+		if (typeof value !== 'string' || value.charAt(0) !== '/' || value.charAt(1) === '/' || value.charAt(1) === '\\')
+			return null;
+		try {
+			var parsed = new URL(value, window.location.origin);
+			if (parsed.origin !== window.location.origin)
+				return null;
+			return parsed.pathname + parsed.search + parsed.hash;
+		} catch (e) {
+			return null;
+		}
+	}
+
 	function init() {
 		var actions = document.querySelectorAll('details.task-action-details');
 		for (var i = 0; i < actions.length; i++)
@@ -20,9 +35,9 @@
 
 		var page = document.querySelector('[data-task-conceal]');
 		if (page && !window.resgridAdpPageConcealed) {
-			var url = page.getAttribute('data-task-conceal');
-			if (url && url.charAt(0) === '/')
-				window.resgridAdpPageConcealed = function () { window.location.replace(url); };
+			var path = sameOriginPath(page.getAttribute('data-task-conceal'));
+			if (path)
+				window.resgridAdpPageConcealed = function () { window.location.replace(path); };
 		}
 	}
 

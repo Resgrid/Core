@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Resgrid.Framework;
 using Resgrid.Model;
-using Resgrid.Model.Billing;
 using Resgrid.Model.Services;
 using Resgrid.Web.Areas.User.Controllers;
 using Resgrid.Web.Areas.User.Models.Subscription;
@@ -13,11 +12,12 @@ using Resgrid.Web.Helpers;
 
 namespace Resgrid.Web.ViewComponents
 {
-	/// <summary>What the LMS seat panels draw: the seat summary, the outcome of the last seat change, and the pack schedule.</summary>
+	/// <summary>What the LMS seat panels draw: the seat summary, the outcome of the last seat change, and (settings section) next month's price.</summary>
 	public sealed class LmsSeatPanelView
 	{
 		public LmsSeatSummary Summary { get; init; }
-		public PackPriceSchedule Schedule { get; init; }
+
+		/// <summary>The currency of <see cref="NextMonthly"/>, from the Billing API's status.</summary>
 		public string CurrencySymbol { get; init; }
 
 		/// <summary>The member the switch is for (the personnel page), or null for the department panels.</summary>
@@ -36,13 +36,12 @@ namespace Resgrid.Web.ViewComponents
 
 		public bool Entitled => Summary != null && (Summary.State == LmsSubscriptionStates.Active || Summary.State == LmsSubscriptionStates.DunningGrace);
 		public int BillingPacks => ScheduledPacks ?? Summary?.PurchasedPacks ?? 0;
-		public decimal NextMonthly => Entitled && Schedule != null ? Schedule.MonthlyTotal(BillingPacks) : 0m;
-	}
 
-	internal static class LmsSeatPanels
-	{
-		public static PackPriceSchedule Schedule => AddonCatalog.Get(PlanAddonTypes.Lms).Schedule;
-		public static string Symbol => AddonCatalog.CurrencySymbol;
+		/// <summary>
+		/// What the next renewal bills, as the Billing API's status sent it (NextMonthlyAmount); null when billing could not answer or no
+		/// interval is running, and the price is then not shown. Core prices nothing.
+		/// </summary>
+		public decimal? NextMonthly { get; init; }
 	}
 
 	/// <summary>
@@ -65,8 +64,6 @@ namespace Resgrid.Web.ViewComponents
 				return View("~/Areas/User/Views/Shared/_LmsSeatSwitch.cshtml", new LmsSeatPanelView
 				{
 					Summary = summary,
-					Schedule = LmsSeatPanels.Schedule,
-					CurrencySymbol = LmsSeatPanels.Symbol,
 					UserId = userId,
 					MemberEnabled = summary.EnabledUserIds.Contains(userId),
 					MemberLicensed = summary.LicensedUserIds.Contains(userId),
@@ -107,8 +104,6 @@ namespace Resgrid.Web.ViewComponents
 				return View("~/Areas/User/Views/Shared/_LmsSeatSummary.cshtml", new LmsSeatPanelView
 				{
 					Summary = summary,
-					Schedule = LmsSeatPanels.Schedule,
-					CurrencySymbol = LmsSeatPanels.Symbol,
 					Groups = list,
 					Message = TempData[LmsSeatsController.MessageKey] as string,
 					MessageKind = TempData[LmsSeatsController.MessageKindKey] as string,
@@ -124,8 +119,9 @@ namespace Resgrid.Web.ViewComponents
 	}
 
 	/// <summary>
-	/// The LMS section of the training records settings page (§17.4 implementation notes): seat count, packs and next month's price,
-	/// with the scheduled decrease when there is one. Shown while the LMS is on for the department.
+	/// The LMS section of the training records settings page (§17.4 implementation notes): seat count, packs and next month's price (the
+	/// Billing API's, from its status; not shown without it), with the scheduled decrease when there is one. Shown while the LMS is on for
+	/// the department.
 	/// </summary>
 	public sealed class LmsSettingsSummaryViewComponent(ILmsAccessService access, ILmsSeatService seats, ILmsBillingService billing) : ViewComponent
 	{
@@ -139,25 +135,25 @@ namespace Resgrid.Web.ViewComponents
 					return Content(string.Empty);
 
 				int? scheduled = null;
-				var schedule = LmsSeatPanels.Schedule;
-				var symbol = LmsSeatPanels.Symbol;
+				decimal? nextMonthly = null;
+				string symbol = null;
 				if (summary.State == LmsSubscriptionStates.Active)
 				{
-					// The scheduled decrease is the Billing API's; without it the preview is the packs in force.
+					// The scheduled decrease and next month's price are the Billing API's; without its status neither is shown.
 					var status = await billing.GetAsync(departmentId);
-					if (status?.Active == true)
+					if (status?.Active == true && !string.IsNullOrWhiteSpace(status.Currency))
 					{
 						scheduled = status.ScheduledPacks;
-						schedule = LmsPackPricing.ForCurrency(status.Currency ?? schedule.Currency);
-						symbol = string.Equals(schedule.Currency, "EUR", StringComparison.OrdinalIgnoreCase) ? "€" : "$";
+						nextMonthly = status.NextMonthlyAmount;
+						symbol = AddonPackPricing.SymbolFor(status.Currency);
 					}
 				}
 
 				return View("~/Areas/User/Views/Shared/_LmsSettingsSummary.cshtml", new LmsSeatPanelView
 				{
 					Summary = summary,
-					Schedule = schedule,
 					CurrencySymbol = symbol,
+					NextMonthly = nextMonthly,
 					ScheduledPacks = scheduled
 				});
 			}

@@ -26,8 +26,9 @@ namespace Resgrid.Tests.WorkforcePro
 {
 	/// <summary>
 	/// The Workforce Pro billing page (shifts plan §7.2, §7.4) on the shared pack add-on path: offered only with the Workforce.Pro toggle, sold
-	/// only with a paid base plan, priced on Workforce Pro's own schedule, packs changed through api/WorkforceProBilling with the quantity seen and
-	/// audited, decreases never below the members switched on; and the proxy calls exactly the LmsBilling contract on the Workforce Pro route.
+	/// only with a paid base plan, every price the Billing API's (its status's schedule and totals, its quotes; none without them), packs
+	/// changed through api/WorkforceProBilling with the quantity seen and audited, decreases never below the members switched on; and the proxy
+	/// calls exactly the LmsBilling contract (Quote included) on the Workforce Pro route.
 	/// </summary>
 	[TestFixture, NonParallelizable]
 	public class WorkforceProBillingTests
@@ -62,6 +63,17 @@ namespace Resgrid.Tests.WorkforcePro
 
 			_billing = new Mock<IWorkforceProBillingService>();
 			_billing.Setup(x => x.GetAsync(DepartmentId)).ReturnsAsync(() => _status);
+			// The Billing API's quote (stand-in figures tagged by quantity; its refusal codes): Core relays it and adds only its seat floor.
+			_billing.Setup(x => x.QuoteAsync(DepartmentId, It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync((int department, int packs, int minimumForSeats) =>
+			{
+				var current = _status?.Active == true ? _status.Packs : 0;
+				return new PackQuote
+				{
+					Currency = "USD", CurrentPacks = current, Packs = packs, Seats = packs * 25, CurrentMonthly = 2000m + current, NextMonthly = 2000m + packs,
+					MonthlyChange = packs - current, IsIncrease = packs > current, IsDecrease = packs < current,
+					Refusal = packs < current && packs < minimumForSeats ? PackQuote.BelowEnabledSeats : null
+				};
+			});
 			_seats = new Mock<IWorkforceProSeatService>();
 			var minimum = Math.Max(1, (int)Math.Ceiling(enabledSeats / 25d));
 			_seats.Setup(x => x.GetMinimumPacksAsync(DepartmentId)).ReturnsAsync(minimum);
@@ -85,12 +97,23 @@ namespace Resgrid.Tests.WorkforcePro
 			};
 		}
 
-		private static LmsBillingStatus NotHeld(bool hasPlan = true) => new LmsBillingStatus { Provider = "Stripe", Currency = "USD", CheckoutAvailable = true, HasEntityPlan = hasPlan };
+		/// <summary>The schedule the Billing API's status carries (stand-in numbers: Core shows them as sent).</summary>
+		private static List<PackBillingTier> Tiers() => new List<PackBillingTier>
+		{
+			new PackBillingTier { FirstPack = 1, LastPack = 4, UnitAmount = 121m }, new PackBillingTier { FirstPack = 5, LastPack = 20, UnitAmount = 77m },
+			new PackBillingTier { FirstPack = 21, UnitAmount = 51m }
+		};
+
+		private static LmsBillingStatus NotHeld(bool hasPlan = true) => new LmsBillingStatus
+		{
+			Provider = "Stripe", Currency = "USD", CheckoutAvailable = true, HasEntityPlan = hasPlan, PackSize = 25, MinimumPacks = 1, MaximumPacks = 400, Tiers = Tiers()
+		};
 
 		private static LmsBillingStatus Held(int packs) => new LmsBillingStatus
 		{
 			Provider = "Stripe", Currency = "USD", CheckoutAvailable = true, HasEntityPlan = true, Active = true, CanCancel = true, Packs = packs,
-			PeriodStartUtc = DateTime.UtcNow.AddDays(-15), PaidThroughUtc = DateTime.UtcNow.AddDays(15)
+			PeriodStartUtc = DateTime.UtcNow.AddDays(-15), PaidThroughUtc = DateTime.UtcNow.AddDays(15), MonthlyAmount = 900m + packs, NextMonthlyAmount = 900m + packs,
+			PackSize = 25, MinimumPacks = 1, MaximumPacks = 400, Tiers = Tiers()
 		};
 
 		private static AddonBillingView ViewOf(IActionResult result) =>
@@ -118,18 +141,34 @@ namespace Resgrid.Tests.WorkforcePro
 		}
 
 		[Test]
-		public async Task A_held_add_on_shows_its_packs_on_the_Workforce_Pro_schedule_and_previews_a_change()
+		public async Task A_held_add_on_shows_the_billing_apis_schedule_and_totals_and_previews_a_change_with_its_quote()
 		{
 			var controller = Build(OwnerId, offered: true, Held(4), enabledSeats: 90);
 
 			var view = ViewOf(await controller.Index());
 			view.Packs.Packs.Should().Be(4);
-			view.Packs.CurrentMonthly.Should().Be(476m, "4 × $119");
+			view.Packs.CurrentMonthly.Should().Be(904m, "the status's MonthlyAmount, as sent");
+			view.Packs.NextMonthly.Should().Be(904m);
+			view.PackPricing.FirstPackAmount.Should().Be(121m);
+			view.PackPricing.Tiers.Select(t => t.UnitAmount).Should().Equal(121m, 77m, 51m);
 			view.Notes.Should().Contain("WorkforceProBillingPacksNote");
 
 			var json = JObject.FromObject((await controller.PreviewPacks(5)).Should().BeOfType<JsonResult>().Subject.Value);
-			((decimal)json["nextMonthly"]).Should().Be(555m, "the fifth pack is billed at the second tier, $79");
-			((decimal)json["monthlyChange"]).Should().Be(79m);
+			((decimal)json["nextMonthly"]).Should().Be(2005m, "the Billing API's quote, relayed unchanged");
+			((decimal)json["monthlyChange"]).Should().Be(1m);
+			_billing.Verify(x => x.QuoteAsync(DepartmentId, 5, 4), Times.Once, "90 members switched on need 4 packs: Core's seat floor goes with the quote");
+		}
+
+		[Test]
+		public async Task Without_the_billing_api_Workforce_Pro_shows_no_price()
+		{
+			var controller = Build(OwnerId, offered: true, status: null, enabledSeats: 10);
+			_billing.Setup(x => x.QuoteAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync((PackQuote)null);
+
+			var view = ViewOf(await controller.Index());
+			view.PackPricing.Should().BeNull();
+			view.Packs.Should().BeNull();
+			(await controller.PreviewPacks(2)).Should().BeOfType<StatusCodeResult>().Which.StatusCode.Should().Be(503);
 		}
 
 		[Test]
@@ -160,7 +199,11 @@ namespace Resgrid.Tests.WorkforcePro
 			{
 				var body = request.Content == null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
 				Requests.Add((request.Method.Method, request.RequestUri!.AbsolutePath, request.RequestUri.Query, body));
-				var json = request.RequestUri.AbsolutePath.EndsWith("/Status") ? "{\"Active\":true,\"Packs\":2,\"Currency\":\"USD\",\"HasEntityPlan\":true}"
+				var json = request.RequestUri.AbsolutePath.EndsWith("/Status")
+						? "{\"Active\":true,\"Packs\":2,\"Currency\":\"USD\",\"HasEntityPlan\":true,\"MonthlyAmount\":238.0,\"NextMonthlyAmount\":238.0,\"PackSize\":25,\"MinimumPacks\":1,\"MaximumPacks\":400," +
+						  "\"Tiers\":[{\"FirstPack\":1,\"LastPack\":4,\"UnitAmount\":119.0},{\"FirstPack\":5,\"LastPack\":20,\"UnitAmount\":79.0},{\"FirstPack\":21,\"LastPack\":null,\"UnitAmount\":49.0}]}"
+					: request.RequestUri.AbsolutePath.EndsWith("/Quote")
+						? "{\"Currency\":\"USD\",\"CurrentPacks\":2,\"Packs\":5,\"Seats\":125,\"CurrentMonthly\":238.0,\"NextMonthly\":555.0,\"MonthlyChange\":317.0,\"ProratedNow\":158.5,\"IsIncrease\":true,\"IsDecrease\":false,\"Refusal\":null}"
 					: request.RequestUri.AbsolutePath.EndsWith("/ChangePacks") ? "{\"Succeeded\":true,\"Packs\":3}"
 					: request.RequestUri.AbsolutePath.EndsWith("/Checkout") ? "{\"Provider\":\"Stripe\",\"Url\":\"https://checkout.stripe.com/c/pay/x\"}" : "true";
 				return new System.Net.Http.HttpResponseMessage(HttpStatusCode.OK) { Content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json") };
@@ -182,25 +225,34 @@ namespace Resgrid.Tests.WorkforcePro
 					configureSerialization: serializer => serializer.UseNewtonsoftJson());
 				var proxy = new WorkforceProBillingService(() => client);
 
-				(await proxy.GetAsync(DepartmentId)).Packs.Should().Be(2);
+				var status = await proxy.GetAsync(DepartmentId);
+				status.Packs.Should().Be(2);
+				status.NextMonthlyAmount.Should().Be(238m);
+				status.MaximumPacks.Should().Be(400);
+				status.Tiers.Select(t => (t.FirstPack, t.LastPack, t.UnitAmount)).Should().Equal((1, 4, 119m), (5, 20, 79m), (21, (int?)null, 49m));
+				var quote = await proxy.QuoteAsync(DepartmentId, 5, 3);
+				quote.NextMonthly.Should().Be(555m); quote.ProratedNow.Should().Be(158.5m); quote.IsIncrease.Should().BeTrue(); quote.Refusal.Should().BeNull();
 				(await proxy.BeginCheckoutAsync(DepartmentId, 2)).Provider.Should().Be("Stripe");
 				(await proxy.ChangePacksAsync(DepartmentId, 3, 2)).Succeeded.Should().BeTrue();
 				(await proxy.CancelRenewalAsync(DepartmentId)).Should().BeTrue();
 
-				handler.Requests.Select(r => r.Path).Should().Equal("/api/WorkforceProBilling/Status", "/api/WorkforceProBilling/Checkout",
+				handler.Requests.Select(r => r.Path).Should().Equal("/api/WorkforceProBilling/Status", "/api/WorkforceProBilling/Quote", "/api/WorkforceProBilling/Checkout",
 					"/api/WorkforceProBilling/ChangePacks", "/api/WorkforceProBilling/CancelRenewal");
 				handler.Requests[0].Query.Should().Contain("departmentId=82");
+				handler.Requests[1].Method.Should().Be("GET");
+				handler.Requests[1].Query.Should().Contain("departmentId=82").And.Contain("packs=5").And.Contain("minimumForSeats=3");
 				// The same body as the LMS proxy (the Billing API's DepartmentInput binds names case-insensitively).
 				int Field(string body, string name) => JObject.Parse(body).GetValue(name, StringComparison.OrdinalIgnoreCase)!.Value<int>();
-				Field(handler.Requests[1].Body, "DepartmentId").Should().Be(DepartmentId);
-				Field(handler.Requests[1].Body, "Packs").Should().Be(2);
-				Field(handler.Requests[2].Body, "Packs").Should().Be(3);
-				Field(handler.Requests[2].Body, "ExpectedPacks").Should().Be(2);
+				Field(handler.Requests[2].Body, "DepartmentId").Should().Be(DepartmentId);
+				Field(handler.Requests[2].Body, "Packs").Should().Be(2);
+				Field(handler.Requests[3].Body, "Packs").Should().Be(3);
+				Field(handler.Requests[3].Body, "ExpectedPacks").Should().Be(2);
 
-				// Billing not configured: nothing is called and callers fail closed.
+				// Billing not configured: nothing is called and callers fail closed (no status, no quote: no price).
 				Resgrid.Config.SystemBehaviorConfig.BillingApiBaseUrl = null;
 				(await proxy.GetAsync(DepartmentId)).Should().BeNull();
-				handler.Requests.Should().HaveCount(4);
+				(await proxy.QuoteAsync(DepartmentId, 5, 3)).Should().BeNull();
+				handler.Requests.Should().HaveCount(5);
 			}
 			finally
 			{

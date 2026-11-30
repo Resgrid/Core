@@ -45,9 +45,11 @@ namespace Resgrid.Web.Areas.User.Models.Tasks
 		public int? Audience { get; set; }
 		public bool Overdue { get; set; }
 		public bool NeedsOwner { get; set; }
+		/// <summary>Only Done tasks whose category requires verification (what the "awaiting verification" tile counts).</summary>
+		public bool AwaitingVerification { get; set; }
 		public int Page { get; set; }
 
-		public bool IsEmpty => !State.HasValue && string.IsNullOrWhiteSpace(Category) && !Audience.HasValue && !Overdue && !NeedsOwner;
+		public bool IsEmpty => !State.HasValue && string.IsNullOrWhiteSpace(Category) && !Audience.HasValue && !Overdue && !NeedsOwner && !AwaitingVerification;
 	}
 
 	public sealed class TaskBoardView

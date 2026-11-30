@@ -65,6 +65,22 @@ namespace Resgrid.Services
 			return await _auditLogsRepository.GetAuditLogsCountForDepartmentAsync(departmentId, safeStart, safeEnd, (int?)logType);
 		}
 
+		public Task<int> GetMaxAuditLogIdAsync() => _auditLogsRepository.GetMaxAuditLogIdAsync();
+
+		public async Task<List<AuditLog>> GetAuditLogsForDepartmentPagedAsOfAsync(int departmentId, DateTime startDate, DateTime endDate, AuditLogTypes? logType, int maxAuditLogId, int page, int pageSize)
+		{
+			// The same clamps and window as the live pages.
+			var safePage = page < 1 ? 1 : page;
+			var safePageSize = pageSize < 1 ? 1 : (pageSize > 1000 ? 1000 : pageSize);
+			var (safeStart, safeEnd) = Window(startDate, endDate);
+
+			var logs = await _auditLogsRepository.GetAuditLogsForDepartmentPagedAsOfAsync(departmentId, safeStart, safeEnd, (int?)logType, maxAuditLogId, safePage, safePageSize);
+			var display = new List<AuditLog>();
+			foreach (var log in logs ?? Enumerable.Empty<AuditLog>())
+				display.Add(await DisplayAsync(log));
+			return display;
+		}
+
 		/// <summary>
 		/// Normalizes the time window so callers that leave a bound unset (DateTime.MinValue) don't crash or silently return nothing:
 		/// the inclusive start is floored at the SQL datetime minimum, and the exclusive end defaults to "now" when it is unset or

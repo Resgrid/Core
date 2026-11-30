@@ -367,8 +367,9 @@ namespace Resgrid.Tests.Web.User
 			Department("UTC");
 			Names();
 			_auditService.Setup(x => x.GetAuditLogTypeString(It.IsAny<AuditLogTypes>())).Returns((AuditLogTypes type) => type.ToString());
-			_auditService.Setup(x => x.GetAuditLogsForDepartmentPagedAsync(DepartmentId, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-					new DateTime(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc), AuditLogTypes.UserRemoved, 1, 1000))
+			_auditService.Setup(x => x.GetMaxAuditLogIdAsync()).ReturnsAsync(12);
+			_auditService.Setup(x => x.GetAuditLogsForDepartmentPagedAsOfAsync(DepartmentId, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+					new DateTime(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc), AuditLogTypes.UserRemoved, 12, 1, 1000))
 				.ReturnsAsync(new List<AuditLog>
 				{
 					new AuditLog
@@ -392,6 +393,71 @@ namespace Resgrid.Tests.Web.User
 				.And.Contain("\"192.0.2.4\"").And.Contain("\"'=HYPERLINK(\"\"x\"\")\"", "a message can never run as a spreadsheet formula");
 		}
 
+		// ---------------------------------------------------------------- PR #596 CR45 / CR83
+
+		[Test]
+		public async Task ExportAuditLogs_pages_one_snapshot_and_writes_each_row_once()
+		{
+			Department("UTC");
+			Names();
+			_auditService.Setup(x => x.GetAuditLogTypeString(It.IsAny<AuditLogTypes>())).Returns((AuditLogTypes type) => type.ToString());
+			_auditService.Setup(x => x.GetMaxAuditLogIdAsync()).ReturnsAsync(5000);
+			static AuditLog Row(int id) => new AuditLog { AuditLogId = id, DepartmentId = DepartmentId, UserId = "actor-1", LogType = (int)AuditLogTypes.UserAdded, Successful = true, LoggedOn = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(id) };
+			// Page 2 starts with page 1's last row, as an OFFSET page does when a row commits late below the snapshot; page 3 is the short last page.
+			var pages = new Dictionary<int, List<AuditLog>>
+			{
+				[1] = Enumerable.Range(0, 1000).Select(i => Row(3000 - i)).ToList(),
+				[2] = Enumerable.Range(0, 1000).Select(i => Row(2001 - i)).ToList(),
+				[3] = Enumerable.Range(0, 10).Select(i => Row(1001 - i)).ToList()
+			};
+			_auditService.Setup(x => x.GetAuditLogsForDepartmentPagedAsOfAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>(), null, 5000, It.IsAny<int>(), 1000))
+				.ReturnsAsync((int _, DateTime _, DateTime _, AuditLogTypes? _, int _, int page, int _) => pages.TryGetValue(page, out var rows) ? rows : new List<AuditLog>());
+
+			var file = (await _controller.ExportAuditLogs()).Should().BeOfType<FileContentResult>().Subject;
+
+			var ids = System.Text.Encoding.UTF8.GetString(file.FileContents).TrimStart((char)0xFEFF).Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Skip(1)
+				.Select(line => int.Parse(line.Split(',')[0].Trim('"'))).ToList();
+			ids.Should().OnlyHaveUniqueItems("a row is written at most once");
+			ids.Should().HaveCount(2009).And.BeInDescendingOrder();
+			_auditService.Verify(x => x.GetAuditLogsForDepartmentPagedAsOfAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>(), null, It.Is<int>(m => m != 5000), It.IsAny<int>(), It.IsAny<int>()), Times.Never,
+				"every page reads the snapshot taken before the first one");
+			_auditService.Verify(x => x.GetMaxAuditLogIdAsync(), Times.Once);
+			_auditService.Verify(x => x.GetAuditLogsForDepartmentPagedAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<AuditLogTypes?>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never,
+				"the live (unbounded) pages shift when rows arrive mid-export");
+		}
+
+		[Test]
+		public async Task ExportAuditLogs_with_no_audit_rows_reads_no_pages()
+		{
+			Department("UTC");
+			Names();
+			_auditService.Setup(x => x.GetMaxAuditLogIdAsync()).ReturnsAsync(0);
+
+			var file = (await _controller.ExportAuditLogs()).Should().BeOfType<FileContentResult>().Subject;
+
+			System.Text.Encoding.UTF8.GetString(file.FileContents).TrimStart((char)0xFEFF).Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Should().ContainSingle("the header only");
+			_auditService.Verify(x => x.GetAuditLogsForDepartmentPagedAsOfAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<AuditLogTypes?>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+		}
+
+		[Test]
+		public async Task The_last_representable_day_ends_the_window_without_overflowing()
+		{
+			var utc = new Department { DepartmentId = DepartmentId, TimeZone = "UTC" };
+
+			var filter = SecurityController.AuditLogFilter.Parse(null, "9999-12-30", "9999-12-31", utc);
+			filter.StartUtc.Should().Be(new DateTime(9999, 12, 30, 0, 0, 0, DateTimeKind.Utc));
+			filter.EndUtc.Should().Be(DateTime.MaxValue, "there is no next day to stop before");
+			SecurityController.AuditLogFilter.Parse(null, null, "2026-05-01", utc).EndUtc.Should().Be(new DateTime(2026, 5, 2, 0, 0, 0, DateTimeKind.Utc), "ordinary days keep the next-day exclusive end");
+
+			// The list and the export take the same filter.
+			Department("UTC");
+			Names();
+			Page();
+			(await _controller.GetAuditLogsList(to: "9999-12-31")).Should().BeOfType<JsonResult>();
+			_auditService.Setup(x => x.GetMaxAuditLogIdAsync()).ReturnsAsync(0);
+			(await _controller.ExportAuditLogs(to: "9999-12-31")).Should().BeOfType<FileContentResult>();
+		}
+
 		[Test]
 		public async Task Non_admins_get_neither_the_page_the_rows_nor_the_export()
 		{
@@ -410,6 +476,7 @@ namespace Resgrid.Tests.Web.User
 			foreach (var result in new[] { await _controller.Audits(), await _controller.GetAuditLogsList(), await _controller.ExportAuditLogs() })
 				result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be("/Public/Unauthorized");
 			_auditService.Verify(x => x.GetAuditLogsForDepartmentPagedAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<AuditLogTypes?>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+			_auditService.Verify(x => x.GetMaxAuditLogIdAsync(), Times.Never);
 			_auditService.Verify(x => x.GetAuditLogsCountForDepartmentAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<AuditLogTypes?>()), Times.Never);
 		}
 

@@ -120,6 +120,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			catch (Resgrid.Model.DepartmentTasks.DepartmentTaskException) { return new ChecklistTaskOptionsView(); }
 			catch (ChecklistException) { /* roles unavailable: the Role audience lists none */ }
+			catch (Exception ex) when (ex is not OperationCanceledException)
+			{
+				// The options are optional: an unexpected failure (a category or role read timing out) degrades to "not offered", never fails the editor.
+				Resgrid.Framework.Logging.LogException(ex, "Checklist task options could not be loaded.");
+				return new ChecklistTaskOptionsView();
+			}
 			return options;
 		}
 		[HttpPost, ValidateAntiForgeryToken, Authorize(Policy = ResgridResources.Checklist_Update)]

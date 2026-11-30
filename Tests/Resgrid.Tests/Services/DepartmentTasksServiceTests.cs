@@ -107,7 +107,9 @@ namespace Resgrid.Tests.Services
 			public Task<int> NextTaskNumberAsync(int departmentId, int year) =>
 				Task.FromResult(Of<DepartmentTask>().Where(t => t.DepartmentId == departmentId && t.NumberYear == year).Select(t => t.NumberSequence).DefaultIfEmpty(0).Max() + 1);
 			public Task<List<DepartmentTaskEvent>> EventsForTaskAsync(int departmentId, string taskId, int take = 1000) =>
-				Task.FromResult(Of<DepartmentTaskEvent>().Where(e => e.DepartmentId == departmentId && e.TaskId == taskId).OrderBy(e => e.CreatedOn).Take(take).Select(Copy).ToList());
+				// The newest page, handed back oldest first (insertion order breaks CreatedOn ties, as the frozen test clock makes many).
+				Task.FromResult(Of<DepartmentTaskEvent>().Where(e => e.DepartmentId == departmentId && e.TaskId == taskId).Select((e, i) => (Event: e, Index: i))
+					.OrderByDescending(x => x.Event.CreatedOn).ThenByDescending(x => x.Index).Take(take).Reverse().Select(x => Copy(x.Event)).ToList());
 			public Task<List<(string TaskId, int Kind, int Step)>> SentStepsAsync(int departmentId, IReadOnlyCollection<string> taskIds) => Task.FromResult(Of<DepartmentTaskEvent>()
 				.Where(e => e.DepartmentId == departmentId && taskIds.Contains(e.TaskId) && (e.Kind == (int)DepartmentTaskEventKinds.ReminderSent || e.Kind == (int)DepartmentTaskEventKinds.Escalated))
 				.Select(e => (e.TaskId, e.Kind, e.Step)).Distinct().ToList());
@@ -426,7 +428,8 @@ namespace Resgrid.Tests.Services
 			var again = await Service().CreateAsync(As(Member), input);
 			again.Id.Should().Be(first.Id);
 			_rows.Of<DepartmentTask>().Should().ContainSingle();
-			Stored(first.Id).SourceRef.Should().Be("req:omni-1234");
+			Stored(first.Id).RequestId.Should().Be("omni-1234", "the request id has its own column (M0433)");
+			Stored(first.Id).SourceRef.Should().BeNull("SourceRef names a source, never the request");
 		}
 
 		// ---------------------------------------------------------------- shared audiences and concurrency

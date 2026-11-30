@@ -63,9 +63,18 @@ namespace Resgrid.Services
             foreach (var item in form.Sections.SelectMany(s => s.Items).Where(i => i.CreateTaskOnFail))
             {
                 if (!Enum.IsDefined(item.TaskAudience) || item.TaskCategoryId?.Length > 64) throw new ChecklistException(400, "InvalidInput");
-                if (item.TaskAudience == ChecklistTaskAudience.Role && (string.IsNullOrWhiteSpace(item.TaskAudienceRoleId) || item.TaskAudienceRoleId.Trim().Length > 12 || !item.TaskAudienceRoleId.Trim().All(char.IsDigit)))
+                // The same id set the task's role lookup accepts (ASCII digits that parse as a positive int): a Unicode digit or an id past int would
+                // save here and then never resolve, silently handing the task to the submitter.
+                if (item.TaskAudience == ChecklistTaskAudience.Role && !IsTaskRoleId(item.TaskAudienceRoleId))
                     throw new ChecklistException(400, "TaskAudienceRoleRequired");
             }
+        }
+        /// <summary>A Role audience's id as the task service resolves it: ASCII digits only, a positive int.</summary>
+        public static bool IsTaskRoleId(string roleId)
+        {
+            var trimmed = roleId?.Trim();
+            return !string.IsNullOrEmpty(trimmed) && trimmed.Length <= 12 && trimmed.All(char.IsAsciiDigit)
+                && int.TryParse(trimmed, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id) && id > 0;
         }
         public Task<bool> CanManageAsync(ChecklistActor actor) => _authorization.CanManageAsync(actor);
 		private async Task RequireWriteAsync(ChecklistActor actor, bool manage = false)
@@ -368,6 +377,7 @@ namespace Resgrid.Services
 			if (input == null) throw new ChecklistException(400, "The form content is invalid.");
 			var submitted = false;
 			Resgrid.Model.DepartmentTasks.DepartmentTaskChecklistFailure taskFailures = null;
+			string taskOccurrenceId = null;
 			var revision = await TransactionAsync(actor, async events =>
 			{
 				var row = await _store.GetAsync<ChecklistCompletion>(actor.DepartmentId, id);
@@ -382,7 +392,13 @@ namespace Resgrid.Services
 				if (!submit && row.State == (int)ChecklistRunState.InProgress && input.Revision < row.Revision && hash == SubmissionHash(view.Input, view.Files)) return row.Revision;
 				if (row.State != (int)ChecklistRunState.InProgress)
 				{
-					if (submit && row.SubmissionHash == hash) return row.Revision;
+					if (submit && row.SubmissionHash == hash)
+					{
+						// A replayed submit (same answers, notes and evidence) hands its failed items to the Tasks service again: it is idempotent per
+						// (completion, item), so a hand-off lost after the first commit is retried here and nothing is created twice.
+						taskFailures = FailedItemTasks(actor, row, view.Form, input, evaluation); taskOccurrenceId = row.OccurrenceId;
+						return row.Revision;
+					}
 					throw new ChecklistException(409, "Submitted answers and evidence are immutable.");
 				}
 				// RF-1: Omni previews a run (revision 0) and queues StartChecklistRun ahead of the first save, so offline that save still
@@ -418,21 +434,21 @@ namespace Resgrid.Services
                     }
 					if (row.State == (int)ChecklistRunState.Submitted) await EventAsync(actor, row, WorkflowTriggerEventType.ChecklistCompleted, null, events);
 					submitted = row.State == (int)ChecklistRunState.Submitted;
-					taskFailures = await FailedItemTasksAsync(actor, row, view.Form, input, evaluation);
+					taskFailures = FailedItemTasks(actor, row, view.Form, input, evaluation); taskOccurrenceId = row.OccurrenceId;
 				}
 				await PersistAsync(actor, row, false); await AuditAsync(actor, row, submit ? AuditLogTypes.ChecklistCompletionSubmitted : AuditLogTypes.ChecklistProgressSaved,
 					new { row.State }); return row.Revision;
 			});
 			if (submitted) await ReviewSubmittedRunAsync(actor, id);
-			if (taskFailures != null) await CreateFailedItemTasksAsync(taskFailures);
+			if (taskFailures != null) await CreateFailedItemTasksAsync(actor, taskFailures, taskOccurrenceId);
 			return revision;
 		}
 		/// <summary>
 		/// Workforce Pro SM10b: the run's failed items whose option asks for a task, captured at submit while the answers are in memory (the item note
-		/// travels to the task's private description; it is never re-read). Null when no failed item asks for one or Tasks is not wired. The assignee
-		/// is the schedule's assignment (plaintext columns).
+		/// travels to the task's private description; it is never re-read). Null when no failed item asks for one or Tasks is not wired. Reads
+		/// nothing: the assignee (the schedule's assignment) is resolved after the commit, so a failed lookup never rolls the submission back.
 		/// </summary>
-		private async Task<Resgrid.Model.DepartmentTasks.DepartmentTaskChecklistFailure> FailedItemTasksAsync(ChecklistActor actor, ChecklistCompletion row, ChecklistForm form,
+		private Resgrid.Model.DepartmentTasks.DepartmentTaskChecklistFailure FailedItemTasks(ChecklistActor actor, ChecklistCompletion row, ChecklistForm form,
 			ChecklistRunInput input, ChecklistEvaluation evaluation)
 		{
 			if (_tasks == null) return null;
@@ -445,12 +461,6 @@ namespace Resgrid.Services
 			{
 				DepartmentId = actor.DepartmentId, CompletionId = row.Id, SubmitterUserId = actor.UserId, GrantToken = actor.GrantToken, ChecklistName = form.Name
 			};
-			var occurrence = string.IsNullOrWhiteSpace(row.OccurrenceId) ? null : await _store.GetAsync<ChecklistOccurrence>(actor.DepartmentId, row.OccurrenceId);
-			var schedule = occurrence?.ScheduleId == null ? null : await _store.GetAsync<ChecklistSchedule>(actor.DepartmentId, occurrence.ScheduleId);
-			if (schedule != null && schedule.DepartmentId == actor.DepartmentId && schedule.AssignmentType != (int)ChecklistAssignmentType.Automatic)
-			{
-				failure.AssigneeType = schedule.AssignmentType; failure.AssigneeId = schedule.AssignmentId;
-			}
 			foreach (var option in options)
 			{
 				var itemId = Guid.Parse(option.Id).ToString("D");
@@ -462,11 +472,21 @@ namespace Resgrid.Services
 			}
 			return failure;
 		}
-		/// <summary>After the commit, beside the review hook: the tasks service applies its own gate (licensed, Workforce.Tasks on) and idempotency;
-		/// any failure is logged and never reaches the submitter, whose submission already stands.</summary>
-		private async Task CreateFailedItemTasksAsync(Resgrid.Model.DepartmentTasks.DepartmentTaskChecklistFailure failure)
+		/// <summary>After the commit, beside the review hook: the checklist's assignee (the schedule's assignment, plaintext columns) is read here,
+		/// then the tasks service applies its own gate (licensed, Workforce.Tasks on) and idempotency; any failure, the assignee lookup included, is
+		/// logged and never reaches the submitter, whose submission already stands.</summary>
+		private async Task CreateFailedItemTasksAsync(ChecklistActor actor, Resgrid.Model.DepartmentTasks.DepartmentTaskChecklistFailure failure, string occurrenceId)
 		{
-			try { await _tasks.Value.CreateFromChecklistFailureAsync(failure); }
+			try
+			{
+				var occurrence = string.IsNullOrWhiteSpace(occurrenceId) ? null : await _store.GetAsync<ChecklistOccurrence>(actor.DepartmentId, occurrenceId);
+				var schedule = occurrence?.ScheduleId == null ? null : await _store.GetAsync<ChecklistSchedule>(actor.DepartmentId, occurrence.ScheduleId);
+				if (schedule != null && schedule.DepartmentId == actor.DepartmentId && schedule.AssignmentType != (int)ChecklistAssignmentType.Automatic)
+				{
+					failure.AssigneeType = schedule.AssignmentType; failure.AssigneeId = schedule.AssignmentId;
+				}
+				await _tasks.Value.CreateFromChecklistFailureAsync(failure);
+			}
 			catch (Exception ex) { Resgrid.Framework.Logging.LogException(ex, "Failed checklist item tasks could not be opened after a committed submission."); }
 		}
 		/// <summary>

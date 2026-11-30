@@ -43,7 +43,7 @@ export default function TasksOverdueWidget({ data, t, ctx }: WidgetProps<TasksOv
           { value: ctx.format.number(data.Overdue, 0), label: t(`${k}Overdue`), tone: toneIf(data.Overdue, 'bad'), href: `${BOARD_URL}?overdue=true` },
           { value: ctx.format.number(data.Blocked, 0), label: t(`${k}Blocked`), tone: toneIf(data.Blocked, 'warn'), href: `${BOARD_URL}?state=3` },
           { value: ctx.format.number(data.NeedsOwner, 0), label: t(`${k}NeedsOwner`), tone: toneIf(data.NeedsOwner, 'warn'), href: `${BOARD_URL}?needsOwner=true` },
-          { value: ctx.format.number(data.AwaitingVerification, 0), label: t(`${k}AwaitingVerification`), href: `${BOARD_URL}?state=4` },
+          { value: ctx.format.number(data.AwaitingVerification, 0), label: t(`${k}AwaitingVerification`), href: `${BOARD_URL}?awaitingVerification=true` },
         ]}
       />
       <Note>

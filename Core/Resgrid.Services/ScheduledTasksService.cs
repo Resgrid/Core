@@ -208,6 +208,18 @@ namespace Resgrid.Services
 			return await GetUpcomingScheduledTasksAsync(DateTime.UtcNow, tasks.ToList());
 		}
 
+		public async Task<(List<ScheduledTask> Upcoming, List<ScheduledTask> RanToday)> GetStaffingScheduledTasksForLocalDayAsync()
+		{
+			var tasks = await _scheduledTaskRepository.GetAllActiveTasksForTypesAsync(new[] { (int)TaskTypes.DepartmentStaffingReset, (int)TaskTypes.UserStaffingLevel }.ToList());
+
+			// An empty list stays empty here (GetUpcomingScheduledTasksAsync reads every task for one).
+			var list = tasks?.ToList() ?? new List<ScheduledTask>();
+			if (list.Count == 0)
+				return (new List<ScheduledTask>(), new List<ScheduledTask>());
+
+			return await ForLocalDayAsync(DateTime.UtcNow, list);
+		}
+
 		public async Task<List<ScheduledTask>> GetAllUpcomingStatusScheduledTasksAsync()
 		{
 			var tasks = await _scheduledTaskRepository.GetAllActiveTasksForTypesAsync(new[] { (int)TaskTypes.DepartmentStatusReset }.ToList());
@@ -256,14 +268,21 @@ namespace Resgrid.Services
 		{
 			//Logging.LogTrace("ScheduledTasksService: Entering GetUpcomingScheduledTaks");
 
-			var upcomingTasks = new List<ScheduledTask>();
-
 			if (tasks == null || !tasks.Any())
 			{
 				tasks = (from st in await GetAllScheduledTasksAsync()
 								 where st.Active == true
 								 select st).ToList();
 			}
+
+			return (await ForLocalDayAsync(currentTime, tasks)).Upcoming;
+		}
+
+		/// <summary>The tasks split for their department-local day: not yet run (and due on it), and already run on it (a run log that day).</summary>
+		private async Task<(List<ScheduledTask> Upcoming, List<ScheduledTask> RanToday)> ForLocalDayAsync(DateTime currentTime, List<ScheduledTask> tasks)
+		{
+			var upcomingTasks = new List<ScheduledTask>();
+			var ranToday = new List<ScheduledTask>();
 
 			/* A task runs at most once per DEPARTMENT-LOCAL day (SF-27): its run log counts for the local day it was written on, so
 			 * the dedup no longer resets at UTC midnight, which re-ran a task early in the evening west of UTC (or after midnight east of
@@ -307,6 +326,8 @@ namespace Resgrid.Services
 					// Not yet run on this local day: the scheduler then decides whether it is due now (ahead, or late within catch-up).
 					if (runTime.HasValue && log == null && (!scheduledTask.AddedOn.HasValue || scheduledTask.AddedOn.Value < DateTime.UtcNow))
 						upcomingTasks.Add(scheduledTask);
+					else if (log != null)
+						ranToday.Add(scheduledTask);
 				}
 				catch (Exception ex)
 				{
@@ -314,7 +335,7 @@ namespace Resgrid.Services
 				}
 			}
 
-			return upcomingTasks;
+			return (upcomingTasks, ranToday);
 		}
 
 		public async Task<List<ScheduledTask>> GetUpcomingScheduledTasksByUserIdAsync(string userId)

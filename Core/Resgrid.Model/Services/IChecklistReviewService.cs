@@ -25,6 +25,13 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		Task OnRunSubmittedAsync(int departmentId, string completionId, string submitterUserId, string correctsCompletionId = null, CancellationToken cancellationToken = default);
 
+		/// <summary>
+		/// The durable retry of <see cref="OnRunSubmittedAsync"/>, driven by the run's ChecklistCompleted outbox row (written in the transaction that
+		/// made the run Submitted): opens the review the same way, idempotently, but throws on any failure so the outbox delivers the row again.
+		/// True when a review was opened (or a correction linked) by this call.
+		/// </summary>
+		Task<bool> EnsureReviewForRunAsync(int departmentId, string completionId, CancellationToken cancellationToken = default);
+
 		Task<ChecklistReviewView> GetForCompletionAsync(DepartmentTaskActor actor, string completionId);
 		Task<ChecklistReview> AcknowledgeAsync(DepartmentTaskActor actor, string reviewId, int revision, string note);
 		Task<ChecklistReview> ApproveAsync(DepartmentTaskActor actor, string reviewId, int revision, string note, string signatureId = null);

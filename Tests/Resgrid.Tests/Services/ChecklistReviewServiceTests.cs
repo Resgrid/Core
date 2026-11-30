@@ -28,7 +28,7 @@ namespace Resgrid.Tests.Services
 	/// ways, the once-only overdue sweep, the inbox lanes each behind its own gate, and that no review path ever writes a checklist table.
 	/// </summary>
 	[TestFixture]
-	public class ChecklistReviewServiceTests
+	public partial class ChecklistReviewServiceTests
 	{
 		/// <summary>In-memory IWorkforceRowRepository with the contract's semantics (filters AND, arrays IN, append-only, conditional revision).</summary>
 		private sealed class Rows : IWorkforceRowRepository

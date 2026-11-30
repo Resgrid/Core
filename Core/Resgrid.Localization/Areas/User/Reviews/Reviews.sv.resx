@@ -100,6 +100,8 @@
   <data name="SelectRow" xml:space="preserve"><value>Välj {0}</value></data>
   <data name="SeparationNote" xml:space="preserve"><value>Du skickade in det här genomförandet, så någon annan granskar det.</value></data>
   <data name="ShowAll" xml:space="preserve"><value>Visa alla</value></data>
+  <data name="ShowAllGrading" xml:space="preserve"><value>Visa alla bedömningar att rätta</value></data>
+  <data name="ShowAllTrainingHours" xml:space="preserve"><value>Visa alla utbildningstimmar</value></data>
   <data name="ShowingFirst" xml:space="preserve"><value>Visar {0} av {1}.</value></data>
   <data name="SignatureLabel" xml:space="preserve"><value>Godkännandesignatur</value></data>
   <data name="SignatureLevel0" xml:space="preserve"><value>Ingen</value></data>

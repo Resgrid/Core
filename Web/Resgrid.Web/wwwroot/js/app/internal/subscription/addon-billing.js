@@ -31,8 +31,8 @@
         }, 5000);
     }
 
-    // Pack add-ons: every packs field previews its price before the form is sent (PreviewPacks answers from the same graduated
-    // schedule the Billing API bills). The text is set with textContent only.
+    // Pack add-ons: every packs field previews its price before the form is sent (PreviewPacks relays the Billing API's quote; the
+    // page prices nothing itself). The text is set with textContent only.
     function format(template, values) {
         return String(template).replace(/\{(\d+)\}/g, function (match, index) {
             var value = values[Number(index)];

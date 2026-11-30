@@ -61,16 +61,26 @@ namespace Resgrid.Services
 				inbox.Lanes.Add(view);
 			}
 
-			// Submitter names in one read (operational: the member's name as the department shows it).
+			// Submitter names in one read (operational: the member's name as the department shows it). Best effort: the lanes stand without names.
 			var people = inbox.Lanes.SelectMany(l => l.Items).Select(i => i.SubmittedByUserId).Where(u => !string.IsNullOrWhiteSpace(u)).ToList();
 			if (people.Count > 0)
 			{
-				names = await NamesAsync(ctx.DepartmentId, people);
-				foreach (var item in inbox.Lanes.SelectMany(l => l.Items))
-					if (item.SubmittedByUserId != null && names.TryGetValue(item.SubmittedByUserId, out var name)) item.SubmittedByName = name;
+				try
+				{
+					names = await NamesAsync(ctx.DepartmentId, people);
+					foreach (var item in inbox.Lanes.SelectMany(l => l.Items))
+						if (item.SubmittedByUserId != null && names.TryGetValue(item.SubmittedByUserId, out var name)) item.SubmittedByName = name;
+				}
+				catch (Exception ex) when (ex is not OperationCanceledException)
+				{
+					Framework.Logging.LogException(ex, $"Submitter names could not be read for the review inbox of department {ctx.DepartmentId}.");
+				}
 			}
 			return inbox;
 		}
+
+		/// <summary>The most rows one inbox query pages through (<see cref="MemoryCap"/> a page) before its lane's count becomes a floor.</summary>
+		public const int InboxScanCap = 5000;
 
 		private static ReviewInboxLaneView Lane(IReadOnlyCollection<ReviewInboxItem> all, int count, int perLane, string morePath) => new ReviewInboxLaneView
 		{
@@ -78,6 +88,19 @@ namespace Resgrid.Services
 			Items = all.Take(perLane).ToList(),
 			MorePath = count > Math.Min(perLane, all.Count) ? morePath : null
 		};
+
+		/// <summary>Pages through every row the filter matches (up to <see cref="InboxScanCap"/>), so a lane orders and counts all of them rather than
+		/// the first page in creation order. True when the scan stopped at the cap with rows left.</summary>
+		private async Task<bool> ScanAsync<T>(int departmentId, object filter, Action<T> visit) where T : WorkforceRow
+		{
+			for (var skip = 0; skip < InboxScanCap; skip += MemoryCap)
+			{
+				var page = await _rows.ListAsync<T>(departmentId, filter, skip, MemoryCap) ?? new List<T>();
+				foreach (var row in page) visit(row);
+				if (page.Count < MemoryCap) return false;
+			}
+			return true;
+		}
 
 		private static int CompareDue(DateTime? a, DateTime? b, DateTime? aSubmitted, DateTime? bSubmitted)
 		{
@@ -89,28 +112,30 @@ namespace Resgrid.Services
 		// ---------------------------------------------------------------- Workforce Pro lanes
 
 		/// <summary>Pending checklist reviews the actor may review: every pending review for a department admin, else the ones whose reviewer rule
-		/// names them (their roles, the group they admin, themselves), never their own runs unless the policy allows it.</summary>
+		/// names them (their roles, every group they admin, themselves), never their own runs unless the policy allows it. Every pending row is read
+		/// (paged, up to <see cref="InboxScanCap"/> per query) before ordering by due time, so the most urgent review is never outside the first page.</summary>
 		private async Task<ReviewInboxLaneView> ChecklistRunsLaneAsync(Ctx ctx, int perLane)
 		{
 			var pending = (int)ChecklistReviewStates.Pending;
 			var candidates = new Dictionary<string, ChecklistReview>(StringComparer.Ordinal);
-			void Add(IEnumerable<ChecklistReview> rows)
+			void Add(ChecklistReview row)
 			{
-				foreach (var row in rows ?? Enumerable.Empty<ChecklistReview>())
-					if (row?.DepartmentId == ctx.DepartmentId) candidates[row.Id] = row;
+				if (row?.DepartmentId == ctx.DepartmentId) candidates[row.Id] = row;
 			}
+			var truncated = false;
 			if (ctx.IsAdmin)
-				Add(await _rows.ListAsync<ChecklistReview>(ctx.DepartmentId, new { State = pending }, 0, MemoryCap));
+				truncated |= await ScanAsync<ChecklistReview>(ctx.DepartmentId, new { State = pending }, Add);
 			else
 			{
-				Add(await _rows.ListAsync<ChecklistReview>(ctx.DepartmentId, new { State = pending, ReviewerKind = (int)ChecklistReviewerKinds.Person, ReviewerId = ctx.UserId }, 0, MemoryCap));
+				truncated |= await ScanAsync<ChecklistReview>(ctx.DepartmentId, new { State = pending, ReviewerKind = (int)ChecklistReviewerKinds.Person, ReviewerId = ctx.UserId }, Add);
 				if (ctx.RoleIds.Count > 0)
-					Add(await _rows.ListAsync<ChecklistReview>(ctx.DepartmentId, new { State = pending, ReviewerKind = (int)ChecklistReviewerKinds.Role, ReviewerId = ctx.RoleIds.ToArray() }, 0, MemoryCap));
-				if (ctx.IsGroupAdmin && ctx.Group != null)
-					Add(await _rows.ListAsync<ChecklistReview>(ctx.DepartmentId, new
+					truncated |= await ScanAsync<ChecklistReview>(ctx.DepartmentId, new { State = pending, ReviewerKind = (int)ChecklistReviewerKinds.Role, ReviewerId = ctx.RoleIds.ToArray() }, Add);
+				var adminGroups = await AdminGroupIdsAsync(ctx);
+				if (adminGroups.Count > 0)
+					truncated |= await ScanAsync<ChecklistReview>(ctx.DepartmentId, new
 					{
-						State = pending, ReviewerKind = (int)ChecklistReviewerKinds.GroupAdmins, ReviewerId = ctx.Group.DepartmentGroupId.ToString(CultureInfo.InvariantCulture)
-					}, 0, MemoryCap));
+						State = pending, ReviewerKind = (int)ChecklistReviewerKinds.GroupAdmins, ReviewerId = adminGroups.ToArray()
+					}, Add);
 			}
 			var mine = candidates.Values.Where(r => ChecklistReviewRules.IsOpen(r) && SeparationAllows(ctx, r)).ToList();
 			mine.Sort((a, b) => CompareDue(a.DueOn, b.DueOn, a.SubmittedOn, b.SubmittedOn));
@@ -130,7 +155,22 @@ namespace Resgrid.Services
 					Path = ChecklistRunPath(review.CompletionId)
 				});
 			}
-			return Lane(items, mine.Count, perLane, "/User/Reviews/Index?lane=" + (int)ReviewInboxLanes.ChecklistRuns);
+			var morePath = "/User/Reviews/Index?lane=" + (int)ReviewInboxLanes.ChecklistRuns;
+			var view = Lane(items, mine.Count, perLane, morePath);
+			if (truncated) view.MorePath = morePath; // more pending rows than one scan reads: the count is a floor
+			return view;
+		}
+
+		/// <summary>The groups whose admins the actor is (the same IsUserGroupAdmin standing <see cref="IsReviewerAsync"/> accepts), not only the
+		/// group <see cref="IDepartmentGroupsService.GetGroupForUserAsync"/> names.</summary>
+		private async Task<HashSet<string>> AdminGroupIdsAsync(Ctx ctx)
+		{
+			var ids = new HashSet<string>(StringComparer.Ordinal);
+			if (ctx.IsGroupAdmin && ctx.Group != null) ids.Add(ctx.Group.DepartmentGroupId.ToString(CultureInfo.InvariantCulture));
+			foreach (var group in (await _groups.GetAllGroupsForDepartmentUnlimitedThinAsync(ctx.DepartmentId)) ?? new List<DepartmentGroup>())
+				if (group != null && group.DepartmentId == ctx.DepartmentId && group.IsUserGroupAdmin(ctx.UserId))
+					ids.Add(group.DepartmentGroupId.ToString(CultureInfo.InvariantCulture));
+			return ids;
 		}
 
 		/// <summary>The run's target name from its occurrence's snapshot (plaintext metadata of the split row); null when it cannot be read.</summary>
@@ -179,10 +219,23 @@ namespace Resgrid.Services
 			var count = 0;
 			foreach (var category in categories)
 			{
-				var (rows, total) = await _rows.QueryTasksAsync(ctx.DepartmentId, new[] { (int)DepartmentTaskStates.Done }, scope, null, null, false, category.Id, null, 0, MemoryCap);
-				var own = (rows ?? new List<DepartmentTask>()).Where(t => category.VerifierMustDiffer && Same(t.CompletedByUserId, ctx.UserId)).ToList();
-				count += Math.Max(0, total - own.Count);
-				tasks.AddRange((rows ?? new List<DepartmentTask>()).Except(own));
+				// A category whose verifier must differ is read to the end (paged, up to InboxScanCap), so the actor's own completions are taken off
+				// the count however many there are, not only those on the first page; a self-verifiable category needs its first page and total.
+				var own = 0;
+				var total = 0;
+				for (var skip = 0; ; skip += MemoryCap)
+				{
+					var (rows, all) = await _rows.QueryTasksAsync(ctx.DepartmentId, new[] { (int)DepartmentTaskStates.Done }, scope, null, null, false, category.Id, null, skip, MemoryCap);
+					var page = rows ?? new List<DepartmentTask>();
+					total = all;
+					foreach (var task in page)
+					{
+						if (category.VerifierMustDiffer && Same(task.CompletedByUserId, ctx.UserId)) own++;
+						else tasks.Add(task);
+					}
+					if (!category.VerifierMustDiffer || page.Count < MemoryCap || skip + MemoryCap >= total || skip + MemoryCap >= InboxScanCap) break;
+				}
+				count += Math.Max(0, total - own);
 			}
 			var now = Now;
 			var items = tasks.OrderBy(t => t.CompletedOn ?? t.UpdatedOn).Select(t => new ReviewInboxItem
@@ -251,12 +304,16 @@ namespace Resgrid.Services
 				return allowed;
 			}
 			var orders = new List<WorkOrderSummary>();
-			for (var page = 0; page < 4; page++)
+			// The work-order list has no close-scope filter, so the scan is capped; when it stops with pages left the lane keeps its link to the
+			// module's full list (and its count is a floor), even when none of the pages read held an order this closer can close.
+			var truncated = false;
+			for (var page = 0; page < WorkOrderScanPages; page++)
 			{
 				var result = await _sources.WorkOrders.Value.ListAsync(actor, new WorkOrderFilter { Status = WorkOrderStatus.Completed, Page = page });
 				foreach (var order in result?.Items ?? new List<WorkOrderSummary>())
 					if (order != null && order.Status == WorkOrderStatus.Completed && await MayClose(order.GroupId)) orders.Add(order);
 				if (result?.HasMore != true) break;
+				truncated = page == WorkOrderScanPages - 1;
 			}
 			if (orders.Count == 0 && !await MayClose(null) && !(ctx.Group != null && await MayClose(ctx.Group.DepartmentGroupId))) return null;
 			var now = Now;
@@ -265,8 +322,14 @@ namespace Resgrid.Services
 				Id = o.Id, Label = string.Join(" ", new[] { o.Number, o.Title }.Where(s => !string.IsNullOrWhiteSpace(s))), SubmittedOn = o.UpdatedOn, DueOn = o.DueOn,
 				Overdue = o.DueOn.HasValue && o.DueOn.Value <= now, Path = "/User/WorkOrders/Detail/" + o.Id
 			}).ToList();
-			return Lane(items, items.Count, perLane, "/User/WorkOrders/Index?Status=" + (int)WorkOrderStatus.Completed);
+			var morePath = "/User/WorkOrders/Index?Status=" + (int)WorkOrderStatus.Completed;
+			var view = Lane(items, items.Count, perLane, morePath);
+			if (truncated) view.MorePath = morePath;
+			return view;
 		}
+
+		/// <summary>How many pages of completed work orders the lane reads before it links to the module's list instead.</summary>
+		public const int WorkOrderScanPages = 4;
 
 		/// <summary>Training to review: members' training hours submissions waiting on the actor as reviewer (Record training completions / training
 		/// management scope, while Training is on) and LMS assessment attempts to grade (Grade assessments, while the LMS flag is on). Left out for
@@ -274,39 +337,57 @@ namespace Resgrid.Services
 		private async Task<ReviewInboxLaneView> TrainingLaneAsync(Ctx ctx, int perLane)
 		{
 			var modules = await _settings.GetDepartmentModuleSettingsAsync(ctx.DepartmentId);
-			var items = new List<ReviewInboxItem>();
-			var count = 0;
-			var reviewer = false;
-			var grader = false;
+			// Each queue the lane merges, with its own count and list page; a queue that fails is logged and left out, the others stay.
+			var queues = new List<(string Queue, string Path, int Count, List<ReviewInboxItem> Items)>();
 			if (modules?.TrainingDisabled != true)
 			{
-				var inbox = await _sources.TrainingSubmissions.Value.GetInboxAsync(new TrainingReviewInboxQuery { DepartmentId = ctx.DepartmentId, ReviewerUserId = ctx.UserId, Take = MaxPerLane });
-				if (inbox?.IsReviewer == true)
+				try
 				{
-					reviewer = true;
-					count += inbox.AwaitingCount;
-					items.AddRange((inbox.Items ?? new List<LearningRecord>()).Where(r => r != null && r.DepartmentId == ctx.DepartmentId).Select(r => new ReviewInboxItem
+					var inbox = await _sources.TrainingSubmissions.Value.GetInboxAsync(new TrainingReviewInboxQuery { DepartmentId = ctx.DepartmentId, ReviewerUserId = ctx.UserId, Take = MaxPerLane });
+					if (inbox?.IsReviewer == true)
 					{
-						Id = r.LearningRecordId.ToString(CultureInfo.InvariantCulture), Label = r.Title, SubmittedByUserId = r.UserId, SubmittedOn = r.SubmittedOn,
-						Path = "/User/TrainingReviews/Review/" + r.LearningRecordId.ToString(CultureInfo.InvariantCulture)
-					}));
+						var hours = (inbox.Items ?? new List<LearningRecord>()).Where(r => r != null && r.DepartmentId == ctx.DepartmentId).Select(r => new ReviewInboxItem
+						{
+							Id = r.LearningRecordId.ToString(CultureInfo.InvariantCulture), Label = r.Title, SubmittedByUserId = r.UserId, SubmittedOn = r.SubmittedOn,
+							Path = "/User/TrainingReviews/Review/" + r.LearningRecordId.ToString(CultureInfo.InvariantCulture)
+						}).ToList();
+						queues.Add((TrainingHoursQueue, "/User/TrainingReviews/Index", Math.Max(inbox.AwaitingCount, hours.Count), hours));
+					}
+				}
+				catch (Exception ex) when (ex is not OperationCanceledException)
+				{
+					Framework.Logging.LogException(ex, $"The training hours review queue could not be read for department {ctx.DepartmentId}.");
 				}
 			}
 			// The LMS grading queue comes from the LMS layer's lane source (its gate: the LMS flag on and Grade assessments), never from LMS types here.
-			string graderPath = null;
 			foreach (var source in (_sources.LaneSources?.Value ?? Enumerable.Empty<IReviewInboxLaneSource>()).Where(s => s?.Lane == ReviewInboxLanes.TrainingSubmissions))
 			{
-				var part = await source.GetAsync(ctx.DepartmentId, ctx.UserId, MaxPerLane);
-				if (part == null) continue;
-				grader = true;
-				graderPath ??= part.Path;
-				count += part.Count;
-				items.AddRange((part.Items ?? new List<ReviewInboxItem>()).Where(i => i != null));
+				try
+				{
+					var part = await source.GetAsync(ctx.DepartmentId, ctx.UserId, MaxPerLane);
+					if (part == null) continue;
+					var graded = (part.Items ?? new List<ReviewInboxItem>()).Where(i => i != null).ToList();
+					queues.Add((GradingQueue, part.Path ?? "/User/Courses/Grading", Math.Max(part.Count, graded.Count), graded));
+				}
+				catch (Exception ex) when (ex is not OperationCanceledException)
+				{
+					Framework.Logging.LogException(ex, $"A training grading queue could not be read for department {ctx.DepartmentId}.");
+				}
 			}
-			if (!reviewer && !grader) return null;
-			items = items.OrderBy(i => i.SubmittedOn ?? DateTime.MaxValue).ToList();
-			return Lane(items, Math.Max(count, items.Count), perLane, reviewer ? "/User/TrainingReviews/Index" : graderPath ?? "/User/Courses/Grading");
+			if (queues.Count == 0) return null;
+			var items = queues.SelectMany(q => q.Items).OrderBy(i => i.SubmittedOn ?? DateTime.MaxValue).ToList();
+			var view = Lane(items, Math.Max(queues.Sum(q => q.Count), items.Count), perLane, null);
+			// A continuation for each queue with items past the ones shown: one link when one queue has more, one per queue when several do.
+			var shown = new HashSet<ReviewInboxItem>(view.Items);
+			var more = queues.Where(q => q.Count > q.Items.Count(shown.Contains)).ToList();
+			if (more.Count == 1) view.MorePath = more[0].Path;
+			else if (more.Count > 1) view.MoreLinks = more.Select(q => new ReviewInboxMoreLink { Queue = q.Queue, Path = q.Path }).ToList();
+			return view;
 		}
+
+		/// <summary>The training lane's queues, named in a continuation link ("ShowAll" + queue in the Reviews strings).</summary>
+		public const string TrainingHoursQueue = "TrainingHours";
+		public const string GradingQueue = "Grading";
 
 		/// <summary>Pending shift trades the actor approves under setting 121 (supervisor scope or an approver role), while Shifts is on. Free; the
 		/// trade is approved on the Shifts approvals page. Left out for a member with no approvals.</summary>

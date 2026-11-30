@@ -36,7 +36,8 @@ namespace Resgrid.Services
 		public const int MaxTake = 200;
 		public const int DefaultDueSoonMinutes = 60;
 		public const string SystemUserId = "system";
-		/// <summary>Marks a manual task's SourceRef with the client's request id (idempotent create, Omni offline outbox).</summary>
+		/// <summary>How a manual task's SourceRef carried the client's request id before M0433 moved it to <see cref="DepartmentTask.RequestId"/>
+		/// (the migration's backfill reads it; nothing writes it now).</summary>
 		public const string RequestRefPrefix = "req:";
 
 		private static readonly int[] OpenWork = { (int)DepartmentTaskStates.Open, (int)DepartmentTaskStates.InProgress, (int)DepartmentTaskStates.Blocked };
@@ -290,17 +291,20 @@ namespace Resgrid.Services
 
 		// ---------------------------------------------------------------- writes
 
-		/// <summary>One transaction under the department's Workforce Pro lock; the after-commit steps (workflow, notifications) run once it commits.</summary>
-		private async Task<T> WriteAsync<T>(int departmentId, Func<List<Func<Task>>, Task<T>> command)
+		/// <summary>One transaction under the department's Workforce Pro lock; the after-commit steps (workflow, notifications) run once it commits.
+		/// <paramref name="cancellationToken"/> (the sweep's; member writes pass none) can stop the connection, the lock wait and the command before
+		/// the commit, never after it.</summary>
+		private async Task<T> WriteAsync<T>(int departmentId, Func<List<Func<Task>>, Task<T>> command, CancellationToken cancellationToken = default)
 		{
 			if (_uow.Transaction != null) throw new InvalidOperationException("Task commands own their transaction.");
 			var after = new List<Func<Task>>();
 			T result;
 			try
 			{
-				await _uow.CreateOrGetConnectionAsync(CancellationToken.None);
-				await _rows.LockDepartmentAsync(departmentId);
+				await _uow.CreateOrGetConnectionAsync(cancellationToken);
+				await _rows.LockDepartmentAsync(departmentId, cancellationToken);
 				result = await command(after);
+				cancellationToken.ThrowIfCancellationRequested();
 				_uow.CommitChanges();
 			}
 			catch
@@ -526,11 +530,15 @@ namespace Resgrid.Services
 
 		/// <summary>
 		/// One notice per active member over the paths they have on. The text is the task's title (plaintext metadata) and a link to it, never
-		/// its description or notes. Returns how many members could be sent to; one member's failure never stops the rest.
+		/// its description or notes. Membership is read again here, at the handoff: a recipient chosen before the write who was deactivated (or
+		/// removed) since gets nothing. Returns how many members could be sent to; one member's failure never stops the rest.
 		/// </summary>
 		private async Task<int> NotifyAsync(int departmentId, IEnumerable<string> userIds, string key, DepartmentTask task)
 		{
 			var recipients = (userIds ?? Enumerable.Empty<string>()).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+			if (recipients.Count == 0) return 0;
+			var active = await ActiveMembersAsync(departmentId);
+			recipients = recipients.Where(active.Contains).ToList();
 			if (recipients.Count == 0) return 0;
 			var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
 			if (department == null) return 0;
@@ -587,8 +595,12 @@ namespace Resgrid.Services
 		{
 			var labels = new Labels();
 			if (tasks.Count == 0) return labels;
-			foreach (var category in await _rows.ListAsync<DepartmentTaskCategory>(departmentId, null, 0, 500) ?? new List<DepartmentTaskCategory>())
-				labels.Categories[category.Id] = category;
+			// The categories the listed tasks reference (bounded by the page), never the department's first rows of a growing list: a task in any
+			// category keeps its name and its verification policy.
+			var categoryIds = tasks.Select(t => t.CategoryId).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+			if (categoryIds.Count > 0)
+				foreach (var category in await _rows.GetManyAsync<DepartmentTaskCategory>(departmentId, categoryIds) ?? new List<DepartmentTaskCategory>())
+					if (category != null && category.DepartmentId == departmentId) labels.Categories[category.Id] = category;
 			labels.Active = await ActiveMembersAsync(departmentId);
 			var people = tasks.Select(t => t.ClaimedByUserId).Concat(tasks.Where(t => t.AudienceKind == (int)DepartmentTaskAudienceKinds.Person).Select(t => t.AudienceId))
 				.Where(u => !string.IsNullOrWhiteSpace(u)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();

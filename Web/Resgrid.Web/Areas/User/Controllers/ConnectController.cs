@@ -43,7 +43,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var model = new IndexView();
 			model.Department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			model.Profile = _departmentProfileService.GetOrInitializeDepartmentProfile(DepartmentId);
-			model.ImageUrl = $"{Config.SystemBehaviorConfig.ResgridApiBaseUrl}/api/v4/Avatars/Get?id={model.Profile.DepartmentId}&type=1";
+			model.ImageUrl = DepartmentLogoUrl();
 
 			var posts = _departmentProfileService.GetArticlesForDepartment(model.Profile.DepartmentProfileId);
 			var visiblePosts = _departmentProfileService.GetVisibleArticlesForDepartment(model.Profile.DepartmentProfileId);
@@ -65,9 +65,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var model = new ProfileView();
 
-			model.ApiUrl = Config.SystemBehaviorConfig.ResgridApiBaseUrl;
 			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
-			model.ImageUrl = $"{model.ApiUrl}/api/v4/Avatars/Get?id={model.Department.DepartmentId}&type=1";
+			model.ImageUrl = DepartmentLogoUrl();
 
 
 			var profile = _departmentProfileService.GetOrInitializeDepartmentProfile(DepartmentId);
@@ -96,9 +95,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Connect_Update)]
 		public async Task<IActionResult> Profile(ProfileView model)
 		{
-			model.ApiUrl = Config.SystemBehaviorConfig.ResgridApiBaseUrl;
 			model.Department = await _departmentsService.GetDepartmentByUserIdAsync(UserId);
-			model.ImageUrl = $"{model.ApiUrl}/api/v4/Avatars/Get?id={model.Department.DepartmentId}&type=1";
+			model.ImageUrl = DepartmentLogoUrl();
 
 			if (ModelState.IsValid)
 			{
@@ -299,5 +297,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			return Json(postJson);
 		}
+
+		/// <summary>
+		/// The department logo is the one Department > Profile uploads (DepartmentProfileMediaService). The old
+		/// Avatars department image type never had a store behind it, so its thumbnail rendition is shown instead;
+		/// the view falls back to the default picture when there is no logo or the viewer cannot read it.
+		/// </summary>
+		private string DepartmentLogoUrl() =>
+			Url.Action("ProfileMedia", "Department", new { area = "User", kind = (int)DepartmentProfileMediaKind.Thumbnail });
 	}
 }

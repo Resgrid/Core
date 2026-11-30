@@ -846,6 +846,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		[HttpPost]
 		[Authorize(Policy = ResgridResources.Profile_Update)]
+		[ValidateAntiForgeryToken]
 		public async Task<IActionResult>  DeactivateSchedule(int scheduleId, CancellationToken cancellationToken)
 		{
 			var task = await _scheduledTasksService.GetScheduledTaskByIdAsync(scheduleId);
@@ -856,6 +857,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		[HttpPost]
 		[Authorize(Policy = ResgridResources.Profile_Update)]
+		[ValidateAntiForgeryToken]
 		public async Task<IActionResult>  ActivateSchedule(int scheduleId, CancellationToken cancellationToken)
 		{
 			var task = await _scheduledTasksService.GetScheduledTaskByIdAsync(scheduleId);
@@ -866,6 +868,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		[HttpPost]
 		[Authorize(Policy = ResgridResources.Profile_Update)]
+		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> DeleteSchedule(int scheduleId, CancellationToken cancellationToken)
 		{
 			var task = await _scheduledTasksService.GetScheduledTaskByIdAsync(scheduleId);
@@ -1927,8 +1930,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		[HttpPost]
 		[Authorize(Policy = ResgridResources.Profile_Update)]
+		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> Upload(string id, int? type, CancellationToken cancellationToken)
 		{
+			var imageType = type.HasValue ? (ImageTypes)type.Value : ImageTypes.Avatar;
+
+			if (!await CanChangeImageAsync(imageType, id))
+				return NotFound();
+
 			if (Request.Form.Files == null || !Request.Form.Files.Any()) { return BadRequest(); }
 
 			var file = Request.Form.Files[0];
@@ -1961,10 +1970,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				}
 			}
 
-			if (type == null)
-				await _imageService.SaveImageAsync(ImageTypes.Avatar, id, imgArray, cancellationToken);
-			else
-				await _imageService.SaveImageAsync((ImageTypes)type.Value, id, imgArray, cancellationToken);
+			await _imageService.SaveImageAsync(imageType, id, imgArray, cancellationToken);
 
 			string url;
 
@@ -1986,11 +1992,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		[HttpPut]
 		[Authorize(Policy = ResgridResources.Profile_Update)]
+		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> Crop([FromBody]CropRequest model, CancellationToken cancellationToken)
 		{
 			// extract original image ID and generate a new filename for the cropped result
-			var originalUri = new Uri(model.imgUrl);
+			if (model == null || String.IsNullOrWhiteSpace(model.imgUrl) || !Uri.TryCreate(model.imgUrl, UriKind.Absolute, out var originalUri))
+				return BadRequest();
+
 			var originalId = originalUri.Query.Replace("?id=", "");
+
+			// The crop overwrites the avatar the URL names, so that member is the one checked, not the URL's host.
+			if (!await CanChangeImageAsync(ImageTypes.Avatar, originalId))
+				return NotFound();
+
 			byte[] imgArray = null;
 
 			try
@@ -2035,15 +2049,27 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return Json(obj);
 		}
 
+		/// <summary>
+		/// Whether the caller may overwrite the image Upload or Crop is about to save. Only avatars are written
+		/// here, on the EditUserProfile rule (your own, or a member of this department you administer as a
+		/// department or group admin). The old department image type has no store behind it (ImageService throws
+		/// for it) and the department logo is uploaded in Department > Profile, so it is refused like any other
+		/// type, as the v4 Avatars API does.
+		/// </summary>
+		private async Task<bool> CanChangeImageAsync(ImageTypes type, string id)
+		{
+			if (String.IsNullOrWhiteSpace(id) || type != ImageTypes.Avatar)
+				return false;
+
+			return await _authorizationService.CanUserEditProfileAsync(UserId, DepartmentId, id);
+		}
+
 		internal static class CroppicStatuses
 		{
 			public const string Success = "success";
 			public const string Error = "error";
 		}
 
-		private const int AvatarStoredWidth = 100;  // ToDo - Change the size of the stored avatar image
-		private const int AvatarStoredHeight = 100; // ToDo - Change the size of the stored avatar image
-		private const int AvatarScreenWidth = 400;  // ToDo - Change the value of the width of the image on the screen
 		private readonly string[] _imageFileExtensions = { ".jpg", ".png", ".gif", ".jpeg" };
 
 		[ValidateAntiForgeryToken]
@@ -2058,64 +2084,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (file.Length <= 0) return Json(new { success = false, errorMessage = "File cannot be zero length." });
 
 			return Json(new { success = true }); // success
-		}
-
-		[HttpPost]
-		public async Task<IActionResult> SaveAvatar(string t, string l, string h, string w, IFormFile file, CancellationToken cancellationToken)
-		{
-			try
-			{
-				//var img = new WebImage(file.InputStream);
-				//var ratio = img.Height / (double)img.Width;
-				//img.Resize(AvatarScreenWidth, (int)(AvatarScreenWidth * ratio));
-
-				// Calculate dimensions
-				var top = Convert.ToInt32(t.Replace("-", "").Replace("px", ""));
-				var left = Convert.ToInt32(l.Replace("-", "").Replace("px", ""));
-				var height = Convert.ToInt32(h.Replace("-", "").Replace("px", ""));
-				var width = Convert.ToInt32(w.Replace("-", "").Replace("px", ""));
-
-				//var img = new WebImage(file.InputStream);
-
-				//img.Resize(width, height);
-				// ... crop the part the user selected, ...
-				//img.Crop(top, left, img.Height - top - AvatarStoredHeight, img.Width - left - AvatarStoredWidth);
-
-				var profile= await _userProfileService.GetProfileByUserIdAsync(UserId);
-
-				if (profile != null)
-				{
-					//profile.Image = img.GetBytes();
-				}
-				else
-				{
-					profile = new UserProfile();
-
-					var user= _usersService.GetUserById(UserId);
-
-					profile.UserId = UserId;
-					//profile.Image = img.GetBytes();
-					profile.FirstName = await UserHelper.GetFullNameForUser(UserId);
-					profile.MobileCarrier = (int)MobileCarriers.None;
-					profile.SendEmail = true;
-					profile.SendPush = true;
-					profile.SendMessageEmail = true;
-					profile.SendMessagePush = true;
-					profile.SendNotificationEmail = true;
-					profile.SendNotificationPush = true;
-
-
-				}
-
-				profile.LastUpdated = DateTime.Now;
-				await _userProfileService.SaveProfileAsync(DepartmentId, profile, cancellationToken);
-
-				return Json(new { success = true });
-			}
-			catch (Exception ex)
-			{
-				return Json(new { success = false, errorMessage = "Unable to upload file.\nERRORINFO: " + ex.Message });
-			}
 		}
 
 		private bool IsImage(IFormFile file)

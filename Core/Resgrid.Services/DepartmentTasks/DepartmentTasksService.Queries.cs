@@ -13,12 +13,35 @@ namespace Resgrid.Services
 	{
 		private static readonly Regex ColorPattern = new Regex("^#[0-9a-fA-F]{6}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
+		/// <summary>The most timeline entries a task detail shows (the newest ones; the detail says when earlier ones exist).</summary>
+		public const int MaxTimeline = 1000;
+
 		// ---------------------------------------------------------------- categories
+
+		/// <summary>The rows one category page reads; <see cref="AllCategoriesAsync"/> reads page after page.</summary>
+		private const int CategoryPage = 500;
+
+		/// <summary>Every category of the department (archived ones included), oldest first: selectors, the sweep's ladders and the evidence need
+		/// the whole inventory, not its first page. Categories are small configuration rows.</summary>
+		private async Task<List<DepartmentTaskCategory>> AllCategoriesAsync(int departmentId)
+		{
+			var all = new List<DepartmentTaskCategory>();
+			var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			for (var skip = 0; ; skip += CategoryPage)
+			{
+				var page = await _rows.ListAsync<DepartmentTaskCategory>(departmentId, null, skip, CategoryPage) ?? new List<DepartmentTaskCategory>();
+				var added = 0;
+				foreach (var category in page)
+					if (category != null && category.DepartmentId == departmentId && seen.Add(category.Id ?? string.Empty)) { all.Add(category); added++; }
+				// A short page is the last; a page with nothing new (a store ignoring skip) must not loop.
+				if (page.Count < CategoryPage || added == 0) return all;
+			}
+		}
 
 		public async Task<List<DepartmentTaskCategory>> GetCategoriesAsync(DepartmentTaskActor actor, bool includeArchived = false)
 		{
 			var ctx = await ReadGateAsync(actor);
-			var categories = await _rows.ListAsync<DepartmentTaskCategory>(ctx.DepartmentId, null, 0, 500) ?? new List<DepartmentTaskCategory>();
+			var categories = await AllCategoriesAsync(ctx.DepartmentId);
 			// Presets are copied on first use, and only while the department can write (no write happens read-only or unoffered).
 			if (categories.Count == 0 && ctx.Licensed)
 				categories = await WriteAsync(ctx.DepartmentId, async after =>
@@ -107,11 +130,13 @@ namespace Resgrid.Services
 
 		// ---------------------------------------------------------------- lists
 
-		/// <summary>The states a list shows: the asked ones, or open work plus Done (Done without verification is filtered out after the read).</summary>
+		/// <summary>The states a list shows: the asked ones, or open work plus Done (Done only while it awaits verification: see
+		/// <see cref="ListRowQuery"/>). Awaiting verification alone keeps Done only.</summary>
 		private static List<int> ListStates(DepartmentTaskQuery query)
 		{
 			var states = query.States?.Where(s => Enum.IsDefined(typeof(DepartmentTaskStates), s)).Distinct().ToList();
 			if (query.OverdueOnly) states = (states ?? OpenWork.ToList()).Where(s => OpenWork.Contains(s)).ToList();
+			if (query.AwaitingVerificationOnly) states = (states ?? new List<int> { (int)DepartmentTaskStates.Done }).Where(s => s == (int)DepartmentTaskStates.Done).ToList();
 			return states;
 		}
 
@@ -124,6 +149,19 @@ namespace Resgrid.Services
 			return string.CompareOrdinal(a.Id, b.Id);
 		}
 
+		/// <summary>The list's filters as the repository applies them before counting and paging. Without asked states, and for "awaiting
+		/// verification", a Done task shows only while its category requires verification (Done without verification is final); asked states
+		/// otherwise return what they name.</summary>
+		private DepartmentTaskRowQuery ListRowQuery(DepartmentTaskQuery query, List<int> states) => new DepartmentTaskRowQuery
+		{
+			States = states, CategoryId = string.IsNullOrWhiteSpace(query.CategoryId) ? null : query.CategoryId.Trim(), DueBefore = query.OverdueOnly ? Now : null,
+			DoneAwaitingVerificationOnly = query.States == null || query.AwaitingVerificationOnly
+		};
+
+		/// <summary>An audience in a list of audiences: the kind exactly, the id as the repository matches it (case-insensitively).</summary>
+		private static bool ContainsAudience(IEnumerable<(int Kind, string Id)> audiences, (int Kind, string Id) audience) =>
+			audiences.Any(a => a.Kind == audience.Kind && Same(a.Id, audience.Id));
+
 		public async Task<DepartmentTaskPage> ListAsync(DepartmentTaskActor actor, DepartmentTaskQuery query)
 		{
 			var ctx = await ReadGateAsync(actor);
@@ -132,73 +170,49 @@ namespace Resgrid.Services
 			var take = Math.Clamp(query.Take <= 0 ? 50 : query.Take, 1, MaxTake);
 			var states = ListStates(query);
 			if (states != null && states.Count == 0) return new DepartmentTaskPage { Skip = skip, Take = take };
-			var categoryId = string.IsNullOrWhiteSpace(query.CategoryId) ? null : query.CategoryId.Trim();
-			DateTime? dueBefore = query.OverdueOnly ? Now : null;
+			var rowQuery = ListRowQuery(query, states);
 			var filter = query.AudienceKind.HasValue && !string.IsNullOrWhiteSpace(query.AudienceId) ? ((int Kind, string Id)?)(query.AudienceKind.Value, query.AudienceId.Trim()) : null;
 
-			List<DepartmentTask> items; int total;
+			// Every lane is one repository read: its predicates are applied in the database, so the total and the page cover the whole set.
 			switch (query.Lane)
 			{
 				case DepartmentTaskLanes.MyAudiences:
 				{
-					var audiences = ctx.SharedAudiences.Where(a => filter == null || a.Kind == filter.Value.Kind && a.Id == filter.Value.Id).ToList();
+					var audiences = ctx.SharedAudiences.Where(a => filter == null || a.Kind == filter.Value.Kind && Same(a.Id, filter.Value.Id)).ToList();
 					if (audiences.Count == 0) return new DepartmentTaskPage { Skip = skip, Take = take };
-					(items, total) = await _rows.QueryTasksAsync(ctx.DepartmentId, states, audiences, null, null, true, categoryId, dueBefore, skip, take);
+					rowQuery.Audiences = audiences; rowQuery.UnclaimedOnly = true;
 					break;
 				}
 				case DepartmentTaskLanes.CreatedByMe:
-				{
-					var (created, _) = await _rows.QueryTasksAsync(ctx.DepartmentId, states, filter == null ? null : new[] { filter.Value }, null, ctx.UserId, false, categoryId, dueBefore, 0, MemoryCap);
 					// "Created by me for others": my own self tasks are in Mine.
-					var others = created.Where(t => !IsSelfTask(t)).ToList();
-					total = others.Count;
-					items = others.Skip(skip).Take(take).ToList();
+					rowQuery.Audiences = filter == null ? null : new[] { filter.Value };
+					rowQuery.CreatedBy = ctx.UserId; rowQuery.ExcludeSelfTasks = true;
 					break;
-				}
 				case DepartmentTaskLanes.Board:
 				{
 					// The board: Manage tasks and the seat; read-only after a lapse (nobody holds a licensed seat then, D34), permission alone.
 					if (!ctx.HasPermission) throw Fail(403, "PermissionRequired");
 					if (ctx.Licensed && !ctx.Seated) throw Fail(403, "SeatRequired");
 					var scope = await BoardScopeAsync(ctx);
-					IReadOnlyCollection<(int Kind, string Id)> audiences = scope;
+					rowQuery.Audiences = scope;
 					if (filter != null)
 					{
-						if (scope != null && !scope.Contains(filter.Value)) return new DepartmentTaskPage { Skip = skip, Take = take };
-						audiences = new[] { filter.Value };
+						if (scope != null && !ContainsAudience(scope, filter.Value)) return new DepartmentTaskPage { Skip = skip, Take = take };
+						rowQuery.Audiences = new[] { filter.Value };
 					}
-					(items, total) = await _rows.QueryTasksAsync(ctx.DepartmentId, states, audiences, null, null, false, categoryId, dueBefore, skip, take);
 					break;
 				}
 				default:
-				{
-					// Mine: tasks for me as a person, plus shared tasks I claimed (two reads merged in the repository's order).
-					var person = new[] { ((int)DepartmentTaskAudienceKinds.Person, ctx.UserId) };
-					var mine = new Dictionary<string, DepartmentTask>(StringComparer.Ordinal);
-					if (filter == null || filter.Value.Kind == (int)DepartmentTaskAudienceKinds.Person && Same(filter.Value.Id, ctx.UserId))
-						foreach (var task in (await _rows.QueryTasksAsync(ctx.DepartmentId, states, person, null, null, false, categoryId, dueBefore, 0, MemoryCap)).Items)
-							mine[task.Id] = task;
-					foreach (var task in (await _rows.QueryTasksAsync(ctx.DepartmentId, states, filter == null ? null : new[] { filter.Value }, ctx.UserId, null, false, categoryId, dueBefore, 0, MemoryCap)).Items)
-						mine[task.Id] = task;
-					var merged = mine.Values.ToList();
-					merged.Sort(CompareListOrder);
-					total = merged.Count;
-					items = merged.Skip(skip).Take(take).ToList();
+					// Mine: tasks for me as a person, plus shared tasks I claimed.
+					rowQuery.Audiences = filter == null ? null : new[] { filter.Value };
+					rowQuery.MineOf = ctx.UserId;
 					break;
-				}
 			}
 
-			items ??= new List<DepartmentTask>();
+			var (rows, total) = await _rows.QueryTasksAsync(ctx.DepartmentId, rowQuery, skip, take);
+			var items = rows ?? new List<DepartmentTask>();
 			var labels = await LabelsAsync(ctx.DepartmentId, items);
-			var summaries = items.Select(t => Summary(t, labels)).ToList();
-			if (query.States == null)
-			{
-				// Done shows only while it awaits verification (Done without verification is final).
-				var final = summaries.Count(s => s.State == (int)DepartmentTaskStates.Done && !s.AwaitingVerification);
-				summaries = summaries.Where(s => s.State != (int)DepartmentTaskStates.Done || s.AwaitingVerification).ToList();
-				total = Math.Max(0, total - final);
-			}
-			return new DepartmentTaskPage { Items = summaries, Total = total, Skip = skip, Take = take };
+			return new DepartmentTaskPage { Items = items.Select(t => Summary(t, labels)).ToList(), Total = total, Skip = skip, Take = take };
 		}
 
 		/// <summary>The board's audiences: null for a department-wide manager; for a locked-to-group manager their group, its members and the
@@ -228,15 +242,17 @@ namespace Resgrid.Services
 			var counts = new DepartmentTaskBoardCounts();
 			if (scope != null && scope.Count == 0) return counts;
 			var now = Now;
-			// Open = all open work (Open, InProgress, Blocked); the other tiles overlap it.
-			var open = await _rows.QueryTasksAsync(ctx.DepartmentId, OpenWork, scope, null, null, false, null, null, 0, MemoryCap);
-			counts.Open = open.Total;
-			counts.Overdue = (await _rows.QueryTasksAsync(ctx.DepartmentId, OpenWork, scope, null, null, false, null, now, 0, 1)).Total;
-			counts.Blocked = (await _rows.QueryTasksAsync(ctx.DepartmentId, new[] { (int)DepartmentTaskStates.Blocked }, scope, null, null, false, null, null, 0, 1)).Total;
+			// Open = all open work (Open, InProgress, Blocked); the other tiles overlap it. Every tile counts the whole scoped set in the database.
+			async Task<int> Count(DepartmentTaskRowQuery rowQuery) => (await _rows.QueryTasksAsync(ctx.DepartmentId, rowQuery, 0, 1)).Total;
+			counts.Open = await Count(new DepartmentTaskRowQuery { States = OpenWork, Audiences = scope });
+			counts.Overdue = await Count(new DepartmentTaskRowQuery { States = OpenWork, Audiences = scope, DueBefore = now });
+			counts.Blocked = await Count(new DepartmentTaskRowQuery { States = new[] { (int)DepartmentTaskStates.Blocked }, Audiences = scope });
+			// Needs an owner: open work whose owner (claimer or Person audience) is no longer an active member, counted per owner.
 			var active = await ActiveMembersAsync(ctx.DepartmentId);
-			counts.NeedsOwner = (open.Items ?? new List<DepartmentTask>()).Count(t => OwnerOf(t) is { } owner && !active.Contains(owner));
-			foreach (var category in (await _rows.ListAsync<DepartmentTaskCategory>(ctx.DepartmentId, null, 0, 500) ?? new List<DepartmentTaskCategory>()).Where(c => c.RequiresVerification))
-				counts.AwaitingVerification += (await _rows.QueryTasksAsync(ctx.DepartmentId, new[] { (int)DepartmentTaskStates.Done }, scope, null, null, false, category.Id, null, 0, 1)).Total;
+			counts.NeedsOwner = ((await _rows.TaskOwnerCountsAsync(ctx.DepartmentId, new DepartmentTaskRowQuery { States = OpenWork, Audiences = scope }))
+				?? new List<DepartmentTaskOwnerCount>()).Where(o => !string.IsNullOrWhiteSpace(o.OwnerUserId) && !active.Contains(o.OwnerUserId)).Sum(o => o.Count);
+			// Awaiting verification: the list a "state=Done, awaiting verification" board shows (ListAsync with AwaitingVerificationOnly).
+			counts.AwaitingVerification = await Count(new DepartmentTaskRowQuery { States = new[] { (int)DepartmentTaskStates.Done }, Audiences = scope, DoneAwaitingVerificationOnly = true });
 			return counts;
 		}
 
@@ -290,7 +306,10 @@ namespace Resgrid.Services
 			var ctx = await ReadGateAsync(actor);
 			var task = await TaskRowAsync(ctx, taskId);
 			var category = await CategoryAsync(ctx.DepartmentId, task.CategoryId);
-			var events = await _rows.EventsForTaskAsync(ctx.DepartmentId, task.Id) ?? new List<DepartmentTaskEvent>();
+			// The newest entries in timeline order (one more is read to tell the page that earlier ones exist).
+			var events = await _rows.EventsForTaskAsync(ctx.DepartmentId, task.Id, MaxTimeline + 1) ?? new List<DepartmentTaskEvent>();
+			var timelineTruncated = events.Count > MaxTimeline;
+			if (timelineTruncated) events = events.Skip(events.Count - MaxTimeline).ToList();
 			var labels = await LabelsAsync(ctx.DepartmentId, new[] { task });
 			var detail = new DepartmentTaskDetail
 			{
@@ -299,7 +318,7 @@ namespace Resgrid.Services
 				CancelKind = task.CancelKind, PromotedWorkOrderId = task.PromotedWorkOrderId, CallId = task.CallId,
 				SourceRef = task.SourceKind == (int)DepartmentTaskSourceKinds.Manual ? null : task.SourceRef, CompletionPhotoRequired = category?.CompletionPhotoRequired == true,
 				CompletionSignatureLevel = category?.CompletionSignatureLevel, CompletionSignatureId = task.CompletionSignatureId, RecurrenceId = task.RecurrenceId,
-				OccurrenceKey = task.OccurrenceKey
+				OccurrenceKey = task.OccurrenceKey, TimelineTruncated = timelineTruncated
 			};
 
 			// SM10b: the files (names revealed for display), the promoted work order's live status, and an occurrence's recurrence description.

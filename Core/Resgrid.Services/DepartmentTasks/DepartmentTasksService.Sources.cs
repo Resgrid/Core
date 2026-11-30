@@ -54,13 +54,25 @@ namespace Resgrid.Services
 			catch (Exception ex) { Framework.Logging.LogException(ex); return false; }
 		}
 
+		/// <summary>A promotion an earlier attempt reserved and did not finish: the task closed as Promoted, no work order linked yet.</summary>
+		private static bool PromotionReserved(DepartmentTask task) =>
+			task.State == (int)DepartmentTaskStates.Cancelled && task.CancelKind == (int)DepartmentTaskCancelKinds.Promoted && string.IsNullOrWhiteSpace(task.PromotedWorkOrderId);
+
+		/// <summary>
+		/// Promotes open work to a Readiness Pro work order in three steps, so a failure never leaves an order no task points at:
+		/// (1) reserve: under the lock and the task's revision the task closes as Promoted (no order linked yet), so no other command can
+		/// complete, reassign or cancel it while the order is created; (2) the order: the one the stable request id already created (an earlier
+		/// attempt) or a new one; (3) link it. When step 2 fails the reservation is released (the task goes back as it was). A reserved task
+		/// whose attempt did not finish (step 3 never ran) is resumed by promoting it again at its current revision: the same order is linked.
+		/// </summary>
 		public async Task<DepartmentTaskPromoteResult> PromoteAsync(DepartmentTaskActor actor, string taskId, int revision, string note)
 		{
 			var text = Text(note, DepartmentTaskRules.TextMaxLength);
 			var ctx = await WriteGateAsync(actor);
 			var task = await TaskRowAsync(ctx, taskId);
 			if (task.Revision != revision) throw Fail(409, "Conflict");
-			if (!DepartmentTaskRules.IsOpenWork((DepartmentTaskStates)task.State)) throw Fail(400, "InvalidTransition");
+			var resuming = PromotionReserved(task);
+			if (!resuming && !DepartmentTaskRules.IsOpenWork((DepartmentTaskStates)task.State)) throw Fail(400, "InvalidTransition");
 			await RequireManageAsync(ctx, task.AudienceKind, task.AudienceId);
 			if (!await MaintenanceUsableAsync(ctx.DepartmentId)) throw Fail(402, "MaintenanceRequired");
 
@@ -81,40 +93,128 @@ namespace Resgrid.Services
 				TargetGroupId = task.AudienceKind == (int)DepartmentTaskAudienceKinds.Group && int.TryParse(task.AudienceId, NumberStyles.None, CultureInfo.InvariantCulture, out var group) ? group : null,
 				DueOn = task.DueOn, Content = new WorkOrderContent { Title = task.Title, Description = string.IsNullOrWhiteSpace(body) ? null : body }
 			};
-			WorkOrderDetail order;
-			try { order = await _workOrders.Value.CreateAsync(WorkOrderActor(ctx), input); }
-			catch (WorkOrderException ex)
-			{
-				throw Fail(ex.StatusCode is 400 or 402 or 403 or 404 or 409 ? ex.StatusCode : 400, ex.Code == "ProtectedDataRequired" ? "ProtectedDataRequired" : "WorkOrder" + ex.Code);
-			}
-			var orderId = order?.Order?.Id ?? throw Fail(400, "WorkOrderUnavailable");
 
+			// (1) Reserve (a resumed promotion was reserved by the attempt that did not finish).
+			var reservedRevision = task.Revision;
+			int? from = null;
+			PromotionSnapshot before = null;
+			if (!resuming)
+			{
+				(reservedRevision, from, before) = await WriteAsync(ctx.DepartmentId, async after =>
+				{
+					var row = await TaskRowAsync(ctx, taskId);
+					if (row.Revision != revision) throw Fail(409, "Conflict");
+					if (!DepartmentTaskRules.IsOpenWork((DepartmentTaskStates)row.State)) throw Fail(400, "InvalidTransition");
+					await RequireManageAsync(ctx, row.AudienceKind, row.AudienceId);
+					var snapshot = new PromotionSnapshot
+					{
+						State = row.State, Content = row.Content, IsProtected = row.IsProtected, CancelledOn = row.CancelledOn, CancelledByUserId = row.CancelledByUserId,
+						CancelKind = row.CancelKind, PromotedWorkOrderId = row.PromotedWorkOrderId
+					};
+					var changed = false;
+					if (text != null)
+					{
+						var content = await OpenContentForWriteAsync(ctx.Actor, row);
+						content.CancelNote = text; row.Content = Encode(content); changed = true;
+					}
+					row.State = (int)DepartmentTaskStates.Cancelled; row.CancelledOn = Now; row.CancelledByUserId = ctx.UserId; row.CancelKind = (int)DepartmentTaskCancelKinds.Promoted;
+					row.PromotedWorkOrderId = null;
+					await SaveTaskAsync(ctx.Actor, row, changed);
+					return (row.Revision, (int?)snapshot.State, snapshot);
+				});
+			}
+
+			// (2) The work order.
+			string orderId, orderNumber;
+			try
+			{
+				(orderId, orderNumber) = await PromotionOrderAsync(ctx, input);
+			}
+			catch
+			{
+				if (before != null) await ReleasePromotionAsync(ctx, taskId, reservedRevision, before);
+				throw;
+			}
+
+			// (3) Link it. Only the reservation is linked: a manager who reopened the task meanwhile wins (409), and promoting it again later
+			// links this same order (step 2 finds it by the request id).
 			var summary = await WriteAsync(ctx.DepartmentId, async after =>
 			{
 				var row = await TaskRowAsync(ctx, taskId);
-				if (row.Revision != revision) throw Fail(409, "Conflict");
-				if (!DepartmentTaskRules.IsOpenWork((DepartmentTaskStates)row.State)) throw Fail(400, "InvalidTransition");
+				if (row.Revision != reservedRevision || !PromotionReserved(row)) throw Fail(409, "Conflict");
 				var category = await CategoryAsync(ctx.DepartmentId, row.CategoryId);
-				var from = row.State;
-				var changed = false;
-				if (text != null)
-				{
-					var content = await OpenContentForWriteAsync(ctx.Actor, row);
-					content.CancelNote = text; row.Content = Encode(content); changed = true;
-				}
-				row.State = (int)DepartmentTaskStates.Cancelled; row.CancelledOn = Now; row.CancelledByUserId = ctx.UserId; row.CancelKind = (int)DepartmentTaskCancelKinds.Promoted;
 				row.PromotedWorkOrderId = orderId;
-				await SaveTaskAsync(ctx.Actor, row, changed);
+				await SaveTaskAsync(ctx.Actor, row, false);
 				await AppendEventAsync(ctx.Actor, row, DepartmentTaskEventKinds.Promoted, from, row.State, text);
 				await AuditByNameAsync(ctx.Actor, PromotedAudit, row.Id, new
 				{
-					TaskId = row.Id, row.DisplayNumber, FromState = from, ToState = row.State, row.CancelKind, WorkOrderId = orderId, WorkOrderNumber = order.Order.Number,
+					TaskId = row.Id, row.DisplayNumber, FromState = from, ToState = row.State, row.CancelKind, WorkOrderId = orderId, WorkOrderNumber = orderNumber,
 					row.AudienceKind, row.AudienceId, AssigneeUserId = OwnerOf(row), row.Revision
 				});
 				AfterPublish(after, ctx, row, category, DepartmentTaskWorkflowChanges.Cancelled);
 				return await SummaryAsync(ctx.DepartmentId, row);
 			});
-			return new DepartmentTaskPromoteResult { Task = summary, WorkOrderId = orderId, WorkOrderNumber = order.Order.Number };
+			return new DepartmentTaskPromoteResult { Task = summary, WorkOrderId = orderId, WorkOrderNumber = orderNumber };
+		}
+
+		/// <summary>What a promotion's reservation changed on the task, to put back when no work order could be had.</summary>
+		private sealed class PromotionSnapshot
+		{
+			public int State { get; init; }
+			public string Content { get; init; }
+			public bool IsProtected { get; init; }
+			public DateTime? CancelledOn { get; init; }
+			public string CancelledByUserId { get; init; }
+			public int? CancelKind { get; init; }
+			/// <summary>A task reopened after an earlier promotion keeps that order's id.</summary>
+			public string PromotedWorkOrderId { get; init; }
+		}
+
+		/// <summary>The order for a promotion: the one its stable request id already created (an attempt that failed before linking it; a
+		/// request rebuilt from a since-changed task would be refused under the same id), otherwise a new one.</summary>
+		private async Task<(string Id, string Number)> PromotionOrderAsync(Ctx ctx, WorkOrderInput input)
+		{
+			try
+			{
+				var existingId = await _workOrders.Value.OrderIdForRequestAsync(WorkOrderActor(ctx), input.RequestId);
+				if (!string.IsNullOrWhiteSpace(existingId))
+				{
+					string number = null;
+					try { number = (await _workOrders.Value.GetAsync(WorkOrderActor(ctx), existingId))?.Order?.Number; }
+					catch (WorkOrderException) { /* linked without its number: the task page reads the order's live status */ }
+					return (existingId, number);
+				}
+				var order = await _workOrders.Value.CreateAsync(WorkOrderActor(ctx), input);
+				var orderId = order?.Order?.Id ?? throw Fail(400, "WorkOrderUnavailable");
+				return (orderId, order.Order.Number);
+			}
+			catch (WorkOrderException ex)
+			{
+				throw Fail(ex.StatusCode is 400 or 402 or 403 or 404 or 409 ? ex.StatusCode : 400, ex.Code == "ProtectedDataRequired" ? "ProtectedDataRequired" : "WorkOrder" + ex.Code);
+			}
+		}
+
+		/// <summary>Puts a reserved task back as it was (no work order was had). Only this call's reservation, still unchanged, is released; a
+		/// failure here is logged (the task stays reserved, and promoting it again resumes it) so the original refusal reaches the caller.</summary>
+		private async Task ReleasePromotionAsync(Ctx ctx, string taskId, int reservedRevision, PromotionSnapshot before)
+		{
+			try
+			{
+				await WriteAsync(ctx.DepartmentId, async after =>
+				{
+					var row = await TaskRowAsync(ctx, taskId);
+					if (row.Revision != reservedRevision || !PromotionReserved(row)) return false;
+					row.State = before.State; row.Content = before.Content; row.IsProtected = before.IsProtected;
+					row.CancelledOn = before.CancelledOn; row.CancelledByUserId = before.CancelledByUserId; row.CancelKind = before.CancelKind;
+					row.PromotedWorkOrderId = before.PromotedWorkOrderId;
+					await SaveTaskAsync(ctx.Actor, row, false);
+					return true;
+				});
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, $"A task promotion reservation could not be released in department {ctx.DepartmentId}.");
+			}
 		}
 
 		/// <summary>The promoted work order's live status for the task page (null link fields when the member cannot read it).</summary>
@@ -197,7 +297,7 @@ namespace Resgrid.Services
 			{
 				// SM10b part 2: a Records row the member can read; the reference is normalized and the label taken from the record.
 				var (record, section, row) = await VisibleRecordRowAsync(ctx, sourceRef);
-				return (sourceRef.Trim(), RecordRowLabel(record, section, row), callId.HasValue ? (await VisibleCallAsync(ctx, callId.Value)).CallId : null);
+				return (CanonicalRecordRowRef(record, section, row, sourceRef), RecordRowLabel(record, section, row), callId.HasValue ? (await VisibleCallAsync(ctx, callId.Value)).CallId : null);
 			}
 			// Any other source with a call id: the call must be the department's and visible.
 			return (sourceRef, null, callId.HasValue ? (await VisibleCallAsync(ctx, callId.Value)).CallId : null);
@@ -277,8 +377,18 @@ namespace Resgrid.Services
 				{
 					result.Failed.Add(new DepartmentTaskBulkFailure { TaskId = id, StatusCode = ex.StatusCode, Code = ex.Code });
 				}
+				catch (Exception ex)
+				{
+					// A store or provider fault on one item: its transaction was discarded, so it is reported as not applied (the board shows
+					// the generic error for an unknown code) and the remaining items are still attempted with their own results.
+					Framework.Logging.LogException(ex, $"Bulk task {action} failed for one task in department {ctx.DepartmentId}.");
+					result.Failed.Add(new DepartmentTaskBulkFailure { TaskId = id, StatusCode = 500, Code = BulkServerErrorCode });
+				}
 			}
 			return result;
 		}
+
+		/// <summary>The bulk failure code for an item that failed on a server fault rather than a task rule.</summary>
+		public const string BulkServerErrorCode = "ServerError";
 	}
 }

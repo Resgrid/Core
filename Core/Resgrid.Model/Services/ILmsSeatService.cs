@@ -39,7 +39,14 @@ namespace Resgrid.Model.Services
 	/// </summary>
 	public interface ILmsBillingService
 	{
+		/// <summary>The add-on's status, with the price schedule and totals the page shows as sent (Core prices nothing).</summary>
 		Task<LmsBillingStatus> GetAsync(int departmentId);
+
+		/// <summary>
+		/// The Billing API's price of <paramref name="packs"/> packs against the packs in force, before anything changes; a decrease below
+		/// <paramref name="minimumForSeats"/> (the packs that seat the enabled members) is refused. Null when billing cannot answer: no price is shown.
+		/// </summary>
+		Task<PackQuote> QuoteAsync(int departmentId, int packs, int minimumForSeats);
 
 		/// <summary>Starts (or resumes) the department's checkout for <paramref name="packs"/> packs.</summary>
 		Task<LmsBillingCheckout> BeginCheckoutAsync(int departmentId, int packs);

@@ -20,5 +20,13 @@ namespace Resgrid.Model.Repositories
 		/// <paramref name="excludeUserId"/> is set, never a link that member signed off or finalized (case-insensitive member ids).
 		/// </summary>
 		Task<(List<ShiftLogLink> Items, int Total)> AwaitingReviewAsync(int departmentId, DateTime finalizedSinceUtc, IReadOnlyCollection<int> groupIds, string excludeUserId, int take);
+
+		/// <summary>
+		/// The shift log digest's "work orders closed" (SM12): a department's live work orders in Closed status with a ClosedOn in
+		/// [<paramref name="fromUtc"/>, <paramref name="untilUtc"/>) that target <paramref name="groupId"/> or one of <paramref name="unitIds"/>,
+		/// earliest closed first (at most <paramref name="take"/>; Id, DepartmentId and ClosedOn only) with the true count. Ordered by closing
+		/// time, unlike the work-order list (number order), so no closure in the window sits behind orders closed before it.
+		/// </summary>
+		Task<(List<Resgrid.Model.WorkOrders.WorkOrder> Items, int Total)> ClosedWorkOrdersAsync(int departmentId, int groupId, IReadOnlyCollection<int> unitIds, DateTime fromUtc, DateTime untilUtc, int take);
 	}
 }

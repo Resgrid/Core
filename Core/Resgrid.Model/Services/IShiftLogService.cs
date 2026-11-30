@@ -87,8 +87,11 @@ namespace Resgrid.Model.Services
 		/// <summary>The digest of <paramref name="kind"/> (<see cref="ShiftLogDigestKinds"/>) for a link, computed now.</summary>
 		Task<ShiftLogDigest> ComputeAsync(ShiftLogLink link, string kind, CancellationToken cancellationToken = default);
 
-		/// <summary>A digest for a page: each reference with a live label and the path to the live item.</summary>
-		Task<ShiftLogDigestView> ViewAsync(int departmentId, string recordId, ShiftLogDigest digest, bool frozen);
+		/// <summary>
+		/// A digest for a page: each reference with a live label and the path to the live item. Task numbers and titles are labelled only for
+		/// tasks <paramref name="viewer"/> may read under the Tasks read policy (none without a viewer); other task lines keep their ids.
+		/// </summary>
+		Task<ShiftLogDigestView> ViewAsync(int departmentId, string recordId, ShiftLogDigest digest, bool frozen, DepartmentTaskActor viewer = null);
 	}
 
 	/// <summary>
@@ -97,8 +100,11 @@ namespace Resgrid.Model.Services
 	/// </summary>
 	public interface IRecordActivityDigestSource
 	{
-		/// <summary>The stored form of the field (digest JSON) for the record, or null when the record has no such value (not a shift log).</summary>
-		Task<string> ComputeAsync(int departmentId, string recordId, string digestKind, CancellationToken cancellationToken = default);
+		/// <summary>
+		/// The stored form of the field (digest JSON) for the record, or null when the record has no such value (not a shift log, or a draft read
+		/// while the module is hidden). <paramref name="freezing"/> is finalize storing the value, which computes whatever the module's child flag.
+		/// </summary>
+		Task<string> ComputeAsync(int departmentId, string recordId, string digestKind, CancellationToken cancellationToken = default, bool freezing = false);
 	}
 
 	/// <summary>

@@ -140,5 +140,84 @@ namespace Resgrid.Repositories.DataRepository
 				throw;
 			}
 		}
+
+		public async Task<int> GetMaxAuditLogIdAsync()
+		{
+			try
+			{
+				var maxFunction = new Func<DbConnection, Task<int>>(async x =>
+				{
+					var max = await x.ExecuteScalarAsync<long?>(sql: _queryFactory.GetQuery<SelectMaxAuditLogIdQuery>(), transaction: _unitOfWork.Transaction);
+					return max.HasValue ? (int)Math.Min(max.Value, int.MaxValue) : 0;
+				});
+
+				if (_unitOfWork?.Connection == null)
+				{
+					using (var conn = _connectionProvider.Create())
+					{
+						await conn.OpenAsync();
+
+						return await maxFunction(conn);
+					}
+				}
+
+				return await maxFunction(_unitOfWork.CreateOrGetConnection());
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, extraMessage: "GetMaxAuditLogIdAsync");
+
+				throw;
+			}
+		}
+
+		public async Task<IEnumerable<AuditLog>> GetAuditLogsForDepartmentPagedAsOfAsync(int departmentId, DateTime startDate, DateTime endDate, int? logType, int maxAuditLogId, int page, int pageSize)
+		{
+			try
+			{
+				var selectFunction = new Func<DbConnection, Task<IEnumerable<AuditLog>>>(async x =>
+				{
+					var dynamicParameters = new DynamicParametersExtension();
+					dynamicParameters.Add("DepartmentId", departmentId);
+					// The same DateTime2 bounds as the paged query (see GetAuditLogsForDepartmentPagedAsync).
+					dynamicParameters.Add("StartDate", startDate, DbType.DateTime2);
+					dynamicParameters.Add("EndDate", endDate, DbType.DateTime2);
+					dynamicParameters.Add("MaxAuditLogId", maxAuditLogId);
+					dynamicParameters.Add("Offset", (page - 1) * pageSize);
+					dynamicParameters.Add("PageSize", pageSize);
+
+					string query;
+					if (logType.HasValue)
+					{
+						dynamicParameters.Add("LogType", logType.Value);
+						query = _queryFactory.GetQuery<SelectAuditLogsForDepartmentByTypeAsOfPagedQuery>();
+					}
+					else
+					{
+						query = _queryFactory.GetQuery<SelectAuditLogsForDepartmentAsOfPagedQuery>();
+					}
+
+					return await x.QueryAsync<AuditLog>(sql: query, param: dynamicParameters, transaction: _unitOfWork.Transaction);
+				});
+
+				if (_unitOfWork?.Connection == null)
+				{
+					using (var conn = _connectionProvider.Create())
+					{
+						await conn.OpenAsync();
+
+						return await selectFunction(conn);
+					}
+				}
+
+				return await selectFunction(_unitOfWork.CreateOrGetConnection());
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, extraMessage: $"GetAuditLogsForDepartmentPagedAsOfAsync DepartmentId: {departmentId}");
+
+				throw;
+			}
+		}
 	}
 }

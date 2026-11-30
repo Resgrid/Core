@@ -20,7 +20,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 	/// <summary>
 	/// Used to interact with the user avatars (profile pictures) in the Resgrid system. Reading avatars does not
 	/// require authentication (they are embedded in pages via img tags), but uploading/cropping requires a
-	/// bearer token and callers can only modify their own avatar unless they are a department admin.
+	/// bearer token and the caller must be allowed to edit the member named: the EditUserProfile rule (your own,
+	/// or a member of your department you administer as a department or group admin). Only avatars live here;
+	/// the department logo is uploaded and served by Department > Profile (DepartmentProfileMediaService), so
+	/// the old department image type (2) is refused.
 	/// </summary>
 	[Route("api/v{VersionId:apiVersion}/[controller]")]
 	[ApiVersion("4.0")]
@@ -29,11 +32,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 	public class AvatarsController : ControllerBase
 	{
 		private readonly IImageService _imageService;
+		private readonly Model.Services.IAuthorizationService _authorizationService;
 		private static byte[] _defaultProfileImage;
 
-		public AvatarsController(IImageService imageService)
+		public AvatarsController(IImageService imageService, Model.Services.IAuthorizationService authorizationService)
 		{
 			_imageService = imageService;
+			_authorizationService = authorizationService;
 		}
 
 		/// <summary>
@@ -47,11 +52,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[ProducesResponseType(StatusCodes.Status404NotFound)]
 		public async Task<ActionResult> Get(string id, int? type)
 		{
-			byte[] data = null;
-			if (type == null)
-				data = await _imageService.GetImageAsync(ImageTypes.Avatar, id);
-			else
-				data = await _imageService.GetImageAsync((ImageTypes)type.Value, id);
+			// Avatars only: the department image type never had a store behind it (ImageService throws for it).
+			if (!IsAvatar(type))
+				return NotFound();
+
+			var data = await _imageService.GetImageAsync(ImageTypes.Avatar, id);
 
 			if (data == null || data.Length <= 0)
 				return File(GetDefaultProfileImage(), "image/png");
@@ -67,18 +72,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[ProducesResponseType(StatusCodes.Status401Unauthorized)]
 		public async Task<ActionResult> Upload([FromQuery] string id, int? type)
 		{
-			var currentUserId = ClaimsAuthorizationHelper.GetUserId();
-			var isDepartmentAdmin = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
+			// Both checks run before the posted file is read: a refused caller learns nothing about the upload itself.
+			if (!IsAvatar(type))
+				return BadRequest("Only avatars can be uploaded here; the department logo is managed in Department > Profile.");
 
-			if (type == null || type.Value == (int)ImageTypes.Avatar)
-			{
-				if (id != currentUserId && !isDepartmentAdmin)
-					return Unauthorized();
-			}
-			else if (!isDepartmentAdmin)
-			{
+			if (!await CanChangeAvatarAsync(id))
 				return Unauthorized();
-			}
 
 			var img = HttpContext.Request.Form.Files.Count > 0 ?
 				HttpContext.Request.Form.Files[0] : null;
@@ -119,10 +118,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			//ImageConverter converter = new ImageConverter();
 			//byte[] imgArray = (byte[])converter.ConvertTo(image, typeof(byte[]));
 
-			if (type == null)
-				await _imageService.SaveImageAsync(ImageTypes.Avatar, id, imgArray);
-			else
-				await _imageService.SaveImageAsync((ImageTypes)type.Value, id, imgArray);
+			await _imageService.SaveImageAsync(ImageTypes.Avatar, id, imgArray);
 
 			var baseUrl = Config.SystemBehaviorConfig.ResgridApiBaseUrl;
 
@@ -160,9 +156,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var originalId = originalUri.Query.Replace("?id=", "");
 
-			var currentUserId = ClaimsAuthorizationHelper.GetUserId();
-
-			if (originalId != currentUserId && !ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
+			// The crop overwrites the avatar the URL names, so that member is the one checked, not the URL's host.
+			if (!await CanChangeAvatarAsync(originalId))
 				return Unauthorized();
 
 			try
@@ -199,6 +194,22 @@ namespace Resgrid.Web.Services.Controllers.v4
 			};
 
 			return CreatedAtAction(nameof(Crop), new { id = obj.url }, obj);
+		}
+
+		/// <summary>No type, or the avatar type (1). Anything else, the retired department image type (2) included, is not served here.</summary>
+		private static bool IsAvatar(int? type) => type == null || type.Value == (int)ImageTypes.Avatar;
+
+		/// <summary>
+		/// Whether the caller may overwrite the avatar Upload or Crop is about to save: the EditUserProfile rule
+		/// (CanUserEditProfileAsync), your own or a member of this department you administer as a department or
+		/// group admin, so an admin of one department cannot reach a member of another. A blank id is refused.
+		/// </summary>
+		private async Task<bool> CanChangeAvatarAsync(string id)
+		{
+			if (string.IsNullOrWhiteSpace(id))
+				return false;
+
+			return await _authorizationService.CanUserEditProfileAsync(ClaimsAuthorizationHelper.GetUserId(), ClaimsAuthorizationHelper.GetDepartmentId(), id);
 		}
 
 		private byte[] GetDefaultProfileImage()

@@ -100,6 +100,8 @@
   <data name="SelectRow" xml:space="preserve"><value>Вибрати {0}</value></data>
   <data name="SeparationNote" xml:space="preserve"><value>Ви подали це проходження, тому його перевіряє хтось інший.</value></data>
   <data name="ShowAll" xml:space="preserve"><value>Показати все</value></data>
+  <data name="ShowAllGrading" xml:space="preserve"><value>Показати всі оцінювання для перевірки</value></data>
+  <data name="ShowAllTrainingHours" xml:space="preserve"><value>Показати всі години навчання</value></data>
   <data name="ShowingFirst" xml:space="preserve"><value>Показано {0} з {1}.</value></data>
   <data name="SignatureLabel" xml:space="preserve"><value>Підпис затвердження</value></data>
   <data name="SignatureLevel0" xml:space="preserve"><value>Немає</value></data>

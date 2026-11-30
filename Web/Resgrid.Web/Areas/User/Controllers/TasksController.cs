@@ -189,7 +189,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!Access.Writable) throw new DepartmentTaskException(402, "WorkforceProRequired");
 		}
 
-		/// <summary>The board and assigning to others: Manage tasks + a seat held by the acting member + licensed (D33).</summary>
+		/// <summary>Managing (bulk actions, assigning to others, recurrences): Manage tasks + a seat held by the acting member + licensed (D33). Reading the
+		/// board, the Recurring tab and the report is <see cref="RequireManagerRead"/>.</summary>
 		private void RequireManager()
 		{
 			if (Access.CanManage) return;
@@ -323,7 +324,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpGet]
 		public async Task<IActionResult> Board(TaskBoardFilter filter)
 		{
-			RequireManager();
+			// Read-only after a lapse (D34), as the service's board read: Manage tasks, and the seat while licensed. Bulk actions stay CanManage.
+			RequireManagerRead();
 			filter ??= new TaskBoardFilter();
 			filter.Page = Math.Max(0, filter.Page);
 			var actor = Actor;
@@ -334,7 +336,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				States = filter.State.HasValue ? new List<int> { filter.State.Value } : null,
 				CategoryId = string.IsNullOrWhiteSpace(filter.Category) ? null : filter.Category,
 				AudienceKind = filter.Audience,
-				OverdueOnly = filter.Overdue
+				OverdueOnly = filter.Overdue,
+				// The "awaiting verification" tile's list: Done tasks in verification-required categories only, so it matches the tile's count.
+				AwaitingVerificationOnly = filter.AwaitingVerification
 			};
 
 			if (filter.NeedsOwner)

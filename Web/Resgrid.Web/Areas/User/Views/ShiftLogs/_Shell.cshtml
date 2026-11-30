@@ -64,7 +64,7 @@ else if (shell.GraceEndsUtc.HasValue)
 {
     <div class="alert alert-warning m-t-sm" role="status" id="shift-logs-grace">
         <i class="fa fa-credit-card" aria-hidden="true"></i>
-        @string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["Grace"].Value, shell.GraceEndsUtc.Value.ToString("D", System.Globalization.CultureInfo.CurrentCulture))
+        @string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["Grace"].Value, DepartmentTime.From(ViewData).Local(shell.GraceEndsUtc.Value).ToString("D", System.Globalization.CultureInfo.CurrentCulture))
         <a asp-controller="WorkforceProBilling" asp-action="Index" asp-route-area="User">@localizer["ViewAddon"]</a>
     </div>
 }

@@ -234,9 +234,13 @@
 				}
 			case RmsFieldType.ActivityDigest:
 				{
-					// Computed by the server from module data (Workforce Pro shift log): shown read-only, never posted (the server refuses it).
-					var computed = template ? null : Model.Values?.Scalar(field.Key);
-					sb.Append("<div class=\"form-control-static rms-def-computed\" style=\"white-space:pre-wrap\">").Append(E(computed?.Display ?? "-")).Append("</div>");
+					// Computed by the server from module data (Workforce Pro shift log): shown read-only, never posted (the server refuses it). The
+					// draft is hydrated with its plaintext (see above), so a withheld digest renders the sentinel and its display is never read.
+					var computed = template || withheld ? null : Model.Values?.Scalar(field.Key);
+					sb.Append("<div class=\"form-control-static rms-def-computed\" style=\"white-space:pre-wrap\">");
+					if (withheld || computed?.Withheld == true) sb.Append("<span class=\"text-muted\">").Append(E(localizer["WithheldField"].Value)).Append("</span>");
+					else sb.Append(E(computed?.Display ?? "-"));
+					sb.Append("</div>");
 					break;
 				}
 			default:

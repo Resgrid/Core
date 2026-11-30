@@ -100,6 +100,8 @@
   <data name="SelectRow" xml:space="preserve"><value>{0} auswählen</value></data>
   <data name="SeparationNote" xml:space="preserve"><value>Sie haben diesen Durchlauf eingereicht, daher prüft ihn jemand anderes.</value></data>
   <data name="ShowAll" xml:space="preserve"><value>Alle anzeigen</value></data>
+  <data name="ShowAllGrading" xml:space="preserve"><value>Alle zu bewertenden Prüfungen anzeigen</value></data>
+  <data name="ShowAllTrainingHours" xml:space="preserve"><value>Alle Schulungsstunden anzeigen</value></data>
   <data name="ShowingFirst" xml:space="preserve"><value>{0} von {1} angezeigt.</value></data>
   <data name="SignatureLabel" xml:space="preserve"><value>Freigabesignatur</value></data>
   <data name="SignatureLevel0" xml:space="preserve"><value>Keine</value></data>

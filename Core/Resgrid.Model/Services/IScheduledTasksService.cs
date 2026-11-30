@@ -112,6 +112,13 @@ namespace Resgrid.Model.Services
 		Task<List<ScheduledTask>> GetAllUpcomingStaffingScheduledTasksAsync();
 
 		/// <summary>
+		/// The active staffing tasks (user staffing levels and department staffing resets) for their department-local day: those not yet run
+		/// (what <see cref="GetAllUpcomingStaffingScheduledTasksAsync"/> lists) and those already run (a run log that day), so the scheduler can
+		/// tell a late occurrence from one a newer applied occurrence supersedes.
+		/// </summary>
+		Task<(List<ScheduledTask> Upcoming, List<ScheduledTask> RanToday)> GetStaffingScheduledTasksForLocalDayAsync();
+
+		/// <summary>
 		/// Gets the upcoming scheduled tasks asynchronous.
 		/// </summary>
 		/// <returns>Task&lt;List&lt;ScheduledTask&gt;&gt;.</returns>

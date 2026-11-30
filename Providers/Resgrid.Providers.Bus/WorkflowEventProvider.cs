@@ -379,8 +379,18 @@ namespace Resgrid.Providers.Bus
 						EnqueuedOn       = DateTime.UtcNow
 					};
 
-					if (!await _outboundQueueProvider.EnqueueWorkflow(queueItem) && envelope != null)
-						throw new InvalidOperationException("Workflow queue did not accept the event run.");
+					if (envelope != null)
+					{
+						if (!await _outboundQueueProvider.EnqueueWorkflow(queueItem))
+							throw new InvalidOperationException("Workflow queue did not accept the event run.");
+					}
+					else if (!await TryEnqueueEnvelopeFreeAsync(queueItem))
+					{
+						// An in-process event has no durable dispatcher to retry it and nothing re-enqueues a Pending run without an envelope: the run is
+						// closed as Failed (visible in run history and health) instead of sitting Pending forever. The other workflows still run.
+						await FailUnqueuedRunAsync(runRepository, run);
+						continue;
+					}
 
 					// Increment free-plan daily counter after each successful enqueue
 					if (isFreePlan)
@@ -391,6 +401,40 @@ namespace Resgrid.Providers.Bus
 			{
 				if (envelope != null) throw; // The durable dispatcher owns retries and value-free failure recording.
 				Framework.Logging.LogException(ex);
+			}
+		}
+
+		/// <summary>The message <see cref="FailUnqueuedRunAsync"/> records on a run the queue refused.</summary>
+		public const string UnqueuedRunError = "The workflow queue did not accept this run; the event was not processed.";
+
+		/// <summary>Enqueues a run of an in-process (envelope-free) event: false when the queue refused it or the send threw (logged).</summary>
+		private static async Task<bool> TryEnqueueEnvelopeFreeAsync(WorkflowQueueItem queueItem)
+		{
+			try
+			{
+				return await _outboundQueueProvider.EnqueueWorkflow(queueItem);
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, $"Workflow run {queueItem.WorkflowRunId} could not be queued.");
+				return false;
+			}
+		}
+
+		/// <summary>Moves an inserted Pending run that never reached the queue to Failed (terminal); a failed update is logged and leaves it as it was.</summary>
+		private static async Task FailUnqueuedRunAsync(IWorkflowRunRepository runRepository, WorkflowRun run)
+		{
+			Framework.Logging.LogError($"Workflow run {run.WorkflowRunId} for workflow {run.WorkflowId} in department {run.DepartmentId} was not queued; it is recorded as failed.");
+			run.Status = (int)WorkflowRunStatus.Failed;
+			run.ErrorMessage = UnqueuedRunError;
+			run.CompletedOn = DateTime.UtcNow;
+			try
+			{
+				await runRepository.UpdateAsync(run, CancellationToken.None);
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, $"Workflow run {run.WorkflowRunId} could not be recorded as failed.");
 			}
 		}
 

@@ -478,87 +478,111 @@ namespace Resgrid.Services
 		{
 			try
 			{
-				if (departmentId <= 0 || !Guid.TryParseExact(completionId ?? string.Empty, "D", out _)) return;
-				var access = await WorkforceProAsync(departmentId);
-				if (!access.Licensed || !await ReviewsFlagAsync(departmentId)) return;
-				cancellationToken.ThrowIfCancellationRequested();
-
-				var completion = await CompletionAsync(departmentId, completionId);
-				if (completion == null || completion.State != (int)ChecklistRunState.Submitted || !completion.SubmittedOn.HasValue) return;
-				if (await ReviewForCompletionAsync(departmentId, completion.Id) != null) return;
-
-				// The returned review this run corrects: the one StartCorrectionAsync pointed at it, or the one named by the caller.
-				var corrected = (await _rows.ListAsync<ChecklistReview>(departmentId, new { CorrectedByCompletionId = completion.Id }, 0, 1))?.FirstOrDefault();
-				if (corrected == null && ValidId(correctsCompletionId) && !string.Equals(correctsCompletionId, completion.Id, StringComparison.OrdinalIgnoreCase))
-				{
-					var named = await ReviewForCompletionAsync(departmentId, correctsCompletionId);
-					if (named?.State == (int)ChecklistReviewStates.Returned && string.IsNullOrWhiteSpace(named.CorrectedByCompletionId) && Same(named.SubmitterUserId, completion.CreatedBy))
-						corrected = named;
-				}
-				if (corrected != null && (corrected.DepartmentId != departmentId || corrected.State != (int)ChecklistReviewStates.Returned)) corrected = null;
-
-				var policy = await PolicyRowAsync(departmentId, completion.ParentId);
-				var items = await _checklists.ListAsync<ChecklistCompletionItem>(departmentId, completion.Id, 0, 250) ?? new List<ChecklistCompletionItem>();
-				var failed = items.Count(i => i?.IsFailure == true);
-				var policyKind = (ChecklistReviewPolicies)(policy?.Policy ?? 0);
-				var applies = policy != null && (ChecklistReviewRules.Applies(policyKind, failed) || corrected != null && policyKind != ChecklistReviewPolicies.None);
-				if (!applies && corrected == null) return;
-
-				var submitter = !string.IsNullOrWhiteSpace(completion.CreatedBy) ? completion.CreatedBy : submitterUserId;
-				var system = new DepartmentTaskActor { DepartmentId = departmentId, UserId = null };
-				await WriteAsync(departmentId, async after =>
-				{
-					if (await ReviewForCompletionAsync(departmentId, completion.Id) != null) return false;
-					var now = Now;
-					ChecklistReview opened = null;
-					if (applies)
-					{
-						var reviewableSince = completion.WitnessedOn ?? completion.SubmittedOn.Value;
-						opened = new ChecklistReview
-						{
-							Id = Guid.NewGuid().ToString("D"), DepartmentId = departmentId, CreatedOn = now, CreatedBy = SystemUserId, CompletionId = completion.Id,
-							DefinitionId = completion.ParentId, VersionId = completion.VersionId, OccurrenceId = completion.OccurrenceId, SubmitterUserId = submitter,
-							SubmittedOn = completion.SubmittedOn.Value, FailedItemCount = failed, Policy = policy.Policy, ReviewerKind = policy.ReviewerKind,
-							ReviewerId = policy.ReviewerId, AllowSubmitterReview = policy.AllowSubmitterReview, ApprovalSignatureLevel = policy.ApprovalSignatureLevel,
-							State = (int)ChecklistReviewStates.Pending, DueOn = policy.DueMinutes > 0 ? reviewableSince.AddMinutes(policy.DueMinutes) : null,
-							CorrectsCompletionId = corrected?.CompletionId, UpdatedOn = now, Revision = 1
-						};
-						await _rows.InsertAsync(opened);
-						await AppendActionAsync(system, opened, ChecklistReviewActionKinds.Requested, subjectUserId: submitter);
-					}
-					if (corrected != null)
-					{
-						var returned = await _rows.GetAsync<ChecklistReview>(departmentId, corrected.Id);
-						if (returned != null && returned.State == (int)ChecklistReviewStates.Returned)
-						{
-							if (string.IsNullOrWhiteSpace(returned.CorrectedByCompletionId))
-							{
-								// A concurrent writer that moved the returned review wins; the link is still recorded by the action and the new review.
-								returned.CorrectedByCompletionId = completion.Id;
-								var expected = returned.Revision; returned.Revision = expected + 1; returned.UpdatedOn = now;
-								await _rows.UpdateAsync(returned, expected);
-							}
-							await AppendActionAsync(system, returned, ChecklistReviewActionKinds.CorrectionLinked, subjectUserId: submitter);
-						}
-					}
-					if (opened != null)
-					{
-						var snapshot = Copy(opened);
-						after.Add(async () =>
-						{
-							var reviewers = await ReviewerUsersAsync(access, snapshot);
-							await NotifyAsync(departmentId, reviewers, NotifyRequestedKey, snapshot);
-						});
-						after.Add(() => { Publish(access, Workflow(snapshot, ChecklistReviewWorkflowChanges.Requested, ForReviewer(snapshot))); return Task.CompletedTask; });
-					}
-					return true;
-				});
+				await OpenReviewAsync(departmentId, completionId, submitterUserId, correctsCompletionId, null, cancellationToken);
 			}
 			catch (Exception ex)
 			{
-				// The submission stands whatever happens here: a review that could not be opened is logged, never surfaced to the submitter.
+				// The submission stands whatever happens here: a review that could not be opened is logged, never surfaced to the submitter. The run's
+				// ChecklistCompleted outbox row (written with the submission) retries it through EnsureReviewForRunAsync.
 				Framework.Logging.LogException(ex, $"Checklist review could not be opened for department {departmentId}.");
 			}
+		}
+
+		/// <summary>How long after a run became reviewable the outbox retry path still opens its review (the outbox's own retries end well
+		/// inside it); older runs are never backfilled, so a late re-drive cannot open reviews for runs nobody was waiting on.</summary>
+		public static readonly TimeSpan ReviewRecoveryWindow = TimeSpan.FromHours(24);
+
+		/// <summary>
+		/// The durable path of the submit hook (PR #596 CR31): the run's ChecklistCompleted outbox row, written in the same transaction that made it
+		/// Submitted, is delivered here by <see cref="ChecklistReviewOutboxListener"/> (post-commit, then worker command 40's retries). Opens the
+		/// review exactly as <see cref="OnRunSubmittedAsync"/> does (idempotent per completion, so the in-request hook and this path never open two),
+		/// but throws on any failure, the add-on and flag reads included, so the outbox delivers it again. Returns whether a review was opened or a
+		/// correction linked now; false when the run needs none, already has one, or became reviewable more than <see cref="ReviewRecoveryWindow"/> ago.
+		/// </summary>
+		public Task<bool> EnsureReviewForRunAsync(int departmentId, string completionId, CancellationToken cancellationToken = default) =>
+			OpenReviewAsync(departmentId, completionId, null, null, ReviewRecoveryWindow, cancellationToken);
+
+		/// <summary>The hook itself; throws on failure (each caller decides whether that is logged or retried). The add-on and Workforce.Reviews
+		/// are read strictly here: a read that fails is a failure to retry, never "unlicensed".</summary>
+		private async Task<bool> OpenReviewAsync(int departmentId, string completionId, string submitterUserId, string correctsCompletionId, TimeSpan? window,
+			CancellationToken cancellationToken)
+		{
+			if (departmentId <= 0 || !Guid.TryParseExact(completionId ?? string.Empty, "D", out _)) return false;
+			var access = await _workforcePro.GetAccessAsync(departmentId) ?? WorkforceProAccess.NotOffered(departmentId);
+			if (!access.Licensed || (await _flags.EvaluateFreshAsync(FeatureFlagKeys.WorkforceReviews, departmentId))?.IsEnabled != true) return false;
+			cancellationToken.ThrowIfCancellationRequested();
+
+			var completion = await CompletionAsync(departmentId, completionId);
+			if (completion == null || completion.State != (int)ChecklistRunState.Submitted || !completion.SubmittedOn.HasValue) return false;
+			if (await ReviewForCompletionAsync(departmentId, completion.Id) != null) return false;
+			if (window.HasValue && Now - (completion.WitnessedOn ?? completion.SubmittedOn.Value) > window.Value) return false;
+
+			// The returned review this run corrects: the one StartCorrectionAsync pointed at it, or the one named by the caller.
+			var corrected = (await _rows.ListAsync<ChecklistReview>(departmentId, new { CorrectedByCompletionId = completion.Id }, 0, 1))?.FirstOrDefault();
+			if (corrected == null && ValidId(correctsCompletionId) && !string.Equals(correctsCompletionId, completion.Id, StringComparison.OrdinalIgnoreCase))
+			{
+				var named = await ReviewForCompletionAsync(departmentId, correctsCompletionId);
+				if (named?.State == (int)ChecklistReviewStates.Returned && string.IsNullOrWhiteSpace(named.CorrectedByCompletionId) && Same(named.SubmitterUserId, completion.CreatedBy))
+					corrected = named;
+			}
+			if (corrected != null && (corrected.DepartmentId != departmentId || corrected.State != (int)ChecklistReviewStates.Returned)) corrected = null;
+
+			var policy = await PolicyRowAsync(departmentId, completion.ParentId);
+			var items = await _checklists.ListAsync<ChecklistCompletionItem>(departmentId, completion.Id, 0, 250) ?? new List<ChecklistCompletionItem>();
+			var failed = items.Count(i => i?.IsFailure == true);
+			var policyKind = (ChecklistReviewPolicies)(policy?.Policy ?? 0);
+			var applies = policy != null && (ChecklistReviewRules.Applies(policyKind, failed) || corrected != null && policyKind != ChecklistReviewPolicies.None);
+			if (!applies && corrected == null) return false;
+
+			var submitter = !string.IsNullOrWhiteSpace(completion.CreatedBy) ? completion.CreatedBy : submitterUserId;
+			var system = new DepartmentTaskActor { DepartmentId = departmentId, UserId = null };
+			return await WriteAsync(departmentId, async after =>
+			{
+				if (await ReviewForCompletionAsync(departmentId, completion.Id) != null) return false;
+				var now = Now;
+				ChecklistReview opened = null;
+				if (applies)
+				{
+					var reviewableSince = completion.WitnessedOn ?? completion.SubmittedOn.Value;
+					opened = new ChecklistReview
+					{
+						Id = Guid.NewGuid().ToString("D"), DepartmentId = departmentId, CreatedOn = now, CreatedBy = SystemUserId, CompletionId = completion.Id,
+						DefinitionId = completion.ParentId, VersionId = completion.VersionId, OccurrenceId = completion.OccurrenceId, SubmitterUserId = submitter,
+						SubmittedOn = completion.SubmittedOn.Value, FailedItemCount = failed, Policy = policy.Policy, ReviewerKind = policy.ReviewerKind,
+						ReviewerId = policy.ReviewerId, AllowSubmitterReview = policy.AllowSubmitterReview, ApprovalSignatureLevel = policy.ApprovalSignatureLevel,
+						State = (int)ChecklistReviewStates.Pending, DueOn = policy.DueMinutes > 0 ? reviewableSince.AddMinutes(policy.DueMinutes) : null,
+						CorrectsCompletionId = corrected?.CompletionId, UpdatedOn = now, Revision = 1
+					};
+					await _rows.InsertAsync(opened);
+					await AppendActionAsync(system, opened, ChecklistReviewActionKinds.Requested, subjectUserId: submitter);
+				}
+				if (corrected != null)
+				{
+					var returned = await _rows.GetAsync<ChecklistReview>(departmentId, corrected.Id);
+					if (returned != null && returned.State == (int)ChecklistReviewStates.Returned)
+					{
+						if (string.IsNullOrWhiteSpace(returned.CorrectedByCompletionId))
+						{
+							// A concurrent writer that moved the returned review wins; the link is still recorded by the action and the new review.
+							returned.CorrectedByCompletionId = completion.Id;
+							var expected = returned.Revision; returned.Revision = expected + 1; returned.UpdatedOn = now;
+							await _rows.UpdateAsync(returned, expected);
+						}
+						await AppendActionAsync(system, returned, ChecklistReviewActionKinds.CorrectionLinked, subjectUserId: submitter);
+					}
+				}
+				if (opened != null)
+				{
+					var snapshot = Copy(opened);
+					after.Add(async () =>
+					{
+						var reviewers = await ReviewerUsersAsync(access, snapshot);
+						await NotifyAsync(departmentId, reviewers, NotifyRequestedKey, snapshot);
+					});
+					after.Add(() => { Publish(access, Workflow(snapshot, ChecklistReviewWorkflowChanges.Requested, ForReviewer(snapshot))); return Task.CompletedTask; });
+				}
+				return true;
+			});
 		}
 
 		// ---------------------------------------------------------------- reviewer actions
@@ -601,7 +625,36 @@ namespace Resgrid.Services
 			}, proof, cancellationToken);
 			if (result?.Succeeded != true || result.Record == null)
 				throw Fail(403, result?.Outcome is SignatureOutcomes.StepUpRequired or SignatureOutcomes.PasskeyRequired ? "SignatureStepUpRequired" : "SignatureRefused");
-			return await DecideAsync(actor, reviewId, revision, note, ChecklistReviewStates.Approved, result.Record.SignatureRecordId.ToString(CultureInfo.InvariantCulture));
+			try
+			{
+				return await DecideAsync(actor, reviewId, revision, note, ChecklistReviewStates.Approved, result.Record.SignatureRecordId.ToString(CultureInfo.InvariantCulture));
+			}
+			catch (Exception)
+			{
+				// The signature is committed by the signing layer before the decision's own transaction: a decision that did not commit (a revision
+				// that moved meanwhile, a closed review, an unprotectable comment, a database failure) must not leave an approval attestation behind.
+				await VoidUnboundApprovalSignatureAsync(ctx, reviewId, result.Record.SignatureRecordId);
+				throw;
+			}
+		}
+
+		/// <summary>The void reason on an approval signature whose decision was never recorded (PR #596 CR69).</summary>
+		public const string ApprovalNotRecordedVoidReason = "review_decision_not_recorded";
+
+		/// <summary>Voids an approval signature the review does not bind (best effort: a failure is logged, and the refusal the reviewer sees stands).
+		/// A review that did bind it (the decision committed before an error surfaced) keeps it.</summary>
+		private async Task VoidUnboundApprovalSignatureAsync(Ctx ctx, string reviewId, int signatureRecordId)
+		{
+			try
+			{
+				var stored = await _rows.GetAsync<ChecklistReview>(ctx.DepartmentId, reviewId);
+				if (stored != null && string.Equals(stored.SignatureId, signatureRecordId.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)) return;
+				await _signatures.Value.VoidAsync(ctx.DepartmentId, signatureRecordId, ctx.UserId, ApprovalNotRecordedVoidReason, CancellationToken.None);
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, $"An approval signature without its review decision could not be voided for department {ctx.DepartmentId}.");
+			}
 		}
 
 		/// <summary>

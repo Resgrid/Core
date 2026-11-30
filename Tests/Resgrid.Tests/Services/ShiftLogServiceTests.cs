@@ -26,7 +26,7 @@ namespace Resgrid.Tests.Services
 	/// supervisor review of a finalized log (seated manager, separation of duties, the review queue behind the "My reviews" lane).
 	/// </summary>
 	[TestFixture]
-	public class ShiftLogServiceTests
+	public partial class ShiftLogServiceTests
 	{
 		private const int Dept = RmsDefinitionHarness.Dept;
 		private const string Admin = RmsDefinitionHarness.Admin;   // managing user, department admin
@@ -54,14 +54,24 @@ namespace Resgrid.Tests.Services
 				return Task.FromResult(digest);
 			}
 
-			public Task<ShiftLogDigestView> ViewAsync(int departmentId, string recordId, ShiftLogDigest digest, bool frozen) => Task.FromResult(new ShiftLogDigestView
-			{
-				RecordId = recordId, Kind = digest?.Kind, Frozen = frozen, Fingerprint = ShiftLogDigest.Fingerprint(ShiftLogDigest.Serialize(digest)),
-				Sections = (digest?.Sources ?? new List<ShiftLogDigestSource>()).Select(s => new ShiftLogDigestSection { Source = s.Key, Count = s.Count }).ToList()
-			});
+			/// <summary>The viewers the page views were labelled for (the Tasks read policy runs as them).</summary>
+			public readonly List<DepartmentTaskActor> Viewers = new List<DepartmentTaskActor>();
+			/// <summary>The Records seam answers nothing for a draft read (as while Workforce.ShiftLog is off); finalize still freezes.</summary>
+			public bool SeamOff;
 
-			public async Task<string> ComputeAsync(int departmentId, string recordId, string digestKind, CancellationToken cancellationToken = default)
+			public Task<ShiftLogDigestView> ViewAsync(int departmentId, string recordId, ShiftLogDigest digest, bool frozen, DepartmentTaskActor viewer = null)
 			{
+				Viewers.Add(viewer);
+				return Task.FromResult(new ShiftLogDigestView
+				{
+					RecordId = recordId, Kind = digest?.Kind, Frozen = frozen, Fingerprint = ShiftLogDigest.Fingerprint(ShiftLogDigest.Serialize(digest)),
+					Sections = (digest?.Sources ?? new List<ShiftLogDigestSource>()).Select(s => new ShiftLogDigestSection { Source = s.Key, Count = s.Count }).ToList()
+				});
+			}
+
+			public async Task<string> ComputeAsync(int departmentId, string recordId, string digestKind, CancellationToken cancellationToken = default, bool freezing = false)
+			{
+				if (SeamOff && !freezing) return null;
 				var link = (await _rows.ListAsync<ShiftLogLink>(departmentId, new { RecordId = recordId })).FirstOrDefault();
 				return link == null ? null : ShiftLogDigest.Serialize(await ComputeAsync(link, digestKind, cancellationToken));
 			}

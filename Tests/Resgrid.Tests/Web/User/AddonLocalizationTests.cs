@@ -41,6 +41,7 @@ namespace Resgrid.Tests.Web.User
 				Path.Combine(user, "Views", "Shared", "_AddonBilling.cshtml"),
 				Path.Combine(user, "Views", "Shared", "_AddonBillingScripts.cshtml"),
 				Path.Combine(user, "Views", "Shared", "_AddonCard.cshtml"),
+				Path.Combine(user, "Views", "Shared", "_PackAddonCardPrice.cshtml"),
 				Path.Combine(user, "Views", "Subscription", "Index.cshtml"),
 				Path.Combine(user, "Views", "Subscription", "BuyAdpAddon.cshtml"),
 				Path.Combine(user, "Views", "Subscription", "ManageAdpAddon.cshtml"),

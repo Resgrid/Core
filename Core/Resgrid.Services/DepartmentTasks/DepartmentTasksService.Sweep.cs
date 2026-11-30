@@ -40,29 +40,53 @@ namespace Resgrid.Services
 			result.OccurrencesGenerated = await GenerateOccurrencesAsync(access, departmentId, cancellationToken);
 
 			var now = Now;
+			// Every category (each task's due-soon window and ladder), not the first page of them.
 			var categories = new Dictionary<string, DepartmentTaskCategory>(StringComparer.OrdinalIgnoreCase);
-			foreach (var category in await _rows.ListAsync<DepartmentTaskCategory>(departmentId, null, 0, 500) ?? new List<DepartmentTaskCategory>())
+			foreach (var category in await AllCategoriesAsync(departmentId))
 				categories[category.Id] = category;
-			var horizon = Math.Max(DefaultDueSoonMinutes, categories.Values.Select(c => c.DueSoonMinutes).DefaultIfEmpty(0).Max());
-			var due = await _rows.DueTasksAsync(departmentId, now.AddMinutes(horizon)) ?? new List<DepartmentTask>();
-			if (due.Count == 0) return result;
+			var horizon = now.AddMinutes(Math.Max(DefaultDueSoonMinutes, categories.Values.Select(c => c.DueSoonMinutes).DefaultIfEmpty(0).Max()));
 
-			var sent = (await _rows.SentStepsAsync(departmentId, due.Select(t => t.Id).ToList())) ?? new List<(string TaskId, int Kind, int Step)>();
-			var active = await ActiveMembersAsync(departmentId);
-			foreach (var task in due)
+			// Page through every open due task (keyset on DueOn, Id): tasks the sweep skips stay open, so a fixed first page would starve the rest.
+			HashSet<string> active = null;
+			DateTime? afterDueOn = null; string afterId = null;
+			while (true)
 			{
 				cancellationToken.ThrowIfCancellationRequested();
-				if (task?.DepartmentId != departmentId || !NeedsSweep(task, Category(categories, task), sent, active, now)) continue;
-				try
+				var due = await _rows.DueTasksPageAsync(departmentId, horizon, afterDueOn, afterId, SweepPage, cancellationToken) ?? new List<DepartmentTask>();
+				if (due.Count == 0) break;
+				var last = due[due.Count - 1];
+				if (last?.DueOn == null || afterId != null && last.DueOn == afterDueOn && string.Equals(last.Id, afterId, StringComparison.Ordinal)) break; // no progress
+				afterDueOn = last.DueOn; afterId = last.Id;
+
+				var sent = (await _rows.SentStepsAsync(departmentId, due.Where(t => t != null).Select(t => t.Id).ToList())) ?? new List<(string TaskId, int Kind, int Step)>();
+				active ??= await ActiveMembersAsync(departmentId);
+				foreach (var task in due)
 				{
-					var delta = await SweepTaskAsync(access, departmentId, task.Id, categories, active, now);
-					result.RemindersSent += delta.RemindersSent; result.Escalations += delta.Escalations;
-					result.OverdueRaised += delta.OverdueRaised; result.OwnersInactive += delta.OwnersInactive;
+					cancellationToken.ThrowIfCancellationRequested();
+					if (task?.DepartmentId != departmentId || !NeedsSweep(task, Category(categories, task), sent, active, now)) continue;
+					try
+					{
+						var delta = await SweepTaskAsync(access, departmentId, task.Id, categories, active, now, cancellationToken);
+						result.RemindersSent += delta.RemindersSent; result.Escalations += delta.Escalations;
+						result.OverdueRaised += delta.OverdueRaised; result.OwnersInactive += delta.OwnersInactive;
+					}
+					catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+					catch (Exception ex) { Framework.Logging.LogException(ex, $"Task sweep failed for department {departmentId}."); }
 				}
-				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-				catch (Exception ex) { Framework.Logging.LogException(ex, $"Task sweep failed for department {departmentId}."); }
+				if (due.Count < SweepPage) break;
 			}
 			return result;
+		}
+
+		/// <summary>The open due tasks one sweep read takes (the sweep reads page after page until none are left).</summary>
+		private const int SweepPage = 1000;
+
+		/// <summary>Whether the member is an active member now (a fresh read, not the sweep's snapshot).</summary>
+		private async Task<bool> IsActiveMemberNowAsync(int departmentId, string userId)
+		{
+			if (string.IsNullOrWhiteSpace(userId)) return false;
+			var member = await _departments.GetDepartmentMemberAsync(userId, departmentId, true);
+			return DepartmentMemberStateHelper.IsActiveMember(member, departmentId);
 		}
 
 		private static DepartmentTaskCategory Category(Dictionary<string, DepartmentTaskCategory> categories, DepartmentTask task) =>
@@ -93,9 +117,11 @@ namespace Resgrid.Services
 		}
 
 		private async Task<DepartmentTaskSweepResult> SweepTaskAsync(WorkforceProAccess access, int departmentId, string taskId, Dictionary<string, DepartmentTaskCategory> categories,
-			HashSet<string> active, DateTime now)
+			HashSet<string> active, DateTime now, CancellationToken cancellationToken = default)
 		{
 			var delta = new DepartmentTaskSweepResult();
+			// The token reaches the connection, the department lock and the step before the commit (a cancelled wait discards the transaction and
+			// nothing is written, so the next sweep processes the task again); the post-commit notices run on their own provider limits.
 			await WriteAsync(departmentId, async after =>
 			{
 				var task = await _rows.GetAsync<DepartmentTask>(departmentId, taskId);
@@ -103,9 +129,12 @@ namespace Resgrid.Services
 				var category = Category(categories, task);
 				var (reminders, rungs) = Sent(await _rows.SentStepsAsync(departmentId, new[] { task.Id }), task.Id);
 				var owner = OwnerOf(task);
+				// The owner's membership as of this write: the run's snapshot can be older than the lock, so an owner it calls inactive is read again
+				// (one recorded OwnerInactive per task must not come from a stale snapshot).
+				var ownerActive = owner != null && (active.Contains(owner) || await IsActiveMemberNowAsync(departmentId, owner));
 				// The worker(s): the person or claimer while active, otherwise the members of an unclaimed shared audience (inactive-member policy).
 				var workers = owner != null
-					? new HashSet<string>(active.Contains(owner) ? new[] { owner } : Array.Empty<string>(), StringComparer.OrdinalIgnoreCase)
+					? new HashSet<string>(ownerActive ? new[] { owner } : Array.Empty<string>(), StringComparer.OrdinalIgnoreCase)
 					: await AudienceMembersAsync(departmentId, task.AudienceKind, task.AudienceId, active);
 				var creator = !string.IsNullOrWhiteSpace(task.CreatedBy) && active.Contains(task.CreatedBy) && !Same(task.CreatedBy, owner) ? new[] { task.CreatedBy } : Array.Empty<string>();
 				var notices = new List<(IReadOnlyCollection<string> Users, string Key)>();
@@ -138,7 +167,7 @@ namespace Resgrid.Services
 					delta.Escalations++;
 				}
 
-				if (owner != null && !active.Contains(owner)
+				if (owner != null && !ownerActive
 					&& await _rows.CountAsync<DepartmentTaskEvent>(departmentId, new { TaskId = task.Id, Kind = (int)DepartmentTaskEventKinds.OwnerInactive }) == 0)
 				{
 					await AppendEventAsync(null, task, DepartmentTaskEventKinds.OwnerInactive, task.State, task.State, subjectUserId: owner, recipients: creator.Length);
@@ -152,7 +181,7 @@ namespace Resgrid.Services
 				if (overdue)
 					after.Add(() => { Publish(access, Workflow(snapshot, category, DepartmentTaskWorkflowChanges.Overdue, null)); return Task.CompletedTask; });
 				return true;
-			});
+			}, cancellationToken);
 			return delta;
 		}
 

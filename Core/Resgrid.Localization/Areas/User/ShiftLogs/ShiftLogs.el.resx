@@ -132,4 +132,8 @@
   <data name="LogReviewedMessage" xml:space="preserve"><value>Το ημερολόγιο σημάνθηκε ως ελεγμένο.</value></data>
   <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Αυτό το ημερολόγιο έχει ήδη ελεγχθεί.</value></data>
   <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Άλλος υπεύθυνος πρέπει να ελέγξει αυτό το ημερολόγιο: υπογράψατε την παράδοσή του ή το οριστικοποιήσατε.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>Άλλα ημερολόγια</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>Ημερολόγια της ομάδας σας των οποίων το πρόγραμμα άλλαξε από τότε που άνοιξαν.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Η περίληψη της παράδοσης είναι κρυφή για εσάς, οπότε δεν μπορεί να αντικατασταθεί εδώ. Ξεκλειδώστε την πρώτα στη σελίδα Records της εγγραφής.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Αυτό το τμήμα έχει τον μέγιστο επιτρεπόμενο αριθμό προγραμμάτων ημερολογίου. Επεξεργαστείτε ένα ανενεργό και ενεργοποιήστε το ξανά.</value></data>
 </root>

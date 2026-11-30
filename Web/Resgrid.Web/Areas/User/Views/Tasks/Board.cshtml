@@ -11,6 +11,9 @@
     var counts = Model.Counts;
     var first = Model.Page.Total == 0 ? 0 : Model.Page.Skip + 1;
     var last = Model.Page.Skip + Model.Page.Items.Count;
+    // Previous never lands past the last page that has rows (an emptied or bookmarked page beyond it goes straight back to it).
+    var lastPage = Model.Page.Total > 0 ? (Model.Page.Total - 1) / Resgrid.Web.Areas.User.Controllers.TasksController.BoardPageSize : 0;
+    var previousPage = Math.Max(0, Math.Min(filter.Page - 1, lastPage));
     var states = new[] { DepartmentTaskStates.Open, DepartmentTaskStates.InProgress, DepartmentTaskStates.Blocked, DepartmentTaskStates.Done, DepartmentTaskStates.Verified, DepartmentTaskStates.Cancelled };
     var audiences = new[] { DepartmentTaskAudienceKinds.Person, DepartmentTaskAudienceKinds.Role, DepartmentTaskAudienceKinds.Group, DepartmentTaskAudienceKinds.Unit };
 }
@@ -23,7 +26,7 @@
         <a class="rgw-stat-tile" id="tile-overdue" asp-action="Board" asp-route-overdue="true"><div class="rgw-stat-label"><i class="fa fa-clock-o @(counts.Overdue > 0 ? "text-danger" : null)" aria-hidden="true"></i> @localizer["Overdue"]</div><div class="rgw-stat-value @(counts.Overdue > 0 ? "text-danger" : null)">@counts.Overdue</div></a>
         <a class="rgw-stat-tile" id="tile-blocked" asp-action="Board" asp-route-state="@((int)DepartmentTaskStates.Blocked)"><div class="rgw-stat-label">@localizer["State3"]</div><div class="rgw-stat-value">@counts.Blocked</div></a>
         <a class="rgw-stat-tile" id="tile-needs-owner" asp-action="Board" asp-route-needsOwner="true"><div class="rgw-stat-label">@localizer["NeedsOwner"]</div><div class="rgw-stat-value">@counts.NeedsOwner</div></a>
-        <a class="rgw-stat-tile" id="tile-awaiting-verification" asp-action="Board" asp-route-state="@((int)DepartmentTaskStates.Done)"><div class="rgw-stat-label">@localizer["AwaitingVerification"]</div><div class="rgw-stat-value">@counts.AwaitingVerification</div></a>
+        <a class="rgw-stat-tile" id="tile-awaiting-verification" asp-action="Board" asp-route-awaitingVerification="true"><div class="rgw-stat-label">@localizer["AwaitingVerification"]</div><div class="rgw-stat-value">@counts.AwaitingVerification</div></a>
     </nav>
 
     <form asp-action="Board" method="get" class="rgw-filter m-t" role="search" aria-label="@localizer["Filters"]">
@@ -65,6 +68,9 @@
                 <div class="checkbox">
                     <label><input type="checkbox" name="NeedsOwner" value="true" checked="@filter.NeedsOwner" /> @localizer["FilterNeedsOwner"]</label>
                 </div>
+                <div class="checkbox">
+                    <label><input type="checkbox" name="AwaitingVerification" value="true" checked="@filter.AwaitingVerification" /> @localizer["AwaitingVerification"]</label>
+                </div>
             </div>
         </div>
         <div class="rgw-filter-actions">
@@ -85,6 +91,13 @@
             @if (Model.Page.Items.Count == 0)
             {
                 <p class="text-muted">@localizer["EmptyBoard"]</p>
+                @* A page past the last one (a bookmark, or its last task closed) still leads back. *@
+                @if (Model.HasPrevious)
+                {
+                    <div class="rgw-pager">
+                        <a class="btn btn-white btn-sm" asp-action="Board" asp-route-state="@filter.State" asp-route-category="@filter.Category" asp-route-audience="@filter.Audience" asp-route-overdue="@(filter.Overdue ? "true" : null)" asp-route-needsOwner="@(filter.NeedsOwner ? "true" : null)" asp-route-awaitingVerification="@(filter.AwaitingVerification ? "true" : null)" asp-route-page="@previousPage"><i class="fa fa-chevron-left" aria-hidden="true"></i> @localizer["Previous"]</a>
+                    </div>
+                }
             }
             else
             {
@@ -124,11 +137,11 @@
                     <span class="text-muted">@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["PageRange"].Value, first, last, Model.Page.Total)</span>
                     @if (Model.HasPrevious)
                     {
-                        <a class="btn btn-white btn-sm" asp-action="Board" asp-route-state="@filter.State" asp-route-category="@filter.Category" asp-route-audience="@filter.Audience" asp-route-overdue="@(filter.Overdue ? "true" : null)" asp-route-needsOwner="@(filter.NeedsOwner ? "true" : null)" asp-route-page="@(filter.Page - 1)"><i class="fa fa-chevron-left" aria-hidden="true"></i> @localizer["Previous"]</a>
+                        <a class="btn btn-white btn-sm" asp-action="Board" asp-route-state="@filter.State" asp-route-category="@filter.Category" asp-route-audience="@filter.Audience" asp-route-overdue="@(filter.Overdue ? "true" : null)" asp-route-needsOwner="@(filter.NeedsOwner ? "true" : null)" asp-route-awaitingVerification="@(filter.AwaitingVerification ? "true" : null)" asp-route-page="@previousPage"><i class="fa fa-chevron-left" aria-hidden="true"></i> @localizer["Previous"]</a>
                     }
                     @if (Model.HasNext)
                     {
-                        <a class="btn btn-white btn-sm" asp-action="Board" asp-route-state="@filter.State" asp-route-category="@filter.Category" asp-route-audience="@filter.Audience" asp-route-overdue="@(filter.Overdue ? "true" : null)" asp-route-needsOwner="@(filter.NeedsOwner ? "true" : null)" asp-route-page="@(filter.Page + 1)">@localizer["Next"] <i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+                        <a class="btn btn-white btn-sm" asp-action="Board" asp-route-state="@filter.State" asp-route-category="@filter.Category" asp-route-audience="@filter.Audience" asp-route-overdue="@(filter.Overdue ? "true" : null)" asp-route-needsOwner="@(filter.NeedsOwner ? "true" : null)" asp-route-awaitingVerification="@(filter.AwaitingVerification ? "true" : null)" asp-route-page="@(filter.Page + 1)">@localizer["Next"] <i class="fa fa-chevron-right" aria-hidden="true"></i></a>
                     }
                 </div>
             }

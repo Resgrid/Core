@@ -90,7 +90,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			executed.ExceptionHandled = true;
 			if (IsGet)
-				executed.Result = ex.StatusCode == 404 ? NotFound() : View("Unavailable", new ReviewUnavailableView { Message = Message(ex.Code), StatusCode = ex.StatusCode });
+				executed.Result = ex.StatusCode == 404 ? NotFound() : Unavailable(ex);
 			else
 			{
 				Flash(error: Message(ex.Code));
@@ -99,6 +99,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		private bool IsGet => string.Equals(Request?.Method, "GET", StringComparison.OrdinalIgnoreCase);
+
+		/// <summary>The refusal page, answered with the refusal's own HTTP status (402, 403, 409...), not 200.</summary>
+		private ViewResult Unavailable(DepartmentTaskException ex)
+		{
+			var view = View("Unavailable", new ReviewUnavailableView { Message = Message(ex.Code), StatusCode = ex.StatusCode });
+			view.StatusCode = ex.StatusCode;
+			return view;
+		}
 
 		/// <summary>A refusal's localized message ("Error{code}"), or the generic one.</summary>
 		internal string Message(string code)
@@ -227,6 +235,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			RequireWritable();
 			if (input == null || !IsGuid(input.DefinitionId)) throw new DepartmentTaskException(404, "ChecklistNotFound");
+			// A value the binder could not read (Policy=invalid binds 0, None) is refused, never saved as a default.
+			if (!ModelState.IsValid) throw new DepartmentTaskException(400, "InvalidInput");
 			await _reviews.SavePolicyAsync(Actor, input.DefinitionId, ToPolicyInput(input));
 			Flash(L("PolicySaved"));
 			return RedirectToAction("Edit", "Checklists", new { area = "User", id = input.DefinitionId });

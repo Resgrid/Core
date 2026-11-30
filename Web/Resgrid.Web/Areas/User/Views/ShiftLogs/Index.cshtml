@@ -10,6 +10,10 @@
     ViewData["ShiftLogSection"] = Model.AwaitingReview ? "Review" : "Index";
     ViewData["Subtitle"] = Model.AwaitingReview ? localizer["AwaitingReviewSubtitle"].Value : localizer["LogsSubtitle"].Value;
     var anchors = Model.Anchors.ToDictionary(a => a.Id, a => a, StringComparer.OrdinalIgnoreCase);
+    // Logs the member may see whose anchor is not among the anchors listed for them (an anchor moved to another group keeps its earlier
+    // logs on the old group): shown in their own section, without the anchor's controls.
+    var unmatched = Model.AwaitingReview ? new List<ShiftLogSummary>()
+        : Model.Logs.Where(l => string.IsNullOrEmpty(l.AnchorId) || !anchors.ContainsKey(l.AnchorId)).OrderByDescending(l => l.WindowStartUtc).ToList();
 }
 
 @await Html.PartialAsync("_Shell")
@@ -99,4 +103,34 @@
             </div>
         </div>
     }
+    @if (unmatched.Count > 0)
+    {
+        <div class="ibox shift-log-other" id="shift-logs-other">
+            <div class="ibox-title"><h3 class="h5"><i class="fa fa-book" aria-hidden="true"></i> @localizer["OtherLogs"]</h3></div>
+            <div class="ibox-content">
+                <p class="text-muted small">@localizer["OtherLogsHelp"]</p>
+                <table class="table table-striped table-condensed">
+                    <caption class="sr-only">@localizer["OtherLogs"]</caption>
+                    <thead><tr><th>@localizer["Group"]</th><th>@localizer["Window"]</th><th>@localizer["State"]</th><th>@localizer["Crew"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var log in unmatched)
+                        {
+                            <tr data-log-id="@log.Id">
+                                <td>@log.GroupName @if (!string.IsNullOrEmpty(log.ShiftName)) { <small class="text-muted">· @log.ShiftName</small> }</td>
+                                <td>@time.Format(log.WindowStartUtc) – @time.Format(log.WindowEndUtc) @if (log.IsCurrent) { <span class="label label-primary">@localizer["Current"]</span> }</td>
+                                <td>@localizer["State" + log.State]</td>
+                                <td>@log.CrewCount</td>
+                                <td class="text-right"><a asp-controller="ShiftLogs" asp-action="View" asp-route-area="User" asp-route-id="@log.Id" class="btn btn-xs btn-default">@localizer["Open"]</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
 </div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

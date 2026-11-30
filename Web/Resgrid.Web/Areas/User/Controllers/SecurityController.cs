@@ -367,12 +367,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var successful = _secLocalizer["AuditLogsResultSuccessful"].Value;
 			var failed = _secLocalizer["AuditLogsResultFailed"].Value;
 			var written = 0;
-			for (var page = 1; written < AuditLogsExportLimit; page++)
+			// One consistent view across the pages: the rows that existed when the export started (AuditLogId up to the snapshot), in a total order
+			// (newest first, the id breaking ties), so a row logged during the export never shifts a later page into a repeat. The id set is the
+			// backstop for a row that commits late with an id below the snapshot.
+			var snapshot = await _auditService.GetMaxAuditLogIdAsync();
+			var exported = new HashSet<int>();
+			for (var page = 1; snapshot > 0 && written < AuditLogsExportLimit; page++)
 			{
-				var batch = await _auditService.GetAuditLogsForDepartmentPagedAsync(DepartmentId, filter.StartUtc, filter.EndUtc, filter.Type, page, AuditLogsExportBatch)
+				var batch = await _auditService.GetAuditLogsForDepartmentPagedAsOfAsync(DepartmentId, filter.StartUtc, filter.EndUtc, filter.Type, snapshot, page, AuditLogsExportBatch)
 					?? new List<AuditLog>();
 
-				foreach (var log in batch.Where(l => l != null).Take(AuditLogsExportLimit - written))
+				foreach (var log in batch.Where(l => l != null && exported.Add(l.AuditLogId)).Take(AuditLogsExportLimit - written))
 				{
 					var row = rows(log);
 					csv.Append(CsvCell.Line(new[]
@@ -431,7 +436,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				// Open bounds: the audit service floors an unset start at the earliest SQL date; an open end runs a day past now so a row the
 				// worker stamped on a slightly faster clock still shows.
 				var startUtc = fromDay.HasValue ? ToUtc(fromDay.Value, department) : DateTime.MinValue;
-				var endUtc = toDay.HasValue ? ToUtc(toDay.Value.AddDays(1), department) : DateTime.UtcNow.AddDays(1);
+				// The last representable day has no next day to stop before: it runs to the end of time (every later row is in range anyway).
+				var endUtc = !toDay.HasValue ? DateTime.UtcNow.AddDays(1)
+					: toDay.Value.Date == DateTime.MaxValue.Date ? DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc)
+					: ToUtc(toDay.Value.AddDays(1), department);
 				return new AuditLogFilter(startUtc, endUtc, logType);
 			}
 

@@ -180,7 +180,21 @@ namespace Resgrid.Tests.Web.User
 			{
 				view.ViewName.Should().Be("Unavailable");
 				((ReviewUnavailableView)view.Model).Message.Should().Be("Error" + code);
+				view.StatusCode.Should().Be(status, "the refusal page answers with the refusal's HTTP status (PR #596 CR70)");
 			}
+		}
+
+		[Test]
+		public async Task A_policy_form_the_binder_could_not_read_is_refused_before_the_service()
+		{
+			var controller = Build("POST", "https://resgrid.test/User/Checklists/Edit/" + CompletionId);
+			controller.ModelState.AddModelError(nameof(ReviewPolicyFormInput.Policy), "The value 'invalid' is not valid for Policy.");
+
+			var (result, _) = await Run(controller, () => controller.SavePolicy(new ReviewPolicyFormInput { DefinitionId = CompletionId, Policy = 0, Revision = 3 }));
+
+			result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be("/User/Checklists/Edit/" + CompletionId);
+			controller.TempData[ReviewsController.ErrorKey].Should().Be("ErrorInvalidInput", "PR #596 CR71: Policy=invalid binds 0 (None) and is never saved");
+			M<IChecklistReviewService>().Verify(x => x.SavePolicyAsync(It.IsAny<DepartmentTaskActor>(), It.IsAny<string>(), It.IsAny<ChecklistReviewPolicyInput>()), Times.Never);
 		}
 
 		[Test]

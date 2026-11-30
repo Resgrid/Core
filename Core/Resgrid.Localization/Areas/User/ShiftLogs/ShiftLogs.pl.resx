@@ -132,4 +132,8 @@
   <data name="LogReviewedMessage" xml:space="preserve"><value>Dziennik oznaczono jako sprawdzony.</value></data>
   <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Ten dziennik został już sprawdzony.</value></data>
   <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Ten dziennik musi sprawdzić inny kierownik: to Ty podpisałeś(-aś) jego przekazanie lub go zakończyłeś(-aś).</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>Inne dzienniki</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>Dzienniki Twojej grupy, których harmonogram zmienił się od ich otwarcia.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Podsumowanie przekazania jest dla Ciebie ukryte, więc nie można go tu zastąpić. Najpierw odblokuj je na stronie Records rekordu.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Ten departament ma maksymalną dozwoloną liczbę harmonogramów dzienników. Zamiast tego edytuj nieaktywny harmonogram i włącz go ponownie.</value></data>
 </root>

@@ -29,13 +29,28 @@ namespace Resgrid.Web.ViewComponents
 		{
 			var departmentId = ClaimsAuthorizationHelper.GetDepartmentId();
 			var userId = ClaimsAuthorizationHelper.GetUserId();
-			ChecklistReviewView view;
-			WorkforceProAccess access;
+			ChecklistReviewPanelModel model;
+			// One boundary for the review and its display data (names, the reviewer's label): the optional panel never fails the completion page.
 			try
 			{
-				access = await WorkforceProRequestGate.GetAccessAsync(HttpContext, workforcePro, departmentId);
+				var access = await WorkforceProRequestGate.GetAccessAsync(HttpContext, workforcePro, departmentId);
 				if (access == null || !access.Offered) return Content(string.Empty);
-				view = await reviews.GetForCompletionAsync(new DepartmentTaskActor { DepartmentId = departmentId, UserId = userId, GrantToken = grant?.GrantToken }, completionId);
+				var view = await reviews.GetForCompletionAsync(new DepartmentTaskActor { DepartmentId = departmentId, UserId = userId, GrantToken = grant?.GrantToken }, completionId);
+				if (view?.Review == null) return Content(string.Empty);
+
+				var review = view.Review;
+				var names = await ChecklistReviewDisplay.NamesAsync(departments, departmentId);
+				model = new ChecklistReviewPanelModel
+				{
+					View = view, Names = names,
+					ReviewerLabel = await ChecklistReviewDisplay.ReviewerNameAsync(roles, groups, names, departmentId, review.ReviewerKind, review.ReviewerId),
+					SubmitterName = review.SubmitterUserId != null && names.TryGetValue(review.SubmitterUserId, out var submitter) ? submitter : null,
+					CanStartCorrection = access.Licensed && review.State == (int)ChecklistReviewStates.Returned && string.Equals(review.SubmitterUserId, userId, StringComparison.OrdinalIgnoreCase),
+					OwnRun = review.State == (int)ChecklistReviewStates.Pending && !review.AllowSubmitterReview && string.Equals(review.SubmitterUserId, userId, StringComparison.OrdinalIgnoreCase),
+					SeatMissing = review.State == (int)ChecklistReviewStates.Pending && access.Licensed && !access.HoldsSeat(userId),
+					Message = TempData?[ReviewsController.MessageKey] as string,
+					Error = TempData?[ReviewsController.ErrorKey] as string
+				};
 			}
 			catch (DepartmentTaskException) { return Content(string.Empty); }
 			catch (OperationCanceledException) { throw; }
@@ -44,21 +59,6 @@ namespace Resgrid.Web.ViewComponents
 				Logging.LogException(ex, "The checklist review panel could not be loaded.");
 				return Content(string.Empty);
 			}
-			if (view?.Review == null) return Content(string.Empty);
-
-			var review = view.Review;
-			var names = await ChecklistReviewDisplay.NamesAsync(departments, departmentId);
-			var model = new ChecklistReviewPanelModel
-			{
-				View = view, Names = names,
-				ReviewerLabel = await ChecklistReviewDisplay.ReviewerNameAsync(roles, groups, names, departmentId, review.ReviewerKind, review.ReviewerId),
-				SubmitterName = review.SubmitterUserId != null && names.TryGetValue(review.SubmitterUserId, out var submitter) ? submitter : null,
-				CanStartCorrection = access.Licensed && review.State == (int)ChecklistReviewStates.Returned && string.Equals(review.SubmitterUserId, userId, StringComparison.OrdinalIgnoreCase),
-				OwnRun = review.State == (int)ChecklistReviewStates.Pending && !review.AllowSubmitterReview && string.Equals(review.SubmitterUserId, userId, StringComparison.OrdinalIgnoreCase),
-				SeatMissing = review.State == (int)ChecklistReviewStates.Pending && access.Licensed && !access.HoldsSeat(userId),
-				Message = TempData?[ReviewsController.MessageKey] as string,
-				Error = TempData?[ReviewsController.ErrorKey] as string
-			};
 			return View("~/Areas/User/Views/Shared/_ChecklistReviewPanel.cshtml", model);
 		}
 	}
@@ -75,13 +75,29 @@ namespace Resgrid.Web.ViewComponents
 		{
 			var departmentId = ClaimsAuthorizationHelper.GetDepartmentId();
 			var userId = ClaimsAuthorizationHelper.GetUserId();
-			ChecklistReviewPolicy policy;
-			WorkforceProAccess access;
+			ChecklistReviewPolicyModel model;
+			// One boundary for the policy and its reviewer choices (roles, groups, members): the optional section never fails the editor.
 			try
 			{
-				access = await WorkforceProRequestGate.GetAccessAsync(HttpContext, workforcePro, departmentId);
+				var access = await WorkforceProRequestGate.GetAccessAsync(HttpContext, workforcePro, departmentId);
 				if (access == null || !access.Offered) return Content(string.Empty);
-				policy = await reviews.GetPolicyAsync(new DepartmentTaskActor { DepartmentId = departmentId, UserId = userId }, definitionId);
+				var policy = await reviews.GetPolicyAsync(new DepartmentTaskActor { DepartmentId = departmentId, UserId = userId }, definitionId);
+				if (policy == null) return Content(string.Empty);
+
+				var selected = string.IsNullOrWhiteSpace(policy.ReviewerId) ? null : ReviewerValue.Format(policy.ReviewerKind, policy.ReviewerId);
+				model = new ChecklistReviewPolicyModel
+				{
+					Input = new ReviewPolicyFormInput
+					{
+						DefinitionId = policy.DefinitionId ?? definitionId, Policy = policy.Policy, Reviewer = selected, DueMinutes = policy.DueMinutes,
+						AllowSubmitterReview = policy.AllowSubmitterReview, ApprovalSignatureLevel = policy.ApprovalSignatureLevel, Revision = policy.Revision
+					},
+					Reviewers = await ChecklistReviewDisplay.ReviewerChoicesAsync(roles, groups, departments, text, departmentId, selected),
+					SignatureAvailable = Resgrid.Services.ChecklistReviewService.ApprovalSignatureSubject != null,
+					CanSave = access.Licensed && access.HoldsSeat(userId),
+					Message = TempData?[ReviewsController.MessageKey] as string,
+					Error = TempData?[ReviewsController.ErrorKey] as string
+				};
 			}
 			catch (DepartmentTaskException) { return Content(string.Empty); }
 			catch (OperationCanceledException) { throw; }
@@ -90,22 +106,6 @@ namespace Resgrid.Web.ViewComponents
 				Logging.LogException(ex, "The checklist review policy could not be loaded.");
 				return Content(string.Empty);
 			}
-			if (policy == null) return Content(string.Empty);
-
-			var selected = string.IsNullOrWhiteSpace(policy.ReviewerId) ? null : ReviewerValue.Format(policy.ReviewerKind, policy.ReviewerId);
-			var model = new ChecklistReviewPolicyModel
-			{
-				Input = new ReviewPolicyFormInput
-				{
-					DefinitionId = policy.DefinitionId ?? definitionId, Policy = policy.Policy, Reviewer = selected, DueMinutes = policy.DueMinutes,
-					AllowSubmitterReview = policy.AllowSubmitterReview, ApprovalSignatureLevel = policy.ApprovalSignatureLevel, Revision = policy.Revision
-				},
-				Reviewers = await ChecklistReviewDisplay.ReviewerChoicesAsync(roles, groups, departments, text, departmentId, selected),
-				SignatureAvailable = Resgrid.Services.ChecklistReviewService.ApprovalSignatureSubject != null,
-				CanSave = access.Licensed && access.HoldsSeat(userId),
-				Message = TempData?[ReviewsController.MessageKey] as string,
-				Error = TempData?[ReviewsController.ErrorKey] as string
-			};
 			return View("~/Areas/User/Views/Shared/_ChecklistReviewPolicy.cshtml", model);
 		}
 	}

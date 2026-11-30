@@ -48,14 +48,22 @@ namespace Resgrid.Services
 			var now = Now;
 			var saved = await WriteAsync(ctx.DepartmentId, async after =>
 			{
-				var anchors = (await _rows.ListAsync<ShiftLogAnchor>(ctx.DepartmentId, null, 0, 500)) ?? new List<ShiftLogAnchor>();
-				if (input.IsActive && anchors.Any(a => a.IsActive && a.Kind == kind && a.GroupId == group.DepartmentGroupId && a.ShiftId == shiftId && !string.Equals(a.Id, anchorId, StringComparison.OrdinalIgnoreCase)))
-					throw Fail(409, "AnchorExists");
+				// Under the department lock: the duplicate test reads every active anchor of the same kind, group and shift (a filtered read, not a
+				// page of the department's anchors), and the edited anchor is read by its id.
+				if (input.IsActive)
+				{
+					var same = (await _rows.ListAsync<ShiftLogAnchor>(ctx.DepartmentId, new { IsActive = true, Kind = kind, GroupId = group.DepartmentGroupId, ShiftId = shiftId }, 0, MaxAnchors))
+						?? new List<ShiftLogAnchor>();
+					if (same.Any(a => a.DepartmentId == ctx.DepartmentId && a.IsActive && a.Kind == kind && a.GroupId == group.DepartmentGroupId && a.ShiftId == shiftId
+						&& !string.Equals(a.Id, anchorId, StringComparison.OrdinalIgnoreCase)))
+						throw Fail(409, "AnchorExists");
+				}
 
 				ShiftLogAnchor anchor;
 				object before = null;
 				if (string.IsNullOrWhiteSpace(anchorId))
 				{
+					if (await _rows.CountAsync<ShiftLogAnchor>(ctx.DepartmentId) >= MaxAnchors) throw Fail(409, "TooManyAnchors");
 					anchor = new ShiftLogAnchor
 					{
 						Id = Guid.NewGuid().ToString("D"), DepartmentId = ctx.DepartmentId, CreatedOn = now, CreatedBy = ctx.UserId, Kind = kind, ShiftId = shiftId,
@@ -66,7 +74,7 @@ namespace Resgrid.Services
 				}
 				else
 				{
-					anchor = anchors.FirstOrDefault(a => string.Equals(a.Id, anchorId, StringComparison.OrdinalIgnoreCase)) ?? throw Fail(404, "AnchorNotFound");
+					anchor = await AnchorRowAsync(ctx.DepartmentId, anchorId) ?? throw Fail(404, "AnchorNotFound");
 					if (input.Revision != anchor.Revision) throw Fail(409, "Conflict");
 					before = new { anchor.Kind, anchor.ShiftId, anchor.GroupId, anchor.DailyStartMinute, anchor.IsActive, anchor.TimeZoneId };
 					var reshaped = anchor.Kind != kind || anchor.ShiftId != shiftId || anchor.GroupId != group.DepartmentGroupId || anchor.DailyStartMinute != startMinute;
@@ -161,8 +169,15 @@ namespace Resgrid.Services
 			if (text != null && text.Length > ShiftLogRules.SummaryMaxLength) throw Fail(400, "TextTooLong");
 			await SaveValuesAsync(ctx.Department, link, (inputs, aggregate) =>
 			{
+				// The records layer's sentinel policy: an editor who cannot reveal a sealed row posts nothing for it. A new text over a withheld
+				// summary would replace content this member never saw, so it is refused (409 SummaryWithheld); posting nothing keeps it as it is.
+				if (aggregate.Values?.Scalar(FieldSummary)?.Withheld == true)
+				{
+					if (text != null) throw Fail(409, "SummaryWithheld");
+					return;
+				}
 				inputs.RemoveAll(i => string.Equals(i.FieldKey, FieldSummary, StringComparison.OrdinalIgnoreCase));
-				// An empty summary clears a readable one; a withheld (sealed, not revealed) one is kept, as Records carries what it could not reveal.
+				// An empty summary clears a readable one.
 				inputs.Add(new RecordValueInput { SectionKey = HandoverSection, FieldKey = FieldSummary, Value = text ?? string.Empty });
 			});
 			return await DetailAsync(ctx, await LinkRowAsync(ctx.DepartmentId, link.Id), anchor, next);
@@ -181,9 +196,10 @@ namespace Resgrid.Services
 
 			var aggregate = await RecordOrNullAsync(ctx.DepartmentId, link.RecordId) ?? throw Fail(404, "LogNotFound");
 			if (!IsEditable(aggregate)) throw Fail(409, "LogFinalized");
+			var reviewedVersion = aggregate.Record.RowVersion;
 			var entries = EntryRows(aggregate).Count;
-			var activity = await DigestViewAsync(link, aggregate, FieldDigest, ShiftLogDigestKinds.Activity);
-			var openTasks = await DigestViewAsync(link, aggregate, FieldOpenTasks, ShiftLogDigestKinds.OpenTasks);
+			var activity = await DigestViewAsync(link, aggregate, FieldDigest, ShiftLogDigestKinds.Activity, ctx.Actor);
+			var openTasks = await DigestViewAsync(link, aggregate, FieldOpenTasks, ShiftLogDigestKinds.OpenTasks, ctx.Actor);
 			var artifact = ShiftLogRules.HandoverArtifact(link, entries, activity?.Fingerprint, ctx.UserId);
 			var text = string.IsNullOrWhiteSpace(statement) ? DefaultHandoverStatement : statement.Trim();
 			if (text.Length > 1000) text = text.Substring(0, 1000);
@@ -194,10 +210,17 @@ namespace Resgrid.Services
 			}, proof);
 			if (result?.Succeeded != true) throw Fail(403, "Signature" + (result?.Outcome ?? SignatureOutcomes.InvalidRequest));
 
+			// The signature binds the Records version read above (its entry count and digest fingerprint). A draft write that landed while the
+			// signature was taken (an entry added during the signature I/O) leaves the log unsigned: the lead signs the current content again
+			// (409 Conflict; the signature record stays as evidence of the refused attempt).
+			var current = await RecordOrNullAsync(ctx.DepartmentId, link.RecordId);
+			if (current?.Record == null || current.Record.RowVersion != reviewedVersion || !IsEditable(current)) throw Fail(409, "Conflict");
+
 			var signed = await WriteAsync(ctx.DepartmentId, async after =>
 			{
 				var row = await LinkRowAsync(ctx.DepartmentId, link.Id);
 				if (row.HandoverSignedOn != null) throw Fail(409, "AlreadySigned");
+				if (row.FinalizedOn != null) throw Fail(409, "LogFinalized");
 				row.HandoverSignedByUserId = ctx.UserId; row.HandoverSignedOn = result.Record.SignedOn == default ? Now : result.Record.SignedOn; row.HandoverSignatureId = result.Record.SignatureRecordId;
 				await SaveLinkAsync(row);
 				after.Add(() => { Publish(ctx.Access, Workflow(row, anchor, ShiftLogWorkflowChanges.HandoverSigned, entries, openTasks?.Sections.Sum(s => s.Count) ?? 0)); return Task.CompletedTask; });
@@ -238,25 +261,38 @@ namespace Resgrid.Services
 			RequireSeat(ctx);
 			if (!ctx.IsManagerOf(link.GroupId) && !await IsCrewLeadAsync(ctx, link)) throw Fail(403, "CrewLeadRequired");
 			var aggregate = await RecordOrNullAsync(ctx.DepartmentId, link.RecordId) ?? throw Fail(404, "LogNotFound");
-			if (IsFinalized(aggregate) || !IsEditable(aggregate)) throw Fail(409, "LogFinalized");
-			var writer = WriterOf(ctx.Department);
-			var amendment = aggregate.Record.AmendsRevisionId != null;
-			try
+			// Records finalized but the link not (the link transaction failed after Records committed, or the record was finalized from Records):
+			// the retry completes the link for the revision Records stored, without finalizing again. The finalizer recorded is the member who
+			// completes it (the gate above held for them); the audit row says it completed an earlier finalize.
+			var completing = IsFinalized(aggregate) && link.FinalizedOn == null;
+			if (!completing && (IsFinalized(aggregate) || !IsEditable(aggregate) || link.FinalizedOn != null)) throw Fail(409, "LogFinalized");
+			var amendment = completing ? aggregate.Record.RevisionCount > 1 : aggregate.Record.AmendsRevisionId != null;
+			if (!completing)
 			{
-				// The record's computed fields (activity digest, open tasks, crew, handover) are frozen into the revision by Records here.
-				await _records.FinalizeAsync(ctx.DepartmentId, writer, link.RecordId, aggregate.Record.RowVersion, null, amendment ? ReopenReasonCode : null, null);
+				var writer = WriterOf(ctx.Department);
+				try
+				{
+					// The record's computed fields (activity digest, open tasks, crew, handover) are frozen into the revision by Records here.
+					aggregate = await _records.FinalizeAsync(ctx.DepartmentId, writer, link.RecordId, aggregate.Record.RowVersion, null, amendment ? ReopenReasonCode : null, null) ?? aggregate;
+				}
+				catch (RecordConcurrencyException) { throw Fail(409, "Conflict"); }
+				catch (RecordTransitionException) { throw Fail(409, "LogFinalized"); }
+				catch (UnauthorizedAccessException) { throw Fail(409, "RecordsWriterUnavailable"); }
+				catch (ArgumentException) { throw Fail(400, "FinalizeInvalid"); }
 			}
-			catch (RecordConcurrencyException) { throw Fail(409, "Conflict"); }
-			catch (RecordTransitionException) { throw Fail(409, "LogFinalized"); }
-			catch (UnauthorizedAccessException) { throw Fail(409, "RecordsWriterUnavailable"); }
-			catch (ArgumentException) { throw Fail(400, "FinalizeInvalid"); }
+			var revisionId = aggregate.Record.CurrentRevisionId;
 
 			var finalized = await WriteAsync(ctx.DepartmentId, async after =>
 			{
 				var row = await LinkRowAsync(ctx.DepartmentId, link.Id);
+				// A concurrent finalize (or its completion) got here first: the link is already done.
+				if (row.FinalizedOn != null) throw Fail(409, "LogFinalized");
 				row.FinalizedOn = Now; row.FinalizedByUserId = ctx.UserId;
 				await SaveLinkAsync(row);
-				await AuditAsync(ctx.Actor, AuditFinalized, row.Id, new { LogId = row.Id, row.RecordId, row.AnchorId, row.WindowStartUtc, row.WindowEndUtc, Amendment = amendment });
+				await AuditAsync(ctx.Actor, AuditFinalized, row.Id, new
+				{
+					LogId = row.Id, row.RecordId, row.AnchorId, row.WindowStartUtc, row.WindowEndUtc, Amendment = amendment, RevisionId = revisionId, Completed = completing
+				});
 				return row;
 			});
 			return await DetailAsync(ctx, finalized, anchor, next);
@@ -268,22 +304,31 @@ namespace Resgrid.Services
 			RequireSeat(ctx);
 			if (!ctx.IsManagerOf(link.GroupId)) throw Fail(403, "PermissionRequired");
 			var aggregate = await RecordOrNullAsync(ctx.DepartmentId, link.RecordId) ?? throw Fail(404, "LogNotFound");
-			if (!IsFinalized(aggregate)) throw Fail(409, "LogNotFinalized");
-			try
+			// Records opened the amendment but the link still says finalized (the link transaction failed after Records committed): the retry
+			// completes the link for that amendment without opening another one.
+			var completing = !IsFinalized(aggregate) && aggregate.Record.AmendsRevisionId != null && IsEditable(aggregate) && link.FinalizedOn != null;
+			if (!completing && !IsFinalized(aggregate)) throw Fail(409, "LogNotFinalized");
+			var amends = aggregate.Record.AmendsRevisionId;
+			if (!completing)
 			{
-				await _records.OpenAmendmentAsync(ctx.DepartmentId, WriterOf(ctx.Department), link.RecordId);
+				try
+				{
+					amends = (await _records.OpenAmendmentAsync(ctx.DepartmentId, WriterOf(ctx.Department), link.RecordId))?.Record?.AmendsRevisionId;
+				}
+				catch (RecordTransitionException) { throw Fail(409, "LogNotFinalized"); }
+				catch (UnauthorizedAccessException) { throw Fail(409, "RecordsWriterUnavailable"); }
 			}
-			catch (RecordTransitionException) { throw Fail(409, "LogNotFinalized"); }
-			catch (UnauthorizedAccessException) { throw Fail(409, "RecordsWriterUnavailable"); }
 
 			var reopened = await WriteAsync(ctx.DepartmentId, async after =>
 			{
 				var row = await LinkRowAsync(ctx.DepartmentId, link.Id);
+				// A completion that a concurrent one already made: nothing left to clear.
+				if (completing && row.FinalizedOn == null) throw Fail(409, "LogNotFinalized");
 				// The review was of the finalized content the amendment now changes: the re-finalized log waits for a new review (the audit keeps the old one).
 				var wasReviewed = row.ReviewedOn != null;
 				row.FinalizedOn = null; row.FinalizedByUserId = null; row.ReviewedOn = null; row.ReviewedByUserId = null;
 				await SaveLinkAsync(row);
-				await AuditAsync(ctx.Actor, AuditReopened, row.Id, new { LogId = row.Id, row.RecordId, row.AnchorId, WasReviewed = wasReviewed });
+				await AuditAsync(ctx.Actor, AuditReopened, row.Id, new { LogId = row.Id, row.RecordId, row.AnchorId, WasReviewed = wasReviewed, AmendsRevisionId = amends, Completed = completing });
 				return row;
 			});
 			return await DetailAsync(ctx, reopened, anchor, next);

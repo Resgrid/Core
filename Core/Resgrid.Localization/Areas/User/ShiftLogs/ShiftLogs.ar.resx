@@ -132,4 +132,8 @@
   <data name="LogReviewedMessage" xml:space="preserve"><value>تم تعليم السجل كمُراجَع.</value></data>
   <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>تمت مراجعة هذا السجل بالفعل.</value></data>
   <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>يجب أن يراجع هذا السجل مدير آخر: أنت من وقّع تسليمه أو أنهاه.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>سجلات أخرى</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>سجلات مجموعتك التي تغيّر جدولها منذ فتحها.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>ملخص التسليم محجوب عنك، لذا لا يمكن استبداله هنا. افتحه أولاً من صفحة Records الخاصة بالسجل.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>بلغ هذا القسم الحد الأقصى المسموح به من جداول السجلات. عدّل جدولاً غير نشط وأعد تفعيله بدلاً من ذلك.</value></data>
 </root>

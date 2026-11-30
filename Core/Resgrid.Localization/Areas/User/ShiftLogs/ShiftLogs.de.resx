@@ -132,4 +132,8 @@
   <data name="LogReviewedMessage" xml:space="preserve"><value>Protokoll als geprüft markiert.</value></data>
   <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Dieses Protokoll wurde bereits geprüft.</value></data>
   <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Eine andere Führungskraft muss dieses Protokoll prüfen: Sie haben die Übergabe unterschrieben oder das Protokoll abgeschlossen.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>Weitere Protokolle</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>Protokolle Ihrer Gruppe, deren Protokollplan sich seit dem Öffnen geändert hat.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Die Übergabezusammenfassung ist für Sie zurückgehalten und kann hier nicht ersetzt werden. Entsperren Sie sie zuerst auf der Records-Seite des Datensatzes.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Diese Abteilung hat die maximal zulässige Anzahl an Protokollplänen. Bearbeiten Sie stattdessen einen inaktiven Plan und schalten Sie ihn wieder ein.</value></data>
 </root>

@@ -106,8 +106,9 @@ namespace Resgrid.Model.Services
 		/// <summary>"Task completion and overdue" by owner or category for a date range (Manage tasks; operational fields only).</summary>
 		Task<DepartmentTaskReport> GetReportAsync(DepartmentTaskActor actor, DepartmentTaskReportQuery query);
 
-		/// <summary>Admin Assist evidence (department admins and Manage tasks holders): counts only.</summary>
-		Task<DepartmentTaskAssistEvidence> GetAssistEvidenceAsync(DepartmentTaskActor actor);
+		/// <summary>Admin Assist evidence (department admins and Manage tasks holders): counts only. <paramref name="cancellationToken"/> stops
+		/// the evidence reads when the asking request gives up.</summary>
+		Task<DepartmentTaskAssistEvidence> GetAssistEvidenceAsync(DepartmentTaskActor actor, CancellationToken cancellationToken = default);
 
 		// ---------------------------------------------------------------- SM10b part 2
 

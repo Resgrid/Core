@@ -15,7 +15,8 @@ namespace Resgrid.Tests.Services
 {
 	/// <summary>
 	/// Workforce Pro SM10b: the Checklists service hands the run's failed items that ask for a task to the Tasks service after its commit (the note from
-	/// the answers in memory), once per submission (a replay hands nothing), and a failing Tasks service never affects the submission.
+	/// the answers in memory), on each submit and identical replay (the Tasks service creates each item's task once), and a failing Tasks service
+	/// never affects the submission.
 	/// </summary>
 	public partial class ChecklistWorkflowTests
 	{
@@ -66,7 +67,8 @@ namespace Resgrid.Tests.Services
 			await _service.SaveRunAsync(_actor, run, input, true);
 			await _service.SaveRunAsync(_actor, run, input, true);
 
-			tasks.Verify(t => t.CreateFromChecklistFailureAsync(It.IsAny<DepartmentTaskChecklistFailure>(), It.IsAny<CancellationToken>()), Times.Once, "an identical replay of the submit hands nothing again");
+			tasks.Verify(t => t.CreateFromChecklistFailureAsync(It.IsAny<DepartmentTaskChecklistFailure>(), It.IsAny<CancellationToken>()), Times.Exactly(2),
+				"an identical replay of the submit hands the same failure again (PR #596 CR30): the Tasks service is idempotent per item, so a lost hand-off is retried");
 			committedFirst.Should().BeTrue();
 			handed.DepartmentId.Should().Be(77);
 			handed.CompletionId.Should().Be(Guid.Parse(run).ToString("D"));

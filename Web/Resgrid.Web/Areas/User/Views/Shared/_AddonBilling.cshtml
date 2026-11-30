@@ -9,11 +9,14 @@
     var status = Model.Status;
     var addon = Model.Addon;
     var packs = Model.Packs;
-    // A pack add-on's headline price is the first pack's (the graduated tiers are listed below it); a flat add-on's is its price.
-    var amount = packs?.Schedule != null ? packs.Schedule.PriceOfPack(1) : status?.Amount ?? addon.Price;
-    var symbol = packs != null ? packs.CurrencySymbol : status == null ? AddonCatalog.CurrencySymbol : string.Equals(status.Currency, "EUR", StringComparison.OrdinalIgnoreCase) ? "€" : "$";
+    var pricing = Model.PackPricing;
+    // A pack add-on's headline price is the first pack's, as the Billing API's status sent it (the graduated tiers are listed below
+    // it); without that status no price is shown. A flat add-on's is its price.
+    decimal? amount = addon.IsPackAddon ? pricing?.FirstPackAmount : status?.Amount ?? addon.Price;
+    var symbol = addon.IsPackAddon ? pricing?.CurrencySymbol ?? string.Empty
+        : status == null ? AddonCatalog.CurrencySymbol : string.Equals(status.Currency, "EUR", StringComparison.OrdinalIgnoreCase) ? "€" : "$";
     var period = addon.Period == AddonBillingPeriod.Yearly ? addonLocalizer["PerYear"] : addonLocalizer["PerMonth"];
-    var unit = addon.IsPackAddon ? string.Format(addonLocalizer["PerMemberPack"].Value, packs?.Schedule?.PackSize ?? addon.PackSize)
+    var unit = addon.IsPackAddon ? string.Format(addonLocalizer["PerMemberPack"].Value, pricing?.PackSize ?? addon.PackSize)
         : addon.PerUserPack ? addonLocalizer["PerUserPack"].Value : addonLocalizer["PerDepartment"].Value;
     string Money(decimal value) => symbol + value.ToString("N0");
 }
@@ -79,7 +82,10 @@
             </div>
         </div>
         <div class="rg-addon-hero-price">
-            <div class="rg-addon-price"><span class="rg-addon-currency">@symbol</span>@amount.ToString("N0")<span class="rg-addon-period">@period</span></div>
+            @if (amount.HasValue)
+            {
+                <div class="rg-addon-price"><span class="rg-addon-currency">@symbol</span>@amount.Value.ToString("N0")<span class="rg-addon-period">@period</span></div>
+            }
             <div class="rg-addon-unit">@unit</div>
             <div class="rg-addon-unit">@(addon.Period == AddonBillingPeriod.Yearly ? addonLocalizer["BillingBilledYearly"] : addonLocalizer["BillingBilledMonthly"])</div>
         </div>
@@ -102,9 +108,9 @@
                     }
                 </div>
             </div>
-            @if (packs?.Schedule != null)
+            @if (packs?.Pricing != null)
             {
-                @* Pack add-on (R-L10): packs in force, seats in use, the graduated tiers, next month's price and the quantity change. *@
+                @* Pack add-on (R-L10): packs in force, seats in use, the graduated tiers, next month's price and the quantity change, every price the Billing API's. *@
                 <div class="ibox" id="addon-packs">
                     <div class="ibox-title"><h5><i class="fa fa-cubes" aria-hidden="true"></i> @addonLocalizer["PacksHeading"]</h5></div>
                     <div class="ibox-content">
@@ -118,7 +124,7 @@
                             }
                         }
                         <ul class="rg-addon-features">
-                            @foreach (var tier in packs.Schedule.Tiers)
+                            @foreach (var tier in packs.Pricing.Tiers)
                             {
                                 <li><i class="fa fa-tag" aria-hidden="true"></i>
                                     @(tier.LastPack.HasValue
@@ -135,7 +141,7 @@
                                 <div class="form-group">
                                     <label for="addon-pack-quantity">@addonLocalizer["PacksLabel"]</label>
                                     <input type="number" id="addon-pack-quantity" name="packs" class="form-control" data-pack-preview="addon-pack-preview"
-                                           min="@packs.Schedule.MinimumPacks" max="@packs.Schedule.MaximumPacks" step="1" value="@packs.Packs" required />
+                                           min="@packs.Pricing.MinimumPacks" max="@packs.Pricing.MaximumPacks" step="1" value="@packs.Packs" required />
                                 </div>
                                 <button type="submit" class="btn btn-primary"><i class="fa fa-refresh" aria-hidden="true"></i> @addonLocalizer["PacksUpdate"]</button>
                             </form>
@@ -179,14 +185,16 @@
                         {
                             <form method="post" asp-action="Checkout" id="addon-checkout">
                                 @Html.AntiForgeryToken()
-                                @if (packs?.Schedule != null)
+                                @if (packs?.Pricing != null)
                                 {
+                                    var proposed = packs.ProposedQuote;
                                     <div class="form-group">
                                         <label for="addon-checkout-packs">@addonLocalizer["PacksLabel"]</label>
                                         <input type="number" id="addon-checkout-packs" name="packs" class="form-control" data-pack-preview="addon-checkout-preview"
-                                               min="@packs.Schedule.MinimumPacks" max="@packs.Schedule.MaximumPacks" step="1" value="@packs.ProposedPacks" required />
+                                               min="@packs.Pricing.MinimumPacks" max="@packs.Pricing.MaximumPacks" step="1" value="@packs.ProposedPacks" required />
                                     </div>
-                                    <p id="addon-checkout-preview" aria-live="polite">@string.Format(addonLocalizer["PackPreviewFirst"].Value, packs.ProposedPacks, packs.Schedule.SeatsFor(packs.ProposedPacks), Money(packs.Schedule.MonthlyTotal(packs.ProposedPacks)))</p>
+                                    @* The Billing API's quote of the proposed quantity; without it the preview waits for the field to change (no price is made up). *@
+                                    <p id="addon-checkout-preview" aria-live="polite">@(proposed != null && proposed.Refusal == null ? string.Format(addonLocalizer["PackPreviewFirst"].Value, proposed.Packs, proposed.Seats, Money(proposed.NextMonthly)) : string.Empty)</p>
                                 }
                                 <button type="submit" class="btn btn-primary btn-lg btn-block rg-addon-buy">
                                     <i class="fa fa-lock" aria-hidden="true"></i> @string.Format(addonLocalizer["BillingBuy"].Value, Model.Title)

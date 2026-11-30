@@ -132,4 +132,8 @@
   <data name="LogReviewedMessage" xml:space="preserve"><value>Loggen är markerad som granskad.</value></data>
   <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Den här loggen är redan granskad.</value></data>
   <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>En annan chef måste granska den här loggen: du signerade överlämningen eller slutförde loggen.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>Andra loggar</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>Loggar för din grupp vars loggschema har ändrats sedan de öppnades.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Överlämningssammanfattningen är dold för dig, så den kan inte ersättas här. Lås upp den först på postens Records-sida.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Den här avdelningen har det högsta tillåtna antalet loggscheman. Redigera ett inaktivt schema och slå på det igen i stället.</value></data>
 </root>

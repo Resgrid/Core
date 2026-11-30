@@ -380,6 +380,8 @@ namespace Resgrid.Model.DepartmentTasks
 		public int Opened { get; set; }
 		public int AlreadyOpen { get; set; }
 		public int Failed { get; set; }
+		/// <summary>Anchors an administrator changed between the sweep's read and its lock: nothing opened from them this run.</summary>
+		public int Skipped { get; set; }
 	}
 
 	/// <summary>A refusal of the shift log service: an HTTP status and a stable code ("ShiftLogUnavailable", "WorkforceProRequired", ...).</summary>

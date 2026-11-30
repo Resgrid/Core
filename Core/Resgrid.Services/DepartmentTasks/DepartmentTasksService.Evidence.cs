@@ -25,7 +25,8 @@ namespace Resgrid.Services.AdminAssist
 			ct.ThrowIfCancellationRequested();
 			try
 			{
-				var evidence = await tasks.GetAssistEvidenceAsync(new DepartmentTaskActor { DepartmentId = actor.DepartmentId, UserId = actor.UserId }).WaitAsync(ct);
+				// The token reaches the evidence reads (they stop with the request); WaitAsync still returns promptly while a gate read finishes.
+				var evidence = await tasks.GetAssistEvidenceAsync(new DepartmentTaskActor { DepartmentId = actor.DepartmentId, UserId = actor.UserId }, ct).WaitAsync(ct);
 				return new[]
 				{
 					new ConfigurationEvidence(UnownedOverdue, EvidenceState.Known, SourceId, "1", now, Number: evidence.OverdueWithoutOwner),

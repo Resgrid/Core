@@ -170,23 +170,45 @@ namespace Resgrid.Services
 			revision = task.Revision, completer = (completerUserId ?? string.Empty).ToLowerInvariant(), photo = photoSha256?.ToLowerInvariant()
 		});
 
+		/// <summary>The signer's proof must be the acting member's (400 SignatureRequired) and the signing layer present (503).</summary>
+		private void RequireSignatureProof(Ctx ctx, DepartmentTaskCompletionInput input)
+		{
+			if (input.Proof == null || !Same(input.Proof.UserId, ctx.UserId)) throw Fail(400, "SignatureRequired");
+			if (_signatures == null) throw Fail(503, "SignatureUnavailable");
+		}
+
+		/// <summary>400 FileLimit when the task already holds the most files it may.</summary>
+		private async Task RequireFileRoomAsync(int departmentId, string taskId)
+		{
+			if (await _rows.CountAsync<DepartmentTaskFile>(departmentId, new { TaskId = taskId }) >= DepartmentTaskRules.MaxFilesPerTask) throw Fail(400, "FileLimit");
+		}
+
+		/// <summary>
+		/// Completes open work under the category's policy (note, photo, signature). The policy is read first so a refusal comes before the photo
+		/// is scanned; the locked step re-checks all of it and only then signs: at the category's level as it is under the lock (a level raised
+		/// after the first read is the one demanded), inside the step's transaction (the signature record commits or rolls back with the
+		/// completion), and after every check that can refuse it (revision, worker or manager, note, photo, the file limit).
+		/// </summary>
 		public async Task<DepartmentTaskSummary> CompleteAsync(DepartmentTaskActor actor, string taskId, int revision, DepartmentTaskCompletionInput input, CancellationToken cancellationToken = default)
 		{
 			input ??= new DepartmentTaskCompletionInput();
 			var text = Text(input.Note, DepartmentTaskRules.TextMaxLength);
 			var ctx = await WriteGateAsync(actor);
 
-			// The policy is checked before the photo is scanned or anything is signed; the step re-checks it under the lock.
+			// The policy is checked before the photo is scanned; the step re-checks it under the lock and signs there.
 			var current = await TaskRowAsync(ctx, taskId);
 			if (current.Revision != revision) throw Fail(409, "Conflict");
 			var policy = await CategoryAsync(ctx.DepartmentId, current.CategoryId);
 			Transition(current, DepartmentTaskStates.Done, policy);
 			await RequireWorkerOrManagerAsync(ctx, current);
 			if (policy?.CompletionNoteRequired == true && text == null) throw Fail(400, "NoteRequired");
+			if (policy?.CompletionSignatureLevel != null) RequireSignatureProof(ctx, input);
+			var newPhoto = input.File?.Data != null && input.File.Data.Length > 0;
+			if (newPhoto) await RequireFileRoomAsync(ctx.DepartmentId, current.Id);
 
 			PreparedFile photo = null;
 			DepartmentTaskFile attached = null;
-			if (input.File?.Data != null && input.File.Data.Length > 0)
+			if (newPhoto)
 				photo = await PrepareFileAsync(input.File, cancellationToken);
 			else if (!string.IsNullOrWhiteSpace(input.FileId))
 			{
@@ -196,27 +218,10 @@ namespace Resgrid.Services
 				if (attached == null) throw Fail(400, "PhotoRequired");
 			}
 			if (policy?.CompletionPhotoRequired == true && !DepartmentTaskRules.IsImage(photo?.ContentType ?? attached?.ContentType)) throw Fail(400, "PhotoRequired");
-
-			SignatureRecord signature = null;
-			if (policy?.CompletionSignatureLevel is int level)
-			{
-				if (input.Proof == null || !Same(input.Proof.UserId, ctx.UserId)) throw Fail(400, "SignatureRequired");
-				if (_signatures == null) throw Fail(503, "SignatureUnavailable");
-				var statement = string.IsNullOrWhiteSpace(input.Statement)
-					? Localized(CompletionStatementKey, DefaultCompletionStatement, CultureInfo.CurrentUICulture)
-					: input.Statement.Trim();
-				if (statement.Length > SignatureRecord.StatementMaxLength) statement = statement.Substring(0, SignatureRecord.StatementMaxLength);
-				var result = await _signatures.Value.SignAsync(new SignatureRequest
-				{
-					DepartmentId = ctx.DepartmentId, Use = SignatureUse.DepartmentTaskCompletion, SubjectId = current.Id,
-					RevisionId = revision.ToString(CultureInfo.InvariantCulture),
-					ArtifactSha256 = SignaturePolicy.HashArtifact(CompletionArtifact(current, ctx.UserId, photo?.Sha256 ?? attached?.Sha256)),
-					StatementText = statement, DepartmentLevel = level
-				}, input.Proof, cancellationToken);
-				if (result?.Succeeded != true)
-					throw Fail(403, result?.Outcome is SignatureOutcomes.StepUpRequired or SignatureOutcomes.PasskeyRequired ? "SignatureStepUpRequired" : "SignatureRefused");
-				signature = result.Record;
-			}
+			var statement = string.IsNullOrWhiteSpace(input.Statement)
+				? Localized(CompletionStatementKey, DefaultCompletionStatement, CultureInfo.CurrentUICulture)
+				: input.Statement.Trim();
+			if (statement.Length > SignatureRecord.StatementMaxLength) statement = statement.Substring(0, SignatureRecord.StatementMaxLength);
 
 			return await StepAsync(actor, taskId, revision, async (ctx2, task, category, after) =>
 			{
@@ -224,7 +229,23 @@ namespace Resgrid.Services
 				await RequireWorkerOrManagerAsync(ctx2, task);
 				if (category?.CompletionNoteRequired == true && text == null) throw Fail(400, "NoteRequired");
 				if (category?.CompletionPhotoRequired == true && !DepartmentTaskRules.IsImage(photo?.ContentType ?? attached?.ContentType)) throw Fail(400, "PhotoRequired");
-				if (category?.CompletionSignatureLevel != null && signature == null) throw Fail(400, "SignatureRequired");
+				// The backstop for an upload that filled the task after the early check; before the signature, so a refusal signs nothing.
+				if (photo != null) await RequireFileRoomAsync(ctx2.DepartmentId, task.Id);
+				SignatureRecord signature = null;
+				if (category?.CompletionSignatureLevel is int level)
+				{
+					RequireSignatureProof(ctx2, input);
+					var result = await _signatures.Value.SignAsync(new SignatureRequest
+					{
+						DepartmentId = ctx2.DepartmentId, Use = SignatureUse.DepartmentTaskCompletion, SubjectId = task.Id,
+						RevisionId = revision.ToString(CultureInfo.InvariantCulture),
+						ArtifactSha256 = SignaturePolicy.HashArtifact(CompletionArtifact(task, ctx2.UserId, photo?.Sha256 ?? attached?.Sha256)),
+						StatementText = statement, DepartmentLevel = level
+					}, input.Proof, cancellationToken);
+					if (result?.Succeeded != true || result.Record == null)
+						throw Fail(403, result?.Outcome is SignatureOutcomes.StepUpRequired or SignatureOutcomes.PasskeyRequired ? "SignatureStepUpRequired" : "SignatureRefused");
+					signature = result.Record;
+				}
 				var from = task.State;
 				var changed = false;
 				if (text != null)
@@ -239,11 +260,7 @@ namespace Resgrid.Services
 				if (signature != null) task.CompletionSignatureId = signature.SignatureRecordId.ToString(CultureInfo.InvariantCulture);
 				await SaveTaskAsync(ctx2.Actor, task, changed);
 				var completed = await AppendEventAsync(ctx2.Actor, task, DepartmentTaskEventKinds.Completed, from, task.State, text);
-				if (photo != null)
-				{
-					if (await _rows.CountAsync<DepartmentTaskFile>(ctx2.DepartmentId, new { TaskId = task.Id }) >= DepartmentTaskRules.MaxFilesPerTask) throw Fail(400, "FileLimit");
-					await InsertFileAsync(ctx2.Actor, task, photo, completed.Id, DepartmentTaskFilePurposes.Completion);
-				}
+				if (photo != null) await InsertFileAsync(ctx2.Actor, task, photo, completed.Id, DepartmentTaskFilePurposes.Completion);
 				AfterPublish(after, ctx2, task, category, DepartmentTaskWorkflowChanges.Completed);
 			});
 		}

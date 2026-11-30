@@ -724,7 +724,7 @@ namespace Resgrid.Services.Records
 			{
 				try
 				{
-					json = await _activityDigests.Value.ComputeAsync(departmentId, recordId, field.ReferenceType, cancellationToken);
+					json = await _activityDigests.Value.ComputeAsync(departmentId, recordId, field.ReferenceType, cancellationToken, freezing);
 				}
 				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
 				catch (Exception ex) when (!freezing)
@@ -743,7 +743,9 @@ namespace Resgrid.Services.Records
 				RmsRecordValueId = Guid.NewGuid().ToString(), DepartmentId = departmentId, ProtectionId = Guid.NewGuid().ToString(), RecordId = recordId,
 				RecordKind = (int)RmsRecordKind.Operational, RmsRecordDefinitionVersionId = version.RmsRecordDefinitionVersionId, FieldKey = field.Key, Ordinal = 0,
 				ValueType = (int)RmsFieldType.ActivityDigest, ReferenceType = (field.ReferenceType ?? "digest").Length > 64 ? field.ReferenceType.Substring(0, 64) : field.ReferenceType ?? "digest",
-				ReferenceId = ShiftLogDigest.Fingerprint(json), ReferenceSnapshotJson = json, CreatedOn = now, ModifiedOn = now, RowVersion = 1
+				ReferenceId = ShiftLogDigest.Fingerprint(json), ReferenceSnapshotJson = json, CreatedOn = now, ModifiedOn = now, RowVersion = 1,
+				// ADP catalog v11, as the typed-value save path flags rows: a Protected-classified computed field is sealed before it is stored.
+				ProtectionRequired = field.Classification == RmsFieldClassification.Protected
 			};
 		}
 
@@ -759,6 +761,10 @@ namespace Resgrid.Services.Records
 			{
 				var row = await ComputeRowAsync(departmentId, recordId, version, field, now, true, cancellationToken);
 				if (row == null) continue;
+				// Sealed like every other typed value (SaveDraftValuesAsync): a ProtectionRequired row packs its columns into its envelope, other rows
+				// pass through. Finalize runs this under the caller's grant, as CopyDraftToRevisionAsync seals the revision copies (null = the ambient
+				// grant's member); the hydrate that follows reveals it for the revision copy.
+				await _protection.ProtectValuesAsync(departmentId, new[] { row }, null, cancellationToken);
 				await _values.InsertAsync(row, cancellationToken, true);
 				written++;
 			}

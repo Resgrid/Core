@@ -192,23 +192,23 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature1" xml:space="preserve">
-    <value>Exponeringslogg för cancerframkallande ämnen, blodburna smittämnen, farliga ämnen och kritiska händelser, med förslag efter ett flaggat larm</value>
+    <value>Uppgifter för personer, roller, grupper och enheter, med verifiering, återkommande uppgifter, eskalering och uppgifter från misslyckade kontroller, rapporter och larm</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature2" xml:space="preserve">
-    <value>Exponeringsärenden med ett arbetsflöde för den utsedda ansvariga och uppföljning efter exponering</value>
+    <value>Chefsgranskning av checklistor, verifiering av uppgifter och skiftloggar i en inkorg Mina granskningar</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature3" xml:space="preserve">
-    <value>Skador med tjänstestatus, återgång i tjänst och export av skaderegistret</value>
+    <value>Skiftloggar med automatisk aktivitetssammanfattning och signerad överlämning mellan skift</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature4" xml:space="preserve">
-    <value>Medicinska friskrivningar med begränsningsstatus och välmåenderoller som din organisation namnger</value>
+    <value>Exponeringslogg och exponeringsärenden med ett flöde för utsedd ansvarig och uppföljning efter exponering</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature5" xml:space="preserve">
-    <value>Platser bara för de medlemmar du slår på; registren går fortfarande att läsa om du slutar</value>
+    <value>Skador, återgång i tjänst och medicinska godkännanden med begränsningar, samt hälsoroller som er organisation namnger</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProNote" xml:space="preserve">
@@ -314,5 +314,8 @@
   <data name="WorkforceProSeatsBilling" xml:space="preserve">
     <value>Köp eller ändra paket</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature6" xml:space="preserve">
+    <value>Platser bara för de medlemmar du slår på; registren går fortfarande att läsa om du slutar</value>
   </data>
 </root>

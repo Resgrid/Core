@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model;
 using Resgrid.Model.DepartmentTasks;
@@ -31,11 +32,13 @@ namespace Resgrid.Services
 			var until = DateTime.SpecifyKind(query.UntilUtc, DateTimeKind.Utc);
 			if (from.Year < 2000 || until <= from || (until - from).TotalDays > ReportMaxDays) throw Fail(400, "InvalidRange");
 
-			var rows = (await _rows.TasksForReportAsync(ctx.DepartmentId, from, until, ReportCap + 1)) ?? new List<DepartmentTask>();
-			var report = new DepartmentTaskReport { FromUtc = from, UntilUtc = until, GroupBy = query.GroupBy, Truncated = rows.Count > ReportCap };
+			// A locked manager's scope is applied in the query, before the cap, so other groups' rows neither crowd the manager's out nor mark the
+			// report truncated; Truncated means more in-scope tasks matched than the report reads.
 			var scope = await BoardScopeAsync(ctx);
-			var scoped = new HashSet<(int, string)>(scope ?? new List<(int Kind, string Id)>());
-			var tasks = rows.Take(ReportCap).Where(t => t != null && t.DepartmentId == ctx.DepartmentId && (scope == null || scoped.Contains((t.AudienceKind, t.AudienceId)))).ToList();
+			var rows = scope != null && scope.Count == 0 ? new List<DepartmentTask>()
+				: (await _rows.TasksForReportAsync(ctx.DepartmentId, from, until, scope, ReportCap + 1)) ?? new List<DepartmentTask>();
+			var report = new DepartmentTaskReport { FromUtc = from, UntilUtc = until, GroupBy = query.GroupBy, Truncated = rows.Count > ReportCap };
+			var tasks = rows.Take(ReportCap).Where(t => t != null && t.DepartmentId == ctx.DepartmentId && (scope == null || ContainsAudience(scope, (t.AudienceKind, t.AudienceId)))).ToList();
 			foreach (var task in tasks) task.Content = null; // never selected; belt and braces for any store that returns it
 
 			var labels = await LabelsAsync(ctx.DepartmentId, tasks.Concat(tasks.Where(t => !string.IsNullOrWhiteSpace(t.CompletedByUserId))
@@ -100,20 +103,26 @@ namespace Resgrid.Services
 
 		// ---------------------------------------------------------------- Admin Assist evidence
 
-		public async Task<DepartmentTaskAssistEvidence> GetAssistEvidenceAsync(DepartmentTaskActor actor)
+		/// <summary>The two counts over the whole department (database counts, never a capped sample), so a Known zero is a real zero.</summary>
+		public async Task<DepartmentTaskAssistEvidence> GetAssistEvidenceAsync(DepartmentTaskActor actor, CancellationToken cancellationToken = default)
 		{
 			var ctx = await ReadGateAsync(actor);
 			if (!ctx.IsAdmin && !ctx.HasPermission) throw Fail(403, "PermissionRequired");
+			cancellationToken.ThrowIfCancellationRequested();
 			var evidence = new DepartmentTaskAssistEvidence();
-			var (overdue, _) = await _rows.QueryTasksAsync(ctx.DepartmentId, OpenWork, null, null, null, false, null, Now, 0, MemoryCap);
+			// Overdue open work per owner: an unclaimed shared task (no owner) or one whose owner is no longer an active member has nobody.
+			var owners = await _rows.TaskOwnerCountsAsync(ctx.DepartmentId, new DepartmentTaskRowQuery { States = OpenWork, DueBefore = Now }, cancellationToken)
+				?? new List<DepartmentTaskOwnerCount>();
+			cancellationToken.ThrowIfCancellationRequested();
 			var active = await ActiveMembersAsync(ctx.DepartmentId);
-			evidence.OverdueWithoutOwner = (overdue ?? new List<DepartmentTask>()).Count(t => OwnerOf(t) is { } owner ? !active.Contains(owner) : IsShared(t));
-			var corrective = (await _rows.ListAsync<DepartmentTask>(ctx.DepartmentId,
-				new { SourceKind = new[] { (int)DepartmentTaskSourceKinds.ChecklistItem, (int)DepartmentTaskSourceKinds.InspectionViolation } }, 0, MemoryCap, newestFirst: true))
-				?? new List<DepartmentTask>();
-			var used = new HashSet<string>(corrective.Select(t => t.CategoryId).Where(c => !string.IsNullOrWhiteSpace(c)), StringComparer.OrdinalIgnoreCase);
-			evidence.CorrectiveCategoriesWithoutVerification = ((await _rows.ListAsync<DepartmentTaskCategory>(ctx.DepartmentId, null, 0, 500)) ?? new List<DepartmentTaskCategory>())
-				.Count(c => used.Contains(c.Id) && !c.IsArchived && !c.RequiresVerification);
+			evidence.OverdueWithoutOwner = owners.Where(o => !string.IsNullOrWhiteSpace(o.OwnerUserId) ? !active.Contains(o.OwnerUserId) : o.Shared).Sum(o => o.Count);
+			// Every category a corrective source (failed checklist item, inspection violation) used, against the whole category inventory.
+			var used = new HashSet<string>(((await _rows.TaskCategoryIdsAsync(ctx.DepartmentId,
+				new[] { (int)DepartmentTaskSourceKinds.ChecklistItem, (int)DepartmentTaskSourceKinds.InspectionViolation }, cancellationToken)) ?? new List<string>())
+				.Where(c => !string.IsNullOrWhiteSpace(c)), StringComparer.OrdinalIgnoreCase);
+			cancellationToken.ThrowIfCancellationRequested();
+			evidence.CorrectiveCategoriesWithoutVerification = used.Count == 0 ? 0
+				: (await AllCategoriesAsync(ctx.DepartmentId)).Count(c => used.Contains(c.Id) && !c.IsArchived && !c.RequiresVerification);
 			return evidence;
 		}
 	}
@@ -124,15 +133,18 @@ namespace Resgrid.Services
 		public const string CsvContentType = "text/csv";
 		public const string XlsxContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-		/// <summary>The data rows (the groups then the total): label, created, due, completed, on time, late, overdue, cancelled, average hours.</summary>
-		public static IEnumerable<string[]> Rows(DepartmentTaskReport report) =>
-			(report?.Rows ?? new List<DepartmentTaskReportRow>()).Concat(report?.Total == null ? Enumerable.Empty<DepartmentTaskReportRow>() : new[] { report.Total }).Select(r => new[]
+		/// <summary>The data rows (the groups then the total): label, created, due, completed, on time, late, overdue, cancelled, average hours. Numbers are
+		/// invariant (the CSV and Excel data) unless a display <paramref name="culture"/> is given (the PDF shows the reader's decimal separator).</summary>
+		public static IEnumerable<string[]> Rows(DepartmentTaskReport report, CultureInfo culture = null)
+		{
+			var format = culture ?? CultureInfo.InvariantCulture;
+			string Number(int value) => value.ToString(format);
+			return (report?.Rows ?? new List<DepartmentTaskReportRow>()).Concat(report?.Total == null ? Enumerable.Empty<DepartmentTaskReportRow>() : new[] { report.Total }).Select(r => new[]
 			{
 				r.Label ?? string.Empty, Number(r.Created), Number(r.Due), Number(r.Completed), Number(r.CompletedOnTime), Number(r.CompletedLate), Number(r.Overdue), Number(r.Cancelled),
-				r.AverageHoursToComplete?.ToString("0.0", CultureInfo.InvariantCulture) ?? string.Empty
+				r.AverageHoursToComplete?.ToString("0.0", format) ?? string.Empty
 			});
-
-		private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+		}
 
 		public static byte[] Csv(IReadOnlyList<string> headers, IEnumerable<string[]> rows)
 		{

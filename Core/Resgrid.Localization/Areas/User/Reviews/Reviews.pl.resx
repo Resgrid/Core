@@ -100,6 +100,8 @@
   <data name="SelectRow" xml:space="preserve"><value>Zaznacz {0}</value></data>
   <data name="SeparationNote" xml:space="preserve"><value>To Ty przesłałeś to wypełnienie, więc przegląda je ktoś inny.</value></data>
   <data name="ShowAll" xml:space="preserve"><value>Pokaż wszystko</value></data>
+  <data name="ShowAllGrading" xml:space="preserve"><value>Pokaż wszystkie oceny do sprawdzenia</value></data>
+  <data name="ShowAllTrainingHours" xml:space="preserve"><value>Pokaż wszystkie godziny szkoleń</value></data>
   <data name="ShowingFirst" xml:space="preserve"><value>Wyświetlono {0} z {1}.</value></data>
   <data name="SignatureLabel" xml:space="preserve"><value>Podpis zatwierdzenia</value></data>
   <data name="SignatureLevel0" xml:space="preserve"><value>Brak</value></data>

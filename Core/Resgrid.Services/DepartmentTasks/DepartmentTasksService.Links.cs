@@ -173,6 +173,15 @@ namespace Resgrid.Services
 			return (aggregate, section, row);
 		}
 
+		/// <summary>
+		/// The one stored spelling of a Records row reference, whichever form the caller used (a repeating row's RowKey or its GroupId, any id
+		/// casing): the record's id, the schema's section key and the row's RowKey (its GroupId when it has none), the form the Records page builds
+		/// to look its row's tasks up (RecordTaskReferencesView.RowRef). Every path that stores a RecordRow source uses this.
+		/// </summary>
+		private static string CanonicalRecordRowRef(RecordAggregate aggregate, RecordSectionSchema section, RecordValueRow row, string sourceRef) =>
+			DepartmentTaskRules.RecordRowSourceRef(aggregate.Record.RmsOperationalRecordId, section.Key, section.Repeating ? row.RowKey ?? row.GroupId : ScalarRowKey)
+			?? sourceRef?.Trim();
+
 		private static string RecordReference(RecordAggregate aggregate) =>
 			!string.IsNullOrWhiteSpace(aggregate.Record.RecordNumber) ? aggregate.Record.RecordNumber.Trim()
 			: !string.IsNullOrWhiteSpace(aggregate.Record.DraftReference) ? aggregate.Record.DraftReference.Trim() : aggregate.Record.RmsOperationalRecordId;
@@ -222,7 +231,7 @@ namespace Resgrid.Services
 
 			return new DepartmentTaskSourceDraft
 			{
-				SourceKind = (int)DepartmentTaskSourceKinds.RecordRow, SourceRef = sourceRef.Trim(), SourceLabel = RecordRowLabel(aggregate, section, row), Title = title, DueOn = due,
+				SourceKind = (int)DepartmentTaskSourceKinds.RecordRow, SourceRef = CanonicalRecordRowRef(aggregate, section, row, sourceRef), SourceLabel = RecordRowLabel(aggregate, section, row), Title = title, DueOn = due,
 				OwnerUserId = owner
 			};
 		}
@@ -283,13 +292,17 @@ namespace Resgrid.Services
 			try { ctx = await ReadGateAsync(actor); }
 			catch (DepartmentTaskException) { return new List<DepartmentTaskCalendarEntry>(); }
 			var rows = new Dictionary<string, DepartmentTask>(StringComparer.Ordinal);
-			foreach (var task in (await _rows.QueryTasksAsync(ctx.DepartmentId, OpenWork, new[] { ((int)DepartmentTaskAudienceKinds.Person, ctx.UserId) }, null, null, false, null, until, 0, MemoryCap)).Items)
-				rows[task.Id] = task;
-			foreach (var task in (await _rows.QueryTasksAsync(ctx.DepartmentId, OpenWork, null, ctx.UserId, null, false, null, until, 0, MemoryCap)).Items)
-				rows[task.Id] = task;
-			if (ctx.SharedAudiences.Count > 0)
-				foreach (var task in (await _rows.QueryTasksAsync(ctx.DepartmentId, OpenWork, ctx.SharedAudiences, null, null, true, null, until, 0, MemoryCap)).Items)
+			// Both bounds go to the repository, so open tasks due before the range never fill a read ahead of the range's own tasks.
+			async Task Add(DepartmentTaskRowQuery query)
+			{
+				query.States = OpenWork; query.DueFrom = from; query.DueBefore = until;
+				foreach (var task in (await _rows.QueryTasksAsync(ctx.DepartmentId, query, 0, MemoryCap)).Items ?? new List<DepartmentTask>())
 					rows[task.Id] = task;
+			}
+			await Add(new DepartmentTaskRowQuery { Audiences = new[] { ((int)DepartmentTaskAudienceKinds.Person, ctx.UserId) } });
+			await Add(new DepartmentTaskRowQuery { ClaimedBy = ctx.UserId });
+			if (ctx.SharedAudiences.Count > 0)
+				await Add(new DepartmentTaskRowQuery { Audiences = ctx.SharedAudiences, UnclaimedOnly = true });
 			var now = Now;
 			return rows.Values.Where(t => t.DepartmentId == ctx.DepartmentId && t.DueOn.HasValue && t.DueOn.Value >= from && t.DueOn.Value < until)
 				.OrderBy(t => t.DueOn).ThenBy(t => t.DisplayNumber, StringComparer.Ordinal)

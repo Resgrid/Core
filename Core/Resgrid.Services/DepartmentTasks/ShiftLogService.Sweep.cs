@@ -36,7 +36,7 @@ namespace Resgrid.Services
 			if (departmentId <= 0) return result;
 			var access = await WorkforceProAsync(departmentId);
 			if (!access.Licensed || !await FlagAsync(departmentId)) return result;
-			var anchors = (await _rows.ListAsync<ShiftLogAnchor>(departmentId, new { IsActive = true }, 0, 500)) ?? new List<ShiftLogAnchor>();
+			var anchors = (await _rows.ListAsync<ShiftLogAnchor>(departmentId, new { IsActive = true }, 0, MaxAnchors)) ?? new List<ShiftLogAnchor>();
 			if (anchors.Count == 0) return result;
 			var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
 			var now = Now;
@@ -48,7 +48,8 @@ namespace Resgrid.Services
 					foreach (var window in await CurrentWindowsAsync(department, anchor, now))
 					{
 						if (!ShiftLogRules.SweepMayOpen(window.Window, now, anchor.OpensFromUtc)) continue;
-						var (opened, _) = await OpenWindowAsync(access, department, anchor, window, null);
+						var (opened, link) = await OpenWindowAsync(access, department, anchor, window, null);
+						if (link == null) { result.Skipped++; break; } // the anchor changed since it was read: the next sweep resolves it again
 						if (opened) result.Opened++; else result.AlreadyOpen++;
 					}
 				}
@@ -73,12 +74,14 @@ namespace Resgrid.Services
 			var window = (await CurrentWindowsAsync(ctx.Department, anchor, now)).Where(w => w.Window.Contains(now) && w.Window.StartUtc >= anchor.OpensFromUtc)
 				.OrderBy(w => w.Window.StartUtc).FirstOrDefault() ?? throw Fail(409, "NoCurrentWindow");
 			var (_, link) = await OpenWindowAsync(ctx.Access, ctx.Department, anchor, window, ctx.UserId);
+			if (link == null) throw Fail(409, "Conflict"); // an administrator changed the anchor meanwhile
 			return await DetailAsync(ctx, link, anchor);
 		}
 
 		/// <summary>
 		/// Opens one anchor window: the link row (once, under the lock; a unique-key loss to a concurrent sweep reads the winner) and its record.
-		/// Returns whether this call opened it.
+		/// Returns whether this call opened it; the link is null when the anchor changed (switched off, reshaped or deleted) after it was read
+		/// and before the lock: nothing opens from the configuration it no longer has.
 		/// </summary>
 		private async Task<(bool Opened, ShiftLogLink Link)> OpenWindowAsync(WorkforceProAccess access, Department department, ShiftLogAnchor anchor, AnchorWindow window, string actorUserId)
 		{
@@ -92,6 +95,10 @@ namespace Resgrid.Services
 				{
 					var existing = (await _rows.ListAsync<ShiftLogLink>(departmentId, new { AnchorId = anchor.Id, WindowStartUtc = start }, 0, 1))?.FirstOrDefault();
 					if (existing != null) return existing;
+					// The anchor again, under the lock that SaveAnchorAsync writes under: an edit since the read (any edit bumps its revision) skips
+					// this window; an unchanged active anchor opens it.
+					var current = await AnchorRowAsync(departmentId, anchor.Id);
+					if (current == null || !current.IsActive || current.Revision != anchor.Revision) return null;
 					var now = Now;
 					var row = new ShiftLogLink
 					{
@@ -111,24 +118,53 @@ namespace Resgrid.Services
 				link = (await _rows.ListAsync<ShiftLogLink>(departmentId, new { AnchorId = anchor.Id, WindowStartUtc = start }, 0, 1))?.FirstOrDefault();
 				if (link == null) throw;
 			}
+			if (link == null) return (false, null);
 
-			if (!created)
-			{
-				// A link whose record is missing (a failed create) gets it now; the record id is the window's, so this converges.
-				if ((await _records.GetProjectionsByIdsAsync(departmentId, new[] { link.RecordId }))?.Any() != true)
-					await EnsureRecordAsync(department, link, anchor, window.ShiftName);
-				return (false, link);
-			}
-			await EnsureRecordAsync(department, link, anchor, window.ShiftName);
-			Publish(access, Workflow(link, anchor, ShiftLogWorkflowChanges.Opened, 0, 0));
-			return (true, link);
+			// A new link, or one whose record is missing (the draft create failed after the link committed): the record is made now under the
+			// window's record id (so this converges), and the Opened event goes out once, from whichever call makes the log usable.
+			if (created || (await _records.GetProjectionsByIdsAsync(departmentId, new[] { link.RecordId }))?.Any() != true)
+				(_, link) = await RepairRecordAsync(access, department, link, anchor, window.ShiftName, created);
+			return (created, link);
 		}
 
-		/// <summary>The link's Records draft, created under its deterministic id when missing (a concurrent create converges on one record).</summary>
-		private async Task<RecordAggregate> EnsureRecordAsync(Department department, ShiftLogLink link, ShiftLogAnchor anchor, string shiftName)
+		/// <summary>
+		/// The link's Records draft, made when missing, and the log's Opened event (F14), raised once when the log becomes usable: by the call that
+		/// created the link, or, when the draft create failed after the link committed, by the call that later makes the draft (a sweep re-run,
+		/// the log page, the other worker host). A link whose record exists and that this call did not create has nothing to repair (its event
+		/// went out with it). A link without its record is never written otherwise, so its revision as read is the claim: a conditional bump of
+		/// it under the lock decides the one caller that publishes when several make the same draft at once.
+		/// </summary>
+		private async Task<(RecordAggregate Record, ShiftLogLink Link)> RepairRecordAsync(WorkforceProAccess access, Department department, ShiftLogLink link, ShiftLogAnchor anchor, string shiftName,
+			bool linkCreated)
 		{
 			var existing = await RecordOrNullAsync(link.DepartmentId, link.RecordId);
-			if (existing != null) return existing;
+			if (existing != null && !linkCreated) return (existing, link);
+			var aggregate = existing ?? await CreateRecordAsync(department, link, anchor, shiftName);
+			if (aggregate == null) return (null, link);
+			ShiftLogLink claimed = null;
+			try
+			{
+				claimed = await WriteAsync(link.DepartmentId, async after =>
+				{
+					var row = await _rows.GetAsync<ShiftLogLink>(link.DepartmentId, link.Id);
+					if (row == null || row.DepartmentId != link.DepartmentId || row.Revision != link.Revision) return null;
+					await SaveLinkAsync(row);
+					after.Add(() => { Publish(access, Workflow(row, anchor, ShiftLogWorkflowChanges.Opened, 0, 0)); return Task.CompletedTask; });
+					return row;
+				});
+			}
+			catch (ShiftLogException ex) when (ex.StatusCode == 409) { claimed = null; } // another caller claimed it
+			catch (Exception ex) when (ex is not OperationCanceledException)
+			{
+				// The log is usable (its record exists); only the event's claim failed, and an unclaimed event is never raised (no double Opened).
+				Framework.Logging.LogException(ex, $"The Opened event of shift log {link.Id} could not be claimed.");
+			}
+			return (aggregate, claimed ?? await _rows.GetAsync<ShiftLogLink>(link.DepartmentId, link.Id) ?? link);
+		}
+
+		/// <summary>Creates the link's Records draft under its deterministic id (a concurrent create of the same id converges on one record).</summary>
+		private async Task<RecordAggregate> CreateRecordAsync(Department department, ShiftLogLink link, ShiftLogAnchor anchor, string shiftName)
+		{
 			var writer = WriterOf(department);
 			var version = await _definitions.GetCurrentPublishedAsync(link.DepartmentId, ShiftLogRules.DefinitionKey) ?? throw Fail(409, "RecordsDefinitionUnavailable");
 			if (shiftName == null && link.ShiftId.HasValue)
@@ -208,8 +244,10 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// The next window's crew for the same anchor (who acknowledges the handover): the next log's roster when it is open, otherwise the
-		/// crew the resolver gives for the anchor's next window. Empty when there is none or it cannot be read.
+		/// The next window's crew for the same anchor (who acknowledges the handover): the immediate successor window, then its log's roster when
+		/// that window was opened and the crew the schedule gives for it otherwise. A later log is the successor only when no scheduled window
+		/// comes before it: a window that was scheduled but never opened (W2) keeps its own crew, never the crew of the log after it (W3).
+		/// Empty when there is none or it cannot be read.
 		/// </summary>
 		private async Task<List<string>> NextCrewAsync(Department department, ShiftLogLink link, ShiftLogAnchor anchor)
 		{
@@ -217,15 +255,33 @@ namespace Resgrid.Services
 			{
 				var later = ((await _rows.ListAsync<ShiftLogLink>(link.DepartmentId, new { AnchorId = link.AnchorId }, 0, 20, true)) ?? new List<ShiftLogLink>())
 					.Where(l => l.WindowStartUtc > link.WindowStartUtc).OrderBy(l => l.WindowStartUtc).FirstOrDefault();
-				if (later != null) return later.RosterUserIds;
-				if (anchor == null) return new List<string>();
+				if (anchor == null) return later?.RosterUserIds ?? new List<string>();
 				var zone = ShiftLogRules.Zone(anchor.TimeZoneId ?? department?.TimeZone);
+
+				// The anchor's own next window after this log's start.
+				ShiftLogWindow successor = null;
+				List<string> scheduledCrew = null;
+				if (anchor.Kind == (int)ShiftLogAnchorKinds.DailyGroup && anchor.DailyStartMinute.HasValue)
+				{
+					successor = ShiftLogRules.DailyWindowAt(link.WindowEndUtc, anchor.DailyStartMinute.Value, zone);
+					if (successor.StartUtc <= link.WindowStartUtc) successor = ShiftLogRules.DailyWindowAt(successor.EndUtc, anchor.DailyStartMinute.Value, zone);
+				}
+				else if (anchor.Kind == (int)ShiftLogAnchorKinds.ShiftGroup && anchor.ShiftId.HasValue)
+				{
+					var localEnd = ShiftLogRules.ToLocal(link.WindowEndUtc, zone).Date;
+					var next = (await ShiftWindowsAsync(anchor, zone, localEnd.AddDays(-1), localEnd.AddDays(14)))
+						.Where(w => w.Window.StartUtc > link.WindowStartUtc).OrderBy(w => w.Window.StartUtc).FirstOrDefault();
+					successor = next?.Window;
+					scheduledCrew = next?.Crew;
+				}
+
+				if (successor == null || later != null && later.WindowStartUtc <= successor.StartUtc) return later?.RosterUserIds ?? new List<string>();
+				// The successor window comes first: its log's roster when it was opened (the newest-twenty read above may not reach it), its
+				// scheduled crew otherwise (a DailyGroup crew is the group's active members).
+				var opened = (await _rows.ListAsync<ShiftLogLink>(link.DepartmentId, new { AnchorId = link.AnchorId, WindowStartUtc = successor.StartUtc }, 0, 1))?.FirstOrDefault();
+				if (opened != null) return opened.RosterUserIds;
 				if (anchor.Kind == (int)ShiftLogAnchorKinds.DailyGroup) return await GroupCrewAsync(anchor.DepartmentId, anchor.GroupId);
-				if (anchor.Kind != (int)ShiftLogAnchorKinds.ShiftGroup || !anchor.ShiftId.HasValue) return new List<string>();
-				var localEnd = ShiftLogRules.ToLocal(link.WindowEndUtc, zone).Date;
-				var next = (await ShiftWindowsAsync(anchor, zone, localEnd.AddDays(-1), localEnd.AddDays(14)))
-					.Where(w => w.Window.StartUtc > link.WindowStartUtc).OrderBy(w => w.Window.StartUtc).FirstOrDefault();
-				return next?.Crew ?? new List<string>();
+				return scheduledCrew ?? new List<string>();
 			}
 			catch (Exception ex)
 			{

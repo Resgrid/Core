@@ -136,6 +136,16 @@ namespace Resgrid.Model.DepartmentTasks
 		public List<ReviewInboxItem> Items { get; set; } = new List<ReviewInboxItem>();
 		/// <summary>Link to the module's own full list when the lane shows only the first items.</summary>
 		public string MorePath { get; set; }
+		/// <summary>One link per queue when a lane merges several queues and more than one has items past those shown (the training lane: training
+		/// hours to review and assessment attempts to grade); <see cref="MorePath"/> is then empty.</summary>
+		public List<ReviewInboxMoreLink> MoreLinks { get; set; } = new List<ReviewInboxMoreLink>();
+	}
+
+	/// <summary>A lane continuation to one of its queues' own list; <see cref="Queue"/> names it for the link text.</summary>
+	public sealed class ReviewInboxMoreLink
+	{
+		public string Queue { get; set; }
+		public string Path { get; set; }
 	}
 
 	public sealed class ChecklistReviewPolicyInput

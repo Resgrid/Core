@@ -19,6 +19,7 @@
 			uploadData:{},
 			cropUrl:'',
 			cropData:{},
+			requestHeaders:{}, // sent with the upload and crop requests (e.g. the antiforgery token)
 			outputUrlId:'',
 			//styles
 			imgEyecandy:true,
@@ -237,6 +238,7 @@
 					$.ajax({
 						url: that.options.uploadUrl,
 						data: formData,
+						headers: that.options.requestHeaders,
 						context: document.body,
 						cache: false,
 						contentType: false,
@@ -654,6 +656,11 @@
 
 				XHR.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
 				XHR.setRequestHeader('Content-Length', urlEncodedData.length);
+				for (var header in that.options.requestHeaders) {
+					if (that.options.requestHeaders.hasOwnProperty(header)) {
+						XHR.setRequestHeader(header, that.options.requestHeaders[header]);
+					}
+				}
 
 				XHR.send(urlEncodedData);
 				
@@ -694,6 +701,7 @@
 				$.ajax({
 					url: that.options.cropUrl,
 					data: JSON.stringify(formData),//formData.serializeArray().reduce(function(a, x) { a[x.name] = x.value; return a; }, {}),
+					headers: that.options.requestHeaders,
 					context: document.body,
 					cache: false,
 					//contentType: false,

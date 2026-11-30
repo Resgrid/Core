@@ -9,13 +9,14 @@ using Resgrid.Model.DepartmentTasks;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Repositories.Connection;
 using Resgrid.Model.Repositories.Queries;
+using Resgrid.Model.WorkOrders;
 using Resgrid.Repositories.DataRepository.Configs;
 
 namespace Resgrid.Repositories.DataRepository
 {
 	/// <summary>
 	/// The shift log sweep's cross-department work list (M0430 ShiftLogAnchors, IX_ShiftLogAnchors_IsActive_DepartmentId) and the review queue
-	/// of finalized, unreviewed links. The member-id columns are citext on PostgreSQL (WorkforceRowRepository's list), so the not-equal test
+	/// of finalized, unreviewed links, plus the activity digest's work orders closed in a window (by closing time). The member-id columns are citext on PostgreSQL (WorkforceRowRepository's list), so the not-equal test
 	/// casts its parameter the same way.
 	/// </summary>
 	public sealed class ShiftLogRepository : RmsRepositoryBase<DepartmentTask>, IShiftLogRepository
@@ -70,6 +71,31 @@ namespace Resgrid.Repositories.DataRepository
 			parameters.Add("Skip", 0); parameters.Add("Take", Math.Clamp(take, 1, MaxPage));
 			var sql = $"SELECT {Cols(LinkColumns)} FROM {Tbl("ShiftLogLinks")} WHERE {where} ORDER BY {Col("FinalizedOn")} ASC, {Col("Id")} ASC {Paging()}";
 			return ((await QueryAsync<ShiftLogLink>(sql, parameters)).ToList(), total);
+		}
+
+		public async Task<(List<WorkOrder> Items, int Total)> ClosedWorkOrdersAsync(int departmentId, int groupId, IReadOnlyCollection<int> unitIds, DateTime fromUtc, DateTime untilUtc, int take)
+		{
+			if (untilUtc <= fromUtc) return (new List<WorkOrder>(), 0);
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Closed", (int)WorkOrderStatus.Closed);
+			parameters.Add("GroupId", groupId);
+			parameters.Add("From", DatabaseTimestamp(fromUtc), System.Data.DbType.DateTime2);
+			parameters.Add("Until", DatabaseTimestamp(untilUtc), System.Data.DbType.DateTime2);
+			var units = (unitIds ?? Array.Empty<int>()).Distinct().ToArray();
+			var target = $"{Col("TargetGroupId")} = {P}GroupId";
+			if (units.Length > 0)
+			{
+				parameters.Add("Units", InListValue(units));
+				target = $"({target} OR {InList("TargetUnitId", "Units")})";
+			}
+			// Live orders only (IsDeleted, as the work-order list reads them); the department filter leads, like every work-order read.
+			var where = $"{Col("DepartmentId")} = {P}DepartmentId AND {Col("IsDeleted")} = {(IsPostgres ? "false" : "0")} AND {Col("Status")} = {P}Closed " +
+				$"AND {Col("ClosedOn")} IS NOT NULL AND {Col("ClosedOn")} >= {P}From AND {Col("ClosedOn")} < {P}Until AND {target}";
+			parameters.Add("Skip", 0); parameters.Add("Take", Math.Clamp(take, 1, MaxPage));
+			var rows = (await QueryAsync<WorkOrder>($"SELECT {Cols("Id", "DepartmentId", "ClosedOn")} FROM {Tbl("WorkOrders")} WHERE {where} ORDER BY {Col("ClosedOn")} ASC, {Col("Id")} ASC {Paging()}", parameters)).ToList();
+			var total = rows.Count < Math.Clamp(take, 1, MaxPage) ? rows.Count : await ScalarAsync<int>($"SELECT COUNT(1) FROM {Tbl("WorkOrders")} WHERE {where}", parameters);
+			return (rows, total);
 		}
 	}
 }

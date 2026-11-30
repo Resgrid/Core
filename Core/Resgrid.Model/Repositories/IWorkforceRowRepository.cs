@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model.DepartmentTasks;
 
@@ -25,6 +27,10 @@ namespace Resgrid.Model.Repositories
 		/// <summary>Serializes a department's Workforce Pro writes inside the caller's transaction.</summary>
 		Task LockDepartmentAsync(int departmentId);
 
+		/// <summary><see cref="LockDepartmentAsync(int)"/> whose wait for the lock stops when <paramref name="cancellationToken"/> is cancelled (the
+		/// caller's transaction is then discarded). The default body keeps test doubles compiling.</summary>
+		Task LockDepartmentAsync(int departmentId, CancellationToken cancellationToken) => LockDepartmentAsync(departmentId);
+
 		/// <summary>
 		/// Tasks for list pages, soonest due first (no due date last), then newest created: open work (Open, InProgress, Blocked) and Done when
 		/// <paramref name="states"/> is null. <paramref name="audiences"/> limits to (AudienceKind, AudienceId) pairs; <paramref name="claimedBy"/>
@@ -34,8 +40,38 @@ namespace Resgrid.Model.Repositories
 			IReadOnlyCollection<(int Kind, string Id)> audiences, string claimedBy, string createdBy, bool unclaimedOnly, string categoryId,
 			DateTime? dueBefore, int skip, int take);
 
+		/// <summary>
+		/// The list above with every <see cref="DepartmentTaskRowQuery"/> filter applied in the database before the count and the page, so the total
+		/// and every page describe the whole matching set. The default body keeps test doubles compiling: it serves the positional filters only.
+		/// </summary>
+		Task<(List<DepartmentTask> Items, int Total)> QueryTasksAsync(int departmentId, DepartmentTaskRowQuery query, int skip, int take, CancellationToken cancellationToken = default)
+		{
+			query ??= new DepartmentTaskRowQuery();
+			if (query.HasExtendedFilters) throw new NotSupportedException("This task store does not implement the extended task filters.");
+			return QueryTasksAsync(departmentId, query.States, query.Audiences, query.ClaimedBy, query.CreatedBy, query.UnclaimedOnly, query.CategoryId, query.DueBefore, skip, take);
+		}
+
+		/// <summary>The query's tasks counted per owner (the claimer, else the Person audience; null for an unclaimed shared task): one row per
+		/// owner, never a page of tasks, so a tile counts the whole set.</summary>
+		Task<List<DepartmentTaskOwnerCount>> TaskOwnerCountsAsync(int departmentId, DepartmentTaskRowQuery query, CancellationToken cancellationToken = default) =>
+			throw new NotSupportedException("This task store does not count owners.");
+
+		/// <summary>The distinct categories of the department's tasks opened from <paramref name="sourceKinds"/>.</summary>
+		Task<List<string>> TaskCategoryIdsAsync(int departmentId, IReadOnlyCollection<int> sourceKinds, CancellationToken cancellationToken = default) =>
+			throw new NotSupportedException("This task store does not list task categories.");
+
 		/// <summary>Open tasks with a due date on or before <paramref name="horizon"/> (the sweep's work list for one department).</summary>
 		Task<List<DepartmentTask>> DueTasksAsync(int departmentId, DateTime horizon, int take = 1000);
+
+		/// <summary>One page of <see cref="DueTasksAsync"/> in its (DueOn, Id) order, after the key of the previous page's last task (both null for
+		/// the first page), so a sweep reaches every open due task however many there are. The default body keeps test doubles compiling.</summary>
+		async Task<List<DepartmentTask>> DueTasksPageAsync(int departmentId, DateTime horizon, DateTime? afterDueOn, string afterId, int take, CancellationToken cancellationToken = default)
+		{
+			var rows = await DueTasksAsync(departmentId, horizon, 5000) ?? new List<DepartmentTask>();
+			return rows.Where(t => t?.DueOn != null && (!afterDueOn.HasValue || afterId == null || t.DueOn.Value > afterDueOn.Value
+					|| t.DueOn.Value == afterDueOn.Value && string.CompareOrdinal(t.Id, afterId) > 0))
+				.OrderBy(t => t.DueOn.Value).ThenBy(t => t.Id, StringComparer.Ordinal).Take(take).ToList();
+		}
 
 		/// <summary>Departments with an open task due on or before <paramref name="horizon"/>, after <paramref name="afterDepartmentId"/>.</summary>
 		Task<List<int>> DepartmentsWithDueTasksAsync(DateTime horizon, int afterDepartmentId, int take = 500);
@@ -43,7 +79,7 @@ namespace Resgrid.Model.Repositories
 		/// <summary>The next task number in the department's numbering year (call under the department lock).</summary>
 		Task<int> NextTaskNumberAsync(int departmentId, int year);
 
-		/// <summary>Event rows of one task, oldest first.</summary>
+		/// <summary>The newest <paramref name="take"/> event rows of one task, returned oldest first (a long timeline shows its latest entries).</summary>
 		Task<List<DepartmentTaskEvent>> EventsForTaskAsync(int departmentId, string taskId, int take = 1000);
 
 		/// <summary>For the sweep: (TaskId, Kind, Step) already recorded for the given tasks, so each reminder or rung is sent once.</summary>
@@ -76,6 +112,16 @@ namespace Resgrid.Model.Repositories
 			Task.FromResult(new List<(DateTime Day, string StartTime, string EndTime, int? Hours)>());
 
 		Task<bool> ShiftExistsAsync(int departmentId, int shiftId) => Task.FromResult(false);
+
+		/// <summary>The report's tasks within <paramref name="audiences"/> (null: the whole department), the scope applied before the
+		/// <paramref name="take"/> limit. The default body keeps test doubles compiling (it filters the unscoped read).</summary>
+		async Task<List<DepartmentTask>> TasksForReportAsync(int departmentId, DateTime fromUtc, DateTime untilUtc, IReadOnlyCollection<(int Kind, string Id)> audiences, int take,
+			CancellationToken cancellationToken = default)
+		{
+			var rows = await TasksForReportAsync(departmentId, fromUtc, untilUtc, audiences == null ? take : int.MaxValue) ?? new List<DepartmentTask>();
+			return audiences == null ? rows
+				: rows.Where(t => t != null && audiences.Any(a => a.Kind == t.AudienceKind && string.Equals(a.Id, t.AudienceId, StringComparison.OrdinalIgnoreCase))).Take(take).ToList();
+		}
 
 		/// <summary>The report's tasks: created, due or completed in [from, until), without Content, at most <paramref name="take"/>.</summary>
 		Task<List<DepartmentTask>> TasksForReportAsync(int departmentId, DateTime fromUtc, DateTime untilUtc, int take) => Task.FromResult(new List<DepartmentTask>());

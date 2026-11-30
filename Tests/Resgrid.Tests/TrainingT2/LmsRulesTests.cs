@@ -30,7 +30,7 @@ namespace Resgrid.Tests.TrainingT2
 			// (the add-on card, the seat switch); they are not course types and carry no course data.
 			"ILmsAddonLapsesRepository", "ILmsAddonStatesRepository", "ILmsBillingService", "ILmsMemberSeatsRepository", "ILmsReactivationService",
 			"ILmsSeatService", "LmsAddonLapse", "LmsAddonState", "LmsBillingCheckout", "LmsBillingStatus", "LmsDueItem", "LmsLapseReasons",
-			"LmsLapseRebase", "LmsMemberSeat", "LmsPackChangeResult", "LmsPackPricing", "LmsRebasedDue", "LmsSeatBulkResult",
+			"LmsLapseRebase", "LmsMemberSeat", "LmsPackChangeResult", "LmsRebasedDue", "LmsSeatBulkResult",
 			"LmsSeatChangeResult", "LmsSeatOutcomes", "LmsSeatRules", "LmsSeatSummary", "LmsSubscriptionSnapshot", "LmsSubscriptionStates",
 			// Round 10 A3: sponsored seats (T5 item 2a) are the seat ledger seen from the paying side. The set, link and sponsorship screens use them
 			// (who pays, how many seats); they carry no course data, and course copies stay behind ILmsCourseService in the Lms-named source.

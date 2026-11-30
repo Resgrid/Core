@@ -199,11 +199,10 @@ namespace Resgrid.Tests.Web.User
 		[TestCase(PlanAddonTypes.EnhancedAi, 95, 145)]
 		[TestCase(PlanAddonTypes.IncidentBackOffice, 250, 350)]
 		[TestCase(PlanAddonTypes.DedicatedNumber, 15, 20)]
-		[TestCase(PlanAddonTypes.Lms, 79, 99)]
-		[TestCase(PlanAddonTypes.WorkforcePro, 119, 139)]
 		public void Prices_match_the_public_pricing_page(PlanAddonTypes type, int usd, int eur)
 		{
-			// resgrid.com/pricing (int-Public src/components/billing/region.ts): USD through Stripe, EUR through Paddle.
+			// resgrid.com/pricing (int-Public src/components/billing/region.ts): USD through Stripe, EUR through Paddle. The pack add-ons
+			// (the LMS, Workforce Pro) are priced by the Billing API alone (int-CommonApis pricing tests; LmsBilling.PackPricingTests guards Core).
 			var addon = AddonCatalog.Get(type);
 			addon.StripeAmount().Should().Be(usd);
 			addon.PaddleAmount().Should().Be(eur);

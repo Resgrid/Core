@@ -23,7 +23,7 @@ namespace Resgrid.Tests.Services
 	/// digest, and a module whose gate is off at compute time is left out.
 	/// </summary>
 	[TestFixture]
-	public class ShiftLogDigestServiceTests
+	public partial class ShiftLogDigestServiceTests
 	{
 		private const int Dept = 31;
 		private const int GroupId = 4;
@@ -44,6 +44,8 @@ namespace Resgrid.Tests.Services
 		private Mock<ILmsAccessService> _lms;
 		private Mock<ILmsClassService> _classes;
 		private Mock<IInventoryService> _inventory;
+		private ShiftLogStore _store;
+		private Mock<IDepartmentTasksService> _tasks;
 		private ShiftLogDigestService _sut;
 		private ShiftLogLink _link;
 
@@ -68,6 +70,7 @@ namespace Resgrid.Tests.Services
 			_workforcePro.Setup(w => w.GetAccessAsync(Dept)).ReturnsAsync(new WorkforceProAccess { DepartmentId = Dept, Offered = true, State = WorkforceProSubscriptionStates.Active });
 			_flags = new Mock<IFeatureToggleService>();
 			_flags.Setup(f => f.EvaluateFreshAsync(FeatureFlagKeys.WorkforceTasks, Dept)).ReturnsAsync(new FeatureFlagEvaluation { IsEnabled = true });
+			_flags.Setup(f => f.EvaluateFreshAsync(FeatureFlagKeys.WorkforceShiftLog, Dept)).ReturnsAsync(new FeatureFlagEvaluation { IsEnabled = true });
 			_units = new Mock<IUnitsService>();
 			_units.Setup(u => u.GetAllUnitsForGroupAsync(GroupId)).ReturnsAsync(new List<Unit>
 			{
@@ -107,19 +110,16 @@ namespace Resgrid.Tests.Services
 			});
 
 			_orders = new Mock<IWorkOrderRepository>();
-			_orders.Setup(o => o.ReportOrdersAsync(Dept, It.IsAny<WorkOrderReadScope>(), It.Is<WorkOrderReportQuery>(q => q.GroupId == GroupId), 500, null))
+			_orders.Setup(o => o.ReportOrdersAsync(Dept, It.Is<WorkOrderReadScope>(s => s.All && !string.IsNullOrWhiteSpace(s.UserId)), It.Is<WorkOrderReportQuery>(q => q.GroupId == GroupId), 500, null))
 				.ReturnsAsync(new List<WorkOrder> { new WorkOrder { Id = "w1", DepartmentId = Dept, CreatedOn = Start.AddHours(2), TargetGroupId = GroupId } });
-			_orders.Setup(o => o.ReportOrdersAsync(Dept, It.IsAny<WorkOrderReadScope>(), It.Is<WorkOrderReportQuery>(q => q.UnitId == 1), 500, null))
+			_orders.Setup(o => o.ReportOrdersAsync(Dept, It.Is<WorkOrderReadScope>(s => s.All && !string.IsNullOrWhiteSpace(s.UserId)), It.Is<WorkOrderReportQuery>(q => q.UnitId == 1), 500, null))
 				.ReturnsAsync(new List<WorkOrder> { new WorkOrder { Id = "w1", DepartmentId = Dept, CreatedOn = Start.AddHours(2) }, new WorkOrder { Id = "w2", DepartmentId = Dept, CreatedOn = Start.AddHours(4), TargetUnitId = 1 } });
-			_orders.Setup(o => o.ReportOrdersAsync(Dept, It.IsAny<WorkOrderReadScope>(), It.Is<WorkOrderReportQuery>(q => q.UnitId == 2), 500, null)).ReturnsAsync(new List<WorkOrder>());
-			_orders.Setup(o => o.ListAsync(Dept, It.IsAny<WorkOrderReadScope>(), It.Is<WorkOrderFilter>(f => f.GroupId == GroupId && f.Page == 0)))
-				.ReturnsAsync(new List<WorkOrder>
-				{
-					new WorkOrder { Id = "w9", DepartmentId = Dept, Status = (int)WorkOrderStatus.Closed, ClosedOn = Start.AddHours(8), UpdatedOn = Start.AddHours(8) },
-					new WorkOrder { Id = "w8", DepartmentId = Dept, Status = (int)WorkOrderStatus.Closed, ClosedOn = Start.AddHours(-30), UpdatedOn = Start.AddHours(-30) }
-				});
-			_orders.Setup(o => o.ListAsync(Dept, It.IsAny<WorkOrderReadScope>(), It.Is<WorkOrderFilter>(f => f.GroupId == GroupId && f.Page > 0))).ReturnsAsync(new List<WorkOrder>());
-			_orders.Setup(o => o.ListAsync(Dept, It.IsAny<WorkOrderReadScope>(), It.Is<WorkOrderFilter>(f => f.UnitId.HasValue))).ReturnsAsync(new List<WorkOrder>());
+			_orders.Setup(o => o.ReportOrdersAsync(Dept, It.Is<WorkOrderReadScope>(s => s.All && !string.IsNullOrWhiteSpace(s.UserId)), It.Is<WorkOrderReportQuery>(q => q.UnitId == 2), 500, null)).ReturnsAsync(new List<WorkOrder>());
+			// Closed work orders come from the shift log store's closed-in-window read (ordered by closing time), not the number-ordered list.
+			_store = new ShiftLogStore(_rows);
+			_store.WorkOrders.Add(new WorkOrder { Id = "w9", DepartmentId = Dept, Status = (int)WorkOrderStatus.Closed, ClosedOn = Start.AddHours(8), UpdatedOn = Start.AddHours(8), TargetGroupId = GroupId });
+			_store.WorkOrders.Add(new WorkOrder { Id = "w8", DepartmentId = Dept, Status = (int)WorkOrderStatus.Closed, ClosedOn = Start.AddHours(-30), UpdatedOn = Start.AddHours(-30), TargetGroupId = GroupId });
+			_tasks = new Mock<IDepartmentTasksService>();
 
 			_readiness = new Mock<IReadinessAccessService>();
 			_readiness.Setup(r => r.CanUseChecklistsAsync(Dept)).ReturnsAsync(true);
@@ -159,7 +159,8 @@ namespace Resgrid.Tests.Services
 		}
 
 		private void Build() => _sut = new ShiftLogDigestService(_rows, _workforcePro.Object, _flags.Object, _calls.Object, _units.Object, _states.Object, _departments.Object,
-			_checklists.Object, _orders.Object, _readiness.Object, _lms.Object, new Lazy<IShiftLogTrainingSource>(() => new LmsShiftLogTrainingSource(_classes.Object)), _inventory.Object, new Clock());
+			_checklists.Object, _orders.Object, _readiness.Object, _lms.Object, new Lazy<IShiftLogTrainingSource>(() => new LmsShiftLogTrainingSource(_classes.Object)), _inventory.Object,
+			_store, new Lazy<IDepartmentTasksService>(() => _tasks.Object), new Clock());
 
 		private static IEnumerable<string> Ids(ShiftLogDigest digest, string source) => digest.Source(source).References.Select(r => r.Id);
 
@@ -236,6 +237,35 @@ namespace Resgrid.Tests.Services
 			view.Sections.Single(s => s.Source == ShiftLogDigestSources.UnitsOutOfService).Lines.Single().Label.Should().Be("Engine 1");
 			view.Sections.Single(s => s.Source == ShiftLogDigestSources.WorkOrdersClosed).Lines.Single().Path.Should().Be("/User/WorkOrders/Detail/w9");
 			view.Fingerprint.Should().Be(ShiftLogDigest.Fingerprint(ShiftLogDigest.Serialize(digest)));
+		}
+
+		[Test]
+		public async Task Checklist_lines_show_the_checklist_name_and_unit_not_the_run_id()
+		{
+			_checklists.Setup(c => c.GetAsync<ChecklistOccurrence>(Dept, "o1", It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new ChecklistOccurrence { Id = "o1", DepartmentId = Dept, VersionId = "v1", TargetType = (int)ChecklistTargetType.Unit, TargetId = "1" });
+			_checklists.Setup(c => c.GetAsync<ChecklistOccurrence>(Dept, "o2", It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new ChecklistOccurrence { Id = "o2", DepartmentId = Dept, VersionId = "v2", TargetType = (int)ChecklistTargetType.Group, TargetId = GroupId.ToString() });
+			_checklists.Setup(c => c.GetAsync<ChecklistDefinitionVersion>(Dept, "v1", It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new ChecklistDefinitionVersion { Id = "v1", DepartmentId = Dept, Content = "{\"Name\":\"Engine daily check\"}" });
+			_checklists.Setup(c => c.GetAsync<ChecklistDefinitionVersion>(Dept, "v2", It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new ChecklistDefinitionVersion { Id = "v2", DepartmentId = Dept, Content = "{\"Name\":\"Station walk-through\"}" });
+
+			var digest = await _sut.ComputeAsync(_link, ShiftLogDigestKinds.Activity);
+			var view = await _sut.ViewAsync(Dept, "rec-1", digest, false);
+
+			view.Sections.Single(s => s.Source == ShiftLogDigestSources.ChecklistsDone).Lines.Single(l => l.Id == "o1").Label.Should().Be("Engine daily check — Engine 1");
+			view.Sections.Single(s => s.Source == ShiftLogDigestSources.ChecklistsMissed).Lines.Single(l => l.Id == "o2").Label.Should().Be("Station walk-through");
+		}
+
+		[Test]
+		public async Task Work_order_lines_read_with_a_reader_id_so_the_repository_accepts_the_scope()
+		{
+			var digest = await _sut.ComputeAsync(_link, ShiftLogDigestKinds.Activity);
+			digest.Sources.Single(s => s.Key == ShiftLogDigestSources.WorkOrdersOpened).Unavailable.Should().BeFalse();
+			digest.Sources.Single(s => s.Key == ShiftLogDigestSources.WorkOrdersClosed).Unavailable.Should().BeFalse();
+			_orders.Verify(o => o.ReportOrdersAsync(Dept, It.Is<WorkOrderReadScope>(s => s.All && s.UserId == ShiftLogDigestService.DigestReaderUserId),
+				It.IsAny<WorkOrderReportQuery>(), 500, null), Times.AtLeastOnce());
 		}
 	}
 }

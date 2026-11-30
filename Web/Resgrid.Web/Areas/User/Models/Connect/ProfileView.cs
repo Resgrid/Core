@@ -13,8 +13,6 @@ namespace Resgrid.Web.Areas.User.Models.Connect
 		
 		public Department Department { get; set; }
 
-		public string ApiUrl { get; set; }
-
 		[StringLength(500, ErrorMessage = "Street address cannot exceed 500 characters.")]
 		public string Address1 { get; set; }
 

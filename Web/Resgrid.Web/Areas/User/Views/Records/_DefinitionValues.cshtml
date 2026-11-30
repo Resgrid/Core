@@ -17,6 +17,8 @@
 	{
 		var refs = Model.TaskReferences;
 		if (c == null || c.Type != RmsFieldType.TaskReference || c.Withheld || refs == null) return null;
+		// A restricted cell is withheld whether or not it holds a value: an empty one must not resolve the task opened from its row either.
+		if (c.Classification == RmsFieldClassification.Restricted && !Model.CanViewRestricted) return null;
 		if (!string.IsNullOrWhiteSpace(c.ReferenceId)) return refs.Tasks.TryGetValue(c.ReferenceId, out var held) ? held : null;
 		var rowRef = refs.RowRef(Model.Aggregate.DefinitionVersionRow?.Schema?.FindSection(c.SectionKey), c.RowKey ?? c.GroupId);
 		return rowRef != null && refs.RowTasks.TryGetValue(rowRef, out var opened) ? opened : null;

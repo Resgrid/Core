@@ -30,6 +30,11 @@ namespace Resgrid.Services
 	{
 		public const string SystemUserId = "system";
 		public const int MaxPerAnchor = 50;
+		/// <summary>
+		/// The most anchor rows (active or not) a department keeps: a create beyond it is refused (409 TooManyAnchors; an inactive anchor is
+		/// edited back into use instead), so every anchor read (lists, the sweep) covers all of them in one page.
+		/// </summary>
+		public const int MaxAnchors = 500;
 		/// <summary>Records reason code an amendment of a reopened log is finalized with.</summary>
 		public const string ReopenReasonCode = "shift_log_correction";
 
@@ -325,18 +330,25 @@ namespace Resgrid.Services
 
 		private static List<RecordValueRow> EntryRows(RecordAggregate aggregate) => aggregate?.Values?.Section(EntriesSection)?.Rows ?? new List<RecordValueRow>();
 
-		/// <summary>The stored digest of a computed field, or (no stored value and the log still open) one computed now.</summary>
-		private async Task<ShiftLogDigestView> DigestViewAsync(ShiftLogLink link, RecordAggregate aggregate, string fieldKey, string kind)
+		/// <summary>
+		/// The stored digest of a computed field, or (no stored value and the log still open) one computed now. An open amendment keeps the value
+		/// the first finalize froze (Records carries computed rows through it; see ReopenAsync), so a stored value still reads frozen; with no
+		/// stored value the amendment shows the digest computed now, which is what its finalize freezes, never an empty "frozen" one.
+		/// Task labels are resolved as <paramref name="viewer"/> (the Tasks read policy).
+		/// </summary>
+		private async Task<ShiftLogDigestView> DigestViewAsync(ShiftLogLink link, RecordAggregate aggregate, string fieldKey, string kind, DepartmentTaskActor viewer)
 		{
 			var cell = aggregate?.Values?.Scalar(fieldKey);
 			var digest = ShiftLogDigest.Parse(cell?.Value);
 			var frozen = aggregate?.Record?.CurrentRevisionId != null && digest != null;
 			if (digest == null)
 			{
-				if (aggregate?.Record?.CurrentRevisionId != null) return new ShiftLogDigestView { RecordId = link.RecordId, Kind = kind, Frozen = true, WindowStartUtc = link.WindowStartUtc, WindowEndUtc = link.WindowEndUtc };
+				if (aggregate?.Record?.CurrentRevisionId != null && aggregate.Record.AmendsRevisionId == null)
+					return new ShiftLogDigestView { RecordId = link.RecordId, Kind = kind, Frozen = true, WindowStartUtc = link.WindowStartUtc, WindowEndUtc = link.WindowEndUtc };
 				digest = await _digests.ComputeAsync(link, kind);
+				frozen = false;
 			}
-			return await _digests.ViewAsync(link.DepartmentId, link.RecordId, digest, frozen);
+			return await _digests.ViewAsync(link.DepartmentId, link.RecordId, digest, frozen, viewer);
 		}
 
 		// ---------------------------------------------------------------- summaries and detail
@@ -385,8 +397,9 @@ namespace Resgrid.Services
 			var aggregate = await RecordOrNullAsync(link.DepartmentId, link.RecordId);
 			if (aggregate == null)
 			{
-				// The sweep stores the link first; a record that is not there yet (a failed create) is made now.
-				if (anchor != null && ctx.Licensed) aggregate = await EnsureRecordAsync(ctx.Department, link, anchor, null);
+				// The sweep stores the link first; a record that is not there yet (a failed create) is made now, and the log's Opened event,
+				// never raised for it, goes out once.
+				if (anchor != null && ctx.Licensed) (aggregate, link) = await RepairRecordAsync(ctx.Access, ctx.Department, link, anchor, null, false);
 				if (aggregate == null) throw Fail(404, "LogNotFound");
 			}
 			var labels = await LabelsAsync(link.DepartmentId, new[] { anchor });
@@ -412,8 +425,8 @@ namespace Resgrid.Services
 			var summary = aggregate.Values?.Scalar(FieldSummary);
 			detail.SummaryWithheld = summary?.Withheld == true;
 			detail.HandoverSummary = detail.SummaryWithheld ? null : summary?.Value;
-			detail.Activity = await DigestViewAsync(link, aggregate, FieldDigest, ShiftLogDigestKinds.Activity);
-			detail.OpenTasks = await DigestViewAsync(link, aggregate, FieldOpenTasks, ShiftLogDigestKinds.OpenTasks);
+			detail.Activity = await DigestViewAsync(link, aggregate, FieldDigest, ShiftLogDigestKinds.Activity, ctx.Actor);
+			detail.OpenTasks = await DigestViewAsync(link, aggregate, FieldOpenTasks, ShiftLogDigestKinds.OpenTasks, ctx.Actor);
 
 			var names = (await _departments.GetAllPersonnelNamesForDepartmentAsync(link.DepartmentId)) ?? new List<PersonName>();
 			foreach (var person in names.Where(p => p != null && !string.IsNullOrWhiteSpace(p.UserId)))
@@ -426,15 +439,21 @@ namespace Resgrid.Services
 			var seatedManager = ctx.IsSeatedManagerOf(link.GroupId);
 			var lead = crew && await IsCrewLeadAsync(ctx, link);
 			nextCrew ??= await NextCrewAsync(ctx.Department, link, anchor);
+			// The link and the record agree except after an interrupted finalize (record finalized, link not) or reopen (amendment open, link still
+			// finalized): the writes the commands refuse in that state are not offered, and Finalize / Reopen are, to complete the transition.
+			var linkOpen = link.FinalizedOn == null;
+			var finalizeInterrupted = finalized && linkOpen;
+			var reopenInterrupted = !linkOpen && aggregate.Record.AmendsRevisionId != null && editable;
 			detail.Can = new ShiftLogPermissions
 			{
-				CanAddEntry = licensed && editable && (crew || seatedManager),
-				CanEditSummary = licensed && editable && link.HandoverSignedOn == null && (crew || seatedManager),
-				CanSignHandover = licensed && editable && link.HandoverSignedOn == null && (lead || seatedManager),
+				CanAddEntry = licensed && editable && linkOpen && (crew || seatedManager),
+				// A withheld (sealed, not revealed) summary is never offered for editing: a new text would replace content the editor could not read.
+				CanEditSummary = licensed && editable && linkOpen && link.HandoverSignedOn == null && (crew || seatedManager) && !detail.SummaryWithheld,
+				CanSignHandover = licensed && editable && linkOpen && link.HandoverSignedOn == null && (lead || seatedManager),
 				CanAcknowledge = licensed && link.HandoverSignedOn != null && link.AcknowledgedOn == null && !Same(link.HandoverSignedByUserId, ctx.UserId)
 					&& (nextCrew.Contains(ctx.UserId, StringComparer.OrdinalIgnoreCase) || seatedManager),
-				CanFinalize = licensed && editable && !finalized && ctx.Seated && (lead || ctx.IsManagerOf(link.GroupId)),
-				CanReopen = licensed && finalized && seatedManager,
+				CanFinalize = licensed && (editable && !finalized && linkOpen || finalizeInterrupted) && ctx.Seated && (lead || ctx.IsManagerOf(link.GroupId)),
+				CanReopen = licensed && (finalized || reopenInterrupted) && seatedManager,
 				CanMarkReviewed = licensed && finalized && link.FinalizedOn != null && link.ReviewedOn == null && seatedManager && !IsSignerOrFinalizer(link, ctx.UserId)
 			};
 			return detail;
@@ -448,7 +467,7 @@ namespace Resgrid.Services
 		public async Task<List<ShiftLogAnchorView>> ListAnchorsAsync(DepartmentTaskActor actor)
 		{
 			var ctx = await ReadGateAsync(actor);
-			var anchors = (await _rows.ListAsync<ShiftLogAnchor>(ctx.DepartmentId, null, 0, 500)) ?? new List<ShiftLogAnchor>();
+			var anchors = (await _rows.ListAsync<ShiftLogAnchor>(ctx.DepartmentId, null, 0, MaxAnchors)) ?? new List<ShiftLogAnchor>();
 			var labels = await LabelsAsync(ctx.DepartmentId, anchors);
 			return anchors.Where(a => ctx.IsManagerOf(a.GroupId) || ctx.GroupId == a.GroupId).Select(a => AnchorView(a, labels)).ToList();
 		}
@@ -470,20 +489,22 @@ namespace Resgrid.Services
 			var ctx = await ReadGateAsync(actor);
 			var take = Math.Clamp(perAnchor, 1, MaxPerAnchor);
 			var anchors = string.IsNullOrWhiteSpace(anchorId)
-				? (await _rows.ListAsync<ShiftLogAnchor>(ctx.DepartmentId, null, 0, 500)) ?? new List<ShiftLogAnchor>()
+				? (await _rows.ListAsync<ShiftLogAnchor>(ctx.DepartmentId, null, 0, MaxAnchors)) ?? new List<ShiftLogAnchor>()
 				: new[] { await AnchorRowAsync(ctx.DepartmentId, anchorId) ?? throw Fail(404, "AnchorNotFound") }.ToList();
-			var labels = await LabelsAsync(ctx.DepartmentId, anchors);
-			var result = new List<ShiftLogSummary>();
+			var visible = new List<(ShiftLogLink Link, ShiftLogAnchor Anchor)>();
 			foreach (var anchor in anchors)
 			{
 				var links = (await _rows.ListAsync<ShiftLogLink>(ctx.DepartmentId, new { AnchorId = anchor.Id }, 0, take, true)) ?? new List<ShiftLogLink>();
 				foreach (var link in links.OrderByDescending(l => l.WindowStartUtc))
 				{
 					var next = new Lazy<Task<List<string>>>(() => NextCrewAsync(ctx.Department, link, anchor));
-					if (await CanSeeAsync(ctx, link, next)) result.Add(Summary(link, anchor, labels));
+					if (await CanSeeAsync(ctx, link, next)) visible.Add((link, anchor));
 				}
 			}
-			return result.OrderByDescending(s => s.IsCurrent).ThenByDescending(s => s.WindowStartUtc).ToList();
+			// A log keeps the group and shift it opened with (an anchor moved to another group since): its own names, not the anchor's.
+			var labels = await LabelsAsync(ctx.DepartmentId, anchors.Select(a => a.GroupId).Concat(visible.Select(v => v.Link.GroupId)),
+				anchors.Where(a => a.ShiftId.HasValue).Select(a => a.ShiftId.Value).Concat(visible.Where(v => v.Link.ShiftId.HasValue).Select(v => v.Link.ShiftId.Value)));
+			return visible.Select(v => Summary(v.Link, v.Anchor, labels)).OrderByDescending(s => s.IsCurrent).ThenByDescending(s => s.WindowStartUtc).ToList();
 		}
 
 		private async Task<(Ctx Ctx, ShiftLogLink Link, ShiftLogAnchor Anchor, List<string> NextCrew)> VisibleAsync(DepartmentTaskActor actor, string logId, bool write)
@@ -519,7 +540,7 @@ namespace Resgrid.Services
 			var anchor = await AnchorRowAsync(ctx.DepartmentId, link.AnchorId);
 			if (!await CanSeeAsync(ctx, link, new Lazy<Task<List<string>>>(() => NextCrewAsync(ctx.Department, link, anchor)))) throw Fail(404, "LogNotFound");
 			var aggregate = await RecordOrNullAsync(ctx.DepartmentId, recordId);
-			return await DigestViewAsync(link, aggregate, FieldDigest, ShiftLogDigestKinds.Activity);
+			return await DigestViewAsync(link, aggregate, FieldDigest, ShiftLogDigestKinds.Activity, ctx.Actor);
 		}
 
 		public async Task<ShiftLogReviewQueue> ListAwaitingReviewAsync(DepartmentTaskActor actor, int take = 50)

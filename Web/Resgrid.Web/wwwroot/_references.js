@@ -3,7 +3,6 @@
 /// <reference path="clib/croppic/js/croppic.js" />
 /// <reference path="clib/croppic/js/jquery.form.js" />
 /// <reference path="clib/croppic/js/jquery.Jcrop.js" />
-/// <reference path="clib/croppic/js/site.avatar.js" />
 /// <reference path="clib/flot/curvedLines.js" />
 /// <reference path="clib/flot/excanvas.min.js" />
 /// <reference path="clib/flot/jquery.flot.js" />

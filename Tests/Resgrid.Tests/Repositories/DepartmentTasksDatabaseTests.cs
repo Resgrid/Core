@@ -60,6 +60,7 @@ namespace Resgrid.Tests.Repositories
 		private WorkforceRowRepository Repository(IUnitOfWork uow) => new(Connections(), Configuration(), uow, Mock.Of<IQueryFactory>());
 		private WorkforceProAddonStatesRepository States() => new(Connections(), Configuration(), Mock.Of<IUnitOfWork>(), Mock.Of<IQueryFactory>());
 		private IMigration Tasks() => IsPostgres ? new M0428_AddDepartmentTasksPg() : new M0428_AddDepartmentTasks();
+		private IMigration RequestIds() => IsPostgres ? new M0433_AddDepartmentTaskRequestIdsPg() : new M0433_AddDepartmentTaskRequestIds();
 
 		[OneTimeSetUp]
 		public async Task CreateOnlyAnIsolatedDatabase()
@@ -103,7 +104,8 @@ CREATE TABLE {Q("FeatureFlags")} ({Q("FeatureFlagId")} int {(IsPostgres ? "GENER
 			var source = new Mock<IMigrationSource>(); source.Setup(s => s.GetMigrations()).Returns(new IMigration[]
 			{
 				IsPostgres ? new M0423_AddWorkforceProAddonStatesPg() : new M0423_AddWorkforceProAddonStates(),
-				Tasks()
+				Tasks(),
+				RequestIds()
 			});
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
@@ -314,6 +316,105 @@ CREATE TABLE {Q("FeatureFlags")} ({Q("FeatureFlagId")} int {(IsPostgres ? "GENER
 		}
 
 		[Test]
+		public async Task Pr596_extended_task_filters_apply_before_the_count_and_the_page()
+		{
+			var verifying = new DepartmentTaskCategory { Id = Guid.NewGuid().ToString("D"), DepartmentId = 77, CreatedOn = At(0), CreatedBy = UserA, Name = "Verified", RequiresVerification = true, UpdatedOn = At(0) };
+			var plain = new DepartmentTaskCategory { Id = Guid.NewGuid().ToString("D"), DepartmentId = 77, CreatedOn = At(0), CreatedBy = UserA, Name = "Plain", UpdatedOn = At(0) };
+			var awaiting = NewTask(77, DepartmentTaskStates.Done, 10, 1); awaiting.CategoryId = verifying.Id; awaiting.SourceKind = (int)DepartmentTaskSourceKinds.ChecklistItem; awaiting.SourceRef = "c:1";
+			var final = NewTask(77, DepartmentTaskStates.Done, 5, 2); final.CategoryId = plain.Id; final.SourceKind = (int)DepartmentTaskSourceKinds.InspectionViolation; final.SourceRef = "v-1";
+			var self = NewTask(77, DepartmentTaskStates.Open, 20, 3, DepartmentTaskAudienceKinds.Person, UserA);
+			var forB = NewTask(77, DepartmentTaskStates.Open, 30, 4, DepartmentTaskAudienceKinds.Person, UserB);
+			var claimed = NewTask(77, DepartmentTaskStates.InProgress, 40, 5, claimedBy: UserA);
+			var shared = NewTask(77, DepartmentTaskStates.Open, 50, 6);
+			await WriteAsync(async r =>
+			{
+				await r.InsertAsync(verifying); await r.InsertAsync(plain);
+				foreach (var t in new[] { awaiting, final, self, forB, claimed, shared }) await r.InsertAsync(t);
+			});
+
+			await WriteAsync(async r =>
+			{
+				async Task Expect(DepartmentTaskRowQuery query, params DepartmentTask[] expected)
+				{
+					var (items, total) = await r.QueryTasksAsync(77, query, 0, 50);
+					total.Should().Be(expected.Length);
+					items.Select(t => t.Title).Should().Equal(expected.Select(t => t.Title));
+				}
+
+				// Done only while its category requires verification; an explicit state list without the flag still names final Done work.
+				await Expect(new DepartmentTaskRowQuery { DoneAwaitingVerificationOnly = true }, awaiting, self, forB, claimed, shared);
+				await Expect(new DepartmentTaskRowQuery { States = new[] { (int)DepartmentTaskStates.Done }, DoneAwaitingVerificationOnly = true }, awaiting);
+				await Expect(new DepartmentTaskRowQuery { States = new[] { (int)DepartmentTaskStates.Done } }, final, awaiting);
+				// Created by the member for others (self tasks left out, ids in any case), the member's own work, and both due bounds.
+				await Expect(new DepartmentTaskRowQuery { States = new[] { 1, 2, 3 }, CreatedBy = UserA.ToUpperInvariant(), ExcludeSelfTasks = true }, forB, claimed, shared);
+				await Expect(new DepartmentTaskRowQuery { MineOf = UserA.ToUpperInvariant() }, self, claimed);
+				await Expect(new DepartmentTaskRowQuery { MineOf = UserA, Audiences = new[] { ((int)DepartmentTaskAudienceKinds.Role, "5") } }, claimed);
+				await Expect(new DepartmentTaskRowQuery { DueFrom = At(20), DueBefore = At(40) }, self, forB, claimed);
+				(await r.QueryTasksAsync(77, new DepartmentTaskRowQuery { DueFrom = At(20) }, 1, 2)).Items.Select(t => t.Title).Should().Equal(forB.Title, claimed.Title);
+
+				// Owners over the whole set: the claimer, else the Person audience; an unclaimed shared task has none.
+				var owners = await r.TaskOwnerCountsAsync(77, new DepartmentTaskRowQuery { States = new[] { 1, 2, 3 } });
+				owners.Should().BeEquivalentTo(new[]
+				{
+					new DepartmentTaskOwnerCount { OwnerUserId = UserA, Shared = false, Count = 1 }, new DepartmentTaskOwnerCount { OwnerUserId = UserB, Shared = false, Count = 1 },
+					new DepartmentTaskOwnerCount { OwnerUserId = UserA, Shared = true, Count = 1 }, new DepartmentTaskOwnerCount { OwnerUserId = null, Shared = true, Count = 1 }
+				});
+				(await r.TaskCategoryIdsAsync(77, new[] { (int)DepartmentTaskSourceKinds.ChecklistItem, (int)DepartmentTaskSourceKinds.InspectionViolation }))
+					.Should().BeEquivalentTo(new[] { verifying.Id, plain.Id });
+				(await r.TaskCategoryIdsAsync(88, new[] { (int)DepartmentTaskSourceKinds.ChecklistItem })).Should().BeEmpty();
+			});
+		}
+
+		[Test]
+		public async Task Pr596_an_audience_list_longer_than_the_sql_server_parameter_limit_still_reads()
+		{
+			var mine = NewTask(77, DepartmentTaskStates.Open, 10, 1, DepartmentTaskAudienceKinds.Person, UserA);
+			var other = NewTask(77, DepartmentTaskStates.Open, 10, 2, DepartmentTaskAudienceKinds.Person, UserB);
+			await WriteAsync(async r => { await r.InsertAsync(mine); await r.InsertAsync(other); });
+			// A locked manager's group with thousands of members: more ids than SQL Server's 2,100 parameters per command.
+			var audiences = Enumerable.Range(0, 2500).Select(_ => ((int)DepartmentTaskAudienceKinds.Person, Guid.NewGuid().ToString("D")))
+				.Append(((int)DepartmentTaskAudienceKinds.Person, UserA.ToUpperInvariant())).Append(((int)DepartmentTaskAudienceKinds.Group, "5")).ToList();
+			await WriteAsync(async r =>
+			{
+				var (items, total) = await r.QueryTasksAsync(77, new DepartmentTaskRowQuery { Audiences = audiences }, 0, 50);
+				total.Should().Be(1); items.Single().Id.Should().Be(mine.Id);
+				(await r.TaskOwnerCountsAsync(77, new DepartmentTaskRowQuery { Audiences = audiences })).Sum(o => o.Count).Should().Be(1);
+				(await r.TasksForReportAsync(77, At(-60), At(120), audiences, 100)).Select(t => t.Id).Should().Equal(mine.Id);
+				(await r.TasksForReportAsync(77, At(-60), At(120), null, 100)).Should().HaveCount(2);
+			});
+		}
+
+		[Test]
+		public async Task Pr596_due_tasks_page_by_their_key_and_the_timeline_reads_its_newest_page()
+		{
+			var first = NewTask(77, DepartmentTaskStates.Open, 10, 1);
+			var tie = NewTask(77, DepartmentTaskStates.Blocked, 10, 2);
+			var later = NewTask(77, DepartmentTaskStates.InProgress, 20, 3);
+			await WriteAsync(async r =>
+			{
+				foreach (var t in new[] { first, tie, later }) await r.InsertAsync(t);
+				for (var minute = 0; minute < 5; minute++) await r.InsertAsync(NewEvent(77, first.Id, DepartmentTaskEventKinds.Commented, 0, minute, "note " + minute));
+			});
+			await WriteAsync(async r =>
+			{
+				var all = await r.DueTasksPageAsync(77, At(100), null, null, 10);
+				all.Should().HaveCount(3);
+				var pages = new System.Collections.Generic.List<string>();
+				DateTime? afterDueOn = null; string afterId = null;
+				for (var guard = 0; guard < 5; guard++)
+				{
+					var page = await r.DueTasksPageAsync(77, At(100), afterDueOn, afterId, 1);
+					if (page.Count == 0) break;
+					pages.Add(page[0].Id); afterDueOn = page[0].DueOn; afterId = page[0].Id;
+				}
+				pages.Should().Equal(all.Select(t => t.Id), "keyset pages walk the same (DueOn, Id) order without a gap or a repeat");
+
+				var newest = await r.EventsForTaskAsync(77, first.Id, 2);
+				newest.Select(e => e.Content).Should().Equal("{\"Note\":\"note 3\"}", "{\"Note\":\"note 4\"}");
+			});
+		}
+
+		[Test]
 		public async Task Task_numbers_continue_per_department_and_year_and_never_repeat()
 		{
 			await WriteAsync(async r => (await r.NextTaskNumberAsync(77, 2026)).Should().Be(1));
@@ -473,6 +574,7 @@ CREATE TABLE {Q("FeatureFlags")} ({Q("FeatureFlagId")} int {(IsPostgres ? "GENER
 			}
 
 			runner.Up(Tasks());
+			runner.Up(RequestIds()); // DepartmentTask.RequestId (M0433) is a column the repository writes
 			await WriteAsync(r => r.InsertAsync(NewTask(77, DepartmentTaskStates.Open, 10, 1)));
 			(await CountAsync("DepartmentTasks", 77)).Should().Be(1);
 		}

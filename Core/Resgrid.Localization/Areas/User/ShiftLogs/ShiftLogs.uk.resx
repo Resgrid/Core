@@ -132,4 +132,8 @@
   <data name="LogReviewedMessage" xml:space="preserve"><value>Журнал позначено як переглянутий.</value></data>
   <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Цей журнал уже переглянуто.</value></data>
   <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Цей журнал має переглянути інший керівник: ви підписали його передачу або завершили його.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>Інші журнали</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>Журнали вашої групи, розклад яких змінився після їх відкриття.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Підсумок передачі приховано від вас, тому його не можна замінити тут. Спершу розблокуйте його на сторінці Records запису.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>У цьому підрозділі максимальна дозволена кількість розкладів журналів. Натомість відредагуйте неактивний розклад і знову увімкніть його.</value></data>
 </root>

@@ -132,4 +132,8 @@
   <data name="LogReviewedMessage" xml:space="preserve"><value>Log marked reviewed.</value></data>
   <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>This log has already been reviewed.</value></data>
   <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Another manager must review this log: you signed its handover or finalized it.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>Other logs</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>Logs of your group whose log schedule has changed since they opened.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>The handover summary is withheld from you, so it cannot be replaced here. Unlock it on the record's Records page first.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>This department has the most log schedules allowed. Edit an inactive one and switch it back on instead.</value></data>
 </root>

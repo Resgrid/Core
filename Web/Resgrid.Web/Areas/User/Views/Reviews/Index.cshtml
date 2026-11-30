@@ -111,13 +111,21 @@
                         </div>
                         @:</form>
                     }
-                    @if (lane.Count > lane.Items.Count)
+                    @if (lane.Count > lane.Items.Count || !string.IsNullOrEmpty(lane.MorePath) || lane.MoreLinks?.Count > 0)
                     {
                         <p class="text-muted m-t-sm">
-                            @string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["ShowingFirst"].Value, lane.Items.Count, lane.Count)
+                            @if (lane.Count > lane.Items.Count)
+                            {
+                                @string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["ShowingFirst"].Value, lane.Items.Count, lane.Count)
+                            }
                             @if (!string.IsNullOrEmpty(lane.MorePath))
                             {
                                 <a href="@lane.MorePath">@localizer["ShowAll"]</a>
+                            }
+                            @foreach (var link in lane.MoreLinks ?? new List<ReviewInboxMoreLink>())
+                            {
+                                var linkText = localizer["ShowAll" + link.Queue];
+                                <a href="@link.Path" class="m-l-sm">@(linkText.ResourceNotFound ? localizer["ShowAll"].Value : linkText.Value)</a>
                             }
                         </p>
                     }

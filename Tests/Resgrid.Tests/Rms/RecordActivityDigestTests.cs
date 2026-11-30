@@ -27,7 +27,7 @@ namespace Resgrid.Tests.Rms
 		{
 			public int Calls = 3;
 			public int Reads;
-			public Task<string> ComputeAsync(int departmentId, string recordId, string digestKind, CancellationToken cancellationToken = default)
+			public Task<string> ComputeAsync(int departmentId, string recordId, string digestKind, CancellationToken cancellationToken = default, bool freezing = false)
 			{
 				Reads++;
 				if (digestKind != ShiftLogDigestKinds.Activity) return Task.FromResult<string>(null);

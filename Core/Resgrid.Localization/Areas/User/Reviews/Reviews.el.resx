@@ -100,6 +100,8 @@
   <data name="SelectRow" xml:space="preserve"><value>Επιλογή {0}</value></data>
   <data name="SeparationNote" xml:space="preserve"><value>Υποβάλατε εσείς αυτή την εκτέλεση, οπότε την ελέγχει κάποιος άλλος.</value></data>
   <data name="ShowAll" xml:space="preserve"><value>Εμφάνιση όλων</value></data>
+  <data name="ShowAllGrading" xml:space="preserve"><value>Εμφάνιση όλων των αξιολογήσεων προς βαθμολόγηση</value></data>
+  <data name="ShowAllTrainingHours" xml:space="preserve"><value>Εμφάνιση όλων των ωρών εκπαίδευσης</value></data>
   <data name="ShowingFirst" xml:space="preserve"><value>Εμφανίζονται {0} από {1}.</value></data>
   <data name="SignatureLabel" xml:space="preserve"><value>Υπογραφή έγκρισης</value></data>
   <data name="SignatureLevel0" xml:space="preserve"><value>Καμία</value></data>

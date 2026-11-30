@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Resgrid.Model;
-using Resgrid.Model.Billing;
 
 namespace Resgrid.Web.Areas.User.Models.Subscription
 {
@@ -35,8 +35,11 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 		/// <summary>How many times the page has refreshed itself while waiting for a completed checkout to reconcile.</summary>
 		public int Attempt { get; init; }
 
-		/// <summary>The pack quantity section of a pack add-on (the LMS); null for a flat add-on.</summary>
+		/// <summary>The pack quantity section of a pack add-on (the LMS, Workforce Pro); null for a flat add-on or while billing cannot answer.</summary>
 		public AddonPackView Packs { get; set; }
+
+		/// <summary>A pack add-on's price schedule as the Billing API sent it (the headline price and unit); null for a flat add-on or while billing cannot answer.</summary>
+		public AddonPackPricing PackPricing { get; set; }
 
 		public List<string> Notices { get; } = new List<string>();
 		public List<string> Notes { get; } = new List<string>();
@@ -76,13 +79,52 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 	}
 
 	/// <summary>
-	/// The pack quantity section of a pack add-on's billing page: packs in force (and scheduled), seats in use, the graduated tiers
-	/// and next month's price. Prices come from the same <see cref="PackPriceSchedule"/> the Billing API's graduated price mirrors.
+	/// A pack add-on's price schedule exactly as the Billing API's status sent it (Resgrid.Model <see cref="LmsBillingStatus"/>): pricing is
+	/// the Billing API's alone, so the page lists these numbers and computes none. <see cref="From"/> answers null without a schedule, and
+	/// the page then shows no price (never a fallback).
+	/// </summary>
+	public sealed class AddonPackPricing
+	{
+		public string Currency { get; init; }
+		public string CurrencySymbol { get; init; }
+		public int PackSize { get; init; }
+
+		/// <summary>The fewest and the most packs sold (the quantity fields' range).</summary>
+		public int MinimumPacks { get; init; }
+		public int MaximumPacks { get; init; }
+
+		public IReadOnlyList<PackBillingTier> Tiers { get; init; } = Array.Empty<PackBillingTier>();
+
+		/// <summary>The headline price: the first pack's (the first tier's unit amount).</summary>
+		public decimal FirstPackAmount => Tiers[0].UnitAmount;
+
+		public static string SymbolFor(string currency) => string.Equals(currency, "EUR", StringComparison.OrdinalIgnoreCase) ? "€" : "$";
+
+		public static AddonPackPricing From(LmsBillingStatus status)
+		{
+			if (status == null || string.IsNullOrWhiteSpace(status.Currency) || status.PackSize <= 0 || status.Tiers == null || status.Tiers.Count == 0 || status.Tiers.Any(t => t == null))
+				return null;
+
+			return new AddonPackPricing
+			{
+				Currency = status.Currency,
+				CurrencySymbol = SymbolFor(status.Currency),
+				PackSize = status.PackSize,
+				MinimumPacks = status.MinimumPacks,
+				MaximumPacks = status.MaximumPacks,
+				Tiers = status.Tiers.OrderBy(t => t.FirstPack).ToList()
+			};
+		}
+	}
+
+	/// <summary>
+	/// The pack quantity section of a pack add-on's billing page: packs in force (and scheduled), seats in use, the graduated tiers and
+	/// this month's and next month's price. Every price is the Billing API's (its status, and its quote of the proposed quantity).
 	/// </summary>
 	public sealed class AddonPackView
 	{
-		public PackPriceSchedule Schedule { get; init; }
-		public string CurrencySymbol { get; init; }
+		public AddonPackPricing Pricing { get; init; }
+		public string CurrencySymbol => Pricing?.CurrencySymbol;
 
 		/// <summary>Packs in force now (0 before the first purchase).</summary>
 		public int Packs { get; init; }
@@ -90,19 +132,27 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 		/// <summary>Packs from the next billing date when a decrease is scheduled.</summary>
 		public int? ScheduledPacks { get; init; }
 
-		/// <summary>LMS-enabled active members; a decrease never goes below the packs that seat them.</summary>
+		/// <summary>Seat holders who are active members; a decrease never goes below the packs that seat them.</summary>
 		public int EnabledSeats { get; init; }
 		public int MinimumPacks { get; init; }
 
 		/// <summary>The quantity the page proposes: the packs in force, or the packs that seat the enabled members for a first purchase.</summary>
 		public int ProposedPacks { get; init; }
 
+		/// <summary>The Billing API's quote of <see cref="ProposedPacks"/> for a first purchase; null when held or when billing could not answer (no preview price).</summary>
+		public PackQuote ProposedQuote { get; init; }
+
 		public DateTime? NextBillingUtc { get; init; }
 
-		public int PurchasedSeats => Schedule == null ? 0 : Schedule.SeatsFor(Packs);
+		/// <summary>What the provider bills now (the status's MonthlyAmount); 0 before the first purchase.</summary>
+		public decimal CurrentMonthly { get; init; }
+
+		/// <summary>What the next renewal bills (the status's NextMonthlyAmount, the scheduled decrease included).</summary>
+		public decimal NextMonthly { get; init; }
+
+		/// <summary>Seats the packs in force grant: entitlement (packs × members per pack), not a price.</summary>
+		public int PurchasedSeats => Pricing == null ? 0 : Math.Max(0, Packs) * Pricing.PackSize;
 		public int BillingPacks => ScheduledPacks ?? Packs;
-		public decimal CurrentMonthly => Schedule?.MonthlyTotal(Packs) ?? 0m;
-		public decimal NextMonthly => Schedule?.MonthlyTotal(BillingPacks) ?? 0m;
 	}
 
 	/// <summary>The four Billing API add-on statuses share one shape; this is it, so the page is written once.</summary>

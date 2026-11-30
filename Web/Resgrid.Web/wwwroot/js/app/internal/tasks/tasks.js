@@ -14,7 +14,12 @@
 	}
 
 	// The conceal target is read from the page, so it is only ever followed as a path on this site: an absolute or protocol-relative URL
-	// ("//host", "/\host"), a script URL or anything that parses to another origin is ignored.
+	// ("//host", "/\host"), a script URL or anything that parses to another origin is ignored. The targets are plain action paths (no
+	// query), so only the path is kept, rebuilt from its segments with each one percent-encoded again: what is followed is never page text.
+	function encodeSegment(segment) {
+		return encodeURIComponent(decodeURIComponent(segment));
+	}
+
 	function sameOriginPath(value) {
 		if (typeof value !== 'string' || value.charAt(0) !== '/' || value.charAt(1) === '/' || value.charAt(1) === '\\')
 			return null;
@@ -22,7 +27,7 @@
 			var parsed = new URL(value, window.location.origin);
 			if (parsed.origin !== window.location.origin)
 				return null;
-			return parsed.pathname + parsed.search + parsed.hash;
+			return parsed.pathname.split('/').map(encodeSegment).join('/');
 		} catch (e) {
 			return null;
 		}

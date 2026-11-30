@@ -67,6 +67,7 @@ namespace Resgrid.Services
 				if (replay != null) return await SummaryAsync(ctx.DepartmentId, replay);
 			}
 			var sourceRef = input.SourceKind == (int)DepartmentTaskSourceKinds.Manual ? null : Text(input.SourceRef, 200);
+			var requestedRef = sourceRef;
 			var sourceLabel = Text(input.SourceLabel, 500);
 			// SM10b sources: the call or violation must exist in the department and be visible to the member; the reference, label and call id
 			// are taken from the source, never from the request.
@@ -109,7 +110,9 @@ namespace Resgrid.Services
 					Id = Guid.NewGuid().ToString("D"), DepartmentId = ctx.DepartmentId, CreatedOn = now, CreatedBy = ctx.UserId, Title = title, CategoryId = category?.Id,
 					Priority = input.Priority ?? category?.DefaultPriority ?? (int)DepartmentTaskPriorities.Normal, State = (int)DepartmentTaskStates.Open, DueOn = due,
 					AudienceKind = audience.Kind, AudienceId = audience.Id, SourceKind = input.SourceKind, SourceRef = sourceRef, SourceLabel = sourceLabel, CallId = callId,
-					Content = Encode(new DepartmentTaskContent { Description = description }), UpdatedOn = now, Revision = 1, RequestId = requestId
+					Content = Encode(new DepartmentTaskContent { Description = description }), UpdatedOn = now, Revision = 1, RequestId = requestId,
+					// The request's own spelling of a source the stored reference normalizes (a Records row's GroupId), for recognizing its replay.
+					RequestSourceRef = requestId != null && requestedRef != null && !Same(requestedRef, sourceRef) ? requestedRef : null
 				};
 				if (!Enum.IsDefined(typeof(DepartmentTaskPriorities), task.Priority)) task.Priority = (int)DepartmentTaskPriorities.Normal;
 				await NumberAsync(task, department);
@@ -123,7 +126,7 @@ namespace Resgrid.Services
 						subjectUserId: audience.Kind == (int)DepartmentTaskAudienceKinds.Person ? audience.Id : null, recipients: recipients.Count);
 					var snapshot = Copy(task);
 					after.Add(() => { Publish(ctx.Access, Workflow(snapshot, category, DepartmentTaskWorkflowChanges.Assigned, ctx.UserId)); return Task.CompletedTask; });
-					after.Add(() => NotifyAsync(ctx.DepartmentId, recipients, NotifyAssignedKey, snapshot));
+					after.Add(() => NotifyAsync(ctx.DepartmentId, recipients, NotifyAssignedKey, snapshot, MembersNow(ctx.DepartmentId, snapshot.AudienceKind, snapshot.AudienceId)));
 				}
 				return await SummaryAsync(ctx.DepartmentId, task);
 			});
@@ -137,12 +140,29 @@ namespace Resgrid.Services
 		{
 			var stored = (await _rows.ListAsync<DepartmentTask>(ctx.DepartmentId, new { CreatedBy = ctx.UserId, RequestId = requestId }, 0, 1))?.FirstOrDefault();
 			if (stored == null || stored.DepartmentId != ctx.DepartmentId) return null;
-			var sourceRef = string.IsNullOrWhiteSpace(input.SourceRef) ? null : input.SourceRef.Trim();
-			if (stored.SourceKind != input.SourceKind
-				|| stored.SourceKind != (int)DepartmentTaskSourceKinds.Manual && sourceRef != null && !Same(stored.SourceRef, sourceRef)
-				|| input.CallId.HasValue && stored.CallId != input.CallId)
-				throw Fail(409, "Conflict");
+			if (!SameRequestSource(stored, input)) throw Fail(409, "Conflict");
 			return stored;
+		}
+
+		/// <summary>
+		/// Whether a resent create names the source its stored task came from, compared the way the create resolved it: a call by its id (the
+		/// request's CallId, else its reference read as one: the precedence of creation, so "0042" is call 42), any other source by its reference
+		/// as stored or as the request spelled it (<see cref="DepartmentTask.RequestSourceRef"/>, e.g. a Records row's GroupId), and a call id
+		/// sent with another source by that id. The source is not read again, so a replay is still recognized after it was deleted.
+		/// </summary>
+		private static bool SameRequestSource(DepartmentTask stored, DepartmentTaskInput input)
+		{
+			if (stored.SourceKind != input.SourceKind) return false;
+			var sourceRef = string.IsNullOrWhiteSpace(input.SourceRef) ? null : input.SourceRef.Trim();
+			if (input.SourceKind == (int)DepartmentTaskSourceKinds.Call)
+			{
+				var callId = CallIdFrom(input.CallId, sourceRef);
+				return callId > 0 && stored.CallId == callId;
+			}
+			if (input.CallId.HasValue && stored.CallId != input.CallId) return false;
+			if (input.SourceKind == (int)DepartmentTaskSourceKinds.Manual) return true; // a manual create stores no reference
+			if (sourceRef == null) return string.IsNullOrWhiteSpace(stored.SourceRef);
+			return Same(stored.SourceRef, sourceRef) || Same(stored.RequestSourceRef, sourceRef);
 		}
 
 		/// <summary>A detached copy for after-commit work (the workflow payload never sees later mutations or revealed text).</summary>
@@ -418,7 +438,7 @@ namespace Resgrid.Services
 				{
 					var snapshot = Copy(task);
 					after.Add(() => { Publish(ctx.Access, Workflow(snapshot, category, DepartmentTaskWorkflowChanges.Assigned, ctx.UserId)); return Task.CompletedTask; });
-					after.Add(() => NotifyAsync(ctx.DepartmentId, recipients, NotifyAssignedKey, snapshot));
+					after.Add(() => NotifyAsync(ctx.DepartmentId, recipients, NotifyAssignedKey, snapshot, MembersNow(ctx.DepartmentId, snapshot.AudienceKind, snapshot.AudienceId)));
 				}
 				return await SummaryAsync(ctx.DepartmentId, task);
 			});

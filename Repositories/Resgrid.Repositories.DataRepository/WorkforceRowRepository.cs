@@ -158,14 +158,18 @@ namespace Resgrid.Repositories.DataRepository
 			return rows;
 		}
 
-		public async Task<List<T>> ListAsync<T>(int departmentId, object filter = null, int skip = 0, int take = 500, bool newestFirst = false) where T : WorkforceRow
+		public Task<List<T>> ListAsync<T>(int departmentId, object filter = null, int skip = 0, int take = 500, bool newestFirst = false) where T : WorkforceRow =>
+			ListAsync<T>(departmentId, filter, skip, take, newestFirst, CancellationToken.None);
+
+		public async Task<List<T>> ListAsync<T>(int departmentId, object filter, int skip, int take, bool newestFirst, CancellationToken cancellationToken) where T : WorkforceRow
 		{
 			if (skip < 0 || take <= 0 || take > MaxPage) throw new ArgumentException("Invalid workforce page.");
 			var parameters = new DynamicParameters();
 			var where = Where<T>(departmentId, filter, parameters);
 			parameters.Add("Skip", skip); parameters.Add("Take", take);
 			var order = newestFirst ? "DESC" : "ASC";
-			return (await QueryAsync<T>($"SELECT {Select<T>()} FROM {Tbl(Table<T>())} WHERE {where} ORDER BY {Col("CreatedOn")} {order}, {Col("Id")} {order} {Paging()}", parameters)).ToList();
+			return (await QueryAsync<T>($"SELECT {Select<T>()} FROM {Tbl(Table<T>())} WHERE {where} ORDER BY {Col("CreatedOn")} {order}, {Col("Id")} {order} {Paging()}", parameters,
+				cancellationToken)).ToList();
 		}
 
 		public async Task<int> CountAsync<T>(int departmentId, object filter = null) where T : WorkforceRow
@@ -329,6 +333,34 @@ namespace Resgrid.Repositories.DataRepository
 				conditions.Add($"{Col("DueOn")} IS NOT NULL AND {Col("DueOn")} <= {P}DueBefore");
 			}
 
+			// A completion window [CompletedFrom, CompletedBefore): applied before the count and the page, so in-window completions are never
+			// crowded out by older ones.
+			if (query.CompletedFrom.HasValue)
+			{
+				AddTimestamp(parameters, "CompletedFrom", query.CompletedFrom.Value);
+				conditions.Add($"{Col("CompletedOn")} IS NOT NULL AND {Col("CompletedOn")} >= {P}CompletedFrom");
+			}
+
+			if (query.CompletedBefore.HasValue)
+			{
+				AddTimestamp(parameters, "CompletedBefore", query.CompletedBefore.Value);
+				conditions.Add($"{Col("CompletedOn")} IS NOT NULL AND {Col("CompletedOn")} < {P}CompletedBefore");
+			}
+
+			// The owner as TaskOwnerCountsAsync names it (the claimer, else the Person audience) is one of the given members.
+			if (query.OwnerIn != null)
+			{
+				var owners = query.OwnerIn.Where(o => !string.IsNullOrWhiteSpace(o)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+				if (owners.Length == 0) conditions.Add("1 = 0");
+				else
+				{
+					var claimed = $"{Col("ClaimedByUserId")} IS NOT NULL AND {Col("ClaimedByUserId")} <> ''";
+					var unclaimed = $"({Col("ClaimedByUserId")} IS NULL OR {Col("ClaimedByUserId")} = '')";
+					conditions.Add($"(({claimed} AND {IdIn("ClaimedByUserId", owners, "OwnersClaimed", parameters)}) OR ({unclaimed} AND " +
+						$"{Col("AudienceKind")} = {(int)DepartmentTaskAudienceKinds.Person} AND {IdIn("AudienceId", owners, "OwnersPerson", parameters)}))");
+				}
+			}
+
 			// Done is final unless its category requires verification (then it awaits a verifier); other states pass.
 			if (query.DoneAwaitingVerificationOnly)
 			{
@@ -354,20 +386,22 @@ namespace Resgrid.Repositories.DataRepository
 			{
 				var ids = byKind[i].Select(a => a.Id).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 				parameters.Add("AudienceKind" + i, byKind[i].Key);
-				string match;
-				if (!IsPostgres && ids.Length > MaxExpandedIds)
-				{
-					parameters.Add("AudienceIds" + i, JsonSerializer.Serialize(ids), System.Data.DbType.String, size: -1);
-					match = $"{Col("AudienceId")} IN (SELECT [value] FROM OPENJSON({P}AudienceIds{i}))";
-				}
-				else
-				{
-					parameters.Add("AudienceIds" + i, InListValue(ids));
-					match = In("AudienceId", "AudienceIds" + i);
-				}
-				alternatives.Add($"({Col("AudienceKind")} = {P}AudienceKind{i} AND {match})");
+				alternatives.Add($"({Col("AudienceKind")} = {P}AudienceKind{i} AND {IdIn("AudienceId", ids, "AudienceIds" + i, parameters)})");
 			}
 			return "(" + string.Join(" OR ", alternatives) + ")";
+		}
+
+		/// <summary>"col IN (ids)" for a member or audience id column (case-insensitive, citext-cast on PostgreSQL); a list longer than
+		/// <see cref="MaxExpandedIds"/> goes to SQL Server as one JSON array read with OPENJSON (Dapper would bind one parameter per id).</summary>
+		private string IdIn(string column, string[] ids, string parameterName, DynamicParameters parameters)
+		{
+			if (!IsPostgres && ids.Length > MaxExpandedIds)
+			{
+				parameters.Add(parameterName, JsonSerializer.Serialize(ids), System.Data.DbType.String, size: -1);
+				return $"{Col(column)} IN (SELECT [value] FROM OPENJSON({P}{parameterName}))";
+			}
+			parameters.Add(parameterName, InListValue(ids));
+			return In(column, parameterName);
 		}
 
 		public Task<List<DepartmentTask>> DueTasksAsync(int departmentId, DateTime horizon, int take = 1000) => DueTasksPageAsync(departmentId, horizon, null, null, take);

@@ -122,7 +122,8 @@ namespace Resgrid.Services
 				.Where(c => !string.IsNullOrWhiteSpace(c)), StringComparer.OrdinalIgnoreCase);
 			cancellationToken.ThrowIfCancellationRequested();
 			evidence.CorrectiveCategoriesWithoutVerification = used.Count == 0 ? 0
-				: (await AllCategoriesAsync(ctx.DepartmentId)).Count(c => used.Contains(c.Id) && !c.IsArchived && !c.RequiresVerification);
+				: (await AllCategoriesAsync(ctx.DepartmentId, cancellationToken)).Count(c => used.Contains(c.Id) && !c.IsArchived && !c.RequiresVerification);
+			cancellationToken.ThrowIfCancellationRequested();
 			return evidence;
 		}
 	}

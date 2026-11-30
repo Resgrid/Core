@@ -75,7 +75,9 @@ namespace Resgrid.Tests.Services
 			All[index] = Copy(row); return Task.FromResult(true);
 		}
 		public Task<int> DeleteAsync<T>(int departmentId, string id) where T : WorkforceRow => Task.FromResult(All.RemoveAll(r => r is T && r.DepartmentId == departmentId && r.Id == id));
-		public Task LockDepartmentAsync(int departmentId) { Interlocked.Increment(ref Locks); return Task.CompletedTask; }
+		/// <summary>Runs when a transaction takes the department lock (before its reads), so a test can land another member's write at that point.</summary>
+		public Func<Task> OnLock;
+		public async Task LockDepartmentAsync(int departmentId) { Interlocked.Increment(ref Locks); if (OnLock != null) await OnLock(); }
 
 		public Task<(List<DepartmentTask> Items, int Total)> QueryTasksAsync(int departmentId, IReadOnlyCollection<int> states, IReadOnlyCollection<(int Kind, string Id)> audiences,
 			string claimedBy, string createdBy, bool unclaimedOnly, string categoryId, DateTime? dueBefore, int skip, int take)
@@ -92,6 +94,16 @@ namespace Resgrid.Tests.Services
 		public Task<int> NextTaskNumberAsync(int departmentId, int year) => Task.FromResult(1);
 		public Task<List<DepartmentTaskEvent>> EventsForTaskAsync(int departmentId, string taskId, int take = 1000) => Task.FromResult(new List<DepartmentTaskEvent>());
 		public Task<List<(string TaskId, int Kind, int Step)>> SentStepsAsync(int departmentId, IReadOnlyCollection<string> taskIds) => Task.FromResult(new List<(string, int, int)>());
+
+		/// <summary>The extended task query the digest reads (positional filters plus the completion window), with the store's true total.</summary>
+		public async Task<(List<DepartmentTask> Items, int Total)> QueryTasksAsync(int departmentId, DepartmentTaskRowQuery query, int skip, int take, CancellationToken cancellationToken = default)
+		{
+			query ??= new DepartmentTaskRowQuery();
+			var (all, _) = await QueryTasksAsync(departmentId, query.States, query.Audiences, query.ClaimedBy, query.CreatedBy, query.UnclaimedOnly, query.CategoryId, query.DueBefore, 0, int.MaxValue);
+			var rows = all.Where(t => (query.CompletedFrom == null || t.CompletedOn != null && t.CompletedOn >= query.CompletedFrom)
+				&& (query.CompletedBefore == null || t.CompletedOn != null && t.CompletedOn < query.CompletedBefore)).ToList();
+			return (rows.Skip(skip).Take(take).ToList(), rows.Count);
+		}
 	}
 
 	/// <summary>In-memory IShiftLogRepository over <see cref="ShiftLogRows"/> with ShiftLogRepository's semantics (the review queue's window,
@@ -114,16 +126,22 @@ namespace Resgrid.Tests.Services
 		}
 
 		/// <summary>Work orders the digest's closed-in-window read sees (ShiftLogRepository's semantics: live, Closed, ClosedOn in the window, the
-		/// group or one of its units, earliest closed first, the true count).</summary>
+		/// group or one of its units, earliest closed first, whether more match than the page).</summary>
 		public readonly List<Resgrid.Model.WorkOrders.WorkOrder> WorkOrders = new List<Resgrid.Model.WorkOrders.WorkOrder>();
 
-		public Task<(List<Resgrid.Model.WorkOrders.WorkOrder> Items, int Total)> ClosedWorkOrdersAsync(int departmentId, int groupId, IReadOnlyCollection<int> unitIds, DateTime fromUtc, DateTime untilUtc, int take)
+		/// <summary>The tokens the closed-in-window read was given (the digest passes its own).</summary>
+		public readonly List<CancellationToken> ClosedWorkOrderTokens = new List<CancellationToken>();
+
+		public Task<(List<Resgrid.Model.WorkOrders.WorkOrder> Items, bool Truncated)> ClosedWorkOrdersAsync(int departmentId, int groupId, IReadOnlyCollection<int> unitIds, DateTime fromUtc,
+			DateTime untilUtc, int take, CancellationToken cancellationToken = default)
 		{
+			ClosedWorkOrderTokens.Add(cancellationToken);
+			cancellationToken.ThrowIfCancellationRequested();
 			var units = new HashSet<int>(unitIds ?? Array.Empty<int>());
 			var matching = WorkOrders.Where(o => o.DepartmentId == departmentId && !o.IsDeleted && o.Status == (int)Resgrid.Model.WorkOrders.WorkOrderStatus.Closed
 				&& o.ClosedOn.HasValue && o.ClosedOn >= fromUtc && o.ClosedOn < untilUtc && (o.TargetGroupId == groupId || o.TargetUnitId.HasValue && units.Contains(o.TargetUnitId.Value)))
-				.OrderBy(o => o.ClosedOn).ThenBy(o => o.Id, StringComparer.Ordinal).ToList();
-			return Task.FromResult((matching.Take(take).ToList(), matching.Count));
+				.OrderBy(o => o.ClosedOn).ThenBy(o => o.Id, StringComparer.Ordinal).Take(take + 1).ToList();
+			return Task.FromResult((matching.Take(take).ToList(), matching.Count > take));
 		}
 	}
 }

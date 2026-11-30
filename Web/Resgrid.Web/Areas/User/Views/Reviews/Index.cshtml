@@ -46,7 +46,12 @@
                 <p class="text-muted">@localizer["LaneHelp" + (int)lane.Lane]</p>
                 @if (lane.Items.Count == 0)
                 {
-                    <p class="text-muted">@localizer["EmptyLane"]</p>
+                    @* A lane can have nothing to show yet still have more to open (a capped scan, a queue past the items shown): the
+                       continuation below still renders; the empty message only when the count agrees. *@
+                    @if (lane.Count == 0)
+                    {
+                        <p class="text-muted">@localizer["EmptyLane"]</p>
+                    }
                 }
                 else
                 {
@@ -111,24 +116,24 @@
                         </div>
                         @:</form>
                     }
-                    @if (lane.Count > lane.Items.Count || !string.IsNullOrEmpty(lane.MorePath) || lane.MoreLinks?.Count > 0)
-                    {
-                        <p class="text-muted m-t-sm">
-                            @if (lane.Count > lane.Items.Count)
-                            {
-                                @string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["ShowingFirst"].Value, lane.Items.Count, lane.Count)
-                            }
-                            @if (!string.IsNullOrEmpty(lane.MorePath))
-                            {
-                                <a href="@lane.MorePath">@localizer["ShowAll"]</a>
-                            }
-                            @foreach (var link in lane.MoreLinks ?? new List<ReviewInboxMoreLink>())
-                            {
-                                var linkText = localizer["ShowAll" + link.Queue];
-                                <a href="@link.Path" class="m-l-sm">@(linkText.ResourceNotFound ? localizer["ShowAll"].Value : linkText.Value)</a>
-                            }
-                        </p>
-                    }
+                }
+                @if (lane.Count > lane.Items.Count || !string.IsNullOrEmpty(lane.MorePath) || lane.MoreLinks?.Count > 0)
+                {
+                    <p class="text-muted m-t-sm" id="lane-more-@((int)lane.Lane)">
+                        @if (lane.Count > lane.Items.Count)
+                        {
+                            @string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["ShowingFirst"].Value, lane.Items.Count, lane.Count)
+                        }
+                        @if (!string.IsNullOrEmpty(lane.MorePath))
+                        {
+                            <a href="@lane.MorePath">@localizer["ShowAll"]</a>
+                        }
+                        @foreach (var link in lane.MoreLinks ?? new List<ReviewInboxMoreLink>())
+                        {
+                            var linkText = localizer["ShowAll" + link.Queue];
+                            <a href="@link.Path" class="m-l-sm">@(linkText.ResourceNotFound ? localizer["ShowAll"].Value : linkText.Value)</a>
+                        }
+                    </p>
                 }
             </div>
         </div>

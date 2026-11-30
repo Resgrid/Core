@@ -368,4 +368,7 @@
   <data name="CallPriorityMeaning.Emergency" xml:space="preserve">
     <value>Akut</value>
   </data>
+  <data name="CallTypeInUseByCommands" xml:space="preserve">
+    <value>{0} kan inte tas bort eftersom de här ledningsdefinitionerna använder den: {1}. Ändra först deras samtalstyp eller ta bort dem och ta sedan bort samtalstypen igen.</value>
+  </data>
 </root>

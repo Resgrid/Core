@@ -73,6 +73,9 @@ namespace Resgrid.Model.DepartmentTasks
 		public bool OverdueOnly { get; set; }
 		/// <summary>Only Done tasks whose category requires verification (the board's "awaiting verification" tile), before the count and page.</summary>
 		public bool AwaitingVerificationOnly { get; set; }
+		/// <summary>Only open work whose owner (claimer, else the Person audience) is no longer an active member (the board's "needs an owner"
+		/// tile), before the count and page.</summary>
+		public bool OwnerInactiveOnly { get; set; }
 		public int Skip { get; set; }
 		public int Take { get; set; } = 50;
 	}

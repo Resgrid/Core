@@ -132,6 +132,9 @@ namespace Resgrid.Model.DepartmentTasks
 		/// <summary>The client's id for the create (<c>DepartmentTaskInput.RequestId</c>, Omni's offline outbox), unique per creator in the
 		/// department (M0433): a resent create returns this task whatever its source. Kept apart from SourceRef, which names the source.</summary>
 		public string RequestId { get; set; }
+		/// <summary>With <see cref="RequestId"/>: the create's own spelling of its source when the stored SourceRef normalizes it (a Records row
+		/// named by its GroupId is stored by its RowKey), so a resent create is recognized without reading the source again (M0434).</summary>
+		public string RequestSourceRef { get; set; }
 	}
 
 	/// <summary>The private members of a task (free text that can describe or name a person).</summary>

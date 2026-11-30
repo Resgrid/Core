@@ -124,7 +124,6 @@
   <data name="Apply" xml:space="preserve"><value>Anwenden</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Filter zurücksetzen</value></data>
   <data name="EmptyBoard" xml:space="preserve"><value>Keine Aufgabe entspricht diesen Filtern.</value></data>
-  <data name="NeedsOwnerLimited" xml:space="preserve"><value>Aufgaben ohne verantwortliche Person unter den ersten {0} offenen Aufgaben.</value></data>
   <data name="Previous" xml:space="preserve"><value>Zurück</value></data>
   <data name="Next" xml:space="preserve"><value>Weiter</value></data>
   <data name="PageRange" xml:space="preserve"><value>Aufgaben {0}–{1} von {2}</value></data>

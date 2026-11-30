@@ -15,9 +15,10 @@ namespace Resgrid.Workers.Framework.Logic
 		/// <summary>
 		/// The scheduler pass's due items in occurrence order (UTC, then the task id), each carrying its occurrence. Applied in that order, a pass
 		/// that catches up several changes for one member leaves the latest as the member's state. An occurrence is superseded when a later
-		/// scheduled change already applied on the same local day (<paramref name="ranToday"/>) would be undone by it: for a member's own staffing
-		/// change, the member's later change or a later department reset; for a reset, a later reset (all of it) or a member's later change (that
-		/// member). A failed or deferred occurrence retried after a newer one ran is then logged and skipped instead of overwriting it.
+		/// scheduled change (in that same order) already applied on the same local day (<paramref name="ranToday"/>, deactivated tasks included)
+		/// would be undone by it: for a member's own staffing change, the member's later change or a later department reset; for a reset, a later
+		/// reset (all of it) or a member's later change (that member). A failed or deferred occurrence retried after a newer one ran is then logged
+		/// and skipped instead of overwriting it.
 		/// </summary>
 		public static List<StaffingScheduleQueueItem> DueItems(IEnumerable<ScheduledTask> upcoming, IEnumerable<ScheduledTask> ranToday, IEnumerable<Department> departments,
 			DateTime utcNow, TimeSpan lookAhead, TimeSpan catchUp)
@@ -50,7 +51,9 @@ namespace Resgrid.Workers.Framework.Logic
 					continue;
 
 				var dueUtc = ToUtc(occurrence.Value, department);
-				var later = applied.Where(a => a.Task.DepartmentId == task.DepartmentId && a.OccurrenceUtc > dueUtc).Select(a => a.Task).ToList();
+				// "Later" in dispatch order (the occurrence, then the task id): of two changes at the same time, the higher id is applied last.
+				var later = applied.Where(a => a.Task.DepartmentId == task.DepartmentId
+					&& (a.OccurrenceUtc > dueUtc || (a.OccurrenceUtc == dueUtc && a.Task.ScheduledTaskId > task.ScheduledTaskId))).Select(a => a.Task).ToList();
 				var item = new StaffingScheduleQueueItem { ScheduledTask = task, Department = department, DueUtc = dueUtc };
 				if (task.TaskType == (int)TaskTypes.UserStaffingLevel)
 				{

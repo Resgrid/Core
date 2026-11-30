@@ -58,8 +58,6 @@ namespace Resgrid.Web.Areas.User.Models.Tasks
 		public DepartmentTaskPage Page { get; set; } = new DepartmentTaskPage();
 		public TaskBoardFilter Filter { get; set; } = new TaskBoardFilter();
 		public List<DepartmentTaskCategory> Categories { get; set; } = new List<DepartmentTaskCategory>();
-		/// <summary>Set when the "needs an owner" drill scanned only the first open tasks.</summary>
-		public int? NeedsOwnerScanned { get; set; }
 		/// <summary>Bulk reassign and cancel are offered (a seated manager while licensed; SM10b).</summary>
 		public bool CanBulk { get; set; }
 		/// <summary>Bulk reassign targets.</summary>

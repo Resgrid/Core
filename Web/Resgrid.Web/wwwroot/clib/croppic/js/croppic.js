@@ -902,7 +902,9 @@
 				json = {},
 				push_counters = {},
 				patterns = {
-					"validate": /^[a-zA-Z][a-zA-Z0-9_]*(?:\[(?:\d*|[a-zA-Z0-9_]+)\])*$/,
+					// The same names as /^[a-zA-Z][a-zA-Z0-9_]*(?:\[(?:\d*|[a-zA-Z0-9_]+)\])*$/ (digits are word characters), without the overlapping
+					// alternation that backtracks exponentially on a long unmatched "a[0][0]...".
+					"validate": /^[a-zA-Z][a-zA-Z0-9_]*(?:\[[a-zA-Z0-9_]*\])*$/,
 					"key": /[a-zA-Z0-9_]+|(?=\[\])/g,
 					"push": /^$/,
 					"fixed": /^\d+$/,

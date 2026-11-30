@@ -359,10 +359,11 @@ namespace Resgrid.Services
 				{
 					var start = OccurrenceStart(task.OccurrenceKey).Value;
 					var due = start.AddMinutes(row.DueAfterMinutes);
-					if (task.Title == row.Title && task.CategoryId == row.CategoryId && task.Priority == row.Priority && task.AudienceKind == row.AudienceKind
+					if (task.Title == row.Title && task.SourceLabel == row.Title && task.CategoryId == row.CategoryId && task.Priority == row.Priority && task.AudienceKind == row.AudienceKind
 						&& string.Equals(task.AudienceId, row.AudienceId, StringComparison.OrdinalIgnoreCase) && task.DueOn == due) continue;
 					var dueChanged = task.DueOn != due;
-					task.Title = row.Title; task.CategoryId = row.CategoryId; task.Priority = row.Priority; task.AudienceKind = row.AudienceKind; task.AudienceId = row.AudienceId; task.DueOn = due;
+					task.Title = row.Title; task.SourceLabel = row.Title; task.CategoryId = row.CategoryId; task.Priority = row.Priority; task.AudienceKind = row.AudienceKind;
+					task.AudienceId = row.AudienceId; task.DueOn = due;
 					if (dueChanged) task.OverdueRaisedOn = null;
 					await SaveTaskAsync(actor, task, false);
 					if (dueChanged) await AppendEventAsync(actor, task, DepartmentTaskEventKinds.DueChanged, from, task.State);
@@ -435,7 +436,8 @@ namespace Resgrid.Services
 						var withdrawnState = task.State;
 						task.State = (int)DepartmentTaskStates.Open; task.CancelledOn = null; task.CancelledByUserId = null; task.CancelKind = null;
 						task.ClaimedByUserId = null; task.StartedOn = null; task.OverdueRaisedOn = null;
-						task.Title = row.Title; task.CategoryId = row.CategoryId; task.AudienceKind = row.AudienceKind; task.AudienceId = row.AudienceId;
+						// The current template, as a new occurrence gets it (the source label is the recurrence's title too); the key stays.
+						task.Title = row.Title; task.SourceLabel = row.Title; task.CategoryId = row.CategoryId; task.AudienceKind = row.AudienceKind; task.AudienceId = row.AudienceId;
 						task.Priority = Enum.IsDefined(typeof(DepartmentTaskPriorities), row.Priority) ? row.Priority : (int)DepartmentTaskPriorities.Normal;
 						task.DueOn = start.AddMinutes(row.DueAfterMinutes);
 						await SaveTaskAsync(null, task, false);
@@ -465,7 +467,7 @@ namespace Resgrid.Services
 					var assignedCategory = category;
 					var notified = recipients;
 					after?.Add(() => { Publish(access, Workflow(snapshot, assignedCategory, DepartmentTaskWorkflowChanges.Assigned, null)); return Task.CompletedTask; });
-					if (notified.Count > 0) after?.Add(() => NotifyAsync(row.DepartmentId, notified, NotifyAssignedKey, snapshot));
+					if (notified.Count > 0) after?.Add(() => NotifyAsync(row.DepartmentId, notified, NotifyAssignedKey, snapshot, MembersNow(row.DepartmentId, snapshot.AudienceKind, snapshot.AudienceId)));
 					generated++;
 				}
 			}

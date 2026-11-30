@@ -49,7 +49,11 @@ namespace Resgrid.Model.Services
 
 		Task<ShiftLogDetail> AcknowledgeHandoverAsync(DepartmentTaskActor actor, string logId);
 
-		/// <summary>Finalizes the record (the digest's references and counts are frozen into it) and the link.</summary>
+		/// <summary>
+		/// Finalizes the record (the digest's references and counts are frozen into it) and the link. A finalize whose link write failed after
+		/// Records committed is completed by the next call; the member who started it stays the finalizer (separation of duties), the member who
+		/// completes it is the audit row's actor. A completion is refused (409 Conflict) once Records no longer holds that finalized revision.
+		/// </summary>
 		Task<ShiftLogDetail> FinalizeAsync(DepartmentTaskActor actor, string logId);
 
 		/// <summary>Opens a Records amendment of a finalized log (the frozen digest stays frozen); a review of the earlier finalized log is cleared.</summary>

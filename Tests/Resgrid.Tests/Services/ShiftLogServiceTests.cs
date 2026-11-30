@@ -95,6 +95,9 @@ namespace Resgrid.Tests.Services
 		private Mock<ISignatureService> _signatures;
 		private Mock<IAuditLogsRepository> _audit;
 		private Mock<IEventAggregator> _events;
+		/// <summary>The domain event outbox the Opened event goes through (the harness store's rows; dispatch raises it on <see cref="_events"/>).</summary>
+		private DomainEventOutboxService _outbox;
+		private ShiftLogOutboxListener _outboxListener;
 		private RecordsService _records;
 		private RecordDefinitionsService _definitions;
 		private ShiftLogService _sut;
@@ -168,6 +171,10 @@ namespace Resgrid.Tests.Services
 				.ReturnsAsync((AuditLog log, CancellationToken _, bool _) => log);
 			_events = new Mock<IEventAggregator>();
 			_events.Setup(e => e.SendMessage(It.IsAny<ShiftLogWorkflowEvent>())).Callback<ShiftLogWorkflowEvent>(e => _published.Add(e));
+			// The outbox awaits the async rail; the shift log listener raises the row's event on the in-process rail above, as in production.
+			_outboxListener = new ShiftLogOutboxListener(_events.Object);
+			_events.Setup(e => e.SendMessageAsync(It.IsAny<DomainEventDispatchedEvent>())).Returns<DomainEventDispatchedEvent>(d => _outboxListener.OnDispatchedAsync(d));
+			_outbox = new DomainEventOutboxService(_h.Store.OutboxRepo.Object, _events.Object);
 
 			var typed = new RecordTypedValuesService(_h.Defs.ValuesRepo.Object, _h.Defs.GroupsRepo.Object, _h.Store.AttachmentsRepo.Object, _h.Departments.Object, _h.Units.Object,
 				_h.Groups.Object, _h.Contacts.Object, _h.Calls.Object, _h.Inventory.Object, _h.Protection, new Lazy<IRecordActivityDigestSource>(() => _digests));
@@ -179,7 +186,7 @@ namespace Resgrid.Tests.Services
 				_h.Store.UnitOfWork.Object, _h.OutboundQueue.Object, new NullRecordAttachmentScanner(), _h.Authorization.Object, Mock.Of<IRecordsUdfService>(), _h.Protection, _definitions, typed, _h.Roles.Object, _h.Departments.Object);
 
 			_sut = new ShiftLogService(_rows, new ShiftLogStore(_rows), _workforcePro.Object, _flags.Object, _h.Departments.Object, _h.Groups.Object, _shifts.Object, _records,
-				_definitions, _digests, _signatures.Object, new Mock<IUnitOfWork>().Object, _audit.Object, _events.Object, _clock);
+				_definitions, _digests, _signatures.Object, new Mock<IUnitOfWork>().Object, _audit.Object, _events.Object, _h.Store.RecordsRepo.Object, _outbox, _clock);
 		}
 
 		private static ShiftDaySchedule Schedule(Shift shift, int shiftDayId, DateTime day, params string[] crew) => new ShiftDaySchedule

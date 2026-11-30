@@ -124,7 +124,6 @@
   <data name="Apply" xml:space="preserve"><value>تطبيق</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>مسح عوامل التصفية</value></data>
   <data name="EmptyBoard" xml:space="preserve"><value>لا توجد مهمة تطابق عوامل التصفية هذه.</value></data>
-  <data name="NeedsOwnerLimited" xml:space="preserve"><value>مهام بلا مسؤول من بين أول {0} مهمة مفتوحة.</value></data>
   <data name="Previous" xml:space="preserve"><value>السابق</value></data>
   <data name="Next" xml:space="preserve"><value>التالي</value></data>
   <data name="PageRange" xml:space="preserve"><value>المهام {0}–{1} من {2}</value></data>

@@ -124,7 +124,6 @@
   <data name="Apply" xml:space="preserve"><value>Zastosuj</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Wyczyść filtry</value></data>
   <data name="EmptyBoard" xml:space="preserve"><value>Żadne zadanie nie pasuje do tych filtrów.</value></data>
-  <data name="NeedsOwnerLimited" xml:space="preserve"><value>Zadania bez właściciela spośród pierwszych {0} otwartych zadań.</value></data>
   <data name="Previous" xml:space="preserve"><value>Poprzednia</value></data>
   <data name="Next" xml:space="preserve"><value>Następna</value></data>
   <data name="PageRange" xml:space="preserve"><value>Zadania {0}–{1} z {2}</value></data>

@@ -90,7 +90,8 @@ namespace Resgrid.Services
 		};
 
 		/// <summary>Pages through every row the filter matches (up to <see cref="InboxScanCap"/>), so a lane orders and counts all of them rather than
-		/// the first page in creation order. True when the scan stopped at the cap with rows left.</summary>
+		/// the first page in creation order. True when the scan stopped at the cap with rows left: a full last page is followed by a one-row probe,
+		/// so exactly <see cref="InboxScanCap"/> matches are not reported as more.</summary>
 		private async Task<bool> ScanAsync<T>(int departmentId, object filter, Action<T> visit) where T : WorkforceRow
 		{
 			for (var skip = 0; skip < InboxScanCap; skip += MemoryCap)
@@ -99,7 +100,7 @@ namespace Resgrid.Services
 				foreach (var row in page) visit(row);
 				if (page.Count < MemoryCap) return false;
 			}
-			return true;
+			return ((await _rows.ListAsync<T>(departmentId, filter, InboxScanCap, 1)) ?? new List<T>()).Count > 0;
 		}
 
 		private static int CompareDue(DateTime? a, DateTime? b, DateTime? aSubmitted, DateTime? bSubmitted)
@@ -217,25 +218,32 @@ namespace Resgrid.Services
 				.Where(c => c.RequiresVerification).ToList();
 			var tasks = new List<DepartmentTask>();
 			var count = 0;
+			var truncated = false;
 			foreach (var category in categories)
 			{
 				// A category whose verifier must differ is read to the end (paged, up to InboxScanCap), so the actor's own completions are taken off
 				// the count however many there are, not only those on the first page; a self-verifiable category needs its first page and total.
 				var own = 0;
 				var total = 0;
+				var read = 0;
+				var capped = false;
 				for (var skip = 0; ; skip += MemoryCap)
 				{
 					var (rows, all) = await _rows.QueryTasksAsync(ctx.DepartmentId, new[] { (int)DepartmentTaskStates.Done }, scope, null, null, false, category.Id, null, skip, MemoryCap);
 					var page = rows ?? new List<DepartmentTask>();
 					total = all;
+					read += page.Count;
 					foreach (var task in page)
 					{
 						if (category.VerifierMustDiffer && Same(task.CompletedByUserId, ctx.UserId)) own++;
 						else tasks.Add(task);
 					}
-					if (!category.VerifierMustDiffer || page.Count < MemoryCap || skip + MemoryCap >= total || skip + MemoryCap >= InboxScanCap) break;
+					if (!category.VerifierMustDiffer || page.Count < MemoryCap || skip + MemoryCap >= total) break;
+					if (skip + MemoryCap >= InboxScanCap) { capped = true; break; }
 				}
-				count += Math.Max(0, total - own);
+				// Past the cap the unread rows may all be the actor's own: count only the verifiable tasks the scan found, and keep the continuation.
+				if (capped) { count += Math.Max(0, read - own); truncated = true; }
+				else count += Math.Max(0, total - own);
 			}
 			var now = Now;
 			var items = tasks.OrderBy(t => t.CompletedOn ?? t.UpdatedOn).Select(t => new ReviewInboxItem
@@ -243,7 +251,10 @@ namespace Resgrid.Services
 				Id = t.Id, Label = string.Join(" ", new[] { t.DisplayNumber, t.Title }.Where(s => !string.IsNullOrWhiteSpace(s))), SubmittedByUserId = t.CompletedByUserId,
 				SubmittedOn = t.CompletedOn, DueOn = t.DueOn, Overdue = t.DueOn.HasValue && t.DueOn.Value <= now, Path = "/User/Tasks/View/" + t.Id
 			}).ToList();
-			return Lane(items, count, perLane, "/User/Tasks/Board?State=" + (int)DepartmentTaskStates.Done);
+			var morePath = "/User/Tasks/Board?State=" + (int)DepartmentTaskStates.Done;
+			var view = Lane(items, count, perLane, morePath);
+			if (truncated) view.MorePath = morePath; // a capped category's count is a floor
+			return view;
 		}
 
 		/// <summary>Finalized shift logs waiting on the actor's review (SM12, §11.6 "Finalize puts the log in the SM11 inbox"), read through the shift
@@ -360,7 +371,18 @@ namespace Resgrid.Services
 				}
 			}
 			// The LMS grading queue comes from the LMS layer's lane source (its gate: the LMS flag on and Grade assessments), never from LMS types here.
-			foreach (var source in (_sources.LaneSources?.Value ?? Enumerable.Empty<IReviewInboxLaneSource>()).Where(s => s?.Lane == ReviewInboxLanes.TrainingSubmissions))
+			// Resolving the sources is isolated like each source: a failure there drops the grading queues, never the training hours already read.
+			List<IReviewInboxLaneSource> sources;
+			try
+			{
+				sources = (_sources.LaneSources?.Value ?? Enumerable.Empty<IReviewInboxLaneSource>()).Where(s => s?.Lane == ReviewInboxLanes.TrainingSubmissions).ToList();
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException)
+			{
+				Framework.Logging.LogException(ex, $"The training grading queues could not be resolved for department {ctx.DepartmentId}.");
+				sources = new List<IReviewInboxLaneSource>();
+			}
+			foreach (var source in sources)
 			{
 				try
 				{

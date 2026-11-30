@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Resources;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
@@ -132,6 +134,12 @@ namespace Resgrid.Services
 			Kind = "checklist-review-approval/1", ReviewId = review?.Id, review?.CompletionId, review?.DefinitionId, review?.VersionId, SubmissionHash = submissionHash,
 			review?.FailedItemCount, review?.SubmitterUserId
 		});
+
+		/// <summary>The id of the CorrectionLinked action of one correction run on one returned review: derived from the pair, so the link is recorded
+		/// once however many times the run's submission is delivered (PR #596 R2-11).</summary>
+		public static string CorrectionLinkActionId(string returnedReviewId, string correctionCompletionId) =>
+			new Guid(SHA256.HashData(Encoding.UTF8.GetBytes("checklist-review:correction-linked:" + returnedReviewId?.ToLowerInvariant() + ":" + correctionCompletionId?.ToLowerInvariant()))
+				.Take(16).ToArray()).ToString("D");
 
 		// ---------------------------------------------------------------- gate
 
@@ -320,11 +328,11 @@ namespace Resgrid.Services
 
 		/// <summary>Appends a review action; a note goes in its private Content as {"Note": ...}, sealed. Actions are never updated or deleted.</summary>
 		private async Task<ChecklistReviewAction> AppendActionAsync(DepartmentTaskActor actor, ChecklistReview review, ChecklistReviewActionKinds kind, string note = null,
-			string subjectUserId = null, int step = 0)
+			string subjectUserId = null, int step = 0, string id = null)
 		{
 			var row = new ChecklistReviewAction
 			{
-				Id = Guid.NewGuid().ToString("D"), DepartmentId = review.DepartmentId, CreatedOn = Now, CreatedBy = actor?.UserId, ReviewId = review.Id,
+				Id = id ?? Guid.NewGuid().ToString("D"), DepartmentId = review.DepartmentId, CreatedOn = Now, CreatedBy = actor?.UserId, ReviewId = review.Id,
 				CompletionId = review.CompletionId, Kind = (int)kind, Step = step, SubjectUserId = subjectUserId
 			};
 			if (!string.IsNullOrWhiteSpace(note))
@@ -388,7 +396,8 @@ namespace Resgrid.Services
 		/// <summary>
 		/// Saves a definition's review policy (Manage Checklists, licensed, the actor's seat). The reviewer must exist (a role or group of the
 		/// department, or an active member); CrewLead waits for SM3. An approval signature level needs the ChecklistReview signature subject. The
-		/// policy applies to runs submitted afterwards; open reviews keep the snapshot they were opened with.
+		/// policy applies to runs submitted afterwards; open reviews keep the snapshot they were opened with, and a run submitted earlier whose
+		/// review opens late (an outbox retry) is opened under the terms in force when it was submitted (<see cref="PolicyInForceAsync"/>).
 		/// </summary>
 		public async Task<ChecklistReviewPolicy> SavePolicyAsync(DepartmentTaskActor actor, string definitionId, ChecklistReviewPolicyInput input)
 		{
@@ -421,7 +430,8 @@ namespace Resgrid.Services
 					row = new ChecklistReviewPolicy { Id = Guid.NewGuid().ToString("D"), DepartmentId = ctx.DepartmentId, CreatedOn = now, CreatedBy = ctx.UserId, DefinitionId = definition.Id, Revision = 1 };
 				}
 				else if (row.Revision != input.Revision) throw Fail(409, "Conflict");
-				var before = new { row.Policy, row.ReviewerKind, row.ReviewerId, row.DueMinutes, row.AllowSubmitterReview, row.ApprovalSignatureLevel };
+				// The terms this save replaces: the audit row is the policy's history (PolicyInForceAsync reads it back for runs submitted earlier).
+				var before = PolicyTerms.Of(row);
 				row.Policy = input.Policy; row.ReviewerKind = input.ReviewerKind; row.ReviewerId = reviewerId; row.DueMinutes = input.DueMinutes;
 				row.AllowSubmitterReview = input.AllowSubmitterReview; row.ApprovalSignatureLevel = input.ApprovalSignatureLevel; row.UpdatedOn = now; row.UpdatedBy = ctx.UserId;
 				if (created) await _rows.InsertAsync(row);
@@ -465,6 +475,72 @@ namespace Resgrid.Services
 			return numeric.ToString(CultureInfo.InvariantCulture);
 		}
 
+		/// <summary>A policy's terms as its ChecklistReviewPolicyChanged audit row records them Before each change (raw values; the JSON contract
+		/// <see cref="PolicyInForceAsync"/> reads back).</summary>
+		private sealed class PolicyTerms
+		{
+			public int Policy { get; set; }
+			public int ReviewerKind { get; set; }
+			public string ReviewerId { get; set; }
+			public int DueMinutes { get; set; }
+			public bool AllowSubmitterReview { get; set; }
+			public int? ApprovalSignatureLevel { get; set; }
+
+			public static PolicyTerms Of(ChecklistReviewPolicy row) => new PolicyTerms
+			{
+				Policy = row.Policy, ReviewerKind = row.ReviewerKind, ReviewerId = row.ReviewerId, DueMinutes = row.DueMinutes, AllowSubmitterReview = row.AllowSubmitterReview,
+				ApprovalSignatureLevel = row.ApprovalSignatureLevel
+			};
+		}
+
+		private sealed class PolicyChange
+		{
+			public string PolicyId { get; set; }
+			public PolicyTerms Before { get; set; }
+		}
+
+		/// <summary>The audit rows (newest first) one page of a policy's history reads, and the most pages read before the history counts as unreadable.</summary>
+		public const int PolicyHistoryPageSize = 100;
+		public const int PolicyHistoryMaxPages = 50;
+
+		/// <summary>
+		/// The definition's review policy as it stood when the run became reviewable (PR #596 IN4735336911: a policy applies to runs submitted
+		/// afterwards, so a save that commits between the submission and the opener, a delayed outbox retry above all, never re-routes the run).
+		/// The row itself when it has not changed since; none when it was created afterwards (policies are never deleted); otherwise the terms its
+		/// first later change replaced, read from that change's ChecklistReviewPolicyChanged audit row, which every save writes in its own
+		/// transaction with the terms Before it. Throws when that history cannot be read, so the outbox retries rather than guess.
+		/// </summary>
+		private async Task<ChecklistReviewPolicy> PolicyInForceAsync(int departmentId, string definitionId, DateTime since)
+		{
+			var current = await PolicyRowAsync(departmentId, definitionId);
+			if (current == null || current.UpdatedOn <= since) return current;
+			if (current.CreatedOn > since) return null;
+
+			AuditLog first = null;
+			for (var page = 1; ; page++)
+			{
+				if (page > PolicyHistoryMaxPages)
+					throw new InvalidOperationException($"The review policy history of department {departmentId} is too long to read.");
+				var logs = (await _audit.GetAuditLogsForDepartmentPagedAsync(departmentId, since, Now.AddDays(1), (int)AuditLogTypes.ChecklistReviewPolicyChanged, page,
+					PolicyHistoryPageSize))?.ToList() ?? new List<AuditLog>();
+				foreach (var log in logs)
+				{
+					if (log?.DepartmentId != departmentId || !log.LoggedOn.HasValue || log.LoggedOn.Value <= since || !Same(log.ObjectId, current.Id)) continue;
+					if (first == null || log.LoggedOn.Value < first.LoggedOn.Value || log.LoggedOn.Value == first.LoggedOn.Value && log.AuditLogId < first.AuditLogId) first = log;
+				}
+				if (logs.Count < PolicyHistoryPageSize) break;
+			}
+			var terms = first == null ? null : Decode<PolicyChange>(first.Data)?.Before;
+			if (terms == null)
+				throw new InvalidOperationException($"The review policy in force when a run became reviewable could not be read for department {departmentId}.");
+			return new ChecklistReviewPolicy
+			{
+				Id = current.Id, DepartmentId = current.DepartmentId, CreatedOn = current.CreatedOn, CreatedBy = current.CreatedBy, DefinitionId = current.DefinitionId,
+				Policy = terms.Policy, ReviewerKind = terms.ReviewerKind, ReviewerId = terms.ReviewerId, DueMinutes = terms.DueMinutes, AllowSubmitterReview = terms.AllowSubmitterReview,
+				ApprovalSignatureLevel = terms.ApprovalSignatureLevel, UpdatedOn = since, Revision = current.Revision
+			};
+		}
+
 		// ---------------------------------------------------------------- the submit hook
 
 		/// <summary>
@@ -498,6 +574,9 @@ namespace Resgrid.Services
 		/// review exactly as <see cref="OnRunSubmittedAsync"/> does (idempotent per completion, so the in-request hook and this path never open two),
 		/// but throws on any failure, the add-on and flag reads included, so the outbox delivers it again. Returns whether a review was opened or a
 		/// correction linked now; false when the run needs none, already has one, or became reviewable more than <see cref="ReviewRecoveryWindow"/> ago.
+		/// The policy is the one in force when the run became reviewable (<see cref="PolicyInForceAsync"/>). The licence and Workforce.Reviews are
+		/// read as they stand at delivery: neither keeps a history, so a redelivery after an activation inside the window can still open a review for
+		/// a run submitted while unlicensed (PR #596 IN4735336903, deferred: needs a durable "licensed since" on the add-on state).
 		/// </summary>
 		public Task<bool> EnsureReviewForRunAsync(int departmentId, string completionId, CancellationToken cancellationToken = default) =>
 			OpenReviewAsync(departmentId, completionId, null, null, ReviewRecoveryWindow, cancellationToken);
@@ -515,7 +594,9 @@ namespace Resgrid.Services
 			var completion = await CompletionAsync(departmentId, completionId);
 			if (completion == null || completion.State != (int)ChecklistRunState.Submitted || !completion.SubmittedOn.HasValue) return false;
 			if (await ReviewForCompletionAsync(departmentId, completion.Id) != null) return false;
-			if (window.HasValue && Now - (completion.WitnessedOn ?? completion.SubmittedOn.Value) > window.Value) return false;
+			// When the run became reviewable: submitted, or witnessed for a run that waited on its witness.
+			var reviewableSince = completion.WitnessedOn ?? completion.SubmittedOn.Value;
+			if (window.HasValue && Now - reviewableSince > window.Value) return false;
 
 			// The returned review this run corrects: the one StartCorrectionAsync pointed at it, or the one named by the caller.
 			var corrected = (await _rows.ListAsync<ChecklistReview>(departmentId, new { CorrectedByCompletionId = completion.Id }, 0, 1))?.FirstOrDefault();
@@ -527,7 +608,9 @@ namespace Resgrid.Services
 			}
 			if (corrected != null && (corrected.DepartmentId != departmentId || corrected.State != (int)ChecklistReviewStates.Returned)) corrected = null;
 
-			var policy = await PolicyRowAsync(departmentId, completion.ParentId);
+			// The policy in force when the run became reviewable, not one saved since (a retry can run hours later).
+			var policy = await PolicyInForceAsync(departmentId, completion.ParentId, reviewableSince);
+			// Every answer: ChecklistValidation.Evaluate refuses more than 250 answers on every save, and SaveRunAsync is the only writer of the items.
 			var items = await _checklists.ListAsync<ChecklistCompletionItem>(departmentId, completion.Id, 0, 250) ?? new List<ChecklistCompletionItem>();
 			var failed = items.Count(i => i?.IsFailure == true);
 			var policyKind = (ChecklistReviewPolicies)(policy?.Policy ?? 0);
@@ -541,9 +624,9 @@ namespace Resgrid.Services
 				if (await ReviewForCompletionAsync(departmentId, completion.Id) != null) return false;
 				var now = Now;
 				ChecklistReview opened = null;
+				var linked = false;
 				if (applies)
 				{
-					var reviewableSince = completion.WitnessedOn ?? completion.SubmittedOn.Value;
 					opened = new ChecklistReview
 					{
 						Id = Guid.NewGuid().ToString("D"), DepartmentId = departmentId, CreatedOn = now, CreatedBy = SystemUserId, CompletionId = completion.Id,
@@ -568,9 +651,17 @@ namespace Resgrid.Services
 							var expected = returned.Revision; returned.Revision = expected + 1; returned.UpdatedOn = now;
 							await _rows.UpdateAsync(returned, expected);
 						}
-						await AppendActionAsync(system, returned, ChecklistReviewActionKinds.CorrectionLinked, subjectUserId: submitter);
+						// Once per (returned review, correction run): a correction that opens no review of its own (the policy turned None meanwhile)
+						// has nothing else to deduplicate on, and the in-request hook, the outbox delivery and its retries all reach this point.
+						var linkId = CorrectionLinkActionId(returned.Id, completion.Id);
+						if (await _rows.GetAsync<ChecklistReviewAction>(departmentId, linkId) == null)
+						{
+							await AppendActionAsync(system, returned, ChecklistReviewActionKinds.CorrectionLinked, subjectUserId: submitter, id: linkId);
+							linked = true;
+						}
 					}
 				}
+				if (opened == null && !linked) return false;
 				if (opened != null)
 				{
 					var snapshot = Copy(opened);
@@ -650,6 +741,11 @@ namespace Resgrid.Services
 				var stored = await _rows.GetAsync<ChecklistReview>(ctx.DepartmentId, reviewId);
 				if (stored != null && string.Equals(stored.SignatureId, signatureRecordId.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)) return;
 				await _signatures.Value.VoidAsync(ctx.DepartmentId, signatureRecordId, ctx.UserId, ApprovalNotRecordedVoidReason, CancellationToken.None);
+				// A normal return does not prove the void was stored (the save reports the record it was given, whatever the row count): read it back.
+				// A record that is gone leaves no attestation; one still active is a failure to log.
+				var after = await _signatures.Value.GetByIdAsync(ctx.DepartmentId, signatureRecordId);
+				if (after != null && !after.VoidedOn.HasValue)
+					throw new InvalidOperationException($"Approval signature {signatureRecordId} is still active after its void.");
 			}
 			catch (Exception ex)
 			{

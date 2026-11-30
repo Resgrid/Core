@@ -124,7 +124,6 @@
   <data name="Apply" xml:space="preserve"><value>Aplicar</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Quitar filtros</value></data>
   <data name="EmptyBoard" xml:space="preserve"><value>Ninguna tarea coincide con estos filtros.</value></data>
-  <data name="NeedsOwnerLimited" xml:space="preserve"><value>Tareas sin responsable entre las primeras {0} tareas abiertas.</value></data>
   <data name="Previous" xml:space="preserve"><value>Anterior</value></data>
   <data name="Next" xml:space="preserve"><value>Siguiente</value></data>
   <data name="PageRange" xml:space="preserve"><value>Tareas {0}–{1} de {2}</value></data>

@@ -124,7 +124,6 @@
   <data name="Apply" xml:space="preserve"><value>Застосувати</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Скинути фільтри</value></data>
   <data name="EmptyBoard" xml:space="preserve"><value>Жодне завдання не відповідає цим фільтрам.</value></data>
-  <data name="NeedsOwnerLimited" xml:space="preserve"><value>Завдання без власника серед перших {0} відкритих завдань.</value></data>
   <data name="Previous" xml:space="preserve"><value>Попередня</value></data>
   <data name="Next" xml:space="preserve"><value>Наступна</value></data>
   <data name="PageRange" xml:space="preserve"><value>Завдання {0}–{1} з {2}</value></data>

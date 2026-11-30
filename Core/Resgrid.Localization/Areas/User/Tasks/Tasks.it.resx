@@ -124,7 +124,6 @@
   <data name="Apply" xml:space="preserve"><value>Applica</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Cancella filtri</value></data>
   <data name="EmptyBoard" xml:space="preserve"><value>Nessuna attività corrisponde a questi filtri.</value></data>
-  <data name="NeedsOwnerLimited" xml:space="preserve"><value>Attività senza responsabile tra le prime {0} attività aperte.</value></data>
   <data name="Previous" xml:space="preserve"><value>Precedente</value></data>
   <data name="Next" xml:space="preserve"><value>Successiva</value></data>
   <data name="PageRange" xml:space="preserve"><value>Attività {0}–{1} di {2}</value></data>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model;
 using Resgrid.Model.DepartmentTasks;
@@ -22,14 +23,16 @@ namespace Resgrid.Services
 		private const int CategoryPage = 500;
 
 		/// <summary>Every category of the department (archived ones included), oldest first: selectors, the sweep's ladders and the evidence need
-		/// the whole inventory, not its first page. Categories are small configuration rows.</summary>
-		private async Task<List<DepartmentTaskCategory>> AllCategoriesAsync(int departmentId)
+		/// the whole inventory, not its first page. Categories are small configuration rows. <paramref name="cancellationToken"/> reaches each page
+		/// read and is checked before every page, so a cancelled caller's read stops with it.</summary>
+		private async Task<List<DepartmentTaskCategory>> AllCategoriesAsync(int departmentId, CancellationToken cancellationToken = default)
 		{
 			var all = new List<DepartmentTaskCategory>();
 			var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			for (var skip = 0; ; skip += CategoryPage)
 			{
-				var page = await _rows.ListAsync<DepartmentTaskCategory>(departmentId, null, skip, CategoryPage) ?? new List<DepartmentTaskCategory>();
+				cancellationToken.ThrowIfCancellationRequested();
+				var page = await _rows.ListAsync<DepartmentTaskCategory>(departmentId, null, skip, CategoryPage, false, cancellationToken) ?? new List<DepartmentTaskCategory>();
 				var added = 0;
 				foreach (var category in page)
 					if (category != null && category.DepartmentId == departmentId && seen.Add(category.Id ?? string.Empty)) { all.Add(category); added++; }
@@ -135,7 +138,7 @@ namespace Resgrid.Services
 		private static List<int> ListStates(DepartmentTaskQuery query)
 		{
 			var states = query.States?.Where(s => Enum.IsDefined(typeof(DepartmentTaskStates), s)).Distinct().ToList();
-			if (query.OverdueOnly) states = (states ?? OpenWork.ToList()).Where(s => OpenWork.Contains(s)).ToList();
+			if (query.OverdueOnly || query.OwnerInactiveOnly) states = (states ?? OpenWork.ToList()).Where(s => OpenWork.Contains(s)).ToList();
 			if (query.AwaitingVerificationOnly) states = (states ?? new List<int> { (int)DepartmentTaskStates.Done }).Where(s => s == (int)DepartmentTaskStates.Done).ToList();
 			return states;
 		}
@@ -209,10 +212,27 @@ namespace Resgrid.Services
 					break;
 			}
 
+			if (query.OwnerInactiveOnly)
+			{
+				// "Needs an owner", as the board's tile counts it: the owners of the lane's open work (one row per owner, the whole set), those no
+				// longer active, then those owners' tasks counted and paged in the database.
+				var owners = await InactiveOwnersAsync(ctx.DepartmentId, rowQuery);
+				if (owners.Count == 0) return new DepartmentTaskPage { Skip = skip, Take = take };
+				rowQuery.OwnerIn = owners;
+			}
+
 			var (rows, total) = await _rows.QueryTasksAsync(ctx.DepartmentId, rowQuery, skip, take);
 			var items = rows ?? new List<DepartmentTask>();
 			var labels = await LabelsAsync(ctx.DepartmentId, items);
 			return new DepartmentTaskPage { Items = items.Select(t => Summary(t, labels)).ToList(), Total = total, Skip = skip, Take = take };
+		}
+
+		/// <summary>The owners of a query's tasks who are no longer active members (the "needs an owner" definition of the board's tile).</summary>
+		private async Task<List<string>> InactiveOwnersAsync(int departmentId, DepartmentTaskRowQuery rowQuery)
+		{
+			var active = await ActiveMembersAsync(departmentId);
+			return ((await _rows.TaskOwnerCountsAsync(departmentId, rowQuery)) ?? new List<DepartmentTaskOwnerCount>())
+				.Select(o => o.OwnerUserId).Where(o => !string.IsNullOrWhiteSpace(o) && !active.Contains(o)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 		}
 
 		/// <summary>The board's audiences: null for a department-wide manager; for a locked-to-group manager their group, its members and the
@@ -247,7 +267,8 @@ namespace Resgrid.Services
 			counts.Open = await Count(new DepartmentTaskRowQuery { States = OpenWork, Audiences = scope });
 			counts.Overdue = await Count(new DepartmentTaskRowQuery { States = OpenWork, Audiences = scope, DueBefore = now });
 			counts.Blocked = await Count(new DepartmentTaskRowQuery { States = new[] { (int)DepartmentTaskStates.Blocked }, Audiences = scope });
-			// Needs an owner: open work whose owner (claimer or Person audience) is no longer an active member, counted per owner.
+			// Needs an owner: open work whose owner (claimer or Person audience) is no longer an active member, counted per owner (the list
+			// behind the tile is ListAsync with OwnerInactiveOnly, the same owners).
 			var active = await ActiveMembersAsync(ctx.DepartmentId);
 			counts.NeedsOwner = ((await _rows.TaskOwnerCountsAsync(ctx.DepartmentId, new DepartmentTaskRowQuery { States = OpenWork, Audiences = scope }))
 				?? new List<DepartmentTaskOwnerCount>()).Where(o => !string.IsNullOrWhiteSpace(o.OwnerUserId) && !active.Contains(o.OwnerUserId)).Sum(o => o.Count);
@@ -439,7 +460,8 @@ namespace Resgrid.Services
 			can.CanComment = true; // the member sees the task (TaskRowAsync) and the add-on is licensed
 			can.CanAttach = true;
 			can.CanSkip = DepartmentTaskRules.IsOpenWork(state) && manage && !string.IsNullOrWhiteSpace(task.RecurrenceId);
-			can.CanPromote = DepartmentTaskRules.IsOpenWork(state) && manage && await MaintenanceUsableAsync(ctx.DepartmentId);
+			// A promotion reserved by an attempt that did not finish is resumed the same way (PromoteAsync links the order its request id made).
+			can.CanPromote = (DepartmentTaskRules.IsOpenWork(state) || PromotionReserved(task)) && manage && await MaintenanceUsableAsync(ctx.DepartmentId);
 			return can;
 		}
 	}

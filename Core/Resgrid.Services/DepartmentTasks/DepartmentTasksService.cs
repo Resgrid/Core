@@ -528,18 +528,31 @@ namespace Resgrid.Services
 			catch (FormatException) { return string.Format(culture, fallback, taskTitle); }
 		}
 
+		/// <summary>An audience's active members as of the call (for <see cref="NotifyAsync"/>'s handoff re-check).</summary>
+		private Func<HashSet<string>, Task<HashSet<string>>> MembersNow(int departmentId, int kind, string id) =>
+			active => AudienceMembersAsync(departmentId, kind, id, active);
+
 		/// <summary>
 		/// One notice per active member over the paths they have on. The text is the task's title (plaintext metadata) and a link to it, never
 		/// its description or notes. Membership is read again here, at the handoff: a recipient chosen before the write who was deactivated (or
-		/// removed) since gets nothing. Returns how many members could be sent to; one member's failure never stops the rest.
+		/// removed) since gets nothing, and with <paramref name="audienceNow"/> (the members the notice is meant for, read now: the task's role,
+		/// group or unit, an escalation target) one who left that audience since gets nothing either. The re-check only narrows the recipients
+		/// chosen with the write, never adds to them. Returns how many members could be sent to; one member's failure never stops the rest.
 		/// </summary>
-		private async Task<int> NotifyAsync(int departmentId, IEnumerable<string> userIds, string key, DepartmentTask task)
+		private async Task<int> NotifyAsync(int departmentId, IEnumerable<string> userIds, string key, DepartmentTask task,
+			Func<HashSet<string>, Task<HashSet<string>>> audienceNow = null)
 		{
 			var recipients = (userIds ?? Enumerable.Empty<string>()).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 			if (recipients.Count == 0) return 0;
 			var active = await ActiveMembersAsync(departmentId);
 			recipients = recipients.Where(active.Contains).ToList();
 			if (recipients.Count == 0) return 0;
+			if (audienceNow != null)
+			{
+				var current = new HashSet<string>((await audienceNow(active)) ?? new HashSet<string>(), StringComparer.OrdinalIgnoreCase);
+				recipients = recipients.Where(current.Contains).ToList();
+				if (recipients.Count == 0) return 0;
+			}
 			var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
 			if (department == null) return 0;
 			var number = await _settings.GetTextToCallNumberForDepartmentAsync(departmentId);

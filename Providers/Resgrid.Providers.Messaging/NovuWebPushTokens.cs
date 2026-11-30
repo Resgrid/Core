@@ -4,9 +4,9 @@ using Newtonsoft.Json.Linq;
 namespace Resgrid.Providers.Messaging
 {
 	/// <summary>
-	/// The list arithmetic and Novu response reading behind web push tokens. A web channel is written with a
-	/// replacing PUT (Novu's only way to drop a token), so the whole list is rebuilt here from what the
-	/// subscriber already holds: every signed-in browser survives a new registration, newest last.
+	/// The list arithmetic and Novu response reading behind web and native push tokens. A channel is written
+	/// with a replacing PUT (Novu's only way to drop a token), so the whole list is rebuilt here from what the
+	/// subscriber already holds: every signed-in browser or device survives a new registration, newest last.
 	/// </summary>
 	public static class NovuWebPushTokens
 	{

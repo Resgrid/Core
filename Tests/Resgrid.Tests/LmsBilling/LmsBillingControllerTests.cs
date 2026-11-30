@@ -316,5 +316,39 @@ namespace Resgrid.Tests.LmsBilling
 			ViewOf(await controller.Index(AddonBillingResults.PacksScheduled)).Result.Should().Be(AddonBillingResults.PacksScheduled);
 			ViewOf(await controller.Index("<script>")).Result.Should().BeNull();
 		}
+
+		/// <summary>PR #596 round 2 (R2-20): a subscription holding fewer packs than the Billing API now sells posts its stored count, so its change is not refused as stale.</summary>
+		[Test]
+		public async Task Pr596ForkD_a_subscription_below_the_sellable_minimum_posts_its_stored_packs_and_can_be_changed()
+		{
+			var held = Held(2);
+			held.MinimumPacks = 3; // the Billing API's floor rose after this subscription was bought
+			var controller = Build(OwnerId, offered: true, held);
+
+			var view = ViewOf(await controller.Index());
+			view.CanChangePacks.Should().BeTrue();
+			view.Packs.Packs.Should().Be(2, "the change form posts the stored count back as expectedPacks");
+			view.Packs.PurchasedSeats.Should().Be(50);
+			view.Packs.ProposedPacks.Should().Be(3, "the proposed quantity starts inside the range sold");
+
+			_billing.Setup(x => x.ChangePacksAsync(DepartmentId, 4, 2)).ReturnsAsync(new LmsPackChangeResult { Succeeded = true, Packs = 4, AmountChargedNow = 12m });
+			(await controller.ChangePacks(4, view.Packs.Packs)).Should().BeOfType<RedirectToActionResult>().Which.RouteValues["result"].Should().Be(AddonBillingResults.PacksAdded);
+			_billing.Verify(x => x.ChangePacksAsync(DepartmentId, 4, 2), Times.Once);
+		}
+
+		/// <summary>PR #596 round 2 (R2-21): without the Billing API's schedule the pack checkout has no quantity, so it is not offered and the page says checkout is unavailable.</summary>
+		[Test]
+		public async Task Pr596ForkD_without_a_price_schedule_the_lms_checkout_is_not_offered()
+		{
+			var unpriced = ViewOf(await Build(OwnerId, offered: true, new LmsBillingStatus { Provider = "Stripe", Currency = "USD", CheckoutAvailable = true, HasEntityPlan = true }).Index());
+			unpriced.CanBuy.Should().BeTrue("the Billing API reports checkout open");
+			unpriced.Packs.Should().BeNull();
+			unpriced.CanCheckout.Should().BeFalse("the form would post no pack quantity and the checkout would be refused");
+			unpriced.CheckoutUnpriced.Should().BeTrue();
+
+			var priced = ViewOf(await Build(OwnerId, offered: true, NotHeld()).Index());
+			priced.CanCheckout.Should().BeTrue();
+			priced.CheckoutUnpriced.Should().BeFalse();
+		}
 	}
 }

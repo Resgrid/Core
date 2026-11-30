@@ -18,6 +18,13 @@ namespace Resgrid.Model.Repositories
 		Task<T> GetAsync<T>(int departmentId, string id) where T : WorkforceRow;
 		Task<List<T>> GetManyAsync<T>(int departmentId, IReadOnlyCollection<string> ids) where T : WorkforceRow;
 		Task<List<T>> ListAsync<T>(int departmentId, object filter = null, int skip = 0, int take = 500, bool newestFirst = false) where T : WorkforceRow;
+		/// <summary><see cref="ListAsync{T}(int, object, int, int, bool)"/> whose read stops when <paramref name="cancellationToken"/> is cancelled (a
+		/// caller paging through a list stops with its request). The default body keeps test doubles compiling (it reads without the token).</summary>
+		Task<List<T>> ListAsync<T>(int departmentId, object filter, int skip, int take, bool newestFirst, CancellationToken cancellationToken) where T : WorkforceRow
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			return ListAsync<T>(departmentId, filter, skip, take, newestFirst);
+		}
 		Task<int> CountAsync<T>(int departmentId, object filter = null) where T : WorkforceRow;
 		Task InsertAsync<T>(T row) where T : WorkforceRow;
 		/// <summary>Writes every column. With <paramref name="expectedRevision"/>, only when the stored Revision still equals it; the caller sets

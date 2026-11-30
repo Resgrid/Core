@@ -141,7 +141,7 @@
                                 <div class="form-group">
                                     <label for="addon-pack-quantity">@addonLocalizer["PacksLabel"]</label>
                                     <input type="number" id="addon-pack-quantity" name="packs" class="form-control" data-pack-preview="addon-pack-preview"
-                                           min="@packs.Pricing.MinimumPacks" max="@packs.Pricing.MaximumPacks" step="1" value="@packs.Packs" required />
+                                           min="@packs.Pricing.MinimumPacks" max="@packs.Pricing.MaximumPacks" step="1" value="@packs.ProposedPacks" required />
                                 </div>
                                 <button type="submit" class="btn btn-primary"><i class="fa fa-refresh" aria-hidden="true"></i> @addonLocalizer["PacksUpdate"]</button>
                             </form>
@@ -181,7 +181,8 @@
                             <p class="rg-addon-state">@addonLocalizer["BillingStatusNone"]</p>
                         }
 
-                        @if (Model.CanBuy)
+                        @* A pack add-on's checkout needs the Billing API's schedule (the quantity field): without it the page says checkout is unavailable. *@
+                        @if (Model.CanCheckout)
                         {
                             <form method="post" asp-action="Checkout" id="addon-checkout">
                                 @Html.AntiForgeryToken()
@@ -202,7 +203,7 @@
                             </form>
                             <p class="text-muted text-center rg-addon-secure">@string.Format(addonLocalizer["BillingSecureCheckout"].Value, status.Provider)</p>
                         }
-                        else if (Model.IsOwner && Model.Offered && !status.Active && !status.CheckoutAvailable && !Model.AwaitingActivation)
+                        else if (Model.CheckoutUnpriced || (Model.IsOwner && Model.Offered && !status.Active && !status.CheckoutAvailable && !Model.AwaitingActivation))
                         {
                             <p class="alert alert-warning">
                                 @addonLocalizer["BillingCheckoutUnavailable"]

@@ -124,7 +124,6 @@
   <data name="Apply" xml:space="preserve"><value>Apply</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Clear filters</value></data>
   <data name="EmptyBoard" xml:space="preserve"><value>No task matches these filters.</value></data>
-  <data name="NeedsOwnerLimited" xml:space="preserve"><value>Tasks that need an owner among the first {0} open tasks.</value></data>
   <data name="Previous" xml:space="preserve"><value>Previous</value></data>
   <data name="Next" xml:space="preserve"><value>Next</value></data>
   <data name="PageRange" xml:space="preserve"><value>Tasks {0}–{1} of {2}</value></data>

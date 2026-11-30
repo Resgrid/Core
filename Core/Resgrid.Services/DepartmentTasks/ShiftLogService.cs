@@ -37,6 +37,11 @@ namespace Resgrid.Services
 		public const int MaxAnchors = 500;
 		/// <summary>Records reason code an amendment of a reopened log is finalized with.</summary>
 		public const string ReopenReasonCode = "shift_log_correction";
+		/// <summary>
+		/// The revision a link is inserted at. The log's Opened claim is the link's first write (RepairRecordAsync), so a link still at this
+		/// revision has never had its Opened event claimed: the sweep and the log page claim it once its record exists.
+		/// </summary>
+		public const int UnclaimedRevision = 1;
 
 		// Audit types (AuditLogTypes, appended by the lead; resolved by name so this compiles before they exist).
 		public const string AuditAnchorChanged = "ShiftLogAnchorChanged";
@@ -66,14 +71,23 @@ namespace Resgrid.Services
 		private readonly IUnitOfWork _uow;
 		private readonly IAuditLogsRepository _audit;
 		private readonly IEventAggregator _events;
+		/// <summary>
+		/// The log's Records row as stored (state, row version, current revision), read and fenced inside the link transaction: every Records write
+		/// takes the same department lock (RmsRepositoryBase.LockRecordsDepartmentAsync) and moves the row version, so what this reads under the
+		/// lock is what Records holds until the link commits.
+		/// </summary>
+		private readonly IRmsOperationalRecordsRepository _recordRows;
+		/// <summary>The durable delivery of the log's Opened event (written with its claim, dispatched after commit, retried by worker command 40).</summary>
+		private readonly IDomainEventOutboxService _outbox;
 		private readonly TimeProvider _clock;
 
 		public ShiftLogService(IWorkforceRowRepository rows, IShiftLogRepository store, IWorkforceProAccessService workforcePro, IFeatureToggleService flags, IDepartmentsService departments,
 			IDepartmentGroupsService groups, IShiftsService shifts, IRecordsService records, IRecordDefinitionsService definitions, IShiftLogDigestService digests,
-			ISignatureService signatures, IUnitOfWork uow, IAuditLogsRepository audit, IEventAggregator events, TimeProvider clock = null)
+			ISignatureService signatures, IUnitOfWork uow, IAuditLogsRepository audit, IEventAggregator events, IRmsOperationalRecordsRepository recordRows, IDomainEventOutboxService outbox,
+			TimeProvider clock = null)
 		{
 			_rows = rows; _store = store; _workforcePro = workforcePro; _flags = flags; _departments = departments; _groups = groups; _shifts = shifts; _records = records;
-			_definitions = definitions; _digests = digests; _signatures = signatures; _uow = uow; _audit = audit; _events = events;
+			_definitions = definitions; _digests = digests; _signatures = signatures; _uow = uow; _audit = audit; _events = events; _recordRows = recordRows; _outbox = outbox;
 			_clock = clock ?? TimeProvider.System;
 		}
 
@@ -291,8 +305,10 @@ namespace Resgrid.Services
 			catch (KeyNotFoundException) { return null; }
 		}
 
-		private static bool IsFinalized(RecordAggregate aggregate) =>
-			aggregate?.Record != null && RmsLifecycle.IsFinalizedFamily((RmsRecordState)aggregate.Record.State) && aggregate.Record.AmendsRevisionId == null;
+		private static bool IsFinalized(RecordAggregate aggregate) => IsFinalized(aggregate?.Record);
+
+		private static bool IsFinalized(RmsOperationalRecord record) =>
+			record != null && RmsLifecycle.IsFinalizedFamily((RmsRecordState)record.State) && record.AmendsRevisionId == null;
 
 		private static bool IsEditable(RecordAggregate aggregate) =>
 			aggregate?.Record != null && (aggregate.Record.AmendsRevisionId != null || RmsLifecycle.IsEditable((RmsRecordState)aggregate.Record.State))
@@ -301,14 +317,21 @@ namespace Resgrid.Services
 		/// <summary>
 		/// Saves the record's values with a change applied to the current inputs (computed cells never round-trip; withheld sealed cells are
 		/// carried by Records). Retries once on a concurrent save (two members adding entries at the same moment).
+		/// <para>
+		/// <paramref name="allowed"/> is the link as it stands, read after the record each attempt: the handover sign-off moves the record's row
+		/// version in the transaction that signs the link (under the department lock Records' writes take), so a link read after a record version
+		/// is at least as new as it. A save against that version either commits before the sign-off (which then refuses, 409 Conflict) or fails
+		/// Records' version guard and comes round again to find the signed link; it never commits over a signed handover.
+		/// </para>
 		/// </summary>
-		private async Task<RecordAggregate> SaveValuesAsync(Department department, ShiftLogLink link, Action<List<RecordValueInput>, RecordAggregate> change)
+		private async Task<RecordAggregate> SaveValuesAsync(Department department, ShiftLogLink link, Action<ShiftLogLink> allowed, Action<List<RecordValueInput>, RecordAggregate> change)
 		{
 			var writer = WriterOf(department);
 			for (var attempt = 0; ; attempt++)
 			{
 				var aggregate = await RecordOrNullAsync(link.DepartmentId, link.RecordId) ?? throw Fail(404, "LogNotFound");
 				if (!IsEditable(aggregate)) throw Fail(409, "LogFinalized");
+				allowed(await LinkRowAsync(link.DepartmentId, link.Id));
 				var inputs = aggregate.Values?.ToInputs() ?? new List<RecordValueInput>();
 				change(inputs, aggregate);
 				var record = aggregate.Record;
@@ -339,12 +362,19 @@ namespace Resgrid.Services
 		private async Task<ShiftLogDigestView> DigestViewAsync(ShiftLogLink link, RecordAggregate aggregate, string fieldKey, string kind, DepartmentTaskActor viewer)
 		{
 			var cell = aggregate?.Values?.Scalar(fieldKey);
+			// A Protected digest field this reader may not reveal (Records withholds the cell, draft or frozen): withheld here too, never the
+			// digest computed again from module data, which would show what Records withholds.
+			if (cell?.Withheld == true)
+				return new ShiftLogDigestView { RecordId = link.RecordId, Kind = kind, Withheld = true, Frozen = aggregate?.Record?.CurrentRevisionId != null, WindowStartUtc = link.WindowStartUtc, WindowEndUtc = link.WindowEndUtc };
 			var digest = ShiftLogDigest.Parse(cell?.Value);
 			var frozen = aggregate?.Record?.CurrentRevisionId != null && digest != null;
 			if (digest == null)
 			{
 				if (aggregate?.Record?.CurrentRevisionId != null && aggregate.Record.AmendsRevisionId == null)
 					return new ShiftLogDigestView { RecordId = link.RecordId, Kind = kind, Frozen = true, WindowStartUtc = link.WindowStartUtc, WindowEndUtc = link.WindowEndUtc };
+				// A Protected field's value comes only through Records (which applies the read rule); nothing from it is nothing to show.
+				if (aggregate?.DefinitionVersionRow?.Schema?.FindField(fieldKey)?.Classification == RmsFieldClassification.Protected)
+					return new ShiftLogDigestView { RecordId = link.RecordId, Kind = kind, WindowStartUtc = link.WindowStartUtc, WindowEndUtc = link.WindowEndUtc };
 				digest = await _digests.ComputeAsync(link, kind);
 				frozen = false;
 			}
@@ -387,7 +417,8 @@ namespace Resgrid.Services
 				ShiftDayId = link.ShiftDayId, ShiftName = shiftName, GroupId = link.GroupId, GroupName = groupName, WindowStartUtc = link.WindowStartUtc, WindowEndUtc = link.WindowEndUtc,
 				State = (int)ShiftLogRules.StateOf(link, IsFinalized(aggregate)), IsCurrent = link.WindowStartUtc <= Now && Now < link.WindowEndUtc,
 				HandoverSignedByUserId = link.HandoverSignedByUserId, HandoverSignedOn = link.HandoverSignedOn, AcknowledgedByUserId = link.AcknowledgedByUserId,
-				AcknowledgedOn = link.AcknowledgedOn, FinalizedOn = link.FinalizedOn, FinalizedByUserId = link.FinalizedByUserId, ReviewedByUserId = link.ReviewedByUserId,
+				// A finalizer without FinalizedOn is a finalize in progress (FinalizeAsync stores who started it): not a finalizer to show yet.
+				AcknowledgedOn = link.AcknowledgedOn, FinalizedOn = link.FinalizedOn, FinalizedByUserId = link.FinalizedOn == null ? null : link.FinalizedByUserId, ReviewedByUserId = link.ReviewedByUserId,
 				ReviewedOn = link.ReviewedOn, CrewCount = link.RosterUserIds.Count, Revision = link.Revision
 			};
 		}
@@ -395,11 +426,16 @@ namespace Resgrid.Services
 		private async Task<ShiftLogDetail> DetailAsync(Ctx ctx, ShiftLogLink link, ShiftLogAnchor anchor, List<string> nextCrew = null)
 		{
 			var aggregate = await RecordOrNullAsync(link.DepartmentId, link.RecordId);
-			if (aggregate == null)
+			if (aggregate == null || link.Revision == UnclaimedRevision)
 			{
 				// The sweep stores the link first; a record that is not there yet (a failed create) is made now, and the log's Opened event,
-				// never raised for it, goes out once.
-				if (anchor != null && ctx.Licensed) (aggregate, link) = await RepairRecordAsync(ctx.Access, ctx.Department, link, anchor, null, false);
+				// never raised for it (the link is still at its first revision: the claim never committed), goes out once.
+				if (anchor != null && ctx.Licensed)
+				{
+					var (repaired, claimed) = await RepairRecordAsync(ctx.Access, ctx.Department, link, anchor, null, false);
+					aggregate = repaired ?? aggregate;
+					link = claimed;
+				}
 				if (aggregate == null) throw Fail(404, "LogNotFound");
 			}
 			var labels = await LabelsAsync(link.DepartmentId, new[] { anchor });
@@ -514,6 +550,9 @@ namespace Resgrid.Services
 			var anchor = await AnchorRowAsync(ctx.DepartmentId, link.AnchorId);
 			var next = new Lazy<Task<List<string>>>(() => NextCrewAsync(ctx.Department, link, anchor));
 			if (!await CanSeeAsync(ctx, link, next)) throw Fail(404, "LogNotFound");
+			// A command's own link write would move an unclaimed link past its first revision: its Opened event is claimed first (once).
+			if (write && link.Revision == UnclaimedRevision && anchor != null && ctx.Licensed)
+				(_, link) = await RepairRecordAsync(ctx.Access, ctx.Department, link, anchor, null, false);
 			return (ctx, link, anchor, next.IsValueCreated ? await next.Value : null);
 		}
 

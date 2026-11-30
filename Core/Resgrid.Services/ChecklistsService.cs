@@ -395,7 +395,8 @@ namespace Resgrid.Services
 					if (submit && row.SubmissionHash == hash)
 					{
 						// A replayed submit (same answers, notes and evidence) hands its failed items to the Tasks service again: it is idempotent per
-						// (completion, item), so a hand-off lost after the first commit is retried here and nothing is created twice.
+						// (completion, item), so a hand-off lost after the first commit is retried here and nothing is created twice. This replay is the
+						// only retry: the hand-off is best effort (see CreateFailedItemTasksAsync).
 						taskFailures = FailedItemTasks(actor, row, view.Form, input, evaluation); taskOccurrenceId = row.OccurrenceId;
 						return row.Revision;
 					}
@@ -474,7 +475,12 @@ namespace Resgrid.Services
 		}
 		/// <summary>After the commit, beside the review hook: the checklist's assignee (the schedule's assignment, plaintext columns) is read here,
 		/// then the tasks service applies its own gate (licensed, Workforce.Tasks on) and idempotency; any failure, the assignee lookup included, is
-		/// logged and never reaches the submitter, whose submission already stands.</summary>
+		/// logged and never reaches the submitter, whose submission already stands.
+		/// <para>Best effort (PR #596 R2-14): the tasks service opens every item's task in one transaction, so a failure leaves none of them, and the
+		/// only retry is the client replaying the same submit (Omni's offline queue, a double submit), which rebuilds the hand-off from its own input.
+		/// No server path re-runs it: the failed item's note travels only in that input (the stored answer is ADP-sealed for protected departments,
+		/// and so may be the form version naming the item), and the outbox worker holds no member grant to reveal it or to seal the task's
+		/// description as the submitter. A durable retry needs a per-item intent that carries the sealed note (a product decision).</para></summary>
 		private async Task CreateFailedItemTasksAsync(ChecklistActor actor, Resgrid.Model.DepartmentTasks.DepartmentTaskChecklistFailure failure, string occurrenceId)
 		{
 			try

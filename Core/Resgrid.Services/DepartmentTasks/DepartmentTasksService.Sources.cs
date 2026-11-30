@@ -63,7 +63,10 @@ namespace Resgrid.Services
 		/// (1) reserve: under the lock and the task's revision the task closes as Promoted (no order linked yet), so no other command can
 		/// complete, reassign or cancel it while the order is created; (2) the order: the one the stable request id already created (an earlier
 		/// attempt) or a new one; (3) link it. When step 2 fails the reservation is released (the task goes back as it was). A reserved task
-		/// whose attempt did not finish (step 3 never ran) is resumed by promoting it again at its current revision: the same order is linked.
+		/// whose attempt did not finish (step 3 never ran) is resumed by promoting it again at its current revision: the resumed attempt takes
+		/// the reservation over (its revision moves on, so the first attempt can no longer release it), keeps the reservation's note unless it
+		/// brings its own, and links the same order. The link accepts whichever attempt's reservation is outstanding (the request id makes the
+		/// order the task's one order), and a task an attempt at the same reservation already linked to that order is answered as promoted.
 		/// </summary>
 		public async Task<DepartmentTaskPromoteResult> PromoteAsync(DepartmentTaskActor actor, string taskId, int revision, string note)
 		{
@@ -94,11 +97,29 @@ namespace Resgrid.Services
 				DueOn = task.DueOn, Content = new WorkOrderContent { Title = task.Title, Description = string.IsNullOrWhiteSpace(body) ? null : body }
 			};
 
-			// (1) Reserve (a resumed promotion was reserved by the attempt that did not finish).
-			var reservedRevision = task.Revision;
+			// (1) Reserve, or take over the reservation of the attempt that did not finish.
+			int reservedRevision;
 			int? from = null;
 			PromotionSnapshot before = null;
-			if (!resuming)
+			var reservationNote = text;
+			if (resuming)
+			{
+				(reservedRevision, reservationNote) = await WriteAsync(ctx.DepartmentId, async after =>
+				{
+					var row = await TaskRowAsync(ctx, taskId);
+					if (row.Revision != revision || !PromotionReserved(row)) throw Fail(409, "Conflict");
+					await RequireManageAsync(ctx, row.AudienceKind, row.AudienceId);
+					// The reservation's note stays unless this attempt brings one; either way it is the note the Promoted event records.
+					var stored = row.Content;
+					var content = await OpenContentForWriteAsync(ctx.Actor, row);
+					var changed = text != null && !string.Equals(content.CancelNote, text, StringComparison.Ordinal);
+					if (changed) { content.CancelNote = text; row.Content = Encode(content); }
+					else row.Content = stored; // opened only to read the note: the stored envelope stays as it was
+					await SaveTaskAsync(ctx.Actor, row, changed);
+					return (row.Revision, content.CancelNote);
+				});
+			}
+			else
 			{
 				(reservedRevision, from, before) = await WriteAsync(ctx.DepartmentId, async after =>
 				{
@@ -136,19 +157,33 @@ namespace Resgrid.Services
 				throw;
 			}
 
-			// (3) Link it. Only the reservation is linked: a manager who reopened the task meanwhile wins (409), and promoting it again later
-			// links this same order (step 2 finds it by the request id).
+			// (3) Link it to the task's outstanding reservation, whichever attempt holds it now: a manager who reopened the task meanwhile wins
+			// (409), and promoting it again later links this same order (step 2 finds it by the request id).
 			var summary = await WriteAsync(ctx.DepartmentId, async after =>
 			{
 				var row = await TaskRowAsync(ctx, taskId);
-				if (row.Revision != reservedRevision || !PromotionReserved(row)) throw Fail(409, "Conflict");
+				// An attempt at the same reservation linked this order first: the task is promoted, and its event and audit are written.
+				if (row.State == (int)DepartmentTaskStates.Cancelled && row.CancelKind == (int)DepartmentTaskCancelKinds.Promoted && Same(row.PromotedWorkOrderId, orderId))
+					return await SummaryAsync(ctx.DepartmentId, row);
+				if (!PromotionReserved(row)) throw Fail(409, "Conflict");
+				var eventNote = reservationNote; var eventFrom = from;
+				if (row.Revision != reservedRevision)
+				{
+					// Another attempt took the reservation over since: the note is the one it saved, and the state before it is not known here. A
+					// note that cannot be opened now (the grant lapsed) is left out of the event rather than the order left unlinked.
+					var stored = row.Content;
+					try { eventNote = (await OpenContentForWriteAsync(ctx.Actor, row)).CancelNote; }
+					catch (DepartmentTaskException) { eventNote = null; }
+					finally { row.Content = stored; }
+					eventFrom = null;
+				}
 				var category = await CategoryAsync(ctx.DepartmentId, row.CategoryId);
 				row.PromotedWorkOrderId = orderId;
 				await SaveTaskAsync(ctx.Actor, row, false);
-				await AppendEventAsync(ctx.Actor, row, DepartmentTaskEventKinds.Promoted, from, row.State, text);
+				await AppendEventAsync(ctx.Actor, row, DepartmentTaskEventKinds.Promoted, eventFrom, row.State, eventNote);
 				await AuditByNameAsync(ctx.Actor, PromotedAudit, row.Id, new
 				{
-					TaskId = row.Id, row.DisplayNumber, FromState = from, ToState = row.State, row.CancelKind, WorkOrderId = orderId, WorkOrderNumber = orderNumber,
+					TaskId = row.Id, row.DisplayNumber, FromState = eventFrom, ToState = row.State, row.CancelKind, WorkOrderId = orderId, WorkOrderNumber = orderNumber,
 					row.AudienceKind, row.AudienceId, AssigneeUserId = OwnerOf(row), row.Revision
 				});
 				AfterPublish(after, ctx, row, category, DepartmentTaskWorkflowChanges.Cancelled);
@@ -179,9 +214,14 @@ namespace Resgrid.Services
 				var existingId = await _workOrders.Value.OrderIdForRequestAsync(WorkOrderActor(ctx), input.RequestId);
 				if (!string.IsNullOrWhiteSpace(existingId))
 				{
+					// The number is optional and the order is known: a failed read never stops the link (the task page reads the order's live status).
 					string number = null;
 					try { number = (await _workOrders.Value.GetAsync(WorkOrderActor(ctx), existingId))?.Order?.Number; }
-					catch (WorkOrderException) { /* linked without its number: the task page reads the order's live status */ }
+					catch (WorkOrderException) { /* linked without its number */ }
+					catch (Exception ex) when (ex is not OperationCanceledException)
+					{
+						Framework.Logging.LogException(ex, $"A promoted task's work order number could not be read in department {ctx.DepartmentId}; linked without it.");
+					}
 					return (existingId, number);
 				}
 				var order = await _workOrders.Value.CreateAsync(WorkOrderActor(ctx), input);
@@ -194,8 +234,9 @@ namespace Resgrid.Services
 			}
 		}
 
-		/// <summary>Puts a reserved task back as it was (no work order was had). Only this call's reservation, still unchanged, is released; a
-		/// failure here is logged (the task stays reserved, and promoting it again resumes it) so the original refusal reaches the caller.</summary>
+		/// <summary>Puts a reserved task back as it was (no work order was had). Only this call's reservation, still unchanged, is released (one a
+		/// resumed attempt took over has a later revision and stays with that attempt); a failure here is logged (the task stays reserved, and
+		/// promoting it again resumes it) so the original refusal reaches the caller.</summary>
 		private async Task ReleasePromotionAsync(Ctx ctx, string taskId, int reservedRevision, PromotionSnapshot before)
 		{
 			try
@@ -279,6 +320,11 @@ namespace Resgrid.Services
 
 		private static string CallLabel(Call call) => Bounded(CallReference(call) + (string.IsNullOrWhiteSpace(call.Name) ? null : " " + call.Name.Trim()), 500);
 
+		/// <summary>The call a Call-sourced create names: its CallId, else its reference read as a call id (0 when it is neither). A create and the
+		/// recognition of its replay both read it this way.</summary>
+		private static int CallIdFrom(int? callId, string sourceRef) =>
+			callId ?? (int.TryParse(sourceRef?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0);
+
 		/// <summary>Validates a create's source and returns the reference, label and call id taken from it.</summary>
 		private async Task<(string SourceRef, string SourceLabel, int? CallId)> ResolveSourceAsync(Ctx ctx, int sourceKind, string sourceRef, int? callId)
 		{
@@ -289,8 +335,7 @@ namespace Resgrid.Services
 			}
 			if (sourceKind == (int)DepartmentTaskSourceKinds.Call)
 			{
-				var id = callId ?? (int.TryParse(sourceRef, NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0);
-				var call = await VisibleCallAsync(ctx, id);
+				var call = await VisibleCallAsync(ctx, CallIdFrom(callId, sourceRef));
 				return (call.CallId.ToString(CultureInfo.InvariantCulture), CallLabel(call), call.CallId);
 			}
 			if (sourceKind == (int)DepartmentTaskSourceKinds.RecordRow)

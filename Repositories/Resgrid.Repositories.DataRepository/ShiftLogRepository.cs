@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
 using Resgrid.Model.DepartmentTasks;
@@ -73,9 +74,12 @@ namespace Resgrid.Repositories.DataRepository
 			return ((await QueryAsync<ShiftLogLink>(sql, parameters)).ToList(), total);
 		}
 
-		public async Task<(List<WorkOrder> Items, int Total)> ClosedWorkOrdersAsync(int departmentId, int groupId, IReadOnlyCollection<int> unitIds, DateTime fromUtc, DateTime untilUtc, int take)
+		public async Task<(List<WorkOrder> Items, bool Truncated)> ClosedWorkOrdersAsync(int departmentId, int groupId, IReadOnlyCollection<int> unitIds, DateTime fromUtc,
+			DateTime untilUtc, int take, CancellationToken cancellationToken = default)
 		{
-			if (untilUtc <= fromUtc) return (new List<WorkOrder>(), 0);
+			cancellationToken.ThrowIfCancellationRequested();
+			if (untilUtc <= fromUtc) return (new List<WorkOrder>(), false);
+			var limit = Math.Clamp(take, 1, MaxPage);
 			var parameters = new DynamicParameters();
 			parameters.Add("DepartmentId", departmentId);
 			parameters.Add("Closed", (int)WorkOrderStatus.Closed);
@@ -92,10 +96,12 @@ namespace Resgrid.Repositories.DataRepository
 			// Live orders only (IsDeleted, as the work-order list reads them); the department filter leads, like every work-order read.
 			var where = $"{Col("DepartmentId")} = {P}DepartmentId AND {Col("IsDeleted")} = {(IsPostgres ? "false" : "0")} AND {Col("Status")} = {P}Closed " +
 				$"AND {Col("ClosedOn")} IS NOT NULL AND {Col("ClosedOn")} >= {P}From AND {Col("ClosedOn")} < {P}Until AND {target}";
-			parameters.Add("Skip", 0); parameters.Add("Take", Math.Clamp(take, 1, MaxPage));
-			var rows = (await QueryAsync<WorkOrder>($"SELECT {Cols("Id", "DepartmentId", "ClosedOn")} FROM {Tbl("WorkOrders")} WHERE {where} ORDER BY {Col("ClosedOn")} ASC, {Col("Id")} ASC {Paging()}", parameters)).ToList();
-			var total = rows.Count < Math.Clamp(take, 1, MaxPage) ? rows.Count : await ScalarAsync<int>($"SELECT COUNT(1) FROM {Tbl("WorkOrders")} WHERE {where}", parameters);
-			return (rows, total);
+			// One statement, one row past the page: a row beyond it says more match. A separate count would read a later snapshot (an order closed
+			// or reopened after the page read) and could equal the page size while a matching order sits beyond the cap.
+			parameters.Add("Skip", 0); parameters.Add("Take", limit + 1);
+			var rows = (await QueryAsync<WorkOrder>($"SELECT {Cols("Id", "DepartmentId", "ClosedOn")} FROM {Tbl("WorkOrders")} WHERE {where} ORDER BY {Col("ClosedOn")} ASC, {Col("Id")} ASC {Paging()}",
+				parameters, cancellationToken)).ToList();
+			return rows.Count > limit ? (rows.Take(limit).ToList(), true) : (rows, false);
 		}
 	}
 }

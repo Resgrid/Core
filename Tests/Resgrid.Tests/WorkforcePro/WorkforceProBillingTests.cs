@@ -191,6 +191,34 @@ namespace Resgrid.Tests.WorkforcePro
 			_billing.Verify(x => x.ChangePacksAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
 		}
 
+		/// <summary>PR #596 round 2 (R2-20): a subscription holding fewer packs than the Billing API now sells posts its stored count, so its change is not refused as stale.</summary>
+		[Test]
+		public async Task Pr596ForkD_a_subscription_below_the_sellable_minimum_posts_its_stored_packs_and_can_be_changed()
+		{
+			var held = Held(2);
+			held.MinimumPacks = 3;
+			var controller = Build(OwnerId, offered: true, held);
+
+			var view = ViewOf(await controller.Index());
+			view.Packs.Packs.Should().Be(2);
+			view.Packs.ProposedPacks.Should().Be(3);
+
+			_billing.Setup(x => x.ChangePacksAsync(DepartmentId, 4, 2)).ReturnsAsync(new LmsPackChangeResult { Succeeded = true, Packs = 4 });
+			(await controller.ChangePacks(4, view.Packs.Packs)).Should().BeOfType<RedirectToActionResult>().Which.RouteValues["result"].Should().Be(AddonBillingResults.PacksAdded);
+			_billing.Verify(x => x.ChangePacksAsync(DepartmentId, 4, 2), Times.Once);
+		}
+
+		/// <summary>PR #596 round 2 (R2-21): without the Billing API's schedule the pack checkout is not offered.</summary>
+		[Test]
+		public async Task Pr596ForkD_without_a_price_schedule_the_workforce_pro_checkout_is_not_offered()
+		{
+			var view = ViewOf(await Build(OwnerId, offered: true, new LmsBillingStatus { Provider = "Stripe", Currency = "USD", CheckoutAvailable = true, HasEntityPlan = true }).Index());
+
+			view.CanBuy.Should().BeTrue();
+			view.CanCheckout.Should().BeFalse();
+			view.CheckoutUnpriced.Should().BeTrue();
+		}
+
 		private sealed class CapturingHandler : System.Net.Http.HttpMessageHandler
 		{
 			public readonly List<(string Method, string Path, string Query, string Body)> Requests = new List<(string, string, string, string)>();

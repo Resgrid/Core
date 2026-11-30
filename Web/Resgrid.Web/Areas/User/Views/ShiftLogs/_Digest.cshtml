@@ -2,7 +2,8 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftLogs.ShiftLogs> localizer
 @*
     One digest (references and counts, Workforce Pro SM12): a count per source with its lines; each line opens the live item under that
-    module's own permission. "Unavailable" marks a source that could not be read; a frozen digest is the one stored at finalize.
+    module's own permission. "Unavailable" marks a source that could not be read; a frozen digest is the one stored at finalize. A digest
+    field that is Protected and withheld from this reader shows as protected, like a withheld entry.
 *@
 @{
     var time = DepartmentTime.From(ViewData);
@@ -13,7 +14,11 @@
         return text.ResourceNotFound ? key : text.Value;
     }
 }
-@if (Model == null || Model.Sections.Count == 0)
+@if (Model?.Withheld == true)
+{
+    <p class="text-muted" data-digest-withheld="true"><i class="fa fa-lock" aria-hidden="true"></i> @localizer["Withheld"]</p>
+}
+else if (Model == null || Model.Sections.Count == 0)
 {
     <p class="text-muted">-</p>
 }

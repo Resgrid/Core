@@ -24,10 +24,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 	{
 		#region Members and Constructors
 		private readonly ICommandsService _commandsService;
+		private readonly ICallsService _callsService;
 
-		public CommandsController(ICommandsService commandsService)
+		public CommandsController(ICommandsService commandsService, ICallsService callsService)
 		{
 			_commandsService = commandsService;
+			_callsService = callsService;
 		}
 		#endregion Members and Constructors
 
@@ -130,6 +132,16 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (input == null || string.IsNullOrWhiteSpace(input.Name))
 				return BadRequest();
 
+			// 0 or null is "Any Call Type". Any other id has to be one of this department's call types: CommandDefinitions.CallTypeId
+			// is a foreign key, so a foreign id would block the other department from deleting that call type, and 0 would fail the save.
+			int? callTypeId = input.CallTypeId > 0 ? input.CallTypeId : null;
+			if (callTypeId.HasValue)
+			{
+				var callTypes = await _callsService.GetCallTypesForDepartmentAsync(DepartmentId);
+				if (callTypes == null || callTypes.All(x => x.CallTypeId != callTypeId.Value))
+					return BadRequest();
+			}
+
 			CommandDefinition command;
 
 			if (input.CommandDefinitionId.HasValue && input.CommandDefinitionId.Value > 0)
@@ -150,7 +162,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			command.Name = input.Name;
 			command.Description = input.Description;
-			command.CallTypeId = input.CallTypeId;
+			command.CallTypeId = callTypeId;
 			command.Timer = input.Timer;
 			command.TimerMinutes = input.TimerMinutes;
 

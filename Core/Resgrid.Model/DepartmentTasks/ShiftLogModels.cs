@@ -230,6 +230,11 @@ namespace Resgrid.Model.DepartmentTasks
 		public string RecordId { get; set; }
 		public string Kind { get; set; }
 		public bool Frozen { get; set; }
+		/// <summary>
+		/// The record's digest field is Protected under ADP and this reader may not reveal it (Records withholds the cell): no sections, no
+		/// fingerprint; the page shows it as protected, as it shows a withheld entry or summary.
+		/// </summary>
+		public bool Withheld { get; set; }
 		public DateTime WindowStartUtc { get; set; }
 		public DateTime WindowEndUtc { get; set; }
 		public DateTime ComputedOn { get; set; }

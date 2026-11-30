@@ -120,25 +120,31 @@ namespace Resgrid.Services
 			}
 			if (link == null) return (false, null);
 
-			// A new link, or one whose record is missing (the draft create failed after the link committed): the record is made now under the
-			// window's record id (so this converges), and the Opened event goes out once, from whichever call makes the log usable.
-			if (created || (await _records.GetProjectionsByIdsAsync(departmentId, new[] { link.RecordId }))?.Any() != true)
+			// A new link, one whose Opened event was never claimed (still at its first revision: the claim failed after the draft was made), or one
+			// whose record is missing (the draft create failed after the link committed): the record is made now under the window's record id (so
+			// this converges), and the Opened event goes out once, from whichever call claims it.
+			if (created || link.Revision == UnclaimedRevision || (await _records.GetProjectionsByIdsAsync(departmentId, new[] { link.RecordId }))?.Any() != true)
 				(_, link) = await RepairRecordAsync(access, department, link, anchor, window.ShiftName, created);
 			return (created, link);
 		}
 
 		/// <summary>
 		/// The link's Records draft, made when missing, and the log's Opened event (F14), raised once when the log becomes usable: by the call that
-		/// created the link, or, when the draft create failed after the link committed, by the call that later makes the draft (a sweep re-run,
-		/// the log page, the other worker host). A link whose record exists and that this call did not create has nothing to repair (its event
-		/// went out with it). A link without its record is never written otherwise, so its revision as read is the claim: a conditional bump of
-		/// it under the lock decides the one caller that publishes when several make the same draft at once.
+		/// created the link, or, when the draft create or the event's claim failed after the link committed, by the call that later finds the log
+		/// unclaimed (a sweep re-run, the log page, the other worker host). A link whose record exists and whose claim committed (its revision moved
+		/// past <see cref="UnclaimedRevision"/>) has nothing to repair. The claim is the link's first write, so its revision as read decides it: a
+		/// conditional bump of it under the lock picks the one caller that raises the event when several repair the same log at once.
+		/// <para>
+		/// The event itself is a domain event outbox row written in the claim's transaction (<see cref="ShiftLogOutboxListener"/>): dispatched
+		/// after the commit and, when that does not happen (the process stops, the dispatch fails), by worker command 40's sweep, so a committed
+		/// claim never loses its event. Only while licensed (§12.2 rule 5).
+		/// </para>
 		/// </summary>
 		private async Task<(RecordAggregate Record, ShiftLogLink Link)> RepairRecordAsync(WorkforceProAccess access, Department department, ShiftLogLink link, ShiftLogAnchor anchor, string shiftName,
 			bool linkCreated)
 		{
 			var existing = await RecordOrNullAsync(link.DepartmentId, link.RecordId);
-			if (existing != null && !linkCreated) return (existing, link);
+			if (existing != null && !linkCreated && link.Revision != UnclaimedRevision) return (existing, link);
 			var aggregate = existing ?? await CreateRecordAsync(department, link, anchor, shiftName);
 			if (aggregate == null) return (null, link);
 			ShiftLogLink claimed = null;
@@ -149,15 +155,24 @@ namespace Resgrid.Services
 					var row = await _rows.GetAsync<ShiftLogLink>(link.DepartmentId, link.Id);
 					if (row == null || row.DepartmentId != link.DepartmentId || row.Revision != link.Revision) return null;
 					await SaveLinkAsync(row);
-					after.Add(() => { Publish(access, Workflow(row, anchor, ShiftLogWorkflowChanges.Opened, 0, 0)); return Task.CompletedTask; });
+					if (access?.Licensed == true)
+					{
+						var entry = await _outbox.EnqueueAsync(link.DepartmentId, ShiftLogOutboxListener.ProducerSubsystem, new DomainEventEnvelope
+						{
+							EventName = ShiftLogOutboxListener.OpenedEventName, AggregateType = ShiftLogOutboxListener.LogAggregateType, AggregateId = row.Id, AggregateVersion = row.Revision,
+							Payload = Workflow(row, anchor, ShiftLogWorkflowChanges.Opened, 0, 0), OriginClient = RmsOriginClient.System, OccurredOn = Now
+						}, CancellationToken.None);
+						after.Add(() => _outbox.DispatchAfterCommitAsync(new[] { entry.DomainEventOutboxId }, CancellationToken.None));
+					}
 					return row;
 				});
 			}
 			catch (ShiftLogException ex) when (ex.StatusCode == 409) { claimed = null; } // another caller claimed it
 			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
-				// The log is usable (its record exists); only the event's claim failed, and an unclaimed event is never raised (no double Opened).
-				Framework.Logging.LogException(ex, $"The Opened event of shift log {link.Id} could not be claimed.");
+				// The log is usable (its record exists); only the claim failed (nothing of it committed). The link stays unclaimed, so the next
+				// sweep or a view of the log claims it and raises the event then (never twice: the claim is conditional).
+				Framework.Logging.LogException(ex, $"The Opened event of shift log {link.Id} could not be claimed; it is retried.");
 			}
 			return (aggregate, claimed ?? await _rows.GetAsync<ShiftLogLink>(link.DepartmentId, link.Id) ?? link);
 		}

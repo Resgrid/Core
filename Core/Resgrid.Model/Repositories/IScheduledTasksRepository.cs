@@ -18,6 +18,12 @@ namespace Resgrid.Model.Repositories
 		/// <returns>Task&lt;IEnumerable&lt;ScheduledTask&gt;&gt;.</returns>
 		Task<IEnumerable<ScheduledTask>> GetAllActiveTasksForTypesAsync(List<int> types);
 
+		/// <summary>
+		/// Every task of the types, active or not, with the same department and time-zone resolution as
+		/// <see cref="GetAllActiveTasksForTypesAsync"/>: a task deactivated after it ran today still decides what an older catch-up supersedes.
+		/// </summary>
+		Task<IEnumerable<ScheduledTask>> GetAllTasksForTypesAsync(List<int> types);
+
 		Task<IEnumerable<ScheduledTask>> GetAllUpcomingOrRecurringReportDeliveryTasksAsync();
 
 		/// <summary>

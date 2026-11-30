@@ -106,6 +106,7 @@ CREATE TABLE {Q("ShiftDays")} ({Q("ShiftDayId")} int {identity} PRIMARY KEY, {Q(
 				IsPostgres ? new M0423_AddWorkforceProAddonStatesPg() : new M0423_AddWorkforceProAddonStates(),
 				IsPostgres ? new M0428_AddDepartmentTasksPg() : new M0428_AddDepartmentTasks(),
 				IsPostgres ? new M0433_AddDepartmentTaskRequestIdsPg() : new M0433_AddDepartmentTaskRequestIds(),
+				IsPostgres ? new M0434_AddDepartmentTaskRequestSourceRefsPg() : new M0434_AddDepartmentTaskRequestSourceRefs(),
 				Sm10b()
 			});
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>

@@ -18,7 +18,8 @@ namespace Resgrid.Tests.Services
 	/// <summary>
 	/// PR #596 review (CR82): an in-process (envelope-free) event's run is inserted Pending before it is queued. No durable dispatcher retries
 	/// such an event and nothing re-enqueues a Pending run without an envelope, so a refused or failed enqueue closes the run as Failed (visible
-	/// in history and the admin health widget) instead of leaving it Pending forever; the event's other workflows still run.
+	/// in history and the admin health widget) instead of leaving it Pending forever; the event's other workflows still run. Round 2
+	/// (IN4735337008): the close is one conditional update that applies only while the run is still Pending (see Pr596ForkDWorkflowRunTests).
 	/// </summary>
 	[TestFixture, NonParallelizable]
 	public sealed class Pr596ForkCWorkflowEventProviderTests
@@ -53,6 +54,18 @@ namespace Resgrid.Tests.Services
 				.ReturnsAsync((WorkflowRun run, CancellationToken _, bool _) => { _inserted.Add(run); return run; });
 			_runs.Setup(s => s.UpdateAsync(It.IsAny<WorkflowRun>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 				.ReturnsAsync((WorkflowRun run, CancellationToken _, bool _) => { _updated.Add(run); return run; });
+			// The conditional close, as the repository's UPDATE ... WHERE Status = Pending applies it to the stored row.
+			_runs.Setup(s => s.TryFailUnqueuedRunAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime>()))
+				.ReturnsAsync((string id, int department, DateTime completedOn) =>
+				{
+					var stored = _inserted.SingleOrDefault(r => r.WorkflowRunId == id && r.DepartmentId == department);
+					if (stored == null || stored.Status != (int)WorkflowRunStatus.Pending)
+						return false;
+					stored.Status = (int)WorkflowRunStatus.Failed;
+					stored.ErrorMessage = WorkflowRunErrors.Unqueued;
+					stored.CompletedOn = completedOn;
+					return true;
+				});
 			_projection.Setup(s => s.BuildSafeWorkflowPayloadAsync(_departmentId, It.IsAny<object>())).ReturnsAsync("{}");
 			_subscriptions.Setup(s => s.GetCurrentPlanForDepartmentAsync(_departmentId, It.IsAny<bool>())).ReturnsAsync(new Plan { PlanId = (int)Plans.ProfessionalPlanId });
 
@@ -85,7 +98,8 @@ namespace Resgrid.Tests.Services
 			Send();
 
 			var run = _inserted.Should().ContainSingle().Subject;
-			_updated.Should().ContainSingle().Which.WorkflowRunId.Should().Be(run.WorkflowRunId);
+			_runs.Verify(s => s.TryFailUnqueuedRunAsync(run.WorkflowRunId, _departmentId, It.IsAny<DateTime>()), Times.Once);
+			_updated.Should().BeEmpty("the close is one conditional update, never the whole row");
 			run.Status.Should().Be((int)WorkflowRunStatus.Failed, "nothing re-enqueues a Pending run without an envelope");
 			run.ErrorMessage.Should().Be(WorkflowEventProvider.UnqueuedRunError);
 			run.CompletedOn.Should().NotBeNull();
@@ -103,7 +117,11 @@ namespace Resgrid.Tests.Services
 			_inserted.Should().HaveCount(2);
 			_inserted.Single(r => r.WorkflowId == workflows[0].WorkflowId).Status.Should().Be((int)WorkflowRunStatus.Failed);
 			_inserted.Single(r => r.WorkflowId == workflows[1].WorkflowId).Status.Should().Be((int)WorkflowRunStatus.Pending, "queued: the worker runs it");
-			_updated.Should().ContainSingle(r => r.WorkflowId == workflows[0].WorkflowId);
+			var failedRunId = _inserted.Single(r => r.WorkflowId == workflows[0].WorkflowId).WorkflowRunId;
+			var queuedRunId = _inserted.Single(r => r.WorkflowId == workflows[1].WorkflowId).WorkflowRunId;
+			_runs.Verify(s => s.TryFailUnqueuedRunAsync(failedRunId, _departmentId, It.IsAny<DateTime>()), Times.Once);
+			_runs.Verify(s => s.TryFailUnqueuedRunAsync(queuedRunId, It.IsAny<int>(), It.IsAny<DateTime>()), Times.Never);
+			_updated.Should().BeEmpty();
 			_queue.Verify(s => s.EnqueueWorkflow(It.Is<WorkflowQueueItem>(q => q.WorkflowId == workflows[1].WorkflowId)), Times.Once);
 		}
 
@@ -117,6 +135,7 @@ namespace Resgrid.Tests.Services
 
 			_inserted.Should().ContainSingle().Which.Status.Should().Be((int)WorkflowRunStatus.Pending);
 			_updated.Should().BeEmpty();
+			_runs.Verify(s => s.TryFailUnqueuedRunAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime>()), Times.Never);
 		}
 	}
 }

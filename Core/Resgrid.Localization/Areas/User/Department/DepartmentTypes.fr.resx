@@ -368,4 +368,7 @@
   <data name="CallPriorityMeaning.Emergency" xml:space="preserve">
     <value>Urgence</value>
   </data>
+  <data name="CallTypeInUseByCommands" xml:space="preserve">
+    <value>{0} ne peut pas être supprimé, car ces définitions de commandement l'utilisent : {1}. Modifiez d'abord leur type d'appel ou supprimez-les, puis supprimez de nouveau le type d'appel.</value>
+  </data>
 </root>

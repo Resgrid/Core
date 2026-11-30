@@ -34,8 +34,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public const string ShellKey = "TaskShell";
 		public const int LaneSize = 50;
 		public const int BoardPageSize = 25;
-		/// <summary>How many open tasks the "needs an owner" drill scans (the query has no owner-inactive filter).</summary>
-		public const int NeedsOwnerScanLimit = 500;
 		public const int EscalationRows = 5;
 
 		private static readonly HashSet<string> Commands = new HashSet<string>(StringComparer.Ordinal)
@@ -338,32 +336,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 				AudienceKind = filter.Audience,
 				OverdueOnly = filter.Overdue,
 				// The "awaiting verification" tile's list: Done tasks in verification-required categories only, so it matches the tile's count.
-				AwaitingVerificationOnly = filter.AwaitingVerification
+				AwaitingVerificationOnly = filter.AwaitingVerification,
+				// The "needs an owner" tile's list: the owner-inactive predicate runs before the count and the page, as the tile counts it.
+				OwnerInactiveOnly = filter.NeedsOwner,
+				Skip = filter.Page * BoardPageSize, Take = BoardPageSize
 			};
-
-			if (filter.NeedsOwner)
-			{
-				// No owner-inactive filter in the query: scan the open tasks (bounded) and page the matches here.
-				var matches = new List<DepartmentTaskSummary>();
-				var scanned = 0;
-				for (var skip = 0; skip < NeedsOwnerScanLimit; skip += 100)
-				{
-					query.Skip = skip; query.Take = 100;
-					var batch = await _tasks.ListAsync(actor, query) ?? new DepartmentTaskPage();
-					scanned += batch.Items.Count;
-					matches.AddRange(batch.Items.Where(t => t != null && t.OwnerInactive));
-					if (batch.Items.Count < 100 || skip + batch.Items.Count >= batch.Total) { scanned = -1; break; }
-				}
-				view.NeedsOwnerScanned = scanned > 0 ? scanned : null;
-				var skipMatches = filter.Page * BoardPageSize;
-				view.Page = new DepartmentTaskPage { Items = matches.Skip(skipMatches).Take(BoardPageSize).ToList(), Total = matches.Count, Skip = skipMatches, Take = BoardPageSize };
-			}
-			else
-			{
-				query.Skip = filter.Page * BoardPageSize; query.Take = BoardPageSize;
-				view.Page = await _tasks.ListAsync(actor, query) ?? new DepartmentTaskPage();
-				view.Page.Skip = query.Skip;
-			}
+			view.Page = await _tasks.ListAsync(actor, query) ?? new DepartmentTaskPage();
+			view.Page.Skip = query.Skip;
 			view.CanBulk = Access.CanManage && view.Page.Items.Count > 0;
 			if (view.CanBulk) view.Audiences = await AudienceChoicesAsync(true, "-"); // nothing pre-selected: the manager picks the target
 			return View("Board", view);

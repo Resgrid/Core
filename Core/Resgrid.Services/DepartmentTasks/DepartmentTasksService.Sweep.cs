@@ -42,7 +42,7 @@ namespace Resgrid.Services
 			var now = Now;
 			// Every category (each task's due-soon window and ladder), not the first page of them.
 			var categories = new Dictionary<string, DepartmentTaskCategory>(StringComparer.OrdinalIgnoreCase);
-			foreach (var category in await AllCategoriesAsync(departmentId))
+			foreach (var category in await AllCategoriesAsync(departmentId, cancellationToken))
 				categories[category.Id] = category;
 			var horizon = now.AddMinutes(Math.Max(DefaultDueSoonMinutes, categories.Values.Select(c => c.DueSoonMinutes).DefaultIfEmpty(0).Max()));
 
@@ -129,20 +129,23 @@ namespace Resgrid.Services
 				var category = Category(categories, task);
 				var (reminders, rungs) = Sent(await _rows.SentStepsAsync(departmentId, new[] { task.Id }), task.Id);
 				var owner = OwnerOf(task);
-				// The owner's membership as of this write: the run's snapshot can be older than the lock, so an owner it calls inactive is read again
-				// (one recorded OwnerInactive per task must not come from a stale snapshot).
-				var ownerActive = owner != null && (active.Contains(owner) || await IsActiveMemberNowAsync(departmentId, owner));
+				// The owner's membership as of this write, read under the lock for every owned task: the run's snapshot can be older than the lock
+				// either way (an owner it lists as active may have left since, one it calls inactive may be back), and the reminder recipients and
+				// the one recorded OwnerInactive per task both follow this read.
+				var ownerActive = owner != null && await IsActiveMemberNowAsync(departmentId, owner);
 				// The worker(s): the person or claimer while active, otherwise the members of an unclaimed shared audience (inactive-member policy).
 				var workers = owner != null
 					? new HashSet<string>(ownerActive ? new[] { owner } : Array.Empty<string>(), StringComparer.OrdinalIgnoreCase)
 					: await AudienceMembersAsync(departmentId, task.AudienceKind, task.AudienceId, active);
 				var creator = !string.IsNullOrWhiteSpace(task.CreatedBy) && active.Contains(task.CreatedBy) && !Same(task.CreatedBy, owner) ? new[] { task.CreatedBy } : Array.Empty<string>();
-				var notices = new List<(IReadOnlyCollection<string> Users, string Key)>();
+				// Each notice with the audience it is meant for, read again at the handoff (an owner or the creator: membership only).
+				var workerAudience = owner != null ? null : MembersNow(departmentId, task.AudienceKind, task.AudienceId);
+				var notices = new List<(IReadOnlyCollection<string> Users, string Key, Func<HashSet<string>, Task<HashSet<string>>> Audience)>();
 
 				foreach (var step in DepartmentTaskRules.DueReminders(task, category?.DueSoonMinutes ?? DefaultDueSoonMinutes, reminders, now).ToList())
 				{
 					await AppendEventAsync(null, task, DepartmentTaskEventKinds.ReminderSent, task.State, task.State, step: (int)step, recipients: workers.Count);
-					notices.Add((workers, step == DepartmentTaskReminderSteps.DueSoon ? NotifyDueSoonKey : NotifyDueKey));
+					notices.Add((workers, step == DepartmentTaskReminderSteps.DueSoon ? NotifyDueSoonKey : NotifyDueKey, workerAudience));
 					delta.RemindersSent++;
 				}
 
@@ -152,7 +155,7 @@ namespace Resgrid.Services
 					task.OverdueRaisedOn = now;
 					await SaveTaskAsync(null, task, false);
 					await AppendEventAsync(null, task, DepartmentTaskEventKinds.ReminderSent, task.State, task.State, step: (int)DepartmentTaskReminderSteps.Overdue, recipients: creator.Length);
-					notices.Add((creator, NotifyOverdueKey));
+					notices.Add((creator, NotifyOverdueKey, null));
 					overdue = true;
 					delta.OverdueRaised++;
 				}
@@ -163,7 +166,9 @@ namespace Resgrid.Services
 					var target = ladder[rung - 1];
 					var users = target.TargetKind == 0 ? await AdminsAsync(departmentId, active) : await AudienceMembersAsync(departmentId, target.TargetKind, target.TargetId, active);
 					await AppendEventAsync(null, task, DepartmentTaskEventKinds.Escalated, task.State, task.State, step: rung, recipients: users.Count);
-					notices.Add((users, NotifyEscalatedKey));
+					notices.Add((users, NotifyEscalatedKey, target.TargetKind == 0
+						? current => AdminsAsync(departmentId, current)
+						: MembersNow(departmentId, target.TargetKind, target.TargetId)));
 					delta.Escalations++;
 				}
 
@@ -171,13 +176,13 @@ namespace Resgrid.Services
 					&& await _rows.CountAsync<DepartmentTaskEvent>(departmentId, new { TaskId = task.Id, Kind = (int)DepartmentTaskEventKinds.OwnerInactive }) == 0)
 				{
 					await AppendEventAsync(null, task, DepartmentTaskEventKinds.OwnerInactive, task.State, task.State, subjectUserId: owner, recipients: creator.Length);
-					notices.Add((creator, NotifyOwnerInactiveKey));
+					notices.Add((creator, NotifyOwnerInactiveKey, null));
 					delta.OwnersInactive++;
 				}
 
 				var snapshot = Copy(task);
-				foreach (var (users, key) in notices.Where(n => n.Users.Count > 0))
-					after.Add(() => NotifyAsync(departmentId, users, key, snapshot));
+				foreach (var (users, key, audience) in notices.Where(n => n.Users.Count > 0))
+					after.Add(() => NotifyAsync(departmentId, users, key, snapshot, audience));
 				if (overdue)
 					after.Add(() => { Publish(access, Workflow(snapshot, category, DepartmentTaskWorkflowChanges.Overdue, null)); return Task.CompletedTask; });
 				return true;

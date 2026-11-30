@@ -126,7 +126,8 @@ namespace Resgrid.Model.Services
 		/// <summary>The listed tasks the member may see, with their live state (a Records TaskReference cell); empty while the module is off.</summary>
 		Task<DepartmentTaskLinkedTasks> GetTasksByIdAsync(DepartmentTaskActor actor, IReadOnlyCollection<string> taskIds);
 
-		/// <summary>The calendar layer: the member's open tasks due in [from, until) (93 days at most); empty while the module is off.</summary>
+		/// <summary>The calendar layer: the member's open tasks due in [from, until) (93 days at most); empty while the module is off. Every such task
+		/// is listed; a read past the service's per-read cap (10,000) ends the layer before the due time where it stopped, never with a gap.</summary>
 		Task<List<DepartmentTaskCalendarEntry>> GetCalendarAsync(DepartmentTaskActor actor, DateTime fromUtc, DateTime untilUtc);
 	}
 

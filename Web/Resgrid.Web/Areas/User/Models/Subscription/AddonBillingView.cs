@@ -56,6 +56,15 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 		/// <summary>The managing member may change the pack quantity of a running pack add-on.</summary>
 		public bool CanChangePacks => IsOwner && Packs != null && Status != null && Status.Active && !Status.Cancelled;
 
+		/// <summary>
+		/// The checkout form can be offered: <see cref="CanBuy"/>, and for a pack add-on the Billing API's schedule is there (without it the form
+		/// has no pack quantity and the checkout would be refused).
+		/// </summary>
+		public bool CanCheckout => CanBuy && (Addon == null || !Addon.IsPackAddon || Packs?.Pricing != null);
+
+		/// <summary>A pack add-on the managing member could buy, but its price schedule is missing: the page says checkout is unavailable.</summary>
+		public bool CheckoutUnpriced => CanBuy && !CanCheckout;
+
 		public bool CanCancel => IsOwner && Status != null && Status.CanCancel && !Status.Cancelled;
 	}
 
@@ -126,7 +135,7 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 		public AddonPackPricing Pricing { get; init; }
 		public string CurrencySymbol => Pricing?.CurrencySymbol;
 
-		/// <summary>Packs in force now (0 before the first purchase).</summary>
+		/// <summary>Packs in force now, as the Billing API holds them (0 before the first purchase); the change form's expectedPacks.</summary>
 		public int Packs { get; init; }
 
 		/// <summary>Packs from the next billing date when a decrease is scheduled.</summary>
@@ -136,7 +145,7 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 		public int EnabledSeats { get; init; }
 		public int MinimumPacks { get; init; }
 
-		/// <summary>The quantity the page proposes: the packs in force, or the packs that seat the enabled members for a first purchase.</summary>
+		/// <summary>The quantity the page proposes: the packs in force (at least the fewest sold), or the packs that seat the enabled members for a first purchase.</summary>
 		public int ProposedPacks { get; init; }
 
 		/// <summary>The Billing API's quote of <see cref="ProposedPacks"/> for a first purchase; null when held or when billing could not answer (no preview price).</summary>

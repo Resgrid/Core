@@ -504,6 +504,20 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await _authorizationService.CanUserModifyCallTypeAsync(UserId, callTypeId))
 				return Unauthorized();
 
+			// Command definitions keyed to the type hold a foreign key to it (no cascade): name them on the Types page instead
+			// of failing the delete with an error page, so they can be moved to another call type or removed first.
+			var commands = await _callsService.GetCommandDefinitionsForCallTypeAsync(DepartmentId, callTypeId);
+			if (commands != null && commands.Count > 0)
+			{
+				if (TempData != null)
+				{
+					TempData["CallTypeInUseType"] = callType?.Type ?? string.Empty;
+					TempData["CallTypeInUseCommands"] = string.Join(", ", commands.Select(x => x.Name).OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase));
+				}
+
+				return RedirectToAction("Types", "Department", new { Area = "User" });
+			}
+
 			var auditEvent = new AuditEvent();
 			auditEvent.DepartmentId = DepartmentId;
 			auditEvent.UserId = UserId;

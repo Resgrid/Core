@@ -182,7 +182,16 @@ namespace Resgrid.Model.Services
 		Task<List<CallType>> GetCallTypesForDepartmentAsync(int departmentId);
 
 		/// <summary>
-		/// Deletes the call type asynchronous.
+		/// The department's command definitions (incident command board templates) keyed to a call type. While any exist the
+		/// call type can't be deleted: CommandDefinitions.CallTypeId is a foreign key to it with no cascade.
+		/// </summary>
+		/// <param name="departmentId">The department identifier.</param>
+		/// <param name="callTypeId">The call type identifier.</param>
+		/// <returns>The definitions using the call type; empty when none do.</returns>
+		Task<List<CommandDefinition>> GetCommandDefinitionsForCallTypeAsync(int departmentId, int callTypeId);
+
+		/// <summary>
+		/// Deletes the call type asynchronous. Refused (false) while a command definition is keyed to the call type.
 		/// </summary>
 		/// <param name="callTypeId">The call type identifier.</param>
 		/// <param name="cancellationToken">The cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>

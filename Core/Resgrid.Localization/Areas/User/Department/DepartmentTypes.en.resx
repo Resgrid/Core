@@ -426,4 +426,7 @@
   <data name="CallPriorityMeaning.Emergency" xml:space="preserve">
     <value>Emergency</value>
   </data>
+  <data name="CallTypeInUseByCommands" xml:space="preserve">
+    <value>{0} can't be deleted because these command definitions use it: {1}. Change their call type or delete them first, then delete the call type again.</value>
+  </data>
 </root>

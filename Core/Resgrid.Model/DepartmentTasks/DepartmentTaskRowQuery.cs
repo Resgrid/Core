@@ -40,8 +40,19 @@ namespace Resgrid.Model.DepartmentTasks
 		/// <summary>A Done task only while it awaits verification (its category requires verification); other states are unaffected.</summary>
 		public bool DoneAwaitingVerificationOnly { get; set; }
 
+		/// <summary>Tasks whose owner (the claimer, else the Person audience; as <see cref="DepartmentTaskOwnerCount"/> names it) is one of these
+		/// member ids, matched case-insensitively; a shared task nobody claimed has no owner and never matches.</summary>
+		public IReadOnlyCollection<string> OwnerIn { get; set; }
+
+		/// <summary>Completed on or after (inclusive); a task without a completion time never matches.</summary>
+		public DateTime? CompletedFrom { get; set; }
+
+		/// <summary>Completed before (exclusive), so [CompletedFrom, CompletedBefore) is a window; a task without a completion time never matches.</summary>
+		public DateTime? CompletedBefore { get; set; }
+
 		/// <summary>True when a filter beyond the positional <c>QueryTasksAsync</c> parameters is set.</summary>
-		public bool HasExtendedFilters => DueFrom.HasValue || MineOf != null || ExcludeSelfTasks || DoneAwaitingVerificationOnly;
+		public bool HasExtendedFilters => DueFrom.HasValue || MineOf != null || ExcludeSelfTasks || DoneAwaitingVerificationOnly || OwnerIn != null
+			|| CompletedFrom.HasValue || CompletedBefore.HasValue;
 	}
 
 	/// <summary>How many tasks of a query share one owner (the claimer, else the Person audience; null for an unclaimed shared task).</summary>

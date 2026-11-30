@@ -336,6 +336,8 @@ namespace Resgrid.Services
 			// Workforce Pro SM12 Shift log and handover (§11.6): the digest service also computes Records' ActivityDigest fields.
 			builder.RegisterType<ShiftLogDigestService>().As<IShiftLogDigestService>().As<IRecordActivityDigestSource>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftLogService>().As<IShiftLogService>().InstancePerLifetimeScope();
+			// A log's Opened event is an outbox row written with its claim; this raises it on the F14 rail (post-commit, then worker command 40's retries).
+			builder.RegisterType<ShiftLogOutboxListener>().AsSelf().SingleInstance().AutoActivate();
 			// Member wellness WL0 (§13b): exposure and critical-incident log, post-call flags, screening, worker 91.
 			builder.RegisterType<Resgrid.Services.Wellness.MemberWellnessService>().As<IMemberWellnessService>().InstancePerLifetimeScope();
 			// Member wellness WL1: BBP exposure cases, injuries and return to duty, OSHA 300/301, NFPA 1582 clearances.

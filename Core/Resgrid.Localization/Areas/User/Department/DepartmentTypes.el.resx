@@ -426,4 +426,7 @@
   <data name="CallPriorityMeaning.Emergency" xml:space="preserve">
     <value>Έκτακτη</value>
   </data>
+  <data name="CallTypeInUseByCommands" xml:space="preserve">
+    <value>Το {0} δεν μπορεί να διαγραφεί επειδή το χρησιμοποιούν αυτοί οι ορισμοί διοίκησης: {1}. Αλλάξτε πρώτα τον τύπο κλήσης τους ή διαγράψτε τους και, στη συνέχεια, διαγράψτε ξανά τον τύπο κλήσης.</value>
+  </data>
 </root>

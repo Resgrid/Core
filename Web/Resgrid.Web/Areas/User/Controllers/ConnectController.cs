@@ -92,6 +92,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpPost]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Connect_Update)]
 		public async Task<IActionResult> Profile(ProfileView model)
 		{
@@ -248,6 +249,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpPost]
+		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Connect_Create)]
 		public async Task<IActionResult> AddPost(AddPostView model, IFormCollection form)
 		{

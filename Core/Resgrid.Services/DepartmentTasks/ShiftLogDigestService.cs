@@ -28,6 +28,10 @@ namespace Resgrid.Services
 		/// <summary>The most department-wide rows a source scans before matching them to the group (checklist occurrences of the window); more
 		/// than that reports the source unavailable rather than a count of the rows it happened to read.</summary>
 		public const int DepartmentScanCap = 10000;
+		/// <summary>The checklist occurrence report's page size (ChecklistRepository.ReportOccurrencesAsync returns at most this many rows a call).</summary>
+		private const int OccurrencePage = 500;
+		/// <summary>The work-order report page the opened-in-window read asks for.</summary>
+		private const int WorkOrderPage = 500;
 
 		/// <summary>The reader id the digest's department-wide work-order reads carry (the repository requires one even for an All scope).</summary>
 		public const string DigestReaderUserId = "system:shift-log-digest";
@@ -82,13 +86,20 @@ namespace Resgrid.Services
 			if (departmentId <= 0 || string.IsNullOrWhiteSpace(recordId) || recordId.Length > 64 || !ShiftLogDigestKinds.All.Contains(digestKind ?? string.Empty)) return null;
 			cancellationToken.ThrowIfCancellationRequested();
 			// Reads need the add-on offered (a lapse leaves logs readable, D34); the child flag off hides the module, the record keeps its stored values.
+			// Each gate result is kept and the token checked before branching on it: a caller that cancelled during the read gets the cancellation,
+			// never a "no digest" that looks like a gate decision.
 			var access = await _workforcePro.GetAccessAsync(departmentId);
+			cancellationToken.ThrowIfCancellationRequested();
 			if (access?.Offered != true) return null;
 			// Workforce.ShiftLog off: a draft read computes nothing new from module data (fresh, fail closed). Finalize still freezes the window's
 			// references and counts: it is the record's one-time write, and an empty freeze would lose a log finalized from Records while the
 			// module was hidden (the stored value is what a finalized record shows either way).
-			if (!freezing && !await GateAsync(async () => (await _flags.EvaluateFreshAsync(FeatureFlagKeys.WorkforceShiftLog, departmentId))?.IsEnabled == true)) return null;
-			cancellationToken.ThrowIfCancellationRequested();
+			if (!freezing)
+			{
+				var moduleOn = await GateAsync(async () => (await _flags.EvaluateFreshAsync(FeatureFlagKeys.WorkforceShiftLog, departmentId))?.IsEnabled == true);
+				cancellationToken.ThrowIfCancellationRequested();
+				if (!moduleOn) return null;
+			}
 			var link = (await _rows.ListAsync<ShiftLogLink>(departmentId, new { RecordId = recordId }, 0, 1))?.FirstOrDefault();
 			if (link == null) return null;
 			return ShiftLogDigest.Serialize(await ComputeAsync(link, digestKind, cancellationToken));
@@ -159,8 +170,11 @@ namespace Resgrid.Services
 
 			if (kind == ShiftLogDigestKinds.OpenTasks)
 			{
-				if (await TasksOnAsync(link.DepartmentId))
+				var tasksOn = await TasksOnAsync(link.DepartmentId);
+				cancellationToken.ThrowIfCancellationRequested();
+				if (tasksOn)
 					digest.Sources.Add(await Scoped(ShiftLogDigestSources.TasksOpen, () => OpenTasksAsync(context)));
+				cancellationToken.ThrowIfCancellationRequested();
 				return digest;
 			}
 			if (kind != ShiftLogDigestKinds.Activity) return digest;
@@ -305,14 +319,21 @@ namespace Resgrid.Services
 				// pages behind it reports the sources unavailable instead of a short count.
 				var occurrences = new List<ChecklistOccurrence>();
 				var exhausted = false;
-				for (var skip = 0; skip < DepartmentScanCap; skip += 500)
+				for (var skip = 0; skip < DepartmentScanCap; skip += OccurrencePage)
 				{
 					context.Cancellation.ThrowIfCancellationRequested();
 					var page = (await _checklists.ReportOccurrencesAsync(context.Link.DepartmentId, context.Start, context.End, skip, context.Cancellation)) ?? new List<ChecklistOccurrence>();
 					occurrences.AddRange(page);
-					if (page.Count < 500) { exhausted = true; break; }
+					if (page.Count < OccurrencePage) { exhausted = true; break; }
 				}
-				if (!exhausted) throw new SourceTruncatedException("Checklist occurrences");
+				// Every page full up to the cap: exactly the cap's rows is a complete scan, so one more page decides it (empty: complete; any row: more
+				// than the scan reads, unavailable).
+				if (!exhausted)
+				{
+					context.Cancellation.ThrowIfCancellationRequested();
+					var beyond = await _checklists.ReportOccurrencesAsync(context.Link.DepartmentId, context.Start, context.End, DepartmentScanCap, context.Cancellation);
+					if (beyond != null && beyond.Count > 0) throw new SourceTruncatedException("Checklist occurrences");
+				}
 				var mine = occurrences.Where(o => o != null && o.DepartmentId == context.Link.DepartmentId && IsGroupTarget(context, o.TargetType, o.TargetId)).ToList();
 				var done = mine.Where(o => o.State == (int)ChecklistOccurrenceState.Submitted)
 					.Select(o => new ShiftLogDigestReference { Id = o.Id, ParentId = o.CompletionId, At = o.PeriodStartUtc ?? o.CreatedOn });
@@ -342,21 +363,28 @@ namespace Resgrid.Services
 			return audiences;
 		}
 
-		private async Task<List<DepartmentTask>> CrewTasksAsync(Context context, IReadOnlyCollection<int> states, DateTime? dueBefore)
+		/// <summary>The crew's tasks for one source: the crew's audiences, then each crew member's claims, every filter applied in the store before
+		/// the count. A read whose match is larger than <see cref="SourceCap"/> makes the source unavailable rather than a short count.</summary>
+		private async Task<List<DepartmentTask>> CrewTasksAsync(Context context, IReadOnlyCollection<int> states, DateTime? dueBefore, DateTime? completedFrom = null,
+			DateTime? completedBefore = null)
 		{
-			var (items, _) = await _rows.QueryTasksAsync(context.Link.DepartmentId, states, Audiences(context), null, null, false, null, dueBefore, 0, SourceCap);
-			var tasks = (items ?? new List<DepartmentTask>()).ToList();
+			async Task<List<DepartmentTask>> Read(DepartmentTaskRowQuery query)
+			{
+				query.States = states; query.DueBefore = dueBefore; query.CompletedFrom = completedFrom; query.CompletedBefore = completedBefore;
+				var (items, total) = await _rows.QueryTasksAsync(context.Link.DepartmentId, query, 0, SourceCap, context.Cancellation);
+				if (total > SourceCap) throw new SourceTruncatedException("Crew tasks");
+				return items ?? new List<DepartmentTask>();
+			}
+			var tasks = await Read(new DepartmentTaskRowQuery { Audiences = Audiences(context) });
 			// Shared tasks a crew member claimed are the crew's too.
 			foreach (var member in context.Crew)
-			{
-				var (claimed, _) = await _rows.QueryTasksAsync(context.Link.DepartmentId, states, null, member, null, false, null, dueBefore, 0, SourceCap);
-				tasks.AddRange(claimed ?? new List<DepartmentTask>());
-			}
+				tasks.AddRange(await Read(new DepartmentTaskRowQuery { ClaimedBy = member }));
 			return tasks.Where(t => t != null && t.DepartmentId == context.Link.DepartmentId).GroupBy(t => t.Id, StringComparer.Ordinal).Select(g => g.First()).ToList();
 		}
 
+		/// <summary>Crew tasks completed in the window: the window is a store filter, so earlier completions never fill the read.</summary>
 		private async Task<IEnumerable<ShiftLogDigestReference>> TasksDoneAsync(Context context) =>
-			(await CrewTasksAsync(context, DoneStates, null)).Where(t => InWindow(t.CompletedOn, context.Start, context.End))
+			(await CrewTasksAsync(context, DoneStates, null, context.Start, context.End)).Where(t => InWindow(t.CompletedOn, context.Start, context.End))
 				.Select(t => new ShiftLogDigestReference { Id = t.Id, At = t.CompletedOn, UserId = t.CompletedByUserId });
 
 		/// <summary>Open crew tasks already due at the window's end (or now, while the window runs).</summary>
@@ -373,8 +401,12 @@ namespace Resgrid.Services
 		private async Task<IEnumerable<ShiftLogDigestReference>> TrainingAsync(Context context)
 		{
 			if (context.Crew.Count == 0 || _training == null) return Enumerable.Empty<ShiftLogDigestReference>();
-			return (await _training.Value.SessionsForCrewAsync(context.Link.DepartmentId, context.Start, context.End, context.Crew.ToList(), SourceCap, context.Cancellation))
+			// One match past the cap: the source returns at most what it is asked for, so asking for the cap alone would report the cap as the count
+			// of a crew with more sessions. Exactly the cap's sessions is complete; more is unavailable, never a short count.
+			var sessions = (await _training.Value.SessionsForCrewAsync(context.Link.DepartmentId, context.Start, context.End, context.Crew.ToList(), SourceCap + 1, context.Cancellation))
 				?? new List<ShiftLogDigestReference>();
+			if (sessions.Count > SourceCap) throw new SourceTruncatedException("Training sessions");
+			return sessions;
 		}
 
 		// Every matching transaction is counted (the references are capped by Capped; the count is the true count).
@@ -402,16 +434,22 @@ namespace Resgrid.Services
 			foreach (var query in queries)
 			{
 				var exhausted = false;
-				for (var page = 0; page < SourceCap / 500; page++)
+				for (var page = 0; page < SourceCap / WorkOrderPage; page++)
 				{
 					context.Cancellation.ThrowIfCancellationRequested();
-					var rows = (await _workOrders.ReportOrdersAsync(context.Link.DepartmentId, scope, query, 500)) ?? new List<WorkOrder>();
+					var rows = (await _workOrders.ReportOrdersAsync(context.Link.DepartmentId, scope, query, WorkOrderPage)) ?? new List<WorkOrder>();
 					foreach (var row in rows.Where(r => r != null && r.DepartmentId == context.Link.DepartmentId)) opened[row.Id] = row;
-					if (rows.Count < 500) { exhausted = true; break; }
+					if (rows.Count < WorkOrderPage) { exhausted = true; break; }
 					query.AfterId = rows[rows.Count - 1].Id;
 				}
-				// Created in the window, oldest first: a read that stops at the cap with a full last page has more behind it.
-				if (!exhausted) throw new SourceTruncatedException("Work orders opened");
+				// Created in the window, oldest first: every page full up to the cap is exactly the cap's orders or more. One row after the last
+				// page decides it (none: the scan read them all; one: more than the cap, unavailable).
+				if (!exhausted)
+				{
+					context.Cancellation.ThrowIfCancellationRequested();
+					var beyond = await _workOrders.ReportOrdersAsync(context.Link.DepartmentId, scope, query, 1);
+					if (beyond != null && beyond.Count > 0) throw new SourceTruncatedException("Work orders opened");
+				}
 			}
 			return opened.Values.Select(o => new ShiftLogDigestReference { Id = o.Id, At = o.CreatedOn }).ToList();
 		}
@@ -424,11 +462,12 @@ namespace Resgrid.Services
 		private async Task<IEnumerable<ShiftLogDigestReference>> WorkOrdersClosedAsync(Context context)
 		{
 			context.Cancellation.ThrowIfCancellationRequested();
-			var (rows, total) = await _store.ClosedWorkOrdersAsync(context.Link.DepartmentId, context.Link.GroupId, context.UnitIds.ToList(), context.Start, context.End, SourceCap);
-			var references = (rows ?? new List<WorkOrder>()).Where(r => r != null && r.DepartmentId == context.Link.DepartmentId && InWindow(r.ClosedOn, context.Start, context.End))
+			var (rows, truncated) = await _store.ClosedWorkOrdersAsync(context.Link.DepartmentId, context.Link.GroupId, context.UnitIds.ToList(), context.Start, context.End, SourceCap,
+				context.Cancellation);
+			context.Cancellation.ThrowIfCancellationRequested();
+			if (truncated) throw new SourceTruncatedException("Work orders closed");
+			return (rows ?? new List<WorkOrder>()).Where(r => r != null && r.DepartmentId == context.Link.DepartmentId && InWindow(r.ClosedOn, context.Start, context.End))
 				.Select(o => new ShiftLogDigestReference { Id = o.Id, At = o.ClosedOn }).ToList();
-			if (total > references.Count && references.Count >= SourceCap) throw new SourceTruncatedException("Work orders closed");
-			return references;
 		}
 
 		// ---------------------------------------------------------------- view
@@ -494,37 +533,51 @@ namespace Resgrid.Services
 			var labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 			IEnumerable<ShiftLogDigestReference> Of(params string[] keys) => (digest.Sources ?? new List<ShiftLogDigestSource>())
 				.Where(s => keys.Contains(s.Key)).SelectMany(s => (s.References ?? new List<ShiftLogDigestReference>()).Take(ViewLinesPerSection));
-			try
+			// Labels are a convenience; the ids and links still show. Each kind of label is read on its own, so one module's failing lookup (a
+			// checklist occurrence, say) never leaves the other sections with raw ids.
+			async Task Part(string what, Func<Task> read)
 			{
-				if (Of(ShiftLogDigestSources.UnitStatusChanges, ShiftLogDigestSources.UnitsOutOfService, ShiftLogDigestSources.InventoryUsage).Any())
-					foreach (var unit in (await _units.GetUnitsForDepartmentAsync(departmentId)) ?? new List<Unit>())
-						if (unit != null) { labels["unit|" + Text(unit.UnitId)] = unit.Name; labels[ShiftLogDigestSources.UnitsOutOfService + "|" + Text(unit.UnitId)] = unit.Name; }
+				try { await read(); }
+				catch (Exception ex) { Framework.Logging.LogException(ex, $"Shift log digest: {what} labels could not be read."); }
+			}
 
+			Dictionary<string, string> unitNames = null;
+			async Task<Dictionary<string, string>> UnitNamesAsync() => unitNames ??= ((await _units.GetUnitsForDepartmentAsync(departmentId)) ?? new List<Unit>())
+				.Where(u => u != null).GroupBy(u => Text(u.UnitId)).ToDictionary(g => g.Key, g => g.First().Name);
+
+			if (Of(ShiftLogDigestSources.UnitStatusChanges, ShiftLogDigestSources.UnitsOutOfService, ShiftLogDigestSources.InventoryUsage).Any())
+				await Part("unit", async () =>
+				{
+					foreach (var unit in await UnitNamesAsync()) { labels["unit|" + unit.Key] = unit.Value; labels[ShiftLogDigestSources.UnitsOutOfService + "|" + unit.Key] = unit.Value; }
+				});
+
+			await Part("call", async () =>
+			{
 				foreach (var reference in Of(ShiftLogDigestSources.Calls))
 					if (int.TryParse(reference.Id, NumberStyles.None, CultureInfo.InvariantCulture, out var callId))
 					{
 						var call = await _calls.GetCallByIdAsync(callId);
 						if (call != null && call.DepartmentId == departmentId) labels[ShiftLogDigestSources.Calls + "|" + reference.Id] = string.IsNullOrWhiteSpace(call.Number) ? reference.Id : call.Number;
 					}
+			});
 
-				var taskKeys = new[] { ShiftLogDigestSources.TasksDone, ShiftLogDigestSources.TasksOverdue, ShiftLogDigestSources.TasksOpen };
-				var taskIds = Of(taskKeys).Select(r => r.Id).Distinct(StringComparer.Ordinal).ToList();
-				if (taskIds.Count > 0 && viewer != null && viewer.DepartmentId == departmentId && _tasks != null)
+			var taskKeys = new[] { ShiftLogDigestSources.TasksDone, ShiftLogDigestSources.TasksOverdue, ShiftLogDigestSources.TasksOpen };
+			var taskIds = Of(taskKeys).Select(r => r.Id).Distinct(StringComparer.Ordinal).ToList();
+			if (taskIds.Count > 0 && viewer != null && viewer.DepartmentId == departmentId && _tasks != null)
+				await Part("task", async () =>
 				{
 					// Read as the viewer through the Tasks gate (Workforce.Tasks off or not a member: nothing comes back, the lines keep their ids).
 					var visible = await _tasks.Value.GetTasksByIdAsync(viewer, taskIds);
 					foreach (var task in visible?.Items ?? new List<DepartmentTaskSummary>())
 						if (task != null && !string.IsNullOrWhiteSpace(task.Id))
 							foreach (var key in taskKeys) labels[key + "|" + task.Id] = string.Join(" ", new[] { task.DisplayNumber, task.Title }.Where(s => !string.IsNullOrWhiteSpace(s)));
-				}
+				});
 
-				// Checklist runs: the checklist's name (configuration, never protected) and, for a unit check, the unit's name.
-				var checkKeys = new[] { ShiftLogDigestSources.ChecklistsDone, ShiftLogDigestSources.ChecklistsMissed };
-				var checkRefs = Of(checkKeys).ToList();
-				if (checkRefs.Count > 0)
+			// Checklist runs: the checklist's name (configuration, never protected) and, for a unit check, the unit's name.
+			var checkKeys = new[] { ShiftLogDigestSources.ChecklistsDone, ShiftLogDigestSources.ChecklistsMissed };
+			if (Of(checkKeys).Any())
+				await Part("checklist", async () =>
 				{
-					var unitNames = labels.Keys.Any(k => k.StartsWith("unit|", StringComparison.OrdinalIgnoreCase)) ? null
-						: ((await _units.GetUnitsForDepartmentAsync(departmentId)) ?? new List<Unit>()).Where(u => u != null).ToDictionary(u => Text(u.UnitId), u => u.Name);
 					var formNames = new Dictionary<string, string>(StringComparer.Ordinal);
 					foreach (var key in checkKeys)
 						foreach (var reference in (digest.Sources ?? new List<ShiftLogDigestSource>()).Where(s => s.Key == key)
@@ -542,12 +595,17 @@ namespace Resgrid.Services
 							if (string.IsNullOrWhiteSpace(formName)) continue;
 							string target = null;
 							if (occurrence.TargetType == (int)ChecklistTargetType.Unit)
-								target = unitNames != null ? (unitNames.TryGetValue(occurrence.TargetId ?? "", out var u) ? u : null)
-									: (labels.TryGetValue("unit|" + occurrence.TargetId, out var known) ? known : null);
+							{
+								// The unit's name when it can be read; the checklist's name stands alone otherwise.
+								try { target = (await UnitNamesAsync()).TryGetValue(occurrence.TargetId ?? "", out var unit) ? unit : null; }
+								catch (Exception ex) { Framework.Logging.LogException(ex, "Shift log digest: unit labels could not be read."); }
+							}
 							labels[key + "|" + reference.Id] = string.IsNullOrWhiteSpace(target) ? formName : formName + " — " + target;
 						}
-				}
+				});
 
+			await Part("work order", async () =>
+			{
 				foreach (var reference in Of(ShiftLogDigestSources.WorkOrdersOpened, ShiftLogDigestSources.WorkOrdersClosed).GroupBy(r => r.Id).Select(g => g.First()))
 				{
 					var order = await _workOrders.GetAsync<WorkOrder>(departmentId, reference.Id, false);
@@ -557,16 +615,14 @@ namespace Resgrid.Services
 						labels[ShiftLogDigestSources.WorkOrdersClosed + "|" + order.Id] = order.DisplayNumber;
 					}
 				}
+			});
 
-				if ((digest.Sources ?? new List<ShiftLogDigestSource>()).Any(s => (s.References ?? new List<ShiftLogDigestReference>()).Any(r => r.UserId != null)))
+			if ((digest.Sources ?? new List<ShiftLogDigestSource>()).Any(s => (s.References ?? new List<ShiftLogDigestReference>()).Any(r => r.UserId != null)))
+				await Part("member", async () =>
+				{
 					foreach (var person in (await _departments.GetAllPersonnelNamesForDepartmentAsync(departmentId)) ?? new List<PersonName>())
 						if (person != null && !string.IsNullOrWhiteSpace(person.UserId)) labels["user|" + person.UserId] = person.Name;
-			}
-			catch (Exception ex)
-			{
-				// Labels are a convenience; the ids and links still show.
-				Framework.Logging.LogException(ex, "Shift log digest: labels could not be read.");
-			}
+				});
 			return labels;
 		}
 	}

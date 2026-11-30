@@ -36,6 +36,10 @@
             {
                 <div class="alert alert-warning" role="status"><i class="fa fa-bolt" aria-hidden="true"></i> @protocolTriggersAffected <a asp-controller="Protocols" asp-action="Index" asp-route-area="User">@commonLocalizer["Protocols"]</a></div>
             }
+            @if (TempData["CallTypeInUseCommands"] is string callTypeInUseCommands)
+            {
+                <div class="alert alert-danger" role="alert">@localizer["CallTypeInUseByCommands", TempData["CallTypeInUseType"] as string ?? string.Empty, callTypeInUseCommands] <a asp-controller="Command" asp-action="Index" asp-route-area="User">@commonLocalizer["Commands"]</a></div>
+            }
             <div class="ibox float-e-margins">
                 <div class="ibox-title">
                     <h5>@localizer["CallTypesHeader"]</h5>

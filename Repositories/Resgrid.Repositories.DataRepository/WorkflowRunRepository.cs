@@ -18,8 +18,16 @@ namespace Resgrid.Repositories.DataRepository
 	{
 		public async Task<bool> TryStartChecklistRunAsync(string runId, string workflowId, int departmentId, int attemptNumber, string safePayload)
 		{
-			return await ExecuteAsync($"UPDATE {Tbl("WorkflowRuns")} SET {Col("Status")} = {P}Running, {Col("AttemptNumber")} = {P}Attempt, {Col("InputPayload")} = {P}Payload WHERE {Col("WorkflowRunId")} = {P}Id AND {Col("WorkflowId")} = {P}WorkflowId AND {Col("DepartmentId")} = {P}DepartmentId AND {InList("TriggerEventType", "Triggers")} AND (({P}Attempt = 1 AND {Col("Status")} = {P}Pending) OR ({P}Attempt > 1 AND {Col("Status")} = {P}Retrying AND {Col("AttemptNumber")} = {P}Previous))",
-				new { Triggers = Resgrid.Model.Checklists.ChecklistWorkflowPayload.Triggers.ToArray(), Id = runId, WorkflowId = workflowId, DepartmentId = departmentId, Attempt = attemptNumber, Previous = attemptNumber - 1, Payload = safePayload, Running = (int)WorkflowRunStatus.Running, Pending = (int)WorkflowRunStatus.Pending, Retrying = (int)WorkflowRunStatus.Retrying }) == 1;
+			// The first attempt claims a Pending run, or one the event provider closed as unqueued: its send outcome was unknown, and this
+			// delivery is that message. Only one claim can move the row to Running, so a duplicate delivery still cannot run it twice.
+			return await ExecuteAsync($"UPDATE {Tbl("WorkflowRuns")} SET {Col("Status")} = {P}Running, {Col("AttemptNumber")} = {P}Attempt, {Col("InputPayload")} = {P}Payload WHERE {Col("WorkflowRunId")} = {P}Id AND {Col("WorkflowId")} = {P}WorkflowId AND {Col("DepartmentId")} = {P}DepartmentId AND {InList("TriggerEventType", "Triggers")} AND (({P}Attempt = 1 AND ({Col("Status")} = {P}Pending OR ({Col("Status")} = {P}Failed AND {Col("ErrorMessage")} = {P}Unqueued))) OR ({P}Attempt > 1 AND {Col("Status")} = {P}Retrying AND {Col("AttemptNumber")} = {P}Previous))",
+				new { Triggers = Resgrid.Model.Checklists.ChecklistWorkflowPayload.Triggers.ToArray(), Id = runId, WorkflowId = workflowId, DepartmentId = departmentId, Attempt = attemptNumber, Previous = attemptNumber - 1, Payload = safePayload, Running = (int)WorkflowRunStatus.Running, Pending = (int)WorkflowRunStatus.Pending, Retrying = (int)WorkflowRunStatus.Retrying, Failed = (int)WorkflowRunStatus.Failed, Unqueued = WorkflowRunErrors.Unqueued }) == 1;
+		}
+
+		public async Task<bool> TryFailUnqueuedRunAsync(string runId, int departmentId, DateTime completedOnUtc)
+		{
+			return await ExecuteAsync($"UPDATE {Tbl("WorkflowRuns")} SET {Col("Status")} = {P}Failed, {Col("ErrorMessage")} = {P}Unqueued, {Col("CompletedOn")} = {P}CompletedOn WHERE {Col("WorkflowRunId")} = {P}Id AND {Col("DepartmentId")} = {P}DepartmentId AND {Col("Status")} = {P}Pending",
+				new { Id = runId, DepartmentId = departmentId, CompletedOn = DatabaseTimestamp(completedOnUtc), Failed = (int)WorkflowRunStatus.Failed, Pending = (int)WorkflowRunStatus.Pending, Unqueued = WorkflowRunErrors.Unqueued }) == 1;
 		}
 		public override Task<WorkflowRun> InsertAsync(WorkflowRun entity, System.Threading.CancellationToken cancellationToken, bool firstLevelOnly = false)
 			=> WriteRunAsync(entity, true, cancellationToken, firstLevelOnly);

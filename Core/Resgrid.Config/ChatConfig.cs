@@ -18,10 +18,18 @@
 		public static string NovuICApnsProviderId = "ic-apns";
 
 		/// <summary>
+		/// Most native (iOS/Android) device tokens kept on one subscriber's channel for one integration: a person's
+		/// phone and tablet, or every device crewing a unit. A registration moves its token to the newest end and
+		/// drops the oldest past the cap, which bounds the tokens an uninstalled app leaves behind (the apps
+		/// re-register every few hours, so a device still in use stays among the newest).
+		/// </summary>
+		public static int NovuNativeMaxTokensPerSubscriber = 5;
+
+		/// <summary>
 		/// Novu FCM integrations that carry browser and desktop (Electron) push tokens. They are kept apart from
-		/// the native FCM integrations because a native registration replaces its channel's whole token list,
-		/// while a person can have several browsers signed in at once: web tokens are appended to their own
-		/// channel instead (capped by WebPushConfig.MaxTokensPerSubscriber). The three subscriber kinds may share
+		/// the native FCM integrations: web tokens come from a Firebase web app and are appended to their own
+		/// channel (capped by WebPushConfig.MaxTokensPerSubscriber, native ones by NovuNativeMaxTokensPerSubscriber),
+		/// so a person's browsers and phones never crowd each other out. The three subscriber kinds may share
 		/// one integration, since a channel belongs to a subscriber; the tokens must come from a Firebase web app
 		/// in the same Firebase project as the integration's service account. Empty turns web push off for that
 		/// subscriber kind.

@@ -399,148 +399,30 @@ namespace Resgrid.Providers.Messaging
 		}
 
 		/// <summary>
-		/// The native credential writes replace the channel's token list, as <see cref="ChangeChannelTokens"/> does after reading it,
-		/// so they take the same per-subscriber lock: a native token removal that read the list must not write it back over a
-		/// registration that completed in between.
+		/// Adds a native (iOS/Android) device token to the subscriber's channel for one integration, beside the
+		/// subscriber's other devices: a person's phone and tablet, or every device crewing a unit. The write used to
+		/// replace the channel with this one token, so only the device that registered last received anything and the
+		/// others went silent with nothing on them to show it. Re-registering moves the token to the newest end, and
+		/// the oldest past <see cref="ChatConfig.NovuNativeMaxTokensPerSubscriber"/> are dropped, which bounds what an
+		/// uninstalled app leaves behind (the apps re-register every few hours, so a device in use stays among the newest).
 		/// </summary>
-		private async Task<bool> WithSubscriberChannelLock(string subscriberId, Func<Task<bool>> write)
-		{
-			var subscriberLock = SubscriberChannelLocks.GetOrAdd(subscriberId, _ => new SemaphoreSlim(1, 1));
-			await subscriberLock.WaitAsync();
-
-			try
-			{
-				return await write();
-			}
-			finally
-			{
-				subscriberLock.Release();
-			}
-		}
-
 		private Task<bool> UpdateSubscriberFcm(string id, string token, string fcmId) =>
-			WithSubscriberChannelLock(id, () => WriteSubscriberFcm(id, token, fcmId));
+			ChangeChannelTokens(id, "fcm", fcmId, token, true, "native push", ChatConfig.NovuNativeMaxTokensPerSubscriber);
 
-		private Task<bool> UpdateSubscriberApns(string id, string token, string apnsId, string fcmId) =>
-			WithSubscriberChannelLock(id, () => WriteSubscriberApns(id, token, apnsId, fcmId));
-
-		private async Task<bool> WriteSubscriberFcm(string id, string token, string fcmId)
+		/// <summary>
+		/// As <see cref="UpdateSubscriberFcm"/> for an iOS token: on the APNs integration when there is one, otherwise on
+		/// the FCM integration given (the unit subscriber's arrangement).
+		/// </summary>
+		private Task<bool> UpdateSubscriberApns(string id, string token, string apnsId, string fcmId)
 		{
-			try
-			{
-				using (HttpClient client = new HttpClient())
-				{
-					var url = $"{ChatConfig.NovuBackendUrl}/v1/subscribers/{id}/credentials";
-					client.DefaultRequestHeaders.Add("Accept", "application/json");
-					client.DefaultRequestHeaders.Add("idempotency-key", Guid.NewGuid().ToString());
-					client.DefaultRequestHeaders.Add("Authorization", $"ApiKey {ChatConfig.NovuSecretKey}");
+			if (!string.IsNullOrWhiteSpace(apnsId))
+				return ChangeChannelTokens(id, "apns", apnsId, token, true, "native push", ChatConfig.NovuNativeMaxTokensPerSubscriber);
 
-					var payload = new
-					{
-						providerId = "fcm", //https://github.com/novuhq/novu-ts/blob/main/docs/models/components/chatorpushproviderenum.md
-						credentials = new
-						{
-							deviceTokens = new string[] { token }
-						},
-						integrationIdentifier = fcmId
-					};
-					string jsonContent = JsonConvert.SerializeObject(payload, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+			if (!string.IsNullOrWhiteSpace(fcmId))
+				return ChangeChannelTokens(id, "fcm", fcmId, token, true, "native push", ChatConfig.NovuNativeMaxTokensPerSubscriber);
 
-					var write = await SendWithRetryAsync(
-						() => client.PutAsync(url, new StringContent(jsonContent, Encoding.UTF8, "application/json")),
-						$"FCM credential write for subscriber '{id}'");
-
-					using var response = write.Response;
-
-					// An unknown integrationIdentifier, an inactive integration or a malformed token all come
-					// back as a 4xx here. Swallowing that left the subscriber with no push channel and no clue.
-					if (!NovuRequestRetry.IsAccepted(write))
-					{
-						var error = await response.Content.ReadAsStringAsync();
-						Logging.LogError($"Novu FCM credential write failed ({(int)response.StatusCode} {response.StatusCode}) after {write.Attempts} attempt(s) subscriber '{id}' integration '{fcmId}': {DescribeErrorBody(error)}");
-
-						return false;
-					}
-
-					return true;
-				}
-			}
-			catch (Exception e)
-			{
-				Logging.LogException(e, $"Failed to add fcm token to novu subscriber '{id}'");
-				return false;
-			}
-		}
-
-		private async Task<bool> WriteSubscriberApns(string id, string token, string apnsId, string fcmId)
-		{
-			try
-			{
-				using (HttpClient client = new HttpClient())
-				{
-					var url = $"{ChatConfig.NovuBackendUrl}/v1/subscribers/{id}/credentials";
-					client.DefaultRequestHeaders.Add("Accept", "application/json");
-					client.DefaultRequestHeaders.Add("idempotency-key", Guid.NewGuid().ToString());
-					client.DefaultRequestHeaders.Add("Authorization", $"ApiKey {ChatConfig.NovuSecretKey}");
-
-					string jsonContent = string.Empty;
-					if (!string.IsNullOrWhiteSpace(apnsId))
-					{
-						var payload = new
-						{
-							providerId = "apns",
-							credentials = new
-							{
-								deviceTokens = new string[] { token }
-							},
-							integrationIdentifier = apnsId
-						};
-
-						jsonContent = JsonConvert.SerializeObject(payload, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
-					}
-					else if (!string.IsNullOrWhiteSpace(fcmId))
-					{
-						var payload = new
-						{
-							providerId = "fcm",
-							credentials = new
-							{
-								deviceTokens = new string[] { token }
-							},
-							integrationIdentifier = fcmId
-						};
-
-						jsonContent = JsonConvert.SerializeObject(payload, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
-					}
-
-					if (string.IsNullOrWhiteSpace(jsonContent))
-					{
-						Logging.LogWarning($"Novu APNS credential write skipped for subscriber '{id}': neither an apns nor an fcm integration identifier was supplied.");
-						return false;
-					}
-
-					var write = await SendWithRetryAsync(
-						() => client.PutAsync(url, new StringContent(jsonContent, Encoding.UTF8, "application/json")),
-						$"APNS credential write for subscriber '{id}'");
-
-					using var response = write.Response;
-
-					if (!NovuRequestRetry.IsAccepted(write))
-					{
-						var error = await response.Content.ReadAsStringAsync();
-						Logging.LogError($"Novu APNS credential write failed ({(int)response.StatusCode} {response.StatusCode}) after {write.Attempts} attempt(s) subscriber '{id}' integration '{apnsId ?? fcmId}': {DescribeErrorBody(error)}");
-
-						return false;
-					}
-
-					return true;
-				}
-			}
-			catch (Exception e)
-			{
-				Logging.LogException(e, $"Failed to add apns token to novu subscriber '{id}'");
-				return false;
-			}
+			Logging.LogWarning($"Novu APNS credential write skipped for subscriber '{id}': neither an apns nor an fcm integration identifier was supplied.");
+			return Task.FromResult(false);
 		}
 
 		#region Inbox
@@ -816,11 +698,10 @@ namespace Resgrid.Providers.Messaging
 		}
 
 		/// <summary>
-		/// Takes the token off each of the subscriber's native channels. A native registration replaces the
-		/// channel with its own token, so the channel holds whichever device registered last: only this token
-		/// is removed, and a channel now holding another device's token is left alone. The channel is read,
-		/// filtered and written back like the web channel and never deleted by provider, because a provider-wide
-		/// credential delete would also take the web channel, which is FCM too.
+		/// Takes the token off each of the subscriber's native channels. A channel holds every device registered on
+		/// the subscriber (<see cref="UpdateSubscriberFcm"/>): only this token is removed, and the other devices'
+		/// tokens stay. The channel is read, filtered and written back like the web channel and never deleted by
+		/// provider, because a provider-wide credential delete would also take the web channel, which is FCM too.
 		/// </summary>
 		/// <returns>True when the token is on none of the channels afterwards.</returns>
 		private async Task<bool> RemoveNativeToken(string subscriberId, string token, params (string ProviderId, string Identifier)[] channels)
@@ -844,8 +725,9 @@ namespace Resgrid.Providers.Messaging
 		/// <summary>
 		/// Adds a token to, or removes it from, the subscriber's channel for one integration. The PUT replaces the
 		/// channel's token list (Novu's only way to drop a token), so the list is rebuilt from what the channel holds.
+		/// An add keeps at most <paramref name="maxTokens"/> (web push's cap when not given), newest last.
 		/// </summary>
-		private async Task<bool> ChangeChannelTokens(string subscriberId, string providerId, string integrationIdentifier, string token, bool add, string channel)
+		private async Task<bool> ChangeChannelTokens(string subscriberId, string providerId, string integrationIdentifier, string token, bool add, string channel, int? maxTokens = null)
 		{
 			if (string.IsNullOrWhiteSpace(token))
 				return false;
@@ -887,7 +769,7 @@ namespace Resgrid.Providers.Messaging
 						return false;
 
 					var updated = add
-						? NovuWebPushTokens.Add(existing, token, WebPushConfig.MaxTokensPerSubscriber)
+						? NovuWebPushTokens.Add(existing, token, maxTokens ?? WebPushConfig.MaxTokensPerSubscriber)
 						: NovuWebPushTokens.Remove(existing, token);
 
 					if (updated.SequenceEqual(existing))

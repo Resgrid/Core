@@ -49,7 +49,9 @@ namespace Resgrid.Tests.Services
 					&& (!q.ExcludeSelfTasks || !(t.AudienceKind == person && SameId(t.AudienceId, t.CreatedBy)))
 					&& (q.CategoryId == null || t.CategoryId == q.CategoryId)
 					&& (q.DueFrom == null || t.DueOn != null && t.DueOn >= q.DueFrom) && (q.DueBefore == null || t.DueOn != null && t.DueOn <= q.DueBefore)
-					&& (!q.DoneAwaitingVerificationOnly || t.State != (int)DepartmentTaskStates.Done || t.CategoryId != null && verifying.Contains(t.CategoryId)));
+					&& (!q.DoneAwaitingVerificationOnly || t.State != (int)DepartmentTaskStates.Done || t.CategoryId != null && verifying.Contains(t.CategoryId))
+					&& (q.CompletedFrom == null || t.CompletedOn != null && t.CompletedOn >= q.CompletedFrom) && (q.CompletedBefore == null || t.CompletedOn != null && t.CompletedOn < q.CompletedBefore)
+					&& (q.OwnerIn == null || q.OwnerIn.Any(o => SameId(o, !string.IsNullOrEmpty(t.ClaimedByUserId) ? t.ClaimedByUserId : t.AudienceKind == person ? t.AudienceId : null))));
 			}
 
 			public Task<(List<DepartmentTask> Items, int Total)> QueryTasksAsync(int departmentId, DepartmentTaskRowQuery query, int skip, int take, CancellationToken cancellationToken = default)

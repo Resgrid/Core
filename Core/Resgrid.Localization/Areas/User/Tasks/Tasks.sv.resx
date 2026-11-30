@@ -124,7 +124,6 @@
   <data name="Apply" xml:space="preserve"><value>Använd</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Rensa filter</value></data>
   <data name="EmptyBoard" xml:space="preserve"><value>Ingen uppgift matchar dessa filter.</value></data>
-  <data name="NeedsOwnerLimited" xml:space="preserve"><value>Uppgifter utan ägare bland de första {0} öppna uppgifterna.</value></data>
   <data name="Previous" xml:space="preserve"><value>Föregående</value></data>
   <data name="Next" xml:space="preserve"><value>Nästa</value></data>
   <data name="PageRange" xml:space="preserve"><value>Uppgifter {0}–{1} av {2}</value></data>

@@ -93,7 +93,7 @@ namespace Resgrid.Services
 						var category = plan.Category;
 						var recipients = plan.Recipients;
 						after.Add(() => { Publish(access, Workflow(snapshot, category, DepartmentTaskWorkflowChanges.Assigned, null)); return Task.CompletedTask; });
-						if (recipients.Count > 0) after.Add(() => NotifyAsync(departmentId, recipients, NotifyAssignedKey, snapshot));
+						if (recipients.Count > 0) after.Add(() => NotifyAsync(departmentId, recipients, NotifyAssignedKey, snapshot, MembersNow(departmentId, snapshot.AudienceKind, snapshot.AudienceId)));
 						created++;
 					}
 					return created;
@@ -281,8 +281,13 @@ namespace Resgrid.Services
 
 		// ---------------------------------------------------------------- calendar
 
+		/// <summary>The most tasks one of the calendar's three reads takes (pages of <see cref="MemoryCap"/>, soonest due first).</summary>
+		public const int CalendarReadCap = 10 * MemoryCap;
+
 		/// <summary>The member's calendar layer: open work with a due date in [from, until) that is theirs (the Person audience, claimed by them, or
-		/// unclaimed in one of their shared audiences). Empty while Workforce Pro or Workforce.Tasks is off; read-only after a lapse like every read.</summary>
+		/// unclaimed in one of their shared audiences). Each read pages to its end; a read that reaches <see cref="CalendarReadCap"/> stops, and the
+		/// layer then ends before the due time it stopped at (logged), so what it shows is every such task up to that time, never a gap. Empty while
+		/// Workforce Pro or Workforce.Tasks is off; read-only after a lapse like every read.</summary>
 		public async Task<List<DepartmentTaskCalendarEntry>> GetCalendarAsync(DepartmentTaskActor actor, DateTime fromUtc, DateTime untilUtc)
 		{
 			var from = fromUtc.Kind == DateTimeKind.Local ? fromUtc.ToUniversalTime() : DateTime.SpecifyKind(fromUtc, DateTimeKind.Utc);
@@ -292,17 +297,36 @@ namespace Resgrid.Services
 			try { ctx = await ReadGateAsync(actor); }
 			catch (DepartmentTaskException) { return new List<DepartmentTaskCalendarEntry>(); }
 			var rows = new Dictionary<string, DepartmentTask>(StringComparer.Ordinal);
-			// Both bounds go to the repository, so open tasks due before the range never fill a read ahead of the range's own tasks.
+			DateTime? cutoff = null;
+			// Both bounds go to the repository, so open tasks due before the range never fill a read ahead of the range's own tasks. Pages follow the
+			// repository's order (soonest due first, then newest created, then id).
 			async Task Add(DepartmentTaskRowQuery query)
 			{
 				query.States = OpenWork; query.DueFrom = from; query.DueBefore = until;
-				foreach (var task in (await _rows.QueryTasksAsync(ctx.DepartmentId, query, 0, MemoryCap)).Items ?? new List<DepartmentTask>())
-					rows[task.Id] = task;
+				for (var skip = 0; ; skip += MemoryCap)
+				{
+					var (items, total) = await _rows.QueryTasksAsync(ctx.DepartmentId, query, skip, MemoryCap);
+					items ??= new List<DepartmentTask>();
+					foreach (var task in items) rows[task.Id] = task;
+					if (items.Count < MemoryCap || skip + items.Count >= total) return;
+					if (skip + items.Count >= CalendarReadCap)
+					{
+						// Complete only before the last due time read (more tasks may share it).
+						var last = items[items.Count - 1].DueOn ?? until;
+						cutoff = cutoff.HasValue && cutoff.Value < last ? cutoff : last;
+						return;
+					}
+				}
 			}
 			await Add(new DepartmentTaskRowQuery { Audiences = new[] { ((int)DepartmentTaskAudienceKinds.Person, ctx.UserId) } });
 			await Add(new DepartmentTaskRowQuery { ClaimedBy = ctx.UserId });
 			if (ctx.SharedAudiences.Count > 0)
 				await Add(new DepartmentTaskRowQuery { Audiences = ctx.SharedAudiences, UnclaimedOnly = true });
+			if (cutoff.HasValue)
+			{
+				Framework.Logging.LogInfo($"Task calendar for department {ctx.DepartmentId} reached its read cap of {CalendarReadCap}; it ends at {cutoff.Value:O}.");
+				until = cutoff.Value;
+			}
 			var now = Now;
 			return rows.Values.Where(t => t.DepartmentId == ctx.DepartmentId && t.DueOn.HasValue && t.DueOn.Value >= from && t.DueOn.Value < until)
 				.OrderBy(t => t.DueOn).ThenBy(t => t.DisplayNumber, StringComparer.Ordinal)

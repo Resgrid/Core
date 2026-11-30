@@ -781,17 +781,51 @@ namespace Resgrid.Services.Records
 			{
 				// A draft's computed fields are computed on read until finalize stores them (Workforce Pro SM12 shift logs).
 				var now = DateTime.UtcNow;
+				var computedRows = new List<RmsRecordValue>();
 				foreach (var field in ComputedFields(version.Schema).Where(f => !rows.Any(r => r.RmsRecordValueGroupId == null && string.Equals(r.FieldKey, f.Key, StringComparison.OrdinalIgnoreCase))).ToList())
 				{
 					var computed = await ComputeRowAsync(departmentId, recordId, version, field, now, false, CancellationToken.None);
-					if (computed != null) rows.Add(computed);
+					if (computed != null) computedRows.Add(computed);
 				}
+				await ApplyStoredReadRuleAsync(departmentId, computedRows.Where(r => r.ProtectionRequired).ToList());
+				rows.AddRange(computedRows);
 			}
 			var set = Shape(version.Schema, groups, rows, canViewRestricted);
 			set.DefinitionKey = version.DefinitionKey;
 			set.DefinitionVersion = version.Version;
 			set.DefinitionVersionId = version.RmsRecordDefinitionVersionId;
 			return set;
+		}
+
+		/// <summary>
+		/// A Protected computed value read from a draft follows the rule of a stored Protected value (ADP catalog v11): it is sealed as finalize
+		/// stores it (FreezeComputedValuesAsync) and then revealed for the ambient caller, so a reader without the reveal grant gets the withheld
+		/// cell (the sentinel, listed in WithheldFieldKeys) and never the digest's references, counts or display text, as the frozen value is
+		/// withheld after finalize. A department that does not seal shows it as it shows its other Protected values. A value that cannot be sealed
+		/// for this caller (an attended reader without a grant under enforcement, the broker unavailable) is withheld, never shown in plaintext.
+		/// </summary>
+		private async Task ApplyStoredReadRuleAsync(int departmentId, List<RmsRecordValue> rows)
+		{
+			if (rows.Count == 0) return;
+			try
+			{
+				await _protection.ProtectValuesAsync(departmentId, rows, null);
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException)
+			{
+				Framework.Logging.LogInfo($"A protected computed value of department {departmentId} is withheld from this reader ({ex.GetType().Name}).");
+				foreach (var row in rows) Conceal(row);
+				return;
+			}
+			await RevealSealedAsync(departmentId, rows);
+		}
+
+		/// <summary>The in-memory form of a value this caller may not read: no typed columns, marked protected, so Shape renders the withheld cell.</summary>
+		private static void Conceal(RmsRecordValue row)
+		{
+			RmsRecordValuePack.Clear(row);
+			row.IsProtected = true;
+			row.ProtectedEnvelope = ProtectedDataEnvelope.RedactionValue;
 		}
 
 		/// <summary>Ambient reveal of sealed rows (catalog v11); a refused row keeps its envelope and shapes as the withheld cell.</summary>

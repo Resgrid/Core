@@ -145,7 +145,8 @@ namespace Resgrid.Services
 			if (at < link.WindowStartUtc - ShiftLogRules.EntrySlack || at > latest) throw Fail(400, "InvalidTime");
 			var category = string.IsNullOrWhiteSpace(input.Category) ? "general" : input.Category.Trim().ToLowerInvariant();
 
-			await SaveValuesAsync(ctx.Department, link, (inputs, aggregate) =>
+			// Entries stay addable after the sign-off (by design, CR38); never after the link is finalized.
+			await SaveValuesAsync(ctx.Department, link, row => { if (row.FinalizedOn != null) throw Fail(409, "LogFinalized"); }, (inputs, aggregate) =>
 			{
 				var rows = EntryRows(aggregate);
 				if (rows.Count >= ShiftLogRules.MaxEntries) throw Fail(409, "TooManyEntries");
@@ -167,7 +168,13 @@ namespace Resgrid.Services
 			if (link.HandoverSignedOn != null) throw Fail(409, "AlreadySigned");
 			var text = string.IsNullOrWhiteSpace(summary) ? null : summary.Trim();
 			if (text != null && text.Length > ShiftLogRules.SummaryMaxLength) throw Fail(400, "TextTooLong");
-			await SaveValuesAsync(ctx.Department, link, (inputs, aggregate) =>
+			// The checks above again, on the link as it stands after each Records read (SaveValuesAsync): a sign-off that commits while this save
+			// runs moves the record's version, so the save either lands first (the sign-off is then refused) or is refused here (AlreadySigned).
+			await SaveValuesAsync(ctx.Department, link, row =>
+			{
+				if (row.FinalizedOn != null) throw Fail(409, "LogFinalized");
+				if (row.HandoverSignedOn != null) throw Fail(409, "AlreadySigned");
+			}, (inputs, aggregate) =>
 			{
 				// The records layer's sentinel policy: an editor who cannot reveal a sealed row posts nothing for it. A new text over a withheld
 				// summary would replace content this member never saw, so it is refused (409 SummaryWithheld); posting nothing keeps it as it is.
@@ -210,17 +217,18 @@ namespace Resgrid.Services
 			}, proof);
 			if (result?.Succeeded != true) throw Fail(403, "Signature" + (result?.Outcome ?? SignatureOutcomes.InvalidRequest));
 
-			// The signature binds the Records version read above (its entry count and digest fingerprint). A draft write that landed while the
-			// signature was taken (an entry added during the signature I/O) leaves the log unsigned: the lead signs the current content again
-			// (409 Conflict; the signature record stays as evidence of the refused attempt).
-			var current = await RecordOrNullAsync(ctx.DepartmentId, link.RecordId);
-			if (current?.Record == null || current.Record.RowVersion != reviewedVersion || !IsEditable(current)) throw Fail(409, "Conflict");
-
 			var signed = await WriteAsync(ctx.DepartmentId, async after =>
 			{
 				var row = await LinkRowAsync(ctx.DepartmentId, link.Id);
 				if (row.HandoverSignedOn != null) throw Fail(409, "AlreadySigned");
 				if (row.FinalizedOn != null) throw Fail(409, "LogFinalized");
+				// The signature binds the Records version read above (its entry count and digest fingerprint). Under this department lock, which every
+				// Records write also takes, the record's row version moves from that version to the next with the sign-off, in one transaction. A
+				// draft write that committed since the review (an entry or summary saved while the signature was taken) leaves the log unsigned: the
+				// lead signs the current content again (409 Conflict; the signature record stays as evidence of the refused attempt). A write still to
+				// come against the reviewed version (a summary save that checked the link before this commit) fails Records' version guard and
+				// finds the signed link on its retry (SaveValuesAsync), so the signed handover is the content the lead reviewed.
+				if (!await _recordRows.TryBumpRowVersionAsync(ctx.DepartmentId, link.RecordId, reviewedVersion)) throw Fail(409, "Conflict");
 				row.HandoverSignedByUserId = ctx.UserId; row.HandoverSignedOn = result.Record.SignedOn == default ? Now : result.Record.SignedOn; row.HandoverSignatureId = result.Record.SignatureRecordId;
 				await SaveLinkAsync(row);
 				after.Add(() => { Publish(ctx.Access, Workflow(row, anchor, ShiftLogWorkflowChanges.HandoverSigned, entries, openTasks?.Sections.Sum(s => s.Count) ?? 0)); return Task.CompletedTask; });
@@ -263,22 +271,33 @@ namespace Resgrid.Services
 			var aggregate = await RecordOrNullAsync(ctx.DepartmentId, link.RecordId) ?? throw Fail(404, "LogNotFound");
 			// Records finalized but the link not (the link transaction failed after Records committed, or the record was finalized from Records):
 			// the retry completes the link for the revision Records stored, without finalizing again. The finalizer recorded is the member who
-			// completes it (the gate above held for them); the audit row says it completed an earlier finalize.
+			// started that finalize when it came through here (stored on the link before Records was called); the member completing it is the
+			// audit row's actor (CompletedByUserId), never the finalizer, so separation of duties still keeps the original finalizer from review.
 			var completing = IsFinalized(aggregate) && link.FinalizedOn == null;
 			if (!completing && (IsFinalized(aggregate) || !IsEditable(aggregate) || link.FinalizedOn != null)) throw Fail(409, "LogFinalized");
 			var amendment = completing ? aggregate.Record.RevisionCount > 1 : aggregate.Record.AmendsRevisionId != null;
 			if (!completing)
 			{
 				var writer = WriterOf(ctx.Department);
+				var revisionsBefore = aggregate.Record.RevisionCount;
+				await MarkFinalizingAsync(ctx, link.Id);
 				try
 				{
 					// The record's computed fields (activity digest, open tasks, crew, handover) are frozen into the revision by Records here.
 					aggregate = await _records.FinalizeAsync(ctx.DepartmentId, writer, link.RecordId, aggregate.Record.RowVersion, null, amendment ? ReopenReasonCode : null, null) ?? aggregate;
 				}
-				catch (RecordConcurrencyException) { throw Fail(409, "Conflict"); }
-				catch (RecordTransitionException) { throw Fail(409, "LogFinalized"); }
-				catch (UnauthorizedAccessException) { throw Fail(409, "RecordsWriterUnavailable"); }
-				catch (ArgumentException) { throw Fail(400, "FinalizeInvalid"); }
+				catch (Exception ex) when (ex is RecordConcurrencyException || ex is RecordTransitionException || ex is UnauthorizedAccessException || ex is ArgumentException)
+				{
+					// Records refused (nothing of the finalize committed): this member did not finalize the log.
+					await ClearFinalizingAsync(ctx, link.Id);
+					if (ex is RecordConcurrencyException) throw Fail(409, "Conflict");
+					if (ex is RecordTransitionException) throw Fail(409, "LogFinalized");
+					if (ex is UnauthorizedAccessException) throw Fail(409, "RecordsWriterUnavailable");
+					throw Fail(400, "FinalizeInvalid");
+				}
+				// Records hands back the record as read after its commit: a revision other than the one this call wrote (reopened and finalized
+				// again meanwhile) is not this call's to complete; the finalize that wrote it completes its own link.
+				if (aggregate.Record.RevisionCount != revisionsBefore + 1) throw Fail(409, "Conflict");
 			}
 			var revisionId = aggregate.Record.CurrentRevisionId;
 
@@ -287,15 +306,63 @@ namespace Resgrid.Services
 				var row = await LinkRowAsync(ctx.DepartmentId, link.Id);
 				// A concurrent finalize (or its completion) got here first: the link is already done.
 				if (row.FinalizedOn != null) throw Fail(409, "LogFinalized");
-				row.FinalizedOn = Now; row.FinalizedByUserId = ctx.UserId;
+				// The record as stored, under the department lock every Records transition also takes: it must still be finalized at the revision this
+				// call finalized (or found finalized). A reopen that landed after Records finalized (an amendment open, or finalized again as another
+				// revision) leaves this stale completion refused (409 Conflict) rather than a finalized link over an editable amendment; a retry while
+				// Records is still finalized at that revision completes.
+				var stored = await _recordRows.GetByIdForDepartmentAsync(ctx.DepartmentId, row.RecordId);
+				if (stored == null || stored.DeletedOn != null || stored.PurgedOn != null || !IsFinalized(stored) || !string.Equals(stored.CurrentRevisionId, revisionId, StringComparison.Ordinal))
+					throw Fail(409, "Conflict");
+				var finalizer = completing && !string.IsNullOrWhiteSpace(row.FinalizedByUserId) ? row.FinalizedByUserId : ctx.UserId;
+				row.FinalizedOn = Now; row.FinalizedByUserId = finalizer;
 				await SaveLinkAsync(row);
 				await AuditAsync(ctx.Actor, AuditFinalized, row.Id, new
 				{
-					LogId = row.Id, row.RecordId, row.AnchorId, row.WindowStartUtc, row.WindowEndUtc, Amendment = amendment, RevisionId = revisionId, Completed = completing
+					LogId = row.Id, row.RecordId, row.AnchorId, row.WindowStartUtc, row.WindowEndUtc, Amendment = amendment, RevisionId = revisionId, Completed = completing,
+					FinalizedByUserId = finalizer, CompletedByUserId = completing ? ctx.UserId : null
 				});
 				return row;
 			});
 			return await DetailAsync(ctx, finalized, anchor, next);
+		}
+
+		/// <summary>
+		/// Stores the member starting a finalize on the link before Records is called (FinalizedByUserId while FinalizedOn is still empty): when the
+		/// link write after Records fails, the retry that completes it keeps this member as the finalizer (separation of duties) instead of
+		/// recording whoever completes it. A finalize that is still open on another member's start takes over the mark (the last starter).
+		/// </summary>
+		private async Task MarkFinalizingAsync(Ctx ctx, string logId)
+		{
+			await WriteAsync(ctx.DepartmentId, async after =>
+			{
+				var row = await LinkRowAsync(ctx.DepartmentId, logId);
+				if (row.FinalizedOn != null) throw Fail(409, "LogFinalized");
+				if (Same(row.FinalizedByUserId, ctx.UserId)) return row;
+				row.FinalizedByUserId = ctx.UserId;
+				await SaveLinkAsync(row);
+				return row;
+			});
+		}
+
+		/// <summary>Takes this member's in-progress mark off the link again after Records refused the finalize (best effort: a mark left behind only
+		/// names a member who tried, and the next finalize through here replaces it).</summary>
+		private async Task ClearFinalizingAsync(Ctx ctx, string logId)
+		{
+			try
+			{
+				await WriteAsync(ctx.DepartmentId, async after =>
+				{
+					var row = await LinkRowAsync(ctx.DepartmentId, logId);
+					if (row.FinalizedOn != null || !Same(row.FinalizedByUserId, ctx.UserId)) return row;
+					row.FinalizedByUserId = null;
+					await SaveLinkAsync(row);
+					return row;
+				});
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException)
+			{
+				Framework.Logging.LogException(ex, $"The finalize mark of shift log {logId} could not be cleared.");
+			}
 		}
 
 		public async Task<ShiftLogDetail> ReopenAsync(DepartmentTaskActor actor, string logId)

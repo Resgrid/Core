@@ -210,14 +210,17 @@ namespace Resgrid.Services
 
 		public async Task<(List<ScheduledTask> Upcoming, List<ScheduledTask> RanToday)> GetStaffingScheduledTasksForLocalDayAsync()
 		{
-			var tasks = await _scheduledTaskRepository.GetAllActiveTasksForTypesAsync(new[] { (int)TaskTypes.DepartmentStaffingReset, (int)TaskTypes.UserStaffingLevel }.ToList());
+			// Active and inactive: a change that ran today and was deactivated afterwards still supersedes an older catch-up (RanToday), but only
+			// an active task may run (Upcoming).
+			var tasks = await _scheduledTaskRepository.GetAllTasksForTypesAsync(new[] { (int)TaskTypes.DepartmentStaffingReset, (int)TaskTypes.UserStaffingLevel }.ToList());
 
 			// An empty list stays empty here (GetUpcomingScheduledTasksAsync reads every task for one).
-			var list = tasks?.ToList() ?? new List<ScheduledTask>();
+			var list = tasks?.Where(t => t != null).ToList() ?? new List<ScheduledTask>();
 			if (list.Count == 0)
 				return (new List<ScheduledTask>(), new List<ScheduledTask>());
 
-			return await ForLocalDayAsync(DateTime.UtcNow, list);
+			var (upcoming, ranToday) = await ForLocalDayAsync(DateTime.UtcNow, list);
+			return (upcoming.Where(t => t.Active).ToList(), ranToday);
 		}
 
 		public async Task<List<ScheduledTask>> GetAllUpcomingStatusScheduledTasksAsync()

@@ -84,10 +84,6 @@
 
     <div class="ibox">
         <div class="ibox-content">
-            @if (Model.NeedsOwnerScanned.HasValue)
-            {
-                <p class="text-muted">@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["NeedsOwnerLimited"].Value, Model.NeedsOwnerScanned.Value)</p>
-            }
             @if (Model.Page.Items.Count == 0)
             {
                 <p class="text-muted">@localizer["EmptyBoard"]</p>

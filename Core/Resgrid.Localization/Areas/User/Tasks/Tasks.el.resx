@@ -124,7 +124,6 @@
   <data name="Apply" xml:space="preserve"><value>Εφαρμογή</value></data>
   <data name="ClearFilters" xml:space="preserve"><value>Καθαρισμός φίλτρων</value></data>
   <data name="EmptyBoard" xml:space="preserve"><value>Καμία εργασία δεν ταιριάζει με αυτά τα φίλτρα.</value></data>
-  <data name="NeedsOwnerLimited" xml:space="preserve"><value>Εργασίες χωρίς υπεύθυνο ανάμεσα στις πρώτες {0} ανοιχτές εργασίες.</value></data>
   <data name="Previous" xml:space="preserve"><value>Προηγούμενη</value></data>
   <data name="Next" xml:space="preserve"><value>Επόμενη</value></data>
   <data name="PageRange" xml:space="preserve"><value>Εργασίες {0}–{1} από {2}</value></data>

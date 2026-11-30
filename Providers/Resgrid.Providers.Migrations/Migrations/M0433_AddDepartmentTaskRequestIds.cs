@@ -32,8 +32,17 @@ namespace Resgrid.Providers.Migrations.Migrations
 
 		public override void Down()
 		{
+			var requestIds = Schema.Table("DepartmentTasks").Exists() && Schema.Table("DepartmentTasks").Column("RequestId").Exists();
+			// Only a manual task without a source reference has a place for its request id before this migration ("req:{id}" in SourceRef). A
+			// sourced task's id would be dropped, and its queued create replayed into a second task: refused, as other rollbacks that would
+			// discard data are. Clearing RequestId on those rows first is the explicit way to accept that.
+			if (requestIds)
+				Execute.Sql(
+					"IF EXISTS (SELECT 1 FROM [dbo].[DepartmentTasks] WHERE [RequestId] IS NOT NULL AND ([SourceKind] <> 0 OR [SourceRef] IS NOT NULL)) " +
+					"THROW 51000, 'M0433 rollback refused: tasks hold create request ids that the schema before M0433 cannot keep (sourced tasks, or manual tasks with a source reference). Clear DepartmentTasks.RequestId on those rows first to accept that a replayed create may add a second task.', 1;");
+
 			Execute.Sql("IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = '" + IndexName + "' AND object_id = OBJECT_ID('dbo.DepartmentTasks')) DROP INDEX [" + IndexName + "] ON [dbo].[DepartmentTasks];");
-			if (Schema.Table("DepartmentTasks").Exists() && Schema.Table("DepartmentTasks").Column("RequestId").Exists())
+			if (requestIds)
 			{
 				// Manual tasks get their "req:{id}" SourceRef back (the shape the code before this migration looks up).
 				Execute.Sql(

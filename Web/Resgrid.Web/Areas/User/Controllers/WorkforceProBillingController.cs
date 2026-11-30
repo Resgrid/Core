@@ -104,9 +104,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 					Logging.LogException(ex, $"Workforce Pro seats could not be read for DepartmentId: {DepartmentId}");
 				}
 
-				var packs = status.Active ? Math.Max(pricing.MinimumPacks, status.Packs) : 0;
+				// The packs in force as the Billing API holds them: the change form posts them back as expectedPacks, which ChangePacks compares
+				// with the stored count. Only the proposed quantity is raised to the sellable minimum.
+				var packs = status.Active ? status.Packs : 0;
 				var minimum = Math.Max(pricing.MinimumPacks, seats?.MinimumPacks ?? pricing.MinimumPacks);
-				var proposed = packs > 0 ? packs : minimum;
+				var proposed = status.Active ? Math.Max(pricing.MinimumPacks, status.Packs) : minimum;
 				view.Packs = new AddonPackView
 				{
 					Pricing = pricing,

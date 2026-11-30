@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model.DepartmentTasks;
 
@@ -24,9 +25,12 @@ namespace Resgrid.Model.Repositories
 		/// <summary>
 		/// The shift log digest's "work orders closed" (SM12): a department's live work orders in Closed status with a ClosedOn in
 		/// [<paramref name="fromUtc"/>, <paramref name="untilUtc"/>) that target <paramref name="groupId"/> or one of <paramref name="unitIds"/>,
-		/// earliest closed first (at most <paramref name="take"/>; Id, DepartmentId and ClosedOn only) with the true count. Ordered by closing
-		/// time, unlike the work-order list (number order), so no closure in the window sits behind orders closed before it.
+		/// earliest closed first (at most <paramref name="take"/>; Id, DepartmentId and ClosedOn only), and whether more match than that. One
+		/// statement reads one row past the page, so the answer never mixes two snapshots (an order closed or reopened between a page and a
+		/// separate count). Ordered by closing time, unlike the work-order list (number order), so no closure in the window sits behind orders
+		/// closed before it.
 		/// </summary>
-		Task<(List<Resgrid.Model.WorkOrders.WorkOrder> Items, int Total)> ClosedWorkOrdersAsync(int departmentId, int groupId, IReadOnlyCollection<int> unitIds, DateTime fromUtc, DateTime untilUtc, int take);
+		Task<(List<Resgrid.Model.WorkOrders.WorkOrder> Items, bool Truncated)> ClosedWorkOrdersAsync(int departmentId, int groupId, IReadOnlyCollection<int> unitIds, DateTime fromUtc,
+			DateTime untilUtc, int take, CancellationToken cancellationToken = default);
 	}
 }

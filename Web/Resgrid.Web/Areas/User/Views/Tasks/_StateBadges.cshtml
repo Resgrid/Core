@@ -1,0 +1,17 @@
+@model Resgrid.Model.DepartmentTasks.DepartmentTaskSummary
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@* A task's state as text labels: the state, then overdue, awaiting verification and needs an owner when they apply. *@
+<span class="label @TaskDisplay.StateLabelClass(Model.State)">@localizer["State" + Model.State]</span>
+@if (Model.Overdue)
+{
+    <span class="label label-danger"><i class="fa fa-clock-o" aria-hidden="true"></i> @localizer["Overdue"]</span>
+}
+@if (Model.AwaitingVerification)
+{
+    <span class="label label-info"><i class="fa fa-check-circle-o" aria-hidden="true"></i> @localizer["AwaitingVerification"]</span>
+}
+@if (Model.OwnerInactive)
+{
+    <span class="label label-warning"><i class="fa fa-user-times" aria-hidden="true"></i> @localizer["NeedsOwner"]</span>
+}

@@ -2170,6 +2170,93 @@
   <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
     <value>Καταγράφηκε συντήρηση παγίου</value>
   </data>
+  <data name="AuditLogTypeDepartmentTaskCategoryChanged" xml:space="preserve">
+    <value>Η κατηγορία εργασίας άλλαξε</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReassigned" xml:space="preserve">
+    <value>Η εργασία ανατέθηκε εκ νέου</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskCancelledByManager" xml:space="preserve">
+    <value>Η εργασία ακυρώθηκε από υπεύθυνο</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReopened" xml:space="preserve">
+    <value>Η εργασία άνοιξε ξανά</value>
+  </data>
+  <data name="AuditLogTypeWorkforceProStateChanged" xml:space="preserve">
+    <value>Η κατάσταση του Workforce Pro άλλαξε</value>
+  </data>
+  <data name="PermWorkforceProSectionHeader" xml:space="preserve">
+    <value>Workforce Pro</value>
+  </data>
+  <data name="PermWorkforceProSectionNote" xml:space="preserve">
+    <value>Αυτά τα δικαιώματα ισχύουν μόνο όσο το πρόσθετο Workforce Pro του τμήματος είναι ενεργό, και το μέλος χρειάζεται επίσης θέση Workforce Pro.</value>
+  </data>
+  <data name="PermRecordsManageTasksLabel" xml:space="preserve">
+    <value>Διαχείριση εργασιών</value>
+  </data>
+  <data name="PermRecordsManageTasksNote" xml:space="preserve">
+    <value>Δημιουργία εργασιών για άλλους, επανανάθεση, ακύρωση ή άνοιγμα ξανά εργασιών άλλων, επαλήθευση ολοκληρωμένων εργασιών και διαχείριση του πίνακα εργασιών (Workforce Pro· το μέλος χρειάζεται επίσης θέση Workforce Pro). Χωρίς αυτό, τα μέλη δημιουργούν εργασίες για τον εαυτό τους και ολοκληρώνουν όσες τους ανατίθενται.</value>
+  </data>
+  <data name="AuditLogsDateFromLabel" xml:space="preserve">
+    <value>Από</value>
+  </data>
+  <data name="AuditLogsDateToLabel" xml:space="preserve">
+    <value>Έως</value>
+  </data>
+  <data name="AuditLogsExportCsv" xml:space="preserve">
+    <value>Εξαγωγή CSV</value>
+  </data>
+  <data name="AuditLogsFilterHelp" xml:space="preserve">
+    <value>Φιλτράρετε κατά τύπο ελέγχου και ημερομηνία (ώρα του τμήματος). Η Εξαγωγή CSV κατεβάζει έως 50.000 εγγραφές που ταιριάζουν στα φίλτρα, πρώτα τις πιο πρόσφατες.</value>
+  </data>
+  <data name="AuditLogsColumnId" xml:space="preserve">
+    <value>Αναγνωριστικό ελέγχου</value>
+  </data>
+  <data name="AuditLogsColumnTimestampUtc" xml:space="preserve">
+    <value>Χρονική σήμανση (UTC)</value>
+  </data>
+  <data name="AuditLogsColumnUserId" xml:space="preserve">
+    <value>Αναγνωριστικό χρήστη</value>
+  </data>
+  <data name="AuditLogsColumnTargetUserId" xml:space="preserve">
+    <value>Αναγνωριστικό επηρεαζόμενου χρήστη</value>
+  </data>
+  <data name="AuditLogsColumnIpAddress" xml:space="preserve">
+    <value>Διεύθυνση IP</value>
+  </data>
+  <data name="AuditLogsColumnData" xml:space="preserve">
+    <value>Δεδομένα</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewPolicyChanged" xml:space="preserve">
+    <value>Η πολιτική αναθεώρησης λίστας ελέγχου άλλαξε</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewApproved" xml:space="preserve">
+    <value>Η εκτέλεση λίστας ελέγχου εγκρίθηκε</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewReturned" xml:space="preserve">
+    <value>Η εκτέλεση λίστας ελέγχου επιστράφηκε για διόρθωση</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewsBatchAcknowledged" xml:space="preserve">
+    <value>Οι εκτελέσεις λιστών ελέγχου επιβεβαιώθηκαν</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskRecurrenceChanged" xml:space="preserve">
+    <value>Η επαναλαμβανόμενη εργασία άλλαξε</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskPromoted" xml:space="preserve">
+    <value>Η εργασία έγινε εντολή εργασίας</value>
+  </data>
+  <data name="AuditLogTypeShiftLogAnchorChanged" xml:space="preserve">
+    <value>Το πρόγραμμα του ημερολογίου βάρδιας άλλαξε</value>
+  </data>
+  <data name="AuditLogTypeShiftLogFinalized" xml:space="preserve">
+    <value>Το ημερολόγιο βάρδιας οριστικοποιήθηκε</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReopened" xml:space="preserve">
+    <value>Το ημερολόγιο βάρδιας άνοιξε ξανά</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
+    <value>Το ημερολόγιο βάρδιας ελέγχθηκε</value>
+  </data>
 </root>
 
 

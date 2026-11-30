@@ -1,0 +1,448 @@
+@model Resgrid.Web.Areas.User.Models.Tasks.TaskDetailView
+@using Resgrid.Model.DepartmentTasks
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@{
+    var time = DepartmentTime.From(ViewData);
+    var detail = Model.Detail;
+    var task = detail.Task;
+    var can = detail.Can ?? new DepartmentTaskPermissions();
+    var writable = Model.CanWrite;
+    var protectedForm = Model.ProtectionEnforced ? "task-protected" : null;
+    ViewBag.Title = "Resgrid | " + localizer["Tasks"];
+    ViewData["Title"] = task.Title;
+    ViewData["TaskSection"] = "Index";
+    ViewData["Subtitle"] = task.DisplayNumber;
+    var color = TaskDisplay.SafeColor(task.CategoryColor);
+    var anyAction = writable && (can.CanClaim || can.CanRelease || can.CanStart || can.CanBlock || can.CanUnblock || can.CanComplete || can.CanVerify || can.CanReturn || can.CanCancel || can.CanReopen || can.CanReassign || can.CanEdit || can.CanPromote || can.CanSkip);
+    var signatureLevel = detail.CompletionSignatureLevel;
+    var images = (detail.Files ?? new List<DepartmentTaskFileView>()).Where(f => f.ContentType is "image/png" or "image/jpeg").ToList();
+    var shell = ViewData["TaskShell"] as TaskShellView ?? new TaskShellView();
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page" data-task-conceal="@Url.Action("View", "Tasks", new { area = "User", id = task.Id })">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="ibox">
+                <div class="ibox-title"><h3 class="h5">@localizer["Details"]</h3></div>
+                <div class="ibox-content">
+                    <dl class="dl-horizontal task-summary">
+                        @if (!string.IsNullOrEmpty(task.DisplayNumber))
+                        {
+                            <dt>@localizer["Number"]</dt><dd>@task.DisplayNumber</dd>
+                        }
+                        <dt>@localizer["ColState"]</dt><dd>@await Html.PartialAsync("_StateBadges", task)</dd>
+                        <dt>@localizer["ColPriority"]</dt><dd>@await Html.PartialAsync("_Priority", task.Priority)</dd>
+                        <dt>@localizer["ColCategory"]</dt>
+                        <dd>
+                            @if (string.IsNullOrEmpty(task.CategoryName)) { <span class="text-muted">@localizer["NoCategory"]</span> }
+                            else { @if (color != null) { <i class="fa fa-circle" style="color: @color" aria-hidden="true"></i> } @task.CategoryName }
+                        </dd>
+                        <dt>@localizer["ColDue"]</dt>
+                        <dd>
+                            @if (task.DueOn.HasValue) { <span class="@(task.Overdue ? "text-danger" : null)">@time.Format(task.DueOn)</span> }
+                            else { <span class="text-muted">@localizer["NoDueDate"]</span> }
+                        </dd>
+                        <dt>@localizer["ColFor"]</dt>
+                        <dd>
+                            @if (task.AudienceKind >= 1 && task.AudienceKind <= 6) { <span class="text-muted">@localizer["Audience" + task.AudienceKind]:</span> }
+                            @task.AudienceLabel
+                        </dd>
+                        <dt>@localizer["ColOwner"]</dt>
+                        <dd>@if (!string.IsNullOrEmpty(task.ClaimedByName)) { @task.ClaimedByName } else { <span class="text-muted">@localizer["Unclaimed"]</span> }</dd>
+                        <dt>@localizer["CreatedOn"]</dt><dd>@time.Format(task.CreatedOn) · @Model.Name(task.CreatedBy)</dd>
+                        <dt>@localizer["Source"]</dt>
+                        <dd>@localizer["Source" + task.SourceKind]@if (!string.IsNullOrEmpty(task.SourceLabel)) { <span> · @task.SourceLabel</span> }</dd>
+                        @if (detail.CallId.HasValue)
+                        {
+                            <dt>@localizer["Call"]</dt>
+                            <dd><a asp-controller="Dispatch" asp-action="ViewCall" asp-route-area="User" asp-route-callId="@detail.CallId"><i class="fa fa-phone" aria-hidden="true"></i> @localizer["OpenCall"]</a></dd>
+                        }
+                        @if (!string.IsNullOrEmpty(detail.PromotedWorkOrderId))
+                        {
+                            <dt>@localizer["WorkOrder"]</dt>
+                            <dd id="task-work-order">
+                                <a asp-controller="WorkOrders" asp-action="Detail" asp-route-area="User" asp-route-id="@detail.PromotedWorkOrderId"><i class="fa fa-wrench" aria-hidden="true"></i> @(detail.WorkOrder?.Number ?? localizer["OpenWorkOrder"].Value)</a>
+                                @if (detail.WorkOrder?.Readable == true && detail.WorkOrder.Status.HasValue)
+                                {
+                                    <span class="label label-info">@localizer["WorkOrderStatus" + detail.WorkOrder.Status.Value]</span>
+                                }
+                            </dd>
+                        }
+                        @if (!string.IsNullOrEmpty(detail.RecurrenceId))
+                        {
+                            <dt>@localizer["RecurringTask"]</dt>
+                            <dd>
+                                @if (shell.Access.HasManagePermission)
+                                {
+                                    <a asp-action="EditRecurrence" asp-route-id="@detail.RecurrenceId"><i class="fa fa-repeat" aria-hidden="true"></i> @(detail.RecurrenceTitle ?? localizer["RecurringTask"].Value)</a>
+                                }
+                                else
+                                {
+                                    <span><i class="fa fa-repeat" aria-hidden="true"></i> @detail.RecurrenceTitle</span>
+                                }
+                            </dd>
+                        }
+                        @if (signatureLevel.HasValue)
+                        {
+                            <dt>@localizer["Signature"]</dt>
+                            <dd>@localizer["SignatureLevel" + signatureLevel.Value]@if (!string.IsNullOrEmpty(detail.CompletionSignatureId)) { <span class="text-success"> · <i class="fa fa-check" aria-hidden="true"></i> @localizer["Signed"]</span> }</dd>
+                        }
+                        @if (detail.RequiresVerification)
+                        {
+                            <dt>@localizer["Verification"]</dt><dd>@localizer["RequiresVerification"]</dd>
+                        }
+                        @if (detail.CompletedOn.HasValue)
+                        {
+                            <dt>@localizer["CompletedBy"]</dt><dd>@Model.Name(detail.CompletedByUserId) · @time.Format(detail.CompletedOn)</dd>
+                        }
+                        @if (detail.VerifiedOn.HasValue)
+                        {
+                            <dt>@localizer["VerifiedBy"]</dt><dd>@Model.Name(detail.VerifiedByUserId) · @time.Format(detail.VerifiedOn)</dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+
+            <div class="ibox" id="task-description">
+                <div class="ibox-title"><h3 class="h5">@localizer["Description"]</h3></div>
+                <div class="ibox-content">
+                    @if (detail.PrivateRedacted)
+                    {
+                        <div class="alert alert-info" role="status">
+                            <i class="fa fa-shield" aria-hidden="true"></i> <strong>@localizer["Protected"]</strong> @localizer["ProtectedNote"]
+                        </div>
+                        <form asp-action="Reopen" method="post" class="task-protected" id="task-unlock">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="destination" value="View" />
+                            <input type="hidden" name="id" value="@task.Id" />
+                            <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-unlock-alt" aria-hidden="true"></i> @localizer["Unlock"]</button>
+                        </form>
+                    }
+                    else
+                    {
+                        @if (string.IsNullOrWhiteSpace(detail.Description) && string.IsNullOrWhiteSpace(detail.RecurrenceDescription))
+                        {
+                            <p class="text-muted">@localizer["NoDescription"]</p>
+                        }
+                        else if (string.IsNullOrWhiteSpace(detail.Description))
+                        {
+                            <p class="task-text">@detail.RecurrenceDescription</p>
+                        }
+                        else
+                        {
+                            <p class="task-text">@detail.Description</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(detail.BlockReason) && task.State == (int)DepartmentTaskStates.Blocked)
+                        {
+                            <h4>@localizer["BlockedBecause"]</h4>
+                            <p class="task-text">@detail.BlockReason</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(detail.CompletionNote))
+                        {
+                            <h4>@localizer["CompletionNote"]</h4>
+                            <p class="task-text">@detail.CompletionNote</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(detail.CancelNote))
+                        {
+                            <h4>@localizer["CancelledBecause"]</h4>
+                            <p class="task-text">@detail.CancelNote</p>
+                        }
+                    }
+                </div>
+            </div>
+
+            <div class="ibox" id="task-files">
+                <div class="ibox-title"><h3 class="h5"><i class="fa fa-paperclip" aria-hidden="true"></i> @localizer["Files"]</h3></div>
+                <div class="ibox-content">
+                    @if (detail.Files == null || detail.Files.Count == 0)
+                    {
+                        <p class="text-muted">@localizer["NoFiles"]</p>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled task-files">
+                            @foreach (var file in detail.Files)
+                            {
+                                <li class="m-b-sm">
+                                    @if (Model.ProtectionEnforced)
+                                    {
+                                        <form asp-action="DownloadFile" method="post" class="task-protected task-inline-form" target="_blank">
+                                            @Html.AntiForgeryToken()
+                                            @await Html.PartialAsync("_GrantFields")
+                                            <input type="hidden" name="id" value="@file.Id" />
+                                            <button type="submit" class="btn btn-link btn-xs p-0"><i class="fa @(file.ContentType == "application/pdf" ? "fa-file-pdf-o" : "fa-file-image-o")" aria-hidden="true"></i> @(file.NameRedacted ? localizer["ProtectedFile"].Value : file.FileName)</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="DownloadFile" asp-route-id="@file.Id" target="_blank" rel="noopener"><i class="fa @(file.ContentType == "application/pdf" ? "fa-file-pdf-o" : "fa-file-image-o")" aria-hidden="true"></i> @(file.NameRedacted ? localizer["ProtectedFile"].Value : file.FileName)</a>
+                                    }
+                                    <small class="text-muted">
+                                        @(Math.Max(1, file.Size / 1024)) KB · @time.Format(file.CreatedOn)@if (!string.IsNullOrEmpty(file.CreatedBy)) { <span> · @Model.Name(file.CreatedBy)</span> }
+                                        @if (file.Purpose == (int)DepartmentTaskFilePurposes.Completion) { <span class="label label-success">@localizer["CompletionPhoto"]</span> }
+                                        @if (file.NotScanned) { <span class="label label-default" title="@localizer["NotScannedHint"]">@localizer["NotScanned"]</span> }
+                                    </small>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    @if (writable && can.CanAttach && !detail.PrivateRedacted)
+                    {
+                        <form asp-action="Attach" method="post" enctype="multipart/form-data" class="@protectedForm m-t" id="task-attach">
+                            @Html.AntiForgeryToken()
+                            @await Html.PartialAsync("_GrantFields")
+                            <input type="hidden" name="id" value="@task.Id" />
+                            <div class="form-group">
+                                <label for="attach-file">@localizer["AttachFile"]</label>
+                                <input type="file" name="file" id="attach-file" class="form-control" accept="image/png,image/jpeg,application/pdf" required aria-describedby="attach-file-help" />
+                                <span class="help-block" id="attach-file-help">@localizer["AttachFileHelp"]</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="attach-note">@localizer["AttachNote"]</label>
+                                <textarea name="note" id="attach-note" class="form-control" rows="2" maxlength="@DepartmentTaskRules.TextMaxLength"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-white btn-sm"><i class="fa fa-upload" aria-hidden="true"></i> @localizer["Upload"]</button>
+                        </form>
+                    }
+                </div>
+            </div>
+
+            <div class="ibox" id="task-timeline">
+                <div class="ibox-title"><h3 class="h5"><i class="fa fa-history" aria-hidden="true"></i> @localizer["Timeline"]</h3></div>
+                <div class="ibox-content">
+                    @if (detail.Timeline == null || detail.Timeline.Count == 0)
+                    {
+                        <p class="text-muted">@localizer["NoTimeline"]</p>
+                    }
+                    else
+                    {
+                        <ol class="list-unstyled task-timeline">
+                            @foreach (var entry in detail.Timeline.OrderBy(e => e.On))
+                            {
+                                var kind = entry.Kind is >= 1 and <= 19 ? localizer["Event" + entry.Kind].Value : null;
+                                <li class="m-b-sm">
+                                    <strong>@kind</strong>
+                                    @if (entry.Kind == (int)DepartmentTaskEventKinds.ReminderSent && entry.Step is >= 1 and <= 3)
+                                    {
+                                        <span class="text-muted">(@localizer["Reminder" + entry.Step])</span>
+                                    }
+                                    else if (entry.Kind == (int)DepartmentTaskEventKinds.Escalated && entry.Step > 0)
+                                    {
+                                        <span class="text-muted">(@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["EventStep"].Value, entry.Step))</span>
+                                    }
+                                    @if (entry.ToState.HasValue && entry.ToState.Value is >= 1 and <= 6)
+                                    {
+                                        <span class="label @TaskDisplay.StateLabelClass(entry.ToState.Value)">@localizer["State" + entry.ToState.Value]</span>
+                                    }
+                                    <small class="text-muted">@time.Format(entry.On)@if (!string.IsNullOrEmpty(entry.ActorName)) { <span> · @entry.ActorName</span> }@if (!string.IsNullOrEmpty(entry.SubjectUserId) && !string.Equals(entry.SubjectUserId, entry.ActorUserId, StringComparison.OrdinalIgnoreCase)) { <span> → @Model.Name(entry.SubjectUserId)</span> }</small>
+                                    @if (entry.NoteRedacted)
+                                    {
+                                        <div class="text-muted"><i class="fa fa-shield" aria-hidden="true"></i> @localizer["NoteRedacted"]</div>
+                                    }
+                                    else if (!string.IsNullOrWhiteSpace(entry.Note))
+                                    {
+                                        <div class="task-text">@entry.Note</div>
+                                    }
+                                </li>
+                            }
+                        </ol>
+                    }
+
+                    @if (writable && can.CanComment && !detail.PrivateRedacted)
+                    {
+                        <form asp-action="Comment" method="post" class="@protectedForm m-t" id="task-comment">
+                            @Html.AntiForgeryToken()
+                            @await Html.PartialAsync("_GrantFields")
+                            <input type="hidden" name="id" value="@task.Id" />
+                            <div class="form-group">
+                                <label for="comment-note">@localizer["Comment"]</label>
+                                <textarea name="note" id="comment-note" class="form-control" rows="3" maxlength="@DepartmentTaskRules.TextMaxLength" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-white btn-sm"><i class="fa fa-comment-o" aria-hidden="true"></i> @localizer["AddComment"]</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="ibox" id="task-actions">
+                <div class="ibox-title"><h3 class="h5">@localizer["ActionsHeader"]</h3></div>
+                <div class="ibox-content">
+                    @if (!anyAction)
+                    {
+                        <p class="text-muted">@localizer["NoActions"]</p>
+                    }
+                    else
+                    {
+                        <div class="task-action-list">
+                            @if (can.CanEdit)
+                            {
+                                <p><a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-white btn-sm btn-block"><i class="fa fa-pencil" aria-hidden="true"></i> @localizer["Edit"]</a></p>
+                            }
+                            @foreach (var simple in new[] { ("claim", can.CanClaim, "fa-hand-paper-o", "Claim", "btn-primary"), ("start", can.CanStart, "fa-play", "Start", "btn-primary"), ("unblock", can.CanUnblock, "fa-unlock", "Unblock", "btn-primary"), ("verify", can.CanVerify, "fa-check-circle", "Verify", "btn-primary"), ("release", can.CanRelease, "fa-undo", "Release", "btn-white") })
+                            {
+                                if (!simple.Item2) { continue; }
+                                <form asp-action="Command" method="post" class="m-b-sm" id="task-@simple.Item1">
+                                    @Html.AntiForgeryToken()
+                                    @await Html.PartialAsync("_GrantFields")
+                                    <input type="hidden" name="id" value="@task.Id" />
+                                    <input type="hidden" name="revision" value="@task.Revision" />
+                                    <input type="hidden" name="command" value="@simple.Item1" />
+                                    <button type="submit" class="btn @simple.Item5 btn-sm btn-block"><i class="fa @simple.Item3" aria-hidden="true"></i> @localizer[simple.Item4]</button>
+                                </form>
+                            }
+                            @if (can.CanComplete)
+                            {
+                                @* The complete dialog applies the category's policy: note, photo (uploaded here or one already attached), and the signature:
+                                   L1 signs with this session, L2 posts to CompleteSigned, which asks for a fresh step-up first. *@
+                                <details class="m-b-sm task-action-details" id="task-complete">
+                                    <summary class="btn btn-white btn-sm btn-block"><i class="fa fa-check" aria-hidden="true"></i> @localizer["Complete"]</summary>
+                                    <form asp-action="@(signatureLevel == (int)Resgrid.Model.SignatureLevels.StepUp ? "CompleteSigned" : "Complete")" method="post" enctype="multipart/form-data" class="@protectedForm m-t-sm">
+                                        @Html.AntiForgeryToken()
+                                        @await Html.PartialAsync("_GrantFields")
+                                        <input type="hidden" name="id" value="@task.Id" />
+                                        <input type="hidden" name="revision" value="@task.Revision" />
+                                        <div class="form-group">
+                                            <label for="note-complete">@localizer[detail.CompletionNoteRequired ? "CompleteNoteRequired" : "CompleteNoteOptional"]</label>
+                                            @if (detail.CompletionNoteRequired)
+                                            {
+                                                <textarea name="note" id="note-complete" class="form-control" rows="3" maxlength="@DepartmentTaskRules.TextMaxLength" required></textarea>
+                                            }
+                                            else
+                                            {
+                                                <textarea name="note" id="note-complete" class="form-control" rows="3" maxlength="@DepartmentTaskRules.TextMaxLength"></textarea>
+                                            }
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="complete-photo">@localizer[detail.CompletionPhotoRequired ? "CompletionPhotoRequiredLabel" : "CompletionPhotoOptional"]</label>
+                                            <input type="file" name="photo" id="complete-photo" class="form-control" accept="image/png,image/jpeg" aria-describedby="complete-photo-help" />
+                                            @if (images.Count > 0)
+                                            {
+                                                <label for="complete-file" class="m-t-xs">@localizer["UseAttachedPhoto"]</label>
+                                                <select name="fileId" id="complete-file" class="form-control">
+                                                    <option value="">@localizer["NoAttachedPhoto"]</option>
+                                                    @foreach (var image in images)
+                                                    {
+                                                        <option value="@image.Id">@(image.NameRedacted ? localizer["ProtectedFile"].Value : image.FileName) · @time.Format(image.CreatedOn)</option>
+                                                    }
+                                                </select>
+                                            }
+                                            <span class="help-block" id="complete-photo-help">@localizer["CompletionPhotoHelp"]</span>
+                                        </div>
+                                        @if (signatureLevel.HasValue)
+                                        {
+                                            <div class="alert alert-info" role="note" id="complete-signature">
+                                                <i class="fa fa-pencil-square-o" aria-hidden="true"></i> @localizer["CompletionStatement"]
+                                                <input type="hidden" name="statement" value="@localizer["CompletionStatement"]" />
+                                                <div class="small">@localizer[signatureLevel == (int)Resgrid.Model.SignatureLevels.StepUp ? "SignatureStepUpHelp" : "SignatureAttestHelp"]</div>
+                                            </div>
+                                        }
+                                        <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-check" aria-hidden="true"></i> @localizer[signatureLevel.HasValue ? "SignAndComplete" : "Complete"]</button>
+                                    </form>
+                                </details>
+                            }
+                            @if (can.CanPromote)
+                            {
+                                <details class="m-b-sm task-action-details" id="task-promote">
+                                    <summary class="btn btn-white btn-sm btn-block"><i class="fa fa-wrench" aria-hidden="true"></i> @localizer["PromoteToWorkOrder"]</summary>
+                                    <form asp-action="Promote" method="post" class="@protectedForm m-t-sm">
+                                        @Html.AntiForgeryToken()
+                                        @await Html.PartialAsync("_GrantFields")
+                                        <input type="hidden" name="id" value="@task.Id" />
+                                        <input type="hidden" name="revision" value="@task.Revision" />
+                                        <p class="small text-muted">@localizer["PromoteHelp"]</p>
+                                        <div class="form-group">
+                                            <label for="note-promote">@localizer["PromoteNote"]</label>
+                                            <textarea name="note" id="note-promote" class="form-control" rows="2" maxlength="@DepartmentTaskRules.TextMaxLength"></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-wrench" aria-hidden="true"></i> @localizer["PromoteToWorkOrder"]</button>
+                                    </form>
+                                </details>
+                            }
+                            @if (can.CanSkip)
+                            {
+                                <details class="m-b-sm task-action-details" id="task-skip">
+                                    <summary class="btn btn-white btn-sm btn-block"><i class="fa fa-step-forward" aria-hidden="true"></i> @localizer["SkipOccurrence"]</summary>
+                                    <form asp-action="Skip" method="post" class="@protectedForm m-t-sm">
+                                        @Html.AntiForgeryToken()
+                                        @await Html.PartialAsync("_GrantFields")
+                                        <input type="hidden" name="id" value="@task.Id" />
+                                        <input type="hidden" name="revision" value="@task.Revision" />
+                                        <div class="form-group">
+                                            <label for="note-skip">@localizer["SkipNote"]</label>
+                                            <textarea name="note" id="note-skip" class="form-control" rows="2" maxlength="@DepartmentTaskRules.TextMaxLength"></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-warning btn-sm"><i class="fa fa-step-forward" aria-hidden="true"></i> @localizer["SkipOccurrence"]</button>
+                                    </form>
+                                </details>
+                            }
+                            @foreach (var noted in new[] { ("block", can.CanBlock, "fa-ban", "Block", "BlockReason", true), ("return", can.CanReturn, "fa-reply", "Return", "ReturnNote", true), ("reopen", can.CanReopen, "fa-refresh", "Reopen", "ReopenNote", true), ("cancel", can.CanCancel, "fa-times", "CancelTask", "CancelNote", true) })
+                            {
+                                if (!noted.Item2) { continue; }
+                                <details class="m-b-sm task-action-details" id="task-@noted.Item1">
+                                    <summary class="btn btn-white btn-sm btn-block"><i class="fa @noted.Item3" aria-hidden="true"></i> @localizer[noted.Item4]</summary>
+                                    <form asp-action="Command" method="post" class="@protectedForm m-t-sm">
+                                        @Html.AntiForgeryToken()
+                                        @await Html.PartialAsync("_GrantFields")
+                                        <input type="hidden" name="id" value="@task.Id" />
+                                        <input type="hidden" name="revision" value="@task.Revision" />
+                                        <input type="hidden" name="command" value="@noted.Item1" />
+                                        <div class="form-group">
+                                            <label for="note-@noted.Item1">@localizer[noted.Item5]</label>
+                                            @if (noted.Item6)
+                                            {
+                                                <textarea name="note" id="note-@noted.Item1" class="form-control" rows="3" maxlength="@DepartmentTaskRules.TextMaxLength" required></textarea>
+                                            }
+                                            else
+                                            {
+                                                <textarea name="note" id="note-@noted.Item1" class="form-control" rows="3" maxlength="@DepartmentTaskRules.TextMaxLength"></textarea>
+                                            }
+                                        </div>
+                                        <button type="submit" class="btn @(noted.Item1 == "cancel" ? "btn-danger" : "btn-primary") btn-sm"><i class="fa @noted.Item3" aria-hidden="true"></i> @localizer[noted.Item4]</button>
+                                    </form>
+                                </details>
+                            }
+                            @if (can.CanReassign && Model.Audiences.Count > 0)
+                            {
+                                <details class="m-b-sm task-action-details" id="task-reassign">
+                                    <summary class="btn btn-white btn-sm btn-block"><i class="fa fa-exchange" aria-hidden="true"></i> @localizer["Reassign"]</summary>
+                                    <form asp-action="Command" method="post" class="m-t-sm">
+                                        @Html.AntiForgeryToken()
+                                        @await Html.PartialAsync("_GrantFields")
+                                        <input type="hidden" name="id" value="@task.Id" />
+                                        <input type="hidden" name="revision" value="@task.Revision" />
+                                        <input type="hidden" name="command" value="reassign" />
+                                        <div class="form-group">
+                                            <label for="reassign-audience">@localizer["ReassignTo"]</label>
+                                            <select name="audience" id="reassign-audience" class="form-control" asp-items="Model.Audiences" required></select>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-exchange" aria-hidden="true"></i> @localizer["Reassign"]</button>
+                                    </form>
+                                </details>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+    <style>
+        .task-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+        .task-action-details > summary { list-style: none; cursor: pointer; }
+        .task-action-details > summary::-webkit-details-marker { display: none; }
+        .task-summary dd { overflow-wrap: anywhere; }
+        .task-inline-form { display: inline; }
+        .task-files li { overflow-wrap: anywhere; }
+        @@media (max-width: 991px) { .task-summary.dl-horizontal dt { text-align: left; } }
+    </style>
+}
+@section Scripts { @await Html.PartialAsync("_Scripts") }

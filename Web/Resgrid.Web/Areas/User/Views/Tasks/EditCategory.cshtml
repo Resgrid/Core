@@ -1,0 +1,162 @@
+@model Resgrid.Web.Areas.User.Models.Tasks.TaskCategoryEditView
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using Resgrid.Model.DepartmentTasks
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@{
+    var heading = Model.IsNew ? localizer["NewCategory"].Value : localizer["EditCategory"].Value;
+    ViewBag.Title = "Resgrid | " + heading;
+    ViewData["Title"] = heading;
+    ViewData["TaskSection"] = "Categories";
+    var input = Model.Input;
+    var priorities = new[] { DepartmentTaskPriorities.Low, DepartmentTaskPriorities.Normal, DepartmentTaskPriorities.High, DepartmentTaskPriorities.Urgent };
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-title"><h3 class="h5">@heading</h3></div>
+        <div class="ibox-content">
+            <form asp-action="SaveCategory" method="post" class="form-horizontal" id="category-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@input.Id" />
+                <input type="hidden" name="Revision" value="@input.Revision" />
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="Name">@localizer["Name"]</label>
+                    <div class="col-sm-9"><input type="text" name="Name" id="Name" class="form-control" value="@input.Name" maxlength="@DepartmentTaskRules.CategoryNameMaxLength" required /></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="Color">@localizer["BadgeColor"]</label>
+                    <div class="col-sm-3"><input type="color" name="Color" id="Color" class="form-control" value="@(TaskDisplay.SafeColor(input.Color) ?? "#1c84c6")" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="SortOrder">@localizer["SortOrder"]</label>
+                    <div class="col-sm-3"><input type="number" name="SortOrder" id="SortOrder" class="form-control" value="@input.SortOrder" min="0" max="9999" step="1" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="DefaultPriority">@localizer["DefaultPriority"]</label>
+                    <div class="col-sm-4">
+                        <select name="DefaultPriority" id="DefaultPriority" class="form-control">
+                            @foreach (var priority in priorities)
+                            {
+                                <option value="@((int)priority)" selected="@(input.DefaultPriority == (int)priority)">@localizer["Priority" + (int)priority]</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <fieldset>
+                    <legend class="h5">@localizer["CompletionRules"]</legend>
+                    <div class="form-group">
+                        <div class="col-sm-9 col-sm-offset-3">
+                            <admin-assist-help-after>
+                                <div class="checkbox">
+                                    <label><input type="checkbox" name="RequiresVerification" value="true" checked="@input.RequiresVerification" aria-describedby="RequiresVerification-help" /> @localizer["RequiresVerificationLabel"]</label>
+                                    <input type="hidden" name="RequiresVerification" value="false" />
+                                </div>
+                            </admin-assist-help-after>
+                            <span class="help-block" id="RequiresVerification-help">@localizer["RequiresVerificationHelp"]</span>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="VerifierMustDiffer" value="true" checked="@input.VerifierMustDiffer" /> @localizer["VerifierMustDiffer"]</label>
+                                <input type="hidden" name="VerifierMustDiffer" value="false" />
+                            </div>
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="CompletionNoteRequired" value="true" checked="@input.CompletionNoteRequired" /> @localizer["CompletionNoteRequired"]</label>
+                                <input type="hidden" name="CompletionNoteRequired" value="false" />
+                            </div>
+                            <admin-assist-help-after>
+                                <div class="checkbox">
+                                    <label><input type="checkbox" name="CompletionPhotoRequired" value="true" checked="@input.CompletionPhotoRequired" aria-describedby="CompletionPhotoRequired-help" /> @localizer["CompletionPhotoRequired"]</label>
+                                    <input type="hidden" name="CompletionPhotoRequired" value="false" />
+                                </div>
+                            </admin-assist-help-after>
+                            <span class="help-block" id="CompletionPhotoRequired-help">@localizer["CompletionPhotoRequiredHelp"]</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="CompletionSignatureLevel">@localizer["CompletionSignature"]</label>
+                        <div class="col-sm-5">
+                            <admin-assist-help-after>
+                                <select name="CompletionSignatureLevel" id="CompletionSignatureLevel" class="form-control" aria-describedby="CompletionSignatureLevel-help">
+                                    <option value="" selected="@(!input.CompletionSignatureLevel.HasValue)">@localizer["SignatureNone"]</option>
+                                    <option value="1" selected="@(input.CompletionSignatureLevel == 1)">@localizer["SignatureLevel1"]</option>
+                                    <option value="2" selected="@(input.CompletionSignatureLevel == 2)">@localizer["SignatureLevel2"]</option>
+                                </select>
+                            </admin-assist-help-after>
+                        </div>
+                        <div class="col-sm-9 col-sm-offset-3"><span class="help-block" id="CompletionSignatureLevel-help">@localizer["CompletionSignatureHelp"]</span></div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend class="h5">@localizer["RemindersAndEscalation"]</legend>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="DueSoonMinutes">@localizer["DueSoonMinutes"]</label>
+                        <div class="col-sm-3">
+                            <input type="number" name="DueSoonMinutes" id="DueSoonMinutes" class="form-control" value="@input.DueSoonMinutes" min="0" max="10080" step="1" aria-describedby="DueSoonMinutes-help" />
+                        </div>
+                        <div class="col-sm-9 col-sm-offset-3"><span class="help-block" id="DueSoonMinutes-help">@localizer["DueSoonHelp"]</span></div>
+                    </div>
+                    <p class="text-muted col-sm-offset-3" id="escalation-help">@localizer["EscalationHelp"]</p>
+                    <div class="table-responsive">
+                        <table class="table rgw-table" aria-describedby="escalation-help">
+                            <caption class="sr-only">@localizer["Escalation"]</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">@localizer["Escalation"]</th>
+                                    <th scope="col">@localizer["AfterMinutes"]</th>
+                                    <th scope="col">@localizer["Notify"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (var i = 0; i < input.Escalation.Count; i++)
+                                {
+                                    var row = input.Escalation[i];
+                                    var targets = Model.Targets.Select(t => new SelectListItem(t.Text, t.Value, string.Equals(t.Value, row.Target, StringComparison.OrdinalIgnoreCase)) { Group = t.Group }).ToList();
+                                    <tr>
+                                        <th scope="row">@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["StepNumber"].Value, i + 1)</th>
+                                        <td>
+                                            <label class="sr-only" for="Escalation_@(i)_AfterMinutes">@localizer["AfterMinutes"]</label>
+                                            <input type="number" name="Escalation[@i].AfterMinutes" id="Escalation_@(i)_AfterMinutes" class="form-control" value="@row.AfterMinutes" min="0" max="43200" step="1" />
+                                        </td>
+                                        <td>
+                                            <label class="sr-only" for="Escalation_@(i)_Target">@localizer["Notify"]</label>
+                                            <select name="Escalation[@i].Target" id="Escalation_@(i)_Target" class="form-control" asp-items="targets">
+                                                <option value="">@localizer["NoStep"]</option>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </fieldset>
+
+                <div class="form-group">
+                    <div class="col-sm-9 col-sm-offset-3">
+                        <div class="checkbox">
+                            <label><input type="checkbox" name="IsArchived" value="true" checked="@input.IsArchived" aria-describedby="IsArchived-help" /> @localizer["ArchiveCategory"]</label>
+                            <input type="hidden" name="IsArchived" value="false" />
+                        </div>
+                        <span class="help-block" id="IsArchived-help">@localizer["ArchiveHelp"]</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-sm-9 col-sm-offset-3">
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-check" aria-hidden="true"></i> @localizer["Save"]</button>
+                        <a asp-action="Categories" class="btn btn-white">@localizer["Cancel"]</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}
+@section Scripts { @await Html.PartialAsync("_Scripts") }

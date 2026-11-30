@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ShiftLogs" xml:space="preserve"><value>Journaux de quart</value></data>
+  <data name="ShiftLog" xml:space="preserve"><value>Journal de quart</value></data>
+  <data name="Logs" xml:space="preserve"><value>Journaux</value></data>
+  <data name="Anchors" xml:space="preserve"><value>Planification des journaux</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Les journaux de quart actuels et récents de vos équipes : activité, entrées et passation.</value></data>
+  <data name="AnchorsSubtitle" xml:space="preserve"><value>Quand les journaux de quart s'ouvrent : un journal par jour de quart et par groupe, ou une heure quotidienne par groupe.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Workforce Pro requis.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Workforce Pro a expiré : les journaux de quart sont en lecture seule. Chaque journal peut encore être ouvert et lu ; rien ne peut être ajouté ni modifié.</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Voir le module Workforce Pro</value></data>
+  <data name="Grace" xml:space="preserve"><value>Un paiement Workforce Pro a échoué. Les journaux de quart fonctionnent jusqu'au {0} pendant la nouvelle tentative ; ensuite ils passent en lecture seule jusqu'au paiement du module.</value></data>
+  <data name="EmptyLogs" xml:space="preserve"><value>Aucun journal de quart pour l'instant. Un journal s'ouvre de lui-même au début du quart.</value></data>
+  <data name="NoAnchors" xml:space="preserve"><value>Aucune planification des journaux n'est encore définie.</value></data>
+  <data name="SetUpAnchors" xml:space="preserve"><value>Configurer la planification</value></data>
+  <data name="Current" xml:space="preserve"><value>En cours</value></data>
+  <data name="Window" xml:space="preserve"><value>Plage du quart</value></data>
+  <data name="Group" xml:space="preserve"><value>Groupe</value></data>
+  <data name="Shift" xml:space="preserve"><value>Quart</value></data>
+  <data name="Crew" xml:space="preserve"><value>Équipe</value></data>
+  <data name="State" xml:space="preserve"><value>État</value></data>
+  <data name="State1" xml:space="preserve"><value>Ouvert</value></data>
+  <data name="State2" xml:space="preserve"><value>Passation signée</value></data>
+  <data name="State3" xml:space="preserve"><value>Passation confirmée</value></data>
+  <data name="State4" xml:space="preserve"><value>Finalisé</value></data>
+  <data name="Open" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="OpenCurrent" xml:space="preserve"><value>Ouvrir le journal en cours</value></data>
+  <data name="Activity" xml:space="preserve"><value>Activité</value></data>
+  <data name="ActivityFrozen" xml:space="preserve"><value>Figé lors de la finalisation du journal.</value></data>
+  <data name="ActivityLive" xml:space="preserve"><value>Calculé à partir des données des modules pour la plage du quart ; figé lors de la finalisation du journal.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>indisponible</value></data>
+  <data name="SourceCalls" xml:space="preserve"><value>Appels</value></data>
+  <data name="SourceUnitStatusChanges" xml:space="preserve"><value>Changements d'état des unités</value></data>
+  <data name="SourceUnitsOutOfService" xml:space="preserve"><value>Unités hors service</value></data>
+  <data name="SourceChecklistsDone" xml:space="preserve"><value>Vérifications faites</value></data>
+  <data name="SourceChecklistsMissed" xml:space="preserve"><value>Vérifications manquées</value></data>
+  <data name="SourceTasksDone" xml:space="preserve"><value>Tâches faites</value></data>
+  <data name="SourceTasksOverdue" xml:space="preserve"><value>Tâches en retard</value></data>
+  <data name="SourceTrainingSessions" xml:space="preserve"><value>Séances de formation</value></data>
+  <data name="SourceInventoryUsage" xml:space="preserve"><value>Inventaire utilisé</value></data>
+  <data name="SourceWorkOrdersOpened" xml:space="preserve"><value>Ordres de travail ouverts</value></data>
+  <data name="SourceWorkOrdersClosed" xml:space="preserve"><value>Ordres de travail clos</value></data>
+  <data name="SourceTasksOpen" xml:space="preserve"><value>Tâches ouvertes</value></data>
+  <data name="Entries" xml:space="preserve"><value>Entrées</value></data>
+  <data name="EmptyEntries" xml:space="preserve"><value>Aucune entrée pour l'instant.</value></data>
+  <data name="AddEntry" xml:space="preserve"><value>Ajouter une entrée</value></data>
+  <data name="EntryTime" xml:space="preserve"><value>Heure</value></data>
+  <data name="EntryCategory" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="EntryText" xml:space="preserve"><value>Entrée</value></data>
+  <data name="EntryAuthor" xml:space="preserve"><value>Auteur</value></data>
+  <data name="Withheld" xml:space="preserve"><value>Protégé : ouvrez l'enregistrement dans Records pour le déverrouiller.</value></data>
+  <data name="Handover" xml:space="preserve"><value>Passation</value></data>
+  <data name="HandoverSummary" xml:space="preserve"><value>Résumé de passation</value></data>
+  <data name="SaveSummary" xml:space="preserve"><value>Enregistrer le résumé</value></data>
+  <data name="OpenTasks" xml:space="preserve"><value>Tâches ouvertes transmises</value></data>
+  <data name="OpenTasksHelp" xml:space="preserve"><value>Les tâches ouvertes de l'équipe restent ouvertes ; l'équipe suivante les voit ici.</value></data>
+  <data name="OutgoingSignoff" xml:space="preserve"><value>Signature de l'équipe sortante</value></data>
+  <data name="IncomingAck" xml:space="preserve"><value>Accusé de l'équipe entrante</value></data>
+  <data name="NotSigned" xml:space="preserve"><value>Pas encore signé.</value></data>
+  <data name="NotAcknowledged" xml:space="preserve"><value>Pas encore confirmé.</value></data>
+  <data name="SignedBy" xml:space="preserve"><value>Signé par {0} le {1}</value></data>
+  <data name="AcknowledgedBy" xml:space="preserve"><value>Confirmé par {0} le {1}</value></data>
+  <data name="SignHandover" xml:space="preserve"><value>Signer la passation</value></data>
+  <data name="SignStatement" xml:space="preserve"><value>Je transmets ce quart : les entrées et l'activité du journal sont complètes à ma connaissance.</value></data>
+  <data name="Acknowledge" xml:space="preserve"><value>Confirmer la passation</value></data>
+  <data name="Finalize" xml:space="preserve"><value>Finaliser le journal</value></data>
+  <data name="FinalizeConfirm" xml:space="preserve"><value>Finaliser ce journal ? Son activité est figée et aucune entrée ne pourra plus être ajoutée.</value></data>
+  <data name="Reopen" xml:space="preserve"><value>Rouvrir le journal</value></data>
+  <data name="OpenInRecords" xml:space="preserve"><value>Ouvrir dans Records</value></data>
+  <data name="Kind" xml:space="preserve"><value>S'ouvre</value></data>
+  <data name="Kind1" xml:space="preserve"><value>Chaque jour de quart d'un quart</value></data>
+  <data name="Kind2" xml:space="preserve"><value>Chaque jour à une heure fixe</value></data>
+  <data name="DailyStart" xml:space="preserve"><value>Heure de début quotidienne</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Fuseau horaire</value></data>
+  <data name="Active" xml:space="preserve"><value>Actif</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactif</value></data>
+  <data name="SaveAnchor" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="NewAnchor" xml:space="preserve"><value>Ajouter à la planification</value></data>
+  <data name="Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Saved" xml:space="preserve"><value>Enregistré.</value></data>
+  <data name="EntryAdded" xml:space="preserve"><value>Entrée ajoutée.</value></data>
+  <data name="HandoverSigned" xml:space="preserve"><value>Passation signée.</value></data>
+  <data name="HandoverAcknowledged" xml:space="preserve"><value>Passation confirmée.</value></data>
+  <data name="LogFinalizedMessage" xml:space="preserve"><value>Journal finalisé.</value></data>
+  <data name="LogReopenedMessage" xml:space="preserve"><value>Journal rouvert.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Cela n'a pas pu être fait.</value></data>
+  <data name="ErrorShiftLogUnavailable" xml:space="preserve"><value>Les journaux de quart ne sont pas disponibles pour ce service.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Seuls les membres actifs du service peuvent le faire.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Workforce Pro est requis pour cela.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Vous avez besoin d'une place Workforce Pro pour cela. Demandez à un administrateur d'activer Workforce Pro pour vous.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Vous n'avez pas l'autorisation pour cela.</value></data>
+  <data name="ErrorCrewRequired" xml:space="preserve"><value>Seuls l'équipe du journal ou un responsable peuvent le faire.</value></data>
+  <data name="ErrorCrewLeadRequired" xml:space="preserve"><value>Seuls le chef d'équipe ou un responsable peuvent le faire.</value></data>
+  <data name="ErrorNextCrewRequired" xml:space="preserve"><value>Seule l'équipe suivante peut confirmer cette passation.</value></data>
+  <data name="ErrorLogNotFound" xml:space="preserve"><value>Journal de quart introuvable.</value></data>
+  <data name="ErrorAnchorNotFound" xml:space="preserve"><value>Cette planification est introuvable.</value></data>
+  <data name="ErrorLogFinalized" xml:space="preserve"><value>Ce journal est finalisé.</value></data>
+  <data name="ErrorLogNotFinalized" xml:space="preserve"><value>Ce journal n'est pas finalisé.</value></data>
+  <data name="ErrorAlreadySigned" xml:space="preserve"><value>La passation est déjà signée.</value></data>
+  <data name="ErrorAlreadyAcknowledged" xml:space="preserve"><value>La passation est déjà confirmée.</value></data>
+  <data name="ErrorHandoverNotSigned" xml:space="preserve"><value>La passation n'est pas encore signée.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Vérifiez les valeurs saisies.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Le texte est trop long.</value></data>
+  <data name="ErrorInvalidTime" xml:space="preserve"><value>L'heure doit être comprise dans le quart et ne pas être future.</value></data>
+  <data name="ErrorTooManyEntries" xml:space="preserve"><value>Ce journal contient déjà le nombre maximal d'entrées.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Quelqu'un d'autre a modifié ce journal en même temps. Réessayez.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>Choisissez un groupe de ce service.</value></data>
+  <data name="ErrorShiftNotFound" xml:space="preserve"><value>Choisissez un quart de ce service.</value></data>
+  <data name="ErrorGroupNotOnShift" xml:space="preserve"><value>Le groupe ne fait pas partie des groupes du quart.</value></data>
+  <data name="ErrorInvalidStartTime" xml:space="preserve"><value>Saisissez une heure de début quotidienne (hh:mm).</value></data>
+  <data name="ErrorAnchorExists" xml:space="preserve"><value>Ce groupe a déjà cette planification.</value></data>
+  <data name="ErrorAnchorKindNotSupported" xml:space="preserve"><value>Les planifications par équipe ne sont pas encore disponibles.</value></data>
+  <data name="ErrorRecordsDefinitionUnavailable" xml:space="preserve"><value>Le type d'enregistrement Journal de quart n'a pas pu être configuré dans Records. Vérifiez que Records est actif et que vous pouvez gérer les définitions d'enregistrements.</value></data>
+  <data name="ErrorRecordsWriterUnavailable" xml:space="preserve"><value>Records a refusé la modification. Vérifiez que l'administrateur principal du service est défini et actif.</value></data>
+  <data name="ErrorFinalizeInvalid" xml:space="preserve"><value>Le journal ne peut pas encore être finalisé : chaque entrée doit avoir une heure, une catégorie et un texte.</value></data>
+  <data name="ErrorNoCurrentWindow" xml:space="preserve"><value>Aucun quart de cette planification n'est en cours.</value></data>
+  <data name="ErrorAnchorInactive" xml:space="preserve"><value>Cette planification est désactivée.</value></data>
+  <data name="ErrorSignature" xml:space="preserve"><value>La signature n'a pas pu être enregistrée.</value></data>
+  <data name="AwaitingReview" xml:space="preserve"><value>En attente d'examen</value></data>
+  <data name="AwaitingReviewSubtitle" xml:space="preserve"><value>Journaux finalisés des 14 derniers jours en attente de votre examen.</value></data>
+  <data name="NoneAwaitingReview" xml:space="preserve"><value>Aucun journal finalisé n'attend votre examen.</value></data>
+  <data name="FinalizedOn" xml:space="preserve"><value>Finalisé</value></data>
+  <data name="Review" xml:space="preserve"><value>Examen</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Examiné par {0} le {1}</value></data>
+  <data name="NotReviewed" xml:space="preserve"><value>Pas encore examiné</value></data>
+  <data name="MarkReviewed" xml:space="preserve"><value>Marquer comme examiné</value></data>
+  <data name="MarkReviewedHelp" xml:space="preserve"><value>Confirme que vous avez lu ce journal finalisé. Le journal lui-même ne change pas.</value></data>
+  <data name="LogReviewedMessage" xml:space="preserve"><value>Journal marqué comme examiné.</value></data>
+  <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Ce journal a déjà été examiné.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Un autre responsable doit examiner ce journal : vous avez signé sa passation ou l'avez finalisé.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>Autres journaux</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>Journaux de votre groupe dont la planification a changé depuis leur ouverture.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Le résumé de passation vous est masqué ; il ne peut donc pas être remplacé ici. Déverrouillez-le d'abord sur la page Records de l'enregistrement.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Ce service a atteint le nombre maximal de planifications de journal. Modifiez plutôt une planification inactive et réactivez-la.</value></data>
+</root>

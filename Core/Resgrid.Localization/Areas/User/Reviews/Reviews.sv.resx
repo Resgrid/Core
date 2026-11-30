@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Acknowledge" xml:space="preserve"><value>Kvittera</value></data>
+  <data name="AcknowledgeSelected" xml:space="preserve"><value>Kvittera markerade</value></data>
+  <data name="Action1" xml:space="preserve"><value>Granskning begärd</value></data>
+  <data name="Action2" xml:space="preserve"><value>Kvitterad</value></data>
+  <data name="Action3" xml:space="preserve"><value>Återsänd för rättelse</value></data>
+  <data name="Action4" xml:space="preserve"><value>Godkänd</value></data>
+  <data name="Action5" xml:space="preserve"><value>Påminnelse skickad</value></data>
+  <data name="Action6" xml:space="preserve"><value>Eskalerad</value></data>
+  <data name="Action7" xml:space="preserve"><value>Rättelsegenomförande inskickat</value></data>
+  <data name="Action8" xml:space="preserve"><value>Försenad</value></data>
+  <data name="AllowSubmitterHelp" xml:space="preserve"><value>Av som standard: ett genomförande granskas av någon annan än medlemmen som skickade in det.</value></data>
+  <data name="AllowSubmitterLabel" xml:space="preserve"><value>Den som skickar in får granska sitt eget genomförande</value></data>
+  <data name="Approve" xml:space="preserve"><value>Godkänn</value></data>
+  <data name="ApproveNeedsSignature" xml:space="preserve"><value>Den här checklistan kräver en godkännandesignatur: signera först och godkänn sedan med signaturen du får.</value></data>
+  <data name="BackToMyReviews" xml:space="preserve"><value>Tillbaka till mina granskningar</value></data>
+  <data name="BatchAcknowledged" xml:space="preserve"><value>{0} genomföranden kvitterade.</value></data>
+  <data name="BatchSkippedHint" xml:space="preserve"><value>Genomföranden med en underkänd punkt granskas en i taget, på sin egen sida.</value></data>
+  <data name="ColActions" xml:space="preserve"><value>Åtgärder</value></data>
+  <data name="ColDue" xml:space="preserve"><value>Förfaller</value></data>
+  <data name="ColItem" xml:space="preserve"><value>Post</value></data>
+  <data name="ColSelect" xml:space="preserve"><value>Välj</value></data>
+  <data name="ColSubmitted" xml:space="preserve"><value>Inskickad</value></data>
+  <data name="ColSubmittedBy" xml:space="preserve"><value>Inskickad av</value></data>
+  <data name="ColWhat" xml:space="preserve"><value>Vad</value></data>
+  <data name="ColWhen" xml:space="preserve"><value>När</value></data>
+  <data name="ColWho" xml:space="preserve"><value>Vem</value></data>
+  <data name="ContinueCorrection" xml:space="preserve"><value>Fortsätt rättelsegenomförandet</value></data>
+  <data name="CorrectionRun" xml:space="preserve"><value>Rättelsegenomförande</value></data>
+  <data name="CorrectsRun" xml:space="preserve"><value>Rättar</value></data>
+  <data name="DueMinutesHelp" xml:space="preserve"><value>0 betyder ingen tidsgräns. En försenad granskning flaggas och granskarna meddelas en gång.</value></data>
+  <data name="DueMinutesLabel" xml:space="preserve"><value>Granskning inom (minuter)</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Granskning senast</value></data>
+  <data name="EmptyLane" xml:space="preserve"><value>Inget väntar här.</value></data>
+  <data name="FailedItems" xml:space="preserve"><value>{0} underkända</value></data>
+  <data name="FailedItemsLabel" xml:space="preserve"><value>Underkända punkter</value></data>
+  <data name="FormerMember" xml:space="preserve"><value>Tidigare medlem</value></data>
+  <data name="GroupAdminsOf" xml:space="preserve"><value>Administratörer för {0}</value></data>
+  <data name="Lane1" xml:space="preserve"><value>Checklistgenomföranden</value></data>
+  <data name="Lane2" xml:space="preserve"><value>Uppgiftsverifiering</value></data>
+  <data name="Lane3" xml:space="preserve"><value>Granskningar av rapporter</value></data>
+  <data name="Lane4" xml:space="preserve"><value>Arbetsordrar som väntar på avslut</value></data>
+  <data name="Lane5" xml:space="preserve"><value>Inlämnade utbildningar</value></data>
+  <data name="Lane6" xml:space="preserve"><value>Skiftloggar</value></data>
+  <data name="Lane7" xml:space="preserve"><value>Godkännanden av byten</value></data>
+  <data name="Lane8" xml:space="preserve"><value>Godkännandebegäranden</value></data>
+  <data name="LaneHelp1" xml:space="preserve"><value>Inskickade checklistgenomföranden som väntar på din granskning. Felfria genomföranden kan kvitteras tillsammans; ett genomförande med en underkänd punkt granskas på sin egen sida.</value></data>
+  <data name="LaneHelp2" xml:space="preserve"><value>Slutförda uppgifter i kategorier som kräver verifiering.</value></data>
+  <data name="LaneHelp3" xml:space="preserve"><value>Rapporter som skickats till dig för granskning.</value></data>
+  <data name="LaneHelp4" xml:space="preserve"><value>Slutförda arbetsordrar som du kan avsluta.</value></data>
+  <data name="LaneHelp5" xml:space="preserve"><value>Utbildningstimmar att granska och provförsök att bedöma.</value></data>
+  <data name="LaneHelp6" xml:space="preserve"><value>Slutförda skiftloggar att läsa.</value></data>
+  <data name="LaneHelp7" xml:space="preserve"><value>Skiftbyten som väntar på ditt godkännande.</value></data>
+  <data name="LaneHelp8" xml:space="preserve"><value>Godkännandesteg som väntar på dig.</value></data>
+  <data name="ManageSeats" xml:space="preserve"><value>Hantera Workforce Pro-licenser</value></data>
+  <data name="MyReviews" xml:space="preserve"><value>Mina granskningar</value></data>
+  <data name="MyReviewsSubtitle" xml:space="preserve"><value>Allt som väntar på din granskning eller ditt godkännande, var och en med en länk till sidan där det hanteras.</value></data>
+  <data name="NoDueDate" xml:space="preserve"><value>Inget förfallodatum</value></data>
+  <data name="NoLanes" xml:space="preserve"><value>Inget väntar på din granskning.</value></data>
+  <data name="Note" xml:space="preserve"><value>Kommentar</value></data>
+  <data name="NoteHelp" xml:space="preserve"><value>Valfri när du kvitterar eller godkänner; krävs för att återsända genomförandet. Den som skickade in ser den.</value></data>
+  <data name="NothingAcknowledged" xml:space="preserve"><value>Inget genomförande kvitterades: genomföranden med en underkänd punkt, och sådana du inte får granska, hoppas över.</value></data>
+  <data name="Open" xml:space="preserve"><value>Öppna</value></data>
+  <data name="Overdue" xml:space="preserve"><value>Försenad</value></data>
+  <data name="PanelTitle" xml:space="preserve"><value>Arbetsledarens granskning</value></data>
+  <data name="Policy0" xml:space="preserve"><value>Ingen granskning</value></data>
+  <data name="Policy1" xml:space="preserve"><value>Genomföranden med en underkänd punkt</value></data>
+  <data name="Policy2" xml:space="preserve"><value>Varje genomförande</value></data>
+  <data name="PolicyHelp" xml:space="preserve"><value>Arbetsledarens granskning i Workforce Pro: välj vilka inskickade genomföranden som granskas och av vem. En ändring gäller genomföranden som skickas in efteråt; checklistan behöver inte publiceras igen.</value></data>
+  <data name="PolicyLabel" xml:space="preserve"><value>Granskning</value></data>
+  <data name="PolicyReadOnly" xml:space="preserve"><value>För att ändra granskningsregeln krävs Workforce Pro och en egen Workforce Pro-licens.</value></data>
+  <data name="PolicySaved" xml:space="preserve"><value>Granskningsregeln sparades.</value></data>
+  <data name="PolicyTitle" xml:space="preserve"><value>Granskningsregel</value></data>
+  <data name="ProtectedNote" xml:space="preserve"><value>Skyddad</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Workforce Pro har löpt ut: arbetsledarens granskning är skrivskyddad. Granskningar kan fortfarande öppnas och läsas; inget kan granskas eller ändras.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Workforce Pro krävs.</value></data>
+  <data name="Redacted" xml:space="preserve"><value>Kommentarerna är skyddade: lås upp skyddade data för att läsa dem.</value></data>
+  <data name="Return" xml:space="preserve"><value>Återsänd för rättelse</value></data>
+  <data name="ReviewRecorded" xml:space="preserve"><value>Granskningen sparades.</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Granskad av</value></data>
+  <data name="Reviewer" xml:space="preserve"><value>Granskare</value></data>
+  <data name="ReviewerChoose" xml:space="preserve"><value>Välj granskare</value></data>
+  <data name="ReviewerGroups" xml:space="preserve"><value>Gruppadministratörer</value></data>
+  <data name="ReviewerKind1" xml:space="preserve"><value>Roll: {0}</value></data>
+  <data name="ReviewerKind2" xml:space="preserve"><value>Administratörer för {0}</value></data>
+  <data name="ReviewerKind3" xml:space="preserve"><value>{0}</value></data>
+  <data name="ReviewerKind4" xml:space="preserve"><value>Styrkeledare: {0}</value></data>
+  <data name="ReviewerPeople" xml:space="preserve"><value>Personer</value></data>
+  <data name="ReviewerRoles" xml:space="preserve"><value>Roller</value></data>
+  <data name="ReviewerUnavailable" xml:space="preserve"><value>Inte längre tillgänglig</value></data>
+  <data name="RunReturned" xml:space="preserve"><value>Genomförandet återsändes för rättelse. Den som skickade in har meddelats.</value></data>
+  <data name="SavePolicy" xml:space="preserve"><value>Spara granskningsregeln</value></data>
+  <data name="SeatMissing" xml:space="preserve"><value>Du har ingen Workforce Pro-licens, så checklistegranskningar och uppgiftsverifiering visas inte här. Be en administratör att slå på Workforce Pro för dig.</value></data>
+  <data name="SeatNeeded" xml:space="preserve"><value>För att granska behöver du en egen Workforce Pro-licens.</value></data>
+  <data name="SelectRow" xml:space="preserve"><value>Välj {0}</value></data>
+  <data name="SeparationNote" xml:space="preserve"><value>Du skickade in det här genomförandet, så någon annan granskar det.</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Visa alla</value></data>
+  <data name="ShowAllGrading" xml:space="preserve"><value>Visa alla bedömningar att rätta</value></data>
+  <data name="ShowAllTrainingHours" xml:space="preserve"><value>Visa alla utbildningstimmar</value></data>
+  <data name="ShowingFirst" xml:space="preserve"><value>Visar {0} av {1}.</value></data>
+  <data name="SignatureLabel" xml:space="preserve"><value>Godkännandesignatur</value></data>
+  <data name="SignatureLevel0" xml:space="preserve"><value>Ingen</value></data>
+  <data name="SignatureLevel1" xml:space="preserve"><value>Intygande (L1)</value></data>
+  <data name="SignatureLevel2" xml:space="preserve"><value>Extra verifiering (L2)</value></data>
+  <data name="SignatureReference" xml:space="preserve"><value>Signatur</value></data>
+  <data name="StartCorrection" xml:space="preserve"><value>Starta rättelsegenomförande</value></data>
+  <data name="StartCorrectionHelp" xml:space="preserve"><value>Det här genomförandet återsändes för rättelse. Starta ett rättelsegenomförande: det öppnas med dina svar ifyllda och de två genomförandena förblir länkade. Det här genomförandet och dess svar ändras inte.</value></data>
+  <data name="State1" xml:space="preserve"><value>Väntar på granskning</value></data>
+  <data name="State2" xml:space="preserve"><value>Kvitterad</value></data>
+  <data name="State3" xml:space="preserve"><value>Återsänd för rättelse</value></data>
+  <data name="State4" xml:space="preserve"><value>Godkänd</value></data>
+  <data name="System" xml:space="preserve"><value>Resgrid</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Granskningshistorik</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Visa tillägget Workforce Pro</value></data>
+  <data name="ViewRun" xml:space="preserve"><value>Öppna genomförandet</value></data>
+  <data name="WorkforceProHelp" xml:space="preserve"><value>Arbetsledarens granskning ingår i tillägget Workforce Pro.</value></data>
+  <data name="NotifyChecklistFallback" xml:space="preserve"><value>Checklista</value></data>
+  <data name="NotifyOverdueTitle" xml:space="preserve"><value>Checklistgranskning försenad: {0}</value></data>
+  <data name="NotifyRequestedTitle" xml:space="preserve"><value>Checklistgenomförande att granska: {0}</value></data>
+  <data name="NotifyReturnedTitle" xml:space="preserve"><value>Checklistgenomförande återsänt för rättelse: {0}</value></data>
+  <data name="ErrorChecklistNotFound" xml:space="preserve"><value>Checklistan hittades inte.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Någon ändrade den här granskningen. Ladda om och försök igen.</value></data>
+  <data name="ErrorCorrectionUnavailable" xml:space="preserve"><value>Rättelsegenomförandet kunde inte startas. Checklistan kan ha tagits ur bruk.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Begäran kunde inte slutföras.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Några av värdena är ogiltiga.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Du är inte aktiv medlem i den här avdelningen.</value></data>
+  <data name="ErrorNoteRequired" xml:space="preserve"><value>En kommentar krävs för att återsända ett genomförande.</value></data>
+  <data name="ErrorNothingSelected" xml:space="preserve"><value>Markera minst ett genomförande.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Du är inte granskare för detta.</value></data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve"><value>Lås upp skyddade data för att spara en kommentar.</value></data>
+  <data name="ErrorReviewClosed" xml:space="preserve"><value>Det här genomförandet har redan granskats.</value></data>
+  <data name="ErrorReviewNotFound" xml:space="preserve"><value>Granskningen hittades inte.</value></data>
+  <data name="ErrorReviewNotReturned" xml:space="preserve"><value>Det här genomförandet återsändes inte för rättelse.</value></data>
+  <data name="ErrorReviewerNotFound" xml:space="preserve"><value>Välj en granskare från den här avdelningen.</value></data>
+  <data name="ErrorReviewerNotSupported" xml:space="preserve"><value>Styrkeledare som granskare är inte tillgängliga än.</value></data>
+  <data name="ErrorReviewsUnavailable" xml:space="preserve"><value>Arbetsledarens granskning är inte tillgänglig.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Det här kräver en egen Workforce Pro-licens.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Du skickade in det här genomförandet, så någon annan måste granska det.</value></data>
+  <data name="ErrorSignatureInvalid" xml:space="preserve"><value>Signaturen hör inte till den här granskningen.</value></data>
+  <data name="ErrorSignatureRequired" xml:space="preserve"><value>Den här checklistan kräver en godkännandesignatur: signera innan du godkänner.</value></data>
+  <data name="ErrorSignatureUnavailable" xml:space="preserve"><value>Godkännandesignaturer är inte tillgängliga än.</value></data>
+  <data name="ErrorSubmitterOnly" xml:space="preserve"><value>Bara medlemmen som skickade in genomförandet kan starta rättelsen.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Kommentaren är för lång.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>Markera högst 200 genomföranden åt gången.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Workforce Pro krävs för detta.</value></data>
+  <data name="ApprovalStatement" xml:space="preserve">
+    <value>Jag har granskat detta genomförande av checklistan och godkänner det som inskickat.</value>
+  </data>
+  <data name="ApprovalSignatureAttestHelp" xml:space="preserve">
+    <value>Godkännandet signerar granskningen med ditt konto.</value>
+  </data>
+  <data name="ApprovalSignatureStepUpHelp" xml:space="preserve">
+    <value>Du ombeds verifiera din identitet innan godkännandet signeras.</value>
+  </data>
+  <data name="SignAndApprove" xml:space="preserve">
+    <value>Signera och godkänn</value>
+  </data>
+  <data name="ErrorSignatureStepUpRequired" xml:space="preserve">
+    <value>Verifiera din identitet igen för att signera detta godkännande.</value>
+  </data>
+  <data name="ErrorSignatureRefused" xml:space="preserve">
+    <value>Signaturen kunde inte registreras. Försök igen.</value>
+  </data>
+</root>

@@ -36,6 +36,7 @@ namespace Resgrid.Tests.WorkforcePro
 		private Mock<IEventAggregator> _events;
 		private List<WorkforceProSeat> _rows;
 		private List<AuditEvent> _audits;
+		private List<WorkforceProAdminWorkflowEvent> _workflow;
 
 		[SetUp]
 		public void SetUp()
@@ -68,6 +69,8 @@ namespace Resgrid.Tests.WorkforcePro
 			_departments.Setup(d => d.GetActiveMemberUserIdsAsync(DepartmentId))
 				.ReturnsAsync(() => new HashSet<string>(members.Values.Where(m => m.IsHidden != true).Select(m => m.UserId), StringComparer.OrdinalIgnoreCase));
 			_events.Setup(e => e.SendMessage(It.IsAny<AuditEvent>())).Callback((AuditEvent e) => _audits.Add(e));
+			_workflow = new List<WorkforceProAdminWorkflowEvent>();
+			_events.Setup(e => e.SendMessage(It.IsAny<WorkforceProAdminWorkflowEvent>())).Callback((WorkforceProAdminWorkflowEvent e) => _workflow.Add(e));
 		}
 
 		private WorkforceProSeatService Service() => new WorkforceProSeatService(_seats.Object, _access, _departments.Object, _events.Object);
@@ -89,6 +92,75 @@ namespace Resgrid.Tests.WorkforcePro
 			result.Summary.AvailableSeats.Should().Be(24);
 			_rows.Should().ContainSingle(r => r.UserId == Member && r.EnabledByUserId == Admin);
 			_audits.Should().ContainSingle(a => a.Type == AuditLogTypes.WorkforceProSeatsChanged && a.UserId == Admin && a.After.Contains("true"));
+		}
+
+		[Test]
+		public async Task The_seat_audit_names_the_member_as_its_subject_and_records_where_the_request_came_from()
+		{
+			var origin = new AuditOrigin { IpAddress = "203.0.113.7", UserAgent = "Browser/1.0 en-US" };
+
+			await Service().SetSeatAsync(DepartmentId, Member, true, Admin, origin);
+			await Service().SetSeatAsync(DepartmentId, Member, false, Admin, origin);
+
+			_audits.Should().HaveCount(2);
+			_audits.Should().OnlyContain(a => a.TargetUserId == Member && a.IpAddress == "203.0.113.7" && a.UserAgent == "Browser/1.0 en-US"
+				&& a.ServerName == Environment.MachineName && a.Successful);
+			_audits[0].Before.Should().Contain("false").And.Contain(Member);
+			_audits[1].After.Should().Contain("false").And.Contain(Member);
+		}
+
+		[Test]
+		public async Task A_seat_change_raises_the_seats_changed_workflow_with_counts_only()
+		{
+			Fill(3);
+
+			await Service().SetSeatAsync(DepartmentId, Member, true, Admin);
+
+			var on = _workflow.Should().ContainSingle().Subject;
+			on.DepartmentId.Should().Be(DepartmentId);
+			on.Change.Should().Be(WorkforceProAdminWorkflowChanges.SeatsChanged);
+			on.Trigger.Should().Be(WorkflowTriggerEventType.WorkforceProSeatsChanged);
+			on.SeatsAdded.Should().Be(1);
+			on.SeatsRemoved.Should().Be(0);
+			on.EnabledSeats.Should().Be(4);
+			on.Packs.Should().Be(1);
+			on.UserId.Should().Be(Admin, "the payload names the admin who changed the seats");
+			on.OccurredOn.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+			Newtonsoft.Json.JsonConvert.SerializeObject(on).Should().NotContain(Member, "counts only, never who");
+
+			await Service().SetSeatAsync(DepartmentId, "filler-0", false, Admin);
+
+			var off = _workflow.Last();
+			off.SeatsAdded.Should().Be(0);
+			off.SeatsRemoved.Should().Be(1);
+			off.EnabledSeats.Should().Be(3);
+		}
+
+		[Test]
+		public async Task A_refused_or_unchanged_seat_change_raises_no_workflow()
+		{
+			Fill(25);
+			(await Service().SetSeatAsync(DepartmentId, Member, true, Admin)).Outcome.Should().Be(WorkforceProSeatOutcomes.SeatsFull);
+			(await Service().SetSeatAsync(DepartmentId, Other, true, Member)).Outcome.Should().Be(WorkforceProSeatOutcomes.NotAllowed);
+			(await Service().SetSeatAsync(DepartmentId, Other, false, Admin)).Outcome.Should().Be(WorkforceProSeatOutcomes.Unchanged);
+			(await Service().SetSeatAsync(DepartmentId, "filler-0", true, Admin)).Outcome.Should().Be(WorkforceProSeatOutcomes.Unchanged);
+
+			_workflow.Should().BeEmpty();
+			_audits.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task Switching_a_seat_off_while_lapsed_still_raises_the_admin_workflow()
+		{
+			_rows.Add(new WorkforceProSeat { WorkforceProSeatId = 1, DepartmentId = DepartmentId, UserId = Other, EnabledOn = DateTime.UtcNow.AddDays(-3) });
+			_access.Lapse();
+
+			(await Service().SetSeatAsync(DepartmentId, Other, false, Admin)).Outcome.Should().Be(WorkforceProSeatOutcomes.Disabled);
+
+			var off = _workflow.Should().ContainSingle().Subject;
+			off.SeatsRemoved.Should().Be(1);
+			off.Packs.Should().Be(0, "a lapsed add-on has no packs in force");
+			off.EnabledSeats.Should().Be(0);
 		}
 
 		[Test]

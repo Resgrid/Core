@@ -64,7 +64,7 @@ namespace Resgrid.Tests.Web.Services
 			novu.Setup(x => x.GetICUserSubscriberHash(UserId, DepartmentCode)).Returns("ic-hash");
 
 			var controller = new SecurityController(departments.Object, Mock.Of<IDepartmentGroupsService>(), Mock.Of<IPermissionsService>(),
-				roles.Object, profiles.Object, novu.Object)
+				roles.Object, profiles.Object, novu.Object, Mock.Of<IDepartmentTasksService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = httpContext }
 			};

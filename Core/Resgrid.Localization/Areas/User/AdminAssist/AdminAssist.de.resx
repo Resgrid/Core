@@ -10631,4 +10631,136 @@
   <data name="RuleNext.watch-without-watcher" xml:space="preserve">
     <value>Öffnen Sie die Brandwache und weisen Sie einen Wachposten zu, oder brechen Sie sie ab, wenn sie nicht mehr benötigt wird.</value>
   </data>
+  <data name="Permission.ManageTasks" xml:space="preserve">
+    <value>Aufgaben verwalten</value>
+  </data>
+  <data name="PermissionHelp.ManageTasks" xml:space="preserve">
+    <value>Wer Aufgaben für andere erstellen, Aufgaben anderer neu zuweisen, abbrechen oder wieder öffnen, erledigte Aufgaben prüfen und die Aufgabentafel führen darf (Workforce Pro; das Mitglied braucht außerdem einen Workforce-Pro-Platz). Ohne Einstellung Administratoren der Organisation und der Gruppen. Mitglieder erstellen Aufgaben für sich selbst und erledigen ihnen übertragene Aufgaben auch ohne diese Berechtigung.</value>
+  </data>
+  <data name="Feature.tasks" xml:space="preserve">
+    <value>Aufgaben</value>
+  </data>
+  <data name="FeaturePurpose.tasks" xml:space="preserve">
+    <value>Geben Sie Nacharbeiten eine verantwortliche Person und ein Fälligkeitsdatum und verfolgen Sie sie bis zur Erledigung.</value>
+  </data>
+  <data name="FeatureSetup.tasks" xml:space="preserve">
+    <value>Schalten Sie Workforce.Tasks ein und erstellen Sie dann eine Aufgabe für sich oder für eine Rolle.</value>
+  </data>
+  <data name="Feature.task-board" xml:space="preserve">
+    <value>Aufgabenübersicht</value>
+  </data>
+  <data name="FeaturePurpose.task-board" xml:space="preserve">
+    <value>Sehen Sie offene, überfällige, blockierte und unbesetzte Aufgaben an einem Ort und weisen Sie sie gesammelt neu zu oder stornieren Sie sie.</value>
+  </data>
+  <data name="FeatureSetup.task-board" xml:space="preserve">
+    <value>Geben Sie Ihren Führungskräften „Aufgaben verwalten“ und einen Workforce-Pro-Platz und öffnen Sie dann die Übersicht.</value>
+  </data>
+  <data name="Feature.task-categories" xml:space="preserve">
+    <value>Aufgabenkategorien</value>
+  </data>
+  <data name="FeaturePurpose.task-categories" xml:space="preserve">
+    <value>Legen Sie fest, wie jede Art von Aufgabe abgeschlossen wird: Prüfung, Notiz, Foto oder Unterschrift, und wer bei Verzug informiert wird.</value>
+  </data>
+  <data name="FeatureSetup.task-categories" xml:space="preserve">
+    <value>Prüfen Sie die vier Startkategorien und aktivieren Sie die Prüfung für Korrekturmaßnahmen.</value>
+  </data>
+  <data name="Feature.task-recurring" xml:space="preserve">
+    <value>Wiederkehrende Aufgaben</value>
+  </data>
+  <data name="FeaturePurpose.task-recurring" xml:space="preserve">
+    <value>Öffnen Sie dieselbe Aufgabe nach Zeitplan oder zu Beginn jeder Schicht eine Woche im Voraus, ohne dass jemand sie anlegt.</value>
+  </data>
+  <data name="FeatureSetup.task-recurring" xml:space="preserve">
+    <value>Erstellen Sie eine wiederkehrende Aufgabe für eine wöchentliche Wachenprüfung und wählen Sie, für wen sie ist.</value>
+  </data>
+  <data name="Feature.task-promote-work-order" xml:space="preserve">
+    <value>Aufgaben in Arbeitsaufträge umwandeln</value>
+  </data>
+  <data name="FeaturePurpose.task-promote-work-order" xml:space="preserve">
+    <value>Wenn sich eine Aufgabe als Reparatur herausstellt, übernehmen Sie sie mit ihren Angaben in die Wartung von Readiness Pro und behalten die Verknüpfung.</value>
+  </data>
+  <data name="FeatureSetup.task-promote-work-order" xml:space="preserve">
+    <value>Öffnen Sie mit Readiness Pro eine Aufgabe in der Übersicht und wählen Sie „In Arbeitsauftrag umwandeln“.</value>
+  </data>
+  <data name="Rule.tasks-overdue-unowned" xml:space="preserve">
+    <value>Überfällige Aufgaben ohne Zuständige</value>
+  </data>
+  <data name="RuleWhy.tasks-overdue-unowned" xml:space="preserve">
+    <value>Eine überfällige Aufgabe, die niemand übernommen hat oder deren Zuständige ausgeschieden sind, erledigt sich nicht von selbst.</value>
+  </data>
+  <data name="RuleNext.tasks-overdue-unowned" xml:space="preserve">
+    <value>Öffnen Sie die Übersicht, filtern Sie nach „Braucht Zuständige“ und weisen Sie sie neu zu.</value>
+  </data>
+  <data name="Rule.tasks-corrective-verification" xml:space="preserve">
+    <value>Korrekturmaßnahmen ohne Prüfung abgeschlossen</value>
+  </data>
+  <data name="RuleWhy.tasks-corrective-verification" xml:space="preserve">
+    <value>Aufgaben aus Prüfmängeln oder fehlgeschlagenen Checks nutzen eine Kategorie ohne Prüfung, sodass niemand anderes die Behebung kontrolliert.</value>
+  </data>
+  <data name="RuleNext.tasks-corrective-verification" xml:space="preserve">
+    <value>Aktivieren Sie für diese Kategorien „Prüfung erforderlich“.</value>
+  </data>
+  <data name="Feature.checklist-review-policy" xml:space="preserve">
+    <value>Prüfrichtlinie für Checklisten</value>
+  </data>
+  <data name="FeaturePurpose.checklist-review-policy" xml:space="preserve">
+    <value>Legen Sie fest, welche eingereichten Checklisten-Durchführungen eine Führungskraft prüft (nur nicht bestandene oder alle), wer prüft, bis wann und ob die Genehmigung signiert wird.</value>
+  </data>
+  <data name="FeatureSetup.checklist-review-policy" xml:space="preserve">
+    <value>Öffnen Sie eine Checkliste, legen Sie ihre Prüfrichtlinie fest und wählen Sie die prüfende Rolle, Gruppe oder Person.</value>
+  </data>
+  <data name="Feature.my-reviews" xml:space="preserve">
+    <value>Meine Prüfungen</value>
+  </data>
+  <data name="FeaturePurpose.my-reviews" xml:space="preserve">
+    <value>Ein Posteingang für alles, was auf Sie wartet: Checklisten-Durchführungen, Aufgabenverifizierung, Records-Prüfungen, abzuschließende Arbeitsaufträge, zu bewertende Schulungen, Schichtprotokolle und Genehmigungen.</value>
+  </data>
+  <data name="FeatureSetup.my-reviews" xml:space="preserve">
+    <value>Geben Sie Ihren Prüfenden einen Workforce-Pro-Platz und öffnen Sie dann Meine Prüfungen.</value>
+  </data>
+  <data name="Feature.review-batch-acknowledge" xml:space="preserve">
+    <value>Sammelbestätigung</value>
+  </data>
+  <data name="FeaturePurpose.review-batch-acknowledge" xml:space="preserve">
+    <value>Bestätigen Sie viele einwandfreie Checklisten-Durchführungen auf einmal; Durchführungen mit einem nicht bestandenen Punkt bleiben immer für eine Einzelprüfung.</value>
+  </data>
+  <data name="FeatureSetup.review-batch-acknowledge" xml:space="preserve">
+    <value>Wählen Sie in Meine Prüfungen die einwandfreien Durchführungen aus und bestätigen Sie sie gemeinsam.</value>
+  </data>
+  <data name="Feature.checklist-correction-runs" xml:space="preserve">
+    <value>Korrekturdurchführungen</value>
+  </data>
+  <data name="FeaturePurpose.checklist-correction-runs" xml:space="preserve">
+    <value>Geben Sie eine Durchführung mit einem Kommentar zurück, damit die einreichende Person sie in einer neuen, vorausgefüllten und mit dem Original verknüpften Durchführung korrigiert; das Original bleibt genau wie eingereicht.</value>
+  </data>
+  <data name="FeatureSetup.checklist-correction-runs" xml:space="preserve">
+    <value>Geben Sie eine Durchführung über ihr Prüffeld zurück; die einreichende Person startet die Korrektur aus der Benachrichtigung.</value>
+  </data>
+  <data name="Feature.shift-log-schedules" xml:space="preserve">
+    <value>Zeitpläne für Schichtprotokolle</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-schedules" xml:space="preserve">
+    <value>Öffnen Sie automatisch ein Schichtprotokoll für jeden Schichttag oder jeden Tag einer Gruppe, mit der Besatzung aus dem Dienstplan.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-schedules" xml:space="preserve">
+    <value>Fügen Sie einen Schichtprotokoll-Zeitplan für eine Schicht und Gruppe oder einen täglichen hinzu und schalten Sie Workforce.ShiftLog ein.</value>
+  </data>
+  <data name="Feature.shift-log-handover" xml:space="preserve">
+    <value>Schichtübergabe im Protokoll</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-handover" xml:space="preserve">
+    <value>Die abgehende Besatzung zeichnet die Übergabe mit den übernommenen offenen Aufgaben ab, und die ankommende Besatzung bestätigt sie.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-handover" xml:space="preserve">
+    <value>Öffnen Sie am Schichtende das Protokoll, prüfen Sie die Übergabe und zeichnen Sie sie ab.</value>
+  </data>
+  <data name="Feature.shift-log-digest" xml:space="preserve">
+    <value>Aktivitätsübersicht des Schichtprotokolls</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-digest" xml:space="preserve">
+    <value>Sehen Sie die Einsätze, Statuswechsel der Einheiten, Prüfungen, Aufgaben, Schulungen und Arbeitsaufträge der Schicht im Protokoll gezählt, eingefroren beim Abschluss.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
+    <value>Öffnen Sie ein laufendes Schichtprotokoll, um seine Übersicht zu sehen; schließen Sie es am Schichtende ab.</value>
+  </data>
 </root>

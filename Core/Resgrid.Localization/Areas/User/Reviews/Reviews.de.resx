@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Acknowledge" xml:space="preserve"><value>Zur Kenntnis nehmen</value></data>
+  <data name="AcknowledgeSelected" xml:space="preserve"><value>Ausgewählte zur Kenntnis nehmen</value></data>
+  <data name="Action1" xml:space="preserve"><value>Prüfung angefordert</value></data>
+  <data name="Action2" xml:space="preserve"><value>Zur Kenntnis genommen</value></data>
+  <data name="Action3" xml:space="preserve"><value>Zur Korrektur zurückgegeben</value></data>
+  <data name="Action4" xml:space="preserve"><value>Freigegeben</value></data>
+  <data name="Action5" xml:space="preserve"><value>Erinnerung gesendet</value></data>
+  <data name="Action6" xml:space="preserve"><value>Eskaliert</value></data>
+  <data name="Action7" xml:space="preserve"><value>Korrekturdurchlauf eingereicht</value></data>
+  <data name="Action8" xml:space="preserve"><value>Überfällig</value></data>
+  <data name="AllowSubmitterHelp" xml:space="preserve"><value>Standardmäßig aus: Ein Durchlauf wird von jemand anderem als der einreichenden Person geprüft.</value></data>
+  <data name="AllowSubmitterLabel" xml:space="preserve"><value>Die einreichende Person darf ihren eigenen Durchlauf prüfen</value></data>
+  <data name="Approve" xml:space="preserve"><value>Freigeben</value></data>
+  <data name="ApproveNeedsSignature" xml:space="preserve"><value>Diese Checkliste verlangt eine Freigabesignatur: Signieren Sie zuerst und geben Sie dann mit der erhaltenen Signatur frei.</value></data>
+  <data name="BackToMyReviews" xml:space="preserve"><value>Zurück zu meinen Prüfungen</value></data>
+  <data name="BatchAcknowledged" xml:space="preserve"><value>{0} Durchläufe zur Kenntnis genommen.</value></data>
+  <data name="BatchSkippedHint" xml:space="preserve"><value>Durchläufe mit einem nicht bestandenen Punkt werden einzeln auf ihrer eigenen Seite geprüft.</value></data>
+  <data name="ColActions" xml:space="preserve"><value>Aktionen</value></data>
+  <data name="ColDue" xml:space="preserve"><value>Fällig</value></data>
+  <data name="ColItem" xml:space="preserve"><value>Eintrag</value></data>
+  <data name="ColSelect" xml:space="preserve"><value>Auswählen</value></data>
+  <data name="ColSubmitted" xml:space="preserve"><value>Eingereicht</value></data>
+  <data name="ColSubmittedBy" xml:space="preserve"><value>Eingereicht von</value></data>
+  <data name="ColWhat" xml:space="preserve"><value>Was</value></data>
+  <data name="ColWhen" xml:space="preserve"><value>Wann</value></data>
+  <data name="ColWho" xml:space="preserve"><value>Wer</value></data>
+  <data name="ContinueCorrection" xml:space="preserve"><value>Korrekturdurchlauf fortsetzen</value></data>
+  <data name="CorrectionRun" xml:space="preserve"><value>Korrekturdurchlauf</value></data>
+  <data name="CorrectsRun" xml:space="preserve"><value>Korrigiert</value></data>
+  <data name="DueMinutesHelp" xml:space="preserve"><value>0 bedeutet keine Frist. Eine überfällige Prüfung wird markiert und die prüfenden Personen werden einmal benachrichtigt.</value></data>
+  <data name="DueMinutesLabel" xml:space="preserve"><value>Prüfung fällig innerhalb von (Minuten)</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Prüfung fällig</value></data>
+  <data name="EmptyLane" xml:space="preserve"><value>Hier wartet nichts.</value></data>
+  <data name="FailedItems" xml:space="preserve"><value>{0} nicht bestanden</value></data>
+  <data name="FailedItemsLabel" xml:space="preserve"><value>Nicht bestandene Punkte</value></data>
+  <data name="FormerMember" xml:space="preserve"><value>Ehemaliges Mitglied</value></data>
+  <data name="GroupAdminsOf" xml:space="preserve"><value>Administratoren von {0}</value></data>
+  <data name="Lane1" xml:space="preserve"><value>Checklistendurchläufe</value></data>
+  <data name="Lane2" xml:space="preserve"><value>Aufgabenverifizierung</value></data>
+  <data name="Lane3" xml:space="preserve"><value>Berichtsprüfungen</value></data>
+  <data name="Lane4" xml:space="preserve"><value>Arbeitsaufträge zum Abschließen</value></data>
+  <data name="Lane5" xml:space="preserve"><value>Schulungseinreichungen</value></data>
+  <data name="Lane6" xml:space="preserve"><value>Schichtprotokolle</value></data>
+  <data name="Lane7" xml:space="preserve"><value>Tauschfreigaben</value></data>
+  <data name="Lane8" xml:space="preserve"><value>Freigabeanfragen</value></data>
+  <data name="LaneHelp1" xml:space="preserve"><value>Eingereichte Checklistendurchläufe, die auf Ihre Prüfung warten. Fehlerfreie Durchläufe können gemeinsam zur Kenntnis genommen werden; ein Durchlauf mit einem nicht bestandenen Punkt wird auf seiner eigenen Seite geprüft.</value></data>
+  <data name="LaneHelp2" xml:space="preserve"><value>Erledigte Aufgaben in Kategorien, die eine Verifizierung verlangen.</value></data>
+  <data name="LaneHelp3" xml:space="preserve"><value>Berichte, die Ihnen zur Prüfung vorgelegt wurden.</value></data>
+  <data name="LaneHelp4" xml:space="preserve"><value>Erledigte Arbeitsaufträge, die Sie abschließen können.</value></data>
+  <data name="LaneHelp5" xml:space="preserve"><value>Schulungsstunden zum Prüfen und Prüfungsversuche zum Bewerten.</value></data>
+  <data name="LaneHelp6" xml:space="preserve"><value>Abgeschlossene Schichtprotokolle zum Lesen.</value></data>
+  <data name="LaneHelp7" xml:space="preserve"><value>Schichttausche, die auf Ihre Freigabe warten.</value></data>
+  <data name="LaneHelp8" xml:space="preserve"><value>Freigabeschritte, die auf Sie warten.</value></data>
+  <data name="ManageSeats" xml:space="preserve"><value>Workforce-Pro-Plätze verwalten</value></data>
+  <data name="MyReviews" xml:space="preserve"><value>Meine Prüfungen</value></data>
+  <data name="MyReviewsSubtitle" xml:space="preserve"><value>Alles, was auf Ihre Prüfung oder Freigabe wartet, jeweils mit einem Link zur Seite, auf der es bearbeitet wird.</value></data>
+  <data name="NoDueDate" xml:space="preserve"><value>Kein Fälligkeitsdatum</value></data>
+  <data name="NoLanes" xml:space="preserve"><value>Nichts wartet auf Ihre Prüfung.</value></data>
+  <data name="Note" xml:space="preserve"><value>Kommentar</value></data>
+  <data name="NoteHelp" xml:space="preserve"><value>Optional beim Zur-Kenntnis-Nehmen oder Freigeben; zum Zurückgeben erforderlich. Die einreichende Person sieht ihn.</value></data>
+  <data name="NothingAcknowledged" xml:space="preserve"><value>Kein Durchlauf wurde zur Kenntnis genommen: Durchläufe mit einem nicht bestandenen Punkt und solche, die Sie nicht prüfen dürfen, werden übersprungen.</value></data>
+  <data name="Open" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="Overdue" xml:space="preserve"><value>Überfällig</value></data>
+  <data name="PanelTitle" xml:space="preserve"><value>Prüfung durch Vorgesetzte</value></data>
+  <data name="Policy0" xml:space="preserve"><value>Keine Prüfung</value></data>
+  <data name="Policy1" xml:space="preserve"><value>Durchläufe mit einem nicht bestandenen Punkt</value></data>
+  <data name="Policy2" xml:space="preserve"><value>Jeder Durchlauf</value></data>
+  <data name="PolicyHelp" xml:space="preserve"><value>Prüfung durch Vorgesetzte (Workforce Pro): Legen Sie fest, welche eingereichten Durchläufe geprüft werden und von wem. Eine Änderung gilt für danach eingereichte Durchläufe; die Checkliste muss dafür nicht erneut veröffentlicht werden.</value></data>
+  <data name="PolicyLabel" xml:space="preserve"><value>Prüfung</value></data>
+  <data name="PolicyReadOnly" xml:space="preserve"><value>Zum Ändern der Prüfregel brauchen Sie Workforce Pro und einen eigenen Workforce-Pro-Platz.</value></data>
+  <data name="PolicySaved" xml:space="preserve"><value>Prüfregel gespeichert.</value></data>
+  <data name="PolicyTitle" xml:space="preserve"><value>Prüfregel</value></data>
+  <data name="ProtectedNote" xml:space="preserve"><value>Geschützt</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Workforce Pro ist abgelaufen: Die Prüfung durch Vorgesetzte ist schreibgeschützt. Prüfungen lassen sich weiterhin öffnen und lesen; nichts kann geprüft oder geändert werden.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Workforce Pro erforderlich.</value></data>
+  <data name="Redacted" xml:space="preserve"><value>Kommentare sind geschützt: Entsperren Sie geschützte Daten, um sie zu lesen.</value></data>
+  <data name="Return" xml:space="preserve"><value>Zur Korrektur zurückgeben</value></data>
+  <data name="ReviewRecorded" xml:space="preserve"><value>Prüfung gespeichert.</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Geprüft von</value></data>
+  <data name="Reviewer" xml:space="preserve"><value>Prüfende Person</value></data>
+  <data name="ReviewerChoose" xml:space="preserve"><value>Prüfende Person wählen</value></data>
+  <data name="ReviewerGroups" xml:space="preserve"><value>Gruppenadministratoren</value></data>
+  <data name="ReviewerKind1" xml:space="preserve"><value>Rolle: {0}</value></data>
+  <data name="ReviewerKind2" xml:space="preserve"><value>Administratoren von {0}</value></data>
+  <data name="ReviewerKind3" xml:space="preserve"><value>{0}</value></data>
+  <data name="ReviewerKind4" xml:space="preserve"><value>Truppführung: {0}</value></data>
+  <data name="ReviewerPeople" xml:space="preserve"><value>Personen</value></data>
+  <data name="ReviewerRoles" xml:space="preserve"><value>Rollen</value></data>
+  <data name="ReviewerUnavailable" xml:space="preserve"><value>Nicht mehr verfügbar</value></data>
+  <data name="RunReturned" xml:space="preserve"><value>Durchlauf zur Korrektur zurückgegeben. Die einreichende Person wurde benachrichtigt.</value></data>
+  <data name="SavePolicy" xml:space="preserve"><value>Prüfregel speichern</value></data>
+  <data name="SeatMissing" xml:space="preserve"><value>Sie haben keinen Workforce-Pro-Platz, daher werden Checklistenprüfungen und Aufgabenverifizierungen hier nicht angezeigt. Bitten Sie eine Administratorin oder einen Administrator, Workforce Pro für Sie einzuschalten.</value></data>
+  <data name="SeatNeeded" xml:space="preserve"><value>Zum Prüfen brauchen Sie einen eigenen Workforce-Pro-Platz.</value></data>
+  <data name="SelectRow" xml:space="preserve"><value>{0} auswählen</value></data>
+  <data name="SeparationNote" xml:space="preserve"><value>Sie haben diesen Durchlauf eingereicht, daher prüft ihn jemand anderes.</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Alle anzeigen</value></data>
+  <data name="ShowAllGrading" xml:space="preserve"><value>Alle zu bewertenden Prüfungen anzeigen</value></data>
+  <data name="ShowAllTrainingHours" xml:space="preserve"><value>Alle Schulungsstunden anzeigen</value></data>
+  <data name="ShowingFirst" xml:space="preserve"><value>{0} von {1} angezeigt.</value></data>
+  <data name="SignatureLabel" xml:space="preserve"><value>Freigabesignatur</value></data>
+  <data name="SignatureLevel0" xml:space="preserve"><value>Keine</value></data>
+  <data name="SignatureLevel1" xml:space="preserve"><value>Bestätigung (L1)</value></data>
+  <data name="SignatureLevel2" xml:space="preserve"><value>Erneute Anmeldung (L2)</value></data>
+  <data name="SignatureReference" xml:space="preserve"><value>Signatur</value></data>
+  <data name="StartCorrection" xml:space="preserve"><value>Korrekturdurchlauf starten</value></data>
+  <data name="StartCorrectionHelp" xml:space="preserve"><value>Dieser Durchlauf wurde zur Korrektur zurückgegeben. Starten Sie einen Korrekturdurchlauf: Er öffnet sich mit Ihren Antworten, und beide Durchläufe bleiben verknüpft. Dieser Durchlauf und seine Antworten ändern sich nicht.</value></data>
+  <data name="State1" xml:space="preserve"><value>Wartet auf Prüfung</value></data>
+  <data name="State2" xml:space="preserve"><value>Zur Kenntnis genommen</value></data>
+  <data name="State3" xml:space="preserve"><value>Zur Korrektur zurückgegeben</value></data>
+  <data name="State4" xml:space="preserve"><value>Freigegeben</value></data>
+  <data name="System" xml:space="preserve"><value>Resgrid</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Prüfverlauf</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Zusatzmodul Workforce Pro ansehen</value></data>
+  <data name="ViewRun" xml:space="preserve"><value>Durchlauf öffnen</value></data>
+  <data name="WorkforceProHelp" xml:space="preserve"><value>Die Prüfung durch Vorgesetzte ist Teil des Zusatzmoduls Workforce Pro.</value></data>
+  <data name="NotifyChecklistFallback" xml:space="preserve"><value>Checkliste</value></data>
+  <data name="NotifyOverdueTitle" xml:space="preserve"><value>Checklistenprüfung überfällig: {0}</value></data>
+  <data name="NotifyRequestedTitle" xml:space="preserve"><value>Checklistendurchlauf zur Prüfung: {0}</value></data>
+  <data name="NotifyReturnedTitle" xml:space="preserve"><value>Checklistendurchlauf zur Korrektur zurückgegeben: {0}</value></data>
+  <data name="ErrorChecklistNotFound" xml:space="preserve"><value>Die Checkliste wurde nicht gefunden.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Jemand hat diese Prüfung geändert. Laden Sie neu und versuchen Sie es erneut.</value></data>
+  <data name="ErrorCorrectionUnavailable" xml:space="preserve"><value>Der Korrekturdurchlauf konnte nicht gestartet werden. Die Checkliste wurde möglicherweise außer Betrieb genommen.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Die Anfrage konnte nicht abgeschlossen werden.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Einige Werte sind ungültig.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Sie sind kein aktives Mitglied dieser Abteilung.</value></data>
+  <data name="ErrorNoteRequired" xml:space="preserve"><value>Zum Zurückgeben eines Durchlaufs ist ein Kommentar erforderlich.</value></data>
+  <data name="ErrorNothingSelected" xml:space="preserve"><value>Wählen Sie mindestens einen Durchlauf aus.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Sie sind hierfür keine prüfende Person.</value></data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve"><value>Entsperren Sie geschützte Daten, um einen Kommentar zu speichern.</value></data>
+  <data name="ErrorReviewClosed" xml:space="preserve"><value>Dieser Durchlauf wurde bereits geprüft.</value></data>
+  <data name="ErrorReviewNotFound" xml:space="preserve"><value>Die Prüfung wurde nicht gefunden.</value></data>
+  <data name="ErrorReviewNotReturned" xml:space="preserve"><value>Dieser Durchlauf wurde nicht zur Korrektur zurückgegeben.</value></data>
+  <data name="ErrorReviewerNotFound" xml:space="preserve"><value>Wählen Sie eine prüfende Person aus dieser Abteilung.</value></data>
+  <data name="ErrorReviewerNotSupported" xml:space="preserve"><value>Truppführungen als prüfende Personen sind noch nicht verfügbar.</value></data>
+  <data name="ErrorReviewsUnavailable" xml:space="preserve"><value>Die Prüfung durch Vorgesetzte ist nicht verfügbar.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Dafür brauchen Sie einen eigenen Workforce-Pro-Platz.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Sie haben diesen Durchlauf eingereicht, daher muss ihn jemand anderes prüfen.</value></data>
+  <data name="ErrorSignatureInvalid" xml:space="preserve"><value>Die Signatur passt nicht zu dieser Prüfung.</value></data>
+  <data name="ErrorSignatureRequired" xml:space="preserve"><value>Diese Checkliste verlangt eine Freigabesignatur: Signieren Sie vor dem Freigeben.</value></data>
+  <data name="ErrorSignatureUnavailable" xml:space="preserve"><value>Freigabesignaturen sind noch nicht verfügbar.</value></data>
+  <data name="ErrorSubmitterOnly" xml:space="preserve"><value>Nur die Person, die den Durchlauf eingereicht hat, kann seine Korrektur starten.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Der Kommentar ist zu lang.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>Wählen Sie höchstens 200 Durchläufe auf einmal aus.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Dafür ist Workforce Pro erforderlich.</value></data>
+  <data name="ApprovalStatement" xml:space="preserve">
+    <value>Ich habe diese Checklisten-Durchführung geprüft und genehmige sie wie eingereicht.</value>
+  </data>
+  <data name="ApprovalSignatureAttestHelp" xml:space="preserve">
+    <value>Mit der Genehmigung wird die Prüfung mit Ihrem Konto signiert.</value>
+  </data>
+  <data name="ApprovalSignatureStepUpHelp" xml:space="preserve">
+    <value>Sie werden gebeten, Ihre Identität zu bestätigen, bevor die Genehmigung signiert wird.</value>
+  </data>
+  <data name="SignAndApprove" xml:space="preserve">
+    <value>Signieren und genehmigen</value>
+  </data>
+  <data name="ErrorSignatureStepUpRequired" xml:space="preserve">
+    <value>Bestätigen Sie Ihre Identität erneut, um diese Genehmigung zu signieren.</value>
+  </data>
+  <data name="ErrorSignatureRefused" xml:space="preserve">
+    <value>Die Signatur konnte nicht gespeichert werden. Versuchen Sie es erneut.</value>
+  </data>
+</root>

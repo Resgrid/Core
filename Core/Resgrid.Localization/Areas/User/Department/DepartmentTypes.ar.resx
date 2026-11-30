@@ -426,4 +426,7 @@
   <data name="CallPriorityMeaning.Emergency" xml:space="preserve">
     <value>طارئة</value>
   </data>
+  <data name="CallTypeInUseByCommands" xml:space="preserve">
+    <value>لا يمكن حذف {0} لأن تعريفات القيادة التالية تستخدمه: {1}. غيّر نوع البلاغ فيها أو احذفها أولاً، ثم احذف نوع البلاغ مرة أخرى.</value>
+  </data>
 </root>

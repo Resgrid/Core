@@ -1,0 +1,64 @@
+@using Resgrid.Web.Areas.User.Models.Reviews
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Reviews.Reviews> localizer
+@*
+    Heading and banners of the Reviews pages (Workforce Pro SM11, shifts plan §11.5). ViewData["Title"] heading, ViewData["Subtitle"]
+    optional. The read-only banner shows after a lapse; the seat note when the add-on is licensed but the member holds no seat (the
+    Workforce Pro lanes are hidden, the other modules' lanes stay).
+*@
+@{
+    var shell = ViewData["ReviewShell"] as ReviewShellView ?? new ReviewShellView();
+    var moduleName = localizer["MyReviews"].Value;
+    var title = (string)ViewData["Title"] ?? moduleName;
+    var subtitle = (string)ViewData["Subtitle"];
+}
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            @if (title == moduleName)
+            {
+                <li class="active"><strong>@moduleName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="Reviews" asp-action="Index" asp-route-area="User">@moduleName</a></li>
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <small class="text-muted">@subtitle</small>
+        }
+    </div>
+    @await Html.PartialAsync("_WorkspaceHeaderActions")
+</div>
+@if (shell.ReadOnly)
+{
+    <div class="alert alert-warning m-t-sm" role="status" id="reviews-read-only">
+        <strong><i class="fa fa-lock" aria-hidden="true"></i> @localizer["ReadOnlyTitle"]</strong>
+        @localizer["ReadOnly"]
+        @if (shell.IsDepartmentAdmin)
+        {
+            <a asp-controller="WorkforceProBilling" asp-action="Index" asp-route-area="User">@localizer["ViewAddon"]</a>
+        }
+    </div>
+}
+@if (shell.SeatMissing)
+{
+    <div class="alert alert-info m-t-sm" role="status" id="reviews-seat-missing">
+        <i class="fa fa-id-badge" aria-hidden="true"></i> @localizer["SeatMissing"]
+        @if (shell.IsDepartmentAdmin)
+        {
+            <a asp-controller="WorkforceProSeats" asp-action="Index" asp-route-area="User">@localizer["ManageSeats"]</a>
+        }
+    </div>
+}
+@if (!string.IsNullOrEmpty(shell.Message))
+{
+    <div class="alert alert-success m-t-sm" role="status"><i class="fa fa-check" aria-hidden="true"></i> @shell.Message</div>
+}
+@if (!string.IsNullOrEmpty(shell.Error))
+{
+    <div class="alert alert-danger m-t-sm" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @shell.Error</div>
+}

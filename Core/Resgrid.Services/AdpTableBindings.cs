@@ -609,6 +609,11 @@ namespace Resgrid.Services
 					with { Discriminator = new AdpRowDiscriminator("SubjectKind", Resgrid.Model.ContentProtectedFields.RecordsSignatureSubjectKinds, OnParent: true) });
 			bindings.AddRange(Resgrid.Model.WorkOrders.WorkOrderTables.All.Values.Where(Resgrid.Model.WorkOrders.WorkOrderTables.ProtectedContent.Contains).Select(table =>
 				AdpTableBinding.Direct(table, "Id", false, "DepartmentId", table == "WorkOrderFiles" ? new[] { Text(table, "Content"), Binary(table, "Data") } : new[] { Text(table, Resgrid.Model.WorkOrders.WorkOrderTables.SealedColumn(table)) }) with { ProtectedMarkerColumn = "IsProtected" }));
+			// Workforce Pro SM10 tasks (catalog 40, M0428): the task and timeline Content, keyed by the GUID text id; the IsProtected marker says
+			// whether a row's Content is sealed.
+			bindings.AddRange(Resgrid.Model.DepartmentTasks.WorkforceTables.All.Values.Where(Resgrid.Model.DepartmentTasks.WorkforceTables.ProtectedContent.Contains).Select(table =>
+				AdpTableBinding.Direct(table, "Id", false, "DepartmentId", table == "DepartmentTaskFiles" ? new[] { Text(table, "Content"), Binary(table, "Data") } : new[] { Text(table, "Content") })
+					with { ProtectedMarkerColumn = "IsProtected" }));
 			// Inventory transactions use their stable GUID public Id for field AAD, independently of the bigint EntryId ledger key.
 			bindings.AddRange(Resgrid.Model.Inventories.InventoryTables.All.Values.Where(Resgrid.Model.Inventories.InventoryTables.ProtectedContent.Contains).Select(table =>
 				AdpTableBinding.Direct(table, "Id", false, "DepartmentId", new[] { Text(table, Resgrid.Model.Inventories.InventoryTables.SealedColumn(table)) }) with { ProtectedMarkerColumn = "IsProtected" }));

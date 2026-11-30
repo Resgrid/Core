@@ -746,4 +746,37 @@
   <data name="TemplateBasis" xml:space="preserve">
     <value>Supports record keeping for: {0}</value>
   </data>
+  <data name="CreateTaskOnFail" xml:space="preserve">
+    <value>Open a Workforce Pro task on failure</value>
+  </data>
+  <data name="TaskCategory" xml:space="preserve">
+    <value>Task category</value>
+  </data>
+  <data name="TaskCategoryNone" xml:space="preserve">
+    <value>No category</value>
+  </data>
+  <data name="TaskCategoryUnavailable" xml:space="preserve">
+    <value>No longer available</value>
+  </data>
+  <data name="TaskAudience" xml:space="preserve">
+    <value>Task for</value>
+  </data>
+  <data name="TaskAudienceSubmitter" xml:space="preserve">
+    <value>The member who submitted the run</value>
+  </data>
+  <data name="TaskAudienceChecklistAssignee" xml:space="preserve">
+    <value>The checklist's assignee</value>
+  </data>
+  <data name="TaskAudienceRole" xml:space="preserve">
+    <value>A role</value>
+  </data>
+  <data name="TaskAudienceRoleId" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="TaskFailureHelp" xml:space="preserve">
+    <value>A failed answer opens one task, with the answer's note as its private description, while Workforce Pro is active. Nothing is opened for runs submitted without it.</value>
+  </data>
+  <data name="TaskAudienceRoleRequired" xml:space="preserve">
+    <value>Choose the role the task is for.</value>
+  </data>
 </root>

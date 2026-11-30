@@ -1,0 +1,55 @@
+@model Resgrid.WebCore.Models.SealCertificateView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Signatures.Signatures> signatureText
+@*
+    Public "trust Resgrid document seals" page: this site's seal certificate (public part) and how to trust it in Adobe
+    Acrobat / Reader. Only the seal certificate is offered, never the Resgrid root (see SealCertificateController).
+*@
+@{
+    Layout = "_RecoveryLayout";
+    ViewData["Title"] = signatureText["SealTrustTitle"].Value;
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+}
+<div class="panel panel-default" style="margin-top: 20px;">
+    <div class="panel-body" style="padding: 30px;">
+        <h1 style="margin-top: 0; font-size: 26px;">@signatureText["SealTrustTitle"]</h1>
+        @if (!Model.Configured)
+        {
+            <div class="alert alert-info" role="status"><i class="fa fa-info-circle" aria-hidden="true"></i> @signatureText["SealTrustNotConfigured"]</div>
+        }
+        else
+        {
+            <p>@signatureText["SealTrustIntro"]</p>
+
+            <h2 style="font-size: 20px;">@signatureText["SealTrustCertificateHeading"]</h2>
+            <dl class="dl-horizontal" style="margin-bottom: 15px;">
+                <dt>@signatureText["SealTrustName"]</dt>
+                <dd>@Model.SubjectName</dd>
+                <dt>@signatureText["SealTrustIssuer"]</dt>
+                <dd>@Model.IssuerName</dd>
+                <dt>@signatureText["SealTrustValidFrom"]</dt>
+                <dd>@Model.NotBeforeUtc.ToString("D", culture)</dd>
+                <dt>@signatureText["SealTrustValidUntil"]</dt>
+                <dd>@Model.NotAfterUtc.ToString("D", culture)</dd>
+                <dt>@signatureText["SealTrustFingerprint"]</dt>
+                <dd><code id="seal-fingerprint" style="word-break: break-all; white-space: normal;">@Model.Sha256Fingerprint</code></dd>
+            </dl>
+            <p>
+                <a class="btn btn-primary" href="@Url.Action("Certificate", "SealCertificate")" download="@Resgrid.Web.Controllers.SealCertificateController.DownloadFileName">
+                    <i class="fa fa-download" aria-hidden="true"></i> @signatureText["SealTrustDownload"]
+                </a>
+            </p>
+
+            <h2 style="font-size: 20px;">@signatureText["SealTrustStepsHeading"]</h2>
+            <ol>
+                <li>@signatureText["SealTrustStep1"]</li>
+                <li>@signatureText["SealTrustStep2"]</li>
+                <li>@signatureText["SealTrustStep3"]</li>
+                <li>@signatureText["SealTrustStep4"]</li>
+                <li>@signatureText["SealTrustStep5"]</li>
+                <li>@signatureText["SealTrustStep6"]</li>
+            </ol>
+            <p class="text-muted small">@signatureText["SealTrustScope"]</p>
+            <p class="text-muted small">@signatureText["SealTrustMeaning"]</p>
+        }
+    </div>
+</div>

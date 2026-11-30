@@ -368,4 +368,7 @@
   <data name="CallPriorityMeaning.Emergency" xml:space="preserve">
     <value>Emergenza</value>
   </data>
+  <data name="CallTypeInUseByCommands" xml:space="preserve">
+    <value>{0} non può essere eliminato perché queste definizioni di comando lo usano: {1}. Cambia prima il loro tipo di chiamata o eliminale, poi elimina di nuovo il tipo di chiamata.</value>
+  </data>
 </root>

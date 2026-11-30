@@ -99,7 +99,8 @@ namespace Resgrid.Services
 			return department != null && string.Equals(department.ManagingUserId, userId, StringComparison.OrdinalIgnoreCase);
 		}
 
-		public async Task<WorkforceProSeatChangeResult> SetSeatAsync(int departmentId, string userId, bool enabled, string actingUserId, CancellationToken cancellationToken = default)
+		public async Task<WorkforceProSeatChangeResult> SetSeatAsync(int departmentId, string userId, bool enabled, string actingUserId, AuditOrigin origin = null,
+			CancellationToken cancellationToken = default)
 		{
 			if (departmentId <= 0 || string.IsNullOrWhiteSpace(userId))
 				return new WorkforceProSeatChangeResult { Outcome = WorkforceProSeatOutcomes.NotOffered };
@@ -121,9 +122,12 @@ namespace Resgrid.Services
 				// Only the seat row goes: the member's wellness records are untouched (read-only from now on).
 				await _seats.RemoveAsync(departmentId, new[] { userId }, cancellationToken);
 				_access.Invalidate(departmentId);
-				Audit(departmentId, actingUserId, new { enabled = true, userId }, new { enabled = false, userId });
+				var heldBy = held[0].UserId ?? userId;
+				Audit(departmentId, actingUserId, heldBy, new { enabled = true, userId = heldBy }, new { enabled = false, userId = heldBy }, origin);
 				var remaining = rows.Where(r => !string.Equals(r.UserId, userId, StringComparison.OrdinalIgnoreCase)).ToList();
-				return new WorkforceProSeatChangeResult { Outcome = WorkforceProSeatOutcomes.Disabled, Summary = Summarize(access, remaining, active) };
+				var disabled = Summarize(access, remaining, active);
+				PublishSeatsChanged(departmentId, actingUserId, 0, 1, disabled);
+				return new WorkforceProSeatChangeResult { Outcome = WorkforceProSeatOutcomes.Disabled, Summary = disabled };
 			}
 
 			// Only an active member can hold a seat; the membership is read fresh, not from the cached roster.
@@ -151,21 +155,47 @@ namespace Resgrid.Services
 			var seat = new WorkforceProSeat { DepartmentId = departmentId, UserId = member.UserId, EnabledOn = DateTime.UtcNow, EnabledByUserId = actingUserId };
 			await _seats.AddAsync(seat, cancellationToken);
 			_access.Invalidate(departmentId);
-			Audit(departmentId, actingUserId, new { enabled = false, userId = member.UserId }, new { enabled = true, userId = member.UserId });
+			Audit(departmentId, actingUserId, member.UserId, new { enabled = false, userId = member.UserId }, new { enabled = true, userId = member.UserId }, origin);
 			rows.Add(seat);
-			return new WorkforceProSeatChangeResult { Outcome = WorkforceProSeatOutcomes.Enabled, Summary = Summarize(access, rows, active) };
+			var enabledSummary = Summarize(access, rows, active);
+			PublishSeatsChanged(departmentId, actingUserId, 1, 0, enabledSummary);
+			return new WorkforceProSeatChangeResult { Outcome = WorkforceProSeatOutcomes.Enabled, Summary = enabledSummary };
 		}
 
-		private void Audit(int departmentId, string userId, object before, object after)
+		/// <summary>The audit row: the acting admin, the member whose seat changed as the subject, and where the request came from.</summary>
+		private void Audit(int departmentId, string userId, string memberUserId, object before, object after, AuditOrigin origin)
 		{
 			_events?.SendMessage(new AuditEvent
 			{
 				DepartmentId = departmentId,
 				UserId = userId,
+				TargetUserId = memberUserId,
 				Type = AuditLogTypes.WorkforceProSeatsChanged,
 				Before = JsonConvert.SerializeObject(before),
 				After = JsonConvert.SerializeObject(after),
+				IpAddress = origin?.IpAddress,
+				UserAgent = origin?.UserAgent,
+				ServerName = Environment.MachineName,
 				Successful = true
+			});
+		}
+
+		/// <summary>
+		/// Family F15 (trigger 315, shifts plan §12.2): after the seat change is stored. Counts only, never who: the member is not in the
+		/// payload, only the admin who changed it. Raised in every add-on state (the admin family is exempt from the licensed-only rule).
+		/// </summary>
+		private void PublishSeatsChanged(int departmentId, string actingUserId, int added, int removed, WorkforceProSeatSummary summary)
+		{
+			ContentWorkflowContext.Publish(_events, new WorkforceProAdminWorkflowEvent
+			{
+				DepartmentId = departmentId,
+				Change = WorkforceProAdminWorkflowChanges.SeatsChanged,
+				SeatsAdded = added,
+				SeatsRemoved = removed,
+				EnabledSeats = summary?.EnabledSeats,
+				Packs = summary?.PurchasedPacks ?? 0,
+				UserId = actingUserId,
+				OccurredOn = DateTime.UtcNow
 			});
 		}
 	}

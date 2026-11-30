@@ -41,4 +41,17 @@ namespace Resgrid.Model.Services
 		/// <summary>The canonical artifact of a certification verification (holder, type and dates; never protected text or bytes).</summary>
 		string CertificationArtifactSha256(PersonnelCertification certification);
 	}
+
+	/// <summary>
+	/// A module's recomputation of a signed artifact from its subject as stored now, for subject kinds the signing layer cannot resolve itself
+	/// (text ids such as a Workforce Pro task's or a checklist review's GUID). Registered per kind beside the module; <see cref="ISignatureService"/>
+	/// asks it when verifying, so the layer never depends on the module's types.
+	/// </summary>
+	public interface ISignatureArtifactSource
+	{
+		SignatureSubjectKinds Kind { get; }
+
+		/// <summary>The artifact's SHA-256 (lower-case hex) recomputed from the stored subject; null when the subject is gone.</summary>
+		Task<string> CurrentHashAsync(SignatureRecord record);
+	}
 }

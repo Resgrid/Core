@@ -427,6 +427,13 @@ Manage Fire Protection. Allows running fire protection impairments (authorize, t
 
 Record Inventory Usage. Allows recording consumables used from a location the member can reach (a consumption), on the web or in the Resgrid app, for example gloves and absorbent used on a spill call. Adjust inventory also covers it. Controlled substances keep their own permission and witness. With no saved rule every member may.
 
+<a id="permission-managetasks"></a>
+## Manage Tasks
+
+Manage Tasks. Allows creating tasks for others, reassigning, cancelling or reopening others' tasks, verifying completed tasks and running the task board. Part of Workforce Pro: the member also needs a Workforce Pro seat. Members create tasks for themselves and claim, start and complete tasks given to them without it. With no saved rule department and group admins may; with the group lock a group admin manages only their own groups' tasks.
+
+Default: No permission row: department and group admins. Source: PermissionTypes.ManageTasks.
+
 <a id="setting-contentsetsettings"></a>
 ## Set update time
 

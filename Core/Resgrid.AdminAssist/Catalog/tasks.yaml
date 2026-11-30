@@ -1,0 +1,231 @@
+{
+  "Version": "2026.09.25.2",
+  "Areas": [],
+  "Settings": [],
+  "Capabilities": [
+    {
+      "Id": "tasks",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.tasks",
+      "PurposeKey": "FeaturePurpose.tasks",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.tasks",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "Tasks",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Tasks"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/tasks/"
+    },
+    {
+      "Id": "task-board",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.task-board",
+      "PurposeKey": "FeaturePurpose.task-board",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.task-board",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "Tasks",
+        "Action": "Board"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Tasks"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        },
+        {
+          "Kind": "permission",
+          "Id": "ManageTasks"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [
+        "tasks-overdue-unowned"
+      ],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/tasks/#board"
+    },
+    {
+      "Id": "task-categories",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.task-categories",
+      "PurposeKey": "FeaturePurpose.task-categories",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.task-categories",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "Tasks",
+        "Action": "Categories"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Tasks"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [
+        "tasks-corrective-verification"
+      ],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/tasks/#categories"
+    },
+    {
+      "Id": "task-recurring",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.task-recurring",
+      "PurposeKey": "FeaturePurpose.task-recurring",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.task-recurring",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "Tasks",
+        "Action": "Recurring"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Tasks"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        },
+        {
+          "Kind": "permission",
+          "Id": "ManageTasks"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/tasks/#recurring-tasks"
+    },
+    {
+      "Id": "task-promote-work-order",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.task-promote-work-order",
+      "PurposeKey": "FeaturePurpose.task-promote-work-order",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.task-promote-work-order",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "Tasks",
+        "Action": "Board"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Tasks"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        },
+        {
+          "Kind": "addon",
+          "Id": "ReadinessPro"
+        },
+        {
+          "Kind": "permission",
+          "Id": "ManageTasks"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/tasks/#promote-to-a-work-order"
+    }
+  ],
+  "Rules": [
+    {
+      "Id": "tasks-overdue-unowned",
+      "AreaId": "workforce-pro",
+      "Severity": "Warning",
+      "TitleKey": "Rule.tasks-overdue-unowned",
+      "ExplanationKey": "RuleWhy.tasks-overdue-unowned",
+      "NextActionKey": "RuleNext.tasks-overdue-unowned",
+      "Location": {
+        "Controller": "Tasks",
+        "Action": "Board"
+      },
+      "AppliesWhen": [],
+      "FailsWhen": [
+        {
+          "EvidenceId": "unownedOverdueTaskCount",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ]
+    },
+    {
+      "Id": "tasks-corrective-verification",
+      "AreaId": "workforce-pro",
+      "Severity": "Information",
+      "TitleKey": "Rule.tasks-corrective-verification",
+      "ExplanationKey": "RuleWhy.tasks-corrective-verification",
+      "NextActionKey": "RuleNext.tasks-corrective-verification",
+      "Location": {
+        "Controller": "Tasks",
+        "Action": "Categories"
+      },
+      "AppliesWhen": [],
+      "FailsWhen": [
+        {
+          "EvidenceId": "correctiveCategoriesWithoutVerification",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ]
+    }
+  ],
+  "Packs": [],
+  "Articles": []
+}

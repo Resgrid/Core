@@ -41,18 +41,27 @@ var resgrid;
                     $('#staffingScheduleGrid').find(':checkbox').prop('checked', this.checked);
                 });
             });
+            // The schedule mutations are antiforgery-validated: each post carries the page's token with the schedule id.
+            function mutation(scheduleId) {
+                return {
+                    scheduleId: scheduleId,
+                    __RequestVerificationToken: $('#schedule-antiforgery input[name="__RequestVerificationToken"]').val()
+                };
+            }
             function activateSchedule(scheduleId) {
                 $.ajax({
-                    url: resgrid.absoluteBaseUrl + '/User/Profile/ActivateSchedule?scheduleId=' + scheduleId,
-                    contentType: 'application/json; charset=utf-8',
+                    url: resgrid.absoluteBaseUrl + '/User/Profile/ActivateSchedule',
+                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                    data: mutation(scheduleId),
                     type: 'POST'
                 }).done(function () { refreshGrid(); });
             }
             schedule.activateSchedule = activateSchedule;
             function deactivateSchedule(scheduleId) {
                 $.ajax({
-                    url: resgrid.absoluteBaseUrl + '/User/Profile/DeactivateSchedule?scheduleId=' + scheduleId,
-                    contentType: 'application/json; charset=utf-8',
+                    url: resgrid.absoluteBaseUrl + '/User/Profile/DeactivateSchedule',
+                    contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                    data: mutation(scheduleId),
                     type: 'POST'
                 }).done(function () { refreshGrid(); });
             }
@@ -60,8 +69,9 @@ var resgrid;
             function deleteSchedule(scheduleId) {
                 if (confirm("Are you sure you want to delete this schedule?")) {
                     $.ajax({
-                        url: resgrid.absoluteBaseUrl + '/User/Profile/DeleteSchedule?scheduleId=' + scheduleId,
-                        contentType: 'application/json; charset=utf-8',
+                        url: resgrid.absoluteBaseUrl + '/User/Profile/DeleteSchedule',
+                        contentType: 'application/x-www-form-urlencoded; charset=UTF-8',
+                        data: mutation(scheduleId),
                         type: 'POST'
                     }).done(function () { refreshGrid(); });
                 }

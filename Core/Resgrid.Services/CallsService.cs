@@ -67,6 +67,7 @@ namespace Resgrid.Services
 		// Lazy: the location history service reads back through dispatch scope, which depends on this service.
 		private readonly Lazy<ICallLocationHistoryService> _callLocationHistory;
 		private readonly ITypeIconsRepository _typeIconsRepository;
+		private readonly ICommandDefinitionRepository _commandDefinitionRepository;
 
 		public CallsService(ICallsRepository callsRepository, ICommunicationService communicationService,
 			ICallDispatchesRepository callDispatchesRepository, ICallTypesRepository callTypesRepository, ICallEmailFactory callEmailFactory,
@@ -81,8 +82,9 @@ namespace Resgrid.Services
 			Lazy<ICallLocationHistoryService> callLocationHistory = null, ITypeIconsRepository typeIconsRepository = null,
 			ICallPersonnelReleasesRepository callPersonnelReleasesRepository = null, Lazy<ICallRoutesService> callRoutes = null,
 			Lazy<IDestinationAutoFillService> destinationAutoFill = null, Lazy<IAiDestinationAdvisorService> aiDestinationAdvisor = null,
-			Lazy<IDepartmentSettingsService> departmentSettings = null)
+			Lazy<IDepartmentSettingsService> departmentSettings = null, ICommandDefinitionRepository commandDefinitionRepository = null)
 		{
+			_commandDefinitionRepository = commandDefinitionRepository;
 			_departmentSettings = departmentSettings;
 			_callRoutes = callRoutes;
 			_destinationAutoFill = destinationAutoFill;
@@ -568,9 +570,24 @@ namespace Resgrid.Services
 			return callTypes.ToList();
 		}
 
+		public async Task<List<CommandDefinition>> GetCommandDefinitionsForCallTypeAsync(int departmentId, int callTypeId)
+		{
+			if (_commandDefinitionRepository == null)
+				return new List<CommandDefinition>();
+
+			var definitions = await _commandDefinitionRepository.GetAllByDepartmentIdAsync(departmentId);
+
+			return definitions?.Where(x => x.CallTypeId == callTypeId).ToList() ?? new List<CommandDefinition>();
+		}
+
 		public async Task<bool> DeleteCallTypeAsync(int callTypeId, CancellationToken cancellationToken = default(CancellationToken))
 		{
 			var callType = await _callTypesRepository.GetByIdAsync(callTypeId);
+
+			// A command definition keyed to the type holds a no-cascade foreign key to it, so the delete would throw: refuse it
+			// instead. The Types page names the definitions; an import rollback leaves the type for manual reconciliation.
+			if (callType != null && (await GetCommandDefinitionsForCallTypeAsync(callType.DepartmentId, callType.CallTypeId)).Any())
+				return false;
 
 			var deleted = await _callTypesRepository.DeleteAsync(callType, cancellationToken);
 

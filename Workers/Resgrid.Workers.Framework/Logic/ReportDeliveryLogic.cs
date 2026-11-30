@@ -21,6 +21,8 @@ namespace Resgrid.Workers.Framework.Logic
 		private IChecklistScheduledReportService _checklistReports;
 		private readonly IBusinessOperationsAccessService _businessOperationsAccess;
 		private readonly IDepartmentsService _departments;
+		/// <summary>The task report builder (tests); null resolves it from a scope of its own for each delivery, as before.</summary>
+		private readonly IDepartmentTaskScheduledReportService _departmentTaskReports;
 
 		/// <summary>Resolves from the caller's per-run scope; the root scope would share one unit of work process-wide.</summary>
 		public ReportDeliveryLogic(ILifetimeScope scope)
@@ -28,8 +30,9 @@ namespace Resgrid.Workers.Framework.Logic
 				scope.Resolve<IChecklistScheduledReportService>(), scope.Resolve<IBusinessOperationsAccessService>(), scope.Resolve<IDepartmentsService>())
 		{
 		}
-		public ReportDeliveryLogic(IScheduledTasksService tasks, IEmailService email, IPdfProvider pdf, IChecklistScheduledReportService checklistReports, IBusinessOperationsAccessService businessOperationsAccess, IDepartmentsService departments = null)
-		{ _scheduledTasksService = tasks; _emailService = email; _pdfProvider = pdf; _checklistReports = checklistReports; _businessOperationsAccess = businessOperationsAccess; _departments = departments; }
+		public ReportDeliveryLogic(IScheduledTasksService tasks, IEmailService email, IPdfProvider pdf, IChecklistScheduledReportService checklistReports, IBusinessOperationsAccessService businessOperationsAccess, IDepartmentsService departments = null,
+			IDepartmentTaskScheduledReportService departmentTaskReports = null)
+		{ _scheduledTasksService = tasks; _emailService = email; _pdfProvider = pdf; _checklistReports = checklistReports; _businessOperationsAccess = businessOperationsAccess; _departments = departments; _departmentTaskReports = departmentTaskReports; }
 
 		public async Task<Tuple<bool, string>> Process(ReportDeliveryQueueItem item)
 		{
@@ -91,6 +94,36 @@ namespace Resgrid.Workers.Framework.Logic
 					return Tuple.Create(true, "ERT management report skipped: " + ex.Code);
 				}
 				catch (Exception ex) { Logging.LogError($"ERT management report delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "ERT management report delivery failed."); }
+			}
+			// Workforce Pro SM10b (18): "Task completion and overdue", the managers' report by owner, counts only. The Tasks report gate is applied to the
+			// subscriber (Workforce Pro offered with Workforce.Tasks, Manage tasks, a seat while licensed); one who no longer passes it is skipped, logged.
+			if (item?.ScheduledTask?.Data == ((int)ReportTypes.DepartmentTaskCompletion).ToString())
+			{
+				try
+				{
+					if (item.Department?.DepartmentId != item.ScheduledTask.DepartmentId || !ConfigHelper.CanTransmit(item.ScheduledTask.DepartmentId)) return Tuple.Create(false, "Task report delivery is unavailable.");
+					using var scope = _departmentTaskReports == null ? Bootstrapper.GetKernel().BeginLifetimeScope() : null;
+					var reports = _departmentTaskReports ?? scope.Resolve<IDepartmentTaskScheduledReportService>();
+					var notification = await reports.BuildScheduledAsync(item.ScheduledTask);
+					// A refused send (no attachment, provider rejection) is a failed run, retried; only a delivered report logs the occurrence.
+					if (!await _emailService.SendReportDeliveryAsync(notification, item.ScheduledTask.DepartmentId, $"{SystemBehaviorConfig.ResgridBaseUrl}/User/Tasks/Reports", notification.Subject))
+						return Tuple.Create(false, "Task report delivery failed.");
+					await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask);
+					return Tuple.Create(true, "");
+				}
+				catch (Resgrid.Model.DepartmentTasks.DepartmentTaskException ex) when (ex.StatusCode is 402 or 403 or 404)
+				{
+					// Not offered, the module off, or the subscriber lost Manage tasks or the seat: log the occurrence so it is not retried. The skip only
+					// succeeds once that log is written; a failed write is a failed run (retried), never an exception out of Process.
+					try { await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask); }
+					catch (Exception logEx)
+					{
+						Logging.LogException(logEx, $"Task report skip could not be logged for scheduled task {item.ScheduledTask.ScheduledTaskId} in department {item.ScheduledTask.DepartmentId}.");
+						return Tuple.Create(false, "Task report skip could not be logged.");
+					}
+					return Tuple.Create(true, "Task report skipped: " + ex.Code);
+				}
+				catch (Exception ex) { Logging.LogError($"Task report delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "Task report delivery failed."); }
 			}
 			// Only a static PDF notice and authenticated link leave the system. No checklist data is emailed.
 			if (item?.ScheduledTask?.Data is "4" or "5")

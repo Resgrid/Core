@@ -1,0 +1,147 @@
+@model Resgrid.Web.Areas.User.Models.Tasks.TaskEditView
+@using Resgrid.Model.DepartmentTasks
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@{
+    var heading = Model.IsNew ? localizer["NewTask"].Value : localizer["EditTask"].Value;
+    ViewBag.Title = "Resgrid | " + heading;
+    ViewData["Title"] = heading;
+    ViewData["TaskSection"] = "Index";
+    var input = Model.Input;
+    var priorities = new[] { DepartmentTaskPriorities.Low, DepartmentTaskPriorities.Normal, DepartmentTaskPriorities.High, DepartmentTaskPriorities.Urgent };
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page" data-task-conceal="@(Model.IsNew ? Url.Action("New", "Tasks", new { area = "User" }) : Url.Action("Edit", "Tasks", new { area = "User", id = input.Id }))">
+    <div class="ibox">
+        <div class="ibox-title"><h3 class="h5">@heading</h3></div>
+        <div class="ibox-content">
+            @if (Model.Locked)
+            {
+                <div class="alert alert-info" role="status">
+                    <i class="fa fa-shield" aria-hidden="true"></i> <strong>@localizer["Protected"]</strong> @localizer["ProtectedEdit"]
+                </div>
+                <form asp-action="Reopen" method="post" class="task-protected" id="task-unlock">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="destination" value="Edit" />
+                    <input type="hidden" name="id" value="@input.Id" />
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-unlock-alt" aria-hidden="true"></i> @localizer["Unlock"]</button>
+                    <a asp-action="View" asp-route-id="@input.Id" class="btn btn-white btn-sm">@localizer["Cancel"]</a>
+                </form>
+            }
+            else
+            {
+                <form asp-action="Save" method="post" class="form-horizontal @(Model.ProtectionEnforced ? "task-protected" : null)" id="task-form">
+                    @Html.AntiForgeryToken()
+                    @await Html.PartialAsync("_GrantFields")
+                    <input type="hidden" name="Id" value="@input.Id" />
+                    <input type="hidden" name="RequestId" value="@input.RequestId" />
+                    <input type="hidden" name="Revision" value="@input.Revision" />
+                    @if (Model.IsNew && input.SourceKind > 0)
+                    {
+                        <input type="hidden" name="SourceKind" value="@input.SourceKind" />
+                        <input type="hidden" name="SourceRef" value="@input.SourceRef" />
+                        <input type="hidden" name="CallId" value="@input.CallId" />
+                        <div class="form-group">
+                            <span class="col-sm-3 control-label">@localizer["Source"]</span>
+                            <div class="col-sm-9">
+                                <p class="form-control-static" id="task-source">@localizer["Source" + input.SourceKind]@if (!string.IsNullOrEmpty(input.SourceLabel)) { <span> · @input.SourceLabel</span> }</p>
+                                @if (Model.SourceDescriptionRedacted)
+                                {
+                                    <span class="help-block"><i class="fa fa-shield" aria-hidden="true"></i> @localizer["SourceTextProtected"]</span>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="Title">@localizer["Title"]</label>
+                        <div class="col-sm-9"><input type="text" name="Title" id="Title" class="form-control" value="@input.Title" maxlength="@DepartmentTaskRules.TitleMaxLength" placeholder="@localizer["TitlePlaceholder"]" required /></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="Description">@localizer["Description"]</label>
+                        <div class="col-sm-9">
+                            <textarea name="Description" id="Description" class="form-control" rows="5" maxlength="@DepartmentTaskRules.TextMaxLength" aria-describedby="@(Model.ProtectionEnforced ? "Description-help" : null)">@input.Description</textarea>
+                            @if (Model.ProtectionEnforced)
+                            {
+                                <span class="help-block" id="Description-help"><i class="fa fa-shield" aria-hidden="true"></i> @localizer["DescriptionHelp"]</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="CategoryId">@localizer["ColCategory"]</label>
+                        <div class="col-sm-9">
+                            <select name="CategoryId" id="CategoryId" class="form-control">
+                                <option value="">@localizer["NoCategory"]</option>
+                                @foreach (var category in Model.Categories)
+                                {
+                                    <option value="@category.Id" selected="@(input.CategoryId == category.Id)">@category.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="Priority">@localizer["ColPriority"]</label>
+                        <div class="col-sm-9">
+                            <select name="Priority" id="Priority" class="form-control">
+                                @if (Model.IsNew)
+                                {
+                                    <option value="">@localizer["PriorityCategoryDefault"]</option>
+                                }
+                                @foreach (var priority in priorities)
+                                {
+                                    <option value="@((int)priority)" selected="@(input.Priority == (int)priority)">@localizer["Priority" + (int)priority]</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="DueOn">@localizer["ColDue"]</label>
+                        <div class="col-sm-5">
+                            <input type="datetime-local" name="DueOn" id="DueOn" class="form-control" value="@input.DueOn?.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture)" aria-describedby="DueOn-help" />
+                            <span class="help-block" id="DueOn-help">@localizer["DueOnHelp"]</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="@(Model.IsNew ? "Audience" : null)">@localizer["ColFor"]</label>
+                        <div class="col-sm-9">
+                            @if (Model.IsNew)
+                            {
+                                <select name="Audience" id="Audience" class="form-control" asp-items="Model.Audiences" aria-describedby="@(Model.CanAssignOthers ? null : "Audience-help")"></select>
+                                @if (!Model.CanAssignOthers)
+                                {
+                                    <span class="help-block" id="Audience-help">@localizer["ForSelfOnly"]</span>
+                                }
+                            }
+                            else
+                            {
+                                <p class="form-control-static">@Model.AudienceLabel</p>
+                                <span class="help-block">@localizer["ReassignHelp"]</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-sm-9 col-sm-offset-3">
+                            <button type="submit" class="btn btn-primary"><i class="fa fa-check" aria-hidden="true"></i> @localizer["Save"]</button>
+                            @if (Model.IsNew)
+                            {
+                                <a asp-action="Index" class="btn btn-white">@localizer["Cancel"]</a>
+                            }
+                            else
+                            {
+                                <a asp-action="View" asp-route-id="@input.Id" class="btn btn-white">@localizer["Cancel"]</a>
+                            }
+                        </div>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}
+@section Scripts { @await Html.PartialAsync("_Scripts") }

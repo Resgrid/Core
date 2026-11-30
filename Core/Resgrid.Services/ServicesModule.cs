@@ -36,6 +36,8 @@ namespace Resgrid.Services
 			builder.RegisterType<AdminAssist.QualificationEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.ReadinessEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.FireProtectionEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
+			// Workforce Pro SM10b tasks: the tasks-overdue-unowned and tasks-corrective-verification Admin Assist rules.
+			builder.RegisterType<AdminAssist.DepartmentTasksEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.StaffingEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.SetupInventoryEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.VoiceEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
@@ -320,6 +322,22 @@ namespace Resgrid.Services
 					var scope = context.Resolve<ILifetimeScope>();
 					return (Func<RestClient>)(() => scope.ResolveNamed<RestClient>("lms-billing-client"));
 				}).InstancePerLifetimeScope();
+			// Workforce Pro SM10 Tasks (shifts plan §11.4, §12): tasks, categories, the sweep, and the F15 add-on state announcer.
+			builder.RegisterType<DepartmentTasksService>().As<IDepartmentTasksService>().As<IRecordTaskReferenceSource>().InstancePerLifetimeScope();
+			// SM10b/SM11: verifying task completion and review approval signatures (text subject ids) resolves through these.
+			builder.RegisterType<DepartmentTaskCompletionArtifactSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<ChecklistReviewApprovalArtifactSource>().As<ISignatureArtifactSource>().InstancePerLifetimeScope();
+			builder.RegisterType<DepartmentTaskScheduledReportService>().As<IDepartmentTaskScheduledReportService>().InstancePerLifetimeScope();
+			builder.RegisterType<WorkforceProStateAnnouncer>().As<IWorkforceProStateAnnouncer>().InstancePerLifetimeScope();
+			// Workforce Pro SM11 Supervisor review (shifts plan §11.5); the checklist cycle is broken with Lazy<T> on both sides.
+			builder.RegisterType<ChecklistReviewService>().As<IChecklistReviewService>().InstancePerLifetimeScope();
+			// The submit hook's durable retry: ChecklistCompleted outbox rows open a missing review (throws so the outbox redelivers).
+			builder.RegisterType<ChecklistReviewOutboxListener>().AsSelf().SingleInstance().AutoActivate();
+			// Workforce Pro SM12 Shift log and handover (§11.6): the digest service also computes Records' ActivityDigest fields.
+			builder.RegisterType<ShiftLogDigestService>().As<IShiftLogDigestService>().As<IRecordActivityDigestSource>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftLogService>().As<IShiftLogService>().InstancePerLifetimeScope();
+			// A log's Opened event is an outbox row written with its claim; this raises it on the F14 rail (post-commit, then worker command 40's retries).
+			builder.RegisterType<ShiftLogOutboxListener>().AsSelf().SingleInstance().AutoActivate();
 			// Member wellness WL0 (§13b): exposure and critical-incident log, post-call flags, screening, worker 91.
 			builder.RegisterType<Resgrid.Services.Wellness.MemberWellnessService>().As<IMemberWellnessService>().InstancePerLifetimeScope();
 			// Member wellness WL1: BBP exposure cases, injuries and return to duty, OSHA 300/301, NFPA 1582 clearances.
@@ -331,6 +349,10 @@ namespace Resgrid.Services
 			builder.RegisterType<LmsQuestionBankService>().As<ILmsQuestionBankService>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsLearnerService>().As<ILmsLearnerService>().As<ILmsCourseResults>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsAssessmentService>().As<ILmsAssessmentService>().InstancePerLifetimeScope();
+			// Workforce Pro SM11: the LMS grading queue's part of the My reviews Training lane (the review inbox never takes LMS types, §17.3).
+			builder.RegisterType<LmsGradingReviewInboxSource>().As<IReviewInboxLaneSource>().InstancePerLifetimeScope();
+			// Workforce Pro SM12: class sessions for the shift log digest, from the LMS layer (the digest never takes LMS types, §17.3).
+			builder.RegisterType<LmsShiftLogTrainingSource>().As<IShiftLogTrainingSource>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsMediaService>().As<ILmsMediaService>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsCrewViewingService>().As<ILmsCrewViewingService>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsAcademyService>().As<ILmsAcademyService>().InstancePerLifetimeScope();

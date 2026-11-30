@@ -10631,4 +10631,136 @@
   <data name="RuleNext.watch-without-watcher" xml:space="preserve">
     <value>Ανοίξτε την πυροφύλαξη και ορίστε πυροφύλακα ή ακυρώστε την αν δεν χρειάζεται πια.</value>
   </data>
+  <data name="Permission.ManageTasks" xml:space="preserve">
+    <value>Διαχείριση εργασιών</value>
+  </data>
+  <data name="PermissionHelp.ManageTasks" xml:space="preserve">
+    <value>Ποιος μπορεί να δημιουργεί εργασίες για άλλους, να αναθέτει εκ νέου, να ακυρώνει ή να ανοίγει ξανά εργασίες άλλων, να επαληθεύει ολοκληρωμένες εργασίες και να διαχειρίζεται τον πίνακα εργασιών (Workforce Pro· το μέλος χρειάζεται επίσης θέση Workforce Pro). Χωρίς ρύθμιση, οι διαχειριστές του τμήματος και των ομάδων. Τα μέλη δημιουργούν εργασίες για τον εαυτό τους και ολοκληρώνουν όσες τους ανατίθενται χωρίς αυτό.</value>
+  </data>
+  <data name="Feature.tasks" xml:space="preserve">
+    <value>Εργασίες</value>
+  </data>
+  <data name="FeaturePurpose.tasks" xml:space="preserve">
+    <value>Δώστε στις εργασίες συνέχειας υπεύθυνο και προθεσμία και παρακολουθήστε τις μέχρι την ολοκλήρωση.</value>
+  </data>
+  <data name="FeatureSetup.tasks" xml:space="preserve">
+    <value>Ενεργοποιήστε το Workforce.Tasks και δημιουργήστε μια εργασία για εσάς ή για έναν ρόλο.</value>
+  </data>
+  <data name="Feature.task-board" xml:space="preserve">
+    <value>Πίνακας εργασιών</value>
+  </data>
+  <data name="FeaturePurpose.task-board" xml:space="preserve">
+    <value>Δείτε σε ένα σημείο τις ανοιχτές, εκπρόθεσμες, μπλοκαρισμένες και χωρίς υπεύθυνο εργασίες και αναθέστε τις ξανά ή ακυρώστε τις μαζικά.</value>
+  </data>
+  <data name="FeatureSetup.task-board" xml:space="preserve">
+    <value>Δώστε στους αξιωματικούς σας το «Διαχείριση εργασιών» και μια θέση Workforce Pro και ανοίξτε τον πίνακα.</value>
+  </data>
+  <data name="Feature.task-categories" xml:space="preserve">
+    <value>Κατηγορίες εργασιών</value>
+  </data>
+  <data name="FeaturePurpose.task-categories" xml:space="preserve">
+    <value>Ορίστε πώς ολοκληρώνεται κάθε είδος εργασίας: επαλήθευση, σημείωση, φωτογραφία ή υπογραφή, και ποιος ειδοποιείται όταν καθυστερεί.</value>
+  </data>
+  <data name="FeatureSetup.task-categories" xml:space="preserve">
+    <value>Ελέγξτε τις τέσσερις αρχικές κατηγορίες και ενεργοποιήστε την επαλήθευση για τις διορθωτικές ενέργειες.</value>
+  </data>
+  <data name="Feature.task-recurring" xml:space="preserve">
+    <value>Επαναλαμβανόμενες εργασίες</value>
+  </data>
+  <data name="FeaturePurpose.task-recurring" xml:space="preserve">
+    <value>Ανοίξτε την ίδια εργασία βάσει προγράμματος ή στην αρχή κάθε βάρδιας, μία εβδομάδα νωρίτερα, χωρίς να τη δημιουργεί κανείς.</value>
+  </data>
+  <data name="FeatureSetup.task-recurring" xml:space="preserve">
+    <value>Δημιουργήστε μια επαναλαμβανόμενη εργασία για εβδομαδιαίο έλεγχο σταθμού και επιλέξτε για ποιον είναι.</value>
+  </data>
+  <data name="Feature.task-promote-work-order" xml:space="preserve">
+    <value>Μετατροπή εργασιών σε εντολές εργασίας</value>
+  </data>
+  <data name="FeaturePurpose.task-promote-work-order" xml:space="preserve">
+    <value>Όταν μια εργασία αποδειχθεί επισκευή, μεταφέρετέ την στη συντήρηση του Readiness Pro με τα στοιχεία της και κρατήστε τη σύνδεση.</value>
+  </data>
+  <data name="FeatureSetup.task-promote-work-order" xml:space="preserve">
+    <value>Με το Readiness Pro, ανοίξτε μια εργασία από τον πίνακα και επιλέξτε «Μετατροπή σε εντολή εργασίας».</value>
+  </data>
+  <data name="Rule.tasks-overdue-unowned" xml:space="preserve">
+    <value>Εκπρόθεσμες εργασίες χωρίς υπεύθυνο</value>
+  </data>
+  <data name="RuleWhy.tasks-overdue-unowned" xml:space="preserve">
+    <value>Μια εκπρόθεσμη εργασία που δεν έχει αναλάβει κανείς ή της οποίας ο υπεύθυνος έχει αποχωρήσει δεν θα γίνει από μόνη της.</value>
+  </data>
+  <data name="RuleNext.tasks-overdue-unowned" xml:space="preserve">
+    <value>Ανοίξτε τον πίνακα, φιλτράρετε «Χρειάζεται υπεύθυνο» και αναθέστε τις ξανά.</value>
+  </data>
+  <data name="Rule.tasks-corrective-verification" xml:space="preserve">
+    <value>Διορθωτικές ενέργειες κλείνουν χωρίς επαλήθευση</value>
+  </data>
+  <data name="RuleWhy.tasks-corrective-verification" xml:space="preserve">
+    <value>Εργασίες από παραβάσεις επιθεωρήσεων ή αποτυχημένους ελέγχους χρησιμοποιούν κατηγορία χωρίς επαλήθευση, οπότε κανείς άλλος δεν ελέγχει τη διόρθωση.</value>
+  </data>
+  <data name="RuleNext.tasks-corrective-verification" xml:space="preserve">
+    <value>Ενεργοποιήστε το «Απαιτεί επαλήθευση» για αυτές τις κατηγορίες.</value>
+  </data>
+  <data name="Feature.checklist-review-policy" xml:space="preserve">
+    <value>Πολιτική αξιολόγησης λιστών ελέγχου</value>
+  </data>
+  <data name="FeaturePurpose.checklist-review-policy" xml:space="preserve">
+    <value>Επιλέξτε ποιες υποβληθείσες εκτελέσεις λιστών ελέγχου αξιολογεί ένας επόπτης (μόνο οι αποτυχημένες ή όλες), ποιος τις αξιολογεί, έως πότε και αν η έγκριση υπογράφεται.</value>
+  </data>
+  <data name="FeatureSetup.checklist-review-policy" xml:space="preserve">
+    <value>Ανοίξτε μια λίστα ελέγχου, ορίστε την πολιτική αξιολόγησής της και επιλέξτε τον ρόλο, την ομάδα ή το πρόσωπο που αξιολογεί.</value>
+  </data>
+  <data name="Feature.my-reviews" xml:space="preserve">
+    <value>Οι αξιολογήσεις μου</value>
+  </data>
+  <data name="FeaturePurpose.my-reviews" xml:space="preserve">
+    <value>Ένα ενιαίο εισερχόμενο για ό,τι σας περιμένει: εκτελέσεις λιστών ελέγχου, επαλήθευση εργασιών, αξιολογήσεις Records, εντολές εργασίας προς κλείσιμο, εκπαίδευση προς βαθμολόγηση, ημερολόγια βάρδιας και εγκρίσεις.</value>
+  </data>
+  <data name="FeatureSetup.my-reviews" xml:space="preserve">
+    <value>Δώστε στους αξιολογητές σας θέση Workforce Pro και ανοίξτε τις Αξιολογήσεις μου.</value>
+  </data>
+  <data name="Feature.review-batch-acknowledge" xml:space="preserve">
+    <value>Μαζική επιβεβαίωση</value>
+  </data>
+  <data name="FeaturePurpose.review-batch-acknowledge" xml:space="preserve">
+    <value>Επιβεβαιώστε πολλές καθαρές εκτελέσεις λιστών ελέγχου μαζί· οι εκτελέσεις με αποτυχημένο στοιχείο μένουν πάντα για μεμονωμένη αξιολόγηση.</value>
+  </data>
+  <data name="FeatureSetup.review-batch-acknowledge" xml:space="preserve">
+    <value>Στις Αξιολογήσεις μου, επιλέξτε τις καθαρές εκτελέσεις και επιβεβαιώστε τες μαζί.</value>
+  </data>
+  <data name="Feature.checklist-correction-runs" xml:space="preserve">
+    <value>Εκτελέσεις διόρθωσης</value>
+  </data>
+  <data name="FeaturePurpose.checklist-correction-runs" xml:space="preserve">
+    <value>Επιστρέψτε μια εκτέλεση με σχόλιο ώστε ο υποβάλλων να τη διορθώσει σε νέα εκτέλεση, προσυμπληρωμένη και συνδεδεμένη με την αρχική, η οποία μένει ακριβώς όπως υποβλήθηκε.</value>
+  </data>
+  <data name="FeatureSetup.checklist-correction-runs" xml:space="preserve">
+    <value>Επιστρέψτε μια εκτέλεση από το πλαίσιο αξιολόγησής της· ο υποβάλλων ξεκινά τη διόρθωση από την ειδοποίηση.</value>
+  </data>
+  <data name="Feature.shift-log-schedules" xml:space="preserve">
+    <value>Προγράμματα ημερολογίων βάρδιας</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-schedules" xml:space="preserve">
+    <value>Ανοίξτε αυτόματα ένα ημερολόγιο βάρδιας για κάθε ημέρα βάρδιας ή κάθε ημέρα για μια ομάδα, με το πλήρωμα από το πρόγραμμα υπηρεσίας.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-schedules" xml:space="preserve">
+    <value>Προσθέστε πρόγραμμα ημερολογίου βάρδιας για μια βάρδια και ομάδα, ή ένα ημερήσιο, και ενεργοποιήστε το Workforce.ShiftLog.</value>
+  </data>
+  <data name="Feature.shift-log-handover" xml:space="preserve">
+    <value>Παράδοση ημερολογίου βάρδιας</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-handover" xml:space="preserve">
+    <value>Το αποχωρούν πλήρωμα υπογράφει την παράδοση με τις ανοιχτές εργασίες που μεταφέρονται και το εισερχόμενο πλήρωμα την επιβεβαιώνει.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-handover" xml:space="preserve">
+    <value>Στο τέλος της βάρδιας, ανοίξτε το ημερολόγιο, ελέγξτε την παράδοση και υπογράψτε την.</value>
+  </data>
+  <data name="Feature.shift-log-digest" xml:space="preserve">
+    <value>Σύνοψη δραστηριότητας ημερολογίου βάρδιας</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-digest" xml:space="preserve">
+    <value>Δείτε τις κλήσεις, τις αλλαγές κατάστασης μονάδων, τους ελέγχους, τις εργασίες, την εκπαίδευση και τις εντολές εργασίας της βάρδιας μετρημένες στο ημερολόγιο, παγωμένες κατά την οριστικοποίηση.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
+    <value>Ανοίξτε ένα ενεργό ημερολόγιο βάρδιας για να δείτε τη σύνοψή του· οριστικοποιήστε το στο τέλος της βάρδιας.</value>
+  </data>
 </root>

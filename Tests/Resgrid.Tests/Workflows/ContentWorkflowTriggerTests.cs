@@ -32,7 +32,13 @@ namespace Resgrid.Tests.Workflows
 		// Round 9A adds 275-278 (certification_event); round 9B adds 280-285 (training hours submissions and voided recorded completions); round 10 A3
 		// adds 286-295 (content sets, LMS sponsorship and mutual-aid countersignature, of its block 286-297).
 		private static readonly int[] Allocated = new[] { 218, 219 }.Concat(Enumerable.Range(230, 6)).Concat(Enumerable.Range(248, 22)).Concat(Enumerable.Range(270, 5))
-			.Concat(Enumerable.Range(275, 4)).Concat(Enumerable.Range(280, 6)).Concat(Enumerable.Range(286, 12)).ToArray();
+			.Concat(Enumerable.Range(275, 4)).Concat(Enumerable.Range(280, 6)).Concat(Enumerable.Range(286, 12))
+			// Workforce Pro (shifts plan §12.2): F12 task_event 307-311, F15 workforce_pro_admin 312-315.
+			.Concat(Enumerable.Range(307, 9))
+			// SM11: F13 checklist_review 316-320.
+			.Concat(Enumerable.Range(316, 5))
+			// SM12: F14 shift_log_event 321-323.
+			.Concat(Enumerable.Range(321, 3)).ToArray();
 
 		private static IEnumerable<WorkflowTriggerEventType> Triggers() => ContentWorkflowTriggers.Triggers.OrderBy(t => (int)t);
 

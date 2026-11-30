@@ -8,6 +8,12 @@ namespace Resgrid.Model.Repositories
 	{
 		/// <summary>Claim a checklist event attempt once; duplicate queue deliveries cannot execute it twice.</summary>
 		Task<bool> TryStartChecklistRunAsync(string runId, string workflowId, int departmentId, int attemptNumber, string safePayload);
+
+		/// <summary>
+		/// Closes a run whose enqueue failed as Failed with <see cref="WorkflowRunErrors.Unqueued"/> (and <paramref name="completedOnUtc"/>), only
+		/// while it is still Pending: a worker that already claimed it keeps its progress. False when the run was no longer Pending.
+		/// </summary>
+		Task<bool> TryFailUnqueuedRunAsync(string runId, int departmentId, DateTime completedOnUtc);
 		Task<IEnumerable<WorkflowRun>> GetByDepartmentIdPagedAsync(int departmentId, int page, int pageSize);
 		Task<IEnumerable<WorkflowRun>> GetPendingAndRunningByDepartmentIdAsync(int departmentId);
 		Task<IEnumerable<WorkflowRun>> GetRunsByWorkflowIdAsync(string workflowId, int page, int pageSize);

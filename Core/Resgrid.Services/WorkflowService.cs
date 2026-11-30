@@ -475,6 +475,12 @@ namespace Resgrid.Services
 				{
 					if (run.DepartmentId != departmentId || run.WorkflowId != workflowId) throw new InvalidOperationException("Workflow run tenant mismatch.");
 					if (checklist) run.InputPayload = eventPayloadJson;
+					// The event provider closed this run as unqueued, but its message did reach the queue: it runs now, so it no longer carries that error.
+					if (run.ErrorMessage == WorkflowRunErrors.Unqueued)
+					{
+						run.ErrorMessage = null;
+						run.CompletedOn  = null;
+					}
 					run.Status        = (int)WorkflowRunStatus.Running;
 					run.AttemptNumber = attemptNumber;
 					await UpdateRunAsync(run, cancellationToken);

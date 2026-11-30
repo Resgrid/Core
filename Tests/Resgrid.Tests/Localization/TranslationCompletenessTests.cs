@@ -108,6 +108,12 @@ namespace Resgrid.Tests.Localization
 			// Industrial ERT G3 (2026-11-28): fire protection impairments, fire watches and checkpoint labels; G6 equipment service.
 			"Areas/User/FireProtection/FireProtection",
 			"Areas/User/AssetLifecycle/AssetLifecycle",
+			// Workforce Pro SM10a Tasks (2026-11-28): My tasks, the board, the task page, categories and the task notifications.
+			"Areas/User/Tasks/Tasks",
+			// Workforce Pro SM11 Supervisor review (2026-11-28): the My reviews inbox, the review panel and the review policy.
+			"Areas/User/Reviews/Reviews",
+			// Workforce Pro SM12 Shift log and handover (2026-11-28): logs, the log page, handover and log schedules.
+			"Areas/User/ShiftLogs/ShiftLogs",
 		};
 
 		private static string LocalizationRoot()
@@ -576,6 +582,19 @@ namespace Resgrid.Tests.Localization
 			// Industrial ERT G3 (2026-11-28), checked side by side: "{0} h" and "{0} min" are the same abbreviations, "No" the same word.
 			"FireProtection|es|HoursValue", "FireProtection|fr|HoursValue", "FireProtection|es|MinutesValue", "FireProtection|fr|MinutesValue",
 			"FireProtection|pl|MinutesValue", "FireProtection|sv|MinutesValue", "FireProtection|es|No", "FireProtection|it|No",
+			// Workforce Pro Tasks (2026-11-28), checked side by side: "Normal" (priority) in German, Spanish and Swedish, "Roles" in Spanish,
+			// "Actions" and "Description" in French, and "Escalation" as Italian uses it, are the same words.
+			"Tasks|de|Priority2", "Tasks|es|Priority2", "Tasks|sv|Priority2", "Tasks|es|Roles", "Tasks|fr|ColActions", "Tasks|fr|Description", "Tasks|it|Escalation",
+			// SM10b (2026-11-28), checked side by side: "Signature" is the French word too, and "Total" the Spanish and French one.
+			"Tasks|fr|Signature", "Tasks|fr|SignatureLevel1", "Tasks|es|ReportTotal", "Tasks|fr|ReportTotal",
+			// Workforce Pro SM11 reviews (2026-11-28), checked side by side: "System" is the product name (Resgrid) and ReviewerKind3 is the
+			// member's name alone ("{0}") in every language; "Roles" in Spanish, "Actions" and "Référence de signature" spelling in French,
+			// and the Italian checklist fallback are the same words.
+			"Reviews|ar|System", "Reviews|de|System", "Reviews|el|System", "Reviews|es|System", "Reviews|fr|System", "Reviews|it|System",
+			"Reviews|pl|System", "Reviews|sv|System", "Reviews|uk|System",
+			"Reviews|ar|ReviewerKind3", "Reviews|de|ReviewerKind3", "Reviews|el|ReviewerKind3", "Reviews|es|ReviewerKind3", "Reviews|fr|ReviewerKind3",
+			"Reviews|it|ReviewerKind3", "Reviews|pl|ReviewerKind3", "Reviews|sv|ReviewerKind3", "Reviews|uk|ReviewerKind3",
+			"Reviews|es|ReviewerRoles", "Reviews|fr|ColActions", "Reviews|fr|SignatureReference", "Reviews|it|NotifyChecklistFallback",
 		};
 
 		[Test]

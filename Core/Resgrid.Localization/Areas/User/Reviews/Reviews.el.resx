@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Acknowledge" xml:space="preserve"><value>Επιβεβαίωση</value></data>
+  <data name="AcknowledgeSelected" xml:space="preserve"><value>Επιβεβαίωση επιλεγμένων</value></data>
+  <data name="Action1" xml:space="preserve"><value>Ζητήθηκε έλεγχος</value></data>
+  <data name="Action2" xml:space="preserve"><value>Επιβεβαιώθηκε</value></data>
+  <data name="Action3" xml:space="preserve"><value>Επιστράφηκε για διόρθωση</value></data>
+  <data name="Action4" xml:space="preserve"><value>Εγκρίθηκε</value></data>
+  <data name="Action5" xml:space="preserve"><value>Στάλθηκε υπενθύμιση</value></data>
+  <data name="Action6" xml:space="preserve"><value>Κλιμακώθηκε</value></data>
+  <data name="Action7" xml:space="preserve"><value>Υποβλήθηκε εκτέλεση διόρθωσης</value></data>
+  <data name="Action8" xml:space="preserve"><value>Εκπρόθεσμος</value></data>
+  <data name="AllowSubmitterHelp" xml:space="preserve"><value>Ανενεργό από προεπιλογή: μια εκτέλεση ελέγχεται από άλλο μέλος και όχι από αυτό που την υπέβαλε.</value></data>
+  <data name="AllowSubmitterLabel" xml:space="preserve"><value>Όποιος υποβάλλει μπορεί να ελέγξει τη δική του εκτέλεση</value></data>
+  <data name="Approve" xml:space="preserve"><value>Έγκριση</value></data>
+  <data name="ApproveNeedsSignature" xml:space="preserve"><value>Αυτή η λίστα ελέγχου ζητά υπογραφή έγκρισης: υπογράψτε πρώτα και μετά εγκρίνετε με την υπογραφή που λαμβάνετε.</value></data>
+  <data name="BackToMyReviews" xml:space="preserve"><value>Επιστροφή στους ελέγχους μου</value></data>
+  <data name="BatchAcknowledged" xml:space="preserve"><value>Επιβεβαιώθηκαν {0} εκτελέσεις.</value></data>
+  <data name="BatchSkippedHint" xml:space="preserve"><value>Οι εκτελέσεις με αποτυχημένο στοιχείο ελέγχονται μία μία, στη δική τους σελίδα.</value></data>
+  <data name="ColActions" xml:space="preserve"><value>Ενέργειες</value></data>
+  <data name="ColDue" xml:space="preserve"><value>Προθεσμία</value></data>
+  <data name="ColItem" xml:space="preserve"><value>Στοιχείο</value></data>
+  <data name="ColSelect" xml:space="preserve"><value>Επιλογή</value></data>
+  <data name="ColSubmitted" xml:space="preserve"><value>Υποβολή</value></data>
+  <data name="ColSubmittedBy" xml:space="preserve"><value>Υποβλήθηκε από</value></data>
+  <data name="ColWhat" xml:space="preserve"><value>Τι</value></data>
+  <data name="ColWhen" xml:space="preserve"><value>Πότε</value></data>
+  <data name="ColWho" xml:space="preserve"><value>Ποιος</value></data>
+  <data name="ContinueCorrection" xml:space="preserve"><value>Συνέχεια εκτέλεσης διόρθωσης</value></data>
+  <data name="CorrectionRun" xml:space="preserve"><value>Εκτέλεση διόρθωσης</value></data>
+  <data name="CorrectsRun" xml:space="preserve"><value>Διορθώνει</value></data>
+  <data name="DueMinutesHelp" xml:space="preserve"><value>Το 0 σημαίνει χωρίς προθεσμία. Ένας εκπρόθεσμος έλεγχος επισημαίνεται και οι ελεγκτές του ενημερώνονται μία φορά.</value></data>
+  <data name="DueMinutesLabel" xml:space="preserve"><value>Προθεσμία ελέγχου (λεπτά)</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Προθεσμία ελέγχου</value></data>
+  <data name="EmptyLane" xml:space="preserve"><value>Τίποτα δεν περιμένει εδώ.</value></data>
+  <data name="FailedItems" xml:space="preserve"><value>{0} απέτυχαν</value></data>
+  <data name="FailedItemsLabel" xml:space="preserve"><value>Αποτυχημένα στοιχεία</value></data>
+  <data name="FormerMember" xml:space="preserve"><value>Πρώην μέλος</value></data>
+  <data name="GroupAdminsOf" xml:space="preserve"><value>Διαχειριστές της ομάδας {0}</value></data>
+  <data name="Lane1" xml:space="preserve"><value>Εκτελέσεις λιστών ελέγχου</value></data>
+  <data name="Lane2" xml:space="preserve"><value>Επαλήθευση εργασιών</value></data>
+  <data name="Lane3" xml:space="preserve"><value>Έλεγχοι αρχείων</value></data>
+  <data name="Lane4" xml:space="preserve"><value>Εντολές εργασίας προς κλείσιμο</value></data>
+  <data name="Lane5" xml:space="preserve"><value>Υποβολές εκπαίδευσης</value></data>
+  <data name="Lane6" xml:space="preserve"><value>Ημερολόγια βαρδιών</value></data>
+  <data name="Lane7" xml:space="preserve"><value>Εγκρίσεις ανταλλαγών</value></data>
+  <data name="Lane8" xml:space="preserve"><value>Αιτήματα έγκρισης</value></data>
+  <data name="LaneHelp1" xml:space="preserve"><value>Υποβληθείσες εκτελέσεις λιστών ελέγχου που περιμένουν τον έλεγχό σας. Οι καθαρές εκτελέσεις επιβεβαιώνονται μαζί· μια εκτέλεση με αποτυχημένο στοιχείο ελέγχεται στη δική της σελίδα.</value></data>
+  <data name="LaneHelp2" xml:space="preserve"><value>Ολοκληρωμένες εργασίες σε κατηγορίες που απαιτούν επαλήθευση.</value></data>
+  <data name="LaneHelp3" xml:space="preserve"><value>Αρχεία που υποβλήθηκαν για τον έλεγχό σας.</value></data>
+  <data name="LaneHelp4" xml:space="preserve"><value>Ολοκληρωμένες εντολές εργασίας που μπορείτε να κλείσετε.</value></data>
+  <data name="LaneHelp5" xml:space="preserve"><value>Ώρες εκπαίδευσης προς έλεγχο και προσπάθειες αξιολόγησης προς βαθμολόγηση.</value></data>
+  <data name="LaneHelp6" xml:space="preserve"><value>Οριστικοποιημένα ημερολόγια βαρδιών προς ανάγνωση.</value></data>
+  <data name="LaneHelp7" xml:space="preserve"><value>Ανταλλαγές βαρδιών που περιμένουν την έγκρισή σας.</value></data>
+  <data name="LaneHelp8" xml:space="preserve"><value>Βήματα έγκρισης που σας περιμένουν.</value></data>
+  <data name="ManageSeats" xml:space="preserve"><value>Διαχείριση θέσεων Workforce Pro</value></data>
+  <data name="MyReviews" xml:space="preserve"><value>Οι έλεγχοί μου</value></data>
+  <data name="MyReviewsSubtitle" xml:space="preserve"><value>Ό,τι περιμένει τον έλεγχο ή την έγκρισή σας, το καθένα με σύνδεσμο προς τη σελίδα όπου διεκπεραιώνεται.</value></data>
+  <data name="NoDueDate" xml:space="preserve"><value>Χωρίς προθεσμία</value></data>
+  <data name="NoLanes" xml:space="preserve"><value>Τίποτα δεν περιμένει τον έλεγχό σας.</value></data>
+  <data name="Note" xml:space="preserve"><value>Σχόλιο</value></data>
+  <data name="NoteHelp" xml:space="preserve"><value>Προαιρετικό όταν επιβεβαιώνετε ή εγκρίνετε· υποχρεωτικό για επιστροφή της εκτέλεσης. Το βλέπει όποιος την υπέβαλε.</value></data>
+  <data name="NothingAcknowledged" xml:space="preserve"><value>Δεν επιβεβαιώθηκε καμία εκτέλεση: παραλείπονται οι εκτελέσεις με αποτυχημένο στοιχείο και όσες δεν μπορείτε να ελέγξετε.</value></data>
+  <data name="Open" xml:space="preserve"><value>Άνοιγμα</value></data>
+  <data name="Overdue" xml:space="preserve"><value>Εκπρόθεσμη</value></data>
+  <data name="PanelTitle" xml:space="preserve"><value>Έλεγχος από προϊστάμενο</value></data>
+  <data name="Policy0" xml:space="preserve"><value>Χωρίς έλεγχο</value></data>
+  <data name="Policy1" xml:space="preserve"><value>Εκτελέσεις με αποτυχημένο στοιχείο</value></data>
+  <data name="Policy2" xml:space="preserve"><value>Κάθε εκτέλεση</value></data>
+  <data name="PolicyHelp" xml:space="preserve"><value>Έλεγχος από προϊστάμενο (Workforce Pro): επιλέξτε ποιες υποβληθείσες εκτελέσεις ελέγχονται και από ποιον. Μια αλλαγή ισχύει για τις εκτελέσεις που υποβάλλονται μετά· δεν χρειάζεται νέα δημοσίευση της λίστας ελέγχου.</value></data>
+  <data name="PolicyLabel" xml:space="preserve"><value>Έλεγχος</value></data>
+  <data name="PolicyReadOnly" xml:space="preserve"><value>Για να αλλάξετε την πολιτική ελέγχου χρειάζεστε το Workforce Pro και δική σας θέση Workforce Pro.</value></data>
+  <data name="PolicySaved" xml:space="preserve"><value>Η πολιτική ελέγχου αποθηκεύτηκε.</value></data>
+  <data name="PolicyTitle" xml:space="preserve"><value>Πολιτική ελέγχου</value></data>
+  <data name="ProtectedNote" xml:space="preserve"><value>Προστατευμένο</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Το Workforce Pro έχει λήξει: ο έλεγχος από προϊστάμενο είναι μόνο για ανάγνωση. Οι έλεγχοι ανοίγουν και διαβάζονται ακόμη· τίποτα δεν μπορεί να ελεγχθεί ή να αλλάξει.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Απαιτείται το Workforce Pro.</value></data>
+  <data name="Redacted" xml:space="preserve"><value>Τα σχόλια προστατεύονται: ξεκλειδώστε τα προστατευμένα δεδομένα για να τα διαβάσετε.</value></data>
+  <data name="Return" xml:space="preserve"><value>Επιστροφή για διόρθωση</value></data>
+  <data name="ReviewRecorded" xml:space="preserve"><value>Ο έλεγχος καταγράφηκε.</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Ελέγχθηκε από</value></data>
+  <data name="Reviewer" xml:space="preserve"><value>Ελεγκτής</value></data>
+  <data name="ReviewerChoose" xml:space="preserve"><value>Επιλέξτε ελεγκτή</value></data>
+  <data name="ReviewerGroups" xml:space="preserve"><value>Διαχειριστές ομάδων</value></data>
+  <data name="ReviewerKind1" xml:space="preserve"><value>Ρόλος: {0}</value></data>
+  <data name="ReviewerKind2" xml:space="preserve"><value>Διαχειριστές της ομάδας {0}</value></data>
+  <data name="ReviewerKind3" xml:space="preserve"><value>{0}</value></data>
+  <data name="ReviewerKind4" xml:space="preserve"><value>Επικεφαλής πληρώματος: {0}</value></data>
+  <data name="ReviewerPeople" xml:space="preserve"><value>Άτομα</value></data>
+  <data name="ReviewerRoles" xml:space="preserve"><value>Ρόλοι</value></data>
+  <data name="ReviewerUnavailable" xml:space="preserve"><value>Δεν είναι πλέον διαθέσιμο</value></data>
+  <data name="RunReturned" xml:space="preserve"><value>Η εκτέλεση επιστράφηκε για διόρθωση. Ενημερώθηκε όποιος την υπέβαλε.</value></data>
+  <data name="SavePolicy" xml:space="preserve"><value>Αποθήκευση πολιτικής ελέγχου</value></data>
+  <data name="SeatMissing" xml:space="preserve"><value>Δεν έχετε θέση Workforce Pro, οπότε οι έλεγχοι λιστών ελέγχου και οι επαληθεύσεις εργασιών δεν εμφανίζονται εδώ. Ζητήστε από έναν διαχειριστή να ενεργοποιήσει το Workforce Pro για εσάς.</value></data>
+  <data name="SeatNeeded" xml:space="preserve"><value>Για τον έλεγχο χρειάζεστε δική σας θέση Workforce Pro.</value></data>
+  <data name="SelectRow" xml:space="preserve"><value>Επιλογή {0}</value></data>
+  <data name="SeparationNote" xml:space="preserve"><value>Υποβάλατε εσείς αυτή την εκτέλεση, οπότε την ελέγχει κάποιος άλλος.</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Εμφάνιση όλων</value></data>
+  <data name="ShowAllGrading" xml:space="preserve"><value>Εμφάνιση όλων των αξιολογήσεων προς βαθμολόγηση</value></data>
+  <data name="ShowAllTrainingHours" xml:space="preserve"><value>Εμφάνιση όλων των ωρών εκπαίδευσης</value></data>
+  <data name="ShowingFirst" xml:space="preserve"><value>Εμφανίζονται {0} από {1}.</value></data>
+  <data name="SignatureLabel" xml:space="preserve"><value>Υπογραφή έγκρισης</value></data>
+  <data name="SignatureLevel0" xml:space="preserve"><value>Καμία</value></data>
+  <data name="SignatureLevel1" xml:space="preserve"><value>Βεβαίωση (L1)</value></data>
+  <data name="SignatureLevel2" xml:space="preserve"><value>Επιπλέον επαλήθευση (L2)</value></data>
+  <data name="SignatureReference" xml:space="preserve"><value>Υπογραφή</value></data>
+  <data name="StartCorrection" xml:space="preserve"><value>Έναρξη εκτέλεσης διόρθωσης</value></data>
+  <data name="StartCorrectionHelp" xml:space="preserve"><value>Αυτή η εκτέλεση επιστράφηκε για διόρθωση. Ξεκινήστε μια εκτέλεση διόρθωσης: ανοίγει με τις απαντήσεις σας συμπληρωμένες και οι δύο εκτελέσεις μένουν συνδεδεμένες. Αυτή η εκτέλεση και οι απαντήσεις της δεν αλλάζουν.</value></data>
+  <data name="State1" xml:space="preserve"><value>Αναμένει έλεγχο</value></data>
+  <data name="State2" xml:space="preserve"><value>Επιβεβαιώθηκε</value></data>
+  <data name="State3" xml:space="preserve"><value>Επιστράφηκε για διόρθωση</value></data>
+  <data name="State4" xml:space="preserve"><value>Εγκρίθηκε</value></data>
+  <data name="System" xml:space="preserve"><value>Resgrid</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Ιστορικό ελέγχου</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Δείτε το πρόσθετο Workforce Pro</value></data>
+  <data name="ViewRun" xml:space="preserve"><value>Άνοιγμα εκτέλεσης</value></data>
+  <data name="WorkforceProHelp" xml:space="preserve"><value>Ο έλεγχος από προϊστάμενο είναι μέρος του πρόσθετου Workforce Pro.</value></data>
+  <data name="NotifyChecklistFallback" xml:space="preserve"><value>Λίστα ελέγχου</value></data>
+  <data name="NotifyOverdueTitle" xml:space="preserve"><value>Εκπρόθεσμος έλεγχος λίστας ελέγχου: {0}</value></data>
+  <data name="NotifyRequestedTitle" xml:space="preserve"><value>Εκτέλεση λίστας ελέγχου προς έλεγχο: {0}</value></data>
+  <data name="NotifyReturnedTitle" xml:space="preserve"><value>Η εκτέλεση λίστας ελέγχου επιστράφηκε για διόρθωση: {0}</value></data>
+  <data name="ErrorChecklistNotFound" xml:space="preserve"><value>Η λίστα ελέγχου δεν βρέθηκε.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Κάποιος άλλαξε αυτόν τον έλεγχο. Φορτώστε ξανά και δοκιμάστε πάλι.</value></data>
+  <data name="ErrorCorrectionUnavailable" xml:space="preserve"><value>Δεν ήταν δυνατή η έναρξη της εκτέλεσης διόρθωσης. Η λίστα ελέγχου ίσως έχει αποσυρθεί.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Το αίτημα δεν ολοκληρώθηκε.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Ορισμένες τιμές δεν είναι έγκυρες.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Δεν είστε ενεργό μέλος αυτής της υπηρεσίας.</value></data>
+  <data name="ErrorNoteRequired" xml:space="preserve"><value>Για την επιστροφή μιας εκτέλεσης απαιτείται σχόλιο.</value></data>
+  <data name="ErrorNothingSelected" xml:space="preserve"><value>Επιλέξτε τουλάχιστον μία εκτέλεση.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Δεν είστε ελεγκτής για αυτό.</value></data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve"><value>Ξεκλειδώστε τα προστατευμένα δεδομένα για να αποθηκεύσετε σχόλιο.</value></data>
+  <data name="ErrorReviewClosed" xml:space="preserve"><value>Αυτή η εκτέλεση έχει ήδη ελεγχθεί.</value></data>
+  <data name="ErrorReviewNotFound" xml:space="preserve"><value>Ο έλεγχος δεν βρέθηκε.</value></data>
+  <data name="ErrorReviewNotReturned" xml:space="preserve"><value>Αυτή η εκτέλεση δεν επιστράφηκε για διόρθωση.</value></data>
+  <data name="ErrorReviewerNotFound" xml:space="preserve"><value>Επιλέξτε ελεγκτή από αυτή την υπηρεσία.</value></data>
+  <data name="ErrorReviewerNotSupported" xml:space="preserve"><value>Οι επικεφαλής πληρώματος ως ελεγκτές δεν είναι ακόμη διαθέσιμοι.</value></data>
+  <data name="ErrorReviewsUnavailable" xml:space="preserve"><value>Ο έλεγχος από προϊστάμενο δεν είναι διαθέσιμος.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Για αυτό χρειάζεστε δική σας θέση Workforce Pro.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Υποβάλατε εσείς αυτή την εκτέλεση, οπότε πρέπει να την ελέγξει κάποιος άλλος.</value></data>
+  <data name="ErrorSignatureInvalid" xml:space="preserve"><value>Η υπογραφή δεν αντιστοιχεί σε αυτόν τον έλεγχο.</value></data>
+  <data name="ErrorSignatureRequired" xml:space="preserve"><value>Αυτή η λίστα ελέγχου χρειάζεται υπογραφή έγκρισης: υπογράψτε πριν εγκρίνετε.</value></data>
+  <data name="ErrorSignatureUnavailable" xml:space="preserve"><value>Οι υπογραφές έγκρισης δεν είναι ακόμη διαθέσιμες.</value></data>
+  <data name="ErrorSubmitterOnly" xml:space="preserve"><value>Μόνο το μέλος που υπέβαλε την εκτέλεση μπορεί να ξεκινήσει τη διόρθωσή της.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Το σχόλιο είναι πολύ μεγάλο.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>Επιλέξτε έως 200 εκτελέσεις κάθε φορά.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Για αυτό απαιτείται το Workforce Pro.</value></data>
+  <data name="ApprovalStatement" xml:space="preserve">
+    <value>Εξέτασα αυτή την εκτέλεση λίστας ελέγχου και την εγκρίνω όπως υποβλήθηκε.</value>
+  </data>
+  <data name="ApprovalSignatureAttestHelp" xml:space="preserve">
+    <value>Η έγκριση υπογράφει την αξιολόγηση με τον λογαριασμό σας.</value>
+  </data>
+  <data name="ApprovalSignatureStepUpHelp" xml:space="preserve">
+    <value>Θα σας ζητηθεί να επαληθεύσετε την ταυτότητά σας πριν υπογραφεί η έγκριση.</value>
+  </data>
+  <data name="SignAndApprove" xml:space="preserve">
+    <value>Υπογραφή και έγκριση</value>
+  </data>
+  <data name="ErrorSignatureStepUpRequired" xml:space="preserve">
+    <value>Επαληθεύστε ξανά την ταυτότητά σας για να υπογράψετε αυτή την έγκριση.</value>
+  </data>
+  <data name="ErrorSignatureRefused" xml:space="preserve">
+    <value>Η υπογραφή δεν ήταν δυνατό να καταγραφεί. Δοκιμάστε ξανά.</value>
+  </data>
+</root>

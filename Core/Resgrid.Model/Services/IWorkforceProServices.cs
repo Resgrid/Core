@@ -41,7 +41,12 @@ namespace Resgrid.Model.Services
 	{
 		Task<WorkforceProSeatSummary> GetSummaryAsync(int departmentId);
 
-		Task<WorkforceProSeatChangeResult> SetSeatAsync(int departmentId, string userId, bool enabled, string actingUserId, CancellationToken cancellationToken = default);
+		/// <summary>
+		/// Switches a member's seat on or off (department administrators only). <paramref name="origin"/> is the request's address and
+		/// client for the audit row (null from a worker).
+		/// </summary>
+		Task<WorkforceProSeatChangeResult> SetSeatAsync(int departmentId, string userId, bool enabled, string actingUserId, AuditOrigin origin = null,
+			CancellationToken cancellationToken = default);
 
 		/// <summary>The fewest packs that still seat every enabled member (a pack decrease never goes below it), never below the floor.</summary>
 		Task<int> GetMinimumPacksAsync(int departmentId);
@@ -54,7 +59,14 @@ namespace Resgrid.Model.Services
 	/// </summary>
 	public interface IWorkforceProBillingService
 	{
+		/// <summary>The add-on's status, with the price schedule and totals the page shows as sent (Core prices nothing).</summary>
 		Task<LmsBillingStatus> GetAsync(int departmentId);
+
+		/// <summary>
+		/// The Billing API's price of <paramref name="packs"/> packs against the packs in force, before anything changes; a decrease below
+		/// <paramref name="minimumForSeats"/> (the packs that seat the members switched on) is refused. Null when billing cannot answer: no price is shown.
+		/// </summary>
+		Task<PackQuote> QuoteAsync(int departmentId, int packs, int minimumForSeats);
 
 		/// <summary>Starts (or resumes) the department's checkout for <paramref name="packs"/> packs.</summary>
 		Task<LmsBillingCheckout> BeginCheckoutAsync(int departmentId, int packs);
@@ -66,5 +78,20 @@ namespace Resgrid.Model.Services
 		Task<LmsPackChangeResult> ChangePacksAsync(int departmentId, int packs, int expectedPacks);
 
 		Task<bool> CancelRenewalAsync(int departmentId);
+	}
+
+	/// <summary>
+	/// Announces Workforce Pro add-on transitions once each (shifts plan §12.2 family F15, §12.3 audit WorkforceProStateChanged): a failed
+	/// renewal entering the dunning grace, a lapse to read-only, a reactivation. Run by the Workforce Pro sweep worker; compares the gate's
+	/// current state with WorkforceProAddonStates.LastNotifiedState (compare-and-set) so concurrent sweeps announce a transition once. The
+	/// first observation of a department records its state without announcing it (no backfill).
+	/// </summary>
+	public interface IWorkforceProStateAnnouncer
+	{
+		/// <summary>Announces this department's transition, if any. True when something was announced.</summary>
+		Task<bool> AnnounceAsync(int departmentId, System.Threading.CancellationToken cancellationToken = default);
+
+		/// <summary>Departments with an add-on state row, after <paramref name="afterDepartmentId"/>.</summary>
+		Task<System.Collections.Generic.List<int>> DepartmentsAsync(int afterDepartmentId, int take = 500);
 	}
 }

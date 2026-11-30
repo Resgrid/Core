@@ -189,6 +189,18 @@
                     </div>
                 }
             }
+
+            @* Workforce Pro SM10b: the tasks the run's failed items opened (renders nothing unless Workforce Pro and Workforce.Tasks are on and there are some). *@
+            @if (run.State != (int)ChecklistRunState.InProgress && Model.Form.Sections.SelectMany(s => s.Items).Any(i => i.CreateTaskOnFail))
+            {
+                @await Component.InvokeAsync("DepartmentTaskLinks", new { sourceKind = (int)Resgrid.Model.DepartmentTasks.DepartmentTaskSourceKinds.ChecklistItem, sourceRef = run.Id, sourceRefs = Model.Form.Sections.SelectMany(s => s.Items).Where(i => i.CreateTaskOnFail).Select(i => Resgrid.Model.DepartmentTasks.DepartmentTaskRules.ChecklistItemSourceRef(run.Id, i.Id)).Where(r => r != null).ToList() })
+            }
+
+            @* Workforce Pro SM11: the supervisor review of this run (renders nothing unless Workforce Pro and Workforce.Reviews are on and the run has a review). *@
+            @if (run.State == (int)ChecklistRunState.Submitted)
+            {
+                @await Component.InvokeAsync("ChecklistReviewPanel", new { completionId = run.Id })
+            }
         </div>
     </div>
 </div>

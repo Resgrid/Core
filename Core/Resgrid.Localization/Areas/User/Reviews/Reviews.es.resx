@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Acknowledge" xml:space="preserve"><value>Dar por revisado</value></data>
+  <data name="AcknowledgeSelected" xml:space="preserve"><value>Dar por revisados los seleccionados</value></data>
+  <data name="Action1" xml:space="preserve"><value>Revisión solicitada</value></data>
+  <data name="Action2" xml:space="preserve"><value>Revisado</value></data>
+  <data name="Action3" xml:space="preserve"><value>Devuelto para corrección</value></data>
+  <data name="Action4" xml:space="preserve"><value>Aprobado</value></data>
+  <data name="Action5" xml:space="preserve"><value>Recordatorio enviado</value></data>
+  <data name="Action6" xml:space="preserve"><value>Escalado</value></data>
+  <data name="Action7" xml:space="preserve"><value>Ejecución de corrección enviada</value></data>
+  <data name="Action8" xml:space="preserve"><value>Vencida</value></data>
+  <data name="AllowSubmitterHelp" xml:space="preserve"><value>Desactivado por defecto: una ejecución la revisa alguien distinto del miembro que la envió.</value></data>
+  <data name="AllowSubmitterLabel" xml:space="preserve"><value>Quien envía puede revisar su propia ejecución</value></data>
+  <data name="Approve" xml:space="preserve"><value>Aprobar</value></data>
+  <data name="ApproveNeedsSignature" xml:space="preserve"><value>Esta lista de verificación pide una firma de aprobación: firme primero y luego apruebe con la firma obtenida.</value></data>
+  <data name="BackToMyReviews" xml:space="preserve"><value>Volver a mis revisiones</value></data>
+  <data name="BatchAcknowledged" xml:space="preserve"><value>{0} ejecuciones dadas por revisadas.</value></data>
+  <data name="BatchSkippedHint" xml:space="preserve"><value>Las ejecuciones con un elemento fallido se revisan una a una, en su propia página.</value></data>
+  <data name="ColActions" xml:space="preserve"><value>Acciones</value></data>
+  <data name="ColDue" xml:space="preserve"><value>Vence</value></data>
+  <data name="ColItem" xml:space="preserve"><value>Elemento</value></data>
+  <data name="ColSelect" xml:space="preserve"><value>Seleccionar</value></data>
+  <data name="ColSubmitted" xml:space="preserve"><value>Enviado</value></data>
+  <data name="ColSubmittedBy" xml:space="preserve"><value>Enviado por</value></data>
+  <data name="ColWhat" xml:space="preserve"><value>Qué</value></data>
+  <data name="ColWhen" xml:space="preserve"><value>Cuándo</value></data>
+  <data name="ColWho" xml:space="preserve"><value>Quién</value></data>
+  <data name="ContinueCorrection" xml:space="preserve"><value>Continuar ejecución de corrección</value></data>
+  <data name="CorrectionRun" xml:space="preserve"><value>Ejecución de corrección</value></data>
+  <data name="CorrectsRun" xml:space="preserve"><value>Corrige</value></data>
+  <data name="DueMinutesHelp" xml:space="preserve"><value>0 significa sin plazo. Una revisión vencida se marca y se avisa una vez a sus revisores.</value></data>
+  <data name="DueMinutesLabel" xml:space="preserve"><value>Revisión en un plazo de (minutos)</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Revisión antes de</value></data>
+  <data name="EmptyLane" xml:space="preserve"><value>No hay nada pendiente aquí.</value></data>
+  <data name="FailedItems" xml:space="preserve"><value>{0} con fallo</value></data>
+  <data name="FailedItemsLabel" xml:space="preserve"><value>Elementos fallidos</value></data>
+  <data name="FormerMember" xml:space="preserve"><value>Antiguo miembro</value></data>
+  <data name="GroupAdminsOf" xml:space="preserve"><value>Administradores de {0}</value></data>
+  <data name="Lane1" xml:space="preserve"><value>Ejecuciones de listas de verificación</value></data>
+  <data name="Lane2" xml:space="preserve"><value>Verificación de tareas</value></data>
+  <data name="Lane3" xml:space="preserve"><value>Revisiones de registros</value></data>
+  <data name="Lane4" xml:space="preserve"><value>Órdenes de trabajo pendientes de cierre</value></data>
+  <data name="Lane5" xml:space="preserve"><value>Envíos de formación</value></data>
+  <data name="Lane6" xml:space="preserve"><value>Registros de turno</value></data>
+  <data name="Lane7" xml:space="preserve"><value>Aprobaciones de intercambios</value></data>
+  <data name="Lane8" xml:space="preserve"><value>Solicitudes de aprobación</value></data>
+  <data name="LaneHelp1" xml:space="preserve"><value>Ejecuciones de listas de verificación enviadas que esperan su revisión. Las ejecuciones sin fallos se pueden dar por revisadas juntas; una con un elemento fallido se revisa en su propia página.</value></data>
+  <data name="LaneHelp2" xml:space="preserve"><value>Tareas completadas en categorías que requieren verificación.</value></data>
+  <data name="LaneHelp3" xml:space="preserve"><value>Registros enviados para su revisión.</value></data>
+  <data name="LaneHelp4" xml:space="preserve"><value>Órdenes de trabajo completadas que usted puede cerrar.</value></data>
+  <data name="LaneHelp5" xml:space="preserve"><value>Horas de formación que revisar e intentos de evaluación que calificar.</value></data>
+  <data name="LaneHelp6" xml:space="preserve"><value>Registros de turno finalizados para leer.</value></data>
+  <data name="LaneHelp7" xml:space="preserve"><value>Intercambios de turno que esperan su aprobación.</value></data>
+  <data name="LaneHelp8" xml:space="preserve"><value>Pasos de aprobación que le esperan.</value></data>
+  <data name="ManageSeats" xml:space="preserve"><value>Gestionar licencias de Workforce Pro</value></data>
+  <data name="MyReviews" xml:space="preserve"><value>Mis revisiones</value></data>
+  <data name="MyReviewsSubtitle" xml:space="preserve"><value>Todo lo que espera su revisión o aprobación, cada elemento enlazado a la página donde se gestiona.</value></data>
+  <data name="NoDueDate" xml:space="preserve"><value>Sin fecha límite</value></data>
+  <data name="NoLanes" xml:space="preserve"><value>No hay nada pendiente de su revisión.</value></data>
+  <data name="Note" xml:space="preserve"><value>Comentario</value></data>
+  <data name="NoteHelp" xml:space="preserve"><value>Opcional al dar por revisado o aprobar; obligatorio para devolver la ejecución. Quien la envió lo ve.</value></data>
+  <data name="NothingAcknowledged" xml:space="preserve"><value>No se dio por revisada ninguna ejecución: se omiten las que tienen un elemento fallido y las que usted no puede revisar.</value></data>
+  <data name="Open" xml:space="preserve"><value>Abrir</value></data>
+  <data name="Overdue" xml:space="preserve"><value>Vencida</value></data>
+  <data name="PanelTitle" xml:space="preserve"><value>Revisión del supervisor</value></data>
+  <data name="Policy0" xml:space="preserve"><value>Sin revisión</value></data>
+  <data name="Policy1" xml:space="preserve"><value>Ejecuciones con un elemento fallido</value></data>
+  <data name="Policy2" xml:space="preserve"><value>Todas las ejecuciones</value></data>
+  <data name="PolicyHelp" xml:space="preserve"><value>Revisión del supervisor de Workforce Pro: elija qué ejecuciones enviadas revisa un supervisor y quién las revisa. Un cambio se aplica a las ejecuciones enviadas después; no hace falta volver a publicar la lista de verificación.</value></data>
+  <data name="PolicyLabel" xml:space="preserve"><value>Revisión</value></data>
+  <data name="PolicyReadOnly" xml:space="preserve"><value>Para cambiar la política de revisión se necesita Workforce Pro y su propia licencia de Workforce Pro.</value></data>
+  <data name="PolicySaved" xml:space="preserve"><value>Política de revisión guardada.</value></data>
+  <data name="PolicyTitle" xml:space="preserve"><value>Política de revisión</value></data>
+  <data name="ProtectedNote" xml:space="preserve"><value>Protegido</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Workforce Pro ha vencido: la revisión del supervisor es de solo lectura. Las revisiones se pueden seguir abriendo y leyendo; no se puede revisar ni cambiar nada.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Se requiere Workforce Pro.</value></data>
+  <data name="Redacted" xml:space="preserve"><value>Los comentarios están protegidos: desbloquee los datos protegidos para leerlos.</value></data>
+  <data name="Return" xml:space="preserve"><value>Devolver para corrección</value></data>
+  <data name="ReviewRecorded" xml:space="preserve"><value>Revisión registrada.</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Revisado por</value></data>
+  <data name="Reviewer" xml:space="preserve"><value>Revisor</value></data>
+  <data name="ReviewerChoose" xml:space="preserve"><value>Elija un revisor</value></data>
+  <data name="ReviewerGroups" xml:space="preserve"><value>Administradores de grupo</value></data>
+  <data name="ReviewerKind1" xml:space="preserve"><value>Rol: {0}</value></data>
+  <data name="ReviewerKind2" xml:space="preserve"><value>Administradores de {0}</value></data>
+  <data name="ReviewerKind3" xml:space="preserve"><value>{0}</value></data>
+  <data name="ReviewerKind4" xml:space="preserve"><value>Jefe de dotación: {0}</value></data>
+  <data name="ReviewerPeople" xml:space="preserve"><value>Personas</value></data>
+  <data name="ReviewerRoles" xml:space="preserve"><value>Roles</value></data>
+  <data name="ReviewerUnavailable" xml:space="preserve"><value>Ya no está disponible</value></data>
+  <data name="RunReturned" xml:space="preserve"><value>Ejecución devuelta para corrección. Se avisó a quien la envió.</value></data>
+  <data name="SavePolicy" xml:space="preserve"><value>Guardar política de revisión</value></data>
+  <data name="SeatMissing" xml:space="preserve"><value>No tiene una licencia de Workforce Pro, por lo que las revisiones de listas de verificación y la verificación de tareas no se muestran aquí. Pida a un administrador que active Workforce Pro para usted.</value></data>
+  <data name="SeatNeeded" xml:space="preserve"><value>Para revisar necesita su propia licencia de Workforce Pro.</value></data>
+  <data name="SelectRow" xml:space="preserve"><value>Seleccionar {0}</value></data>
+  <data name="SeparationNote" xml:space="preserve"><value>Usted envió esta ejecución, así que la revisa otra persona.</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Mostrar todo</value></data>
+  <data name="ShowAllGrading" xml:space="preserve"><value>Mostrar todas las evaluaciones por calificar</value></data>
+  <data name="ShowAllTrainingHours" xml:space="preserve"><value>Mostrar todas las horas de formación</value></data>
+  <data name="ShowingFirst" xml:space="preserve"><value>Se muestran {0} de {1}.</value></data>
+  <data name="SignatureLabel" xml:space="preserve"><value>Firma de aprobación</value></data>
+  <data name="SignatureLevel0" xml:space="preserve"><value>Ninguna</value></data>
+  <data name="SignatureLevel1" xml:space="preserve"><value>Atestación (L1)</value></data>
+  <data name="SignatureLevel2" xml:space="preserve"><value>Verificación adicional (L2)</value></data>
+  <data name="SignatureReference" xml:space="preserve"><value>Firma</value></data>
+  <data name="StartCorrection" xml:space="preserve"><value>Iniciar ejecución de corrección</value></data>
+  <data name="StartCorrectionHelp" xml:space="preserve"><value>Esta ejecución se devolvió para corrección. Inicie una ejecución de corrección: se abre con sus respuestas ya completadas y ambas quedan vinculadas. Esta ejecución y sus respuestas no cambian.</value></data>
+  <data name="State1" xml:space="preserve"><value>Pendiente de revisión</value></data>
+  <data name="State2" xml:space="preserve"><value>Revisado</value></data>
+  <data name="State3" xml:space="preserve"><value>Devuelto para corrección</value></data>
+  <data name="State4" xml:space="preserve"><value>Aprobado</value></data>
+  <data name="System" xml:space="preserve"><value>Resgrid</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Historial de la revisión</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Ver el complemento Workforce Pro</value></data>
+  <data name="ViewRun" xml:space="preserve"><value>Abrir ejecución</value></data>
+  <data name="WorkforceProHelp" xml:space="preserve"><value>La revisión del supervisor forma parte del complemento Workforce Pro.</value></data>
+  <data name="NotifyChecklistFallback" xml:space="preserve"><value>Lista de verificación</value></data>
+  <data name="NotifyOverdueTitle" xml:space="preserve"><value>Revisión de lista de verificación vencida: {0}</value></data>
+  <data name="NotifyRequestedTitle" xml:space="preserve"><value>Ejecución de lista de verificación por revisar: {0}</value></data>
+  <data name="NotifyReturnedTitle" xml:space="preserve"><value>Ejecución de lista de verificación devuelta para corrección: {0}</value></data>
+  <data name="ErrorChecklistNotFound" xml:space="preserve"><value>No se encontró la lista de verificación.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Alguien cambió esta revisión. Recargue e inténtelo de nuevo.</value></data>
+  <data name="ErrorCorrectionUnavailable" xml:space="preserve"><value>No se pudo iniciar la ejecución de corrección. Puede que la lista de verificación se haya retirado.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>No se pudo completar la solicitud.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Algunos valores no son válidos.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Usted no es miembro activo de este departamento.</value></data>
+  <data name="ErrorNoteRequired" xml:space="preserve"><value>Para devolver una ejecución se requiere un comentario.</value></data>
+  <data name="ErrorNothingSelected" xml:space="preserve"><value>Seleccione al menos una ejecución.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Usted no es revisor de esto.</value></data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve"><value>Desbloquee los datos protegidos para guardar un comentario.</value></data>
+  <data name="ErrorReviewClosed" xml:space="preserve"><value>Esta ejecución ya se revisó.</value></data>
+  <data name="ErrorReviewNotFound" xml:space="preserve"><value>No se encontró la revisión.</value></data>
+  <data name="ErrorReviewNotReturned" xml:space="preserve"><value>Esta ejecución no se devolvió para corrección.</value></data>
+  <data name="ErrorReviewerNotFound" xml:space="preserve"><value>Elija un revisor de este departamento.</value></data>
+  <data name="ErrorReviewerNotSupported" xml:space="preserve"><value>Los jefes de dotación como revisores aún no están disponibles.</value></data>
+  <data name="ErrorReviewsUnavailable" xml:space="preserve"><value>La revisión del supervisor no está disponible.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Para esto necesita su propia licencia de Workforce Pro.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Usted envió esta ejecución, así que debe revisarla otra persona.</value></data>
+  <data name="ErrorSignatureInvalid" xml:space="preserve"><value>La firma no corresponde a esta revisión.</value></data>
+  <data name="ErrorSignatureRequired" xml:space="preserve"><value>Esta lista de verificación necesita una firma de aprobación: firme antes de aprobar.</value></data>
+  <data name="ErrorSignatureUnavailable" xml:space="preserve"><value>Las firmas de aprobación aún no están disponibles.</value></data>
+  <data name="ErrorSubmitterOnly" xml:space="preserve"><value>Solo el miembro que envió la ejecución puede iniciar su corrección.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>El comentario es demasiado largo.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>Seleccione como máximo 200 ejecuciones a la vez.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Para esto se requiere Workforce Pro.</value></data>
+  <data name="ApprovalStatement" xml:space="preserve">
+    <value>Revisé esta ejecución de la lista de verificación y la apruebo tal como se envió.</value>
+  </data>
+  <data name="ApprovalSignatureAttestHelp" xml:space="preserve">
+    <value>Al aprobar, la revisión se firma con su cuenta.</value>
+  </data>
+  <data name="ApprovalSignatureStepUpHelp" xml:space="preserve">
+    <value>Se le pedirá que verifique su identidad antes de firmar la aprobación.</value>
+  </data>
+  <data name="SignAndApprove" xml:space="preserve">
+    <value>Firmar y aprobar</value>
+  </data>
+  <data name="ErrorSignatureStepUpRequired" xml:space="preserve">
+    <value>Vuelva a verificar su identidad para firmar esta aprobación.</value>
+  </data>
+  <data name="ErrorSignatureRefused" xml:space="preserve">
+    <value>No se pudo registrar la firma. Inténtelo de nuevo.</value>
+  </data>
+</root>

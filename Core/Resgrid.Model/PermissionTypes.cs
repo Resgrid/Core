@@ -390,7 +390,15 @@ ViewChecklistResults = 113,
 		/// the member can reach, for consumables used on a call, a drill or a check, from the web or Omni. Adjust inventory still covers it.
 		/// Controlled substances keep their own permission and witness. No-row default: everyone (ERT-D8: open to every member).
 		/// </summary>
-		RecordInventoryUsage = 138
+		RecordInventoryUsage = 138,
+
+		/// <summary>
+		/// Workforce Pro SM10 (shifts-scheduling-modernization-plan.md §11.3, §12.4): manage tasks: create tasks for others, reassign, cancel
+		/// others' tasks, verify, reopen, run the task board and recurrences. The acting member also needs a Workforce Pro seat (D33). Any
+		/// member creates tasks for themselves (D35) and claims, starts and completes tasks given to them without it. No-row default:
+		/// department and group admins (lock to group meaningful).
+		/// </summary>
+		ManageTasks = 139
 	}
 
 }

@@ -1988,6 +1988,93 @@
   <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
     <value>Asset Service Recorded</value>
   </data>
+  <data name="AuditLogTypeDepartmentTaskCategoryChanged" xml:space="preserve">
+    <value>Task Category Changed</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReassigned" xml:space="preserve">
+    <value>Task Reassigned</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskCancelledByManager" xml:space="preserve">
+    <value>Task Cancelled By Manager</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReopened" xml:space="preserve">
+    <value>Task Reopened</value>
+  </data>
+  <data name="AuditLogTypeWorkforceProStateChanged" xml:space="preserve">
+    <value>Workforce Pro State Changed</value>
+  </data>
+  <data name="PermWorkforceProSectionHeader" xml:space="preserve">
+    <value>Workforce Pro</value>
+  </data>
+  <data name="PermWorkforceProSectionNote" xml:space="preserve">
+    <value>These permissions apply only while the department's Workforce Pro add-on is active, and the member also needs a Workforce Pro seat.</value>
+  </data>
+  <data name="PermRecordsManageTasksLabel" xml:space="preserve">
+    <value>Manage tasks</value>
+  </data>
+  <data name="PermRecordsManageTasksNote" xml:space="preserve">
+    <value>Create tasks for others, reassign, cancel or reopen others' tasks, verify completed tasks and run the task board (Workforce Pro; the member also needs a Workforce Pro seat). Members create tasks for themselves and complete tasks given to them without it.</value>
+  </data>
+  <data name="AuditLogsDateFromLabel" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="AuditLogsDateToLabel" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="AuditLogsExportCsv" xml:space="preserve">
+    <value>Export CSV</value>
+  </data>
+  <data name="AuditLogsFilterHelp" xml:space="preserve">
+    <value>Filter by audit type and by date (department time). Export CSV downloads up to 50,000 entries that match the filters, newest first.</value>
+  </data>
+  <data name="AuditLogsColumnId" xml:space="preserve">
+    <value>Audit ID</value>
+  </data>
+  <data name="AuditLogsColumnTimestampUtc" xml:space="preserve">
+    <value>Timestamp (UTC)</value>
+  </data>
+  <data name="AuditLogsColumnUserId" xml:space="preserve">
+    <value>User ID</value>
+  </data>
+  <data name="AuditLogsColumnTargetUserId" xml:space="preserve">
+    <value>Affected user ID</value>
+  </data>
+  <data name="AuditLogsColumnIpAddress" xml:space="preserve">
+    <value>IP address</value>
+  </data>
+  <data name="AuditLogsColumnData" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewPolicyChanged" xml:space="preserve">
+    <value>Checklist Review Policy Changed</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewApproved" xml:space="preserve">
+    <value>Checklist Run Approved</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewReturned" xml:space="preserve">
+    <value>Checklist Run Returned For Correction</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewsBatchAcknowledged" xml:space="preserve">
+    <value>Checklist Runs Acknowledged</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskRecurrenceChanged" xml:space="preserve">
+    <value>Recurring Task Changed</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskPromoted" xml:space="preserve">
+    <value>Task Promoted To Work Order</value>
+  </data>
+  <data name="AuditLogTypeShiftLogAnchorChanged" xml:space="preserve">
+    <value>Shift Log Schedule Changed</value>
+  </data>
+  <data name="AuditLogTypeShiftLogFinalized" xml:space="preserve">
+    <value>Shift Log Finalized</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReopened" xml:space="preserve">
+    <value>Shift Log Reopened</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
+    <value>Shift Log Reviewed</value>
+  </data>
 </root>
 
 

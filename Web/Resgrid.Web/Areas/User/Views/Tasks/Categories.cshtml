@@ -1,0 +1,96 @@
+@model Resgrid.Web.Areas.User.Models.Tasks.TaskCategoriesView
+@using Resgrid.Model.DepartmentTasks
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@{
+    ViewBag.Title = "Resgrid | " + localizer["Categories"];
+    ViewData["Title"] = localizer["Categories"].Value;
+    ViewData["TaskSection"] = "Categories";
+    ViewData["Subtitle"] = localizer["CategoriesSubtitle"].Value;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="rgw-toolbar">
+        @if (Model.CanWrite)
+        {
+            <a asp-action="EditCategory" class="btn btn-primary btn-sm" id="category-new"><i class="fa fa-plus" aria-hidden="true"></i> @localizer["NewCategory"]</a>
+        }
+        <span class="rgw-toolbar-spacer"></span>
+        @if (Model.ShowArchived)
+        {
+            <a asp-action="Categories" class="btn btn-white btn-sm"><i class="fa fa-eye-slash" aria-hidden="true"></i> @localizer["HideArchived"]</a>
+        }
+        else
+        {
+            <a asp-action="Categories" asp-route-archived="true" class="btn btn-white btn-sm"><i class="fa fa-archive" aria-hidden="true"></i> @localizer["ShowArchived"]</a>
+        }
+    </div>
+
+    <div class="ibox">
+        <div class="ibox-content">
+            @if (Model.Categories.Count == 0)
+            {
+                <p class="text-muted">@localizer["EmptyCategories"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table">
+                        <caption class="sr-only">@localizer["Categories"]</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">@localizer["Name"]</th>
+                                <th scope="col">@localizer["DefaultPriority"]</th>
+                                <th scope="col">@localizer["CompletionRules"]</th>
+                                <th scope="col">@localizer["ColDueSoon"]</th>
+                                <th scope="col">@localizer["Escalation"]</th>
+                                <th scope="col"><span class="sr-only">@localizer["ColActions"]</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var category in Model.Categories)
+                            {
+                                var color = TaskDisplay.SafeColor(category.Color);
+                                var ladder = DepartmentTaskRules.Ladder(category.EscalationJson);
+                                <tr>
+                                    <td>
+                                        @if (color != null) { <i class="fa fa-circle" style="color: @color" aria-hidden="true"></i> }
+                                        @category.Name
+                                        @if (category.IsArchived) { <span class="label label-default">@localizer["ArchivedLabel"]</span> }
+                                    </td>
+                                    <td>@await Html.PartialAsync("_Priority", category.DefaultPriority)</td>
+                                    <td>
+                                        @if (category.RequiresVerification)
+                                        {
+                                            <span class="label label-info">@localizer["RequiresVerificationLabel"]</span>
+                                            @if (category.VerifierMustDiffer) { <span class="label label-default">@localizer["VerifierDiffersLabel"]</span> }
+                                        }
+                                        @if (category.CompletionNoteRequired) { <span class="label label-default">@localizer["NoteRequiredLabel"]</span> }
+                                        @if (category.CompletionPhotoRequired) { <span class="label label-default">@localizer["PhotoRequiredLabel"]</span> }
+                                        @if (category.CompletionSignatureLevel is 1 or 2) { <span class="label label-default">@localizer["SignatureLevel" + category.CompletionSignatureLevel]</span> }
+                                    </td>
+                                    <td>@category.DueSoonMinutes</td>
+                                    <td>@ladder.Count</td>
+                                    <td class="rgw-row-actions">
+                                        @if (Model.CanWrite)
+                                        {
+                                            <a asp-action="EditCategory" asp-route-id="@category.Id" class="btn btn-white btn-xs"><i class="fa fa-pencil" aria-hidden="true"></i> @localizer["Edit"]<span class="sr-only">: @category.Name</span></a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}
+@section Scripts { @await Html.PartialAsync("_Scripts") }

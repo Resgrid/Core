@@ -22,5 +22,20 @@ namespace Resgrid.Model.Services
 		/// <param name="page">1-based page number.</param>
 		/// <param name="pageSize">Page size.</param>
 		Task<List<AuditLog>> GetAuditLogsForDepartmentPagedAsync(int departmentId, DateTime startDate, DateTime endDate, AuditLogTypes? logType, int page, int pageSize);
+
+		/// <summary>
+		/// Counts the audit logs <see cref="GetAuditLogsForDepartmentPagedAsync"/> pages through, with the same window normalization
+		/// (an unset start is the earliest SQL date; an unset end, or one before the start, is now).
+		/// </summary>
+		Task<int> GetAuditLogsCountForDepartmentAsync(int departmentId, DateTime startDate, DateTime endDate, AuditLogTypes? logType);
+
+		/// <summary>The highest audit log id stored (0 when there is none): the snapshot an export captures before its first page.</summary>
+		Task<int> GetMaxAuditLogIdAsync();
+
+		/// <summary>
+		/// <see cref="GetAuditLogsForDepartmentPagedAsync"/> as of the snapshot <paramref name="maxAuditLogId"/>, newest first with the id breaking ties: the
+		/// export's pages, so every matching row that existed when the export started is written once and rows logged meanwhile shift nothing.
+		/// </summary>
+		Task<List<AuditLog>> GetAuditLogsForDepartmentPagedAsOfAsync(int departmentId, DateTime startDate, DateTime endDate, AuditLogTypes? logType, int maxAuditLogId, int page, int pageSize);
 	}
 }

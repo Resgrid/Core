@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ShiftLogs" xml:space="preserve"><value>Registros de turno</value></data>
+  <data name="ShiftLog" xml:space="preserve"><value>Registro de turno</value></data>
+  <data name="Logs" xml:space="preserve"><value>Registros</value></data>
+  <data name="Anchors" xml:space="preserve"><value>Programación de registros</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Los registros de turno actuales y recientes de sus dotaciones: actividad, entradas y relevo.</value></data>
+  <data name="AnchorsSubtitle" xml:space="preserve"><value>Cuándo se abren los registros de turno: uno por día de turno y grupo, o una hora diaria por grupo.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Se requiere Workforce Pro.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Workforce Pro ha vencido: los registros de turno son de solo lectura. Todos se pueden abrir y leer; no se puede añadir ni cambiar nada.</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Ver el complemento Workforce Pro</value></data>
+  <data name="Grace" xml:space="preserve"><value>Falló un pago de Workforce Pro. Los registros de turno siguen funcionando hasta el {0} mientras se reintenta el pago; después serán de solo lectura hasta que se pague el complemento.</value></data>
+  <data name="EmptyLogs" xml:space="preserve"><value>Aún no hay registros de turno. Se abre uno automáticamente al empezar el turno.</value></data>
+  <data name="NoAnchors" xml:space="preserve"><value>Aún no hay una programación de registros.</value></data>
+  <data name="SetUpAnchors" xml:space="preserve"><value>Configurar la programación</value></data>
+  <data name="Current" xml:space="preserve"><value>Actual</value></data>
+  <data name="Window" xml:space="preserve"><value>Franja del turno</value></data>
+  <data name="Group" xml:space="preserve"><value>Grupo</value></data>
+  <data name="Shift" xml:space="preserve"><value>Turno</value></data>
+  <data name="Crew" xml:space="preserve"><value>Dotación</value></data>
+  <data name="State" xml:space="preserve"><value>Estado</value></data>
+  <data name="State1" xml:space="preserve"><value>Abierto</value></data>
+  <data name="State2" xml:space="preserve"><value>Relevo firmado</value></data>
+  <data name="State3" xml:space="preserve"><value>Relevo confirmado</value></data>
+  <data name="State4" xml:space="preserve"><value>Finalizado</value></data>
+  <data name="Open" xml:space="preserve"><value>Abrir</value></data>
+  <data name="OpenCurrent" xml:space="preserve"><value>Abrir el registro actual</value></data>
+  <data name="Activity" xml:space="preserve"><value>Actividad</value></data>
+  <data name="ActivityFrozen" xml:space="preserve"><value>Fijado al finalizar el registro.</value></data>
+  <data name="ActivityLive" xml:space="preserve"><value>Calculado con los datos de los módulos para la franja del turno; se fija al finalizar el registro.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>no disponible</value></data>
+  <data name="SourceCalls" xml:space="preserve"><value>Avisos</value></data>
+  <data name="SourceUnitStatusChanges" xml:space="preserve"><value>Cambios de estado de unidades</value></data>
+  <data name="SourceUnitsOutOfService" xml:space="preserve"><value>Unidades fuera de servicio</value></data>
+  <data name="SourceChecklistsDone" xml:space="preserve"><value>Revisiones hechas</value></data>
+  <data name="SourceChecklistsMissed" xml:space="preserve"><value>Revisiones omitidas</value></data>
+  <data name="SourceTasksDone" xml:space="preserve"><value>Tareas hechas</value></data>
+  <data name="SourceTasksOverdue" xml:space="preserve"><value>Tareas vencidas</value></data>
+  <data name="SourceTrainingSessions" xml:space="preserve"><value>Sesiones de formación</value></data>
+  <data name="SourceInventoryUsage" xml:space="preserve"><value>Inventario usado</value></data>
+  <data name="SourceWorkOrdersOpened" xml:space="preserve"><value>Órdenes de trabajo abiertas</value></data>
+  <data name="SourceWorkOrdersClosed" xml:space="preserve"><value>Órdenes de trabajo cerradas</value></data>
+  <data name="SourceTasksOpen" xml:space="preserve"><value>Tareas abiertas</value></data>
+  <data name="Entries" xml:space="preserve"><value>Entradas</value></data>
+  <data name="EmptyEntries" xml:space="preserve"><value>Aún no hay entradas.</value></data>
+  <data name="AddEntry" xml:space="preserve"><value>Añadir entrada</value></data>
+  <data name="EntryTime" xml:space="preserve"><value>Hora</value></data>
+  <data name="EntryCategory" xml:space="preserve"><value>Categoría</value></data>
+  <data name="EntryText" xml:space="preserve"><value>Entrada</value></data>
+  <data name="EntryAuthor" xml:space="preserve"><value>Autor</value></data>
+  <data name="Withheld" xml:space="preserve"><value>Protegido: abra el registro en Records para desbloquearlo.</value></data>
+  <data name="Handover" xml:space="preserve"><value>Relevo</value></data>
+  <data name="HandoverSummary" xml:space="preserve"><value>Resumen del relevo</value></data>
+  <data name="SaveSummary" xml:space="preserve"><value>Guardar resumen</value></data>
+  <data name="OpenTasks" xml:space="preserve"><value>Tareas abiertas que se traspasan</value></data>
+  <data name="OpenTasksHelp" xml:space="preserve"><value>Las tareas abiertas de la dotación siguen abiertas; la siguiente dotación las ve aquí.</value></data>
+  <data name="OutgoingSignoff" xml:space="preserve"><value>Firma del relevo saliente</value></data>
+  <data name="IncomingAck" xml:space="preserve"><value>Confirmación del relevo entrante</value></data>
+  <data name="NotSigned" xml:space="preserve"><value>Aún no se ha firmado.</value></data>
+  <data name="NotAcknowledged" xml:space="preserve"><value>Aún no se ha confirmado.</value></data>
+  <data name="SignedBy" xml:space="preserve"><value>Firmado por {0} el {1}</value></data>
+  <data name="AcknowledgedBy" xml:space="preserve"><value>Confirmado por {0} el {1}</value></data>
+  <data name="SignHandover" xml:space="preserve"><value>Firmar el relevo</value></data>
+  <data name="SignStatement" xml:space="preserve"><value>Entrego este turno: las entradas y la actividad del registro están completas a mi leal saber.</value></data>
+  <data name="Acknowledge" xml:space="preserve"><value>Confirmar el relevo</value></data>
+  <data name="Finalize" xml:space="preserve"><value>Finalizar registro</value></data>
+  <data name="FinalizeConfirm" xml:space="preserve"><value>¿Finalizar este registro? Su actividad se fija y ya no se pueden añadir entradas.</value></data>
+  <data name="Reopen" xml:space="preserve"><value>Reabrir registro</value></data>
+  <data name="OpenInRecords" xml:space="preserve"><value>Abrir en Records</value></data>
+  <data name="Kind" xml:space="preserve"><value>Se abre</value></data>
+  <data name="Kind1" xml:space="preserve"><value>Cada día de turno de un turno</value></data>
+  <data name="Kind2" xml:space="preserve"><value>A diario a una hora fija</value></data>
+  <data name="DailyStart" xml:space="preserve"><value>Hora de inicio diaria</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Zona horaria</value></data>
+  <data name="Active" xml:space="preserve"><value>Activo</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactivo</value></data>
+  <data name="SaveAnchor" xml:space="preserve"><value>Guardar</value></data>
+  <data name="NewAnchor" xml:space="preserve"><value>Añadir a la programación</value></data>
+  <data name="Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Saved" xml:space="preserve"><value>Guardado.</value></data>
+  <data name="EntryAdded" xml:space="preserve"><value>Entrada añadida.</value></data>
+  <data name="HandoverSigned" xml:space="preserve"><value>Relevo firmado.</value></data>
+  <data name="HandoverAcknowledged" xml:space="preserve"><value>Relevo confirmado.</value></data>
+  <data name="LogFinalizedMessage" xml:space="preserve"><value>Registro finalizado.</value></data>
+  <data name="LogReopenedMessage" xml:space="preserve"><value>Registro reabierto.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>No se ha podido hacer.</value></data>
+  <data name="ErrorShiftLogUnavailable" xml:space="preserve"><value>Los registros de turno no están disponibles para este departamento.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Solo los miembros activos del departamento pueden hacerlo.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Para esto se requiere Workforce Pro.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Necesita una plaza de Workforce Pro para esto. Pida a un administrador que active Workforce Pro para usted.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>No tiene permiso para esto.</value></data>
+  <data name="ErrorCrewRequired" xml:space="preserve"><value>Solo la dotación del registro o un responsable puede hacerlo.</value></data>
+  <data name="ErrorCrewLeadRequired" xml:space="preserve"><value>Solo el jefe de dotación o un responsable puede hacerlo.</value></data>
+  <data name="ErrorNextCrewRequired" xml:space="preserve"><value>Solo la siguiente dotación puede confirmar este relevo.</value></data>
+  <data name="ErrorLogNotFound" xml:space="preserve"><value>No se encontró el registro de turno.</value></data>
+  <data name="ErrorAnchorNotFound" xml:space="preserve"><value>No se encontró esa programación.</value></data>
+  <data name="ErrorLogFinalized" xml:space="preserve"><value>Este registro está finalizado.</value></data>
+  <data name="ErrorLogNotFinalized" xml:space="preserve"><value>Este registro no está finalizado.</value></data>
+  <data name="ErrorAlreadySigned" xml:space="preserve"><value>El relevo ya está firmado.</value></data>
+  <data name="ErrorAlreadyAcknowledged" xml:space="preserve"><value>El relevo ya está confirmado.</value></data>
+  <data name="ErrorHandoverNotSigned" xml:space="preserve"><value>El relevo aún no está firmado.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Revise los valores introducidos.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>El texto es demasiado largo.</value></data>
+  <data name="ErrorInvalidTime" xml:space="preserve"><value>La hora debe estar dentro del turno y no en el futuro.</value></data>
+  <data name="ErrorTooManyEntries" xml:space="preserve"><value>Este registro ya tiene el máximo de entradas.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Otra persona cambió este registro al mismo tiempo. Inténtelo de nuevo.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>Elija un grupo de este departamento.</value></data>
+  <data name="ErrorShiftNotFound" xml:space="preserve"><value>Elija un turno de este departamento.</value></data>
+  <data name="ErrorGroupNotOnShift" xml:space="preserve"><value>El grupo no es uno de los grupos del turno.</value></data>
+  <data name="ErrorInvalidStartTime" xml:space="preserve"><value>Introduzca una hora de inicio diaria (hh:mm).</value></data>
+  <data name="ErrorAnchorExists" xml:space="preserve"><value>Este grupo ya tiene esa programación.</value></data>
+  <data name="ErrorAnchorKindNotSupported" xml:space="preserve"><value>Las programaciones por dotación aún no están disponibles.</value></data>
+  <data name="ErrorRecordsDefinitionUnavailable" xml:space="preserve"><value>No se pudo configurar el tipo de registro Registro de turno en Records. Compruebe que Records está activo y que puede gestionar definiciones de registros.</value></data>
+  <data name="ErrorRecordsWriterUnavailable" xml:space="preserve"><value>Records rechazó el cambio. Compruebe que el administrador responsable del departamento está definido y activo.</value></data>
+  <data name="ErrorFinalizeInvalid" xml:space="preserve"><value>Aún no se puede finalizar: cada entrada necesita hora, categoría y texto.</value></data>
+  <data name="ErrorNoCurrentWindow" xml:space="preserve"><value>No hay ningún turno de esta programación en curso ahora.</value></data>
+  <data name="ErrorAnchorInactive" xml:space="preserve"><value>Esta programación está desactivada.</value></data>
+  <data name="ErrorSignature" xml:space="preserve"><value>No se pudo registrar la firma.</value></data>
+  <data name="AwaitingReview" xml:space="preserve"><value>Pendiente de revisión</value></data>
+  <data name="AwaitingReviewSubtitle" xml:space="preserve"><value>Registros finalizados de los últimos 14 días que esperan su revisión.</value></data>
+  <data name="NoneAwaitingReview" xml:space="preserve"><value>No hay registros finalizados pendientes de su revisión.</value></data>
+  <data name="FinalizedOn" xml:space="preserve"><value>Finalizado</value></data>
+  <data name="Review" xml:space="preserve"><value>Revisión</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Revisado por {0} el {1}</value></data>
+  <data name="NotReviewed" xml:space="preserve"><value>Aún no revisado</value></data>
+  <data name="MarkReviewed" xml:space="preserve"><value>Marcar como revisado</value></data>
+  <data name="MarkReviewedHelp" xml:space="preserve"><value>Confirma que ha leído este registro finalizado. El registro en sí no cambia.</value></data>
+  <data name="LogReviewedMessage" xml:space="preserve"><value>Registro marcado como revisado.</value></data>
+  <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Este registro ya ha sido revisado.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Otro responsable debe revisar este registro: usted firmó su relevo o lo finalizó.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>Otros registros</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>Registros de su grupo cuya programación de registro ha cambiado desde que se abrieron.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>El resumen del relevo no está disponible para usted, por lo que no puede reemplazarse aquí. Desbloquéelo primero en la página de Records del registro.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Este departamento tiene el máximo de programaciones de registro permitido. Edite una inactiva y vuelva a activarla en su lugar.</value></data>
+</root>

@@ -13,7 +13,8 @@ namespace Resgrid.Repositories.DataRepository
 {
 	/// <summary>
 	/// What the Workforce Pro gate last saw of each department's add-on (M0423), one row per department (a unique index): the
-	/// LmsAddonStatesRepository's upsert.
+	/// LmsAddonStatesRepository's upsert. LastNotifiedState (M0428) is written only by <see cref="TrySetLastNotifiedStateAsync"/>, never by
+	/// the save, so the gate's upsert cannot undo the sweep's announcement.
 	/// </summary>
 	public class WorkforceProAddonStatesRepository : RmsRepositoryBase<WorkforceProAddonState>, IWorkforceProAddonStatesRepository
 	{
@@ -24,9 +25,31 @@ namespace Resgrid.Repositories.DataRepository
 
 		public Task<WorkforceProAddonState> GetForDepartmentAsync(int departmentId) =>
 			QueryFirstOrDefaultAsync<WorkforceProAddonState>(
-				$"SELECT {Cols("WorkforceProAddonStateId", "DepartmentId", "Packs", "PaidThroughUtc", "RenewalCancelled", "LastActiveOn", "LapsedSinceUtc", "UpdatedOn")} " +
+				$"SELECT {Cols("WorkforceProAddonStateId", "DepartmentId", "Packs", "PaidThroughUtc", "RenewalCancelled", "LastActiveOn", "LapsedSinceUtc", "UpdatedOn", "LastNotifiedState")} " +
 				$"FROM {Tbl("WorkforceProAddonStates")} WHERE {Col("DepartmentId")} = {P}DepartmentId",
 				new { DepartmentId = departmentId });
+
+		public async Task<System.Collections.Generic.List<int>> DepartmentIdsAsync(int afterDepartmentId, int take = 500)
+		{
+			var count = Math.Clamp(take, 1, 5000);
+			var top = IsPostgres ? "" : $"TOP ({count}) ";
+			var limit = IsPostgres ? $" LIMIT {count}" : "";
+			return (await QueryAsync<int>($"SELECT {top}{Col("DepartmentId")} FROM {Tbl("WorkforceProAddonStates")} WHERE {Col("DepartmentId")} > {P}After ORDER BY {Col("DepartmentId")}{limit}",
+				new { After = afterDepartmentId })).ToList();
+		}
+
+		public async Task<bool> TrySetLastNotifiedStateAsync(int departmentId, int? expected, int state)
+		{
+			// Separate statements for the null and the value case: a null parameter tested with IS NULL has no type on PostgreSQL (42P08).
+			var match = expected.HasValue ? $"{Col("LastNotifiedState")} = {P}Expected" : $"{Col("LastNotifiedState")} IS NULL";
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("State", state);
+			if (expected.HasValue)
+				parameters.Add("Expected", expected.Value);
+			return await ExecuteAsync($"UPDATE {Tbl("WorkforceProAddonStates")} SET {Col("LastNotifiedState")} = {P}State WHERE {Col("DepartmentId")} = {P}DepartmentId AND {match}",
+				parameters) == 1;
+		}
 
 		public async Task SaveForDepartmentAsync(WorkforceProAddonState state, CancellationToken cancellationToken = default)
 		{

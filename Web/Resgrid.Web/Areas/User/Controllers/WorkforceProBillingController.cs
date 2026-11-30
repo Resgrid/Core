@@ -7,7 +7,6 @@ using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
 using Resgrid.Framework;
 using Resgrid.Model;
-using Resgrid.Model.Billing;
 using Resgrid.Model.Events;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Services;
@@ -17,12 +16,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 {
 	/// <summary>
 	/// Workforce Pro add-on purchase, pack quantity and renewal page (shifts-scheduling-modernization-plan.md §7.2, §7.4): the second pack
-	/// add-on on the shared <see cref="AddonBillingControllerBase"/> page, the LMS billing page with Workforce Pro's schedule ($119 / $79 / $49,
-	/// €139 / €95 / €59 per 25-member pack at 1–4 / 5–20 / 21+). The price of any change is shown before it is made (<see cref="PreviewPacks"/>);
-	/// adding packs is charged at once, prorated, by the Billing API; removing packs takes effect at the next billing date and never below the
-	/// packs that seat the members with Workforce Pro switched on. Monthly only, no setup fee; sold only with a paid base plan (as every add-on;
-	/// the shifts plan sets no exception). Only the managing member may buy, change or cancel. Checkout and the quantity live in the Billing API
-	/// (int-CommonApis WorkforceProBilling); Core only relays.
+	/// add-on on the shared <see cref="AddonBillingControllerBase"/> page, the LMS billing page for Workforce Pro's packs. Pricing is the
+	/// Billing API's alone (owner, 2026-11-29): the page shows the schedule and totals its status sends, and the price of any change is the
+	/// Billing API's quote, shown before it is made (<see cref="PreviewPacks"/>); without them no price is shown. Adding packs is charged at
+	/// once, prorated, by the Billing API; removing packs takes effect at the next billing date and never below the packs that seat the
+	/// members with Workforce Pro switched on (Core's seat rule). Monthly only, no setup fee; sold only with a paid base plan (as every
+	/// add-on; the shifts plan sets no exception). Only the managing member may buy, change or cancel. Checkout and the quantity live in the
+	/// Billing API (int-CommonApis WorkforceProBilling); Core only relays.
 	/// </summary>
 	[Area("User"), Authorize, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 	[Resgrid.Web.Filters.AllowDuringDepartmentLock]
@@ -45,9 +45,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		protected override PlanAddonTypes AddonType => PlanAddonTypes.WorkforcePro;
 
-		private static PackPriceSchedule ScheduleFor(LmsBillingStatus status) =>
-			status?.Currency != null ? WorkforceProPackPricing.ForCurrency(status.Currency) : AddonCatalog.Get(PlanAddonTypes.WorkforcePro).Schedule;
-
 		private async Task<LmsBillingStatus> StatusAsync()
 		{
 			if (!_statusRead)
@@ -62,18 +59,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 		protected override async Task<AddonBillingStatusView> GetStatusAsync() => AddonBillingStatusView.From(await StatusAsync());
 
 		/// <summary>
-		/// The packs field of the checkout form. A first purchase (or one after a lapse) may hold fewer seats than members still switched on
-		/// from before; the licensing order then decides whose records can be edited until packs are added.
+		/// The packs field of the checkout form, inside the range the Billing API sells. A first purchase (or one after a lapse) may hold
+		/// fewer seats than members still switched on from before; the licensing order then decides whose records can be edited until packs are added.
 		/// </summary>
 		protected override async Task<AddonCheckoutStart> BeginCheckoutAsync()
 		{
 			var status = await StatusAsync();
-			if (status == null || !status.HasEntityPlan || status.Active)
+			var pricing = AddonPackPricing.From(status);
+			if (pricing == null || !status.HasEntityPlan || status.Active)
 				return null;
 
-			var schedule = ScheduleFor(status);
 			if (!Request.HasFormContentType || !int.TryParse(Request.Form["packs"], NumberStyles.None, CultureInfo.InvariantCulture, out var packs) ||
-				!schedule.IsValidQuantity(packs))
+				packs < pricing.MinimumPacks || packs > pricing.MaximumPacks)
 				return null;
 
 			var checkout = await _billing.BeginCheckoutAsync(DepartmentId, packs);
@@ -85,6 +82,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		protected override async Task DecorateAsync(AddonBillingView view)
 		{
 			var status = await StatusAsync();
+			var pricing = AddonPackPricing.From(status);
+			view.PackPricing = pricing;
 			if (status != null && !status.HasEntityPlan && !status.Active)
 				view.Notices.Add(AddonStrings["WorkforceProRequiresPaidPlan"]);
 
@@ -92,7 +91,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			view.Notes.Add(AddonStrings["WorkforceProBillingSeatsNote"]);
 			view.Notes.Add(AddonStrings["WorkforceProBillingFreeNote"]);
 
-			if (view.CanViewBilling)
+			// Without the Billing API's schedule there is no price to show, so no pack section either.
+			if (view.CanViewBilling && pricing != null)
 			{
 				WorkforceProSeatSummary seats = null;
 				try
@@ -104,37 +104,41 @@ namespace Resgrid.Web.Areas.User.Controllers
 					Logging.LogException(ex, $"Workforce Pro seats could not be read for DepartmentId: {DepartmentId}");
 				}
 
-				var schedule = ScheduleFor(status);
-				var packs = status?.Active == true ? Math.Max(schedule.MinimumPacks, status.Packs) : 0;
-				var minimum = Math.Max(schedule.MinimumPacks, seats?.MinimumPacks ?? schedule.MinimumPacks);
+				// The packs in force as the Billing API holds them: the change form posts them back as expectedPacks, which ChangePacks compares
+				// with the stored count. Only the proposed quantity is raised to the sellable minimum.
+				var packs = status.Active ? status.Packs : 0;
+				var minimum = Math.Max(pricing.MinimumPacks, seats?.MinimumPacks ?? pricing.MinimumPacks);
+				var proposed = status.Active ? Math.Max(pricing.MinimumPacks, status.Packs) : minimum;
 				view.Packs = new AddonPackView
 				{
-					Schedule = schedule,
-					CurrencySymbol = string.Equals(schedule.Currency, "EUR", StringComparison.OrdinalIgnoreCase) ? "€" : "$",
+					Pricing = pricing,
 					Packs = packs,
-					ScheduledPacks = status?.Active == true ? status.ScheduledPacks : null,
+					ScheduledPacks = status.Active ? status.ScheduledPacks : null,
 					EnabledSeats = seats?.EnabledSeats ?? 0,
 					MinimumPacks = minimum,
-					ProposedPacks = packs > 0 ? packs : minimum,
-					NextBillingUtc = status?.Active == true ? status.PaidThroughUtc : null
+					ProposedPacks = proposed,
+					// The first purchase's preview is the Billing API's quote; null (no preview price) when it cannot answer.
+					ProposedQuote = view.CanBuy ? await _billing.QuoteAsync(DepartmentId, proposed, minimum) : null,
+					NextBillingUtc = status.Active ? status.PaidThroughUtc : null,
+					CurrentMonthly = status.Active ? status.MonthlyAmount : 0m,
+					NextMonthly = status.Active ? status.NextMonthlyAmount : 0m
 				};
 			}
 
 			view.Links.Add(new AddonLink(AddonStrings["WorkforceProManageSeats"], Url.Action("Index", "WorkforceProSeats", new { Area = "User" })));
 		}
 
-		/// <summary>The price of <paramref name="packs"/> packs against the packs in force, before anything is changed.</summary>
+		/// <summary>The Billing API's price of <paramref name="packs"/> packs against the packs in force, before anything is changed; 503 when it cannot answer.</summary>
 		[HttpGet]
 		public async Task<IActionResult> PreviewPacks(int packs)
 		{
 			if (!await OwnerAsync() && !await CanViewBillingAsync())
 				return Forbid();
 
-			var status = await StatusAsync();
-			var schedule = ScheduleFor(status);
-			var current = status?.Active == true ? Math.Max(schedule.MinimumPacks, status.Packs) : 0;
 			var minimum = await _seats.GetMinimumPacksAsync(DepartmentId);
-			var quote = PackQuotes.Build(schedule, current, packs, minimum, status?.PeriodStartUtc, status?.PaidThroughUtc, DateTime.UtcNow);
+			var quote = await _billing.QuoteAsync(DepartmentId, packs, minimum);
+			if (quote == null)
+				return StatusCode(503);
 
 			return Json(new
 			{
@@ -149,7 +153,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				increase = quote.IsIncrease,
 				decrease = quote.IsDecrease,
 				refusal = quote.Refusal,
-				minimumPacks = Math.Max(schedule.MinimumPacks, minimum)
+				minimumPacks = minimum
 			});
 		}
 
@@ -171,13 +175,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var status = await StatusAsync();
 				if (status?.Active == true && !status.Cancelled)
 				{
-					var schedule = ScheduleFor(status);
-					var current = Math.Max(schedule.MinimumPacks, status.Packs);
+					var current = status.Packs;
 					var minimum = await _seats.GetMinimumPacksAsync(DepartmentId);
-					var quote = PackQuotes.Build(schedule, current, packs, minimum, status.PeriodStartUtc, status.PaidThroughUtc, DateTime.UtcNow);
-					if (quote.Refusal == PackQuotes.BelowEnabledSeats)
+					// The Billing API prices and range-checks the change; Core adds its seat floor. No quote, no change.
+					var quote = await _billing.QuoteAsync(DepartmentId, packs, minimum);
+					if (quote?.Refusal == PackQuote.BelowEnabledSeats)
 						outcome = AddonBillingResults.PacksBelowSeats;
-					else if (quote.Refusal == null && expectedPacks == current && packs != current)
+					else if (quote != null && quote.Refusal == null && expectedPacks == current && packs != current)
 					{
 						var result = await _billing.ChangePacksAsync(DepartmentId, packs, expectedPacks);
 						if (result?.Succeeded == true)
@@ -190,6 +194,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 								Type = AuditLogTypes.WorkforceProPacksChanged,
 								Before = JsonConvert.SerializeObject(new { packs = current, monthly = quote.CurrentMonthly }),
 								After = JsonConvert.SerializeObject(new { packs, monthly = quote.NextMonthly, scheduledFor = packs > current ? null : status.PaidThroughUtc, chargedNow = result.AmountChargedNow }),
+								// The department's pack quantity: no member is the subject, so TargetUserId stays empty.
+								IpAddress = RequestIp(),
+								UserAgent = $"{Request.Headers["User-Agent"]} {Request.Headers["Accept-Language"]}".Trim(),
+								ServerName = Environment.MachineName,
 								Successful = true
 							});
 						}
@@ -203,6 +211,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			return RedirectToAction(nameof(Index), new { result = outcome });
+		}
+
+		/// <summary>The caller's address for the audit row; null when it cannot be read (the pack change has already been made).</summary>
+		private string RequestIp()
+		{
+			try { return Resgrid.Web.Helpers.IpAddressHelper.GetRequestIP(Request, true); }
+			catch (Exception) { return null; }
 		}
 	}
 }

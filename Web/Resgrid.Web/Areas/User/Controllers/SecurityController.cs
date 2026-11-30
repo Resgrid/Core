@@ -285,24 +285,191 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return View(model);
 		}
 
+		/// <summary>Page size bounds for the Audits table (DataTables' length menu is 25, 50 and 100).</summary>
+		public const int AuditLogsMaxPageSize = 100;
+
+		/// <summary>The most rows one CSV export writes (newest first); narrower filters reach older rows.</summary>
+		public const int AuditLogsExportLimit = 50000;
+
+		private const int AuditLogsExportBatch = 1000;
+
 		public async Task<IActionResult> Audits()
 		{
 			if (!ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
 				return Unauthorized();
 
-			return View();
+			var model = new AuditLogsView
+			{
+				Types = Enum.GetValues<AuditLogTypes>()
+					.Select(type => new SelectListItem { Value = ((int)type).ToString(CultureInfo.InvariantCulture), Text = GetAuditLogTypeDisplayName(type) })
+					.OrderBy(item => item.Text, StringComparer.CurrentCultureIgnoreCase)
+					.ToList()
+			};
+
+			return View(model);
 		}
 
-		public async Task<IActionResult> GetAuditLogsList()
+		/// <summary>
+		/// One page of the department's audit log for the Audits table (DataTables server-side mode), newest first. <paramref name="type"/>
+		/// is an AuditLogTypes value; <paramref name="from"/> and <paramref name="to"/> are inclusive department-local days (yyyy-MM-dd).
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> GetAuditLogsList(int draw = 0, int start = 0, int length = 50, string type = null, string from = null, string to = null)
 		{
 			if (!ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
 				return Unauthorized();
 
-			var auditLogsJson = new List<AuditLogJson>();
-			var auditLogs = await _auditService.GetAllAuditLogsForDepartmentAsync(DepartmentId);
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
-			var personnelNames = await _departmentsService.GetAllPersonnelNamesForDepartmentAsync(DepartmentId);
-			var users = await _departmentsService.GetAllUsersForDepartmentAsync(DepartmentId, true);
+			var filter = AuditLogFilter.Parse(type, from, to, department);
+			var pageSize = length < 1 ? 50 : Math.Min(length, AuditLogsMaxPageSize);
+			var page = Math.Max(0, start) / pageSize + 1;
+
+			var total = await _auditService.GetAuditLogsCountForDepartmentAsync(DepartmentId, filter.StartUtc, filter.EndUtc, filter.Type);
+			var logs = total == 0
+				? new List<AuditLog>()
+				: await _auditService.GetAuditLogsForDepartmentPagedAsync(DepartmentId, filter.StartUtc, filter.EndUtc, filter.Type, page, pageSize);
+
+			var rows = await AuditLogRowsAsync(department);
+			return Json(new AuditLogsPageJson
+			{
+				Draw = draw,
+				RecordsTotal = total,
+				RecordsFiltered = total,
+				Data = (logs ?? new List<AuditLog>()).Where(l => l != null).Select(rows).ToList()
+			});
+		}
+
+		/// <summary>
+		/// The audit log rows matching the Audits page's filters as CSV, newest first, up to <see cref="AuditLogsExportLimit"/> rows.
+		/// Department administrators only. The export itself writes no audit row: no AuditLogTypes value describes an audit-log export,
+		/// and this slice adds none.
+		/// </summary>
+		[HttpGet]
+		public async Task<IActionResult> ExportAuditLogs(string type = null, string from = null, string to = null)
+		{
+			if (!ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
+				return Unauthorized();
+
+			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
+			var filter = AuditLogFilter.Parse(type, from, to, department);
+			var rows = await AuditLogRowsAsync(department);
+			var result = _secLocalizer["AuditLogsColumnResult"].Value;
+
+			var csv = new System.Text.StringBuilder();
+			csv.Append(CsvCell.Line(new[]
+			{
+				_secLocalizer["AuditLogsColumnId"].Value, _secLocalizer["AuditLogsColumnTimestamp"].Value, _secLocalizer["AuditLogsColumnTimestampUtc"].Value,
+				_secLocalizer["AuditLogsColumnType"].Value, _secLocalizer["AuditLogsColumnLoggedBy"].Value, _secLocalizer["AuditLogsColumnUserId"].Value,
+				_secLocalizer["AuditLogsColumnTargetUserId"].Value, result, _secLocalizer["AuditLogsColumnMessage"].Value,
+				_secLocalizer["AuditLogsColumnIpAddress"].Value, _secLocalizer["AuditLogsColumnData"].Value
+			})).Append("\r\n");
+
+			var successful = _secLocalizer["AuditLogsResultSuccessful"].Value;
+			var failed = _secLocalizer["AuditLogsResultFailed"].Value;
+			var written = 0;
+			// One consistent view across the pages: the rows that existed when the export started (AuditLogId up to the snapshot), in a total order
+			// (newest first, the id breaking ties), so a row logged during the export never shifts a later page into a repeat. The id set is the
+			// backstop for a row that commits late with an id below the snapshot.
+			var snapshot = await _auditService.GetMaxAuditLogIdAsync();
+			var exported = new HashSet<int>();
+			for (var page = 1; snapshot > 0 && written < AuditLogsExportLimit; page++)
+			{
+				var batch = await _auditService.GetAuditLogsForDepartmentPagedAsOfAsync(DepartmentId, filter.StartUtc, filter.EndUtc, filter.Type, snapshot, page, AuditLogsExportBatch)
+					?? new List<AuditLog>();
+
+				foreach (var log in batch.Where(l => l != null && exported.Add(l.AuditLogId)).Take(AuditLogsExportLimit - written))
+				{
+					var row = rows(log);
+					csv.Append(CsvCell.Line(new[]
+					{
+						log.AuditLogId.ToString(CultureInfo.InvariantCulture),
+						row.Timestamp,
+						log.LoggedOn.HasValue ? DateTime.SpecifyKind(log.LoggedOn.Value, DateTimeKind.Utc).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) : null,
+						row.Type,
+						row.Name,
+						log.UserId,
+						log.ObjectId,
+						log.Successful ? successful : failed,
+						log.Message,
+						log.IpAddress,
+						log.Data
+					})).Append("\r\n");
+					written++;
+				}
+
+				if (batch.Count < AuditLogsExportBatch)
+					break;
+			}
+
+			var bytes = System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(csv.ToString())).ToArray();
+			return File(bytes, "text/csv", $"audit-logs-{DateTime.UtcNow:yyyyMMdd-HHmm}.csv");
+		}
+
+		/// <summary>
+		/// The type and date window the Audits page and its export filter by. Days are the department's local calendar days, inclusive
+		/// at both ends (to the end of the "to" day); an unset or unreadable bound leaves that side open, and reversed days are swapped.
+		/// </summary>
+		public readonly struct AuditLogFilter
+		{
+			public AuditLogFilter(DateTime startUtc, DateTime endUtc, AuditLogTypes? type)
+			{
+				StartUtc = startUtc;
+				EndUtc = endUtc;
+				Type = type;
+			}
+
+			public DateTime StartUtc { get; }
+			public DateTime EndUtc { get; }
+			public AuditLogTypes? Type { get; }
+
+			public static AuditLogFilter Parse(string type, string from, string to, Department department)
+			{
+				AuditLogTypes? logType = null;
+				if (int.TryParse(type, NumberStyles.None, CultureInfo.InvariantCulture, out var value) && Enum.IsDefined(typeof(AuditLogTypes), value))
+					logType = (AuditLogTypes)value;
+
+				var fromDay = Day(from);
+				var toDay = Day(to);
+				if (fromDay.HasValue && toDay.HasValue && fromDay.Value > toDay.Value)
+					(fromDay, toDay) = (toDay, fromDay);
+
+				// Open bounds: the audit service floors an unset start at the earliest SQL date; an open end runs a day past now so a row the
+				// worker stamped on a slightly faster clock still shows.
+				var startUtc = fromDay.HasValue ? ToUtc(fromDay.Value, department) : DateTime.MinValue;
+				// The last representable day has no next day to stop before: it runs to the end of time (every later row is in range anyway).
+				var endUtc = !toDay.HasValue ? DateTime.UtcNow.AddDays(1)
+					: toDay.Value.Date == DateTime.MaxValue.Date ? DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc)
+					: ToUtc(toDay.Value.AddDays(1), department);
+				return new AuditLogFilter(startUtc, endUtc, logType);
+			}
+
+			private static DateTime? Day(string value) =>
+				!String.IsNullOrWhiteSpace(value) && DateTime.TryParseExact(value.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+					? DateTime.SpecifyKind(day.Date, DateTimeKind.Unspecified)
+					: (DateTime?)null;
+
+			private static DateTime ToUtc(DateTime localDay, Department department)
+			{
+				try
+				{
+					return localDay.DepartmentLocalToUtc(department);
+				}
+				catch (Exception)
+				{
+					// An unreadable department time zone reads the day as UTC rather than failing the page.
+					return DateTime.SpecifyKind(localDay, DateTimeKind.Utc);
+				}
+			}
+		}
+
+		/// <summary>
+		/// The row builder for the Audits table and its export: who logged it (personnel name, else the user id, else the system actor),
+		/// the localized type, the department-time timestamp and its sort key. Names and accounts are read once per request.
+		/// </summary>
+		private async Task<Func<AuditLog, AuditLogJson>> AuditLogRowsAsync(Department department)
+		{
+			var personnelNames = await _departmentsService.GetAllPersonnelNamesForDepartmentAsync(DepartmentId) ?? new List<PersonName>();
+			var users = await _departmentsService.GetAllUsersForDepartmentAsync(DepartmentId, true) ?? new List<IdentityUser>();
 			var personnelNamesByUserId = personnelNames
 				.Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId))
 				.GroupBy(x => x.UserId, StringComparer.OrdinalIgnoreCase)
@@ -313,8 +480,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				.ToDictionary(x => x.Key, x => x.First(), StringComparer.OrdinalIgnoreCase);
 			var systemActor = _secLocalizer["AuditLogsSystemActor"].Value;
 			var unknownTime = _secLocalizer["AuditLogsUnknownTime"].Value;
+			var typeNames = new Dictionary<int, string>();
 
-			foreach (var auditLog in auditLogs)
+			return auditLog =>
 			{
 				var auditJson = new AuditLogJson();
 				auditJson.AuditLogId = auditLog.AuditLogId;
@@ -334,7 +502,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				else
 					auditJson.Timestamp = unknownTime;
 
-				auditJson.Type = GetAuditLogTypeDisplayName((AuditLogTypes)auditLog.LogType);
+				if (!typeNames.TryGetValue(auditLog.LogType, out var typeName))
+					typeNames[auditLog.LogType] = typeName = GetAuditLogTypeDisplayName((AuditLogTypes)auditLog.LogType);
+				auditJson.Type = typeName;
 				auditJson.SearchTerms = String.Join(" ", new[]
 				{
 					auditJson.Name,
@@ -354,10 +524,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 					((AuditLogTypes)auditLog.LogType).ToString()
 				}.Where(x => !String.IsNullOrWhiteSpace(x)));
 
-				auditLogsJson.Add(auditJson);
-			}
-
-			return Json(auditLogsJson);
+				return auditJson;
+			};
 		}
 
 		/// <summary>

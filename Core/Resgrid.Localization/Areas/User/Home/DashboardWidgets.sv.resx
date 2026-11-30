@@ -4124,4 +4124,97 @@
   <data name="W.equipment.due.Incomplete" xml:space="preserve">
     <value>Vissa klasser har för många tillgångar för att räknas här. Öppna hela förfallolistan.</value>
   </data>
+  <data name="W.tasks.mine.Title" xml:space="preserve">
+    <value>Mina uppgifter</value>
+  </data>
+  <data name="W.tasks.mine.Description" xml:space="preserve">
+    <value>Dina öppna Workforce Pro-uppgifter, tilldelade dig eller väntande i dina roller, grupper och enheter, försenade först.</value>
+  </data>
+  <data name="W.tasks.mine.Empty" xml:space="preserve">
+    <value>Inga öppna uppgifter för dig.</value>
+  </data>
+  <data name="W.tasks.mine.OpenTasks" xml:space="preserve">
+    <value>Öppna mina uppgifter</value>
+  </data>
+  <data name="W.tasks.mine.Untitled" xml:space="preserve">
+    <value>Uppgift utan rubrik</value>
+  </data>
+  <data name="W.tasks.mine.State1" xml:space="preserve">
+    <value>Öppen</value>
+  </data>
+  <data name="W.tasks.mine.State2" xml:space="preserve">
+    <value>Pågår</value>
+  </data>
+  <data name="W.tasks.mine.State3" xml:space="preserve">
+    <value>Blockerad</value>
+  </data>
+  <data name="W.tasks.mine.State4" xml:space="preserve">
+    <value>Klar, väntar på verifiering</value>
+  </data>
+  <data name="W.tasks.mine.State5" xml:space="preserve">
+    <value>Verifierad</value>
+  </data>
+  <data name="W.tasks.mine.State6" xml:space="preserve">
+    <value>Avbruten</value>
+  </data>
+  <data name="W.tasks.mine.Priority3" xml:space="preserve">
+    <value>Hög prioritet</value>
+  </data>
+  <data name="W.tasks.mine.Priority4" xml:space="preserve">
+    <value>Brådskande</value>
+  </data>
+  <data name="W.tasks.mine.Unclaimed" xml:space="preserve">
+    <value>Inte tagen</value>
+  </data>
+  <data name="W.tasks.mine.OverdueOn" xml:space="preserve">
+    <value>Försenad sedan {0}</value>
+  </data>
+  <data name="W.tasks.mine.DueOn" xml:space="preserve">
+    <value>Förfaller {0}</value>
+  </data>
+  <data name="W.tasks.mine.ReadOnly" xml:space="preserve">
+    <value>Skrivskyddat: Workforce Pro har löpt ut</value>
+  </data>
+  <data name="W.tasks.mine.SeeAll" xml:space="preserve">
+    <value>Visa alla mina uppgifter</value>
+  </data>
+  <data name="W.tasks.overdue.Title" xml:space="preserve">
+    <value>Uppgiftstavla</value>
+  </data>
+  <data name="W.tasks.overdue.Description" xml:space="preserve">
+    <value>Försenade, blockerade och ägarlösa uppgifter i hela organisationen, och de som väntar på verifiering. För uppgiftsansvariga.</value>
+  </data>
+  <data name="W.tasks.overdue.ReadOnly" xml:space="preserve">
+    <value>Workforce Pro har löpt ut: uppgiftstavlan är inte tillgänglig.</value>
+  </data>
+  <data name="W.tasks.overdue.SeatMissing" xml:space="preserve">
+    <value>Uppgiftstavlan kräver en Workforce Pro-licens för dig.</value>
+  </data>
+  <data name="W.tasks.overdue.NotManager" xml:space="preserve">
+    <value>Uppgiftstavlan är till för uppgiftsansvariga.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenTasks" xml:space="preserve">
+    <value>Öppna mina uppgifter</value>
+  </data>
+  <data name="W.tasks.overdue.Empty" xml:space="preserve">
+    <value>Inga öppna uppgifter i organisationen.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenBoard" xml:space="preserve">
+    <value>Öppna uppgiftstavlan</value>
+  </data>
+  <data name="W.tasks.overdue.Overdue" xml:space="preserve">
+    <value>Försenade</value>
+  </data>
+  <data name="W.tasks.overdue.Blocked" xml:space="preserve">
+    <value>Blockerade</value>
+  </data>
+  <data name="W.tasks.overdue.NeedsOwner" xml:space="preserve">
+    <value>Utan ägare</value>
+  </data>
+  <data name="W.tasks.overdue.AwaitingVerification" xml:space="preserve">
+    <value>Väntar på verifiering</value>
+  </data>
+  <data name="W.tasks.overdue.OpenCount" xml:space="preserve">
+    <value>{0} öppna totalt</value>
+  </data>
 </root>

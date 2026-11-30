@@ -755,4 +755,37 @@
     <value>Stöder dokumentation för: {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CreateTaskOnFail" xml:space="preserve">
+    <value>Öppna en Workforce Pro-uppgift vid underkänt</value>
+  </data>
+  <data name="TaskCategory" xml:space="preserve">
+    <value>Uppgiftskategori</value>
+  </data>
+  <data name="TaskCategoryNone" xml:space="preserve">
+    <value>Ingen kategori</value>
+  </data>
+  <data name="TaskCategoryUnavailable" xml:space="preserve">
+    <value>Inte längre tillgänglig</value>
+  </data>
+  <data name="TaskAudience" xml:space="preserve">
+    <value>Uppgift för</value>
+  </data>
+  <data name="TaskAudienceSubmitter" xml:space="preserve">
+    <value>Medlemmen som skickade in genomförandet</value>
+  </data>
+  <data name="TaskAudienceChecklistAssignee" xml:space="preserve">
+    <value>Checklistans tilldelade</value>
+  </data>
+  <data name="TaskAudienceRole" xml:space="preserve">
+    <value>En roll</value>
+  </data>
+  <data name="TaskAudienceRoleId" xml:space="preserve">
+    <value>Roll</value>
+  </data>
+  <data name="TaskFailureHelp" xml:space="preserve">
+    <value>Ett underkänt svar öppnar en uppgift, med svarets anteckning som privat beskrivning, medan Workforce Pro är aktivt. Inget öppnas för genomföranden som skickats in utan det.</value>
+  </data>
+  <data name="TaskAudienceRoleRequired" xml:space="preserve">
+    <value>Välj rollen som uppgiften är för.</value>
+  </data>
 </root>

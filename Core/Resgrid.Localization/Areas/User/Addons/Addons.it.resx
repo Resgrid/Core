@@ -192,23 +192,23 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature1" xml:space="preserve">
-    <value>Registro delle esposizioni a cancerogeni, patogeni a trasmissione ematica, sostanze pericolose e incidenti critici, con voci suggerite dopo una chiamata segnalata</value>
+    <value>Attività per persone, ruoli, gruppi e unità, con verifica, ricorrenza, escalation e attività da controlli non superati, registri e chiamate</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature2" xml:space="preserve">
-    <value>Casi di esposizione con un flusso per il responsabile designato e follow-up post-esposizione</value>
+    <value>Revisione del supervisore di checklist, verifica delle attività e registri del turno in un'unica casella Le mie revisioni</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature3" xml:space="preserve">
-    <value>Infortuni con stato di servizio, rientro in servizio ed esportazione del registro infortuni</value>
+    <value>Registri del turno con riepilogo automatico delle attività e passaggio di consegne firmato tra le squadre</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature4" xml:space="preserve">
-    <value>Idoneità mediche con stato delle limitazioni e ruoli di benessere definiti dalla sua organizzazione</value>
+    <value>Registro delle esposizioni e casi di esposizione con un flusso per il responsabile designato e follow-up post-esposizione</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature5" xml:space="preserve">
-    <value>Posti solo per i membri che attiva; i registri restano consultabili se smette</value>
+    <value>Infortuni, rientro in servizio e idoneità mediche con limitazioni, e ruoli di benessere con i nomi della vostra organizzazione</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProNote" xml:space="preserve">
@@ -314,5 +314,8 @@
   <data name="WorkforceProSeatsBilling" xml:space="preserve">
     <value>Acquista o modifica pacchetti</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature6" xml:space="preserve">
+    <value>Posti solo per i membri che attiva; i registri restano consultabili se smette</value>
   </data>
 </root>

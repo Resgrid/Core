@@ -192,23 +192,23 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature1" xml:space="preserve">
-    <value>Ημερολόγιο έκθεσης σε καρκινογόνα, αιματογενή παθογόνα, επικίνδυνες ουσίες και κρίσιμα συμβάντα, με προτεινόμενες εγγραφές μετά από επισημασμένη κλήση</value>
+    <value>Εργασίες για άτομα, ρόλους, ομάδες και μονάδες, με επαλήθευση, επανάληψη, κλιμάκωση και εργασίες από αποτυχημένους ελέγχους, αρχεία και κλήσεις</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature2" xml:space="preserve">
-    <value>Περιπτώσεις έκθεσης με ροή εργασιών υπεύθυνου και παρακολούθηση μετά την έκθεση</value>
+    <value>Έλεγχος από τον προϊστάμενο για λίστες ελέγχου, επαλήθευση εργασιών και ημερολόγια βάρδιας σε ένα ενιαίο εισερχόμενο Οι έλεγχοί μου</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature3" xml:space="preserve">
-    <value>Τραυματισμοί με κατάσταση υπηρεσίας, επιστροφή στην υπηρεσία και εξαγωγή του αρχείου τραυματισμών</value>
+    <value>Ημερολόγια βάρδιας με αυτόματη σύνοψη δραστηριότητας και υπογεγραμμένη παράδοση μεταξύ βαρδιών</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature4" xml:space="preserve">
-    <value>Ιατρικές εγκρίσεις με κατάσταση περιορισμών και ρόλοι ευεξίας που ονομάζει ο οργανισμός σας</value>
+    <value>Αρχείο εκθέσεων και υποθέσεις έκθεσης με ροή για τον ορισμένο υπεύθυνο και παρακολούθηση μετά την έκθεση</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature5" xml:space="preserve">
-    <value>Θέσεις μόνο για τα μέλη που ενεργοποιείτε· τα αρχεία παραμένουν αναγνώσιμα αν σταματήσετε</value>
+    <value>Τραυματισμοί, επιστροφή στην υπηρεσία και ιατρικές εγκρίσεις με περιορισμούς, και ρόλοι ευεξίας με ονόματα του οργανισμού σας</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProNote" xml:space="preserve">
@@ -314,5 +314,8 @@
   <data name="WorkforceProSeatsBilling" xml:space="preserve">
     <value>Αγορά ή αλλαγή πακέτων</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature6" xml:space="preserve">
+    <value>Θέσεις μόνο για τα μέλη που ενεργοποιείτε· τα αρχεία παραμένουν αναγνώσιμα αν σταματήσετε</value>
   </data>
 </root>

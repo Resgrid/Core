@@ -35,6 +35,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 	{
 		#region Members and Constructors
 		private readonly IChecklistsService _checklists;
+		/// <summary>Workforce Pro SM10b: the member's due tasks as a virtual layer (includeTasks), like checklist occurrences.</summary>
+		private readonly IDepartmentTasksService _tasks;
 		private readonly ICalendarService _calendarService;
 		private readonly IDepartmentsService _departmentsService;
 		private readonly IAuthorizationService _authorizationService;
@@ -44,8 +46,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		public CalendarController(ICalendarService calendarService, IDepartmentsService departmentsService,
 			IAuthorizationService authorizationService, IEventAggregator eventAggregator,
-			IUserProfileService userProfileService, IProtectedReadService protectedReadService, IChecklistsService checklists = null)
+			IUserProfileService userProfileService, IProtectedReadService protectedReadService, IChecklistsService checklists = null, IDepartmentTasksService tasks = null)
 		{
+			_tasks = tasks;
 			_protectedReadService = protectedReadService; _checklists = checklists;
 			_calendarService = calendarService;
 			_departmentsService = departmentsService;
@@ -124,9 +127,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[HttpGet("GetDepartmentCalendarItemsInRange")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[Authorize(Policy = ResgridResources.Schedule_View)]
-		public async Task<ActionResult<GetAllCalendarItemResult>> GetDepartmentCalendarItemsInRange(DateTime start, DateTime end, bool includeChecklists = false)
+		public async Task<ActionResult<GetAllCalendarItemResult>> GetDepartmentCalendarItemsInRange(DateTime start, DateTime end, bool includeChecklists = false, bool includeTasks = false)
 		{
-			if (includeChecklists && (end.Date < start.Date || (end.Date - start.Date).TotalDays > 92 || end.Date == DateTime.MaxValue.Date)) return BadRequest();
+			if ((includeChecklists || includeTasks) && (end.Date < start.Date || (end.Date - start.Date).TotalDays > 92 || end.Date == DateTime.MaxValue.Date)) return BadRequest();
 			var result = new GetAllCalendarItemResult();
 			result.Data = new List<GetAllCalendarItemResultData>();
 
@@ -171,6 +174,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 						result.Data.Add(new GetAllCalendarItemResultData { CalendarItemId = entry.Id, Title = entry.Title, StartUtc = entry.StartUtc, EndUtc = entry.EndUtc, Start = entry.StartUtc.TimeConverter(department), End = entry.EndUtc.TimeConverter(department), StartTimezone = department?.TimeZone, EndTimezone = department?.TimeZone, IsVirtual = true, LockEditing = true, SourceType = "Checklist", SourceId = entry.OccurrenceId, IsRedacted = entry.IsRedacted, DeepLinkUrl = "/User/Checklists/Occurrence?id=" + entry.OccurrenceId, ChecklistState = entry.State, TypeColor = entry.State == 4 ? "#c0392b" : entry.State == 2 ? "#247a42" : "#6a4c93" });
 				}
 				catch (Resgrid.Model.Checklists.ChecklistException ex) { Resgrid.Framework.Logging.LogError($"Checklist calendar unavailable for department {DepartmentId}: status {ex.StatusCode}."); }
+				result.PageSize = result.Data.Count; result.Status = result.Data.Count > 0 ? ResponseHelper.Success : ResponseHelper.NotFound;
+			}
+			// Workforce Pro SM10b: the member's open tasks by due time (empty while Workforce Pro or Workforce.Tasks is off).
+			if (includeTasks && _tasks != null)
+			{
+				try
+				{
+					foreach (var entry in await _tasks.GetCalendarAsync(new Resgrid.Model.DepartmentTasks.DepartmentTaskActor { DepartmentId = DepartmentId, UserId = UserId }, start.Date, end.Date.AddDays(1)))
+						result.Data.Add(new GetAllCalendarItemResultData { CalendarItemId = entry.Id, Title = string.Join(" ", new[] { entry.DisplayNumber, entry.Title }.Where(s => !string.IsNullOrWhiteSpace(s))), StartUtc = entry.DueUtc, EndUtc = entry.DueUtc, Start = entry.DueUtc.TimeConverter(department), End = entry.DueUtc.TimeConverter(department), StartTimezone = department?.TimeZone, EndTimezone = department?.TimeZone, IsVirtual = true, LockEditing = true, SourceType = "Task", SourceId = entry.TaskId, DeepLinkUrl = "/User/Tasks/View/" + entry.TaskId, TypeColor = entry.Overdue ? "#c0392b" : "#1c84c6" });
+				}
+				catch (Resgrid.Model.DepartmentTasks.DepartmentTaskException ex) { Resgrid.Framework.Logging.LogError($"Task calendar unavailable for department {DepartmentId}: status {ex.StatusCode}."); }
 				result.PageSize = result.Data.Count; result.Status = result.Data.Count > 0 ? ResponseHelper.Success : ResponseHelper.NotFound;
 			}
 			Response.Headers["Cache-Control"] = "no-store";

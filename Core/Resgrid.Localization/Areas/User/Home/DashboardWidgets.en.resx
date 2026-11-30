@@ -4110,4 +4110,97 @@
   <data name="W.equipment.due.Incomplete" xml:space="preserve">
     <value>Some classes have too many assets to count here. Open the full due list.</value>
   </data>
+  <data name="W.tasks.mine.Title" xml:space="preserve">
+    <value>My tasks</value>
+  </data>
+  <data name="W.tasks.mine.Description" xml:space="preserve">
+    <value>Your open Workforce Pro tasks, assigned to you or waiting in your roles, groups and units, overdue first.</value>
+  </data>
+  <data name="W.tasks.mine.Empty" xml:space="preserve">
+    <value>No open task for you.</value>
+  </data>
+  <data name="W.tasks.mine.OpenTasks" xml:space="preserve">
+    <value>Open my tasks</value>
+  </data>
+  <data name="W.tasks.mine.Untitled" xml:space="preserve">
+    <value>Untitled task</value>
+  </data>
+  <data name="W.tasks.mine.State1" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="W.tasks.mine.State2" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="W.tasks.mine.State3" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="W.tasks.mine.State4" xml:space="preserve">
+    <value>Done, awaiting verification</value>
+  </data>
+  <data name="W.tasks.mine.State5" xml:space="preserve">
+    <value>Verified</value>
+  </data>
+  <data name="W.tasks.mine.State6" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="W.tasks.mine.Priority3" xml:space="preserve">
+    <value>High priority</value>
+  </data>
+  <data name="W.tasks.mine.Priority4" xml:space="preserve">
+    <value>Urgent</value>
+  </data>
+  <data name="W.tasks.mine.Unclaimed" xml:space="preserve">
+    <value>Unclaimed</value>
+  </data>
+  <data name="W.tasks.mine.OverdueOn" xml:space="preserve">
+    <value>Overdue since {0}</value>
+  </data>
+  <data name="W.tasks.mine.DueOn" xml:space="preserve">
+    <value>Due {0}</value>
+  </data>
+  <data name="W.tasks.mine.ReadOnly" xml:space="preserve">
+    <value>Read-only: Workforce Pro has lapsed</value>
+  </data>
+  <data name="W.tasks.mine.SeeAll" xml:space="preserve">
+    <value>See all my tasks</value>
+  </data>
+  <data name="W.tasks.overdue.Title" xml:space="preserve">
+    <value>Task board</value>
+  </data>
+  <data name="W.tasks.overdue.Description" xml:space="preserve">
+    <value>Overdue, blocked and ownerless tasks across the department, and those awaiting verification. For task managers.</value>
+  </data>
+  <data name="W.tasks.overdue.ReadOnly" xml:space="preserve">
+    <value>Workforce Pro has lapsed: the task board is not available.</value>
+  </data>
+  <data name="W.tasks.overdue.SeatMissing" xml:space="preserve">
+    <value>The task board needs a Workforce Pro seat for you.</value>
+  </data>
+  <data name="W.tasks.overdue.NotManager" xml:space="preserve">
+    <value>The task board is for task managers.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenTasks" xml:space="preserve">
+    <value>Open my tasks</value>
+  </data>
+  <data name="W.tasks.overdue.Empty" xml:space="preserve">
+    <value>No open task in the department.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenBoard" xml:space="preserve">
+    <value>Open the task board</value>
+  </data>
+  <data name="W.tasks.overdue.Overdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="W.tasks.overdue.Blocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="W.tasks.overdue.NeedsOwner" xml:space="preserve">
+    <value>Need an owner</value>
+  </data>
+  <data name="W.tasks.overdue.AwaitingVerification" xml:space="preserve">
+    <value>Awaiting verification</value>
+  </data>
+  <data name="W.tasks.overdue.OpenCount" xml:space="preserve">
+    <value>{0} open in all</value>
+  </data>
 </root>

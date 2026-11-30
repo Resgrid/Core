@@ -368,4 +368,7 @@
   <data name="CallPriorityMeaning.Emergency" xml:space="preserve">
     <value>Екстрений</value>
   </data>
+  <data name="CallTypeInUseByCommands" xml:space="preserve">
+    <value>{0} неможливо видалити, оскільки його використовують ці визначення командування: {1}. Спочатку змініть у них тип виклику або видаліть їх, а потім знову видаліть тип виклику.</value>
+  </data>
 </root>

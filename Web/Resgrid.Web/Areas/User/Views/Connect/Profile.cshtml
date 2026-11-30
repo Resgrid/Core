@@ -5,11 +5,6 @@
     ViewBag.Title = "Resgrid | Connect Profile";
 }
 
-@section Styles
-{
-    <link rel="stylesheet" href="~/clib/croppic/css/croppic.css" />
-}
-
 <form id="edit_user" class="form-horizontal" role="form" asp-controller="Connect" asp-action="Profile" asp-route-area="User" method="post">
 
     @Html.AntiForgeryToken()
@@ -329,13 +324,19 @@
             <div class="wrapper wrapper-content animated fadeInUp">
                 <div class="ibox">
                     <div class="ibox-content">
-                        <div id="gravatarSection" style="text-align: center; padding-top: 10px;">
-                            <div id="avatar" class="center" style="text-align: center;">
-                                <img style="width: 100px; height: 100px; text-align: center;" src="@Model.ImageUrl" onerror="this.src = 'https://resgrid.com/images/defaultDepartment.png'" />
+                        <div id="departmentLogoSection" style="text-align: center; padding-top: 10px;">
+                            <div class="center" style="text-align: center;">
+                                <img style="width: 100px; height: 100px; text-align: center;" src="@Model.ImageUrl" alt="@Model.Department?.Name" onerror="this.onerror = null; this.src = 'https://resgrid.com/images/defaultDepartment.png'" />
                             </div>
                             <div>&nbsp;</div>
-                            <div id="avatar-text" style="color: #337ab7; cursor: pointer;">click here to set a picture</div>
-                            <div style="color: #777">picture changes may take up to 24 hours</div>
+                            @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
+                            {
+                                <a id="departmentLogoLink" asp-controller="Department" asp-action="Profile" asp-route-area="User">Change the department logo in Department Profile</a>
+                            }
+                            else
+                            {
+                                <div style="color: #777">The department logo is set by a department administrator in Department Profile.</div>
+                            }
                         </div>
                     </div>
                 </div>
@@ -398,16 +399,5 @@
 @section Scripts
 {
     <partial name="_ValidationScriptsPartial" />
-    <script src="~/clib/croppic/js/croppic.js" type="text/javascript"></script>
-    <script>
-        var croppicContainerModalOptions = {
-            uploadUrl: '@Model.ApiUrl/api/v3/Avatars/Upload?id=@Model.Department.DepartmentId' + '?type=2',
-            cropUrl: '@Model.ApiUrl/api/v3/Avatars/Crop',
-            modal: true,
-            imgEyecandyOpacity: 0.4,
-            loaderHtml: '<div class="loader bubblingG"><span id="bubblingG_1"></span><span id="bubblingG_2"></span><span id="bubblingG_3"></span></div> '
-        }
-        var cropContainerModal = new Croppic('avatar', croppicContainerModalOptions);
-    </script>
     <script src="~/js/app/internal/connect/resgrid.connect.profile.js" type="text/javascript"></script>
 }

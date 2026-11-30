@@ -1,0 +1,270 @@
+@model Resgrid.Web.Areas.User.Models.Tasks.TaskRecurrenceEditView
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using Resgrid.Model.DepartmentTasks
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@*
+    A recurring task (Workforce Pro SM10b): the template (title, category, priority, audience; the description is private), the schedule as
+    checklists schedule (daily, weekly, monthly, quarterly, half-yearly, yearly at local times; or per shift on a static shift or a shift's days),
+    the next starts, and the open occurrences with Skip. Saving needs Manage tasks and a seat; future untouched occurrences follow the edit.
+*@
+@{
+    var heading = Model.IsNew ? localizer["NewRecurrence"].Value : Model.Input.Title;
+    ViewBag.Title = "Resgrid | " + localizer["Recurring"];
+    ViewData["Title"] = heading;
+    ViewData["TaskSection"] = "Recurring";
+    var input = Model.Input;
+    var time = DepartmentTime.From(ViewData);
+    var editable = Model.CanWrite && !Model.Locked;
+    var priorities = new[] { DepartmentTaskPriorities.Low, DepartmentTaskPriorities.Normal, DepartmentTaskPriorities.High, DepartmentTaskPriorities.Urgent };
+    var frequencies = new[] { 2, 3, 4, 5, 6, 7, 1 };
+    var days = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.DayNames;
+    var months = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.MonthNames;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="ibox">
+                <div class="ibox-title"><h3 class="h5">@localizer["RecurrenceTemplate"]</h3></div>
+                <div class="ibox-content">
+                    @if (Model.Locked)
+                    {
+                        <div class="alert alert-info" role="status">
+                            <i class="fa fa-shield" aria-hidden="true"></i> <strong>@localizer["Protected"]</strong> @localizer["ProtectedNote"]
+                        </div>
+                        <form asp-action="Reopen" method="post" class="task-protected" id="recurrence-unlock">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="destination" value="EditRecurrence" />
+                            <input type="hidden" name="id" value="@input.Id" />
+                            <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-unlock-alt" aria-hidden="true"></i> @localizer["Unlock"]</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="SaveRecurrence" method="post" class="form-horizontal @(Model.ProtectionEnforced ? "task-protected" : null)" id="recurrence-form">
+                            @Html.AntiForgeryToken()
+                            @await Html.PartialAsync("_GrantFields")
+                            <input type="hidden" name="Id" value="@input.Id" />
+                            <input type="hidden" name="Revision" value="@input.Revision" />
+                            <fieldset disabled="@(!editable)">
+                                <div class="form-group">
+                                    <label class="col-sm-3 control-label" for="Title">@localizer["Title"]</label>
+                                    <div class="col-sm-9"><input type="text" name="Title" id="Title" class="form-control" value="@input.Title" maxlength="@DepartmentTaskRules.TitleMaxLength" required /></div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="col-sm-3 control-label" for="Description">@localizer["Description"]</label>
+                                    <div class="col-sm-9">
+                                        <textarea name="Description" id="Description" class="form-control" rows="4" maxlength="@DepartmentTaskRules.TextMaxLength">@input.Description</textarea>
+                                        @if (Model.ProtectionEnforced) { <span class="help-block"><i class="fa fa-shield" aria-hidden="true"></i> @localizer["DescriptionHelp"]</span> }
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="col-sm-3 control-label" for="CategoryId">@localizer["ColCategory"]</label>
+                                    <div class="col-sm-5">
+                                        <select name="CategoryId" id="CategoryId" class="form-control">
+                                            <option value="">@localizer["NoCategory"]</option>
+                                            @foreach (var category in Model.Categories)
+                                            {
+                                                <option value="@category.Id" selected="@(category.Id == input.CategoryId)">@category.Name</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="col-sm-3 control-label" for="Priority">@localizer["ColPriority"]</label>
+                                    <div class="col-sm-4">
+                                        <select name="Priority" id="Priority" class="form-control">
+                                            @foreach (var priority in priorities)
+                                            {
+                                                <option value="@((int)priority)" selected="@((input.Priority ?? 2) == (int)priority)">@localizer["Priority" + (int)priority]</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="col-sm-3 control-label" for="Audience">@localizer["ColFor"]</label>
+                                    <div class="col-sm-6"><select name="Audience" id="Audience" class="form-control" asp-items="Model.Audiences" required></select></div>
+                                </div>
+
+                                <fieldset>
+                                    <legend class="h5">@localizer["Schedule"]</legend>
+                                    <div class="form-group">
+                                        <label class="col-sm-3 control-label" for="Frequency">@localizer["Frequency"]</label>
+                                        <div class="col-sm-5">
+                                            <admin-assist-help-after>
+                                                <select name="Frequency" id="Frequency" class="form-control" aria-describedby="Frequency-help">
+                                                    @foreach (var frequency in frequencies)
+                                                    {
+                                                        <option value="@frequency" selected="@(input.Frequency == frequency)">@localizer["Frequency" + frequency]</option>
+                                                    }
+                                                </select>
+                                            </admin-assist-help-after>
+                                        </div>
+                                        <div class="col-sm-9 col-sm-offset-3"><span class="help-block" id="Frequency-help">@localizer["FrequencyHelp"]</span></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="col-sm-3 control-label" for="TimesOfDay">@localizer["TimesOfDay"]</label>
+                                        <div class="col-sm-4"><input type="text" name="TimesOfDay" id="TimesOfDay" class="form-control" value="@input.TimesOfDay" maxlength="60" pattern="^\d{2}:\d{2}(,\s*\d{2}:\d{2}){0,7}$" aria-describedby="TimesOfDay-help" /></div>
+                                        <div class="col-sm-9 col-sm-offset-3"><span class="help-block" id="TimesOfDay-help">@localizer["TimesOfDayHelp"]</span></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <span class="col-sm-3 control-label">@localizer["Weekdays"]</span>
+                                        <div class="col-sm-9">
+                                            @for (var d = 0; d < 7; d++)
+                                            {
+                                                <label class="checkbox-inline"><input type="checkbox" name="Weekdays" value="@d" checked="@(input.Weekdays.Contains(d))" /> @days[d]</label>
+                                            }
+                                            <span class="help-block">@localizer["WeekdaysHelp"]</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="col-sm-3 control-label" for="DayOfMonth">@localizer["DayOfMonth"]</label>
+                                        <div class="col-sm-2"><input type="number" name="DayOfMonth" id="DayOfMonth" class="form-control" value="@input.DayOfMonth" min="1" max="31" step="1" /></div>
+                                        <label class="col-sm-2 control-label" for="MonthOfYear">@localizer["MonthOfYear"]</label>
+                                        <div class="col-sm-3">
+                                            <select name="MonthOfYear" id="MonthOfYear" class="form-control">
+                                                @for (var m = 1; m <= 12; m++)
+                                                {
+                                                    <option value="@m" selected="@(input.MonthOfYear == m)">@months[m - 1]</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="col-sm-3 control-label" for="Anchor">@localizer["ShiftAnchor"]</label>
+                                        <div class="col-sm-6">
+                                            <select name="Anchor" id="Anchor" class="form-control" asp-items="Model.Anchors" aria-describedby="Anchor-help">
+                                                <option value="">@localizer["NoShiftAnchor"]</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-sm-9 col-sm-offset-3"><span class="help-block" id="Anchor-help">@localizer["ShiftAnchorHelp"]</span></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="col-sm-3 control-label" for="TimeZoneId">@localizer["TimeZone"]</label>
+                                        <div class="col-sm-6"><select name="TimeZoneId" id="TimeZoneId" class="form-control" asp-items="Model.TimeZones"></select></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="col-sm-3 control-label" for="StartDate">@localizer["StartDate"]</label>
+                                        <div class="col-sm-3"><input type="date" name="StartDate" id="StartDate" class="form-control" value="@input.StartDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" required /></div>
+                                        <label class="col-sm-2 control-label" for="EndDate">@localizer["EndDate"]</label>
+                                        <div class="col-sm-3"><input type="date" name="EndDate" id="EndDate" class="form-control" value="@(input.EndDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" /></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="col-sm-3 control-label" for="DueAfterMinutes">@localizer["DueAfterMinutes"]</label>
+                                        <div class="col-sm-3">
+                                            <admin-assist-help-after>
+                                                <input type="number" name="DueAfterMinutes" id="DueAfterMinutes" class="form-control" value="@input.DueAfterMinutes" min="0" max="@DepartmentTaskRules.MaxDueAfterMinutes" step="1" aria-describedby="DueAfterMinutes-help" />
+                                            </admin-assist-help-after>
+                                        </div>
+                                        <div class="col-sm-9 col-sm-offset-3"><span class="help-block" id="DueAfterMinutes-help">@localizer["DueAfterMinutesHelp"]</span></div>
+                                    </div>
+                                </fieldset>
+
+                                <div class="form-group">
+                                    <div class="col-sm-9 col-sm-offset-3">
+                                        <div class="checkbox">
+                                            <label><input type="checkbox" name="IsActive" value="true" checked="@input.IsActive" /> @localizer["RecurrenceActive"]</label>
+                                            <input type="hidden" name="IsActive" value="false" />
+                                        </div>
+                                    </div>
+                                </div>
+                                @if (editable)
+                                {
+                                    <div class="form-group">
+                                        <div class="col-sm-9 col-sm-offset-3">
+                                            <button type="submit" class="btn btn-primary"><i class="fa fa-check" aria-hidden="true"></i> @localizer["Save"]</button>
+                                            <a asp-action="Recurring" class="btn btn-white">@localizer["Cancel"]</a>
+                                        </div>
+                                    </div>
+                                }
+                            </fieldset>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            @if (Model.View != null)
+            {
+                var row = Model.View.Recurrence;
+                <div class="ibox" id="recurrence-state">
+                    <div class="ibox-title"><h3 class="h5">@localizer["ColState"]</h3></div>
+                    <div class="ibox-content">
+                        <p>
+                            @if (row.IsActive) { <span class="label label-primary">@localizer["RecurrenceActive"]</span> }
+                            else { <span class="label label-default">@localizer["RecurrencePausedLabel"]</span> }
+                        </p>
+                        @if (Model.CanWrite)
+                        {
+                            <form asp-action="SetRecurrenceActive" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@row.Id" />
+                                <input type="hidden" name="revision" value="@row.Revision" />
+                                <input type="hidden" name="active" value="@(row.IsActive ? "false" : "true")" />
+                                <button type="submit" class="btn btn-white btn-sm"><i class="fa @(row.IsActive ? "fa-pause" : "fa-play")" aria-hidden="true"></i> @localizer[row.IsActive ? "PauseRecurrence" : "ResumeRecurrence"]</button>
+                            </form>
+                        }
+                        <h4 class="m-t">@localizer["NextStarts"]</h4>
+                        @if (Model.View.NextStarts.Count == 0)
+                        {
+                            <p class="text-muted">@localizer["NoNextStarts"]</p>
+                        }
+                        else
+                        {
+                            <ul class="list-unstyled">
+                                @foreach (var start in Model.View.NextStarts)
+                                {
+                                    <li>@time.Format(start)</li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+
+                <div class="ibox" id="recurrence-occurrences">
+                    <div class="ibox-title"><h3 class="h5">@localizer["OpenOccurrences"]</h3></div>
+                    <div class="ibox-content">
+                        @if (Model.View.Upcoming.Count == 0)
+                        {
+                            <p class="text-muted">@localizer["NoOpenOccurrences"]</p>
+                        }
+                        else
+                        {
+                            <ul class="list-unstyled">
+                                @foreach (var occurrence in Model.View.Upcoming)
+                                {
+                                    <li class="m-b-sm">
+                                        <a asp-action="View" asp-route-id="@occurrence.Id">@occurrence.DisplayNumber</a>
+                                        <span class="@(occurrence.Overdue ? "text-danger" : "text-muted")">@time.Format(occurrence.DueOn)</span>
+                                        <span class="label @TaskDisplay.StateLabelClass(occurrence.State)">@localizer["State" + occurrence.State]</span>
+                                        @if (Model.CanWrite)
+                                        {
+                                            <form asp-action="Skip" method="post" class="task-inline-form">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@occurrence.Id" />
+                                                <input type="hidden" name="revision" value="@occurrence.Revision" />
+                                                <input type="hidden" name="returnTo" value="@row.Id" />
+                                                <button type="submit" class="btn btn-white btn-xs"><i class="fa fa-step-forward" aria-hidden="true"></i> @localizer["Skip"]<span class="sr-only">: @occurrence.DisplayNumber</span></button>
+                                            </form>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+    <style>.task-inline-form { display: inline; }</style>
+}
+@section Scripts { @await Html.PartialAsync("_Scripts") }

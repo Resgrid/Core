@@ -192,23 +192,23 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature1" xml:space="preserve">
-    <value>Dziennik narażeń na substancje rakotwórcze, patogeny przenoszone przez krew, substancje niebezpieczne i zdarzenia krytyczne, z wpisami sugerowanymi po oznaczeniu zgłoszenia</value>
+    <value>Zadania dla osób, ról, grup i jednostek, z weryfikacją, powtarzaniem, eskalacją i zadaniami z nieudanych kontroli, rejestrów i zgłoszeń</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature2" xml:space="preserve">
-    <value>Przypadki narażenia z procesem dla wyznaczonego koordynatora i działaniami po narażeniu</value>
+    <value>Przegląd przełożonego dla list kontrolnych, weryfikacji zadań i dzienników zmiany w jednej skrzynce Moje przeglądy</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature3" xml:space="preserve">
-    <value>Urazy ze statusem służby, powrotem do służby i eksportem rejestru urazów</value>
+    <value>Dzienniki zmiany z automatycznym podsumowaniem działań i podpisanym przekazaniem między zmianami</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature4" xml:space="preserve">
-    <value>Orzeczenia lekarskie ze statusem ograniczeń oraz role ds. dobrostanu nazwane przez Twoją organizację</value>
+    <value>Rejestr narażeń i sprawy narażenia z obiegiem dla wyznaczonej osoby i opieką po narażeniu</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature5" xml:space="preserve">
-    <value>Miejsca tylko dla włączonych przez Ciebie członków; rejestry pozostają do odczytu, jeśli zrezygnujesz</value>
+    <value>Urazy, powrót do służby i orzeczenia lekarskie z ograniczeniami oraz role ds. dobrostanu nazwane przez organizację</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProNote" xml:space="preserve">
@@ -314,5 +314,8 @@
   <data name="WorkforceProSeatsBilling" xml:space="preserve">
     <value>Kup lub zmień pakiety</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature6" xml:space="preserve">
+    <value>Miejsca tylko dla włączonych przez Ciebie członków; rejestry pozostają do odczytu, jeśli zrezygnujesz</value>
   </data>
 </root>

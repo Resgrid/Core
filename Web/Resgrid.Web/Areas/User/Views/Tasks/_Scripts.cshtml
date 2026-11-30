@@ -1,0 +1,11 @@
+@using Resgrid.Web.Areas.User.Models
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@*
+    Tasks page scripts. Under Advanced Data Protection the forms marked task-protected (the unlock form, the note forms, the task form)
+    are bound by the reveal module: a submit without a live grant runs the step-up in place and is re-sent with the grant.
+*@
+<script src="~/js/app/internal/tasks/tasks.js" asp-append-version="true"></script>
+@if (ViewBag.ProtectionEnforced == true)
+{
+    @await Html.PartialAsync("_AdpRevealScripts", new AdpRevealView { BannerTitle = localizer["Protected"].Value, GrantExpiresOnUtc = (DateTime?)ViewBag.GrantExpiresOn, BindForms = new System.Collections.Generic.List<string> { "form.task-protected" } })
+}

@@ -1770,4 +1770,55 @@
   <data name="Trigger.AssetServiceFailed" xml:space="preserve">
     <value>Gerätewartung nicht bestanden oder Gerät fehlt</value>
   </data>
+  <data name="Trigger.TaskAssigned" xml:space="preserve">
+    <value>Aufgabe zugewiesen</value>
+  </data>
+  <data name="Trigger.TaskOverdue" xml:space="preserve">
+    <value>Aufgabe überfällig</value>
+  </data>
+  <data name="Trigger.TaskCompleted" xml:space="preserve">
+    <value>Aufgabe erledigt</value>
+  </data>
+  <data name="Trigger.TaskVerified" xml:space="preserve">
+    <value>Aufgabe geprüft</value>
+  </data>
+  <data name="Trigger.TaskCancelled" xml:space="preserve">
+    <value>Aufgabe abgebrochen</value>
+  </data>
+  <data name="Trigger.WorkforceProGraceStarted" xml:space="preserve">
+    <value>Kulanzfrist für Workforce Pro begonnen</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonLapsed" xml:space="preserve">
+    <value>Workforce Pro abgelaufen</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonReactivated" xml:space="preserve">
+    <value>Workforce Pro reaktiviert</value>
+  </data>
+  <data name="Trigger.WorkforceProSeatsChanged" xml:space="preserve">
+    <value>Workforce-Pro-Plätze geändert</value>
+  </data>
+  <data name="Trigger.ChecklistReviewRequested" xml:space="preserve">
+    <value>Prüfung der Checkliste angefordert</value>
+  </data>
+  <data name="Trigger.ChecklistReviewOverdue" xml:space="preserve">
+    <value>Prüfung der Checkliste überfällig</value>
+  </data>
+  <data name="Trigger.ChecklistReviewAcknowledged" xml:space="preserve">
+    <value>Checklistendurchlauf bestätigt</value>
+  </data>
+  <data name="Trigger.ChecklistReturned" xml:space="preserve">
+    <value>Checklistendurchlauf zurückgegeben</value>
+  </data>
+  <data name="Trigger.ChecklistApproved" xml:space="preserve">
+    <value>Checklistendurchlauf freigegeben</value>
+  </data>
+  <data name="Trigger.ShiftLogOpened" xml:space="preserve">
+    <value>Schichtprotokoll geöffnet</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverSigned" xml:space="preserve">
+    <value>Schichtübergabe abgezeichnet</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
+    <value>Schichtübergabe bestätigt</value>
+  </data>
 </root>

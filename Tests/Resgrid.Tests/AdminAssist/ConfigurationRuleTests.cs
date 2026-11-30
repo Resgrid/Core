@@ -79,6 +79,8 @@ namespace Resgrid.Tests.AdminAssist
 		[TestCase("import-files-retained", "importArtifactsRetainedCount", 1, 0)]
 		[TestCase("relay-group-email-codes", "groupsWithoutEmailCodes", 1, 0)]
 		[TestCase("relay-voice-channel", "voiceChannelCount", 0, 1)]
+		[TestCase("tasks-overdue-unowned", "unownedOverdueTaskCount", 1, 0)]
+		[TestCase("tasks-corrective-verification", "correctiveCategoriesWithoutVerification", 1, 0)]
 		public void Numeric_rules_preserve_thresholds(string ruleId, string fact, double failing, double passing)
 		{
 			var rule = Rule(ruleId);

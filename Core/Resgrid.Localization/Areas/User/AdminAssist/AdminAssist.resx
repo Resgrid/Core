@@ -9396,4 +9396,136 @@
   <data name="RuleNext.watch-without-watcher" xml:space="preserve">
     <value>Open the watch and assign a watcher, or cancel it if it is no longer needed.</value>
   </data>
+  <data name="Permission.ManageTasks" xml:space="preserve">
+    <value>Manage tasks</value>
+  </data>
+  <data name="PermissionHelp.ManageTasks" xml:space="preserve">
+    <value>Who can create tasks for others, reassign, cancel or reopen others' tasks, verify completed tasks and run the task board (Workforce Pro; the member also needs a Workforce Pro seat). With no setting, department and group admins. Members create tasks for themselves and complete tasks given to them without it.</value>
+  </data>
+  <data name="Feature.tasks" xml:space="preserve">
+    <value>Tasks</value>
+  </data>
+  <data name="FeaturePurpose.tasks" xml:space="preserve">
+    <value>Give follow-up work an owner and a due date, and see it through to done.</value>
+  </data>
+  <data name="FeatureSetup.tasks" xml:space="preserve">
+    <value>Switch on Workforce.Tasks, then create a task for yourself or for a role.</value>
+  </data>
+  <data name="Feature.task-board" xml:space="preserve">
+    <value>Task board</value>
+  </data>
+  <data name="FeaturePurpose.task-board" xml:space="preserve">
+    <value>See open, overdue, blocked and unowned tasks in one place, and reassign or cancel them in bulk.</value>
+  </data>
+  <data name="FeatureSetup.task-board" xml:space="preserve">
+    <value>Give your officers Manage tasks and a Workforce Pro seat, then open the board.</value>
+  </data>
+  <data name="Feature.task-categories" xml:space="preserve">
+    <value>Task categories</value>
+  </data>
+  <data name="FeaturePurpose.task-categories" xml:space="preserve">
+    <value>Set how each kind of task is completed: verification, a note, a photo or a signature, and who is told when it runs late.</value>
+  </data>
+  <data name="FeatureSetup.task-categories" xml:space="preserve">
+    <value>Review the four starter categories and turn on verification for corrective actions.</value>
+  </data>
+  <data name="Feature.task-recurring" xml:space="preserve">
+    <value>Recurring tasks</value>
+  </data>
+  <data name="FeaturePurpose.task-recurring" xml:space="preserve">
+    <value>Open the same task on a schedule or at the start of each shift, a week ahead, without anyone creating it.</value>
+  </data>
+  <data name="FeatureSetup.task-recurring" xml:space="preserve">
+    <value>Create a recurring task for a weekly station check and pick who it is for.</value>
+  </data>
+  <data name="Feature.task-promote-work-order" xml:space="preserve">
+    <value>Promote tasks to work orders</value>
+  </data>
+  <data name="FeaturePurpose.task-promote-work-order" xml:space="preserve">
+    <value>When a task turns out to be a repair, move it to Readiness Pro maintenance with its details and keep the link.</value>
+  </data>
+  <data name="FeatureSetup.task-promote-work-order" xml:space="preserve">
+    <value>With Readiness Pro, open a task on the board and choose Promote to work order.</value>
+  </data>
+  <data name="Rule.tasks-overdue-unowned" xml:space="preserve">
+    <value>Overdue tasks with no owner</value>
+  </data>
+  <data name="RuleWhy.tasks-overdue-unowned" xml:space="preserve">
+    <value>An overdue task nobody has taken, or whose owner has left, will not get done on its own.</value>
+  </data>
+  <data name="RuleNext.tasks-overdue-unowned" xml:space="preserve">
+    <value>Open the board, filter Needs an owner, and reassign them.</value>
+  </data>
+  <data name="Rule.tasks-corrective-verification" xml:space="preserve">
+    <value>Corrective actions closed without verification</value>
+  </data>
+  <data name="RuleWhy.tasks-corrective-verification" xml:space="preserve">
+    <value>Tasks from inspection violations or failed checks use a category that does not require verification, so a fix is never checked by someone else.</value>
+  </data>
+  <data name="RuleNext.tasks-corrective-verification" xml:space="preserve">
+    <value>Turn on Requires verification for those categories.</value>
+  </data>
+  <data name="Feature.checklist-review-policy" xml:space="preserve">
+    <value>Checklist review policy</value>
+  </data>
+  <data name="FeaturePurpose.checklist-review-policy" xml:space="preserve">
+    <value>Choose which submitted checklist runs a supervisor reviews (failed runs only or all), who reviews them, by when, and whether approval is signed.</value>
+  </data>
+  <data name="FeatureSetup.checklist-review-policy" xml:space="preserve">
+    <value>Open a checklist, set its review policy and pick the reviewing role, group or person.</value>
+  </data>
+  <data name="Feature.my-reviews" xml:space="preserve">
+    <value>My reviews</value>
+  </data>
+  <data name="FeaturePurpose.my-reviews" xml:space="preserve">
+    <value>One inbox for everything waiting on you: checklist runs, task verification, Records reviews, work orders to close, training to grade, shift logs and approvals.</value>
+  </data>
+  <data name="FeatureSetup.my-reviews" xml:space="preserve">
+    <value>Give your reviewers a Workforce Pro seat, then open My reviews.</value>
+  </data>
+  <data name="Feature.review-batch-acknowledge" xml:space="preserve">
+    <value>Batch acknowledge</value>
+  </data>
+  <data name="FeaturePurpose.review-batch-acknowledge" xml:space="preserve">
+    <value>Acknowledge many clean checklist runs at once; runs with a failed item are always left for a one-by-one review.</value>
+  </data>
+  <data name="FeatureSetup.review-batch-acknowledge" xml:space="preserve">
+    <value>In My reviews, select the clean runs and acknowledge them together.</value>
+  </data>
+  <data name="Feature.checklist-correction-runs" xml:space="preserve">
+    <value>Correction runs</value>
+  </data>
+  <data name="FeaturePurpose.checklist-correction-runs" xml:space="preserve">
+    <value>Return a run with a comment so the submitter corrects it in a new run, pre-filled and linked to the original, which stays exactly as submitted.</value>
+  </data>
+  <data name="FeatureSetup.checklist-correction-runs" xml:space="preserve">
+    <value>Return a run from its review panel; the submitter starts the correction from the notice.</value>
+  </data>
+  <data name="Feature.shift-log-schedules" xml:space="preserve">
+    <value>Shift log schedules</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-schedules" xml:space="preserve">
+    <value>Open a shift log automatically for each shift day or each day for a group, with the crew from the roster.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-schedules" xml:space="preserve">
+    <value>Add a shift log schedule for a shift and group, or a daily one, and switch on Workforce.ShiftLog.</value>
+  </data>
+  <data name="Feature.shift-log-handover" xml:space="preserve">
+    <value>Shift log handover</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-handover" xml:space="preserve">
+    <value>The outgoing crew signs off the handover with the open tasks carried over, and the incoming crew acknowledges it.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-handover" xml:space="preserve">
+    <value>At the end of a shift, open the log, review the handover and sign it off.</value>
+  </data>
+  <data name="Feature.shift-log-digest" xml:space="preserve">
+    <value>Shift log activity digest</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-digest" xml:space="preserve">
+    <value>See the shift's calls, unit status changes, checks, tasks, training and work orders counted on the log, frozen when it is finalized.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
+    <value>Open a running shift log to see its digest; finalize it at the end of the shift.</value>
+  </data>
 </root>

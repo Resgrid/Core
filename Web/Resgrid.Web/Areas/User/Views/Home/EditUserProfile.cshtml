@@ -1014,6 +1014,7 @@
         var croppicContainerModalOptions = {
             uploadUrl: resgrid.absoluteBaseUrl + '/User/Profile/Upload?id=@Model.UserId',
             cropUrl: resgrid.absoluteBaseUrl + '/User/Profile/Crop',
+            requestHeaders: { 'RequestVerificationToken': $('#edit_user input[name="__RequestVerificationToken"]').val() },
             modal: true,
             imgEyecandyOpacity: 0.4,
             loaderHtml: '<div class="loader bubblingG"><span id="bubblingG_1"></span><span id="bubblingG_2"></span><span id="bubblingG_3"></span></div> '

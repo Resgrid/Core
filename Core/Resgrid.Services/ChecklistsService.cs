@@ -37,18 +37,44 @@ namespace Resgrid.Services
 		private readonly IChecklistHistoricalAssetSource _historicalAssets;
 		private readonly Lazy<IWorkOrderMaintenanceService> _failureMaintenance;
 		private readonly Lazy<IWorkOrderReportingService> _workOrderReports;
+		/// <summary>Workforce Pro SM11: opens a run's supervisor review after the run is committed as Submitted (never part of the checklist transaction).</summary>
+		private readonly Lazy<IChecklistReviewService> _reviews;
+		/// <summary>Workforce Pro SM10b: opens a task per failed item with CreateTaskOnFail after the run is committed (never part of the checklist transaction).</summary>
+		private readonly Lazy<IDepartmentTasksService> _tasks;
 		public ChecklistsService(IChecklistRepository store, IChecklistAuthorizationService authorization, IReadinessAccessService access,
 			IUnitOfWork uow, IAuditLogsRepository audit, IDomainEventOutboxService outbox, Lazy<IProtectedReadService> read,
 			Lazy<IProtectedWriteService> write, IRecordAttachmentScanner scanner, TimeProvider clock = null, IChecklistAssignmentService assignments = null, IChecklistAssetSource assets = null,
-			Lazy<ICallsService> reportCalls = null, Lazy<IAuthorizationService> reportAuthorization = null, IChecklistHistoricalAssetSource historicalAssets = null, Lazy<IWorkOrderMaintenanceService> failureMaintenance = null, Lazy<IWorkOrderReportingService> workOrderReports = null)
-		{ _store = store; _authorization = authorization; _access = access; _uow = uow; _audit = audit; _outbox = outbox; _read = read; _write = write; _scanner = scanner; _clock = clock ?? TimeProvider.System; _assignments = assignments; _assets = assets; _reportCalls = reportCalls; _reportAuthorization = reportAuthorization; _historicalAssets = historicalAssets; _failureMaintenance = failureMaintenance; _workOrderReports = workOrderReports; }
+			Lazy<ICallsService> reportCalls = null, Lazy<IAuthorizationService> reportAuthorization = null, IChecklistHistoricalAssetSource historicalAssets = null, Lazy<IWorkOrderMaintenanceService> failureMaintenance = null, Lazy<IWorkOrderReportingService> workOrderReports = null,
+			Lazy<IChecklistReviewService> reviews = null, Lazy<IDepartmentTasksService> tasks = null)
+		{ _tasks = tasks; _store = store; _authorization = authorization; _access = access; _uow = uow; _audit = audit; _outbox = outbox; _read = read; _write = write; _scanner = scanner; _clock = clock ?? TimeProvider.System; _assignments = assignments; _assets = assets; _reportCalls = reportCalls; _reportAuthorization = reportAuthorization; _historicalAssets = historicalAssets; _failureMaintenance = failureMaintenance; _workOrderReports = workOrderReports; _reviews = reviews; }
 
 		private async Task ValidateMaintenanceOptionsAsync(ChecklistActor actor, ChecklistForm form)
         {
+            ValidateTaskOptions(form);
             if (!form.Sections.SelectMany(s => s.Items).Any(i => i.CreateWorkOrderOnFail || i.SetUnitStateOnFail || i.HoldAssetOnFail)) return;
             if (_failureMaintenance == null) throw new ChecklistException(503, "MaintenanceUnavailable");
             try { await _failureMaintenance.Value.ValidateFailureOptionsAsync(actor, form); }
             catch (Resgrid.Model.WorkOrders.WorkOrderException ex) { throw new ChecklistException(ex.StatusCode, ex.Code); }
+        }
+        /// <summary>Workforce Pro SM10b item options: a known audience, a role id (digits) for a Role audience, an id-sized category. The category and
+        /// role are resolved when a task is opened (one that no longer resolves falls back to none and to the submitter), so a draft never fails on them.</summary>
+        private static void ValidateTaskOptions(ChecklistForm form)
+        {
+            foreach (var item in form.Sections.SelectMany(s => s.Items).Where(i => i.CreateTaskOnFail))
+            {
+                if (!Enum.IsDefined(item.TaskAudience) || item.TaskCategoryId?.Length > 64) throw new ChecklistException(400, "InvalidInput");
+                // The same id set the task's role lookup accepts (ASCII digits that parse as a positive int): a Unicode digit or an id past int would
+                // save here and then never resolve, silently handing the task to the submitter.
+                if (item.TaskAudience == ChecklistTaskAudience.Role && !IsTaskRoleId(item.TaskAudienceRoleId))
+                    throw new ChecklistException(400, "TaskAudienceRoleRequired");
+            }
+        }
+        /// <summary>A Role audience's id as the task service resolves it: ASCII digits only, a positive int.</summary>
+        public static bool IsTaskRoleId(string roleId)
+        {
+            var trimmed = roleId?.Trim();
+            return !string.IsNullOrEmpty(trimmed) && trimmed.Length <= 12 && trimmed.All(char.IsAsciiDigit)
+                && int.TryParse(trimmed, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id) && id > 0;
         }
         public Task<bool> CanManageAsync(ChecklistActor actor) => _authorization.CanManageAsync(actor);
 		private async Task RequireWriteAsync(ChecklistActor actor, bool manage = false)
@@ -349,7 +375,10 @@ namespace Resgrid.Services
 		{
 			Id(id); await RequireWriteAsync(actor);
 			if (input == null) throw new ChecklistException(400, "The form content is invalid.");
-			return await TransactionAsync(actor, async events =>
+			var submitted = false;
+			Resgrid.Model.DepartmentTasks.DepartmentTaskChecklistFailure taskFailures = null;
+			string taskOccurrenceId = null;
+			var revision = await TransactionAsync(actor, async events =>
 			{
 				var row = await _store.GetAsync<ChecklistCompletion>(actor.DepartmentId, id);
 				if (row == null || row.CreatedBy != actor.UserId) throw new ChecklistException(404, "Only the author can edit this run.");
@@ -363,7 +392,14 @@ namespace Resgrid.Services
 				if (!submit && row.State == (int)ChecklistRunState.InProgress && input.Revision < row.Revision && hash == SubmissionHash(view.Input, view.Files)) return row.Revision;
 				if (row.State != (int)ChecklistRunState.InProgress)
 				{
-					if (submit && row.SubmissionHash == hash) return row.Revision;
+					if (submit && row.SubmissionHash == hash)
+					{
+						// A replayed submit (same answers, notes and evidence) hands its failed items to the Tasks service again: it is idempotent per
+						// (completion, item), so a hand-off lost after the first commit is retried here and nothing is created twice. This replay is the
+						// only retry: the hand-off is best effort (see CreateFailedItemTasksAsync).
+						taskFailures = FailedItemTasks(actor, row, view.Form, input, evaluation); taskOccurrenceId = row.OccurrenceId;
+						return row.Revision;
+					}
 					throw new ChecklistException(409, "Submitted answers and evidence are immutable.");
 				}
 				// RF-1: Omni previews a run (revision 0) and queues StartChecklistRun ahead of the first save, so offline that save still
@@ -398,10 +434,77 @@ namespace Resgrid.Services
                         }
                     }
 					if (row.State == (int)ChecklistRunState.Submitted) await EventAsync(actor, row, WorkflowTriggerEventType.ChecklistCompleted, null, events);
+					submitted = row.State == (int)ChecklistRunState.Submitted;
+					taskFailures = FailedItemTasks(actor, row, view.Form, input, evaluation); taskOccurrenceId = row.OccurrenceId;
 				}
 				await PersistAsync(actor, row, false); await AuditAsync(actor, row, submit ? AuditLogTypes.ChecklistCompletionSubmitted : AuditLogTypes.ChecklistProgressSaved,
 					new { row.State }); return row.Revision;
 			});
+			if (submitted) await ReviewSubmittedRunAsync(actor, id);
+			if (taskFailures != null) await CreateFailedItemTasksAsync(actor, taskFailures, taskOccurrenceId);
+			return revision;
+		}
+		/// <summary>
+		/// Workforce Pro SM10b: the run's failed items whose option asks for a task, captured at submit while the answers are in memory (the item note
+		/// travels to the task's private description; it is never re-read). Null when no failed item asks for one or Tasks is not wired. Reads
+		/// nothing: the assignee (the schedule's assignment) is resolved after the commit, so a failed lookup never rolls the submission back.
+		/// </summary>
+		private Resgrid.Model.DepartmentTasks.DepartmentTaskChecklistFailure FailedItemTasks(ChecklistActor actor, ChecklistCompletion row, ChecklistForm form,
+			ChecklistRunInput input, ChecklistEvaluation evaluation)
+		{
+			if (_tasks == null) return null;
+			var failed = new HashSet<string>(evaluation.FailedItemIds.Select(i => Guid.TryParse(i, out var g) ? g.ToString("D") : i), StringComparer.OrdinalIgnoreCase);
+			var options = form.Sections.SelectMany(s => s.Items).Where(i => i.CreateTaskOnFail && Guid.TryParse(i.Id, out var g) && failed.Contains(g.ToString("D"))).ToList();
+			if (options.Count == 0) return null;
+			var answers = input.Answers.Where(a => Guid.TryParse(a.ItemId, out _)).GroupBy(a => Guid.Parse(a.ItemId).ToString("D"), StringComparer.OrdinalIgnoreCase)
+				.ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+			var failure = new Resgrid.Model.DepartmentTasks.DepartmentTaskChecklistFailure
+			{
+				DepartmentId = actor.DepartmentId, CompletionId = row.Id, SubmitterUserId = actor.UserId, GrantToken = actor.GrantToken, ChecklistName = form.Name
+			};
+			foreach (var option in options)
+			{
+				var itemId = Guid.Parse(option.Id).ToString("D");
+				failure.Items.Add(new Resgrid.Model.DepartmentTasks.DepartmentTaskChecklistFailedItem
+				{
+					ItemId = itemId, ItemName = option.Name, CategoryId = option.TaskCategoryId, Audience = (int)option.TaskAudience, RoleId = option.TaskAudienceRoleId,
+					Note = answers.TryGetValue(itemId, out var answer) ? answer.Note : null
+				});
+			}
+			return failure;
+		}
+		/// <summary>After the commit, beside the review hook: the checklist's assignee (the schedule's assignment, plaintext columns) is read here,
+		/// then the tasks service applies its own gate (licensed, Workforce.Tasks on) and idempotency; any failure, the assignee lookup included, is
+		/// logged and never reaches the submitter, whose submission already stands.
+		/// <para>Best effort (PR #596 R2-14): the tasks service opens every item's task in one transaction, so a failure leaves none of them, and the
+		/// only retry is the client replaying the same submit (Omni's offline queue, a double submit), which rebuilds the hand-off from its own input.
+		/// No server path re-runs it: the failed item's note travels only in that input (the stored answer is ADP-sealed for protected departments,
+		/// and so may be the form version naming the item), and the outbox worker holds no member grant to reveal it or to seal the task's
+		/// description as the submitter. A durable retry needs a per-item intent that carries the sealed note (a product decision).</para></summary>
+		private async Task CreateFailedItemTasksAsync(ChecklistActor actor, Resgrid.Model.DepartmentTasks.DepartmentTaskChecklistFailure failure, string occurrenceId)
+		{
+			try
+			{
+				var occurrence = string.IsNullOrWhiteSpace(occurrenceId) ? null : await _store.GetAsync<ChecklistOccurrence>(actor.DepartmentId, occurrenceId);
+				var schedule = occurrence?.ScheduleId == null ? null : await _store.GetAsync<ChecklistSchedule>(actor.DepartmentId, occurrence.ScheduleId);
+				if (schedule != null && schedule.DepartmentId == actor.DepartmentId && schedule.AssignmentType != (int)ChecklistAssignmentType.Automatic)
+				{
+					failure.AssigneeType = schedule.AssignmentType; failure.AssigneeId = schedule.AssignmentId;
+				}
+				await _tasks.Value.CreateFromChecklistFailureAsync(failure);
+			}
+			catch (Exception ex) { Resgrid.Framework.Logging.LogException(ex, "Failed checklist item tasks could not be opened after a committed submission."); }
+		}
+		/// <summary>
+		/// Workforce Pro SM11: after the run's transaction committed it as Submitted (directly, or once its witness attested), the review service
+		/// decides whether the run needs supervisor review. Its own failures are logged there; this guard keeps any failure (resolution included)
+		/// from reaching the submitter, whose submission already stands.
+		/// </summary>
+		private async Task ReviewSubmittedRunAsync(ChecklistActor actor, string completionId)
+		{
+			if (_reviews == null) return;
+			try { await _reviews.Value.OnRunSubmittedAsync(actor.DepartmentId, completionId, actor.UserId); }
+			catch (Exception ex) { Resgrid.Framework.Logging.LogException(ex, "Checklist review hook failed after a committed submission."); }
 		}
 		private async Task AdvanceOccurrenceAsync(ChecklistActor actor, ChecklistCompletion completion)
 		{
@@ -424,6 +527,7 @@ namespace Resgrid.Services
 		{
 			Id(id); await RequireWriteAsync(actor);
 			if (string.IsNullOrWhiteSpace(attestation) || attestation.Length > 2000) throw new ChecklistException(400, "An independent witness attestation is required (at most 2000 characters).");
+			var witnessed = false;
 			await TransactionAsync(actor, async events =>
 			{
 				var row = await _store.GetAsync<ChecklistCompletion>(actor.DepartmentId, id);
@@ -442,8 +546,11 @@ namespace Resgrid.Services
 				await EventAsync(actor, row, WorkflowTriggerEventType.ChecklistCompleted, null, events);
 				await PersistAsync(actor, row, false);
 				await AuditAsync(actor, row, AuditLogTypes.ChecklistWitnessAttested, new { row.SubmissionHash });
+				witnessed = true;
 				return true;
 			});
+			// The run became Submitted with this attestation: it is reviewed now (the submitter's run, not the witness's).
+			if (witnessed) await ReviewSubmittedRunAsync(actor, id);
 		}
 		public Task AddFileAsync(ChecklistActor actor, string id, string itemId, string fileName, string contentType, byte[] data)
 			=> AddFileCoreAsync(actor, id, itemId, null, fileName, contentType, data);

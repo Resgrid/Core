@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Html
 @model Resgrid.Web.Areas.User.Models.Records.RecordDefinitionFormView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> taskLocalizer
 @{
 	// Definition-driven authoring (RMS-1B): every field renders from the pinned schema; inputs post as Values[i].* and
 	// the server parses them against the version. Rules (Show/Require) are mirrored client-side by
@@ -201,6 +202,45 @@
 					var kind = template ? (field.ReferenceType ?? "checklist") : (InputReferenceType(section.Key, rowKey, field.Key) ?? field.ReferenceType ?? "checklist");
 					sb.Append("<div class=\"input-group\"><span class=\"input-group-btn\"><select class=\"form-control\" name=\"").Append(prefix).Append(".ReferenceType\"").Append(disabled).Append("><option value=\"checklist\"").Append(kind == "checklist" ? " selected" : "").Append(">Checklist</option><option value=\"workorder\"").Append(kind == "workorder" ? " selected" : "").Append(">Work order</option></select></span>");
 					sb.Append("<input type=\"text\" class=\"form-control\" name=\"").Append(prefix).Append(".ReferenceId\" value=\"").Append(E(Reference)).Append("\" maxlength=\"64\"").Append(disabled).Append(placeholder).Append(" /></div>");
+					break;
+				}
+			case RmsFieldType.TaskReference:
+				{
+					// Workforce Pro SM10b: the cell holds a task id (posted back as it is). The live task shows for a viewer who may see it, the stored
+					// number otherwise; an empty cell takes the newest task opened from this stored row (saved with the record), or offers "Create task"
+					// (a new tab, pre-filled from the row) while the add-on is licensed. Without Workforce Pro: no button.
+					var taskRefs = Model.TaskReferences ?? new Resgrid.Web.Areas.User.Models.Records.RecordTaskReferencesView();
+					var current = template || withheld ? string.Empty : Reference ?? string.Empty;
+					var rowRef = template ? null : taskRefs.RowRef(section, rowKey);
+					Resgrid.Model.DepartmentTasks.DepartmentTaskSummary linkedTask = null;
+					var adopted = false;
+					if (!template && !withheld && string.IsNullOrWhiteSpace(current) && rowRef != null && taskRefs.RowTasks.TryGetValue(rowRef, out var opened)) { linkedTask = opened; current = opened.Id; adopted = true; }
+					else if (!string.IsNullOrWhiteSpace(current)) taskRefs.Tasks.TryGetValue(current, out linkedTask);
+					sb.Append("<input type=\"hidden\" name=\"").Append(prefix).Append(".ReferenceId\" value=\"").Append(E(current)).Append("\" />");
+					sb.Append("<div class=\"form-control-static rms-def-task\">");
+					if (linkedTask != null)
+					{
+						sb.Append("<a href=\"").Append(E(Url.Action("View", "Tasks", new { area = "User", id = linkedTask.Id }))).Append("\" target=\"_blank\" rel=\"noopener\">").Append(E(linkedTask.DisplayNumber)).Append(" ").Append(E(linkedTask.Title)).Append("</a> <span class=\"label ")
+							.Append(Resgrid.Web.Areas.User.Models.Tasks.TaskDisplay.StateLabelClass(linkedTask.State)).Append("\">").Append(E(taskLocalizer["State" + linkedTask.State].Value)).Append("</span>");
+						if (adopted) sb.Append(" <small class=\"text-muted\">").Append(E(taskLocalizer["TaskReferenceAdopted"].Value)).Append("</small>");
+					}
+					else if (!string.IsNullOrWhiteSpace(current)) sb.Append(E(Model.StoredDisplay(section, rowKey, field.Key) ?? current));
+					else if (taskRefs.CanCreate && rowRef != null && !withheld && Model.IsStoredRow(section, rowKey))
+						sb.Append("<a class=\"btn btn-white btn-xs rms-def-create-task\" target=\"_blank\" rel=\"noopener\" href=\"").Append(E(Url.Action("New", "Tasks", new { area = "User", sourceKind = (int)Resgrid.Model.DepartmentTasks.DepartmentTaskSourceKinds.RecordRow, sourceRef = rowRef })))
+							.Append("\"><i class=\"fa fa-plus\" aria-hidden=\"true\"></i> ").Append(E(taskLocalizer["CreateTask"].Value)).Append("</a>");
+					else sb.Append("-");
+					sb.Append("</div>");
+					break;
+				}
+			case RmsFieldType.ActivityDigest:
+				{
+					// Computed by the server from module data (Workforce Pro shift log): shown read-only, never posted (the server refuses it). The
+					// draft is hydrated with its plaintext (see above), so a withheld digest renders the sentinel and its display is never read.
+					var computed = template || withheld ? null : Model.Values?.Scalar(field.Key);
+					sb.Append("<div class=\"form-control-static rms-def-computed\" style=\"white-space:pre-wrap\">");
+					if (withheld || computed?.Withheld == true) sb.Append("<span class=\"text-muted\">").Append(E(localizer["WithheldField"].Value)).Append("</span>");
+					else sb.Append(E(computed?.Display ?? "-"));
+					sb.Append("</div>");
 					break;
 				}
 			default:

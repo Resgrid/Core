@@ -1769,4 +1769,55 @@
   <data name="Trigger.AssetServiceFailed" xml:space="preserve">
     <value>فشل صيانة المعدات أو فقدانها</value>
   </data>
+  <data name="Trigger.TaskAssigned" xml:space="preserve">
+    <value>تم إسناد مهمة</value>
+  </data>
+  <data name="Trigger.TaskOverdue" xml:space="preserve">
+    <value>مهمة متأخرة</value>
+  </data>
+  <data name="Trigger.TaskCompleted" xml:space="preserve">
+    <value>اكتملت المهمة</value>
+  </data>
+  <data name="Trigger.TaskVerified" xml:space="preserve">
+    <value>تم التحقق من المهمة</value>
+  </data>
+  <data name="Trigger.TaskCancelled" xml:space="preserve">
+    <value>أُلغيت المهمة</value>
+  </data>
+  <data name="Trigger.WorkforceProGraceStarted" xml:space="preserve">
+    <value>بدأت فترة السماح لـ Workforce Pro</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonLapsed" xml:space="preserve">
+    <value>انتهى اشتراك Workforce Pro</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonReactivated" xml:space="preserve">
+    <value>أُعيد تفعيل Workforce Pro</value>
+  </data>
+  <data name="Trigger.WorkforceProSeatsChanged" xml:space="preserve">
+    <value>تم تغيير مقاعد Workforce Pro</value>
+  </data>
+  <data name="Trigger.ChecklistReviewRequested" xml:space="preserve">
+    <value>طُلبت مراجعة قائمة التحقق</value>
+  </data>
+  <data name="Trigger.ChecklistReviewOverdue" xml:space="preserve">
+    <value>مراجعة قائمة التحقق متأخرة</value>
+  </data>
+  <data name="Trigger.ChecklistReviewAcknowledged" xml:space="preserve">
+    <value>تم الإقرار بتنفيذ قائمة التحقق</value>
+  </data>
+  <data name="Trigger.ChecklistReturned" xml:space="preserve">
+    <value>أُعيد تنفيذ قائمة التحقق</value>
+  </data>
+  <data name="Trigger.ChecklistApproved" xml:space="preserve">
+    <value>تمت الموافقة على تنفيذ قائمة التحقق</value>
+  </data>
+  <data name="Trigger.ShiftLogOpened" xml:space="preserve">
+    <value>تم فتح سجل المناوبة</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverSigned" xml:space="preserve">
+    <value>تم توقيع تسليم المناوبة</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
+    <value>تم الإقرار باستلام المناوبة</value>
+  </data>
 </root>

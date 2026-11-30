@@ -188,19 +188,19 @@
     <value>Member wellness and workplace exposure records, for the members you choose</value>
   </data>
   <data name="WorkforceProFeature1" xml:space="preserve">
-    <value>Exposure log for carcinogens, bloodborne pathogens, hazardous substances and critical incidents, with entries suggested after a flagged call</value>
+    <value>Tasks for people, roles, groups and units, with verification, recurrence, escalation and tasks from failed checks, records and calls</value>
   </data>
   <data name="WorkforceProFeature2" xml:space="preserve">
-    <value>Exposure cases with a designated officer workflow and post-exposure follow-up</value>
+    <value>Supervisor review of checklist runs, task verification and shift logs in one My reviews inbox</value>
   </data>
   <data name="WorkforceProFeature3" xml:space="preserve">
-    <value>Injuries with duty status, return to duty and injury log exports</value>
+    <value>Shift logs with an automatic activity summary and a signed handover between crews</value>
   </data>
   <data name="WorkforceProFeature4" xml:space="preserve">
-    <value>Medical clearances with restriction status, and wellness roles your organization names</value>
+    <value>Exposure log and exposure cases with a designated officer workflow and post-exposure follow-up</value>
   </data>
   <data name="WorkforceProFeature5" xml:space="preserve">
-    <value>Seats only for the members you switch on; records stay readable if you stop</value>
+    <value>Injuries, return to duty and medical clearances with restrictions, and wellness roles your organization names</value>
   </data>
   <data name="WorkforceProNote" xml:space="preserve">
     <value>Priced per 25-member pack, graduated: the first 4 packs at the full price, then cheaper. Billed monthly per department; no setup fee. Requires a paid Resgrid plan.</value>
@@ -279,5 +279,8 @@
   </data>
   <data name="WorkforceProSeatsBilling" xml:space="preserve">
     <value>Buy or change packs</value>
+  </data>
+  <data name="WorkforceProFeature6" xml:space="preserve">
+    <value>Seats only for the members you switch on; records stay readable if you stop</value>
   </data>
 </root>

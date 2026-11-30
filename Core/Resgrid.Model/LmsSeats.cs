@@ -362,11 +362,13 @@ namespace Resgrid.Model
 		public TimeSpan Shift => DueUtc - OriginalDueUtc;
 	}
 
-	#region Billing API contract (int-CommonApis LmsBilling, owed)
+	#region Billing API contract (int-CommonApis LmsBilling / WorkforceProBilling)
 
 	/// <summary>
-	/// The Billing API's LMS status (GET /api/LmsBilling/Status?departmentId=). A pack add-on: the quantity is packs; adding packs
-	/// is charged at once, prorated; removing packs is scheduled for the next billing date.
+	/// The Billing API's pack add-on status (GET /api/LmsBilling/Status?departmentId=, and the same shape from api/WorkforceProBilling). A
+	/// pack add-on: the quantity is packs; adding packs is charged at once, prorated; removing packs is scheduled for the next billing date.
+	/// Pricing is the Billing API's alone (owner, 2026-11-29): the schedule and every amount here are what Core displays, as sent; Core
+	/// prices nothing and, without a status, shows no price.
 	/// </summary>
 	public sealed class LmsBillingStatus
 	{
@@ -388,8 +390,31 @@ namespace Resgrid.Model
 		/// <summary>Packs from the next billing date when a decrease is scheduled; null when nothing is scheduled.</summary>
 		public int? ScheduledPacks { get; set; }
 
-		/// <summary>The current monthly total the provider bills (graduated).</summary>
+		/// <summary>The current monthly total the provider bills (graduated); without the add-on, the price of the one-pack floor.</summary>
 		public decimal MonthlyAmount { get; set; }
+
+		/// <summary>What the next renewal bills (the scheduled decrease, or the packs in force); 0 without a running add-on.</summary>
+		public decimal NextMonthlyAmount { get; set; }
+
+		/// <summary>Members per pack on the schedule the department is priced on.</summary>
+		public int PackSize { get; set; }
+
+		/// <summary>The fewest packs sold (the floor).</summary>
+		public int MinimumPacks { get; set; }
+
+		/// <summary>The most packs sold online; a larger department is quoted by hand.</summary>
+		public int MaximumPacks { get; set; }
+
+		/// <summary>The graduated tiers in pack order, in <see cref="Currency"/>; empty when the Billing API sent no schedule (Core then shows no price).</summary>
+		public List<PackBillingTier> Tiers { get; set; } = new List<PackBillingTier>();
+	}
+
+	/// <summary>One graduated tier of a pack add-on's schedule as the Billing API sends it: packs <see cref="FirstPack"/> to <see cref="LastPack"/> (null: no upper end) at <see cref="UnitAmount"/> each.</summary>
+	public sealed class PackBillingTier
+	{
+		public int FirstPack { get; set; }
+		public int? LastPack { get; set; }
+		public decimal UnitAmount { get; set; }
 	}
 
 	/// <summary>A started LMS checkout (POST /api/LmsBilling/Checkout with DepartmentId and Packs): a Stripe Checkout URL or a Paddle transaction id.</summary>
@@ -418,28 +443,36 @@ namespace Resgrid.Model
 		public string Error { get; set; }
 	}
 
-	/// <summary>The price of a pack change before it is made (the billing page's preview). Generic to every pack add-on (LMS today, Workforce Pro later).</summary>
+	/// <summary>
+	/// The price of a pack change before it is made (GET /api/LmsBilling/Quote?departmentId=&amp;packs=&amp;minimumForSeats=, and the same from
+	/// api/WorkforceProBilling): the billing page's previews and its pack-change check. Every figure is the Billing API's; Core shows them as sent.
+	/// </summary>
 	public sealed class PackQuote
 	{
-		public string Currency { get; init; }
-		public int CurrentPacks { get; init; }
-		public int Packs { get; init; }
-		public int Seats { get; init; }
-		public decimal CurrentMonthly { get; init; }
-		public decimal NextMonthly { get; init; }
-		public decimal MonthlyChange => NextMonthly - CurrentMonthly;
+		/// <summary>Refusal codes (<see cref="Refusal"/>): below the floor, above the most packs sold online, below the packs that seat the enabled members.</summary>
+		public const string BelowMinimum = "below_minimum";
+		public const string AboveMaximum = "above_maximum";
+		public const string BelowEnabledSeats = "below_enabled_seats";
 
-		/// <summary>The estimated prorated charge made at once (an increase on a running subscription).</summary>
-		public decimal ProratedNow { get; init; }
+		public string Currency { get; set; }
+		public int CurrentPacks { get; set; }
+		public int Packs { get; set; }
+		public int Seats { get; set; }
+		public decimal CurrentMonthly { get; set; }
+		public decimal NextMonthly { get; set; }
+		public decimal MonthlyChange { get; set; }
+
+		/// <summary>The estimated prorated charge made at once (an increase on a running subscription; the whole first month on a first purchase).</summary>
+		public decimal ProratedNow { get; set; }
 
 		/// <summary>When the change takes effect: now for an increase, the next billing date for a decrease.</summary>
-		public DateTime? EffectiveOnUtc { get; init; }
+		public DateTime? EffectiveOnUtc { get; set; }
 
-		public bool IsIncrease => Packs > CurrentPacks;
-		public bool IsDecrease => Packs < CurrentPacks;
+		public bool IsIncrease { get; set; }
+		public bool IsDecrease { get; set; }
 
-		/// <summary>Why the quantity cannot be bought: below_minimum, above_maximum, below_enabled_seats; null when it can.</summary>
-		public string Refusal { get; init; }
+		/// <summary>Why the quantity cannot be bought: <see cref="BelowMinimum"/>, <see cref="AboveMaximum"/>, <see cref="BelowEnabledSeats"/>; null when it can.</summary>
+		public string Refusal { get; set; }
 	}
 
 	#endregion

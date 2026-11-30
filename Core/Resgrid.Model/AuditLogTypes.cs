@@ -718,6 +718,32 @@ ChecklistReminderSettingsUpdated,
 		// Industrial ERT G6 RDY4-WE (Readiness Pro): an asset class or service requirement was saved, or requirements were confirmed for assets;
 		// a service event, a route or a contractor import was recorded (ids, dates, results, vendor and tag as on the service tag).
 		AssetLifecycleChanged,
-		AssetServiceRecorded
+		AssetServiceRecorded,
+		// Workforce Pro SM10 Tasks (shifts plan §12.3): a task category was created, edited or archived; a manager reassigned, cancelled or
+		// reopened another member's task. Data: ids, states and audience (never the task's description, notes or comments). Routine steps
+		// (claim, start, complete, verify, comment) are DepartmentTaskEvents rows, not audit rows.
+		DepartmentTaskCategoryChanged,
+		DepartmentTaskReassigned,
+		DepartmentTaskCancelledByManager,
+		DepartmentTaskReopened,
+		// Workforce Pro add-on (§12.3): the add-on entered its dunning grace, lapsed or was reactivated (system actor; packs and dates only).
+		WorkforceProStateChanged,
+		// Workforce Pro SM11 Supervisor review (§12.3): a checklist's review policy was set or changed; a reviewer approved or returned a
+		// run, or batch-acknowledged clean runs (ids, states and counts; never the comment, which is ADP-sealed in ChecklistReviewActions).
+		ChecklistReviewPolicyChanged,
+		ChecklistReviewApproved,
+		ChecklistReviewReturned,
+		ChecklistReviewsBatchAcknowledged,
+		// Workforce Pro SM10b (§12.3): a recurring task template was created, edited, paused or ended; a task was promoted to a Readiness Pro
+		// work order (task and work-order ids, states; never the description).
+		DepartmentTaskRecurrenceChanged,
+		DepartmentTaskPromoted,
+		// Workforce Pro SM12 (§12.3): a shift-log schedule (anchor) was created, edited or ended; a log was finalized or reopened for an
+		// amendment (ids, window and states; never entry text, which stays in the Records record).
+		ShiftLogAnchorChanged,
+		ShiftLogFinalized,
+		ShiftLogReopened,
+		// Workforce Pro SM12 + SM11 (§11.5, §11.6): a seated manager marked a finalized shift log reviewed (ids and window; never entry text).
+		ShiftLogReviewed
 	}
 }

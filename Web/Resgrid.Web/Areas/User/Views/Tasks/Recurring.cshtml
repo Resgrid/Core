@@ -1,0 +1,89 @@
+@model Resgrid.Web.Areas.User.Models.Tasks.TaskRecurringView
+@using Resgrid.Model.DepartmentTasks
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@*
+    The Recurring tab (Workforce Pro SM10b): the department's recurring tasks (Manage tasks with a seat; read-only after a lapse). Each one generates
+    a task per occurrence a week ahead; operational fields only (the description is shown on the recurrence's own page).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + localizer["Recurring"];
+    ViewData["Title"] = localizer["Recurring"].Value;
+    ViewData["TaskSection"] = "Recurring";
+    ViewData["Subtitle"] = localizer["RecurringSubtitle"].Value;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="rgw-toolbar">
+        @if (Model.CanWrite)
+        {
+            <a asp-action="EditRecurrence" class="btn btn-primary btn-sm" id="recurrence-new"><i class="fa fa-plus" aria-hidden="true"></i> @localizer["NewRecurrence"]</a>
+        }
+        <span class="rgw-toolbar-spacer"></span>
+        @if (Model.ShowInactive)
+        {
+            <a asp-action="Recurring" class="btn btn-white btn-sm"><i class="fa fa-eye-slash" aria-hidden="true"></i> @localizer["HidePaused"]</a>
+        }
+        else
+        {
+            <a asp-action="Recurring" asp-route-inactive="true" class="btn btn-white btn-sm"><i class="fa fa-pause" aria-hidden="true"></i> @localizer["ShowPaused"]</a>
+        }
+    </div>
+
+    <div class="ibox">
+        <div class="ibox-content">
+            @if (Model.Items.Count == 0)
+            {
+                <p class="text-muted">@localizer["EmptyRecurring"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table" id="recurrence-table">
+                        <caption class="sr-only">@localizer["Recurring"]</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">@localizer["Title"]</th>
+                                <th scope="col">@localizer["Frequency"]</th>
+                                <th scope="col">@localizer["ColFor"]</th>
+                                <th scope="col">@localizer["ColCategory"]</th>
+                                <th scope="col">@localizer["ColState"]</th>
+                                <th scope="col"><span class="sr-only">@localizer["ColActions"]</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                var row = item.Recurrence;
+                                <tr>
+                                    <td><a asp-action="EditRecurrence" asp-route-id="@row.Id">@row.Title</a></td>
+                                    <td>
+                                        @localizer["Frequency" + row.Frequency]
+                                        @if (!string.IsNullOrEmpty(item.TimesOfDay) && row.Frequency != 1) { <small class="text-muted">· @item.TimesOfDay</small> }
+                                    </td>
+                                    <td>@if (row.AudienceKind >= 1 && row.AudienceKind <= 6) { <span class="text-muted">@localizer["Audience" + row.AudienceKind]:</span> } @item.AudienceLabel</td>
+                                    <td>@(item.CategoryName ?? localizer["NoCategory"].Value)</td>
+                                    <td>
+                                        @if (row.IsActive) { <span class="label label-primary">@localizer["RecurrenceActive"]</span> }
+                                        else { <span class="label label-default">@localizer["RecurrencePausedLabel"]</span> }
+                                    </td>
+                                    <td class="rgw-row-actions">
+                                        <a asp-action="EditRecurrence" asp-route-id="@row.Id" class="btn btn-white btn-xs"><i class="fa fa-pencil" aria-hidden="true"></i> @localizer[Model.CanWrite ? "Edit" : "ViewRecurrence"]<span class="sr-only">: @row.Title</span></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}
+@section Scripts { @await Html.PartialAsync("_Scripts") }

@@ -82,7 +82,7 @@ namespace Resgrid.Tests.Web.Services
 			profiles.Setup(x => x.GetProfileByUserIdAsync(UserId, It.IsAny<bool>()))
 				.ReturnsAsync(new UserProfile { UserId = UserId, FirstName = "Sylvie", LastName = "Brett" });
 
-			return new SecurityController(departments.Object, Mock.Of<IDepartmentGroupsService>(), permissions, roles.Object, profiles.Object, Mock.Of<INovuProvider>())
+			return new SecurityController(departments.Object, Mock.Of<IDepartmentGroupsService>(), permissions, roles.Object, profiles.Object, Mock.Of<INovuProvider>(), Mock.Of<IDepartmentTasksService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = httpContext }
 			};

@@ -855,7 +855,10 @@
             <summary>
             Used to interact with the user avatars (profile pictures) in the Resgrid system. Reading avatars does not
             require authentication (they are embedded in pages via img tags), but uploading/cropping requires a
-            bearer token and callers can only modify their own avatar unless they are a department admin.
+            bearer token and the caller must be allowed to edit the member named: the EditUserProfile rule (your own,
+            or a member of your department you administer as a department or group admin). Only avatars live here;
+            the department logo is uploaded and served by Department > Profile (DepartmentProfileMediaService), so
+            the old department image type (2) is refused.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.AvatarsController.Get(System.String,System.Nullable{System.Int32})">
@@ -864,6 +867,16 @@
             </summary>
             <param name="id">ID of the user</param>
             <returns></returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AvatarsController.IsAvatar(System.Nullable{System.Int32})">
+            <summary>No type, or the avatar type (1). Anything else, the retired department image type (2) included, is not served here.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.AvatarsController.CanChangeAvatarAsync(System.String)">
+            <summary>
+            Whether the caller may overwrite the avatar Upload or Crop is about to save: the EditUserProfile rule
+            (CanUserEditProfileAsync), your own or a member of this department you administer as a department or
+            group admin, so an admin of one department cannot reach a member of another. A blank id is refused.
+            </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.AwaitingResourcesController">
             <summary>
@@ -915,6 +928,9 @@
             Mobile or Tablet Device specific operations
             </summary>
         </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.CalendarController._tasks">
+            <summary>Workforce Pro SM10b: the member's due tasks as a virtual layer (includeTasks), like checklist occurrences.</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Controllers.v4.CalendarController.ProtectedGrantToken">
             <summary>
             The caller's Protected Data Grant, if they presented one. Absent means calendar entries
@@ -927,7 +943,7 @@
             </summary>
             <returns>ActionResult&lt;List&lt;CalendarItem&gt;&gt;.</returns>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.CalendarController.GetDepartmentCalendarItemsInRange(System.DateTime,System.DateTime,System.Boolean)">
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CalendarController.GetDepartmentCalendarItemsInRange(System.DateTime,System.DateTime,System.Boolean,System.Boolean)">
             <summary>
             Gets the department calendar items in range.
             </summary>
@@ -6239,6 +6255,44 @@
             left out of the run report list and named in the access audit of every run report returned.
             </summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.ReviewsController">
+            <summary>
+            Workforce Pro SM11 Supervisor review for Omni and integrations (shifts-scheduling-modernization-plan.md §11.5): the "My reviews" inbox, a
+            run's review with its history and per-item action flags (Omni gates every button by CanAcknowledge / CanApprove / CanReturn), the reviewer
+            decisions, batch acknowledge, the submitter's correction run, and a checklist's review policy. The service enforces the same gate as the web
+            (§11.3): 404 ReviewsUnavailable while Workforce.Pro or Workforce.Reviews is off, 402 WorkforceProRequired for writes after a lapse, 403
+            PermissionRequired / SeatRequired / SeparationOfDuties for reviewing. Comments are revealed only with the X-Resgrid-Protected-Grant header
+            for protected departments. Errors are ProblemDetails with the service's stable code in <c>code</c>, as the v4 Tasks controller answers.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.v4.ReviewsController.Actor">
+            <summary>The acting member, with the ADP grant from the request (null without one) and the request metadata for audit rows.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReviewsController.GetInbox(System.Int32)">
+            <summary>My reviews: every lane the member may see (each keeps its module's gate), the first <paramref name="perLane"/> items of each (at most 200).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReviewsController.GetForCompletion(System.String)">
+            <summary>A checklist run's review with its history and the actions the member has; Data is null when the run has no review.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReviewsController.Approve(Resgrid.Web.Services.Models.v4.Reviews.ReviewDecisionInput,System.Threading.CancellationToken)">
+            <summary>Approve. When the policy asks for a signature the reviewer signs in this call (Statement; L2 needs this session's fresh step-up
+            evidence, 403 SignatureStepUpRequired otherwise), as task completion signs; a SignatureId made elsewhere is bound instead.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReviewsController.Return(Resgrid.Web.Services.Models.v4.Reviews.ReviewDecisionInput)">
+            <summary>Return a run for correction (a comment is required); the submitter is told and starts a correction run.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReviewsController.BatchAcknowledge(Resgrid.Web.Services.Models.v4.Reviews.ReviewBatchInput)">
+            <summary>Acknowledge several clean runs (at most 200); runs with a failed item, or that the member may not review, are skipped.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReviewsController.StartCorrection(Resgrid.Web.Services.Models.v4.Reviews.ReviewCorrectionInput)">
+            <summary>The submitter of a returned run starts its correction run (the same run on a retry); open it with the Checklists run routes.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReviewsController.GetPolicy(System.String)">
+            <summary>A checklist's review policy (Revision 0 and Policy None when it has none).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReviewsController.SavePolicy(Resgrid.Web.Services.Models.v4.Reviews.ReviewPolicySaveInput)">
+            <summary>Save a checklist's review policy (Manage Checklists and a Workforce Pro seat); it applies to runs submitted afterwards.</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.RoadClosuresController">
             <summary>
             Road closures (M0314): the department's drawn closed and slowed roads, for maps in the apps. Dispatch ranking and the
@@ -6647,7 +6701,7 @@
             Call Priorities, for example Low, Medium, High. Call Priorities can be system provided ones or custom for a department
             </summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.SecurityController.#ctor(Resgrid.Model.Services.IDepartmentsService,Resgrid.Model.Services.IDepartmentGroupsService,Resgrid.Model.Services.IPermissionsService,Resgrid.Model.Services.IPersonnelRolesService,Resgrid.Model.Services.IUserProfileService,Resgrid.Model.Providers.INovuProvider)">
+        <member name="M:Resgrid.Web.Services.Controllers.v4.SecurityController.#ctor(Resgrid.Model.Services.IDepartmentsService,Resgrid.Model.Services.IDepartmentGroupsService,Resgrid.Model.Services.IPermissionsService,Resgrid.Model.Services.IPersonnelRolesService,Resgrid.Model.Services.IUserProfileService,Resgrid.Model.Providers.INovuProvider,Resgrid.Model.Services.IDepartmentTasksService)">
             <summary>
             Operations to perform against the security sub-system
             </summary>
@@ -6657,6 +6711,12 @@
             Gets the current users department rights
             </summary>
             <returns>DepartmentRightsResult object with the department rights and group memberships</returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.SecurityController.SetWorkforceProRightsAsync(Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData)">
+            <summary>
+            Workforce Pro navigation rights (shifts plan §12.4 rule 7) from the Tasks module access. Fails closed: any error reads as not
+            offered, no seat, cannot manage, and never fails the rights call the apps sign in with.
+            </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ServiceContractsController">
             <summary>
@@ -6735,6 +6795,64 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.SessionsController.OwnSession">
             <summary>The session request validation accepted for this caller; for a locked session, only on these endpoints.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.ShiftLogsController">
+            <summary>
+            Workforce Pro SM12 Shift log and handover for Omni and integrations (shifts-scheduling-modernization-plan.md §11.6 "Omni: open my crew's
+            log, add entries, acknowledge the handover"): the module access, the logs list, a log with its digest, entries and per-log action flags
+            (<see cref="T:Resgrid.Model.DepartmentTasks.ShiftLogPermissions"/>), and each command. The service enforces the same gate as the web (§11.3): 404 ShiftLogUnavailable
+            while Workforce.Pro or Workforce.ShiftLog is off, 402 WorkforceProRequired for writes after a lapse, 403 SeatRequired / CrewRequired /
+            CrewLeadRequired / NextCrewRequired. Entry text and the handover summary are protected Records fields: revealed only when the request
+            carries the protected-data grant. Errors are ProblemDetails with the service's stable code in <c>code</c>.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.Failure(System.Int32,System.String)">
+            <summary>The service's status and code as ProblemDetails.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.GetAccess">
+            <summary>What the member may do in the module: offered, writable or read-only after a lapse, seat, manager.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.GetLogs(System.String,System.Int32)">
+            <summary>The current and recent logs the member can see (their crews and groups), newest first.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.GetLog(System.String)">
+            <summary>One log: header, crew, activity digest, entries, handover and the member's action flags.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.GetDigest(System.String)">
+            <summary>The activity digest of a shift-log record (live while open, frozen once finalized).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.GetAnchors">
+            <summary>The department's log schedule (anchors) the member can see.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.SaveAnchor(Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogAnchorApiInput)">
+            <summary>Creates or edits an anchor (a seated department administrator).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.OpenCurrent(System.String)">
+            <summary>Opens the anchor's current window by hand (a seated manager), when the sweep did not.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.AddEntry(Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogEntryApiInput)">
+            <summary>Adds a timestamped entry (a crew member or a seated manager).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.SaveSummary(Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogSummaryApiInput)">
+            <summary>Saves the handover summary (before the sign-off).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.SignHandover(Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogCommandApiInput)">
+            <summary>Signs the outgoing handover (L1 attest of the signed-in session; the crew lead or a seated manager).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.AcknowledgeHandover(Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogCommandApiInput)">
+            <summary>Acknowledges a signed handover (a member of the next window's crew, or a seated manager).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.Finalize(Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogCommandApiInput)">
+            <summary>Finalizes the log (a seated crew lead or manager): its digest is frozen into the record.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.Reopen(Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogCommandApiInput)">
+            <summary>Reopens a finalized log as a Records amendment (a seated manager).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.MarkReviewed(Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogReviewApiInput)">
+            <summary>
+            Marks a finalized log reviewed (a seated manager of its group who neither signed its handover off nor finalized it, 403
+            SeparationOfDuties) at the log's revision as read (409 Conflict when it changed; 409 LogNotFinalized / AlreadyReviewed).
+            </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ShiftsController">
             <summary>
@@ -7277,6 +7395,106 @@
             accountability config, statuses, feature flags). Pull once per shift / on manual refresh; the live incident
             state comes from <see cref="M:Resgrid.Web.Services.Controllers.v4.SyncController.Bundle(System.Boolean)"/> and <see cref="M:Resgrid.Web.Services.Controllers.v4.SyncController.Changes(System.Int64)"/>.
             </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.TasksController">
+            <summary>
+            Workforce Pro SM10a Tasks for Omni and integrations (shifts-scheduling-modernization-plan.md §11.4 "v4"): the module access, my tasks
+            by lane, the supervisor board and its counts, a task with its timeline and per-item action flags (Omni gates every button by
+            <see cref="T:Resgrid.Model.DepartmentTasks.DepartmentTaskPermissions"/>), categories, record work, and each step of a task. The service enforces the same gate as the
+            web (§11.3): 404 TasksUnavailable while Workforce.Pro or Workforce.Tasks is off, 402 WorkforceProRequired for writes after a lapse,
+            403 PermissionRequired / SeatRequired for managing others. Private text (description, notes, comments) is revealed only with the
+            X-Resgrid-Protected-Grant header for protected departments; lists carry operational fields only. Errors are ProblemDetails with the
+            service's stable code in <c>code</c>.
+            </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.TasksController.UploadRequestLimit">
+            <summary>One file (10 MB) plus the form fields.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.v4.TasksController.Actor">
+            <summary>The acting member, with the ADP grant from the request (null without one) and the request metadata for audit rows.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.Failure(System.Int32,System.String)">
+            <summary>The service's status and code as ProblemDetails; a missing ADP grant reads as protected_data_required with IsRedacted.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.GetAccess">
+            <summary>What the member may do in the module: offered, writable or read-only after a lapse, seat, Manage tasks.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.GetMyTasks(System.Int32,System.Int32[],System.String,System.Boolean,System.Int32,System.Int32)">
+            <summary>
+            My tasks by lane: 1 assigned to me or claimed by me, 2 unclaimed in my roles, groups and units, 3 created by me (the board is
+            GetBoard). Without states: open work plus Done awaiting verification. Page with skip and take (at most 100).
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.GetBoard(System.Int32[],System.String,System.Nullable{System.Int32},System.String,System.Boolean,System.Int32,System.Int32)">
+            <summary>The supervisor board (Manage tasks with a seat), filtered by state, category, audience or overdue.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.GetBoardCounts">
+            <summary>The board tiles: open, overdue, blocked, needs an owner, awaiting verification.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.GetTask(System.String)">
+            <summary>One task with its private text (redacted without a grant in a protected department), timeline and per-item Can flags.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.GetRecordWork">
+            <summary>The member's open Records work assignments, read-only (D36): open the record to work on them.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.CreateTask(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCreateInput,System.Threading.CancellationToken)">
+            <summary>Creates a task. With no audience it is the member's own task (no seat needed). A resent RequestId returns the stored task.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.Claim(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCommandInput)">
+            <summary>Takes a shared task (role, group or unit audience). Two members claiming at once: one wins, the other gets 409.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.Release(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCommandInput)">
+            <summary>Gives a claimed shared task back to its audience (the claimer or a manager).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.Block(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCommandInput)">
+            <summary>Blocks a task; Note is the reason (private text).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.Complete(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCommandInput,System.Threading.CancellationToken)">
+            <summary>Completes a task; Note is the completion note (required when the category asks for one). A category that asks for a signature
+            is signed with this session (L2 needs a fresh step-up); one that asks for a photo needs CompleteWithFile.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.CompleteWithFile(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCompleteForm,System.Threading.CancellationToken)">
+            <summary>Completes with the category's policy as multipart/form-data (the photo, or the FileId of one attached first).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.AttachFile(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskAttachForm,System.Threading.CancellationToken)">
+            <summary>Attaches a file to a task's timeline (multipart/form-data). ERT-D13: scanning off stores it "Not scanned" (ScanState 3).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.GetFile(System.String)">
+            <summary>A task file's bytes (the reveal path: X-Resgrid-Protected-Grant for a protected department).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.Promote(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCommandInput)">
+            <summary>Promotes open work to a Readiness Pro work order (seated manager; 402 MaintenanceRequired without Readiness Pro).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.SkipOccurrence(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCommandInput)">
+            <summary>Skips one recurrence occurrence (seated manager): Cancelled with CancelKind Skipped, kept.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.SaveRecurrence(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskRecurrenceSaveInput)">
+            <summary>Creates (blank RecurrenceId) or edits a recurring task (Manage tasks with a seat).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.SetRecurrenceActive(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskRecurrenceActiveInput)">
+            <summary>Pauses (future untouched occurrences cancelled) or resumes (from now, no backfill) a recurring task.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.Bulk(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskBulkApiInput)">
+            <summary>Board bulk reassign or cancel: per-item results (a stale revision fails alone).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.GetLinkedTasks(System.Int32,System.String)">
+            <summary>The tasks linked to a source: sourceKind 2 (a Records row, "{recordId}:{sectionKey}:{rowKey}"), 3 (an inspection violation id) or 4 (a call id).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.GetSourceDraft(System.Int32,System.String)">
+            <summary>A pre-filled task for a source (sourceKind 2, 3 or 4; a Records row pre-fills title, due and owner from its open columns); create it with
+            CreateTask and the same SourceKind and SourceRef.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.GetCompletionReport(System.DateTime,System.DateTime,System.Int32)">
+            <summary>"Task completion and overdue" by owner (groupBy 1) or category (2) for [fromUtc, untilUtc) (Manage tasks; counts only).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.Verify(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCommandInput)">
+            <summary>Verifies a Done task (Manage tasks with a seat; never the member who completed it when the category says so).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.Return(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCommandInput)">
+            <summary>The verifier sends a Done task back to In progress; Note says why.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.Comment(Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCommentInput)">
+            <summary>Adds a comment (private text) and returns the task with its timeline.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.TemplatesController">
             <summary>
@@ -16193,6 +16411,61 @@
             Department code (short identifier)
             </summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DepartmentTasks.TasksApiResult`1">
+            <summary>The Workforce Pro Tasks v4 envelope: the standard response fields plus the payload and the contract version Omni checks.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCreateInput">
+            <summary>
+            Create a task. A Person audience with no AudienceId is a task for the signed-in member (D35: no seat needed); assigning to anyone
+            else needs the Manage tasks permission and a seat. Send a GUID RequestId: a resent create (Omni offline) returns the stored task.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCreateInput.Priority">
+            <summary>DepartmentTaskPriorities (Low 1, Normal 2, High 3, Urgent 4); null takes the category's default.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCreateInput.AudienceKind">
+            <summary>DepartmentTaskAudienceKinds (Person 1, Role 2, Group 3, Unit 4); null is Person.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCreateInput.AudienceId">
+            <summary>The member's user id (Person), or the role, group or unit id as text.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCreateInput.SourceKind">
+            <summary>DepartmentTaskSourceKinds; null is Manual.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskEditInput">
+            <summary>Edit the operational fields and the description of an open task (its creator or a manager).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskEditInput.Revision">
+            <summary>The revision the client last read; a stale revision is refused (409).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCommandInput">
+            <summary>
+            A step on one task: claim, release, start, block (Note is the reason), unblock, complete (Note is the completion note), verify,
+            return (Note is required by the verifier), cancel and reopen (Note is the reason).
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCommandInput.Revision">
+            <summary>The revision the client last read; a stale revision is refused (409), so two members claiming one task get one winner.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskReassignInput">
+            <summary>Reassign a task to another audience (managers with a seat).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskCompleteForm">
+            <summary>
+            Complete with the category's policy as multipart/form-data: Note, an optional photo File (PNG or JPEG, 10 MB) or the FileId of a photo
+            already attached (Omni uploads first through AttachFile), and the signature statement. The signature's proof is this session's
+            server-side step-up evidence, never a field.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskAttachForm">
+            <summary>Attach a file (PNG, JPEG or PDF, 10 MB) to a task's timeline, with an optional comment, as multipart/form-data.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskRecurrenceSaveInput">
+            <summary>Create (blank RecurrenceId) or edit a recurring task.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DepartmentTasks.TaskBulkApiInput">
+            <summary>Board bulk actions: Action 1 reassign (AudienceKind/AudienceId), 2 cancel (Note); each item with the revision the client read.</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Deployments.DeploymentAccessData.Enabled">
             <summary>Operations.Deployments flag (free; no add-on).</summary>
         </member>
@@ -21099,6 +21372,34 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Reporting.ExportGapReportResult.Data">
             <summary>Response Data</summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Reviews.ReviewsApiResult`1">
+            <summary>The Workforce Pro supervisor review v4 envelope: the standard response fields plus the payload and the contract version Omni checks.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Reviews.ReviewDecisionInput">
+            <summary>Acknowledge, approve or return one review. Revision is the review's (409 Conflict when it moved); Note is the reviewer's comment
+            (required to return; stored protected). SignatureId: the signature record made for this review when its policy asks for one (approve).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Reviews.ReviewDecisionInput.SignatureId">
+            <summary>A signature record made by the shared signing layer for this review (optional; without it Approve signs in the call).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Reviews.ReviewDecisionInput.Statement">
+            <summary>The approval statement the reviewer signs (optional; the localized default otherwise).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Reviews.ReviewBatchInput">
+            <summary>Acknowledge several clean runs at once (runs with a failed item are skipped).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Reviews.ReviewCorrectionInput">
+            <summary>The submitter of a returned run starts (or reopens) its correction run.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Reviews.ReviewCorrectionResult">
+            <summary>The correction run to open.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Reviews.ReviewBatchResult">
+            <summary>The number of runs a batch acknowledged.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Reviews.ReviewPolicySaveInput">
+            <summary>Save a checklist's review policy. Policy: None 0, FailedOnly 1, All 2. ReviewerKind: Role 1, GroupAdmins 2, Person 3. Revision 0 creates.</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Models.v4.RoadClosures.RoadClosureResultData">
             <summary>A road closure (M0314). Times are UTC.</summary>
         </member>
@@ -21749,6 +22050,24 @@
             Can the user view workflow runs
             </summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData.TasksOffered">
+            <summary>
+            Workforce Pro Tasks is offered to the department (Workforce.Pro and Workforce.Tasks on): show the Tasks module. Each task's
+            actions still come from its own Can flags (Tasks/GetTask).
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData.HoldsWorkforceProSeat">
+            <summary>
+            The user holds a Workforce Pro seat in the department (shifts plan §12.4 rule 7). False when the add-on is not offered or the
+            entitlement could not be read.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData.CanManageTasks">
+            <summary>
+            The user may manage tasks: the add-on is licensed (not read-only), the user holds a seat and has the Manage tasks permission
+            (the board, assigning to others, verifying). Navigation only; the server checks every action.
+            </summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData.Groups">
             <summary>
             Groups in the department the user is a member of
@@ -21853,6 +22172,30 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Sessions.UnlockSsoInput.CodeChallenge">
             <summary>S256 PKCE challenge; the verifier goes to <c>complete-unlock</c>.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogsApiResult`1">
+            <summary>The Workforce Pro shift log v4 envelope: the standard response fields plus the payload and the contract version Omni checks.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogEntryApiInput">
+            <summary>Add a timestamped entry to a log (a crew member or a seated manager). TimeUtc empty is now; Category is an option key.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogEntryApiInput.Text">
+            <summary>The entry text (protected under Advanced Data Protection).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogSummaryApiInput">
+            <summary>The handover summary of a log (protected text); empty clears it.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogCommandApiInput">
+            <summary>A command on one log (sign the handover, acknowledge it, finalize, reopen).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogCommandApiInput.Statement">
+            <summary>Sign only: the statement shown to the signer; empty uses the default statement.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogReviewApiInput">
+            <summary>Mark a finalized log reviewed: the log and its Revision as read (ShiftLogSummary.Revision), required.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogAnchorApiInput">
+            <summary>Create (no AnchorId) or edit an anchor: Kind 1 ShiftGroup (ShiftId + GroupId) or 2 DailyGroup (GroupId + DailyStartMinute).</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Shifts.GetShiftDayResult">
             <summary>

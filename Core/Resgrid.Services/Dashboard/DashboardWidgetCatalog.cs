@@ -46,6 +46,7 @@ namespace Resgrid.Services.Dashboard
 			list.AddRange(AwarenessWidgets());
 			list.AddRange(CommunicationsWidgets());
 			list.AddRange(PlanningWidgets());
+			list.AddRange(WorkforceWidgets());
 			list.AddRange(ReadinessWidgets());
 			list.AddRange(RecordsWidgets());
 			list.AddRange(BusinessWidgets());

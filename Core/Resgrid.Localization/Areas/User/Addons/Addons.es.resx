@@ -192,23 +192,23 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature1" xml:space="preserve">
-    <value>Registro de exposición a cancerígenos, patógenos de transmisión sanguínea, sustancias peligrosas e incidentes críticos, con entradas sugeridas tras marcar una llamada</value>
+    <value>Tareas para personas, roles, grupos y unidades, con verificación, recurrencia, escalado y tareas creadas desde revisiones fallidas, registros y llamadas</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature2" xml:space="preserve">
-    <value>Casos de exposición con un flujo de trabajo del responsable designado y seguimiento posterior a la exposición</value>
+    <value>Revisión del supervisor de listas de verificación, verificación de tareas y registros de turno en una sola bandeja Mis revisiones</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature3" xml:space="preserve">
-    <value>Lesiones con estado de servicio, reincorporación y exportación del registro de lesiones</value>
+    <value>Registros de turno con un resumen automático de actividad y un relevo firmado entre dotaciones</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature4" xml:space="preserve">
-    <value>Autorizaciones médicas con estado de restricciones y funciones de bienestar que nombra su organización</value>
+    <value>Registro de exposiciones y casos de exposición con un flujo para el responsable designado y seguimiento posterior</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature5" xml:space="preserve">
-    <value>Puestos solo para los miembros que active; los registros siguen siendo legibles si lo deja</value>
+    <value>Lesiones, regreso al servicio y aptitudes médicas con restricciones, y roles de bienestar con los nombres de su organización</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProNote" xml:space="preserve">
@@ -314,5 +314,8 @@
   <data name="WorkforceProSeatsBilling" xml:space="preserve">
     <value>Comprar o cambiar paquetes</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature6" xml:space="preserve">
+    <value>Puestos solo para los miembros que active; los registros siguen siendo legibles si lo deja</value>
   </data>
 </root>

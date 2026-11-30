@@ -1770,4 +1770,55 @@
   <data name="Trigger.AssetServiceFailed" xml:space="preserve">
     <value>Utrustningsservice underkänd eller utrustning saknas</value>
   </data>
+  <data name="Trigger.TaskAssigned" xml:space="preserve">
+    <value>Uppgift tilldelad</value>
+  </data>
+  <data name="Trigger.TaskOverdue" xml:space="preserve">
+    <value>Uppgift försenad</value>
+  </data>
+  <data name="Trigger.TaskCompleted" xml:space="preserve">
+    <value>Uppgift slutförd</value>
+  </data>
+  <data name="Trigger.TaskVerified" xml:space="preserve">
+    <value>Uppgift verifierad</value>
+  </data>
+  <data name="Trigger.TaskCancelled" xml:space="preserve">
+    <value>Uppgift avbruten</value>
+  </data>
+  <data name="Trigger.WorkforceProGraceStarted" xml:space="preserve">
+    <value>Respitperiod för Workforce Pro startad</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonLapsed" xml:space="preserve">
+    <value>Workforce Pro har upphört</value>
+  </data>
+  <data name="Trigger.WorkforceProAddonReactivated" xml:space="preserve">
+    <value>Workforce Pro återaktiverat</value>
+  </data>
+  <data name="Trigger.WorkforceProSeatsChanged" xml:space="preserve">
+    <value>Workforce Pro-platser ändrade</value>
+  </data>
+  <data name="Trigger.ChecklistReviewRequested" xml:space="preserve">
+    <value>Granskning av checklista begärd</value>
+  </data>
+  <data name="Trigger.ChecklistReviewOverdue" xml:space="preserve">
+    <value>Granskning av checklista försenad</value>
+  </data>
+  <data name="Trigger.ChecklistReviewAcknowledged" xml:space="preserve">
+    <value>Checklistkörning kvitterad</value>
+  </data>
+  <data name="Trigger.ChecklistReturned" xml:space="preserve">
+    <value>Checklistkörning returnerad</value>
+  </data>
+  <data name="Trigger.ChecklistApproved" xml:space="preserve">
+    <value>Checklistkörning godkänd</value>
+  </data>
+  <data name="Trigger.ShiftLogOpened" xml:space="preserve">
+    <value>Skiftlogg öppnad</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverSigned" xml:space="preserve">
+    <value>Skiftöverlämning signerad</value>
+  </data>
+  <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
+    <value>Skiftöverlämning bekräftad</value>
+  </data>
 </root>

@@ -368,4 +368,7 @@
   <data name="CallPriorityMeaning.Emergency" xml:space="preserve">
     <value>Alarmowy</value>
   </data>
+  <data name="CallTypeInUseByCommands" xml:space="preserve">
+    <value>Nie można usunąć {0}, ponieważ używają go te definicje dowodzenia: {1}. Najpierw zmień ich typ zgłoszenia lub je usuń, a następnie ponownie usuń typ zgłoszenia.</value>
+  </data>
 </root>

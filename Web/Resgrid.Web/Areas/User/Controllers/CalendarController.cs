@@ -39,13 +39,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IPermissionsService _permissionsService;
 		private readonly IPersonnelRolesService _personnelRolesService;
 		private readonly ILearningRecordService _learningRecordService;
+		/// <summary>Workforce Pro SM10b: the member's due tasks as a virtual layer, like checklist occurrences.</summary>
+		private readonly IDepartmentTasksService _tasks;
 
 		public CalendarController(IDepartmentsService departmentsService, IUsersService usersService, ICalendarService calendarService,
 			IDepartmentGroupsService departmentGroupsService, IGeoLocationProvider geoLocationProvider, IEventAggregator eventAggregator,
 			IAuthorizationService authorizationService, IUserProfileService userProfileService,
 			IPermissionsService permissionsService, IPersonnelRolesService personnelRolesService,
-			IProtectedReadService protectedReadService, IChecklistsService checklists = null, ILearningRecordService learningRecordService = null)
+			IProtectedReadService protectedReadService, IChecklistsService checklists = null, ILearningRecordService learningRecordService = null,
+			IDepartmentTasksService tasks = null)
 		{
+			_tasks = tasks;
 			_protectedReadService = protectedReadService; _checklists = checklists;
 			_learningRecordService = learningRecordService;
 			_departmentsService = departmentsService;
@@ -83,6 +87,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// ADP (catalog v9): titles, descriptions and locations render as REDACTED on the server.
 			// The scheduling columns are never encrypted, so the calendar still lays out.
 			await _protectedReadService.ResolveCalendarItemsForReadAsync(DepartmentId, model.UpcomingItems, null, UserId);
+
+			model.TasksOffered = await TasksOfferedAsync();
 
 			// Check calendar sync permission
 			var calSyncPermission = await _permissionsService.GetPermissionByDepartmentTypeAsync(DepartmentId, PermissionTypes.UseCalendarSync);
@@ -640,9 +646,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return Json(jsonItems);
 		}
 
+		private Resgrid.Model.DepartmentTasks.DepartmentTaskActor TaskActor => new Resgrid.Model.DepartmentTasks.DepartmentTaskActor { DepartmentId = DepartmentId, UserId = UserId };
+
+		private async Task<bool> TasksOfferedAsync()
+		{
+			if (_tasks == null) return false;
+			try { return (await _tasks.GetAccessAsync(TaskActor))?.Offered == true; }
+			catch (Exception ex) { Logging.LogException(ex, "Task calendar access could not be read."); return false; }
+		}
+
 		[HttpGet]
 		[Authorize(Policy = ResgridResources.Schedule_View)]
-		public async Task<IActionResult> GetV2CalendarEntriesForCal(string start, string end, bool includeChecklists = false)
+		public async Task<IActionResult> GetV2CalendarEntriesForCal(string start, string end, bool includeChecklists = false, bool includeTasks = false)
 		{
 			var jsonItems = new List<object>();
 
@@ -695,6 +710,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 						jsonItems.Add(new { id = entry.Id, title = entry.Title, start = entry.StartUtc.ToString("O"), end = entry.EndUtc.ToString("O"), allDay = false, backgroundColor = entry.State == 4 ? "#c0392b" : entry.State == 2 ? "#247a42" : "#6a4c93", checklistState = entry.State, url = Url.Action("Occurrence", "Checklists", new { area = "User", id = entry.OccurrenceId }), isVirtual = true, isRedacted = entry.IsRedacted });
 				}
 				catch (Resgrid.Model.Checklists.ChecklistException ex) { Logging.LogError($"Checklist calendar unavailable for department {DepartmentId}: status {ex.StatusCode}."); }
+			}
+			// Workforce Pro SM10b: the member's open tasks by due time (empty while Workforce Pro or Workforce.Tasks is off). Titles are plaintext metadata.
+			if (includeTasks && _tasks != null)
+			{
+				if (!DateTimeOffset.TryParse(start, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var from) || !DateTimeOffset.TryParse(end, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var until)) return BadRequest();
+				try
+				{
+					foreach (var entry in await _tasks.GetCalendarAsync(TaskActor, from.UtcDateTime, until.UtcDateTime))
+						jsonItems.Add(new { id = entry.Id, title = string.Join(" ", new[] { entry.DisplayNumber, entry.Title }.Where(s => !string.IsNullOrWhiteSpace(s))), start = entry.DueUtc.ToString("O"), end = entry.DueUtc.AddMinutes(30).ToString("O"), allDay = false, backgroundColor = entry.Overdue ? "#c0392b" : "#1c84c6", taskState = entry.State, url = Url.Action("View", "Tasks", new { area = "User", id = entry.TaskId }), isVirtual = true });
+				}
+				catch (Resgrid.Model.DepartmentTasks.DepartmentTaskException ex) { Logging.LogError($"Task calendar unavailable for department {DepartmentId}: status {ex.StatusCode}."); }
 			}
 			Response.Headers["Cache-Control"] = "no-store";
 			return Json(jsonItems);

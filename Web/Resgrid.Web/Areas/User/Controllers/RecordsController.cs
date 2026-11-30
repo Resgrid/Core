@@ -107,6 +107,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IRecordsNumberingService _numbering;
 		private readonly IDocumentNumberingService _documentNumbering;
 		private readonly IDepartmentTerminology _terms;
+		/// <summary>Workforce Pro SM10b: TaskReference cells render the live task through the Tasks gate.</summary>
+		private readonly IDepartmentTasksService _departmentTasks;
 
 		public RecordsController(IRecordsService recordsService, IRecordsCutoverService cutoverService, IRecordsAuthorizationService recordsAuthorizationService,
 			IDepartmentsService departmentsService, IDepartmentGroupsService departmentGroupsService, IUnitsService unitsService, ICallsService callsService,
@@ -116,8 +118,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IDepartmentProfileMediaService branding, IRecordsPrintLayoutService printLayouts, IRecordsAccountabilityService accountability, IRecordsDashboardService dashboard, IRecordsUdfService udf,
 			IRecordsProtectionService protection, IProtectedGrantContext grantContext, IRecordsRevealService reveal, IRecordDefinitionsService definitions, IRecordTypedValuesService typedValues, IContactsService contacts,
 			IRecordsBulkPacketService bulk, IRecordsFieldRolloutService fieldRollout, IFeatureToggleService featureToggles, IRecordsNumberingService numbering,
-			IDocumentNumberingService documentNumbering, IDepartmentTerminology terms)
+			IDocumentNumberingService documentNumbering, IDepartmentTerminology terms, IDepartmentTasksService departmentTasks = null)
 		{
+			_departmentTasks = departmentTasks;
 			_documentNumbering = documentNumbering;
 			_terms = terms;
 			_numbering = numbering;
@@ -932,6 +935,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var record = model.Aggregate.Record;
 			if (record.CurrentRevisionId != null)
 				return RedirectToAction("Export", "RecordDocuments", new { id, kind = RmsRecordKind.Operational, revisionId = record.CurrentRevisionId, format = "pdf" });
+			// A PDF prints a TaskReference as the stored task number (as search does), never a live title or state.
+			model.TaskReferences = new RecordTaskReferencesView();
 			model.Provenance = await BuildProvenanceAsync(model.Department, model.PersonnelNames, record.RecordNumber ?? record.DraftReference, record.DefinitionKey, record.DefinitionVersion, record.RevisionCount > 0 ? record.RevisionCount : (int?)null);
 			var pdf = await RenderPdfAsync("Print", model);
 
@@ -1553,8 +1558,53 @@ namespace Resgrid.Web.Areas.User.Controllers
 				CanViewRestricted = await CanViewRestrictedAsync(),
 				CanReassign = ClaimsAuthorizationHelper.CanReassignRecordDrafts(),
 				DefinitionName = await DefinitionNameAsync(aggregate.Record),
-				DefinitionLayout = aggregate.Record.RecordType == null ? (await _printLayouts.ResolveForDefinitionAsync(DepartmentId, aggregate.Record.DefinitionKey, aggregate.Record.DefinitionVersion)).Definition : null
+				DefinitionLayout = aggregate.Record.RecordType == null ? (await _printLayouts.ResolveForDefinitionAsync(DepartmentId, aggregate.Record.DefinitionKey, aggregate.Record.DefinitionVersion)).Definition : null,
+				TaskReferences = await TaskReferencesAsync(aggregate.Record.RmsOperationalRecordId, aggregate.DefinitionVersionRow?.Schema, aggregate.Values, true)
 			};
+		}
+
+		/// <summary>
+		/// Workforce Pro SM10b: the tasks behind a record's TaskReference cells, read through the Tasks gate as the viewer, and (with <paramref name="rows"/>)
+		/// the newest task opened from each stored row, which an empty cell shows (and the editor saves into it). Not offered (nothing read) when the schema has no TaskReference field or Workforce Pro / Workforce.Tasks is off.
+		/// </summary>
+		private async Task<RecordTaskReferencesView> TaskReferencesAsync(string recordId, RecordDefinitionSchema schema, RecordValueSet values, bool rows)
+		{
+			var view = new RecordTaskReferencesView { RecordId = string.IsNullOrWhiteSpace(recordId) ? null : recordId };
+			var sections = (schema?.Sections ?? new List<RecordSectionSchema>()).Where(s => s.Fields.Any(f => f.Type == RmsFieldType.TaskReference)).ToList();
+			if (_departmentTasks == null || sections.Count == 0) return view;
+			try
+			{
+				var actor = new Resgrid.Model.DepartmentTasks.DepartmentTaskActor { DepartmentId = DepartmentId, UserId = UserId, GrantToken = _grantContext?.GrantToken };
+				var ids = (values?.AllCells() ?? Enumerable.Empty<RecordValueCell>()).Where(c => c.Type == RmsFieldType.TaskReference && !c.Withheld && !string.IsNullOrWhiteSpace(c.ReferenceId))
+					.Select(c => c.ReferenceId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+				var referenced = await _departmentTasks.GetTasksByIdAsync(actor, ids);
+				if (referenced?.Offered != true) return view;
+				view.Offered = true;
+				view.CanCreate = referenced.CanCreate && view.RecordId != null;
+				foreach (var task in referenced.Items) view.Tasks[task.Id] = task;
+				if (!rows || view.RecordId == null) return view;
+				var refs = new List<string>();
+				foreach (var section in sections)
+				{
+					var stored = values?.Section(section.Key)?.Rows ?? new List<RecordValueRow>();
+					foreach (var row in section.Repeating ? stored : stored.Take(1))
+					{
+						var rowRef = view.RowRef(section, row.RowKey ?? row.GroupId);
+						if (rowRef != null) refs.Add(rowRef);
+					}
+				}
+				if (refs.Count == 0) return view;
+				var linked = await _departmentTasks.GetLinkedTasksAsync(actor, (int)Resgrid.Model.DepartmentTasks.DepartmentTaskSourceKinds.RecordRow, refs);
+				foreach (var task in (linked?.Items ?? new List<Resgrid.Model.DepartmentTasks.DepartmentTaskSummary>()).Where(t => t.SourceRef != null).OrderByDescending(t => t.CreatedOn))
+					view.RowTasks.TryAdd(task.SourceRef, task);
+			}
+			catch (Resgrid.Model.DepartmentTasks.DepartmentTaskException) { return new RecordTaskReferencesView { RecordId = view.RecordId }; }
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Task references could not be read for a record.");
+				return new RecordTaskReferencesView { RecordId = view.RecordId };
+			}
+			return view;
 		}
 
 		private async Task<IActionResult> DetailsWithErrorAsync(string id, string error)
@@ -1813,6 +1863,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			form.Attachments = (aggregate?.Attachments ?? new List<RmsRecordAttachment>()).Select(a => new SelectListItem { Value = a.RmsRecordAttachmentId, Text = a.FileName }).ToList();
 			if (record == null && callId.HasValue)
 				form.DuplicateCandidates = await _recordsService.GetDuplicateCandidatesAsync(DepartmentId, version.DefinitionKey, callId.Value);
+			form.TaskReferences = await TaskReferencesAsync(record?.RmsOperationalRecordId, version.Schema, aggregate?.Values, true);
 			return form;
 		}
 

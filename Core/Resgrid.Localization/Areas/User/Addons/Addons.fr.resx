@@ -192,23 +192,23 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature1" xml:space="preserve">
-    <value>Journal d’exposition aux cancérogènes, pathogènes transmissibles par le sang, substances dangereuses et incidents critiques, avec des entrées suggérées après un appel signalé</value>
+    <value>Tâches pour des personnes, rôles, groupes et unités, avec vérification, récurrence, escalade et tâches issues de contrôles échoués, de dossiers et d’appels</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature2" xml:space="preserve">
-    <value>Dossiers d’exposition avec un circuit pour le responsable désigné et un suivi post-exposition</value>
+    <value>Revue par le responsable des passages de listes de contrôle, de la vérification des tâches et des journaux de garde dans une seule boîte Mes revues</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature3" xml:space="preserve">
-    <value>Blessures avec statut de service, retour en service et export du registre des blessures</value>
+    <value>Journaux de garde avec un résumé d’activité automatique et une passation signée entre équipes</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature4" xml:space="preserve">
-    <value>Aptitudes médicales avec statut des restrictions, et rôles de bien-être nommés par votre organisation</value>
+    <value>Registre des expositions et dossiers d’exposition avec un circuit pour le responsable désigné et un suivi après exposition</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature5" xml:space="preserve">
-    <value>Des places uniquement pour les membres que vous activez ; les dossiers restent consultables si vous arrêtez</value>
+    <value>Blessures, retour en service et aptitudes médicales avec restrictions, et rôles bien-être nommés par votre organisation</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProNote" xml:space="preserve">
@@ -314,5 +314,8 @@
   <data name="WorkforceProSeatsBilling" xml:space="preserve">
     <value>Acheter ou modifier des packs</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature6" xml:space="preserve">
+    <value>Des places uniquement pour les membres que vous activez ; les dossiers restent consultables si vous arrêtez</value>
   </data>
 </root>

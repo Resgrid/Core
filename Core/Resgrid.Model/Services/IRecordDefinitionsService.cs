@@ -30,6 +30,9 @@ namespace Resgrid.Model.Services
 		/// <summary>Creates a definition with version 1 as a draft, blank, cloned from a product template/pack, or cloned from another department definition.</summary>
 		Task<RecordDefinitionAggregate> CreateAsync(int departmentId, string userId, RecordDefinitionCreateInput input, CancellationToken cancellationToken = default);
 
+		/// <summary>Creates a definition from an add-on template (not offered in the catalog); the add-on's service calls it after its own gate.</summary>
+		Task<RecordDefinitionAggregate> CreateFromAddOnTemplateAsync(int departmentId, string userId, RecordDefinitionCreateInput input, CancellationToken cancellationToken = default);
+
 		/// <summary>Opens a new draft version from the current published version (editing a published definition never mutates it).</summary>
 		Task<RmsRecordDefinitionVersion> OpenDraftAsync(int departmentId, string userId, string definitionKey, CancellationToken cancellationToken = default);
 

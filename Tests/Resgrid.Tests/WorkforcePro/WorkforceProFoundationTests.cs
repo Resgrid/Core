@@ -4,15 +4,15 @@ using FluentAssertions;
 using NUnit.Framework;
 using Resgrid.Config;
 using Resgrid.Model;
-using Resgrid.Model.Billing;
 using Resgrid.Web.Areas.User.Models.Subscription;
 
 namespace Resgrid.Tests.WorkforcePro
 {
 	/// <summary>
 	/// The Workforce Pro add-on foundation (shifts plan §7.2, D23): PlanAddonTypes 8 on the dedicated pack path, the catalog row id the
-	/// Billing API knows, the graduated schedule ($119 / $79 / $49, €139 / €95 / €59 at packs 1–4 / 5–20 / 21+, which int-CommonApis must match
-	/// exactly or checkout fails closed), the add-ons page card, and the gate's access matrix.
+	/// Billing API knows, the seats a pack grants, the add-ons page card, and the gate's access matrix. The graduated schedule ($119 / $79 /
+	/// $49, €139 / €95 / €59 at packs 1–4 / 5–20 / 21+) is the Billing API's alone since 2026-11-29: int-CommonApis WorkforceProPricingTests
+	/// pins it, and Core shows what the Billing API sends (LmsBilling.PackPricingTests guards that Core holds none of it).
 	/// </summary>
 	[TestFixture]
 	public class WorkforceProFoundationTests
@@ -29,36 +29,13 @@ namespace Resgrid.Tests.WorkforcePro
 			Resgrid.Providers.Migrations.Migrations.M0422_AddWorkforceProAddon.FlagKey.Should().Be(FeatureFlagKeys.WorkforcePro).And.Be("Workforce.Pro");
 		}
 
-		[TestCase(1, 119)]
-		[TestCase(4, 476)]
-		[TestCase(5, 555)]
-		[TestCase(20, 1740)]
-		[TestCase(21, 1789)]
-		[TestCase(40, 2720)]
-		public void The_USD_schedule_is_graduated_at_the_4_5_and_20_21_boundaries(int packs, int monthly)
+		[Test]
+		public void A_pack_grants_25_seats_and_a_row_without_a_quantity_grants_one_pack()
 		{
-			var usd = WorkforceProPackPricing.Usd;
-			usd.Currency.Should().Be("USD");
-			usd.PackSize.Should().Be(25);
-			usd.MinimumPacks.Should().Be(1);
-			usd.MaximumPacks.Should().Be(400);
-			usd.Tiers.Select(t => (t.FirstPack, t.UnitAmount)).Should().Equal((1, 119m), (5, 79m), (21, 49m));
-			usd.MonthlyTotal(packs).Should().Be(monthly);
-		}
-
-		[TestCase(1, 139)]
-		[TestCase(4, 556)]
-		[TestCase(5, 651)]
-		[TestCase(20, 2076)]
-		[TestCase(21, 2135)]
-		public void The_EUR_schedule_is_graduated_at_the_same_boundaries(int packs, int monthly)
-		{
-			var eur = WorkforceProPackPricing.Eur;
-			eur.Currency.Should().Be("EUR");
-			eur.Tiers.Select(t => (t.FirstPack, t.UnitAmount)).Should().Equal((1, 139m), (5, 95m), (21, 59m));
-			eur.MonthlyTotal(packs).Should().Be(monthly);
-			WorkforceProPackPricing.ForCurrency("eur").Currency.Should().Be("EUR");
-			WorkforceProPackPricing.ForCurrency("USD").Currency.Should().Be("USD");
+			// Entitlement, not price: the Billing API reads these same two settings for its schedule, so billed seats equal granted seats.
+			WorkforceProAddonConfig.PackSize.Should().Be(25);
+			WorkforceProAddonConfig.MinimumPacks.Should().Be(1);
+			WorkforceProAddonConfig.DunningGraceDays.Should().Be(7);
 		}
 
 		[Test]
@@ -70,8 +47,8 @@ namespace Resgrid.Tests.WorkforcePro
 			card.PackSize.Should().Be(25);
 			card.FeatureFlag.Should().Be(FeatureFlagKeys.WorkforcePro);
 			card.Period.Should().Be(AddonBillingPeriod.Monthly);
-			card.StripeAmount().Should().Be(119m, "the card shows the first pack's price");
-			card.PaddleAmount().Should().Be(139m);
+			card.StripeAmount.Should().BeNull("the card's price row is the Billing API's status (PackAddonPriceViewComponent)");
+			card.PaddleAmount.Should().BeNull();
 			card.Slug.Should().Be("workforce-pro");
 			new AddonAvailability { Definition = card, Offered = true, Owned = false }.IsVisible(hasPaidPlan: false).Should().BeFalse("sold with a paid base plan");
 			new AddonAvailability { Definition = card, Offered = false, Owned = false }.IsVisible(hasPaidPlan: true).Should().BeFalse("seeded dark");

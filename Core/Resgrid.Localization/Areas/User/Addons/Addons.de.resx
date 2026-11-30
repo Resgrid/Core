@@ -192,23 +192,23 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature1" xml:space="preserve">
-    <value>Expositionsprotokoll für Karzinogene, durch Blut übertragbare Erreger, Gefahrstoffe und belastende Einsätze, mit Vorschlägen nach einem markierten Einsatz</value>
+    <value>Aufgaben für Personen, Rollen, Gruppen und Einheiten mit Prüfung, Wiederholung, Eskalation und Aufgaben aus fehlgeschlagenen Checks, Berichten und Einsätzen</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature2" xml:space="preserve">
-    <value>Expositionsfälle mit einem Ablauf für die benannte verantwortliche Person und Nachsorge nach der Exposition</value>
+    <value>Prüfung durch Vorgesetzte für Checklistendurchläufe, Aufgabenprüfung und Schichtprotokolle in einem Posteingang „Meine Prüfungen“</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature3" xml:space="preserve">
-    <value>Verletzungen mit Dienststatus, Rückkehr in den Dienst und Export des Verletzungsprotokolls</value>
+    <value>Schichtprotokolle mit automatischer Tätigkeitsübersicht und unterschriebener Übergabe zwischen Wachabteilungen</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature4" xml:space="preserve">
-    <value>Medizinische Tauglichkeitsfreigaben mit Einschränkungsstatus und Gesundheitsrollen, die Ihre Organisation selbst benennt</value>
+    <value>Expositionsprotokoll und Expositionsfälle mit Ablauf für eine benannte verantwortliche Person und Nachsorge</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature5" xml:space="preserve">
-    <value>Plätze nur für die Mitglieder, die Sie freischalten; die Aufzeichnungen bleiben lesbar, wenn Sie kündigen</value>
+    <value>Verletzungen, Rückkehr in den Dienst und ärztliche Freigaben mit Einschränkungen sowie selbst benannte Gesundheitsrollen</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProNote" xml:space="preserve">
@@ -314,5 +314,8 @@
   <data name="WorkforceProSeatsBilling" xml:space="preserve">
     <value>Pakete kaufen oder ändern</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature6" xml:space="preserve">
+    <value>Plätze nur für die Mitglieder, die Sie freischalten; die Aufzeichnungen bleiben lesbar, wenn Sie kündigen</value>
   </data>
 </root>

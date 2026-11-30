@@ -1,0 +1,162 @@
+@model Resgrid.Web.Areas.User.Models.Reviews.ChecklistReviewPanelModel
+@using Resgrid.Model.DepartmentTasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Reviews.Reviews> localizer
+@*
+    Workforce Pro SM11 supervisor review on a checklist completion page: the review's state, reviewer, due and review times, the approval
+    signature level and the review history (comments revealed through the protected-data grant, or shown as protected), then the actions the
+    service allows this member. The forms are "checklist-form" forms, so the completion page's protected-data module carries the grant. The run's
+    answers above never change: a return asks the submitter for a correction run, linked to this one.
+*@
+@{
+    var time = DepartmentTime.From(ViewData);
+    var view = Model.View;
+    var review = view.Review;
+    var state = (ChecklistReviewStates)review.State;
+    var pill = state switch
+    {
+        ChecklistReviewStates.Pending => "label-warning",
+        ChecklistReviewStates.Returned => "label-danger",
+        ChecklistReviewStates.Approved => "label-primary",
+        _ => "label-success"
+    };
+    var overdue = state == ChecklistReviewStates.Pending && review.DueOn.HasValue && review.DueOn.Value <= DateTime.UtcNow;
+    string Name(string userId) => string.IsNullOrWhiteSpace(userId) || userId == "system" ? localizer["System"].Value
+        : Model.Names.TryGetValue(userId, out var name) && !string.IsNullOrWhiteSpace(name) ? name : localizer["FormerMember"].Value;
+    var reviewerKey = "ReviewerKind" + review.ReviewerKind;
+    var reviewer = string.IsNullOrWhiteSpace(Model.ReviewerLabel) ? localizer["ReviewerUnavailable"].Value : string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer[reviewerKey].Value, Model.ReviewerLabel);
+    var canAct = view.CanAcknowledge || view.CanApprove || view.CanReturn;
+}
+<div class="hr-line-dashed"></div>
+<section class="checklist-review" id="checklist-review" aria-labelledby="checklist-review-title">
+    <h3 id="checklist-review-title"><i class="fa fa-user-circle-o" aria-hidden="true"></i> @localizer["PanelTitle"]</h3>
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-success" role="status"><i class="fa fa-check" aria-hidden="true"></i> @Model.Message</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="alert alert-danger" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @Model.Error</div>
+    }
+    <p>
+        <span class="label @pill" id="checklist-review-state">@localizer["State" + review.State]</span>
+        @if (overdue)
+        {
+            <span class="label label-danger"><i class="fa fa-clock-o" aria-hidden="true"></i> @localizer["Overdue"]</span>
+        }
+    </p>
+    <dl class="dl-horizontal">
+        <dt>@localizer["PolicyLabel"]</dt><dd>@localizer["Policy" + review.Policy]</dd>
+        <dt>@localizer["Reviewer"]</dt><dd>@reviewer</dd>
+        <dt>@localizer["FailedItemsLabel"]</dt><dd>@review.FailedItemCount</dd>
+        <dt>@localizer["DueOn"]</dt><dd>@(review.DueOn.HasValue ? time.Format(review.DueOn) : localizer["NoDueDate"].Value)</dd>
+        @if (review.ReviewedOn.HasValue)
+        {
+            <dt>@localizer["ReviewedBy"]</dt><dd>@(string.IsNullOrWhiteSpace(view.ReviewedByName) ? Name(review.ReviewedByUserId) : view.ReviewedByName) &middot; @time.Format(review.ReviewedOn)</dd>
+        }
+        <dt>@localizer["SignatureLabel"]</dt><dd>@localizer["SignatureLevel" + (review.ApprovalSignatureLevel ?? 0)]</dd>
+        @if (!string.IsNullOrEmpty(review.CorrectsCompletionId))
+        {
+            <dt>@localizer["CorrectsRun"]</dt><dd><a asp-controller="Checklists" asp-action="CompletionDetail" asp-route-id="@review.CorrectsCompletionId" asp-route-area="User">@localizer["ViewRun"]</a></dd>
+        }
+        @if (!string.IsNullOrEmpty(review.CorrectedByCompletionId))
+        {
+            <dt>@localizer["CorrectionRun"]</dt><dd><a asp-controller="Checklists" asp-action="Run" asp-route-id="@review.CorrectedByCompletionId" asp-route-area="User">@localizer["ViewRun"]</a></dd>
+        }
+    </dl>
+
+    @if (view.PrivateRedacted)
+    {
+        <p class="text-muted"><i class="fa fa-lock" aria-hidden="true"></i> @localizer["Redacted"]</p>
+    }
+    @if (view.Actions.Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table table-striped rgw-table" id="checklist-review-history">
+                <caption>@localizer["Timeline"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@localizer["ColWhen"]</th>
+                        <th scope="col">@localizer["ColWho"]</th>
+                        <th scope="col">@localizer["ColWhat"]</th>
+                        <th scope="col">@localizer["Note"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in view.Actions)
+                    {
+                        <tr>
+                            <td>@time.Format(entry.On)</td>
+                            <td>@(string.IsNullOrWhiteSpace(entry.ActorName) ? Name(entry.ActorUserId) : entry.ActorName)</td>
+                            <td>@localizer["Action" + entry.Kind]</td>
+                            <td style="white-space: pre-wrap">@if (entry.NoteRedacted) { <span class="text-muted"><i class="fa fa-lock" aria-hidden="true"></i> @localizer["ProtectedNote"]</span> } else { @entry.Note }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (Model.OwnRun)
+    {
+        <p class="text-muted" id="checklist-review-own-run"><i class="fa fa-info-circle" aria-hidden="true"></i> @localizer["SeparationNote"]</p>
+    }
+    else if (Model.SeatMissing && !canAct)
+    {
+        <p class="text-muted" id="checklist-review-seat"><i class="fa fa-id-badge" aria-hidden="true"></i> @localizer["SeatNeeded"]</p>
+    }
+
+    @if (canAct)
+    {
+        <form class="checklist-form" asp-controller="Reviews" asp-action="Acknowledge" asp-route-area="User" method="post" id="checklist-review-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@review.Id" />
+            <input type="hidden" name="revision" value="@review.Revision" />
+            <input type="hidden" name="completionId" value="@review.CompletionId" />
+            <div class="rgw-grid">
+                <div class="form-group rgw-wide">
+                    <label for="review-note">@localizer["Note"]</label>
+                    <textarea id="review-note" name="note" class="form-control" rows="3" maxlength="8000" aria-describedby="review-note-help"></textarea>
+                    <span class="help-block" id="review-note-help">@localizer["NoteHelp"]</span>
+                </div>
+                @if (view.CanApprove && review.ApprovalSignatureLevel.HasValue)
+                {
+                    @* The signing step, as completing a task signs: L1 signs with this session; L2 posts to ApproveSigned, which asks for a fresh step-up first. *@
+                    <div class="form-group rgw-wide">
+                        <div class="alert alert-info" role="note" id="review-signature">
+                            <i class="fa fa-pencil-square-o" aria-hidden="true"></i> @localizer["ApprovalStatement"]
+                            <input type="hidden" name="statement" value="@localizer["ApprovalStatement"]" />
+                            <div class="small">@localizer[review.ApprovalSignatureLevel == (int)Resgrid.Model.SignatureLevels.StepUp ? "ApprovalSignatureStepUpHelp" : "ApprovalSignatureAttestHelp"]</div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="rgw-wizard-actions">
+                <div class="rgw-wizard-spacer"></div>
+                @if (view.CanReturn)
+                {
+                    <button type="submit" class="btn btn-danger" asp-controller="Reviews" asp-action="Return" asp-route-area="User" id="review-return">@localizer["Return"]</button>
+                }
+                @if (view.CanAcknowledge)
+                {
+                    <button type="submit" class="btn btn-white" asp-controller="Reviews" asp-action="Acknowledge" asp-route-area="User" id="review-acknowledge">@localizer["Acknowledge"]</button>
+                }
+                @if (view.CanApprove)
+                {
+                    <button type="submit" class="btn btn-primary" asp-controller="Reviews" asp-action="@(review.ApprovalSignatureLevel == (int)Resgrid.Model.SignatureLevels.StepUp ? "ApproveSigned" : "Approve")" asp-route-area="User" id="review-approve">@localizer[review.ApprovalSignatureLevel.HasValue ? "SignAndApprove" : "Approve"]</button>
+                }
+            </div>
+        </form>
+    }
+
+    @if (Model.CanStartCorrection)
+    {
+        <div class="alert alert-warning" role="status" id="checklist-review-returned">
+            <p><i class="fa fa-undo" aria-hidden="true"></i> @localizer["StartCorrectionHelp"]</p>
+            <form class="checklist-form" asp-controller="Reviews" asp-action="StartCorrection" asp-route-area="User" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@review.Id" />
+                <button type="submit" class="btn btn-primary" id="review-start-correction">@localizer[string.IsNullOrEmpty(review.CorrectedByCompletionId) ? "StartCorrection" : "ContinueCorrection"]</button>
+            </form>
+        </div>
+    }
+</section>

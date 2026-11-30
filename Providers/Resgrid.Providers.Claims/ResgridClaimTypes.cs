@@ -92,6 +92,8 @@ namespace Resgrid.Providers.Claims
 			public const string PayDataReporting = "PayDataReporting";
 			public const string Checklist = "Checklist";
 			public const string ChecklistResults = "ChecklistResults";
+			/// <summary>Workforce Pro tasks (permission 139 Manage tasks, SM10): run the task board and manage others' tasks.</summary>
+			public const string DepartmentTasks = "DepartmentTasks";
 			// Incident Back Office (permissions 80-110 and 120-124, registry §4C). No IncidentRecord resource: records are RMS's.
 			public const string IncidentBackOffice = "IncidentBackOffice";
 			public const string IncidentPosition = "IncidentPosition";

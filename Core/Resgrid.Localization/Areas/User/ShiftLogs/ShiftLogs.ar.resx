@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ShiftLogs" xml:space="preserve"><value>سجلات المناوبات</value></data>
+  <data name="ShiftLog" xml:space="preserve"><value>سجل المناوبة</value></data>
+  <data name="Logs" xml:space="preserve"><value>السجلات</value></data>
+  <data name="Anchors" xml:space="preserve"><value>جدول السجلات</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>سجلات المناوبات الحالية والأخيرة لطواقمك: النشاط والإدخالات والتسليم.</value></data>
+  <data name="AnchorsSubtitle" xml:space="preserve"><value>متى تُفتح سجلات المناوبات: سجل واحد لكل يوم مناوبة لكل مجموعة، أو وقت يومي لكل مجموعة.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>يلزم Workforce Pro.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>انتهى Workforce Pro: سجلات المناوبات للقراءة فقط. لا يزال من الممكن فتح كل سجل وقراءته؛ لا يمكن إضافة أي شيء أو تغييره.</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>عرض إضافة Workforce Pro</value></data>
+  <data name="Grace" xml:space="preserve"><value>فشل دفع Workforce Pro. تستمر سجلات المناوبات في العمل حتى {0} أثناء إعادة محاولة الدفع؛ بعد ذلك تصبح للقراءة فقط حتى يتم دفع الإضافة.</value></data>
+  <data name="EmptyLogs" xml:space="preserve"><value>لا توجد سجلات مناوبات بعد. يُفتح السجل تلقائيًا عند بدء المناوبة.</value></data>
+  <data name="NoAnchors" xml:space="preserve"><value>لم يتم إعداد جدول السجلات بعد.</value></data>
+  <data name="SetUpAnchors" xml:space="preserve"><value>إعداد جدول السجلات</value></data>
+  <data name="Current" xml:space="preserve"><value>الحالي</value></data>
+  <data name="Window" xml:space="preserve"><value>فترة المناوبة</value></data>
+  <data name="Group" xml:space="preserve"><value>المجموعة</value></data>
+  <data name="Shift" xml:space="preserve"><value>المناوبة</value></data>
+  <data name="Crew" xml:space="preserve"><value>الطاقم</value></data>
+  <data name="State" xml:space="preserve"><value>الحالة</value></data>
+  <data name="State1" xml:space="preserve"><value>مفتوح</value></data>
+  <data name="State2" xml:space="preserve"><value>تم توقيع التسليم</value></data>
+  <data name="State3" xml:space="preserve"><value>تم تأكيد استلام التسليم</value></data>
+  <data name="State4" xml:space="preserve"><value>منتهٍ</value></data>
+  <data name="Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="OpenCurrent" xml:space="preserve"><value>فتح السجل الحالي</value></data>
+  <data name="Activity" xml:space="preserve"><value>النشاط</value></data>
+  <data name="ActivityFrozen" xml:space="preserve"><value>تم تثبيته عند إنهاء السجل.</value></data>
+  <data name="ActivityLive" xml:space="preserve"><value>محسوب من بيانات الوحدات لفترة المناوبة؛ ويُثبَّت عند إنهاء السجل.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="SourceCalls" xml:space="preserve"><value>البلاغات</value></data>
+  <data name="SourceUnitStatusChanges" xml:space="preserve"><value>تغييرات حالة الوحدات</value></data>
+  <data name="SourceUnitsOutOfService" xml:space="preserve"><value>وحدات خارج الخدمة</value></data>
+  <data name="SourceChecklistsDone" xml:space="preserve"><value>الفحوصات المنجزة</value></data>
+  <data name="SourceChecklistsMissed" xml:space="preserve"><value>الفحوصات الفائتة</value></data>
+  <data name="SourceTasksDone" xml:space="preserve"><value>المهام المنجزة</value></data>
+  <data name="SourceTasksOverdue" xml:space="preserve"><value>المهام المتأخرة</value></data>
+  <data name="SourceTrainingSessions" xml:space="preserve"><value>جلسات التدريب</value></data>
+  <data name="SourceInventoryUsage" xml:space="preserve"><value>المخزون المستخدم</value></data>
+  <data name="SourceWorkOrdersOpened" xml:space="preserve"><value>أوامر العمل المفتوحة</value></data>
+  <data name="SourceWorkOrdersClosed" xml:space="preserve"><value>أوامر العمل المغلقة</value></data>
+  <data name="SourceTasksOpen" xml:space="preserve"><value>المهام المفتوحة</value></data>
+  <data name="Entries" xml:space="preserve"><value>الإدخالات</value></data>
+  <data name="EmptyEntries" xml:space="preserve"><value>لا توجد إدخالات بعد.</value></data>
+  <data name="AddEntry" xml:space="preserve"><value>إضافة إدخال</value></data>
+  <data name="EntryTime" xml:space="preserve"><value>الوقت</value></data>
+  <data name="EntryCategory" xml:space="preserve"><value>الفئة</value></data>
+  <data name="EntryText" xml:space="preserve"><value>الإدخال</value></data>
+  <data name="EntryAuthor" xml:space="preserve"><value>الكاتب</value></data>
+  <data name="Withheld" xml:space="preserve"><value>محمي: افتح السجل في السجلات لفتح قفله.</value></data>
+  <data name="Handover" xml:space="preserve"><value>التسليم</value></data>
+  <data name="HandoverSummary" xml:space="preserve"><value>ملخص التسليم</value></data>
+  <data name="SaveSummary" xml:space="preserve"><value>حفظ الملخص</value></data>
+  <data name="OpenTasks" xml:space="preserve"><value>المهام المفتوحة المرحّلة</value></data>
+  <data name="OpenTasksHelp" xml:space="preserve"><value>تبقى مهام الطاقم المفتوحة مفتوحة؛ ويراها الطاقم التالي هنا.</value></data>
+  <data name="OutgoingSignoff" xml:space="preserve"><value>توقيع الطاقم المغادر</value></data>
+  <data name="IncomingAck" xml:space="preserve"><value>تأكيد الطاقم القادم</value></data>
+  <data name="NotSigned" xml:space="preserve"><value>لم يُوقَّع بعد.</value></data>
+  <data name="NotAcknowledged" xml:space="preserve"><value>لم يتم التأكيد بعد.</value></data>
+  <data name="SignedBy" xml:space="preserve"><value>وقّعه {0} في {1}</value></data>
+  <data name="AcknowledgedBy" xml:space="preserve"><value>أكّده {0} في {1}</value></data>
+  <data name="SignHandover" xml:space="preserve"><value>توقيع التسليم</value></data>
+  <data name="SignStatement" xml:space="preserve"><value>أسلّم هذه المناوبة: إدخالات السجل ونشاطه مكتملة على حد علمي.</value></data>
+  <data name="Acknowledge" xml:space="preserve"><value>تأكيد استلام التسليم</value></data>
+  <data name="Finalize" xml:space="preserve"><value>إنهاء السجل</value></data>
+  <data name="FinalizeConfirm" xml:space="preserve"><value>هل تريد إنهاء هذا السجل؟ سيُثبَّت نشاطه ولن يعود ممكنًا إضافة إدخالات.</value></data>
+  <data name="Reopen" xml:space="preserve"><value>إعادة فتح السجل</value></data>
+  <data name="OpenInRecords" xml:space="preserve"><value>فتح في السجلات</value></data>
+  <data name="Kind" xml:space="preserve"><value>يُفتح</value></data>
+  <data name="Kind1" xml:space="preserve"><value>كل يوم مناوبة من مناوبة</value></data>
+  <data name="Kind2" xml:space="preserve"><value>يوميًا في وقت محدد</value></data>
+  <data name="DailyStart" xml:space="preserve"><value>وقت البدء اليومي</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>المنطقة الزمنية</value></data>
+  <data name="Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Inactive" xml:space="preserve"><value>غير نشط</value></data>
+  <data name="SaveAnchor" xml:space="preserve"><value>حفظ</value></data>
+  <data name="NewAnchor" xml:space="preserve"><value>إضافة إلى جدول السجلات</value></data>
+  <data name="Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Saved" xml:space="preserve"><value>تم الحفظ.</value></data>
+  <data name="EntryAdded" xml:space="preserve"><value>تمت إضافة الإدخال.</value></data>
+  <data name="HandoverSigned" xml:space="preserve"><value>تم توقيع التسليم.</value></data>
+  <data name="HandoverAcknowledged" xml:space="preserve"><value>تم تأكيد استلام التسليم.</value></data>
+  <data name="LogFinalizedMessage" xml:space="preserve"><value>تم إنهاء السجل.</value></data>
+  <data name="LogReopenedMessage" xml:space="preserve"><value>تمت إعادة فتح السجل.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>تعذّر تنفيذ ذلك.</value></data>
+  <data name="ErrorShiftLogUnavailable" xml:space="preserve"><value>سجلات المناوبات غير متاحة لهذه الإدارة.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>يمكن للأعضاء النشطين في الإدارة فقط القيام بذلك.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>يلزم Workforce Pro لهذا الإجراء.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>تحتاج إلى مقعد Workforce Pro لهذا الإجراء. اطلب من المسؤول تفعيل Workforce Pro لك.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>ليس لديك إذن لهذا الإجراء.</value></data>
+  <data name="ErrorCrewRequired" xml:space="preserve"><value>يمكن لطاقم السجل أو المدير فقط القيام بذلك.</value></data>
+  <data name="ErrorCrewLeadRequired" xml:space="preserve"><value>يمكن لقائد الطاقم أو المدير فقط القيام بذلك.</value></data>
+  <data name="ErrorNextCrewRequired" xml:space="preserve"><value>يمكن للطاقم التالي فقط تأكيد استلام هذا التسليم.</value></data>
+  <data name="ErrorLogNotFound" xml:space="preserve"><value>لم يتم العثور على سجل المناوبة.</value></data>
+  <data name="ErrorAnchorNotFound" xml:space="preserve"><value>لم يتم العثور على جدول السجلات هذا.</value></data>
+  <data name="ErrorLogFinalized" xml:space="preserve"><value>هذا السجل منتهٍ.</value></data>
+  <data name="ErrorLogNotFinalized" xml:space="preserve"><value>هذا السجل غير منتهٍ.</value></data>
+  <data name="ErrorAlreadySigned" xml:space="preserve"><value>تم توقيع التسليم بالفعل.</value></data>
+  <data name="ErrorAlreadyAcknowledged" xml:space="preserve"><value>تم تأكيد استلام التسليم بالفعل.</value></data>
+  <data name="ErrorHandoverNotSigned" xml:space="preserve"><value>لم يُوقَّع التسليم بعد.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>تحقق من القيم المدخلة.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>النص طويل جدًا.</value></data>
+  <data name="ErrorInvalidTime" xml:space="preserve"><value>يجب أن يكون الوقت ضمن المناوبة وليس في المستقبل.</value></data>
+  <data name="ErrorTooManyEntries" xml:space="preserve"><value>يحتوي هذا السجل على الحد الأقصى من الإدخالات.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>قام شخص آخر بتغيير هذا السجل في الوقت نفسه. حاول مرة أخرى.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>اختر مجموعة من هذه الإدارة.</value></data>
+  <data name="ErrorShiftNotFound" xml:space="preserve"><value>اختر مناوبة من هذه الإدارة.</value></data>
+  <data name="ErrorGroupNotOnShift" xml:space="preserve"><value>المجموعة ليست من مجموعات المناوبة.</value></data>
+  <data name="ErrorInvalidStartTime" xml:space="preserve"><value>أدخل وقت البدء اليومي (hh:mm).</value></data>
+  <data name="ErrorAnchorExists" xml:space="preserve"><value>لدى هذه المجموعة جدول السجلات هذا بالفعل.</value></data>
+  <data name="ErrorAnchorKindNotSupported" xml:space="preserve"><value>جداول السجلات حسب الطاقم غير متاحة بعد.</value></data>
+  <data name="ErrorRecordsDefinitionUnavailable" xml:space="preserve"><value>تعذر إعداد نوع سجل المناوبة في السجلات. تحقق من أن السجلات مفعلة وأن لديك إذن إدارة تعريفات السجلات.</value></data>
+  <data name="ErrorRecordsWriterUnavailable" xml:space="preserve"><value>رفضت السجلات التغيير. تحقق من تعيين المسؤول الإداري للإدارة وأنه نشط.</value></data>
+  <data name="ErrorFinalizeInvalid" xml:space="preserve"><value>لا يمكن إنهاء السجل بعد: يحتاج كل إدخال إلى الوقت والفئة والنص.</value></data>
+  <data name="ErrorNoCurrentWindow" xml:space="preserve"><value>لا توجد مناوبة جارية الآن لهذا الجدول.</value></data>
+  <data name="ErrorAnchorInactive" xml:space="preserve"><value>جدول السجلات هذا متوقف.</value></data>
+  <data name="ErrorSignature" xml:space="preserve"><value>تعذّر تسجيل التوقيع.</value></data>
+  <data name="AwaitingReview" xml:space="preserve"><value>بانتظار المراجعة</value></data>
+  <data name="AwaitingReviewSubtitle" xml:space="preserve"><value>سجلات منتهية من آخر 14 يومًا بانتظار مراجعتك.</value></data>
+  <data name="NoneAwaitingReview" xml:space="preserve"><value>لا توجد سجلات منتهية بانتظار مراجعتك.</value></data>
+  <data name="FinalizedOn" xml:space="preserve"><value>تاريخ الإنهاء</value></data>
+  <data name="Review" xml:space="preserve"><value>المراجعة</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>راجعه {0} في {1}</value></data>
+  <data name="NotReviewed" xml:space="preserve"><value>لم تتم مراجعته بعد</value></data>
+  <data name="MarkReviewed" xml:space="preserve"><value>تعليم كمُراجَع</value></data>
+  <data name="MarkReviewedHelp" xml:space="preserve"><value>يؤكد أنك قرأت هذا السجل المنتهي. لا يتغير السجل نفسه.</value></data>
+  <data name="LogReviewedMessage" xml:space="preserve"><value>تم تعليم السجل كمُراجَع.</value></data>
+  <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>تمت مراجعة هذا السجل بالفعل.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>يجب أن يراجع هذا السجل مدير آخر: أنت من وقّع تسليمه أو أنهاه.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>سجلات أخرى</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>سجلات مجموعتك التي تغيّر جدولها منذ فتحها.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>ملخص التسليم محجوب عنك، لذا لا يمكن استبداله هنا. افتحه أولاً من صفحة Records الخاصة بالسجل.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>بلغ هذا القسم الحد الأقصى المسموح به من جداول السجلات. عدّل جدولاً غير نشط وأعد تفعيله بدلاً من ذلك.</value></data>
+</root>

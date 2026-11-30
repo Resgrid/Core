@@ -10631,4 +10631,136 @@
   <data name="RuleNext.watch-without-watcher" xml:space="preserve">
     <value>Öppna bevakningen och tilldela en brandvakt, eller avbryt den om den inte längre behövs.</value>
   </data>
+  <data name="Permission.ManageTasks" xml:space="preserve">
+    <value>Hantera uppgifter</value>
+  </data>
+  <data name="PermissionHelp.ManageTasks" xml:space="preserve">
+    <value>Vem som kan skapa uppgifter åt andra, omtilldela, avbryta eller återöppna andras uppgifter, verifiera slutförda uppgifter och sköta uppgiftstavlan (Workforce Pro; medlemmen behöver också en Workforce Pro-plats). Utan inställning avdelningens och gruppernas administratörer. Medlemmar skapar uppgifter åt sig själva och slutför uppgifter de har fått utan behörigheten.</value>
+  </data>
+  <data name="Feature.tasks" xml:space="preserve">
+    <value>Uppgifter</value>
+  </data>
+  <data name="FeaturePurpose.tasks" xml:space="preserve">
+    <value>Ge uppföljningsarbete en ansvarig och ett förfallodatum och följ det tills det är klart.</value>
+  </data>
+  <data name="FeatureSetup.tasks" xml:space="preserve">
+    <value>Slå på Workforce.Tasks och skapa sedan en uppgift för dig själv eller för en roll.</value>
+  </data>
+  <data name="Feature.task-board" xml:space="preserve">
+    <value>Uppgiftstavla</value>
+  </data>
+  <data name="FeaturePurpose.task-board" xml:space="preserve">
+    <value>Se öppna, försenade, blockerade och oägda uppgifter på ett ställe och tilldela om eller avbryt dem i grupp.</value>
+  </data>
+  <data name="FeatureSetup.task-board" xml:space="preserve">
+    <value>Ge befälen Hantera uppgifter och en Workforce Pro-plats och öppna sedan tavlan.</value>
+  </data>
+  <data name="Feature.task-categories" xml:space="preserve">
+    <value>Uppgiftskategorier</value>
+  </data>
+  <data name="FeaturePurpose.task-categories" xml:space="preserve">
+    <value>Ange hur varje typ av uppgift slutförs: verifiering, anteckning, foto eller signatur, och vem som får veta när den blir sen.</value>
+  </data>
+  <data name="FeatureSetup.task-categories" xml:space="preserve">
+    <value>Gå igenom de fyra startkategorierna och slå på verifiering för åtgärder.</value>
+  </data>
+  <data name="Feature.task-recurring" xml:space="preserve">
+    <value>Återkommande uppgifter</value>
+  </data>
+  <data name="FeaturePurpose.task-recurring" xml:space="preserve">
+    <value>Öppna samma uppgift enligt ett schema eller i början av varje pass, en vecka i förväg, utan att någon skapar den.</value>
+  </data>
+  <data name="FeatureSetup.task-recurring" xml:space="preserve">
+    <value>Skapa en återkommande uppgift för en veckokontroll av stationen och välj vem den gäller.</value>
+  </data>
+  <data name="Feature.task-promote-work-order" xml:space="preserve">
+    <value>Göra om uppgifter till arbetsorder</value>
+  </data>
+  <data name="FeaturePurpose.task-promote-work-order" xml:space="preserve">
+    <value>När en uppgift visar sig vara en reparation flyttar du den till underhåll i Readiness Pro med sina uppgifter och behåller länken.</value>
+  </data>
+  <data name="FeatureSetup.task-promote-work-order" xml:space="preserve">
+    <value>Med Readiness Pro öppnar du en uppgift från tavlan och väljer Gör om till arbetsorder.</value>
+  </data>
+  <data name="Rule.tasks-overdue-unowned" xml:space="preserve">
+    <value>Försenade uppgifter utan ansvarig</value>
+  </data>
+  <data name="RuleWhy.tasks-overdue-unowned" xml:space="preserve">
+    <value>En försenad uppgift som ingen har tagit, eller vars ansvariga har slutat, blir inte gjord av sig själv.</value>
+  </data>
+  <data name="RuleNext.tasks-overdue-unowned" xml:space="preserve">
+    <value>Öppna tavlan, filtrera på Behöver ansvarig och tilldela om dem.</value>
+  </data>
+  <data name="Rule.tasks-corrective-verification" xml:space="preserve">
+    <value>Åtgärder stängs utan verifiering</value>
+  </data>
+  <data name="RuleWhy.tasks-corrective-verification" xml:space="preserve">
+    <value>Uppgifter från inspektionsavvikelser eller underkända kontroller använder en kategori utan verifiering, så ingen annan kontrollerar åtgärden.</value>
+  </data>
+  <data name="RuleNext.tasks-corrective-verification" xml:space="preserve">
+    <value>Slå på Kräver verifiering för de kategorierna.</value>
+  </data>
+  <data name="Feature.checklist-review-policy" xml:space="preserve">
+    <value>Granskningspolicy för checklistor</value>
+  </data>
+  <data name="FeaturePurpose.checklist-review-policy" xml:space="preserve">
+    <value>Välj vilka inskickade genomföranden av checklistor en arbetsledare granskar (bara underkända eller alla), vem som granskar, senast när och om godkännandet signeras.</value>
+  </data>
+  <data name="FeatureSetup.checklist-review-policy" xml:space="preserve">
+    <value>Öppna en checklista, ange dess granskningspolicy och välj granskande roll, grupp eller person.</value>
+  </data>
+  <data name="Feature.my-reviews" xml:space="preserve">
+    <value>Mina granskningar</value>
+  </data>
+  <data name="FeaturePurpose.my-reviews" xml:space="preserve">
+    <value>En inkorg för allt som väntar på dig: genomföranden av checklistor, verifiering av uppgifter, Records-granskningar, arbetsordrar att stänga, utbildning att bedöma, skiftloggar och godkännanden.</value>
+  </data>
+  <data name="FeatureSetup.my-reviews" xml:space="preserve">
+    <value>Ge dina granskare en Workforce Pro-plats och öppna sedan Mina granskningar.</value>
+  </data>
+  <data name="Feature.review-batch-acknowledge" xml:space="preserve">
+    <value>Kvittera flera</value>
+  </data>
+  <data name="FeaturePurpose.review-batch-acknowledge" xml:space="preserve">
+    <value>Kvittera många felfria genomföranden på en gång; genomföranden med en underkänd punkt lämnas alltid för granskning en i taget.</value>
+  </data>
+  <data name="FeatureSetup.review-batch-acknowledge" xml:space="preserve">
+    <value>Markera de felfria genomförandena i Mina granskningar och kvittera dem tillsammans.</value>
+  </data>
+  <data name="Feature.checklist-correction-runs" xml:space="preserve">
+    <value>Korrigeringsgenomföranden</value>
+  </data>
+  <data name="FeaturePurpose.checklist-correction-runs" xml:space="preserve">
+    <value>Returnera ett genomförande med en kommentar så att den som skickade in rättar det i ett nytt, förifyllt genomförande som är länkat till originalet, vilket förblir exakt som inskickat.</value>
+  </data>
+  <data name="FeatureSetup.checklist-correction-runs" xml:space="preserve">
+    <value>Returnera ett genomförande från dess granskningspanel; den som skickade in startar korrigeringen från aviseringen.</value>
+  </data>
+  <data name="Feature.shift-log-schedules" xml:space="preserve">
+    <value>Scheman för skiftloggar</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-schedules" xml:space="preserve">
+    <value>Öppna automatiskt en skiftlogg för varje skiftdag eller varje dag för en grupp, med besättningen från tjänstgöringslistan.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-schedules" xml:space="preserve">
+    <value>Lägg till ett skiftloggsschema för ett skift och en grupp, eller ett dagligt, och slå på Workforce.ShiftLog.</value>
+  </data>
+  <data name="Feature.shift-log-handover" xml:space="preserve">
+    <value>Överlämning i skiftloggen</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-handover" xml:space="preserve">
+    <value>Den avgående besättningen signerar överlämningen med de öppna uppgifter som förs vidare, och den tillträdande besättningen kvitterar den.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-handover" xml:space="preserve">
+    <value>Öppna loggen i slutet av skiftet, gå igenom överlämningen och signera den.</value>
+  </data>
+  <data name="Feature.shift-log-digest" xml:space="preserve">
+    <value>Aktivitetssammanställning i skiftloggen</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-digest" xml:space="preserve">
+    <value>Se skiftets larm, statusändringar för enheter, kontroller, uppgifter, utbildning och arbetsordrar räknade i loggen, låsta när den slutförs.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
+    <value>Öppna en pågående skiftlogg för att se sammanställningen; slutför den i slutet av skiftet.</value>
+  </data>
 </root>

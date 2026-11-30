@@ -236,5 +236,23 @@ namespace Resgrid.Model
 		/// their routes return 404; the data is kept. The purchase is PlanAddonTypes.WorkforcePro. Seeded off by the Workforce Pro migration.
 		/// </summary>
 		public const string WorkforcePro = "Workforce.Pro";
+
+		/// <summary>
+		/// Workforce Pro SM10 Tasks rollout (child of <see cref="WorkforcePro"/>, shifts plan §11.8): off hides the Tasks module, its widgets,
+		/// v4 routes and sweep; the data is kept. Both this flag and Workforce.Pro must be on. Seeded off by the tasks migration.
+		/// </summary>
+		public const string WorkforceTasks = "Workforce.Tasks";
+
+		/// <summary>
+		/// Workforce Pro SM11 Supervisor review rollout (child of <see cref="WorkforcePro"/>, shifts plan §11.8): off hides review policies,
+		/// the review panel and the "My reviews" inbox; nothing new is requested. Seeded off by the review migration.
+		/// </summary>
+		public const string WorkforceReviews = "Workforce.Reviews";
+
+		/// <summary>
+		/// Workforce Pro SM12 Shift log and handover rollout (child of <see cref="WorkforcePro"/>, shifts plan §11.8): off hides the shift log
+		/// pages, v4 routes and anchors, and the sweep opens nothing; the logs (Records records) are kept. Seeded off by the shift log migration.
+		/// </summary>
+		public const string WorkforceShiftLog = "Workforce.ShiftLog";
 	}
 }

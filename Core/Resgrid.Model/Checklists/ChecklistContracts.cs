@@ -6,6 +6,9 @@ namespace Resgrid.Model.Checklists
 {
 	public enum ChecklistRunState { InProgress = 0, AwaitingWitness = 1, Submitted = 2 }
 	public enum ChecklistAnswerStatus { Unanswered = 0, Answered = 1, NotApplicable = 2 }
+	/// <summary>Who a task opened by a failed item is for: the member who submitted the run, the checklist's assignee (the schedule's assignment;
+	/// the submitter for an on-demand or unassigned run), or a personnel role. Workforce Pro SM10b. Stored as ints; never renumber.</summary>
+	public enum ChecklistTaskAudience { Submitter = 0, ChecklistAssignee = 1, Role = 2 }
 
 	public sealed class ChecklistForm
 	{
@@ -66,6 +69,16 @@ namespace Resgrid.Model.Checklists
 		public Resgrid.Model.WorkOrders.WorkOrderPriority WorkOrderPriority { get; set; } = Resgrid.Model.WorkOrders.WorkOrderPriority.Normal;
 		public bool SetUnitStateOnFail { get; set; }
 		public bool HoldAssetOnFail { get; set; }
+		/// <summary>
+		/// Workforce Pro SM10b (§11.4 "Failed checklist item"): on submit, a failed answer opens one task (category, audience below) while the
+		/// add-on is licensed and Workforce.Tasks is on; nothing is stored or queued otherwise. Inert without Workforce Pro.
+		/// </summary>
+		public bool CreateTaskOnFail { get; set; }
+		/// <summary>The task category (a DepartmentTaskCategory id); none when blank or no longer active.</summary>
+		public string TaskCategoryId { get; set; }
+		public ChecklistTaskAudience TaskAudience { get; set; } = ChecklistTaskAudience.Submitter;
+		/// <summary>The personnel role (id as text) when <see cref="TaskAudience"/> is Role.</summary>
+		public string TaskAudienceRoleId { get; set; }
 		public decimal Weight { get; set; } = 1;
 		public string Units { get; set; }
 		public decimal? Minimum { get; set; }

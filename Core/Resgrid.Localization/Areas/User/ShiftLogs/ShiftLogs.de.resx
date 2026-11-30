@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ShiftLogs" xml:space="preserve"><value>Schichtprotokolle</value></data>
+  <data name="ShiftLog" xml:space="preserve"><value>Schichtprotokoll</value></data>
+  <data name="Logs" xml:space="preserve"><value>Protokolle</value></data>
+  <data name="Anchors" xml:space="preserve"><value>Protokollplan</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Die aktuellen und letzten Schichtprotokolle Ihrer Besatzungen: Aktivität, Einträge und Übergabe.</value></data>
+  <data name="AnchorsSubtitle" xml:space="preserve"><value>Wann Schichtprotokolle beginnen: ein Protokoll je Schichttag und Schichtgruppe oder eine tägliche Uhrzeit je Gruppe.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Workforce Pro erforderlich.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Workforce Pro ist abgelaufen: Schichtprotokolle sind schreibgeschützt. Jedes Protokoll kann weiterhin geöffnet und gelesen werden; nichts kann hinzugefügt oder geändert werden.</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Workforce-Pro-Add-on ansehen</value></data>
+  <data name="Grace" xml:space="preserve"><value>Eine Workforce-Pro-Zahlung ist fehlgeschlagen. Schichtprotokolle funktionieren bis {0}, während die Zahlung wiederholt wird; danach sind sie schreibgeschützt, bis das Add-on bezahlt ist.</value></data>
+  <data name="EmptyLogs" xml:space="preserve"><value>Noch keine Schichtprotokolle. Ein Protokoll beginnt von selbst, wenn die Schicht beginnt.</value></data>
+  <data name="NoAnchors" xml:space="preserve"><value>Es ist noch kein Protokollplan eingerichtet.</value></data>
+  <data name="SetUpAnchors" xml:space="preserve"><value>Protokollplan einrichten</value></data>
+  <data name="Current" xml:space="preserve"><value>Aktuell</value></data>
+  <data name="Window" xml:space="preserve"><value>Schichtzeitraum</value></data>
+  <data name="Group" xml:space="preserve"><value>Gruppe</value></data>
+  <data name="Shift" xml:space="preserve"><value>Schicht</value></data>
+  <data name="Crew" xml:space="preserve"><value>Besatzung</value></data>
+  <data name="State" xml:space="preserve"><value>Status</value></data>
+  <data name="State1" xml:space="preserve"><value>Offen</value></data>
+  <data name="State2" xml:space="preserve"><value>Übergabe unterschrieben</value></data>
+  <data name="State3" xml:space="preserve"><value>Übergabe bestätigt</value></data>
+  <data name="State4" xml:space="preserve"><value>Abgeschlossen</value></data>
+  <data name="Open" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="OpenCurrent" xml:space="preserve"><value>Aktuelles Protokoll eröffnen</value></data>
+  <data name="Activity" xml:space="preserve"><value>Aktivität</value></data>
+  <data name="ActivityFrozen" xml:space="preserve"><value>Beim Abschluss des Protokolls festgeschrieben.</value></data>
+  <data name="ActivityLive" xml:space="preserve"><value>Aus Moduldaten für den Schichtzeitraum berechnet; wird beim Abschluss des Protokolls festgeschrieben.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>nicht verfügbar</value></data>
+  <data name="SourceCalls" xml:space="preserve"><value>Einsätze</value></data>
+  <data name="SourceUnitStatusChanges" xml:space="preserve"><value>Statuswechsel der Einheiten</value></data>
+  <data name="SourceUnitsOutOfService" xml:space="preserve"><value>Einheiten außer Dienst</value></data>
+  <data name="SourceChecklistsDone" xml:space="preserve"><value>Erledigte Prüfungen</value></data>
+  <data name="SourceChecklistsMissed" xml:space="preserve"><value>Versäumte Prüfungen</value></data>
+  <data name="SourceTasksDone" xml:space="preserve"><value>Erledigte Aufgaben</value></data>
+  <data name="SourceTasksOverdue" xml:space="preserve"><value>Überfällige Aufgaben</value></data>
+  <data name="SourceTrainingSessions" xml:space="preserve"><value>Ausbildungseinheiten</value></data>
+  <data name="SourceInventoryUsage" xml:space="preserve"><value>Verbrauchtes Material</value></data>
+  <data name="SourceWorkOrdersOpened" xml:space="preserve"><value>Eröffnete Arbeitsaufträge</value></data>
+  <data name="SourceWorkOrdersClosed" xml:space="preserve"><value>Geschlossene Arbeitsaufträge</value></data>
+  <data name="SourceTasksOpen" xml:space="preserve"><value>Offene Aufgaben</value></data>
+  <data name="Entries" xml:space="preserve"><value>Einträge</value></data>
+  <data name="EmptyEntries" xml:space="preserve"><value>Noch keine Einträge.</value></data>
+  <data name="AddEntry" xml:space="preserve"><value>Eintrag hinzufügen</value></data>
+  <data name="EntryTime" xml:space="preserve"><value>Zeit</value></data>
+  <data name="EntryCategory" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="EntryText" xml:space="preserve"><value>Eintrag</value></data>
+  <data name="EntryAuthor" xml:space="preserve"><value>Verfasser</value></data>
+  <data name="Withheld" xml:space="preserve"><value>Geschützt: Öffnen Sie den Datensatz in Records, um ihn zu entsperren.</value></data>
+  <data name="Handover" xml:space="preserve"><value>Übergabe</value></data>
+  <data name="HandoverSummary" xml:space="preserve"><value>Übergabezusammenfassung</value></data>
+  <data name="SaveSummary" xml:space="preserve"><value>Zusammenfassung speichern</value></data>
+  <data name="OpenTasks" xml:space="preserve"><value>Übernommene offene Aufgaben</value></data>
+  <data name="OpenTasksHelp" xml:space="preserve"><value>Die offenen Aufgaben der Besatzung bleiben offen; die nächste Besatzung sieht sie hier.</value></data>
+  <data name="OutgoingSignoff" xml:space="preserve"><value>Abmeldung der abgebenden Besatzung</value></data>
+  <data name="IncomingAck" xml:space="preserve"><value>Bestätigung der übernehmenden Besatzung</value></data>
+  <data name="NotSigned" xml:space="preserve"><value>Noch nicht unterschrieben.</value></data>
+  <data name="NotAcknowledged" xml:space="preserve"><value>Noch nicht bestätigt.</value></data>
+  <data name="SignedBy" xml:space="preserve"><value>Unterschrieben von {0} am {1}</value></data>
+  <data name="AcknowledgedBy" xml:space="preserve"><value>Bestätigt von {0} am {1}</value></data>
+  <data name="SignHandover" xml:space="preserve"><value>Übergabe unterschreiben</value></data>
+  <data name="SignStatement" xml:space="preserve"><value>Ich übergebe diese Schicht: Die Einträge und die Aktivität des Protokolls sind nach meinem besten Wissen vollständig.</value></data>
+  <data name="Acknowledge" xml:space="preserve"><value>Übergabe bestätigen</value></data>
+  <data name="Finalize" xml:space="preserve"><value>Protokoll abschließen</value></data>
+  <data name="FinalizeConfirm" xml:space="preserve"><value>Dieses Protokoll abschließen? Seine Aktivität wird festgeschrieben und es können keine Einträge mehr hinzugefügt werden.</value></data>
+  <data name="Reopen" xml:space="preserve"><value>Protokoll wieder öffnen</value></data>
+  <data name="OpenInRecords" xml:space="preserve"><value>In Records öffnen</value></data>
+  <data name="Kind" xml:space="preserve"><value>Beginnt</value></data>
+  <data name="Kind1" xml:space="preserve"><value>An jedem Schichttag einer Schicht</value></data>
+  <data name="Kind2" xml:space="preserve"><value>Täglich zu einer festen Uhrzeit</value></data>
+  <data name="DailyStart" xml:space="preserve"><value>Tägliche Startzeit</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Zeitzone</value></data>
+  <data name="Active" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inaktiv</value></data>
+  <data name="SaveAnchor" xml:space="preserve"><value>Speichern</value></data>
+  <data name="NewAnchor" xml:space="preserve"><value>Zum Protokollplan hinzufügen</value></data>
+  <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
+  <data name="Saved" xml:space="preserve"><value>Gespeichert.</value></data>
+  <data name="EntryAdded" xml:space="preserve"><value>Eintrag hinzugefügt.</value></data>
+  <data name="HandoverSigned" xml:space="preserve"><value>Übergabe unterschrieben.</value></data>
+  <data name="HandoverAcknowledged" xml:space="preserve"><value>Übergabe bestätigt.</value></data>
+  <data name="LogFinalizedMessage" xml:space="preserve"><value>Protokoll abgeschlossen.</value></data>
+  <data name="LogReopenedMessage" xml:space="preserve"><value>Protokoll wieder geöffnet.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Das konnte nicht ausgeführt werden.</value></data>
+  <data name="ErrorShiftLogUnavailable" xml:space="preserve"><value>Schichtprotokolle sind für diese Organisation nicht verfügbar.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Nur aktive Mitglieder der Organisation können das tun.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Dafür ist Workforce Pro erforderlich.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Dafür benötigen Sie einen Workforce-Pro-Platz. Bitten Sie einen Administrator, Workforce Pro für Sie einzuschalten.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Dafür haben Sie keine Berechtigung.</value></data>
+  <data name="ErrorCrewRequired" xml:space="preserve"><value>Nur die Besatzung des Protokolls oder eine Führungskraft kann das tun.</value></data>
+  <data name="ErrorCrewLeadRequired" xml:space="preserve"><value>Nur die Besatzungsführung oder eine Führungskraft kann das tun.</value></data>
+  <data name="ErrorNextCrewRequired" xml:space="preserve"><value>Nur die nächste Besatzung kann diese Übergabe bestätigen.</value></data>
+  <data name="ErrorLogNotFound" xml:space="preserve"><value>Schichtprotokoll nicht gefunden.</value></data>
+  <data name="ErrorAnchorNotFound" xml:space="preserve"><value>Dieser Protokollplan wurde nicht gefunden.</value></data>
+  <data name="ErrorLogFinalized" xml:space="preserve"><value>Dieses Protokoll ist abgeschlossen.</value></data>
+  <data name="ErrorLogNotFinalized" xml:space="preserve"><value>Dieses Protokoll ist nicht abgeschlossen.</value></data>
+  <data name="ErrorAlreadySigned" xml:space="preserve"><value>Die Übergabe ist bereits unterschrieben.</value></data>
+  <data name="ErrorAlreadyAcknowledged" xml:space="preserve"><value>Die Übergabe ist bereits bestätigt.</value></data>
+  <data name="ErrorHandoverNotSigned" xml:space="preserve"><value>Die Übergabe ist noch nicht unterschrieben.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Prüfen Sie die eingegebenen Werte.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Der Text ist zu lang.</value></data>
+  <data name="ErrorInvalidTime" xml:space="preserve"><value>Die Zeit muss innerhalb der Schicht und nicht in der Zukunft liegen.</value></data>
+  <data name="ErrorTooManyEntries" xml:space="preserve"><value>Dieses Protokoll enthält bereits die höchste Anzahl an Einträgen.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Jemand anderes hat dieses Protokoll gleichzeitig geändert. Versuchen Sie es erneut.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>Wählen Sie eine Gruppe dieser Organisation.</value></data>
+  <data name="ErrorShiftNotFound" xml:space="preserve"><value>Wählen Sie eine Schicht dieser Organisation.</value></data>
+  <data name="ErrorGroupNotOnShift" xml:space="preserve"><value>Die Gruppe gehört nicht zu den Gruppen der Schicht.</value></data>
+  <data name="ErrorInvalidStartTime" xml:space="preserve"><value>Geben Sie eine tägliche Startzeit ein (hh:mm).</value></data>
+  <data name="ErrorAnchorExists" xml:space="preserve"><value>Diese Gruppe hat diesen Protokollplan bereits.</value></data>
+  <data name="ErrorAnchorKindNotSupported" xml:space="preserve"><value>Besatzungsbasierte Protokollpläne sind noch nicht verfügbar.</value></data>
+  <data name="ErrorRecordsDefinitionUnavailable" xml:space="preserve"><value>Der Datensatztyp Schichtprotokoll konnte in Records nicht eingerichtet werden. Prüfen Sie, ob Records aktiv ist und Sie Datensatzdefinitionen verwalten dürfen.</value></data>
+  <data name="ErrorRecordsWriterUnavailable" xml:space="preserve"><value>Records hat die Änderung abgelehnt. Prüfen Sie, ob der verwaltende Administrator der Organisation festgelegt und aktiv ist.</value></data>
+  <data name="ErrorFinalizeInvalid" xml:space="preserve"><value>Das Protokoll kann noch nicht abgeschlossen werden: Jeder Eintrag braucht Zeit, Kategorie und Text.</value></data>
+  <data name="ErrorNoCurrentWindow" xml:space="preserve"><value>Für diesen Plan läuft gerade keine Schicht.</value></data>
+  <data name="ErrorAnchorInactive" xml:space="preserve"><value>Dieser Protokollplan ist ausgeschaltet.</value></data>
+  <data name="ErrorSignature" xml:space="preserve"><value>Die Unterschrift konnte nicht gespeichert werden.</value></data>
+  <data name="AwaitingReview" xml:space="preserve"><value>Prüfung ausstehend</value></data>
+  <data name="AwaitingReviewSubtitle" xml:space="preserve"><value>Abgeschlossene Protokolle der letzten 14 Tage, die auf Ihre Prüfung warten.</value></data>
+  <data name="NoneAwaitingReview" xml:space="preserve"><value>Keine abgeschlossenen Protokolle warten auf Ihre Prüfung.</value></data>
+  <data name="FinalizedOn" xml:space="preserve"><value>Abgeschlossen</value></data>
+  <data name="Review" xml:space="preserve"><value>Prüfung</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Geprüft von {0} am {1}</value></data>
+  <data name="NotReviewed" xml:space="preserve"><value>Noch nicht geprüft</value></data>
+  <data name="MarkReviewed" xml:space="preserve"><value>Als geprüft markieren</value></data>
+  <data name="MarkReviewedHelp" xml:space="preserve"><value>Bestätigt, dass Sie dieses abgeschlossene Protokoll gelesen haben. Das Protokoll selbst bleibt unverändert.</value></data>
+  <data name="LogReviewedMessage" xml:space="preserve"><value>Protokoll als geprüft markiert.</value></data>
+  <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Dieses Protokoll wurde bereits geprüft.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Eine andere Führungskraft muss dieses Protokoll prüfen: Sie haben die Übergabe unterschrieben oder das Protokoll abgeschlossen.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>Weitere Protokolle</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>Protokolle Ihrer Gruppe, deren Protokollplan sich seit dem Öffnen geändert hat.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Die Übergabezusammenfassung ist für Sie zurückgehalten und kann hier nicht ersetzt werden. Entsperren Sie sie zuerst auf der Records-Seite des Datensatzes.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Diese Abteilung hat die maximal zulässige Anzahl an Protokollplänen. Bearbeiten Sie stattdessen einen inaktiven Plan und schalten Sie ihn wieder ein.</value></data>
+</root>

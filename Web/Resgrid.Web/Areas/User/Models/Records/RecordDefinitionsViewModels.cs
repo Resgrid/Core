@@ -375,6 +375,26 @@ namespace Resgrid.Web.Areas.User.Models.Records
 		public string PartnerName { get; set; }
 	}
 
+	// ---- Workforce Pro SM10b: TaskReference cells ---------------------------------------------------
+
+	/// <summary>
+	/// The tasks behind a record's TaskReference cells, read through the Tasks gate as the viewer (live number, title and state for the tasks they may
+	/// see), the newest task opened from each stored row (a cell that does not hold one yet takes it on the next save), and whether "Create task"
+	/// shows (the add-on licensed and the record saved). Not offered without Workforce Pro: the cells render the stored number and no button.
+	/// </summary>
+	public class RecordTaskReferencesView
+	{
+		public bool Offered { get; set; }
+		public bool CanCreate { get; set; }
+		public string RecordId { get; set; }
+		public Dictionary<string, Resgrid.Model.DepartmentTasks.DepartmentTaskSummary> Tasks { get; set; } = new Dictionary<string, Resgrid.Model.DepartmentTasks.DepartmentTaskSummary>(StringComparer.OrdinalIgnoreCase);
+		public Dictionary<string, Resgrid.Model.DepartmentTasks.DepartmentTaskSummary> RowTasks { get; set; } = new Dictionary<string, Resgrid.Model.DepartmentTasks.DepartmentTaskSummary>(StringComparer.Ordinal);
+
+		/// <summary>The row's source reference for a task: "{recordId}:{sectionKey}:{rowKey}", the scalar section's row key being "0".</summary>
+		public string RowRef(RecordSectionSchema section, string rowKey) =>
+			RecordId == null || section == null ? null : Resgrid.Model.DepartmentTasks.DepartmentTaskRules.RecordRowSourceRef(RecordId, section.Key, section.Repeating ? rowKey : Resgrid.Services.DepartmentTasksService.ScalarRowKey);
+	}
+
 	// ---- definition-driven record form (RMS-1B) ----------------------------------------------------
 
 	/// <summary>
@@ -383,6 +403,19 @@ namespace Resgrid.Web.Areas.User.Models.Records
 	/// </summary>
 	public class RecordDefinitionFormView : RecordsBaseView
 	{
+		/// <summary>Workforce Pro SM10b: the live tasks behind TaskReference cells, and "Create task" on stored rows while licensed.</summary>
+		public RecordTaskReferencesView TaskReferences { get; set; } = new RecordTaskReferencesView();
+		/// <summary>Whether a repeating section's row (or the scalar section) is stored, so a task can be opened from it.</summary>
+		public bool IsStoredRow(RecordSectionSchema section, string rowKey) =>
+			!section.Repeating ? Values?.Section(section.Key) != null
+			: Values?.Section(section.Key)?.Rows.Any(r => string.Equals(r.RowKey, rowKey, StringComparison.Ordinal) || string.Equals(r.GroupId, rowKey, StringComparison.Ordinal)) == true;
+		/// <summary>A stored cell's display text (the task number for a TaskReference), null when there is none.</summary>
+		public string StoredDisplay(RecordSectionSchema section, string rowKey, string fieldKey)
+		{
+			var rows = Values?.Section(section.Key)?.Rows;
+			var row = rows == null ? null : !section.Repeating ? rows.FirstOrDefault() : rows.FirstOrDefault(r => string.Equals(r.RowKey, rowKey, StringComparison.Ordinal) || string.Equals(r.GroupId, rowKey, StringComparison.Ordinal));
+			return row?.Cell(fieldKey)?.Display;
+		}
 		public string RecordId { get; set; }
 		public long RowVersion { get; set; }
 		public string DefinitionKey { get; set; }

@@ -1663,7 +1663,7 @@ namespace Resgrid.Providers.Claims
 		{
 			AddClaimOnce(identity, ResgridClaimTypes.Resources.Record, ResgridClaimTypes.Actions.View);
 
-			foreach (var descriptor in RecordPermissionCatalog.All.Concat(ChecklistPermissionCatalog.All).Concat(WorkOrderPermissionCatalog.All).Concat(InvoicingPermissionCatalog.All).Concat(CertificationPermissionCatalog.All).Concat(DeploymentPermissionCatalog.All).Concat(WorkforcePermissionCatalog.All).Concat(Model.Onboarding.DepartmentImportPermissionCatalog.All).Concat(Model.IncidentLogistics.IncidentBackOfficePermissionCatalog.All))
+			foreach (var descriptor in RecordPermissionCatalog.All.Concat(ChecklistPermissionCatalog.All).Concat(WorkOrderPermissionCatalog.All).Concat(InvoicingPermissionCatalog.All).Concat(CertificationPermissionCatalog.All).Concat(DeploymentPermissionCatalog.All).Concat(WorkforcePermissionCatalog.All).Concat(Model.Onboarding.DepartmentImportPermissionCatalog.All).Concat(Model.IncidentLogistics.IncidentBackOfficePermissionCatalog.All).Concat(WorkforceProPermissionCatalog.All))
 			{
 				var grants = RecordClaimGrants(descriptor.Type);
 				if (grants.Length == 0)
@@ -2024,6 +2024,10 @@ namespace Resgrid.Providers.Claims
 						new RecordClaimGrant(ResgridClaimTypes.Resources.PayDataReporting, ResgridClaimTypes.Actions.View),
 						new RecordClaimGrant(ResgridClaimTypes.Resources.PayDataReporting, ResgridClaimTypes.Actions.Export)
 					};
+				// Workforce Pro SM10 (139, shifts plan §12.4): a navigation-level claim only. DepartmentTasksService decides each action with
+				// the permission row (its group lock included), the add-on gate and the actor's Workforce Pro seat.
+				case PermissionTypes.ManageTasks:
+					return new[] { new RecordClaimGrant(ResgridClaimTypes.Resources.DepartmentTasks, ResgridClaimTypes.Actions.Update) };
 				case PermissionTypes.ManageChecklists:
 					return new[] { new RecordClaimGrant(ResgridClaimTypes.Resources.Checklist, ResgridClaimTypes.Actions.Update) };
 				case PermissionTypes.ViewChecklistResults:

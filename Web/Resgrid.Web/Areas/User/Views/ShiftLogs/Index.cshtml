@@ -1,0 +1,136 @@
+@model Resgrid.Web.Areas.User.Models.ShiftLogs.ShiftLogIndexView
+@using Resgrid.Model.DepartmentTasks
+@using Resgrid.Web.Areas.User.Models.ShiftLogs
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftLogs.ShiftLogs> localizer
+@{
+    var time = DepartmentTime.From(ViewData);
+    var shell = ViewData["ShiftLogShell"] as ShiftLogShellView ?? new ShiftLogShellView();
+    ViewBag.Title = "Resgrid | " + localizer["ShiftLogs"];
+    ViewData["Title"] = localizer["ShiftLogs"].Value;
+    ViewData["ShiftLogSection"] = Model.AwaitingReview ? "Review" : "Index";
+    ViewData["Subtitle"] = Model.AwaitingReview ? localizer["AwaitingReviewSubtitle"].Value : localizer["LogsSubtitle"].Value;
+    var anchors = Model.Anchors.ToDictionary(a => a.Id, a => a, StringComparer.OrdinalIgnoreCase);
+    // Logs the member may see whose anchor is not among the anchors listed for them (an anchor moved to another group keeps its earlier
+    // logs on the old group): shown in their own section, without the anchor's controls.
+    var unmatched = Model.AwaitingReview ? new List<ShiftLogSummary>()
+        : Model.Logs.Where(l => string.IsNullOrEmpty(l.AnchorId) || !anchors.ContainsKey(l.AnchorId)).OrderByDescending(l => l.WindowStartUtc).ToList();
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (Model.AwaitingReview)
+    {
+        <div class="ibox" id="shift-logs-awaiting-review">
+            <div class="ibox-title"><h3 class="h5"><i class="fa fa-check-circle-o" aria-hidden="true"></i> @localizer["AwaitingReview"] <span class="badge">@Model.AwaitingReviewCount</span></h3></div>
+            <div class="ibox-content">
+                @if (Model.Logs.Count == 0)
+                {
+                    <p class="text-muted" id="shift-logs-none-awaiting">@localizer["NoneAwaitingReview"]</p>
+                }
+                else
+                {
+                    <table class="table table-striped table-condensed">
+                        <caption class="sr-only">@localizer["AwaitingReview"]</caption>
+                        <thead><tr><th>@localizer["Group"]</th><th>@localizer["Window"]</th><th>@localizer["FinalizedOn"]</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var log in Model.Logs)
+                            {
+                                <tr data-log-id="@log.Id">
+                                    <td>@log.GroupName @if (!string.IsNullOrEmpty(log.ShiftName)) { <small class="text-muted">· @log.ShiftName</small> }</td>
+                                    <td>@time.Format(log.WindowStartUtc) – @time.Format(log.WindowEndUtc)</td>
+                                    <td>@time.Format(log.FinalizedOn)</td>
+                                    <td class="text-right"><a asp-controller="ShiftLogs" asp-action="View" asp-route-area="User" asp-route-id="@log.Id" class="btn btn-xs btn-default">@localizer["Open"]</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    }
+    else if (Model.Anchors.Count == 0)
+    {
+        <div class="ibox"><div class="ibox-content">
+            <p class="text-muted" id="shift-logs-no-anchors">@localizer["NoAnchors"]</p>
+            @if (shell.Access.CanManageAnchors)
+            {
+                <a asp-controller="ShiftLogs" asp-action="Anchors" asp-route-area="User" class="btn btn-default">@localizer["SetUpAnchors"]</a>
+            }
+        </div></div>
+    }
+    @foreach (var anchor in Model.Anchors)
+    {
+        var logs = Model.Logs.Where(l => string.Equals(l.AnchorId, anchor.Id, StringComparison.OrdinalIgnoreCase)).ToList();
+        <div class="ibox shift-log-anchor" data-anchor-id="@anchor.Id">
+            <div class="ibox-title">
+                <h3 class="h5"><i class="fa fa-book" aria-hidden="true"></i> @anchor.GroupName
+                    @if (!string.IsNullOrEmpty(anchor.ShiftName)) { <small class="text-muted">· @anchor.ShiftName</small> }
+                    else if (anchor.DailyStartMinute.HasValue) { <small class="text-muted">· @localizer["Kind2"] @ShiftLogAnchorForm.Clock(anchor.DailyStartMinute)</small> }
+                    @if (!anchor.IsActive) { <span class="label label-default">@localizer["Inactive"]</span> }
+                </h3>
+            </div>
+            <div class="ibox-content">
+                @if (logs.Count == 0)
+                {
+                    <p class="text-muted">@localizer["EmptyLogs"]</p>
+                }
+                else
+                {
+                    <table class="table table-striped table-condensed">
+                        <caption class="sr-only">@anchor.GroupName</caption>
+                        <thead><tr><th>@localizer["Window"]</th><th>@localizer["State"]</th><th>@localizer["Crew"]</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var log in logs)
+                            {
+                                <tr>
+                                    <td>@time.Format(log.WindowStartUtc) – @time.Format(log.WindowEndUtc) @if (log.IsCurrent) { <span class="label label-primary">@localizer["Current"]</span> }</td>
+                                    <td>@localizer["State" + log.State]</td>
+                                    <td>@log.CrewCount</td>
+                                    <td class="text-right"><a asp-controller="ShiftLogs" asp-action="View" asp-route-area="User" asp-route-id="@log.Id" class="btn btn-xs btn-default">@localizer["Open"]</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                @if (shell.Access.Writable && shell.Access.HoldsSeat && shell.Access.IsManager && anchor.IsActive && !logs.Any(l => l.IsCurrent))
+                {
+                    <form asp-controller="ShiftLogs" asp-action="OpenCurrent" asp-route-area="User" method="post" class="m-t-sm">
+                        <input type="hidden" name="anchorId" value="@anchor.Id" />
+                        <button type="submit" class="btn btn-sm btn-default">@localizer["OpenCurrent"]</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+    @if (unmatched.Count > 0)
+    {
+        <div class="ibox shift-log-other" id="shift-logs-other">
+            <div class="ibox-title"><h3 class="h5"><i class="fa fa-book" aria-hidden="true"></i> @localizer["OtherLogs"]</h3></div>
+            <div class="ibox-content">
+                <p class="text-muted small">@localizer["OtherLogsHelp"]</p>
+                <table class="table table-striped table-condensed">
+                    <caption class="sr-only">@localizer["OtherLogs"]</caption>
+                    <thead><tr><th>@localizer["Group"]</th><th>@localizer["Window"]</th><th>@localizer["State"]</th><th>@localizer["Crew"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var log in unmatched)
+                        {
+                            <tr data-log-id="@log.Id">
+                                <td>@log.GroupName @if (!string.IsNullOrEmpty(log.ShiftName)) { <small class="text-muted">· @log.ShiftName</small> }</td>
+                                <td>@time.Format(log.WindowStartUtc) – @time.Format(log.WindowEndUtc) @if (log.IsCurrent) { <span class="label label-primary">@localizer["Current"]</span> }</td>
+                                <td>@localizer["State" + log.State]</td>
+                                <td>@log.CrewCount</td>
+                                <td class="text-right"><a asp-controller="ShiftLogs" asp-action="View" asp-route-area="User" asp-route-id="@log.Id" class="btn btn-xs btn-default">@localizer["Open"]</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

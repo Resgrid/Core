@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Resgrid.Config;
 using Resgrid.Model;
-using Resgrid.Model.Billing;
 
 namespace Resgrid.Web.Areas.User.Models.Subscription
 {
@@ -15,7 +14,8 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 
 	/// <summary>
 	/// One purchasable add-on as the Subscription page and the add-on billing pages present it. Copy lives in the Addons resource
-	/// under <c>{Key}Title</c>, <c>{Key}Tagline</c>, <c>{Key}Feature1..n</c> and <c>{Key}Note</c>; prices mirror resgrid.com/pricing.
+	/// under <c>{Key}Title</c>, <c>{Key}Tagline</c>, <c>{Key}Feature1..n</c> and <c>{Key}Note</c>; flat prices mirror resgrid.com/pricing.
+	/// A pack add-on (the LMS, Workforce Pro) carries no price here at all: its schedule is the Billing API's, read from its status.
 	/// </summary>
 	public sealed class AddonDefinition
 	{
@@ -31,32 +31,32 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 		/// <summary>Priced per 10-user pack rather than per department (the legacy Push-To-Talk item on the base subscription).</summary>
 		public bool PerUserPack { get; init; }
 		public int FeatureCount { get; init; }
-		/// <summary>For a pack add-on the price of the first pack (the first tier); otherwise the flat price.</summary>
+		/// <summary>The flat price; null for a pack add-on, whose prices only the Billing API holds.</summary>
 		public Func<decimal> StripeAmount { get; init; }
 		public Func<decimal> PaddleAmount { get; init; }
 
 		/// <summary>
-		/// A pack add-on (R-L10, one billing path for the LMS and Workforce Pro): the department buys a quantity of packs, priced on
-		/// a graduated schedule; null for a flat add-on. The argument is true for Paddle (EUR), false for Stripe (USD).
+		/// A pack add-on (R-L10, one billing path for the LMS and Workforce Pro): the department buys a quantity of packs on a graduated
+		/// schedule the Billing API prices; the card and the billing page show the schedule its status sends, and no price without it.
 		/// </summary>
-		public Func<bool, PackPriceSchedule> PackPricing { get; init; }
+		public bool IsPackAddon { get; init; }
 
-		/// <summary>The add-on is bought as a quantity of packs with graduated tiers.</summary>
-		public bool IsPackAddon => PackPricing != null;
-
-		/// <summary>The pack schedule the cluster's provider bills, or null for a flat add-on.</summary>
-		public PackPriceSchedule Schedule => PackPricing?.Invoke(AddonCatalog.UsesPaddle);
+		/// <summary>Members per pack for a pack add-on: entitlement (the seats a pack grants, Core config), not a price. Null for a flat add-on.</summary>
+		public Func<int> PackSizeSource { get; init; }
 
 		/// <summary>Members per pack (0 for a flat add-on).</summary>
-		public int PackSize => Schedule?.PackSize ?? 0;
+		public int PackSize => PackSizeSource?.Invoke() ?? 0;
 
 		public string TitleKey => Key + "Title";
 		public string TaglineKey => Key + "Tagline";
 		public string NoteKey => Key + "Note";
 		public IEnumerable<string> FeatureKeys => Enumerable.Range(1, FeatureCount).Select(i => Key + "Feature" + i);
 		public string LearnMoreUrl => (UrlsConfig.HomeUrl ?? "https://resgrid.com").TrimEnd('/') + "/features/" + Slug;
-		/// <summary>The price the active payment provider charges: Paddle (EUR, EU cluster) or Stripe (USD).</summary>
-		public decimal Price => AddonCatalog.UsesPaddle ? PaddleAmount() : StripeAmount();
+		/// <summary>
+		/// The flat price the active payment provider charges: Paddle (EUR, EU cluster) or Stripe (USD). A pack add-on has none here (0);
+		/// its pages read the Billing API's schedule instead and never draw this.
+		/// </summary>
+		public decimal Price => (AddonCatalog.UsesPaddle ? PaddleAmount : StripeAmount)?.Invoke() ?? 0m;
 	}
 
 	/// <summary>The add-ons in the order resgrid.com/pricing lists them.</summary>
@@ -98,18 +98,17 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 			new AddonDefinition
 			{
 				// A pack add-on (protocols-training-knowledge-plan §17.4): 25-member packs, graduated, monthly only, no trial; sold only
-				// with a paid base plan (the card rule below; §25.4a item 9). The card price is the first pack's.
+				// with a paid base plan (the card rule below; §25.4a item 9). Its prices are the Billing API's (the card reads its status).
 				Type = PlanAddonTypes.Lms, Key = "Lms", Icon = "fa-graduation-cap", Slug = "lms", FeatureFlag = FeatureFlagKeys.TrainingLms,
-				Period = AddonBillingPeriod.Monthly, FeatureCount = 5, StripeAmount = () => LmsAddonConfig.StripeFirstTierPackAmount,
-				PaddleAmount = () => LmsAddonConfig.PaddleFirstTierPackAmount, PackPricing = paddle => LmsPackPricing.ForProvider(paddle)
+				Period = AddonBillingPeriod.Monthly, FeatureCount = 5, IsPackAddon = true, PackSizeSource = () => LmsAddonConfig.PackSize
 			},
 			new AddonDefinition
 			{
 				// The second pack add-on (shifts-scheduling-modernization-plan.md §7.2, D23): 25-member packs, graduated, monthly, no setup fee;
-				// sold only with a paid base plan (the card rule below). Member wellness and workplace exposure since 2026-11-26.
+				// sold only with a paid base plan (the card rule below). Member wellness and workplace exposure since 2026-11-26. Priced by the Billing API.
 				Type = PlanAddonTypes.WorkforcePro, Key = "WorkforcePro", Icon = "fa-id-badge", Slug = "workforce-pro", FeatureFlag = FeatureFlagKeys.WorkforcePro,
-				Period = AddonBillingPeriod.Monthly, FeatureCount = 5, StripeAmount = () => WorkforceProAddonConfig.StripeFirstTierPackAmount,
-				PaddleAmount = () => WorkforceProAddonConfig.PaddleFirstTierPackAmount, PackPricing = paddle => WorkforceProPackPricing.ForProvider(paddle)
+				// Six bullets: tasks, supervisor review, shift logs (SM10-SM12, 2026-11-29), exposure, injuries/clearances, seats.
+				Period = AddonBillingPeriod.Monthly, FeatureCount = 6, IsPackAddon = true, PackSizeSource = () => WorkforceProAddonConfig.PackSize
 			},
 			new AddonDefinition
 			{

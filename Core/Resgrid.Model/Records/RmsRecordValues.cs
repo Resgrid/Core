@@ -298,7 +298,8 @@ namespace Resgrid.Model
 			var inputs = new List<RecordValueInput>();
 			foreach (var section in Sections)
 				foreach (var row in section.Rows)
-					foreach (var cell in row.Cells.Where(c => !c.Withheld && (c.Value != null || c.Values != null || c.ReferenceId != null)))
+					// Computed (ActivityDigest) cells never round-trip: the server owns them and refuses them as input.
+					foreach (var cell in row.Cells.Where(c => !c.Withheld && c.Type != RmsFieldType.ActivityDigest && (c.Value != null || c.Values != null || c.ReferenceId != null)))
 						inputs.Add(new RecordValueInput
 						{
 							SectionKey = section.SectionKey, FieldKey = cell.FieldKey, RowKey = section.Repeating ? row.RowKey ?? row.GroupId : null, Ordinal = row.Ordinal,

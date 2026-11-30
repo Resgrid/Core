@@ -10,8 +10,9 @@ namespace Resgrid.Services
 {
 	/// <summary>
 	/// The pack add-on billing proxy (protocols-training-knowledge-plan §17.3 R-L10: one billing path for the LMS and Workforce Pro): the
-	/// Billing API's pack controller for one add-on (api/LmsBilling, api/WorkforceProBilling), all with the same contract. Checkout carries
-	/// Packs; ChangePacks carries Packs and the ExpectedPacks the admin saw. POST actions carry the department in a JSON body (the Billing
+	/// Billing API's pack controller for one add-on (api/LmsBilling, api/WorkforceProBilling), all with the same contract. The Billing API
+	/// owns every price: Status carries the schedule and the totals, Quote prices a quantity (with Core's seat floor) before it changes.
+	/// Checkout carries Packs; ChangePacks carries Packs and the ExpectedPacks the admin saw. POST actions carry the department in a JSON body (the Billing
 	/// API's DepartmentInput binds it). Returns null / false when billing is not configured or unreachable so callers fail closed; checkout
 	/// is never an entitlement.
 	/// </summary>
@@ -28,7 +29,7 @@ namespace Resgrid.Services
 			_label = label;
 		}
 
-		private async Task<T> CallAsync<T>(string action, int departmentId, bool post, object body = null)
+		private async Task<T> CallAsync<T>(string action, int departmentId, bool post, object body = null, params (string Name, int Value)[] query)
 		{
 			if (departmentId <= 0 || string.IsNullOrWhiteSpace(SystemBehaviorConfig.BillingApiBaseUrl) || string.IsNullOrWhiteSpace(ApiConfig.BackendInternalApikey))
 				return default;
@@ -40,7 +41,11 @@ namespace Resgrid.Services
 				if (post)
 					request.AddJsonBody(body ?? new { DepartmentId = departmentId });
 				else
+				{
 					request.AddQueryParameter("departmentId", departmentId.ToString(CultureInfo.InvariantCulture));
+					foreach (var (name, value) in query)
+						request.AddQueryParameter(name, value.ToString(CultureInfo.InvariantCulture));
+				}
 
 				var response = await _client().ExecuteAsync<T>(request);
 				if (response.IsSuccessful && response.StatusCode == HttpStatusCode.OK)
@@ -57,6 +62,9 @@ namespace Resgrid.Services
 		}
 
 		public Task<LmsBillingStatus> GetAsync(int departmentId) => CallAsync<LmsBillingStatus>("Status", departmentId, false);
+
+		public Task<PackQuote> QuoteAsync(int departmentId, int packs, int minimumForSeats) =>
+			CallAsync<PackQuote>("Quote", departmentId, false, null, ("packs", packs), ("minimumForSeats", minimumForSeats));
 
 		public Task<LmsBillingCheckout> BeginCheckoutAsync(int departmentId, int packs) =>
 			CallAsync<LmsBillingCheckout>("Checkout", departmentId, true, new { DepartmentId = departmentId, Packs = packs });

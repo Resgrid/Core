@@ -755,4 +755,37 @@
     <value>Aide à la tenue des registres pour : {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CreateTaskOnFail" xml:space="preserve">
+    <value>Ouvrir une tâche Workforce Pro en cas d'échec</value>
+  </data>
+  <data name="TaskCategory" xml:space="preserve">
+    <value>Catégorie de la tâche</value>
+  </data>
+  <data name="TaskCategoryNone" xml:space="preserve">
+    <value>Aucune catégorie</value>
+  </data>
+  <data name="TaskCategoryUnavailable" xml:space="preserve">
+    <value>N'est plus disponible</value>
+  </data>
+  <data name="TaskAudience" xml:space="preserve">
+    <value>Tâche pour</value>
+  </data>
+  <data name="TaskAudienceSubmitter" xml:space="preserve">
+    <value>Le membre qui a soumis l'exécution</value>
+  </data>
+  <data name="TaskAudienceChecklistAssignee" xml:space="preserve">
+    <value>La personne assignée à la liste de contrôle</value>
+  </data>
+  <data name="TaskAudienceRole" xml:space="preserve">
+    <value>Un rôle</value>
+  </data>
+  <data name="TaskAudienceRoleId" xml:space="preserve">
+    <value>Rôle</value>
+  </data>
+  <data name="TaskFailureHelp" xml:space="preserve">
+    <value>Une réponse en échec ouvre une tâche, avec la note de la réponse comme description privée, tant que Workforce Pro est actif. Rien n'est ouvert pour les exécutions soumises sans lui.</value>
+  </data>
+  <data name="TaskAudienceRoleRequired" xml:space="preserve">
+    <value>Choisissez le rôle auquel la tâche est destinée.</value>
+  </data>
 </root>

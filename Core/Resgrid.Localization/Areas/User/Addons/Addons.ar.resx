@@ -192,23 +192,23 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature1" xml:space="preserve">
-    <value>سجل التعرّض للمواد المسرطنة ومسببات الأمراض المنقولة بالدم والمواد الخطرة والحوادث الحرجة، مع إدخالات مقترحة بعد تمييز البلاغ</value>
+    <value>مهام للأشخاص والأدوار والمجموعات والوحدات، مع التحقق والتكرار والتصعيد ومهام من الفحوص الفاشلة والسجلات والبلاغات</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature2" xml:space="preserve">
-    <value>حالات التعرّض مع سير عمل للمسؤول المعيّن ومتابعة ما بعد التعرّض</value>
+    <value>مراجعة المشرف لقوائم التحقق والتحقق من المهام وسجلات المناوبة في صندوق واحد هو مراجعاتي</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature3" xml:space="preserve">
-    <value>الإصابات مع حالة الخدمة والعودة إلى العمل وتصدير سجل الإصابات</value>
+    <value>سجلات المناوبة مع ملخص تلقائي للنشاط وتسليم موقّع بين الطواقم</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature4" xml:space="preserve">
-    <value>التصاريح الطبية مع حالة القيود، وأدوار الصحة التي تسمّيها منظمتك</value>
+    <value>سجل التعرّضات وحالات التعرّض مع سير عمل للمسؤول المعيَّن والمتابعة بعد التعرّض</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProFeature5" xml:space="preserve">
-    <value>مقاعد فقط للأعضاء الذين تفعّلهم؛ وتبقى السجلات قابلة للعرض إذا توقفت</value>
+    <value>الإصابات والعودة إلى الخدمة والموافقات الطبية مع القيود، وأدوار العافية بالأسماء التي تختارها مؤسستك</value>
     <comment>machine-translated</comment>
   </data>
   <data name="WorkforceProNote" xml:space="preserve">
@@ -314,5 +314,8 @@
   <data name="WorkforceProSeatsBilling" xml:space="preserve">
     <value>شراء الحزم أو تغييرها</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="WorkforceProFeature6" xml:space="preserve">
+    <value>مقاعد فقط للأعضاء الذين تفعّلهم؛ وتبقى السجلات قابلة للعرض إذا توقفت</value>
   </data>
 </root>

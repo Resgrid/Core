@@ -368,4 +368,7 @@
   <data name="CallPriorityMeaning.Emergency" xml:space="preserve">
     <value>Notfall</value>
   </data>
+  <data name="CallTypeInUseByCommands" xml:space="preserve">
+    <value>{0} kann nicht gelöscht werden, weil diese Kommandodefinitionen ihn verwenden: {1}. Ändern Sie zuerst deren Einsatzart oder löschen Sie sie, und löschen Sie dann die Einsatzart erneut.</value>
+  </data>
 </root>

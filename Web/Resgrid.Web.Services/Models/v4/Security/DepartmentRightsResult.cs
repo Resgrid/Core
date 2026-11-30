@@ -136,6 +136,24 @@ namespace Resgrid.Web.Services.Models.v4.Security
 		public bool CanViewWorkflowRuns { get; set; }
 
 		/// <summary>
+		/// Workforce Pro Tasks is offered to the department (Workforce.Pro and Workforce.Tasks on): show the Tasks module. Each task's
+		/// actions still come from its own Can flags (Tasks/GetTask).
+		/// </summary>
+		public bool TasksOffered { get; set; }
+
+		/// <summary>
+		/// The user holds a Workforce Pro seat in the department (shifts plan §12.4 rule 7). False when the add-on is not offered or the
+		/// entitlement could not be read.
+		/// </summary>
+		public bool HoldsWorkforceProSeat { get; set; }
+
+		/// <summary>
+		/// The user may manage tasks: the add-on is licensed (not read-only), the user holds a seat and has the Manage tasks permission
+		/// (the board, assigning to others, verifying). Navigation only; the server checks every action.
+		/// </summary>
+		public bool CanManageTasks { get; set; }
+
+		/// <summary>
 		/// Groups in the department the user is a member of
 		/// </summary>
 		public List<GroupRightData> Groups { get; set; }

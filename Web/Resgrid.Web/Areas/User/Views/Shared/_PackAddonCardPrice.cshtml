@@ -1,0 +1,26 @@
+@model Resgrid.Web.ViewComponents.PackAddonCardPriceView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Addons.Addons> addonLocalizer
+@*
+    A pack add-on card's price row (PackAddonPriceViewComponent): the first pack's price and the later graduated tiers exactly as the
+    Billing API's status sent them. Without a status there is no price, only the unit.
+*@
+@{
+    var pricing = Model.Pricing;
+    var addon = Model.Definition;
+    var period = addonLocalizer["PerMonth"];
+}
+@if (pricing != null)
+{
+    <div class="rg-addon-price"><span class="rg-addon-currency">@pricing.CurrencySymbol</span>@pricing.FirstPackAmount.ToString("N0")<span class="rg-addon-period">@period</span></div>
+}
+<div class="rg-addon-unit">@string.Format(addonLocalizer["PerMemberPack"].Value, pricing?.PackSize ?? addon.PackSize)</div>
+@if (pricing != null)
+{
+    @* Graduated: only the packs in a tier get its price. *@
+    foreach (var tier in pricing.Tiers.Skip(1))
+    {
+        <div class="rg-addon-unit">@(tier.LastPack.HasValue
+            ? string.Format(addonLocalizer["PackTierLine"].Value, tier.FirstPack, tier.LastPack.Value, pricing.CurrencySymbol + tier.UnitAmount.ToString("N0"))
+            : string.Format(addonLocalizer["PackTierLineOpen"].Value, tier.FirstPack, pricing.CurrencySymbol + tier.UnitAmount.ToString("N0")))</div>
+    }
+}

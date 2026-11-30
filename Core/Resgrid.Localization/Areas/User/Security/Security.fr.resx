@@ -3530,4 +3530,91 @@
   <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
     <value>Entretien d’équipement enregistré</value>
   </data>
+  <data name="AuditLogTypeDepartmentTaskCategoryChanged" xml:space="preserve">
+    <value>Catégorie de tâche modifiée</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReassigned" xml:space="preserve">
+    <value>Tâche réattribuée</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskCancelledByManager" xml:space="preserve">
+    <value>Tâche annulée par un responsable</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReopened" xml:space="preserve">
+    <value>Tâche rouverte</value>
+  </data>
+  <data name="AuditLogTypeWorkforceProStateChanged" xml:space="preserve">
+    <value>État de Workforce Pro modifié</value>
+  </data>
+  <data name="PermWorkforceProSectionHeader" xml:space="preserve">
+    <value>Workforce Pro</value>
+  </data>
+  <data name="PermWorkforceProSectionNote" xml:space="preserve">
+    <value>Ces autorisations ne s'appliquent que lorsque le module complémentaire Workforce Pro du département est actif, et le membre a aussi besoin d'une place Workforce Pro.</value>
+  </data>
+  <data name="PermRecordsManageTasksLabel" xml:space="preserve">
+    <value>Gérer les tâches</value>
+  </data>
+  <data name="PermRecordsManageTasksNote" xml:space="preserve">
+    <value>Créer des tâches pour d'autres, réattribuer, annuler ou rouvrir les tâches d'autres membres, vérifier les tâches terminées et gérer le tableau des tâches (Workforce Pro ; le membre a aussi besoin d'une place Workforce Pro). Sans elle, les membres créent des tâches pour eux-mêmes et terminent celles qui leur sont confiées.</value>
+  </data>
+  <data name="AuditLogsDateFromLabel" xml:space="preserve">
+    <value>Du</value>
+  </data>
+  <data name="AuditLogsDateToLabel" xml:space="preserve">
+    <value>Au</value>
+  </data>
+  <data name="AuditLogsExportCsv" xml:space="preserve">
+    <value>Exporter en CSV</value>
+  </data>
+  <data name="AuditLogsFilterHelp" xml:space="preserve">
+    <value>Filtrez par type d'audit et par date (heure du département). Exporter en CSV télécharge jusqu'à 50 000 entrées correspondant aux filtres, les plus récentes d'abord.</value>
+  </data>
+  <data name="AuditLogsColumnId" xml:space="preserve">
+    <value>ID d'audit</value>
+  </data>
+  <data name="AuditLogsColumnTimestampUtc" xml:space="preserve">
+    <value>Horodatage (UTC)</value>
+  </data>
+  <data name="AuditLogsColumnUserId" xml:space="preserve">
+    <value>ID utilisateur</value>
+  </data>
+  <data name="AuditLogsColumnTargetUserId" xml:space="preserve">
+    <value>ID de l'utilisateur concerné</value>
+  </data>
+  <data name="AuditLogsColumnIpAddress" xml:space="preserve">
+    <value>Adresse IP</value>
+  </data>
+  <data name="AuditLogsColumnData" xml:space="preserve">
+    <value>Données</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewPolicyChanged" xml:space="preserve">
+    <value>Règle de revue de la liste de contrôle modifiée</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewApproved" xml:space="preserve">
+    <value>Exécution de liste de contrôle approuvée</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewReturned" xml:space="preserve">
+    <value>Exécution de liste de contrôle renvoyée pour correction</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewsBatchAcknowledged" xml:space="preserve">
+    <value>Exécutions de listes de contrôle validées</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskRecurrenceChanged" xml:space="preserve">
+    <value>Tâche récurrente modifiée</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskPromoted" xml:space="preserve">
+    <value>Tâche convertie en bon de travail</value>
+  </data>
+  <data name="AuditLogTypeShiftLogAnchorChanged" xml:space="preserve">
+    <value>Calendrier du journal de garde modifié</value>
+  </data>
+  <data name="AuditLogTypeShiftLogFinalized" xml:space="preserve">
+    <value>Journal de garde finalisé</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReopened" xml:space="preserve">
+    <value>Journal de garde rouvert</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
+    <value>Journal de garde examiné</value>
+  </data>
 </root>

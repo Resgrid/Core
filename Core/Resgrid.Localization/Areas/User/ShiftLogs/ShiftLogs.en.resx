@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ShiftLogs" xml:space="preserve"><value>Shift logs</value></data>
+  <data name="ShiftLog" xml:space="preserve"><value>Shift log</value></data>
+  <data name="Logs" xml:space="preserve"><value>Logs</value></data>
+  <data name="Anchors" xml:space="preserve"><value>Log schedule</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>The current and recent shift logs of your crews: activity, entries and the handover.</value></data>
+  <data name="AnchorsSubtitle" xml:space="preserve"><value>When shift logs open: one log per shift day per shift group, or a daily time per group.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Workforce Pro required.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Workforce Pro has lapsed: shift logs are read-only. Every log can still be opened and read; nothing can be added or changed.</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>See the Workforce Pro add-on</value></data>
+  <data name="Grace" xml:space="preserve"><value>A Workforce Pro payment failed. Shift logs keep working until {0} while the payment is retried; after that they become read-only until the add-on is paid.</value></data>
+  <data name="EmptyLogs" xml:space="preserve"><value>No shift logs yet. A log opens on its own when the shift starts.</value></data>
+  <data name="NoAnchors" xml:space="preserve"><value>No log schedule is set up yet.</value></data>
+  <data name="SetUpAnchors" xml:space="preserve"><value>Set up the log schedule</value></data>
+  <data name="Current" xml:space="preserve"><value>Current</value></data>
+  <data name="Window" xml:space="preserve"><value>Shift window</value></data>
+  <data name="Group" xml:space="preserve"><value>Group</value></data>
+  <data name="Shift" xml:space="preserve"><value>Shift</value></data>
+  <data name="Crew" xml:space="preserve"><value>Crew</value></data>
+  <data name="State" xml:space="preserve"><value>State</value></data>
+  <data name="State1" xml:space="preserve"><value>Open</value></data>
+  <data name="State2" xml:space="preserve"><value>Handover signed</value></data>
+  <data name="State3" xml:space="preserve"><value>Handover acknowledged</value></data>
+  <data name="State4" xml:space="preserve"><value>Finalized</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="OpenCurrent" xml:space="preserve"><value>Open the current log</value></data>
+  <data name="Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="ActivityFrozen" xml:space="preserve"><value>Frozen when the log was finalized.</value></data>
+  <data name="ActivityLive" xml:space="preserve"><value>Computed from module data for the shift window; it is frozen when the log is finalized.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>unavailable</value></data>
+  <data name="SourceCalls" xml:space="preserve"><value>Calls</value></data>
+  <data name="SourceUnitStatusChanges" xml:space="preserve"><value>Unit status changes</value></data>
+  <data name="SourceUnitsOutOfService" xml:space="preserve"><value>Units out of service</value></data>
+  <data name="SourceChecklistsDone" xml:space="preserve"><value>Checks done</value></data>
+  <data name="SourceChecklistsMissed" xml:space="preserve"><value>Checks missed</value></data>
+  <data name="SourceTasksDone" xml:space="preserve"><value>Tasks done</value></data>
+  <data name="SourceTasksOverdue" xml:space="preserve"><value>Tasks overdue</value></data>
+  <data name="SourceTrainingSessions" xml:space="preserve"><value>Training sessions</value></data>
+  <data name="SourceInventoryUsage" xml:space="preserve"><value>Inventory used</value></data>
+  <data name="SourceWorkOrdersOpened" xml:space="preserve"><value>Work orders opened</value></data>
+  <data name="SourceWorkOrdersClosed" xml:space="preserve"><value>Work orders closed</value></data>
+  <data name="SourceTasksOpen" xml:space="preserve"><value>Open tasks</value></data>
+  <data name="Entries" xml:space="preserve"><value>Entries</value></data>
+  <data name="EmptyEntries" xml:space="preserve"><value>No entries yet.</value></data>
+  <data name="AddEntry" xml:space="preserve"><value>Add entry</value></data>
+  <data name="EntryTime" xml:space="preserve"><value>Time</value></data>
+  <data name="EntryCategory" xml:space="preserve"><value>Category</value></data>
+  <data name="EntryText" xml:space="preserve"><value>Entry</value></data>
+  <data name="EntryAuthor" xml:space="preserve"><value>Author</value></data>
+  <data name="Withheld" xml:space="preserve"><value>Protected: open the record in Records to unlock it.</value></data>
+  <data name="Handover" xml:space="preserve"><value>Handover</value></data>
+  <data name="HandoverSummary" xml:space="preserve"><value>Handover summary</value></data>
+  <data name="SaveSummary" xml:space="preserve"><value>Save summary</value></data>
+  <data name="OpenTasks" xml:space="preserve"><value>Open tasks carried over</value></data>
+  <data name="OpenTasksHelp" xml:space="preserve"><value>The crew's open tasks stay open; the next crew sees them here.</value></data>
+  <data name="OutgoingSignoff" xml:space="preserve"><value>Outgoing sign-off</value></data>
+  <data name="IncomingAck" xml:space="preserve"><value>Incoming acknowledgement</value></data>
+  <data name="NotSigned" xml:space="preserve"><value>Not signed yet.</value></data>
+  <data name="NotAcknowledged" xml:space="preserve"><value>Not acknowledged yet.</value></data>
+  <data name="SignedBy" xml:space="preserve"><value>Signed by {0} on {1}</value></data>
+  <data name="AcknowledgedBy" xml:space="preserve"><value>Acknowledged by {0} on {1}</value></data>
+  <data name="SignHandover" xml:space="preserve"><value>Sign the handover</value></data>
+  <data name="SignStatement" xml:space="preserve"><value>I hand over this shift: the log's entries and activity are complete to the best of my knowledge.</value></data>
+  <data name="Acknowledge" xml:space="preserve"><value>Acknowledge the handover</value></data>
+  <data name="Finalize" xml:space="preserve"><value>Finalize log</value></data>
+  <data name="FinalizeConfirm" xml:space="preserve"><value>Finalize this log? Its activity is frozen and entries can no longer be added.</value></data>
+  <data name="Reopen" xml:space="preserve"><value>Reopen log</value></data>
+  <data name="OpenInRecords" xml:space="preserve"><value>Open in Records</value></data>
+  <data name="Kind" xml:space="preserve"><value>Opens</value></data>
+  <data name="Kind1" xml:space="preserve"><value>Each shift day of a shift</value></data>
+  <data name="Kind2" xml:space="preserve"><value>Daily at a set time</value></data>
+  <data name="DailyStart" xml:space="preserve"><value>Daily start time</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Time zone</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="SaveAnchor" xml:space="preserve"><value>Save</value></data>
+  <data name="NewAnchor" xml:space="preserve"><value>Add to the log schedule</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="EntryAdded" xml:space="preserve"><value>Entry added.</value></data>
+  <data name="HandoverSigned" xml:space="preserve"><value>Handover signed.</value></data>
+  <data name="HandoverAcknowledged" xml:space="preserve"><value>Handover acknowledged.</value></data>
+  <data name="LogFinalizedMessage" xml:space="preserve"><value>Log finalized.</value></data>
+  <data name="LogReopenedMessage" xml:space="preserve"><value>Log reopened.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>That could not be done.</value></data>
+  <data name="ErrorShiftLogUnavailable" xml:space="preserve"><value>Shift logs are not available for this department.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Only active members of the department can do this.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Workforce Pro is required for this.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>You need a Workforce Pro seat for this. Ask an administrator to switch Workforce Pro on for you.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>You do not have permission for this.</value></data>
+  <data name="ErrorCrewRequired" xml:space="preserve"><value>Only the log's crew or a manager can do this.</value></data>
+  <data name="ErrorCrewLeadRequired" xml:space="preserve"><value>Only the crew lead or a manager can do this.</value></data>
+  <data name="ErrorNextCrewRequired" xml:space="preserve"><value>Only the next crew can acknowledge this handover.</value></data>
+  <data name="ErrorLogNotFound" xml:space="preserve"><value>Shift log not found.</value></data>
+  <data name="ErrorAnchorNotFound" xml:space="preserve"><value>That log schedule was not found.</value></data>
+  <data name="ErrorLogFinalized" xml:space="preserve"><value>This log is finalized.</value></data>
+  <data name="ErrorLogNotFinalized" xml:space="preserve"><value>This log is not finalized.</value></data>
+  <data name="ErrorAlreadySigned" xml:space="preserve"><value>The handover is already signed.</value></data>
+  <data name="ErrorAlreadyAcknowledged" xml:space="preserve"><value>The handover is already acknowledged.</value></data>
+  <data name="ErrorHandoverNotSigned" xml:space="preserve"><value>The handover is not signed yet.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Check the values entered.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>The text is too long.</value></data>
+  <data name="ErrorInvalidTime" xml:space="preserve"><value>The time must fall within the shift and not in the future.</value></data>
+  <data name="ErrorTooManyEntries" xml:space="preserve"><value>This log holds the most entries it can.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Someone else changed this log at the same time. Try again.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>Choose a group of this department.</value></data>
+  <data name="ErrorShiftNotFound" xml:space="preserve"><value>Choose a shift of this department.</value></data>
+  <data name="ErrorGroupNotOnShift" xml:space="preserve"><value>The group is not one of the shift's groups.</value></data>
+  <data name="ErrorInvalidStartTime" xml:space="preserve"><value>Enter a daily start time (hh:mm).</value></data>
+  <data name="ErrorAnchorExists" xml:space="preserve"><value>This group already has that log schedule.</value></data>
+  <data name="ErrorAnchorKindNotSupported" xml:space="preserve"><value>Crew-based log schedules are not available yet.</value></data>
+  <data name="ErrorRecordsDefinitionUnavailable" xml:space="preserve"><value>The Shift log record type could not be set up in Records. Check that Records is active and that you may manage record definitions.</value></data>
+  <data name="ErrorRecordsWriterUnavailable" xml:space="preserve"><value>Records refused the change. Check that the department's managing administrator is set and active.</value></data>
+  <data name="ErrorFinalizeInvalid" xml:space="preserve"><value>The log cannot be finalized yet: every entry needs its time, category and text.</value></data>
+  <data name="ErrorNoCurrentWindow" xml:space="preserve"><value>No shift of this schedule is running now.</value></data>
+  <data name="ErrorAnchorInactive" xml:space="preserve"><value>This log schedule is switched off.</value></data>
+  <data name="ErrorSignature" xml:space="preserve"><value>The signature could not be recorded.</value></data>
+  <data name="AwaitingReview" xml:space="preserve"><value>Awaiting review</value></data>
+  <data name="AwaitingReviewSubtitle" xml:space="preserve"><value>Finalized logs from the last 14 days that wait on your review.</value></data>
+  <data name="NoneAwaitingReview" xml:space="preserve"><value>No finalized logs are waiting on your review.</value></data>
+  <data name="FinalizedOn" xml:space="preserve"><value>Finalized</value></data>
+  <data name="Review" xml:space="preserve"><value>Review</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Reviewed by {0} on {1}</value></data>
+  <data name="NotReviewed" xml:space="preserve"><value>Not reviewed yet</value></data>
+  <data name="MarkReviewed" xml:space="preserve"><value>Mark reviewed</value></data>
+  <data name="MarkReviewedHelp" xml:space="preserve"><value>Confirms you have read this finalized log. The log itself does not change.</value></data>
+  <data name="LogReviewedMessage" xml:space="preserve"><value>Log marked reviewed.</value></data>
+  <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>This log has already been reviewed.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Another manager must review this log: you signed its handover or finalized it.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>Other logs</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>Logs of your group whose log schedule has changed since they opened.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>The handover summary is withheld from you, so it cannot be replaced here. Unlock it on the record's Records page first.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>This department has the most log schedules allowed. Edit an inactive one and switch it back on instead.</value></data>
+</root>

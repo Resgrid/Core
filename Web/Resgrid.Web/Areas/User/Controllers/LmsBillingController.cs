@@ -7,7 +7,6 @@ using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
 using Resgrid.Framework;
 using Resgrid.Model;
-using Resgrid.Model.Billing;
 using Resgrid.Model.Events;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Services;
@@ -17,11 +16,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 {
 	/// <summary>
 	/// LMS add-on purchase, pack quantity and renewal page (protocols-training-knowledge-plan §17.3, §17.4): the first pack add-on on the
-	/// shared <see cref="AddonBillingControllerBase"/> page, with a quantity of 25-member packs on a graduated schedule. The price of any
-	/// change is shown before it is made (<see cref="PreviewPacks"/>); adding packs is charged at once, prorated, by the Billing API;
-	/// removing packs takes effect at the next billing date and never below the packs that seat the LMS-enabled members. Monthly only,
-	/// no trial; sold only with a paid base plan (§25.4a item 9). Only the managing member may buy, change or cancel. Checkout and the
-	/// quantity live in the Billing API (int-CommonApis LmsBilling, owed); Core only relays.
+	/// shared <see cref="AddonBillingControllerBase"/> page, with a quantity of 25-member packs on a graduated schedule. Pricing is the
+	/// Billing API's alone (owner, 2026-11-29): the page shows the schedule and totals its status sends, and the price of any change is the
+	/// Billing API's quote, shown before it is made (<see cref="PreviewPacks"/>); without them no price is shown. Adding packs is charged at
+	/// once, prorated, by the Billing API; removing packs takes effect at the next billing date and never below the packs that seat the
+	/// LMS-enabled members (Core's seat rule). Monthly only, no trial; sold only with a paid base plan (§25.4a item 9). Only the managing
+	/// member may buy, change or cancel. Checkout and the quantity live in the Billing API (int-CommonApis LmsBilling); Core only relays.
 	/// </summary>
 	[Area("User"), Authorize, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 	[Resgrid.Web.Filters.AllowDuringDepartmentLock]
@@ -44,9 +44,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		protected override PlanAddonTypes AddonType => PlanAddonTypes.Lms;
 
-		private static PackPriceSchedule ScheduleFor(LmsBillingStatus status) =>
-			status?.Currency != null ? LmsPackPricing.ForCurrency(status.Currency) : AddonCatalog.Get(PlanAddonTypes.Lms).Schedule;
-
 		private async Task<LmsBillingStatus> StatusAsync()
 		{
 			if (!_statusRead)
@@ -61,18 +58,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 		protected override async Task<AddonBillingStatusView> GetStatusAsync() => AddonBillingStatusView.From(await StatusAsync());
 
 		/// <summary>
-		/// The packs field of the checkout form. A first purchase (or a purchase after a lapse) may hold fewer seats than members still
-		/// LMS-enabled from before; the licensing order then decides who is licensed until packs are added.
+		/// The packs field of the checkout form, inside the range the Billing API sells. A first purchase (or a purchase after a lapse) may
+		/// hold fewer seats than members still LMS-enabled from before; the licensing order then decides who is licensed until packs are added.
 		/// </summary>
 		protected override async Task<AddonCheckoutStart> BeginCheckoutAsync()
 		{
 			var status = await StatusAsync();
-			if (status == null || !status.HasEntityPlan || status.Active)
+			var pricing = AddonPackPricing.From(status);
+			if (pricing == null || !status.HasEntityPlan || status.Active)
 				return null;
 
-			var schedule = ScheduleFor(status);
 			if (!Request.HasFormContentType || !int.TryParse(Request.Form["packs"], NumberStyles.None, CultureInfo.InvariantCulture, out var packs) ||
-				!schedule.IsValidQuantity(packs))
+				packs < pricing.MinimumPacks || packs > pricing.MaximumPacks)
 				return null;
 
 			var checkout = await _billing.BeginCheckoutAsync(DepartmentId, packs);
@@ -84,6 +81,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		protected override async Task DecorateAsync(AddonBillingView view)
 		{
 			var status = await StatusAsync();
+			var pricing = AddonPackPricing.From(status);
+			view.PackPricing = pricing;
 			if (status != null && !status.HasEntityPlan && !status.Active)
 				view.Notices.Add(AddonStrings["LmsRequiresPaidPlan"]);
 
@@ -91,7 +90,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			view.Notes.Add(AddonStrings["LmsBillingSeatsNote"]);
 			view.Notes.Add(AddonStrings["LmsBillingFreeNote"]);
 
-			if (view.CanViewBilling)
+			// Without the Billing API's schedule there is no price to show, so no pack section either.
+			if (view.CanViewBilling && pricing != null)
 			{
 				LmsSeatSummary seats = null;
 				try
@@ -103,37 +103,41 @@ namespace Resgrid.Web.Areas.User.Controllers
 					Logging.LogException(ex, $"LMS seats could not be read for DepartmentId: {DepartmentId}");
 				}
 
-				var schedule = ScheduleFor(status);
-				var packs = status?.Active == true ? Math.Max(schedule.MinimumPacks, status.Packs) : 0;
-				var minimum = Math.Max(schedule.MinimumPacks, seats?.MinimumPacks ?? schedule.MinimumPacks);
+				// The packs in force as the Billing API holds them: the change form posts them back as expectedPacks, which ChangePacks compares
+				// with the stored count. Only the proposed quantity is raised to the sellable minimum.
+				var packs = status.Active ? status.Packs : 0;
+				var minimum = Math.Max(pricing.MinimumPacks, seats?.MinimumPacks ?? pricing.MinimumPacks);
+				var proposed = status.Active ? Math.Max(pricing.MinimumPacks, status.Packs) : minimum;
 				view.Packs = new AddonPackView
 				{
-					Schedule = schedule,
-					CurrencySymbol = string.Equals(schedule.Currency, "EUR", StringComparison.OrdinalIgnoreCase) ? "€" : "$",
+					Pricing = pricing,
 					Packs = packs,
-					ScheduledPacks = status?.Active == true ? status.ScheduledPacks : null,
+					ScheduledPacks = status.Active ? status.ScheduledPacks : null,
 					EnabledSeats = seats?.EnabledSeats ?? 0,
 					MinimumPacks = minimum,
-					ProposedPacks = packs > 0 ? packs : minimum,
-					NextBillingUtc = status?.Active == true ? status.PaidThroughUtc : null
+					ProposedPacks = proposed,
+					// The first purchase's preview is the Billing API's quote; null (no preview price) when it cannot answer.
+					ProposedQuote = view.CanBuy ? await _billing.QuoteAsync(DepartmentId, proposed, minimum) : null,
+					NextBillingUtc = status.Active ? status.PaidThroughUtc : null,
+					CurrentMonthly = status.Active ? status.MonthlyAmount : 0m,
+					NextMonthly = status.Active ? status.NextMonthlyAmount : 0m
 				};
 			}
 
 			view.Links.Add(new AddonLink(AddonStrings["LmsManageSeats"], Url.Action("Index", "Personnel", new { Area = "User" })));
 		}
 
-		/// <summary>The price of <paramref name="packs"/> packs against the packs in force, before anything is changed.</summary>
+		/// <summary>The Billing API's price of <paramref name="packs"/> packs against the packs in force, before anything is changed; 503 when it cannot answer.</summary>
 		[HttpGet]
 		public async Task<IActionResult> PreviewPacks(int packs)
 		{
 			if (!await OwnerAsync() && !await CanViewBillingAsync())
 				return Forbid();
 
-			var status = await StatusAsync();
-			var schedule = ScheduleFor(status);
-			var current = status?.Active == true ? Math.Max(schedule.MinimumPacks, status.Packs) : 0;
 			var minimum = await _seats.GetMinimumPacksAsync(DepartmentId);
-			var quote = PackQuotes.Build(schedule, current, packs, minimum, status?.PeriodStartUtc, status?.PaidThroughUtc, DateTime.UtcNow);
+			var quote = await _billing.QuoteAsync(DepartmentId, packs, minimum);
+			if (quote == null)
+				return StatusCode(503);
 
 			return Json(new
 			{
@@ -148,7 +152,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				increase = quote.IsIncrease,
 				decrease = quote.IsDecrease,
 				refusal = quote.Refusal,
-				minimumPacks = Math.Max(schedule.MinimumPacks, minimum)
+				minimumPacks = minimum
 			});
 		}
 
@@ -170,13 +174,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var status = await StatusAsync();
 				if (status?.Active == true && !status.Cancelled)
 				{
-					var schedule = ScheduleFor(status);
-					var current = Math.Max(schedule.MinimumPacks, status.Packs);
+					var current = status.Packs;
 					var minimum = await _seats.GetMinimumPacksAsync(DepartmentId);
-					var quote = PackQuotes.Build(schedule, current, packs, minimum, status.PeriodStartUtc, status.PaidThroughUtc, DateTime.UtcNow);
-					if (quote.Refusal == PackQuotes.BelowEnabledSeats)
+					// The Billing API prices and range-checks the change; Core adds its seat floor. No quote, no change.
+					var quote = await _billing.QuoteAsync(DepartmentId, packs, minimum);
+					if (quote?.Refusal == PackQuote.BelowEnabledSeats)
 						outcome = AddonBillingResults.PacksBelowSeats;
-					else if (quote.Refusal == null && expectedPacks == current && packs != current)
+					else if (quote != null && quote.Refusal == null && expectedPacks == current && packs != current)
 					{
 						var result = await _billing.ChangePacksAsync(DepartmentId, packs, expectedPacks);
 						if (result?.Succeeded == true)

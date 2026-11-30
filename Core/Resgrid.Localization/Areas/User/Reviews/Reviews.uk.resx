@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Acknowledge" xml:space="preserve"><value>Підтвердити</value></data>
+  <data name="AcknowledgeSelected" xml:space="preserve"><value>Підтвердити вибрані</value></data>
+  <data name="Action1" xml:space="preserve"><value>Запитано перевірку</value></data>
+  <data name="Action2" xml:space="preserve"><value>Підтверджено</value></data>
+  <data name="Action3" xml:space="preserve"><value>Повернуто на виправлення</value></data>
+  <data name="Action4" xml:space="preserve"><value>Затверджено</value></data>
+  <data name="Action5" xml:space="preserve"><value>Нагадування надіслано</value></data>
+  <data name="Action6" xml:space="preserve"><value>Ескальовано</value></data>
+  <data name="Action7" xml:space="preserve"><value>Подано проходження з виправленням</value></data>
+  <data name="Action8" xml:space="preserve"><value>Прострочено</value></data>
+  <data name="AllowSubmitterHelp" xml:space="preserve"><value>Типово вимкнено: проходження перевіряє не той учасник, який його подав.</value></data>
+  <data name="AllowSubmitterLabel" xml:space="preserve"><value>Той, хто подав, може перевірити власне проходження</value></data>
+  <data name="Approve" xml:space="preserve"><value>Затвердити</value></data>
+  <data name="ApproveNeedsSignature" xml:space="preserve"><value>Цей чек-лист вимагає підпису затвердження: спершу підпишіть, а потім затвердьте з отриманим підписом.</value></data>
+  <data name="BackToMyReviews" xml:space="preserve"><value>Назад до моїх перевірок</value></data>
+  <data name="BatchAcknowledged" xml:space="preserve"><value>Підтверджено проходжень: {0}.</value></data>
+  <data name="BatchSkippedHint" xml:space="preserve"><value>Проходження з непройденим пунктом перевіряють по одному, на їхній власній сторінці.</value></data>
+  <data name="ColActions" xml:space="preserve"><value>Дії</value></data>
+  <data name="ColDue" xml:space="preserve"><value>Термін</value></data>
+  <data name="ColItem" xml:space="preserve"><value>Елемент</value></data>
+  <data name="ColSelect" xml:space="preserve"><value>Вибрати</value></data>
+  <data name="ColSubmitted" xml:space="preserve"><value>Подано</value></data>
+  <data name="ColSubmittedBy" xml:space="preserve"><value>Подав</value></data>
+  <data name="ColWhat" xml:space="preserve"><value>Що</value></data>
+  <data name="ColWhen" xml:space="preserve"><value>Коли</value></data>
+  <data name="ColWho" xml:space="preserve"><value>Хто</value></data>
+  <data name="ContinueCorrection" xml:space="preserve"><value>Продовжити проходження з виправленням</value></data>
+  <data name="CorrectionRun" xml:space="preserve"><value>Проходження з виправленням</value></data>
+  <data name="CorrectsRun" xml:space="preserve"><value>Виправляє</value></data>
+  <data name="DueMinutesHelp" xml:space="preserve"><value>0 означає без терміну. Прострочену перевірку позначають, а перевіряльників повідомляють один раз.</value></data>
+  <data name="DueMinutesLabel" xml:space="preserve"><value>Перевірити протягом (хвилин)</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Перевірити до</value></data>
+  <data name="EmptyLane" xml:space="preserve"><value>Тут нічого не очікує.</value></data>
+  <data name="FailedItems" xml:space="preserve"><value>Не пройдено: {0}</value></data>
+  <data name="FailedItemsLabel" xml:space="preserve"><value>Непройдені пункти</value></data>
+  <data name="FormerMember" xml:space="preserve"><value>Колишній учасник</value></data>
+  <data name="GroupAdminsOf" xml:space="preserve"><value>Адміністратори групи {0}</value></data>
+  <data name="Lane1" xml:space="preserve"><value>Проходження чек-листів</value></data>
+  <data name="Lane2" xml:space="preserve"><value>Підтвердження завдань</value></data>
+  <data name="Lane3" xml:space="preserve"><value>Перевірки записів</value></data>
+  <data name="Lane4" xml:space="preserve"><value>Наряди, що очікують закриття</value></data>
+  <data name="Lane5" xml:space="preserve"><value>Подання навчання</value></data>
+  <data name="Lane6" xml:space="preserve"><value>Журнали змін</value></data>
+  <data name="Lane7" xml:space="preserve"><value>Затвердження обмінів</value></data>
+  <data name="Lane8" xml:space="preserve"><value>Запити на затвердження</value></data>
+  <data name="LaneHelp1" xml:space="preserve"><value>Подані проходження чек-листів, що очікують на вашу перевірку. Бездоганні проходження можна підтвердити разом; проходження з непройденим пунктом перевіряють на його власній сторінці.</value></data>
+  <data name="LaneHelp2" xml:space="preserve"><value>Виконані завдання в категоріях, які потребують підтвердження.</value></data>
+  <data name="LaneHelp3" xml:space="preserve"><value>Записи, подані на вашу перевірку.</value></data>
+  <data name="LaneHelp4" xml:space="preserve"><value>Виконані наряди, які ви можете закрити.</value></data>
+  <data name="LaneHelp5" xml:space="preserve"><value>Години навчання для перевірки та спроби оцінювання для виставлення оцінки.</value></data>
+  <data name="LaneHelp6" xml:space="preserve"><value>Завершені журнали змін для ознайомлення.</value></data>
+  <data name="LaneHelp7" xml:space="preserve"><value>Обміни змінами, що очікують на ваше затвердження.</value></data>
+  <data name="LaneHelp8" xml:space="preserve"><value>Кроки затвердження, що очікують на вас.</value></data>
+  <data name="ManageSeats" xml:space="preserve"><value>Керувати місцями Workforce Pro</value></data>
+  <data name="MyReviews" xml:space="preserve"><value>Мої перевірки</value></data>
+  <data name="MyReviewsSubtitle" xml:space="preserve"><value>Усе, що очікує на вашу перевірку чи затвердження, з посиланням на сторінку, де це опрацьовують.</value></data>
+  <data name="NoDueDate" xml:space="preserve"><value>Без терміну</value></data>
+  <data name="NoLanes" xml:space="preserve"><value>Ніщо не очікує на вашу перевірку.</value></data>
+  <data name="Note" xml:space="preserve"><value>Коментар</value></data>
+  <data name="NoteHelp" xml:space="preserve"><value>Необов'язковий, коли ви підтверджуєте чи затверджуєте; обов'язковий, щоб повернути проходження. Його бачить той, хто подав.</value></data>
+  <data name="NothingAcknowledged" xml:space="preserve"><value>Жодне проходження не підтверджено: проходження з непройденим пунктом і ті, які ви не можете перевіряти, пропускаються.</value></data>
+  <data name="Open" xml:space="preserve"><value>Відкрити</value></data>
+  <data name="Overdue" xml:space="preserve"><value>Прострочено</value></data>
+  <data name="PanelTitle" xml:space="preserve"><value>Перевірка керівником</value></data>
+  <data name="Policy0" xml:space="preserve"><value>Без перевірки</value></data>
+  <data name="Policy1" xml:space="preserve"><value>Проходження з непройденим пунктом</value></data>
+  <data name="Policy2" xml:space="preserve"><value>Кожне проходження</value></data>
+  <data name="PolicyHelp" xml:space="preserve"><value>Перевірка керівником у Workforce Pro: виберіть, які подані проходження перевіряються і ким. Зміна діє для проходжень, поданих після неї; повторно публікувати чек-лист не потрібно.</value></data>
+  <data name="PolicyLabel" xml:space="preserve"><value>Перевірка</value></data>
+  <data name="PolicyReadOnly" xml:space="preserve"><value>Щоб змінити правило перевірки, потрібні Workforce Pro і ваше власне місце Workforce Pro.</value></data>
+  <data name="PolicySaved" xml:space="preserve"><value>Правило перевірки збережено.</value></data>
+  <data name="PolicyTitle" xml:space="preserve"><value>Правило перевірки</value></data>
+  <data name="ProtectedNote" xml:space="preserve"><value>Захищено</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Термін дії Workforce Pro минув: перевірка керівником доступна лише для читання. Перевірки можна відкривати й читати, але нічого не можна перевірити чи змінити.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Потрібен Workforce Pro.</value></data>
+  <data name="Redacted" xml:space="preserve"><value>Коментарі захищено: розблокуйте захищені дані, щоб їх прочитати.</value></data>
+  <data name="Return" xml:space="preserve"><value>Повернути на виправлення</value></data>
+  <data name="ReviewRecorded" xml:space="preserve"><value>Перевірку записано.</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Перевірив</value></data>
+  <data name="Reviewer" xml:space="preserve"><value>Перевіряльник</value></data>
+  <data name="ReviewerChoose" xml:space="preserve"><value>Виберіть перевіряльника</value></data>
+  <data name="ReviewerGroups" xml:space="preserve"><value>Адміністратори груп</value></data>
+  <data name="ReviewerKind1" xml:space="preserve"><value>Роль: {0}</value></data>
+  <data name="ReviewerKind2" xml:space="preserve"><value>Адміністратори групи {0}</value></data>
+  <data name="ReviewerKind3" xml:space="preserve"><value>{0}</value></data>
+  <data name="ReviewerKind4" xml:space="preserve"><value>Керівник екіпажу: {0}</value></data>
+  <data name="ReviewerPeople" xml:space="preserve"><value>Люди</value></data>
+  <data name="ReviewerRoles" xml:space="preserve"><value>Ролі</value></data>
+  <data name="ReviewerUnavailable" xml:space="preserve"><value>Більше недоступно</value></data>
+  <data name="RunReturned" xml:space="preserve"><value>Проходження повернуто на виправлення. Того, хто його подав, повідомлено.</value></data>
+  <data name="SavePolicy" xml:space="preserve"><value>Зберегти правило перевірки</value></data>
+  <data name="SeatMissing" xml:space="preserve"><value>Ви не маєте місця Workforce Pro, тому перевірки чек-листів і підтвердження завдань тут не показуються. Попросіть адміністратора увімкнути для вас Workforce Pro.</value></data>
+  <data name="SeatNeeded" xml:space="preserve"><value>Для перевірки потрібне ваше власне місце Workforce Pro.</value></data>
+  <data name="SelectRow" xml:space="preserve"><value>Вибрати {0}</value></data>
+  <data name="SeparationNote" xml:space="preserve"><value>Ви подали це проходження, тому його перевіряє хтось інший.</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Показати все</value></data>
+  <data name="ShowAllGrading" xml:space="preserve"><value>Показати всі оцінювання для перевірки</value></data>
+  <data name="ShowAllTrainingHours" xml:space="preserve"><value>Показати всі години навчання</value></data>
+  <data name="ShowingFirst" xml:space="preserve"><value>Показано {0} з {1}.</value></data>
+  <data name="SignatureLabel" xml:space="preserve"><value>Підпис затвердження</value></data>
+  <data name="SignatureLevel0" xml:space="preserve"><value>Немає</value></data>
+  <data name="SignatureLevel1" xml:space="preserve"><value>Засвідчення (L1)</value></data>
+  <data name="SignatureLevel2" xml:space="preserve"><value>Додаткова перевірка (L2)</value></data>
+  <data name="SignatureReference" xml:space="preserve"><value>Підпис</value></data>
+  <data name="StartCorrection" xml:space="preserve"><value>Почати проходження з виправленням</value></data>
+  <data name="StartCorrectionHelp" xml:space="preserve"><value>Це проходження повернуто на виправлення. Почніть проходження з виправленням: воно відкриється з вашими відповідями, і обидва проходження залишаться пов’язаними. Це проходження та його відповіді не змінюються.</value></data>
+  <data name="State1" xml:space="preserve"><value>Очікує перевірки</value></data>
+  <data name="State2" xml:space="preserve"><value>Підтверджено</value></data>
+  <data name="State3" xml:space="preserve"><value>Повернуто на виправлення</value></data>
+  <data name="State4" xml:space="preserve"><value>Затверджено</value></data>
+  <data name="System" xml:space="preserve"><value>Resgrid</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Історія перевірки</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Переглянути доповнення Workforce Pro</value></data>
+  <data name="ViewRun" xml:space="preserve"><value>Відкрити проходження</value></data>
+  <data name="WorkforceProHelp" xml:space="preserve"><value>Перевірка керівником входить до доповнення Workforce Pro.</value></data>
+  <data name="NotifyChecklistFallback" xml:space="preserve"><value>Чек-лист</value></data>
+  <data name="NotifyOverdueTitle" xml:space="preserve"><value>Перевірку чек-листа прострочено: {0}</value></data>
+  <data name="NotifyRequestedTitle" xml:space="preserve"><value>Проходження чек-листа на перевірку: {0}</value></data>
+  <data name="NotifyReturnedTitle" xml:space="preserve"><value>Проходження чек-листа повернуто на виправлення: {0}</value></data>
+  <data name="ErrorChecklistNotFound" xml:space="preserve"><value>Чек-лист не знайдено.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Хтось змінив цю перевірку. Оновіть сторінку й спробуйте ще раз.</value></data>
+  <data name="ErrorCorrectionUnavailable" xml:space="preserve"><value>Не вдалося почати проходження з виправленням. Можливо, чек-лист виведено з ужитку.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Не вдалося виконати запит.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Деякі значення недійсні.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Ви не є активним учасником цього підрозділу.</value></data>
+  <data name="ErrorNoteRequired" xml:space="preserve"><value>Щоб повернути проходження, потрібен коментар.</value></data>
+  <data name="ErrorNothingSelected" xml:space="preserve"><value>Виберіть принаймні одне проходження.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Ви не є перевіряльником для цього.</value></data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve"><value>Розблокуйте захищені дані, щоб зберегти коментар.</value></data>
+  <data name="ErrorReviewClosed" xml:space="preserve"><value>Це проходження вже перевірено.</value></data>
+  <data name="ErrorReviewNotFound" xml:space="preserve"><value>Перевірку не знайдено.</value></data>
+  <data name="ErrorReviewNotReturned" xml:space="preserve"><value>Це проходження не повертали на виправлення.</value></data>
+  <data name="ErrorReviewerNotFound" xml:space="preserve"><value>Виберіть перевіряльника з цього підрозділу.</value></data>
+  <data name="ErrorReviewerNotSupported" xml:space="preserve"><value>Керівники екіпажів як перевіряльники ще недоступні.</value></data>
+  <data name="ErrorReviewsUnavailable" xml:space="preserve"><value>Перевірка керівником недоступна.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Для цього потрібне ваше власне місце Workforce Pro.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Ви подали це проходження, тому його має перевірити хтось інший.</value></data>
+  <data name="ErrorSignatureInvalid" xml:space="preserve"><value>Підпис не відповідає цій перевірці.</value></data>
+  <data name="ErrorSignatureRequired" xml:space="preserve"><value>Цей чек-лист потребує підпису затвердження: підпишіть перед затвердженням.</value></data>
+  <data name="ErrorSignatureUnavailable" xml:space="preserve"><value>Підписи затвердження ще недоступні.</value></data>
+  <data name="ErrorSubmitterOnly" xml:space="preserve"><value>Лише учасник, який подав проходження, може почати його виправлення.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Коментар задовгий.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>Виберіть щонайбільше 200 проходжень за раз.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Для цього потрібен Workforce Pro.</value></data>
+  <data name="ApprovalStatement" xml:space="preserve">
+    <value>Я переглянув(-ла) це виконання чек-листа і затверджую його в поданому вигляді.</value>
+  </data>
+  <data name="ApprovalSignatureAttestHelp" xml:space="preserve">
+    <value>Затвердження підписує перевірку вашим обліковим записом.</value>
+  </data>
+  <data name="ApprovalSignatureStepUpHelp" xml:space="preserve">
+    <value>Перед підписанням затвердження вас попросять підтвердити свою особу.</value>
+  </data>
+  <data name="SignAndApprove" xml:space="preserve">
+    <value>Підписати й затвердити</value>
+  </data>
+  <data name="ErrorSignatureStepUpRequired" xml:space="preserve">
+    <value>Підтвердьте свою особу ще раз, щоб підписати це затвердження.</value>
+  </data>
+  <data name="ErrorSignatureRefused" xml:space="preserve">
+    <value>Не вдалося записати підпис. Спробуйте ще раз.</value>
+  </data>
+</root>

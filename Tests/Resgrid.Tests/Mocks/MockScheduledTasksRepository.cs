@@ -70,6 +70,12 @@ namespace Resgrid.Tests.Mocks
 			return Task.FromResult<IEnumerable<ScheduledTask>>(result);
 		}
 
+		public Task<IEnumerable<ScheduledTask>> GetAllTasksForTypesAsync(List<int> types)
+		{
+			var result = _tasks.FindAll(t => types.Contains(t.TaskType));
+			return Task.FromResult<IEnumerable<ScheduledTask>>(result);
+		}
+
 		public Task<IEnumerable<ScheduledTask>> GetAllUpcomingOrRecurringReportDeliveryTasksAsync()
 			=> Task.FromResult<IEnumerable<ScheduledTask>>(new List<ScheduledTask>());
 

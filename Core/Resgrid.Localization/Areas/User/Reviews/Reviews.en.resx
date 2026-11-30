@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Acknowledge" xml:space="preserve"><value>Acknowledge</value></data>
+  <data name="AcknowledgeSelected" xml:space="preserve"><value>Acknowledge selected</value></data>
+  <data name="Action1" xml:space="preserve"><value>Review requested</value></data>
+  <data name="Action2" xml:space="preserve"><value>Acknowledged</value></data>
+  <data name="Action3" xml:space="preserve"><value>Returned for correction</value></data>
+  <data name="Action4" xml:space="preserve"><value>Approved</value></data>
+  <data name="Action5" xml:space="preserve"><value>Reminder sent</value></data>
+  <data name="Action6" xml:space="preserve"><value>Escalated</value></data>
+  <data name="Action7" xml:space="preserve"><value>Correction run submitted</value></data>
+  <data name="Action8" xml:space="preserve"><value>Overdue</value></data>
+  <data name="AllowSubmitterHelp" xml:space="preserve"><value>Off by default: a run is reviewed by someone other than the member who submitted it.</value></data>
+  <data name="AllowSubmitterLabel" xml:space="preserve"><value>The submitter may review their own run</value></data>
+  <data name="Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="ApproveNeedsSignature" xml:space="preserve"><value>This checklist asks for an approval signature: sign first, then approve with the signature it gives you.</value></data>
+  <data name="BackToMyReviews" xml:space="preserve"><value>Back to my reviews</value></data>
+  <data name="BatchAcknowledged" xml:space="preserve"><value>{0} runs acknowledged.</value></data>
+  <data name="BatchSkippedHint" xml:space="preserve"><value>Runs with a failed item are reviewed one by one, on their own page.</value></data>
+  <data name="ColActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="ColDue" xml:space="preserve"><value>Due</value></data>
+  <data name="ColItem" xml:space="preserve"><value>Item</value></data>
+  <data name="ColSelect" xml:space="preserve"><value>Select</value></data>
+  <data name="ColSubmitted" xml:space="preserve"><value>Submitted</value></data>
+  <data name="ColSubmittedBy" xml:space="preserve"><value>Submitted by</value></data>
+  <data name="ColWhat" xml:space="preserve"><value>What</value></data>
+  <data name="ColWhen" xml:space="preserve"><value>When</value></data>
+  <data name="ColWho" xml:space="preserve"><value>Who</value></data>
+  <data name="ContinueCorrection" xml:space="preserve"><value>Continue correction run</value></data>
+  <data name="CorrectionRun" xml:space="preserve"><value>Correction run</value></data>
+  <data name="CorrectsRun" xml:space="preserve"><value>Corrects</value></data>
+  <data name="DueMinutesHelp" xml:space="preserve"><value>0 means no due time. An overdue review is flagged and its reviewers are told once.</value></data>
+  <data name="DueMinutesLabel" xml:space="preserve"><value>Review due within (minutes)</value></data>
+  <data name="DueOn" xml:space="preserve"><value>Review due</value></data>
+  <data name="EmptyLane" xml:space="preserve"><value>Nothing is waiting here.</value></data>
+  <data name="FailedItems" xml:space="preserve"><value>{0} failed</value></data>
+  <data name="FailedItemsLabel" xml:space="preserve"><value>Failed items</value></data>
+  <data name="FormerMember" xml:space="preserve"><value>Former member</value></data>
+  <data name="GroupAdminsOf" xml:space="preserve"><value>Admins of {0}</value></data>
+  <data name="Lane1" xml:space="preserve"><value>Checklist runs</value></data>
+  <data name="Lane2" xml:space="preserve"><value>Task verification</value></data>
+  <data name="Lane3" xml:space="preserve"><value>Records reviews</value></data>
+  <data name="Lane4" xml:space="preserve"><value>Work orders awaiting close</value></data>
+  <data name="Lane5" xml:space="preserve"><value>Training submissions</value></data>
+  <data name="Lane6" xml:space="preserve"><value>Shift logs</value></data>
+  <data name="Lane7" xml:space="preserve"><value>Trade approvals</value></data>
+  <data name="Lane8" xml:space="preserve"><value>Approval requests</value></data>
+  <data name="LaneHelp1" xml:space="preserve"><value>Submitted checklist runs waiting on your review. Clean runs can be acknowledged together; a run with a failed item is reviewed on its own page.</value></data>
+  <data name="LaneHelp2" xml:space="preserve"><value>Completed tasks in categories that need verification.</value></data>
+  <data name="LaneHelp3" xml:space="preserve"><value>Records submitted for your review.</value></data>
+  <data name="LaneHelp4" xml:space="preserve"><value>Completed work orders you can close.</value></data>
+  <data name="LaneHelp5" xml:space="preserve"><value>Training hours to review and assessment attempts to grade.</value></data>
+  <data name="LaneHelp6" xml:space="preserve"><value>Finalized shift logs to read.</value></data>
+  <data name="LaneHelp7" xml:space="preserve"><value>Shift trades waiting for your approval.</value></data>
+  <data name="LaneHelp8" xml:space="preserve"><value>Approval steps waiting on you.</value></data>
+  <data name="ManageSeats" xml:space="preserve"><value>Manage Workforce Pro seats</value></data>
+  <data name="MyReviews" xml:space="preserve"><value>My reviews</value></data>
+  <data name="MyReviewsSubtitle" xml:space="preserve"><value>Everything waiting on your review or approval, each linked to the page where it is handled.</value></data>
+  <data name="NoDueDate" xml:space="preserve"><value>No due date</value></data>
+  <data name="NoLanes" xml:space="preserve"><value>Nothing is waiting on your review.</value></data>
+  <data name="Note" xml:space="preserve"><value>Comment</value></data>
+  <data name="NoteHelp" xml:space="preserve"><value>Optional when you acknowledge or approve; required to return the run. The submitter sees it.</value></data>
+  <data name="NothingAcknowledged" xml:space="preserve"><value>No run was acknowledged: runs with a failed item, and runs you may not review, are skipped.</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Overdue" xml:space="preserve"><value>Overdue</value></data>
+  <data name="PanelTitle" xml:space="preserve"><value>Supervisor review</value></data>
+  <data name="Policy0" xml:space="preserve"><value>No review</value></data>
+  <data name="Policy1" xml:space="preserve"><value>Runs with a failed item</value></data>
+  <data name="Policy2" xml:space="preserve"><value>Every run</value></data>
+  <data name="PolicyHelp" xml:space="preserve"><value>Workforce Pro supervisor review: choose which submitted runs a supervisor reviews and who reviews them. A change applies to runs submitted afterwards; it does not need the checklist to be published again.</value></data>
+  <data name="PolicyLabel" xml:space="preserve"><value>Review</value></data>
+  <data name="PolicyReadOnly" xml:space="preserve"><value>Changing the review policy needs Workforce Pro and your own Workforce Pro seat.</value></data>
+  <data name="PolicySaved" xml:space="preserve"><value>Review policy saved.</value></data>
+  <data name="PolicyTitle" xml:space="preserve"><value>Review policy</value></data>
+  <data name="ProtectedNote" xml:space="preserve"><value>Protected</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Workforce Pro has lapsed: supervisor review is read-only. Reviews can still be opened and read; nothing can be reviewed or changed.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Workforce Pro required.</value></data>
+  <data name="Redacted" xml:space="preserve"><value>Comments are protected: unlock protected data to read them.</value></data>
+  <data name="Return" xml:space="preserve"><value>Return for correction</value></data>
+  <data name="ReviewRecorded" xml:space="preserve"><value>Review recorded.</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Reviewed by</value></data>
+  <data name="Reviewer" xml:space="preserve"><value>Reviewer</value></data>
+  <data name="ReviewerChoose" xml:space="preserve"><value>Choose a reviewer</value></data>
+  <data name="ReviewerGroups" xml:space="preserve"><value>Group admins</value></data>
+  <data name="ReviewerKind1" xml:space="preserve"><value>Role: {0}</value></data>
+  <data name="ReviewerKind2" xml:space="preserve"><value>Admins of {0}</value></data>
+  <data name="ReviewerKind3" xml:space="preserve"><value>{0}</value></data>
+  <data name="ReviewerKind4" xml:space="preserve"><value>Crew lead: {0}</value></data>
+  <data name="ReviewerPeople" xml:space="preserve"><value>People</value></data>
+  <data name="ReviewerRoles" xml:space="preserve"><value>Roles</value></data>
+  <data name="ReviewerUnavailable" xml:space="preserve"><value>No longer available</value></data>
+  <data name="RunReturned" xml:space="preserve"><value>Run returned for correction. The submitter has been told.</value></data>
+  <data name="SavePolicy" xml:space="preserve"><value>Save review policy</value></data>
+  <data name="SeatMissing" xml:space="preserve"><value>You do not hold a Workforce Pro seat, so checklist reviews and task verification are not shown here. Ask an administrator to switch Workforce Pro on for you.</value></data>
+  <data name="SeatNeeded" xml:space="preserve"><value>Reviewing needs your own Workforce Pro seat.</value></data>
+  <data name="SelectRow" xml:space="preserve"><value>Select {0}</value></data>
+  <data name="SeparationNote" xml:space="preserve"><value>You submitted this run, so someone else reviews it.</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Show all</value></data>
+  <data name="ShowAllGrading" xml:space="preserve"><value>Show all assessments to grade</value></data>
+  <data name="ShowAllTrainingHours" xml:space="preserve"><value>Show all training hours</value></data>
+  <data name="ShowingFirst" xml:space="preserve"><value>Showing {0} of {1}.</value></data>
+  <data name="SignatureLabel" xml:space="preserve"><value>Approval signature</value></data>
+  <data name="SignatureLevel0" xml:space="preserve"><value>None</value></data>
+  <data name="SignatureLevel1" xml:space="preserve"><value>Attest (L1)</value></data>
+  <data name="SignatureLevel2" xml:space="preserve"><value>Step-up (L2)</value></data>
+  <data name="SignatureReference" xml:space="preserve"><value>Signature</value></data>
+  <data name="StartCorrection" xml:space="preserve"><value>Start correction run</value></data>
+  <data name="StartCorrectionHelp" xml:space="preserve"><value>This run was returned for correction. Start a correction run: it opens with your answers filled in, and the two runs stay linked. This run and its answers do not change.</value></data>
+  <data name="State1" xml:space="preserve"><value>Waiting for review</value></data>
+  <data name="State2" xml:space="preserve"><value>Acknowledged</value></data>
+  <data name="State3" xml:space="preserve"><value>Returned for correction</value></data>
+  <data name="State4" xml:space="preserve"><value>Approved</value></data>
+  <data name="System" xml:space="preserve"><value>Resgrid</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Review history</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>See the Workforce Pro add-on</value></data>
+  <data name="ViewRun" xml:space="preserve"><value>Open run</value></data>
+  <data name="WorkforceProHelp" xml:space="preserve"><value>Supervisor review is part of the Workforce Pro add-on.</value></data>
+  <data name="NotifyChecklistFallback" xml:space="preserve"><value>Checklist</value></data>
+  <data name="NotifyOverdueTitle" xml:space="preserve"><value>Checklist review overdue: {0}</value></data>
+  <data name="NotifyRequestedTitle" xml:space="preserve"><value>Checklist run to review: {0}</value></data>
+  <data name="NotifyReturnedTitle" xml:space="preserve"><value>Checklist run returned for correction: {0}</value></data>
+  <data name="ErrorChecklistNotFound" xml:space="preserve"><value>The checklist could not be found.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Someone changed this review. Reload and try again.</value></data>
+  <data name="ErrorCorrectionUnavailable" xml:space="preserve"><value>The correction run could not be started. The checklist may have been retired.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>The request could not be completed.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Some of the values are not valid.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>You are not an active member of this department.</value></data>
+  <data name="ErrorNoteRequired" xml:space="preserve"><value>A comment is required to return a run.</value></data>
+  <data name="ErrorNothingSelected" xml:space="preserve"><value>Select at least one run.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>You are not a reviewer for this.</value></data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve"><value>Unlock protected data to save a comment.</value></data>
+  <data name="ErrorReviewClosed" xml:space="preserve"><value>This run has already been reviewed.</value></data>
+  <data name="ErrorReviewNotFound" xml:space="preserve"><value>The review could not be found.</value></data>
+  <data name="ErrorReviewNotReturned" xml:space="preserve"><value>This run was not returned for correction.</value></data>
+  <data name="ErrorReviewerNotFound" xml:space="preserve"><value>Choose a reviewer from this department.</value></data>
+  <data name="ErrorReviewerNotSupported" xml:space="preserve"><value>Crew lead reviewers are not available yet.</value></data>
+  <data name="ErrorReviewsUnavailable" xml:space="preserve"><value>Supervisor review is not available.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>This needs your own Workforce Pro seat.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>You submitted this run, so someone else must review it.</value></data>
+  <data name="ErrorSignatureInvalid" xml:space="preserve"><value>The signature does not match this review.</value></data>
+  <data name="ErrorSignatureRequired" xml:space="preserve"><value>This checklist needs an approval signature: sign before approving.</value></data>
+  <data name="ErrorSignatureUnavailable" xml:space="preserve"><value>Approval signatures are not available yet.</value></data>
+  <data name="ErrorSubmitterOnly" xml:space="preserve"><value>Only the member who submitted the run can start its correction.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>The comment is too long.</value></data>
+  <data name="ErrorTooMany" xml:space="preserve"><value>Select at most 200 runs at a time.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Workforce Pro is required for this.</value></data>
+  <data name="ApprovalStatement" xml:space="preserve">
+    <value>I reviewed this checklist run and approve it as submitted.</value>
+  </data>
+  <data name="ApprovalSignatureAttestHelp" xml:space="preserve">
+    <value>Approving signs the review with your account.</value>
+  </data>
+  <data name="ApprovalSignatureStepUpHelp" xml:space="preserve">
+    <value>You will be asked to verify your identity before the approval is signed.</value>
+  </data>
+  <data name="SignAndApprove" xml:space="preserve">
+    <value>Sign and approve</value>
+  </data>
+  <data name="ErrorSignatureStepUpRequired" xml:space="preserve">
+    <value>Verify your identity again to sign this approval.</value>
+  </data>
+  <data name="ErrorSignatureRefused" xml:space="preserve">
+    <value>The signature could not be recorded. Try again.</value>
+  </data>
+</root>

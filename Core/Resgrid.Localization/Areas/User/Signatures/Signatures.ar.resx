@@ -1266,4 +1266,84 @@
     <value>قبله المُرسِل</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SealTrustTitle" xml:space="preserve">
+    <value>الوثوق بأختام مستندات Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustIntro" xml:space="preserve">
+    <value>تختم Resgrid المستندات التي توقّعها بشهادتها الخاصة. يعرض Adobe Acrobat وReader عبارة «صلاحية التوقيع غير معروفة» لهذه الأختام إلى أن تثق بتلك الشهادة. ثق بها مرة واحدة وسيظهر كل مستند يختمه هذا الموقع على أنه صالح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustNotConfigured" xml:space="preserve">
+    <value>لم يتم إعداد ختم المستندات على هذا الموقع بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustCertificateHeading" xml:space="preserve">
+    <value>شهادة الختم الخاصة بهذا الموقع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustName" xml:space="preserve">
+    <value>الاسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustIssuer" xml:space="preserve">
+    <value>صادرة عن</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustValidFrom" xml:space="preserve">
+    <value>صالحة من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustValidUntil" xml:space="preserve">
+    <value>صالحة حتى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustFingerprint" xml:space="preserve">
+    <value>بصمة SHA-256</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustDownload" xml:space="preserve">
+    <value>تنزيل الشهادة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStepsHeading" xml:space="preserve">
+    <value>الوثوق بها في Adobe Acrobat أو Reader</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep1" xml:space="preserve">
+    <value>نزّل الشهادة باستخدام الزر أعلاه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep2" xml:space="preserve">
+    <value>في Acrobat أو Reader، افتح تحرير &gt; التفضيلات (على Mac: Acrobat &gt; الإعدادات)، واختر التوقيعات، ثم اختر المزيد بجوار الهويات والشهادات الموثوقة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep3" xml:space="preserve">
+    <value>اختر الشهادات الموثوقة، ثم استيراد، وانتقل إلى الملف الذي نزّلته، ثم اختر استيراد مرة أخرى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep4" xml:space="preserve">
+    <value>حدد الشهادة المستوردة، وافتح تفاصيل الشهادة، وتحقق من أن ملخص SHA-256 الخاص بها يطابق البصمة الظاهرة في هذه الصفحة (مع تجاهل المسافات والنقطتين). توقّف إذا لم يتطابقا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep5" xml:space="preserve">
+    <value>مع بقاء الشهادة محددة، اختر تحرير الثقة، وحدد «استخدام هذه الشهادة كجذر موثوق» و«المستندات أو البيانات الموقّعة»، واترك الخيارات الأخرى دون تحديد، ثم اختر موافق.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep6" xml:space="preserve">
+    <value>أغلق المستند المختوم ثم أعد فتحه. ستعرض لوحة التوقيعات الآن الختم على أنه صالح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustScope" xml:space="preserve">
+    <value>تحتفظ Adobe بقائمتها الخاصة من الشهادات الموثوقة، لذا لا حاجة إلى تثبيت أي شيء في Windows أو macOS أو المتصفح. تختم كل منطقة من مناطق Resgrid بشهادتها الخاصة: لمستند من منطقة أخرى، اتبع هذه الخطوات على موقع تلك المنطقة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustMeaning" xml:space="preserve">
+    <value>يدل الختم الصالح على أن Resgrid أصدرت المستند وأنه لم يتغير منذ ختمه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustLink" xml:space="preserve">
+    <value>الوثوق بأختام Resgrid في Adobe Acrobat</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

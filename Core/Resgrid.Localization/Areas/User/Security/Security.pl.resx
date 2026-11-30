@@ -3530,4 +3530,91 @@
   <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
     <value>Zarejestrowano serwis egzemplarza</value>
   </data>
+  <data name="AuditLogTypeDepartmentTaskCategoryChanged" xml:space="preserve">
+    <value>Zmieniono kategorię zadania</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReassigned" xml:space="preserve">
+    <value>Ponownie przydzielono zadanie</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskCancelledByManager" xml:space="preserve">
+    <value>Zadanie anulowane przez kierownika</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReopened" xml:space="preserve">
+    <value>Ponownie otwarto zadanie</value>
+  </data>
+  <data name="AuditLogTypeWorkforceProStateChanged" xml:space="preserve">
+    <value>Zmieniono stan Workforce Pro</value>
+  </data>
+  <data name="PermWorkforceProSectionHeader" xml:space="preserve">
+    <value>Workforce Pro</value>
+  </data>
+  <data name="PermWorkforceProSectionNote" xml:space="preserve">
+    <value>Te uprawnienia obowiązują tylko wtedy, gdy dodatek Workforce Pro działu jest aktywny, a członek potrzebuje też miejsca Workforce Pro.</value>
+  </data>
+  <data name="PermRecordsManageTasksLabel" xml:space="preserve">
+    <value>Zarządzanie zadaniami</value>
+  </data>
+  <data name="PermRecordsManageTasksNote" xml:space="preserve">
+    <value>Tworzenie zadań dla innych, ponowne przydzielanie, anulowanie lub ponowne otwieranie zadań innych, weryfikowanie ukończonych zadań i prowadzenie tablicy zadań (Workforce Pro; członek potrzebuje też miejsca Workforce Pro). Bez tego uprawnienia członkowie tworzą zadania dla siebie i wykonują przydzielone im zadania.</value>
+  </data>
+  <data name="AuditLogsDateFromLabel" xml:space="preserve">
+    <value>Od</value>
+  </data>
+  <data name="AuditLogsDateToLabel" xml:space="preserve">
+    <value>Do</value>
+  </data>
+  <data name="AuditLogsExportCsv" xml:space="preserve">
+    <value>Eksportuj CSV</value>
+  </data>
+  <data name="AuditLogsFilterHelp" xml:space="preserve">
+    <value>Filtruj według typu audytu i daty (czas działu). Eksportuj CSV pobiera do 50 000 pasujących wpisów, od najnowszych.</value>
+  </data>
+  <data name="AuditLogsColumnId" xml:space="preserve">
+    <value>ID audytu</value>
+  </data>
+  <data name="AuditLogsColumnTimestampUtc" xml:space="preserve">
+    <value>Znacznik czasu (UTC)</value>
+  </data>
+  <data name="AuditLogsColumnUserId" xml:space="preserve">
+    <value>ID użytkownika</value>
+  </data>
+  <data name="AuditLogsColumnTargetUserId" xml:space="preserve">
+    <value>ID użytkownika, którego dotyczy</value>
+  </data>
+  <data name="AuditLogsColumnIpAddress" xml:space="preserve">
+    <value>Adres IP</value>
+  </data>
+  <data name="AuditLogsColumnData" xml:space="preserve">
+    <value>Dane</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewPolicyChanged" xml:space="preserve">
+    <value>Zmieniono zasady przeglądu listy kontrolnej</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewApproved" xml:space="preserve">
+    <value>Zatwierdzono wykonanie listy kontrolnej</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewReturned" xml:space="preserve">
+    <value>Zwrócono wykonanie listy kontrolnej do poprawy</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewsBatchAcknowledged" xml:space="preserve">
+    <value>Potwierdzono wykonania list kontrolnych</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskRecurrenceChanged" xml:space="preserve">
+    <value>Zmieniono zadanie cykliczne</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskPromoted" xml:space="preserve">
+    <value>Zadanie przekształcone w zlecenie pracy</value>
+  </data>
+  <data name="AuditLogTypeShiftLogAnchorChanged" xml:space="preserve">
+    <value>Zmieniono harmonogram dziennika zmiany</value>
+  </data>
+  <data name="AuditLogTypeShiftLogFinalized" xml:space="preserve">
+    <value>Sfinalizowano dziennik zmiany</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReopened" xml:space="preserve">
+    <value>Ponownie otwarto dziennik zmiany</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
+    <value>Sprawdzono dziennik zmiany</value>
+  </data>
 </root>

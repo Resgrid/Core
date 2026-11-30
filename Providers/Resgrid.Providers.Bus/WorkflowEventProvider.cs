@@ -186,6 +186,14 @@ namespace Resgrid.Providers.Bus
 			_eventAggregator.AddListener<LmsSponsorshipWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 			_eventAggregator.AddListener<MutualAidCountersignWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 			_eventAggregator.AddListener<RecordDeploymentPartnerWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// Workforce Pro (shifts plan §12.2): F12 task_event (307-311) and F15 workforce_pro_admin (312-315). Produced with SendMessage
+			// after the change is stored; ids, category names, states, dates and counts only (never task text).
+			_eventAggregator.AddListener<DepartmentTaskWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			_eventAggregator.AddListener<WorkforceProAdminWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// SM11 F13 checklist_review (316-320), same rules.
+			_eventAggregator.AddListener<ChecklistReviewWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// SM12 F14 shift_log_event (321-323), same rules.
+			_eventAggregator.AddListener<ShiftLogWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 
 			// Records (RMS) lifecycle triggers 100-107 arrive through the DomainEventOutbox dispatcher (post-commit in
 			// the producing process, or worker command 40's sweep), never straight from the Records transaction
@@ -371,8 +379,20 @@ namespace Resgrid.Providers.Bus
 						EnqueuedOn       = DateTime.UtcNow
 					};
 
-					if (!await _outboundQueueProvider.EnqueueWorkflow(queueItem) && envelope != null)
-						throw new InvalidOperationException("Workflow queue did not accept the event run.");
+					if (envelope != null)
+					{
+						if (!await _outboundQueueProvider.EnqueueWorkflow(queueItem))
+							throw new InvalidOperationException("Workflow queue did not accept the event run.");
+					}
+					else if (!await TryEnqueueEnvelopeFreeAsync(queueItem))
+					{
+						// An in-process event has no durable dispatcher to retry it and nothing re-enqueues a Pending run without an envelope: the run is
+						// closed as Failed (visible in run history and health) instead of sitting Pending forever. The other workflows still run.
+						// The send outcome is not known (a publish can fail after the broker took the message), so the close only applies while the run
+						// is still Pending, and a worker that does receive the message may still claim it (WorkflowRunErrors.Unqueued).
+						await FailUnqueuedRunAsync(runRepository, run);
+						continue;
+					}
 
 					// Increment free-plan daily counter after each successful enqueue
 					if (isFreePlan)
@@ -383,6 +403,43 @@ namespace Resgrid.Providers.Bus
 			{
 				if (envelope != null) throw; // The durable dispatcher owns retries and value-free failure recording.
 				Framework.Logging.LogException(ex);
+			}
+		}
+
+		/// <summary>The message <see cref="FailUnqueuedRunAsync"/> records on a run the queue refused (<see cref="WorkflowRunErrors.Unqueued"/>).</summary>
+		public const string UnqueuedRunError = WorkflowRunErrors.Unqueued;
+
+		/// <summary>Enqueues a run of an in-process (envelope-free) event: false when the queue refused it or the send threw (logged).</summary>
+		private static async Task<bool> TryEnqueueEnvelopeFreeAsync(WorkflowQueueItem queueItem)
+		{
+			try
+			{
+				return await _outboundQueueProvider.EnqueueWorkflow(queueItem);
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, $"Workflow run {queueItem.WorkflowRunId} could not be queued.");
+				return false;
+			}
+		}
+
+		/// <summary>
+		/// Moves an inserted run whose enqueue failed to Failed, only while it is still Pending (one conditional update, never the whole row):
+		/// a worker that already claimed it keeps its progress, and a worker that receives the message later may still claim it from Failed
+		/// (<see cref="WorkflowRunErrors.Unqueued"/>). A failed update is logged and leaves the run as it was.
+		/// </summary>
+		private static async Task FailUnqueuedRunAsync(IWorkflowRunRepository runRepository, WorkflowRun run)
+		{
+			try
+			{
+				if (await runRepository.TryFailUnqueuedRunAsync(run.WorkflowRunId, run.DepartmentId, DateTime.UtcNow))
+					Framework.Logging.LogError($"Workflow run {run.WorkflowRunId} for workflow {run.WorkflowId} in department {run.DepartmentId} was not queued; it is recorded as failed.");
+				else
+					Framework.Logging.LogInfo($"Workflow run {run.WorkflowRunId} reported a failed enqueue but is no longer Pending (a worker has it); it is left as it is.");
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, $"Workflow run {run.WorkflowRunId} could not be recorded as failed.");
 			}
 		}
 

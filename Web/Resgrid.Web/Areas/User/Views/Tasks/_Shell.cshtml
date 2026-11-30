@@ -1,0 +1,95 @@
+@using Resgrid.Web.Areas.User.Models
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@*
+    Heading, section strip and banners of the Tasks pages (Workforce Pro SM10a, shifts plan §11.4). ViewData["Title"] heading,
+    ViewData["Subtitle"] optional, ViewData["TaskSection"] the current section (Index, Board, Categories). The sections are POST
+    forms (Shared/_ModuleTabs, POST variant) so a page can be reopened from a request that carries the protected-data grant.
+    Header action "New task" is text only (page heading buttons never carry an icon).
+*@
+@{
+    var shell = ViewData["TaskShell"] as TaskShellView ?? new TaskShellView();
+    var access = shell.Access;
+    var moduleName = localizer["Tasks"].Value;
+    var title = (string)ViewData["Title"] ?? moduleName;
+    var subtitle = (string)ViewData["Subtitle"];
+    var section = (string)ViewData["TaskSection"] ?? "Index";
+    var tabs = new ModuleTabsView { Post = true, FormClass = "task-navigation", Label = moduleName };
+    tabs.Tabs.Add(new ModuleTab(localizer["MyTasks"].Value, "fa-check-square-o", "Tasks", "Reopen", section == "Index") { RouteValues = new Dictionary<string, string> { ["destination"] = "Index" } });
+    // The manager sections open for Manage tasks with the seat while licensed, and read-only after a lapse (D34), as the controller's RequireManagerRead.
+    var canReadManaged = access.HasManagePermission && (access.HoldsSeat || !access.Writable);
+    if (canReadManaged)
+    {
+        tabs.Tabs.Add(new ModuleTab(localizer["Board"].Value, "fa-th-large", "Tasks", "Reopen", section == "Board") { RouteValues = new Dictionary<string, string> { ["destination"] = "Board" } });
+        tabs.Tabs.Add(new ModuleTab(localizer["Recurring"].Value, "fa-repeat", "Tasks", "Reopen", section == "Recurring") { RouteValues = new Dictionary<string, string> { ["destination"] = "Recurring" } });
+        tabs.Tabs.Add(new ModuleTab(localizer["Reports"].Value, "fa-bar-chart", "Tasks", "Reopen", section == "Reports") { RouteValues = new Dictionary<string, string> { ["destination"] = "Reports" } });
+    }
+    if (access.IsDepartmentAdmin)
+    {
+        tabs.Tabs.Add(new ModuleTab(localizer["Categories"].Value, "fa-tags", "Tasks", "Reopen", section == "Categories") { RouteValues = new Dictionary<string, string> { ["destination"] = "Categories" } });
+    }
+    Func<dynamic, Microsoft.AspNetCore.Html.IHtmlContent> headerActions = @<text><a asp-controller="Tasks" asp-action="New" asp-route-area="User" class="btn btn-primary" id="task-new">@localizer["NewTask"]</a></text>;
+    ViewData["HeaderActions"] = access.Writable ? headerActions : null;
+}
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            @if (title == moduleName)
+            {
+                <li class="active"><strong>@moduleName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="Tasks" asp-action="Index" asp-route-area="User">@moduleName</a></li>
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <small class="text-muted">@subtitle</small>
+        }
+    </div>
+    @await Html.PartialAsync("_WorkspaceHeaderActions")
+    <div class="col-sm-12 rgw-module-navigation">
+        @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
+    </div>
+</div>
+@if (access.ReadOnly)
+{
+    <div class="alert alert-warning m-t-sm" role="status" id="tasks-read-only">
+        <strong><i class="fa fa-lock" aria-hidden="true"></i> @localizer["ReadOnlyTitle"]</strong>
+        @localizer["ReadOnly"]
+        @if (access.IsDepartmentAdmin)
+        {
+            <a asp-controller="WorkforceProBilling" asp-action="Index" asp-route-area="User">@localizer["ViewAddon"]</a>
+        }
+    </div>
+}
+else if (shell.GraceEndsUtc.HasValue)
+{
+    <div class="alert alert-warning m-t-sm" role="status" id="tasks-grace">
+        <i class="fa fa-credit-card" aria-hidden="true"></i>
+        @string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["Grace"].Value, shell.GraceEndsUtc.Value.ToString("D", System.Globalization.CultureInfo.CurrentCulture))
+        <a asp-controller="WorkforceProBilling" asp-action="Index" asp-route-area="User">@localizer["ViewAddon"]</a>
+    </div>
+}
+@if (shell.SeatMissing)
+{
+    <div class="alert alert-info m-t-sm" role="status" id="tasks-seat-missing">
+        <i class="fa fa-id-badge" aria-hidden="true"></i> @localizer["SeatMissing"]
+        @if (access.IsDepartmentAdmin)
+        {
+            <a asp-controller="WorkforceProSeats" asp-action="Index" asp-route-area="User">@localizer["ManageSeats"]</a>
+        }
+    </div>
+}
+@if (!string.IsNullOrEmpty(shell.Message))
+{
+    <div class="alert alert-success m-t-sm" role="status"><i class="fa fa-check" aria-hidden="true"></i> @shell.Message</div>
+}
+@if (!string.IsNullOrEmpty(shell.Error))
+{
+    <div class="alert alert-danger m-t-sm" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @shell.Error</div>
+}

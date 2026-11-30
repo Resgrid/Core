@@ -1,0 +1,125 @@
+@model Resgrid.Web.Areas.User.Models.Tasks.TaskIndexView
+@using Resgrid.Web.Areas.User.Models.Tasks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Tasks.Tasks> localizer
+@{
+    var time = DepartmentTime.From(ViewData);
+    ViewBag.Title = "Resgrid | " + localizer["Tasks"];
+    ViewData["Title"] = localizer["Tasks"].Value;
+    ViewData["TaskSection"] = "Index";
+    ViewData["Subtitle"] = localizer["MyTasksSubtitle"].Value;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="lane-mine">
+        <div class="ibox-title"><h3 class="h5"><i class="fa fa-user" aria-hidden="true"></i> @localizer["LaneMine"] <span class="badge">@Model.Mine.Total</span></h3></div>
+        <div class="ibox-content">
+            @if (Model.Mine.Items.Count == 0)
+            {
+                <p class="text-muted">@localizer["EmptyMine"]</p>
+            }
+            else
+            {
+                @await Html.PartialAsync("_TaskTable", new TaskTableView { Items = Model.Mine.Items, Caption = localizer["LaneMine"].Value, ShowOwner = false })
+                @if (Model.Mine.Total > Model.Mine.Items.Count)
+                {
+                    <p class="text-muted">@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["ShowingFirst"].Value, Model.Mine.Items.Count, Model.Mine.Total)</p>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="lane-audiences">
+        <div class="ibox-title"><h3 class="h5"><i class="fa fa-users" aria-hidden="true"></i> @localizer["LaneMyAudiences"] <span class="badge">@Model.Audiences.Total</span></h3></div>
+        <div class="ibox-content">
+            <p class="text-muted">@localizer["LaneMyAudiencesHelp"]</p>
+            @if (Model.Audiences.Items.Count == 0)
+            {
+                <p class="text-muted">@localizer["EmptyMyAudiences"]</p>
+            }
+            else
+            {
+                @await Html.PartialAsync("_TaskTable", new TaskTableView { Items = Model.Audiences.Items, Caption = localizer["LaneMyAudiences"].Value, ShowOwner = false, ClaimButtons = Model.CanWrite })
+                @if (Model.Audiences.Total > Model.Audiences.Items.Count)
+                {
+                    <p class="text-muted">@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["ShowingFirst"].Value, Model.Audiences.Items.Count, Model.Audiences.Total)</p>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="lane-created">
+        <div class="ibox-title"><h3 class="h5"><i class="fa fa-paper-plane-o" aria-hidden="true"></i> @localizer["LaneCreatedByMe"] <span class="badge">@Model.Created.Total</span></h3></div>
+        <div class="ibox-content">
+            @if (Model.Created.Items.Count == 0)
+            {
+                <p class="text-muted">@localizer["EmptyCreatedByMe"]</p>
+            }
+            else
+            {
+                @await Html.PartialAsync("_TaskTable", new TaskTableView { Items = Model.Created.Items, Caption = localizer["LaneCreatedByMe"].Value })
+                @if (Model.Created.Total > Model.Created.Items.Count)
+                {
+                    <p class="text-muted">@string.Format(System.Globalization.CultureInfo.CurrentCulture, localizer["ShowingFirst"].Value, Model.Created.Items.Count, Model.Created.Total)</p>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="lane-record-work">
+        <div class="ibox-title"><h3 class="h5"><i class="fa fa-folder-open-o" aria-hidden="true"></i> @localizer["LaneRecordWork"] <span class="badge">@Model.RecordWork.Count</span></h3></div>
+        <div class="ibox-content">
+            <p class="text-muted">@localizer["LaneRecordWorkHelp"]</p>
+            @if (Model.RecordWork.Count == 0)
+            {
+                <p class="text-muted">@localizer["EmptyRecordWork"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table">
+                        <caption class="sr-only">@localizer["LaneRecordWork"]</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">@localizer["ColRecord"]</th>
+                                <th scope="col">@localizer["ColPurpose"]</th>
+                                <th scope="col">@localizer["ColState"]</th>
+                                <th scope="col">@localizer["ColDue"]</th>
+                                <th scope="col"><span class="sr-only">@localizer["ColActions"]</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var work in Model.RecordWork)
+                            {
+                                var overdue = work.DueOn.HasValue && work.DueOn.Value <= DateTime.UtcNow;
+                                var purpose = localizer["Purpose." + (work.Purpose ?? string.Empty).Trim().ToLowerInvariant()];
+                                <tr class="@(overdue ? "danger" : null)">
+                                    <td>@(string.IsNullOrWhiteSpace(work.Label) ? work.RecordId : work.Label)</td>
+                                    <td>@(purpose.ResourceNotFound ? work.Purpose : purpose.Value)</td>
+                                    <td>
+                                        <span class="label @(work.State == 2 ? "label-primary" : "label-info")">@localizer[work.State == 2 ? "RecordState2" : "RecordState1"]</span>
+                                        @if (overdue) { <span class="label label-danger"><i class="fa fa-clock-o" aria-hidden="true"></i> @localizer["Overdue"]</span> }
+                                    </td>
+                                    <td>@(work.DueOn.HasValue ? time.Format(work.DueOn) : localizer["NoDueDate"].Value)</td>
+                                    <td class="rgw-row-actions">
+                                        @if (!string.IsNullOrWhiteSpace(work.RecordId))
+                                        {
+                                            <a asp-controller="Records" asp-action="Details" asp-route-id="@work.RecordId" asp-route-area="User" class="btn btn-white btn-xs"><i class="fa fa-external-link" aria-hidden="true"></i> @localizer["OpenRecord"]</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}
+@section Scripts { @await Html.PartialAsync("_Scripts") }

@@ -4124,4 +4124,97 @@
   <data name="W.equipment.due.Incomplete" xml:space="preserve">
     <value>Einige Klassen haben zu viele Anlagen, um sie hier zu zählen. Öffnen Sie die vollständige Fälligkeitsliste.</value>
   </data>
+  <data name="W.tasks.mine.Title" xml:space="preserve">
+    <value>Meine Aufgaben</value>
+  </data>
+  <data name="W.tasks.mine.Description" xml:space="preserve">
+    <value>Ihre offenen Workforce-Pro-Aufgaben, Ihnen zugewiesen oder in Ihren Rollen, Gruppen und Einheiten wartend, überfällige zuerst.</value>
+  </data>
+  <data name="W.tasks.mine.Empty" xml:space="preserve">
+    <value>Keine offene Aufgabe für Sie.</value>
+  </data>
+  <data name="W.tasks.mine.OpenTasks" xml:space="preserve">
+    <value>Meine Aufgaben öffnen</value>
+  </data>
+  <data name="W.tasks.mine.Untitled" xml:space="preserve">
+    <value>Aufgabe ohne Titel</value>
+  </data>
+  <data name="W.tasks.mine.State1" xml:space="preserve">
+    <value>Offen</value>
+  </data>
+  <data name="W.tasks.mine.State2" xml:space="preserve">
+    <value>In Bearbeitung</value>
+  </data>
+  <data name="W.tasks.mine.State3" xml:space="preserve">
+    <value>Blockiert</value>
+  </data>
+  <data name="W.tasks.mine.State4" xml:space="preserve">
+    <value>Erledigt, wartet auf Prüfung</value>
+  </data>
+  <data name="W.tasks.mine.State5" xml:space="preserve">
+    <value>Geprüft</value>
+  </data>
+  <data name="W.tasks.mine.State6" xml:space="preserve">
+    <value>Abgebrochen</value>
+  </data>
+  <data name="W.tasks.mine.Priority3" xml:space="preserve">
+    <value>Hohe Priorität</value>
+  </data>
+  <data name="W.tasks.mine.Priority4" xml:space="preserve">
+    <value>Dringend</value>
+  </data>
+  <data name="W.tasks.mine.Unclaimed" xml:space="preserve">
+    <value>Nicht übernommen</value>
+  </data>
+  <data name="W.tasks.mine.OverdueOn" xml:space="preserve">
+    <value>Überfällig seit {0}</value>
+  </data>
+  <data name="W.tasks.mine.DueOn" xml:space="preserve">
+    <value>Fällig {0}</value>
+  </data>
+  <data name="W.tasks.mine.ReadOnly" xml:space="preserve">
+    <value>Schreibgeschützt: Workforce Pro ist abgelaufen</value>
+  </data>
+  <data name="W.tasks.mine.SeeAll" xml:space="preserve">
+    <value>Alle meine Aufgaben ansehen</value>
+  </data>
+  <data name="W.tasks.overdue.Title" xml:space="preserve">
+    <value>Aufgabenübersicht</value>
+  </data>
+  <data name="W.tasks.overdue.Description" xml:space="preserve">
+    <value>Überfällige, blockierte und herrenlose Aufgaben der ganzen Organisation sowie solche, die auf Prüfung warten. Für Aufgabenverantwortliche.</value>
+  </data>
+  <data name="W.tasks.overdue.ReadOnly" xml:space="preserve">
+    <value>Workforce Pro ist abgelaufen: Die Aufgabenübersicht ist nicht verfügbar.</value>
+  </data>
+  <data name="W.tasks.overdue.SeatMissing" xml:space="preserve">
+    <value>Für die Aufgabenübersicht brauchen Sie einen Workforce-Pro-Platz.</value>
+  </data>
+  <data name="W.tasks.overdue.NotManager" xml:space="preserve">
+    <value>Die Aufgabenübersicht ist für Aufgabenverantwortliche.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenTasks" xml:space="preserve">
+    <value>Meine Aufgaben öffnen</value>
+  </data>
+  <data name="W.tasks.overdue.Empty" xml:space="preserve">
+    <value>Keine offene Aufgabe in der Organisation.</value>
+  </data>
+  <data name="W.tasks.overdue.OpenBoard" xml:space="preserve">
+    <value>Aufgabenübersicht öffnen</value>
+  </data>
+  <data name="W.tasks.overdue.Overdue" xml:space="preserve">
+    <value>Überfällig</value>
+  </data>
+  <data name="W.tasks.overdue.Blocked" xml:space="preserve">
+    <value>Blockiert</value>
+  </data>
+  <data name="W.tasks.overdue.NeedsOwner" xml:space="preserve">
+    <value>Ohne verantwortliche Person</value>
+  </data>
+  <data name="W.tasks.overdue.AwaitingVerification" xml:space="preserve">
+    <value>Warten auf Prüfung</value>
+  </data>
+  <data name="W.tasks.overdue.OpenCount" xml:space="preserve">
+    <value>{0} offen insgesamt</value>
+  </data>
 </root>

@@ -10631,4 +10631,136 @@
   <data name="RuleNext.watch-without-watcher" xml:space="preserve">
     <value>Apri la sorveglianza e assegna un sorvegliante, oppure annullala se non serve più.</value>
   </data>
+  <data name="Permission.ManageTasks" xml:space="preserve">
+    <value>Gestire le attività</value>
+  </data>
+  <data name="PermissionHelp.ManageTasks" xml:space="preserve">
+    <value>Chi può creare attività per altri, riassegnare, annullare o riaprire attività altrui, verificare le attività completate e gestire la bacheca delle attività (Workforce Pro; il membro ha anche bisogno di un posto Workforce Pro). Senza impostazione, gli amministratori del dipartimento e dei gruppi. I membri creano attività per sé stessi e completano quelle loro assegnate anche senza questo permesso.</value>
+  </data>
+  <data name="Feature.tasks" xml:space="preserve">
+    <value>Attività</value>
+  </data>
+  <data name="FeaturePurpose.tasks" xml:space="preserve">
+    <value>Assegna al lavoro di follow-up un responsabile e una scadenza e seguilo fino al completamento.</value>
+  </data>
+  <data name="FeatureSetup.tasks" xml:space="preserve">
+    <value>Attiva Workforce.Tasks, poi crea un’attività per te o per un ruolo.</value>
+  </data>
+  <data name="Feature.task-board" xml:space="preserve">
+    <value>Bacheca attività</value>
+  </data>
+  <data name="FeaturePurpose.task-board" xml:space="preserve">
+    <value>Visualizza in un unico posto le attività aperte, scadute, bloccate e senza responsabile, e riassegnale o annullale in blocco.</value>
+  </data>
+  <data name="FeatureSetup.task-board" xml:space="preserve">
+    <value>Assegna ai tuoi ufficiali «Gestisci attività» e un posto Workforce Pro, poi apri la bacheca.</value>
+  </data>
+  <data name="Feature.task-categories" xml:space="preserve">
+    <value>Categorie di attività</value>
+  </data>
+  <data name="FeaturePurpose.task-categories" xml:space="preserve">
+    <value>Stabilisci come si completa ogni tipo di attività: verifica, nota, foto o firma, e chi viene avvisato in caso di ritardo.</value>
+  </data>
+  <data name="FeatureSetup.task-categories" xml:space="preserve">
+    <value>Rivedi le quattro categorie iniziali e attiva la verifica per le azioni correttive.</value>
+  </data>
+  <data name="Feature.task-recurring" xml:space="preserve">
+    <value>Attività ricorrenti</value>
+  </data>
+  <data name="FeaturePurpose.task-recurring" xml:space="preserve">
+    <value>Apri la stessa attività secondo una pianificazione o all’inizio di ogni turno, con una settimana di anticipo, senza che nessuno la crei.</value>
+  </data>
+  <data name="FeatureSetup.task-recurring" xml:space="preserve">
+    <value>Crea un’attività ricorrente per un controllo settimanale della stazione e scegli a chi è destinata.</value>
+  </data>
+  <data name="Feature.task-promote-work-order" xml:space="preserve">
+    <value>Trasformare attività in ordini di lavoro</value>
+  </data>
+  <data name="FeaturePurpose.task-promote-work-order" xml:space="preserve">
+    <value>Quando un’attività si rivela una riparazione, spostala nella manutenzione di Readiness Pro con i suoi dettagli e mantieni il collegamento.</value>
+  </data>
+  <data name="FeatureSetup.task-promote-work-order" xml:space="preserve">
+    <value>Con Readiness Pro, apri un’attività dalla bacheca e scegli «Trasforma in ordine di lavoro».</value>
+  </data>
+  <data name="Rule.tasks-overdue-unowned" xml:space="preserve">
+    <value>Attività scadute senza responsabile</value>
+  </data>
+  <data name="RuleWhy.tasks-overdue-unowned" xml:space="preserve">
+    <value>Un’attività scaduta che nessuno ha preso in carico, o il cui responsabile se n’è andato, non verrà completata da sola.</value>
+  </data>
+  <data name="RuleNext.tasks-overdue-unowned" xml:space="preserve">
+    <value>Apri la bacheca, filtra «Serve un responsabile» e riassegnale.</value>
+  </data>
+  <data name="Rule.tasks-corrective-verification" xml:space="preserve">
+    <value>Azioni correttive chiuse senza verifica</value>
+  </data>
+  <data name="RuleWhy.tasks-corrective-verification" xml:space="preserve">
+    <value>Le attività da violazioni di ispezione o controlli falliti usano una categoria senza verifica, quindi nessun altro controlla la correzione.</value>
+  </data>
+  <data name="RuleNext.tasks-corrective-verification" xml:space="preserve">
+    <value>Attiva «Richiede verifica» per queste categorie.</value>
+  </data>
+  <data name="Feature.checklist-review-policy" xml:space="preserve">
+    <value>Criterio di revisione delle checklist</value>
+  </data>
+  <data name="FeaturePurpose.checklist-review-policy" xml:space="preserve">
+    <value>Scegli quali esecuzioni inviate di checklist rivede un supervisore (solo quelle non superate o tutte), chi le rivede, entro quando e se l'approvazione viene firmata.</value>
+  </data>
+  <data name="FeatureSetup.checklist-review-policy" xml:space="preserve">
+    <value>Apri una checklist, imposta il suo criterio di revisione e scegli il ruolo, il gruppo o la persona che revisiona.</value>
+  </data>
+  <data name="Feature.my-reviews" xml:space="preserve">
+    <value>Le mie revisioni</value>
+  </data>
+  <data name="FeaturePurpose.my-reviews" xml:space="preserve">
+    <value>Un'unica casella per tutto ciò che ti aspetta: esecuzioni di checklist, verifica delle attività, revisioni Records, ordini di lavoro da chiudere, formazione da valutare, registri di turno e approvazioni.</value>
+  </data>
+  <data name="FeatureSetup.my-reviews" xml:space="preserve">
+    <value>Assegna ai revisori un posto Workforce Pro, poi apri Le mie revisioni.</value>
+  </data>
+  <data name="Feature.review-batch-acknowledge" xml:space="preserve">
+    <value>Presa visione in blocco</value>
+  </data>
+  <data name="FeaturePurpose.review-batch-acknowledge" xml:space="preserve">
+    <value>Prendi visione di molte esecuzioni senza esiti negativi in una volta; le esecuzioni con un elemento non superato restano sempre per una revisione singola.</value>
+  </data>
+  <data name="FeatureSetup.review-batch-acknowledge" xml:space="preserve">
+    <value>In Le mie revisioni, seleziona le esecuzioni senza esiti negativi e prendine visione insieme.</value>
+  </data>
+  <data name="Feature.checklist-correction-runs" xml:space="preserve">
+    <value>Esecuzioni di correzione</value>
+  </data>
+  <data name="FeaturePurpose.checklist-correction-runs" xml:space="preserve">
+    <value>Restituisci un'esecuzione con un commento perché chi l'ha inviata la corregga in una nuova esecuzione, precompilata e collegata all'originale, che resta esattamente come inviata.</value>
+  </data>
+  <data name="FeatureSetup.checklist-correction-runs" xml:space="preserve">
+    <value>Restituisci un'esecuzione dal suo pannello di revisione; chi l'ha inviata avvia la correzione dall'avviso.</value>
+  </data>
+  <data name="Feature.shift-log-schedules" xml:space="preserve">
+    <value>Pianificazioni dei registri di turno</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-schedules" xml:space="preserve">
+    <value>Apri automaticamente un registro di turno per ogni giorno di turno o per ogni giorno di un gruppo, con la squadra dal turnario.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-schedules" xml:space="preserve">
+    <value>Aggiungi una pianificazione del registro per un turno e un gruppo, o una giornaliera, e attiva Workforce.ShiftLog.</value>
+  </data>
+  <data name="Feature.shift-log-handover" xml:space="preserve">
+    <value>Passaggio di consegne del registro di turno</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-handover" xml:space="preserve">
+    <value>La squadra uscente firma il passaggio di consegne con le attività aperte riportate e la squadra entrante ne prende visione.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-handover" xml:space="preserve">
+    <value>A fine turno, apri il registro, verifica il passaggio di consegne e firmalo.</value>
+  </data>
+  <data name="Feature.shift-log-digest" xml:space="preserve">
+    <value>Riepilogo attività del registro di turno</value>
+  </data>
+  <data name="FeaturePurpose.shift-log-digest" xml:space="preserve">
+    <value>Vedi conteggiati nel registro gli interventi, i cambi di stato delle unità, i controlli, le attività, la formazione e gli ordini di lavoro del turno, congelati alla finalizzazione.</value>
+  </data>
+  <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
+    <value>Apri un registro di turno in corso per vederne il riepilogo; finalizzalo a fine turno.</value>
+  </data>
 </root>

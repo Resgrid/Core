@@ -2125,4 +2125,91 @@
   <data name="AuditLogTypeAssetServiceRecorded" xml:space="preserve">
     <value>تم تسجيل صيانة الأصل</value>
   </data>
+  <data name="AuditLogTypeDepartmentTaskCategoryChanged" xml:space="preserve">
+    <value>تم تغيير فئة المهمة</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReassigned" xml:space="preserve">
+    <value>تمت إعادة إسناد المهمة</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskCancelledByManager" xml:space="preserve">
+    <value>ألغى المسؤول المهمة</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskReopened" xml:space="preserve">
+    <value>تمت إعادة فتح المهمة</value>
+  </data>
+  <data name="AuditLogTypeWorkforceProStateChanged" xml:space="preserve">
+    <value>تم تغيير حالة Workforce Pro</value>
+  </data>
+  <data name="PermWorkforceProSectionHeader" xml:space="preserve">
+    <value>Workforce Pro</value>
+  </data>
+  <data name="PermWorkforceProSectionNote" xml:space="preserve">
+    <value>لا تسري هذه الصلاحيات إلا ما دامت إضافة Workforce Pro للقسم نشطة، ويحتاج العضو أيضًا إلى مقعد Workforce Pro.</value>
+  </data>
+  <data name="PermRecordsManageTasksLabel" xml:space="preserve">
+    <value>إدارة المهام</value>
+  </data>
+  <data name="PermRecordsManageTasksNote" xml:space="preserve">
+    <value>إنشاء مهام للآخرين، وإعادة إسناد مهام الآخرين أو إلغاؤها أو إعادة فتحها، والتحقق من المهام المكتملة، وإدارة لوحة المهام (Workforce Pro؛ يحتاج العضو أيضًا إلى مقعد Workforce Pro). بدون هذه الصلاحية ينشئ الأعضاء مهامًا لأنفسهم وينجزون المهام المسندة إليهم.</value>
+  </data>
+  <data name="AuditLogsDateFromLabel" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="AuditLogsDateToLabel" xml:space="preserve">
+    <value>إلى</value>
+  </data>
+  <data name="AuditLogsExportCsv" xml:space="preserve">
+    <value>تصدير CSV</value>
+  </data>
+  <data name="AuditLogsFilterHelp" xml:space="preserve">
+    <value>صفِّ حسب نوع التدقيق والتاريخ (بتوقيت القسم). ينزّل تصدير CSV ما يصل إلى 50,000 إدخال مطابق للمرشحات، بدءًا بالأحدث.</value>
+  </data>
+  <data name="AuditLogsColumnId" xml:space="preserve">
+    <value>معرّف التدقيق</value>
+  </data>
+  <data name="AuditLogsColumnTimestampUtc" xml:space="preserve">
+    <value>الطابع الزمني (UTC)</value>
+  </data>
+  <data name="AuditLogsColumnUserId" xml:space="preserve">
+    <value>معرّف المستخدم</value>
+  </data>
+  <data name="AuditLogsColumnTargetUserId" xml:space="preserve">
+    <value>معرّف المستخدم المعني</value>
+  </data>
+  <data name="AuditLogsColumnIpAddress" xml:space="preserve">
+    <value>عنوان IP</value>
+  </data>
+  <data name="AuditLogsColumnData" xml:space="preserve">
+    <value>البيانات</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewPolicyChanged" xml:space="preserve">
+    <value>تم تغيير سياسة مراجعة قائمة التحقق</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewApproved" xml:space="preserve">
+    <value>تمت الموافقة على تنفيذ قائمة التحقق</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewReturned" xml:space="preserve">
+    <value>أُعيد تنفيذ قائمة التحقق للتصحيح</value>
+  </data>
+  <data name="AuditLogTypeChecklistReviewsBatchAcknowledged" xml:space="preserve">
+    <value>تم الإقرار بتنفيذات قوائم التحقق</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskRecurrenceChanged" xml:space="preserve">
+    <value>تم تغيير المهمة المتكررة</value>
+  </data>
+  <data name="AuditLogTypeDepartmentTaskPromoted" xml:space="preserve">
+    <value>تمت ترقية المهمة إلى أمر عمل</value>
+  </data>
+  <data name="AuditLogTypeShiftLogAnchorChanged" xml:space="preserve">
+    <value>تم تغيير جدول سجل المناوبة</value>
+  </data>
+  <data name="AuditLogTypeShiftLogFinalized" xml:space="preserve">
+    <value>تم اعتماد سجل المناوبة</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReopened" xml:space="preserve">
+    <value>تمت إعادة فتح سجل المناوبة</value>
+  </data>
+  <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
+    <value>تمت مراجعة سجل المناوبة</value>
+  </data>
 </root>

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ShiftLogs" xml:space="preserve"><value>Ημερολόγια βάρδιας</value></data>
+  <data name="ShiftLog" xml:space="preserve"><value>Ημερολόγιο βάρδιας</value></data>
+  <data name="Logs" xml:space="preserve"><value>Ημερολόγια</value></data>
+  <data name="Anchors" xml:space="preserve"><value>Πρόγραμμα ημερολογίων</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Τα τρέχοντα και πρόσφατα ημερολόγια βάρδιας των πληρωμάτων σας: δραστηριότητα, καταχωρίσεις και παράδοση.</value></data>
+  <data name="AnchorsSubtitle" xml:space="preserve"><value>Πότε ανοίγουν τα ημερολόγια βάρδιας: ένα ημερολόγιο ανά ημέρα βάρδιας ανά ομάδα ή μια ημερήσια ώρα ανά ομάδα.</value></data>
+  <data name="ReadOnlyTitle" xml:space="preserve"><value>Απαιτείται Workforce Pro.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Το Workforce Pro έληξε: τα ημερολόγια βάρδιας είναι μόνο για ανάγνωση. Κάθε ημερολόγιο ανοίγει και διαβάζεται ακόμη· τίποτα δεν προστίθεται ή αλλάζει.</value></data>
+  <data name="ViewAddon" xml:space="preserve"><value>Δείτε το πρόσθετο Workforce Pro</value></data>
+  <data name="Grace" xml:space="preserve"><value>Μια πληρωμή Workforce Pro απέτυχε. Τα ημερολόγια βάρδιας λειτουργούν έως {0} όσο επαναλαμβάνεται η πληρωμή· μετά γίνονται μόνο για ανάγνωση μέχρι να πληρωθεί το πρόσθετο.</value></data>
+  <data name="EmptyLogs" xml:space="preserve"><value>Δεν υπάρχουν ακόμη ημερολόγια βάρδιας. Ένα ημερολόγιο ανοίγει μόνο του όταν ξεκινά η βάρδια.</value></data>
+  <data name="NoAnchors" xml:space="preserve"><value>Δεν έχει οριστεί ακόμη πρόγραμμα ημερολογίων.</value></data>
+  <data name="SetUpAnchors" xml:space="preserve"><value>Ορισμός προγράμματος ημερολογίων</value></data>
+  <data name="Current" xml:space="preserve"><value>Τρέχον</value></data>
+  <data name="Window" xml:space="preserve"><value>Διάστημα βάρδιας</value></data>
+  <data name="Group" xml:space="preserve"><value>Ομάδα</value></data>
+  <data name="Shift" xml:space="preserve"><value>Βάρδια</value></data>
+  <data name="Crew" xml:space="preserve"><value>Πλήρωμα</value></data>
+  <data name="State" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="State1" xml:space="preserve"><value>Ανοιχτό</value></data>
+  <data name="State2" xml:space="preserve"><value>Η παράδοση υπογράφηκε</value></data>
+  <data name="State3" xml:space="preserve"><value>Η παράδοση επιβεβαιώθηκε</value></data>
+  <data name="State4" xml:space="preserve"><value>Οριστικοποιήθηκε</value></data>
+  <data name="Open" xml:space="preserve"><value>Άνοιγμα</value></data>
+  <data name="OpenCurrent" xml:space="preserve"><value>Άνοιγμα του τρέχοντος ημερολογίου</value></data>
+  <data name="Activity" xml:space="preserve"><value>Δραστηριότητα</value></data>
+  <data name="ActivityFrozen" xml:space="preserve"><value>Παγώθηκε όταν οριστικοποιήθηκε το ημερολόγιο.</value></data>
+  <data name="ActivityLive" xml:space="preserve"><value>Υπολογίζεται από τα δεδομένα των λειτουργιών για το διάστημα της βάρδιας· παγώνει όταν οριστικοποιηθεί το ημερολόγιο.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>μη διαθέσιμο</value></data>
+  <data name="SourceCalls" xml:space="preserve"><value>Κλήσεις</value></data>
+  <data name="SourceUnitStatusChanges" xml:space="preserve"><value>Αλλαγές κατάστασης μονάδων</value></data>
+  <data name="SourceUnitsOutOfService" xml:space="preserve"><value>Μονάδες εκτός υπηρεσίας</value></data>
+  <data name="SourceChecklistsDone" xml:space="preserve"><value>Έλεγχοι που έγιναν</value></data>
+  <data name="SourceChecklistsMissed" xml:space="preserve"><value>Έλεγχοι που χάθηκαν</value></data>
+  <data name="SourceTasksDone" xml:space="preserve"><value>Εργασίες που ολοκληρώθηκαν</value></data>
+  <data name="SourceTasksOverdue" xml:space="preserve"><value>Εκπρόθεσμες εργασίες</value></data>
+  <data name="SourceTrainingSessions" xml:space="preserve"><value>Εκπαιδευτικές συνεδρίες</value></data>
+  <data name="SourceInventoryUsage" xml:space="preserve"><value>Απόθεμα που χρησιμοποιήθηκε</value></data>
+  <data name="SourceWorkOrdersOpened" xml:space="preserve"><value>Εντολές εργασίας που ανοίχτηκαν</value></data>
+  <data name="SourceWorkOrdersClosed" xml:space="preserve"><value>Εντολές εργασίας που έκλεισαν</value></data>
+  <data name="SourceTasksOpen" xml:space="preserve"><value>Ανοιχτές εργασίες</value></data>
+  <data name="Entries" xml:space="preserve"><value>Καταχωρίσεις</value></data>
+  <data name="EmptyEntries" xml:space="preserve"><value>Δεν υπάρχουν ακόμη καταχωρίσεις.</value></data>
+  <data name="AddEntry" xml:space="preserve"><value>Προσθήκη καταχώρισης</value></data>
+  <data name="EntryTime" xml:space="preserve"><value>Ώρα</value></data>
+  <data name="EntryCategory" xml:space="preserve"><value>Κατηγορία</value></data>
+  <data name="EntryText" xml:space="preserve"><value>Καταχώριση</value></data>
+  <data name="EntryAuthor" xml:space="preserve"><value>Συντάκτης</value></data>
+  <data name="Withheld" xml:space="preserve"><value>Προστατευμένο: ανοίξτε την εγγραφή στα Records για να ξεκλειδωθεί.</value></data>
+  <data name="Handover" xml:space="preserve"><value>Παράδοση</value></data>
+  <data name="HandoverSummary" xml:space="preserve"><value>Σύνοψη παράδοσης</value></data>
+  <data name="SaveSummary" xml:space="preserve"><value>Αποθήκευση σύνοψης</value></data>
+  <data name="OpenTasks" xml:space="preserve"><value>Ανοιχτές εργασίες που μεταφέρονται</value></data>
+  <data name="OpenTasksHelp" xml:space="preserve"><value>Οι ανοιχτές εργασίες του πληρώματος παραμένουν ανοιχτές· το επόμενο πλήρωμα τις βλέπει εδώ.</value></data>
+  <data name="OutgoingSignoff" xml:space="preserve"><value>Υπογραφή αποχωρούντος πληρώματος</value></data>
+  <data name="IncomingAck" xml:space="preserve"><value>Επιβεβαίωση εισερχόμενου πληρώματος</value></data>
+  <data name="NotSigned" xml:space="preserve"><value>Δεν έχει υπογραφεί ακόμη.</value></data>
+  <data name="NotAcknowledged" xml:space="preserve"><value>Δεν έχει επιβεβαιωθεί ακόμη.</value></data>
+  <data name="SignedBy" xml:space="preserve"><value>Υπογράφηκε από {0} στις {1}</value></data>
+  <data name="AcknowledgedBy" xml:space="preserve"><value>Επιβεβαιώθηκε από {0} στις {1}</value></data>
+  <data name="SignHandover" xml:space="preserve"><value>Υπογραφή παράδοσης</value></data>
+  <data name="SignStatement" xml:space="preserve"><value>Παραδίδω αυτή τη βάρδια: οι καταχωρίσεις και η δραστηριότητα του ημερολογίου είναι πλήρεις εξ όσων γνωρίζω.</value></data>
+  <data name="Acknowledge" xml:space="preserve"><value>Επιβεβαίωση παράδοσης</value></data>
+  <data name="Finalize" xml:space="preserve"><value>Οριστικοποίηση ημερολογίου</value></data>
+  <data name="FinalizeConfirm" xml:space="preserve"><value>Οριστικοποίηση αυτού του ημερολογίου; Η δραστηριότητά του παγώνει και δεν προστίθενται πλέον καταχωρίσεις.</value></data>
+  <data name="Reopen" xml:space="preserve"><value>Επανάνοιγμα ημερολογίου</value></data>
+  <data name="OpenInRecords" xml:space="preserve"><value>Άνοιγμα στα Records</value></data>
+  <data name="Kind" xml:space="preserve"><value>Ανοίγει</value></data>
+  <data name="Kind1" xml:space="preserve"><value>Σε κάθε ημέρα βάρδιας μιας βάρδιας</value></data>
+  <data name="Kind2" xml:space="preserve"><value>Καθημερινά σε καθορισμένη ώρα</value></data>
+  <data name="DailyStart" xml:space="preserve"><value>Ημερήσια ώρα έναρξης</value></data>
+  <data name="TimeZone" xml:space="preserve"><value>Ζώνη ώρας</value></data>
+  <data name="Active" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Ανενεργό</value></data>
+  <data name="SaveAnchor" xml:space="preserve"><value>Αποθήκευση</value></data>
+  <data name="NewAnchor" xml:space="preserve"><value>Προσθήκη στο πρόγραμμα ημερολογίων</value></data>
+  <data name="Edit" xml:space="preserve"><value>Επεξεργασία</value></data>
+  <data name="Saved" xml:space="preserve"><value>Αποθηκεύτηκε.</value></data>
+  <data name="EntryAdded" xml:space="preserve"><value>Η καταχώριση προστέθηκε.</value></data>
+  <data name="HandoverSigned" xml:space="preserve"><value>Η παράδοση υπογράφηκε.</value></data>
+  <data name="HandoverAcknowledged" xml:space="preserve"><value>Η παράδοση επιβεβαιώθηκε.</value></data>
+  <data name="LogFinalizedMessage" xml:space="preserve"><value>Το ημερολόγιο οριστικοποιήθηκε.</value></data>
+  <data name="LogReopenedMessage" xml:space="preserve"><value>Το ημερολόγιο άνοιξε ξανά.</value></data>
+  <data name="ErrorGeneric" xml:space="preserve"><value>Αυτό δεν ήταν δυνατό.</value></data>
+  <data name="ErrorShiftLogUnavailable" xml:space="preserve"><value>Τα ημερολόγια βάρδιας δεν είναι διαθέσιμα για αυτό το τμήμα.</value></data>
+  <data name="ErrorMembershipRequired" xml:space="preserve"><value>Μόνο ενεργά μέλη του τμήματος μπορούν να το κάνουν.</value></data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve"><value>Για αυτό απαιτείται Workforce Pro.</value></data>
+  <data name="ErrorSeatRequired" xml:space="preserve"><value>Χρειάζεστε θέση Workforce Pro για αυτό. Ζητήστε από έναν διαχειριστή να ενεργοποιήσει το Workforce Pro για εσάς.</value></data>
+  <data name="ErrorPermissionRequired" xml:space="preserve"><value>Δεν έχετε άδεια για αυτό.</value></data>
+  <data name="ErrorCrewRequired" xml:space="preserve"><value>Μόνο το πλήρωμα του ημερολογίου ή ένας υπεύθυνος μπορεί να το κάνει.</value></data>
+  <data name="ErrorCrewLeadRequired" xml:space="preserve"><value>Μόνο ο επικεφαλής του πληρώματος ή ένας υπεύθυνος μπορεί να το κάνει.</value></data>
+  <data name="ErrorNextCrewRequired" xml:space="preserve"><value>Μόνο το επόμενο πλήρωμα μπορεί να επιβεβαιώσει αυτή την παράδοση.</value></data>
+  <data name="ErrorLogNotFound" xml:space="preserve"><value>Το ημερολόγιο βάρδιας δεν βρέθηκε.</value></data>
+  <data name="ErrorAnchorNotFound" xml:space="preserve"><value>Αυτό το πρόγραμμα ημερολογίων δεν βρέθηκε.</value></data>
+  <data name="ErrorLogFinalized" xml:space="preserve"><value>Αυτό το ημερολόγιο έχει οριστικοποιηθεί.</value></data>
+  <data name="ErrorLogNotFinalized" xml:space="preserve"><value>Αυτό το ημερολόγιο δεν έχει οριστικοποιηθεί.</value></data>
+  <data name="ErrorAlreadySigned" xml:space="preserve"><value>Η παράδοση έχει ήδη υπογραφεί.</value></data>
+  <data name="ErrorAlreadyAcknowledged" xml:space="preserve"><value>Η παράδοση έχει ήδη επιβεβαιωθεί.</value></data>
+  <data name="ErrorHandoverNotSigned" xml:space="preserve"><value>Η παράδοση δεν έχει υπογραφεί ακόμη.</value></data>
+  <data name="ErrorInvalidInput" xml:space="preserve"><value>Ελέγξτε τις τιμές που καταχωρίσατε.</value></data>
+  <data name="ErrorTextTooLong" xml:space="preserve"><value>Το κείμενο είναι πολύ μεγάλο.</value></data>
+  <data name="ErrorInvalidTime" xml:space="preserve"><value>Η ώρα πρέπει να είναι εντός της βάρδιας και όχι στο μέλλον.</value></data>
+  <data name="ErrorTooManyEntries" xml:space="preserve"><value>Αυτό το ημερολόγιο έχει τον μέγιστο αριθμό καταχωρίσεων.</value></data>
+  <data name="ErrorConflict" xml:space="preserve"><value>Κάποιος άλλος άλλαξε αυτό το ημερολόγιο ταυτόχρονα. Δοκιμάστε ξανά.</value></data>
+  <data name="ErrorGroupNotFound" xml:space="preserve"><value>Επιλέξτε μια ομάδα αυτού του τμήματος.</value></data>
+  <data name="ErrorShiftNotFound" xml:space="preserve"><value>Επιλέξτε μια βάρδια αυτού του τμήματος.</value></data>
+  <data name="ErrorGroupNotOnShift" xml:space="preserve"><value>Η ομάδα δεν είναι μία από τις ομάδες της βάρδιας.</value></data>
+  <data name="ErrorInvalidStartTime" xml:space="preserve"><value>Εισαγάγετε ημερήσια ώρα έναρξης (hh:mm).</value></data>
+  <data name="ErrorAnchorExists" xml:space="preserve"><value>Αυτή η ομάδα έχει ήδη αυτό το πρόγραμμα ημερολογίων.</value></data>
+  <data name="ErrorAnchorKindNotSupported" xml:space="preserve"><value>Τα προγράμματα ημερολογίων ανά πλήρωμα δεν είναι ακόμη διαθέσιμα.</value></data>
+  <data name="ErrorRecordsDefinitionUnavailable" xml:space="preserve"><value>Ο τύπος εγγραφής «Ημερολόγιο βάρδιας» δεν ήταν δυνατό να οριστεί στα Records. Ελέγξτε ότι τα Records είναι ενεργά και ότι μπορείτε να διαχειρίζεστε ορισμούς εγγραφών.</value></data>
+  <data name="ErrorRecordsWriterUnavailable" xml:space="preserve"><value>Τα Records απέρριψαν την αλλαγή. Ελέγξτε ότι ο διαχειριστής του τμήματος έχει οριστεί και είναι ενεργός.</value></data>
+  <data name="ErrorFinalizeInvalid" xml:space="preserve"><value>Το ημερολόγιο δεν μπορεί ακόμη να οριστικοποιηθεί: κάθε καταχώριση χρειάζεται ώρα, κατηγορία και κείμενο.</value></data>
+  <data name="ErrorNoCurrentWindow" xml:space="preserve"><value>Καμία βάρδια αυτού του προγράμματος δεν είναι σε εξέλιξη τώρα.</value></data>
+  <data name="ErrorAnchorInactive" xml:space="preserve"><value>Αυτό το πρόγραμμα ημερολογίων είναι απενεργοποιημένο.</value></data>
+  <data name="ErrorSignature" xml:space="preserve"><value>Η υπογραφή δεν ήταν δυνατό να καταγραφεί.</value></data>
+  <data name="AwaitingReview" xml:space="preserve"><value>Σε αναμονή ελέγχου</value></data>
+  <data name="AwaitingReviewSubtitle" xml:space="preserve"><value>Οριστικοποιημένα ημερολόγια των τελευταίων 14 ημερών που περιμένουν τον έλεγχό σας.</value></data>
+  <data name="NoneAwaitingReview" xml:space="preserve"><value>Κανένα οριστικοποιημένο ημερολόγιο δεν περιμένει τον έλεγχό σας.</value></data>
+  <data name="FinalizedOn" xml:space="preserve"><value>Οριστικοποιήθηκε</value></data>
+  <data name="Review" xml:space="preserve"><value>Έλεγχος</value></data>
+  <data name="ReviewedBy" xml:space="preserve"><value>Ελέγχθηκε από {0} στις {1}</value></data>
+  <data name="NotReviewed" xml:space="preserve"><value>Δεν έχει ελεγχθεί ακόμη</value></data>
+  <data name="MarkReviewed" xml:space="preserve"><value>Σήμανση ως ελεγμένο</value></data>
+  <data name="MarkReviewedHelp" xml:space="preserve"><value>Επιβεβαιώνει ότι διαβάσατε αυτό το οριστικοποιημένο ημερολόγιο. Το ίδιο το ημερολόγιο δεν αλλάζει.</value></data>
+  <data name="LogReviewedMessage" xml:space="preserve"><value>Το ημερολόγιο σημάνθηκε ως ελεγμένο.</value></data>
+  <data name="ErrorAlreadyReviewed" xml:space="preserve"><value>Αυτό το ημερολόγιο έχει ήδη ελεγχθεί.</value></data>
+  <data name="ErrorSeparationOfDuties" xml:space="preserve"><value>Άλλος υπεύθυνος πρέπει να ελέγξει αυτό το ημερολόγιο: υπογράψατε την παράδοσή του ή το οριστικοποιήσατε.</value></data>
+  <data name="OtherLogs" xml:space="preserve"><value>Άλλα ημερολόγια</value></data>
+  <data name="OtherLogsHelp" xml:space="preserve"><value>Ημερολόγια της ομάδας σας των οποίων το πρόγραμμα άλλαξε από τότε που άνοιξαν.</value></data>
+  <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Η περίληψη της παράδοσης είναι κρυφή για εσάς, οπότε δεν μπορεί να αντικατασταθεί εδώ. Ξεκλειδώστε την πρώτα στη σελίδα Records της εγγραφής.</value></data>
+  <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Αυτό το τμήμα έχει τον μέγιστο επιτρεπόμενο αριθμό προγραμμάτων ημερολογίου. Επεξεργαστείτε ένα ανενεργό και ενεργοποιήστε το ξανά.</value></data>
+</root>

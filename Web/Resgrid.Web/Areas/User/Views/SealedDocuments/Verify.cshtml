@@ -33,6 +33,9 @@
                 </div>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-search" aria-hidden="true"></i> @signatureText["VerifyButton"]</button>
             </form>
+            <p class="text-muted" style="margin: 10px 0 0;">
+                <a href="@Url.Action("Index", "SealCertificate", new { area = "" })" target="_blank" rel="noopener"><i class="fa fa-certificate" aria-hidden="true"></i> @signatureText["SealTrustLink"]</a>
+            </p>
         </div>
     </div>
 

@@ -1266,4 +1266,84 @@
     <value>Accettato dal mittente</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SealTrustTitle" xml:space="preserve">
+    <value>Considerare attendibili i sigilli dei documenti Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustIntro" xml:space="preserve">
+    <value>Resgrid sigilla i documenti che firma con un proprio certificato. Adobe Acrobat e Reader mostrano «La validità della firma è sconosciuta» per questi sigilli finché non si considera attendibile quel certificato. Basta farlo una volta e ogni documento sigillato da questo sito risulterà valido.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustNotConfigured" xml:space="preserve">
+    <value>La sigillatura dei documenti non è ancora configurata su questo sito.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustCertificateHeading" xml:space="preserve">
+    <value>Certificato di sigillo di questo sito</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustName" xml:space="preserve">
+    <value>Nome</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustIssuer" xml:space="preserve">
+    <value>Emesso da</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustValidFrom" xml:space="preserve">
+    <value>Valido dal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustValidUntil" xml:space="preserve">
+    <value>Valido fino al</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustFingerprint" xml:space="preserve">
+    <value>Impronta SHA-256</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustDownload" xml:space="preserve">
+    <value>Scarica il certificato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStepsHeading" xml:space="preserve">
+    <value>Considerarlo attendibile in Adobe Acrobat o Reader</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep1" xml:space="preserve">
+    <value>Scarica il certificato con il pulsante qui sopra.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep2" xml:space="preserve">
+    <value>In Acrobat o Reader apri Modifica &gt; Preferenze (su Mac: Acrobat &gt; Impostazioni), scegli Firme, quindi seleziona Altro accanto a Identità e certificati attendibili.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep3" xml:space="preserve">
+    <value>Scegli Certificati attendibili, seleziona Importa, cerca il file scaricato e seleziona di nuovo Importa.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep4" xml:space="preserve">
+    <value>Seleziona il certificato importato, apri Dettagli certificato e verifica che il suo digest SHA-256 corrisponda all'impronta riportata in questa pagina (ignorando spazi e due punti). Fermati se non corrisponde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep5" xml:space="preserve">
+    <value>Con il certificato ancora selezionato, scegli Modifica attendibilità, seleziona «Usa questo certificato come radice attendibile» e «Documenti o dati firmati», lascia deselezionate le altre opzioni e seleziona OK.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep6" xml:space="preserve">
+    <value>Chiudi e riapri il documento sigillato. Il pannello Firme ora mostra il sigillo come valido.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustScope" xml:space="preserve">
+    <value>Adobe gestisce un proprio elenco di certificati attendibili, quindi non occorre installare nulla in Windows, macOS o nel browser. Ogni regione Resgrid sigilla con un proprio certificato: per un documento di un'altra regione, segui questi passaggi sul sito di quella regione.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustMeaning" xml:space="preserve">
+    <value>Un sigillo valido indica che Resgrid ha emesso il documento e che non è stato modificato dopo la sigillatura.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustLink" xml:space="preserve">
+    <value>Considera attendibili i sigilli Resgrid in Adobe Acrobat</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

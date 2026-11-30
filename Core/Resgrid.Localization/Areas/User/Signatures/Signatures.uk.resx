@@ -1266,4 +1266,84 @@
     <value>Прийнято відправником</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SealTrustTitle" xml:space="preserve">
+    <value>Довіряти печаткам документів Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustIntro" xml:space="preserve">
+    <value>Resgrid скріплює документи, які підписує, печаткою з власним сертифікатом. Adobe Acrobat і Reader показують для цих печаток «Дійсність підпису невідома», доки ви не довіритеся цьому сертифікату. Достатньо довіритися йому один раз, і кожен документ, скріплений печаткою на цьому сайті, відображатиметься як дійсний.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustNotConfigured" xml:space="preserve">
+    <value>Скріплення документів печаткою на цьому сайті ще не налаштовано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustCertificateHeading" xml:space="preserve">
+    <value>Сертифікат печатки цього сайту</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustName" xml:space="preserve">
+    <value>Назва</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustIssuer" xml:space="preserve">
+    <value>Видавець</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustValidFrom" xml:space="preserve">
+    <value>Дійсний з</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustValidUntil" xml:space="preserve">
+    <value>Дійсний до</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustFingerprint" xml:space="preserve">
+    <value>Відбиток SHA-256</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustDownload" xml:space="preserve">
+    <value>Завантажити сертифікат</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStepsHeading" xml:space="preserve">
+    <value>Довіритися йому в Adobe Acrobat або Reader</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep1" xml:space="preserve">
+    <value>Завантажте сертифікат за допомогою кнопки вище.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep2" xml:space="preserve">
+    <value>В Acrobat або Reader відкрийте Редагування &gt; Параметри (на Mac: Acrobat &gt; Налаштування), виберіть Підписи, а потім Додатково поруч із пунктом Ідентифікатори та довірені сертифікати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep3" xml:space="preserve">
+    <value>Виберіть Довірені сертифікати, натисніть Імпорт, знайдіть завантажений файл і знову натисніть Імпорт.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep4" xml:space="preserve">
+    <value>Виберіть імпортований сертифікат, відкрийте Відомості про сертифікат і переконайтеся, що його дайджест SHA-256 збігається з відбитком на цій сторінці (без урахування пробілів і двокрапок). Зупиніться, якщо він не збігається.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep5" xml:space="preserve">
+    <value>Не знімаючи виділення із сертифіката, виберіть Змінити довіру, позначте «Використовувати цей сертифікат як довірений кореневий» і «Підписані документи або дані», залиште інші параметри непозначеними та натисніть OK.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustStep6" xml:space="preserve">
+    <value>Закрийте та знову відкрийте документ із печаткою. Панель підписів тепер показує печатку як дійсну.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustScope" xml:space="preserve">
+    <value>Adobe веде власний список довірених сертифікатів, тому нічого не потрібно встановлювати у Windows, macOS чи браузері. Кожен регіон Resgrid скріплює документи власним сертифікатом: для документа з іншого регіону виконайте ці кроки на сайті того регіону.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustMeaning" xml:space="preserve">
+    <value>Дійсна печатка означає, що документ видав Resgrid і що його не змінено після скріплення печаткою.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SealTrustLink" xml:space="preserve">
+    <value>Довіряти печаткам Resgrid в Adobe Acrobat</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -964,4 +964,64 @@
   <data name="PartnerDeploymentFilledOn" xml:space="preserve">
     <value>Accepted by the sender</value>
   </data>
+  <data name="SealTrustTitle" xml:space="preserve">
+    <value>Trust Resgrid document seals</value>
+  </data>
+  <data name="SealTrustIntro" xml:space="preserve">
+    <value>Resgrid seals the documents it signs with its own certificate. Adobe Acrobat and Reader show "Signature validity is unknown" for these seals until you trust that certificate. Trust it once and every document this site seals shows as valid.</value>
+  </data>
+  <data name="SealTrustNotConfigured" xml:space="preserve">
+    <value>Document sealing is not set up on this site yet.</value>
+  </data>
+  <data name="SealTrustCertificateHeading" xml:space="preserve">
+    <value>This site's seal certificate</value>
+  </data>
+  <data name="SealTrustName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SealTrustIssuer" xml:space="preserve">
+    <value>Issued by</value>
+  </data>
+  <data name="SealTrustValidFrom" xml:space="preserve">
+    <value>Valid from</value>
+  </data>
+  <data name="SealTrustValidUntil" xml:space="preserve">
+    <value>Valid until</value>
+  </data>
+  <data name="SealTrustFingerprint" xml:space="preserve">
+    <value>SHA-256 fingerprint</value>
+  </data>
+  <data name="SealTrustDownload" xml:space="preserve">
+    <value>Download the certificate</value>
+  </data>
+  <data name="SealTrustStepsHeading" xml:space="preserve">
+    <value>Trust it in Adobe Acrobat or Reader</value>
+  </data>
+  <data name="SealTrustStep1" xml:space="preserve">
+    <value>Download the certificate with the button above.</value>
+  </data>
+  <data name="SealTrustStep2" xml:space="preserve">
+    <value>In Acrobat or Reader, open Edit &gt; Preferences (on a Mac, Acrobat &gt; Settings), choose Signatures, then select More next to Identities &amp; Trusted Certificates.</value>
+  </data>
+  <data name="SealTrustStep3" xml:space="preserve">
+    <value>Choose Trusted Certificates, select Import, browse to the downloaded file, then select Import again.</value>
+  </data>
+  <data name="SealTrustStep4" xml:space="preserve">
+    <value>Select the imported certificate, open Certificate Details and check that its SHA-256 digest matches the fingerprint on this page (ignore spaces and colons). Stop if it does not match.</value>
+  </data>
+  <data name="SealTrustStep5" xml:space="preserve">
+    <value>With the certificate still selected, choose Edit Trust, tick "Use this certificate as a trusted root" and "Signed documents or data", leave the other options unticked, then select OK.</value>
+  </data>
+  <data name="SealTrustStep6" xml:space="preserve">
+    <value>Close and reopen the sealed document. Its signature panel now shows the seal as valid.</value>
+  </data>
+  <data name="SealTrustScope" xml:space="preserve">
+    <value>Adobe keeps its own list of trusted certificates, so nothing needs to be installed in Windows, macOS or your browser. Each Resgrid region seals with its own certificate: for a document from another region, follow these steps on that region's site.</value>
+  </data>
+  <data name="SealTrustMeaning" xml:space="preserve">
+    <value>A valid seal shows that Resgrid issued the document and that it has not changed since it was sealed.</value>
+  </data>
+  <data name="SealTrustLink" xml:space="preserve">
+    <value>Trust Resgrid seals in Adobe Acrobat</value>
+  </data>
 </root>

@@ -38,7 +38,9 @@ namespace Resgrid.Tests.Workflows
 			// SM11: F13 checklist_review 316-320.
 			.Concat(Enumerable.Range(316, 5))
 			// SM12: F14 shift_log_event 321-323.
-			.Concat(Enumerable.Range(321, 3)).ToArray();
+			.Concat(Enumerable.Range(321, 3))
+			// People Counts (lifeguard G2b, generic): people_count_event 324-326.
+			.Concat(Enumerable.Range(324, 3)).ToArray();
 
 		private static IEnumerable<WorkflowTriggerEventType> Triggers() => ContentWorkflowTriggers.Triggers.OrderBy(t => (int)t);
 

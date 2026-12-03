@@ -311,5 +311,8 @@
   "ChecklistApproved": 320,
   "ShiftLogOpened": 321,
   "ShiftLogHandoverSigned": 322,
-  "ShiftLogHandoverAcknowledged": 323
+  "ShiftLogHandoverAcknowledged": 323,
+  "PeopleCountNearlyFull": 324,
+  "PeopleCountFull": 325,
+  "PeopleCountBackToNormal": 326
 }

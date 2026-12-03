@@ -10763,4 +10763,85 @@
   <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
     <value>Ouvrez un journal de quart en cours pour voir sa synthèse ; finalisez-le en fin de quart.</value>
   </data>
+  <data name="Pack.lifeguard" xml:space="preserve">
+    <value>Surveillance aquatique et sauvetage</value>
+  </data>
+  <data name="PackPurpose.lifeguard" xml:space="preserve">
+    <value>Examiner la couverture des postes et des plages, les brevets et les requalifications des sauveteurs, les zones météo, les vérifications des embarcations de sauvetage et la revue des rapports d'intervention.</value>
+  </data>
+  <data name="PackGap.lifeguard" xml:space="preserve">
+    <value>Ce pack peut examiner la couverture, les habilitations, la formation, les zones météo, les listes de contrôle et les paramètres de revue des rapports. Les arrêtés de plage locaux, les normes de votre organisme de certification, les programmes de qualité de l'eau et votre déclaration statistique annuelle ne sont pas vérifiés par ces contrôles. Examinez-les avec le chef des sauveteurs ou le responsable de la formation.</value>
+  </data>
+  <data name="Feature.usla-annual-statistics" xml:space="preserve">
+    <value>Statistiques annuelles USLA</value>
+  </data>
+  <data name="FeaturePurpose.usla-annual-statistics" xml:space="preserve">
+    <value>Les statistiques annuelles d'un service de sauveteurs dans les catégories de l'USLA, à partir des journaux quotidiens des sauveteurs.</value>
+  </data>
+  <data name="FeatureValue.usla-annual-statistics" xml:space="preserve">
+    <value>Les totaux de l'année par plage, contrôlés par rapport aux rapports individuels, prêts à saisir dans le système de déclaration de l'USLA.</value>
+  </data>
+  <data name="FeatureSetup.usla-annual-statistics" xml:space="preserve">
+    <value>Créez le journal quotidien à partir du pack Surveillance aquatique et sauvetage, puis ouvrez les statistiques annuelles USLA dans Records, Rapports enregistrés et planifiez-les pour janvier.</value>
+  </data>
+  <data name="Feature.public-conditions" xml:space="preserve">
+    <value>Page des conditions publiques</value>
+  </data>
+  <data name="FeaturePurpose.public-conditions" xml:space="preserve">
+    <value>Une page web publique présentant pour chaque site les conditions actuelles, la présence du personnel, les avis et les alertes météo.</value>
+  </data>
+  <data name="FeatureValue.public-conditions" xml:space="preserve">
+    <value>Les visiteurs consultent les drapeaux, les dangers et les fermetures avant d'arriver, et la ville peut intégrer la page à son site web.</value>
+  </data>
+  <data name="FeatureSetup.public-conditions" xml:space="preserve">
+    <value>Activez la page dans Conditions publiques, Paramètres, choisissez ses sites et accordez aux superviseurs l'autorisation Mettre à jour les conditions publiques ; définissez ensuite les conditions de chaque site en début de journée.</value>
+  </data>
+  <data name="Permission.UpdatePublicConditions" xml:space="preserve">
+    <value>Mettre à jour les conditions publiques</value>
+  </data>
+  <data name="PermissionHelp.UpdatePublicConditions" xml:space="preserve">
+    <value>Définir le niveau (drapeau), les dangers et la note publique de chaque site sur la page des conditions publiques et publier ses avis. Lorsque l'accès est limité au groupe, les administrateurs de groupe et les titulaires de rôles ne mettent à jour que le site de leur propre station. La configuration de la page reste réservée aux administrateurs du département. Sans paramètre, les administrateurs du département et des groupes, chacun pour son propre groupe uniquement.</value>
+  </data>
+  <data name="Feature.beach-activity" xml:space="preserve">
+    <value>Fréquentation et activité des plages</value>
+  </data>
+  <data name="FeaturePurpose.beach-activity" xml:space="preserve">
+    <value>Fréquentation, sauvetages et actions préventives par plage, dans le temps, par heure et selon les drapeaux hissés, à partir des journaux quotidiens des sauveteurs et des rapports de sauvetage aquatique.</value>
+  </data>
+  <data name="FeatureValue.beach-activity" xml:space="preserve">
+    <value>Voyez quelles plages et quelles heures sont les plus fréquentées, comparez les sauvetages et les actions préventives pour 100 000 visiteurs, découvrez les causes et les conditions des sauvetages aquatiques et la rapidité de mise à l'eau des sauveteurs après un appel, et comparez la période aux mêmes dates un an plus tôt.</value>
+  </data>
+  <data name="FeatureSetup.beach-activity" xml:space="preserve">
+    <value>Créez le journal quotidien et le rapport de sauvetage aquatique à partir du pack Surveillance aquatique et sauvetage, faites saisir les comptages de fréquentation par les sauveteurs au cours de la journée, puis ouvrez le rapport Fréquentation et activité des plages dans Records, Rapports enregistrés.</value>
+  </data>
+  <data name="Feature.marine-conditions" xml:space="preserve">
+    <value>Conditions marines</value>
+  </data>
+  <data name="FeaturePurpose.marine-conditions" xml:space="preserve">
+    <value>Température de l'eau, vagues, vent, marées et prévision pour la zone de déferlement de chaque station de plage ou de bord de mer, d'après la NOAA.</value>
+  </data>
+  <data name="FeatureValue.marine-conditions" xml:space="preserve">
+    <value>Les sauveteurs voient le risque de courants d'arrachement et les prochaines marées sans quitter Resgrid, et les journaux quotidiens sont préremplis avec les températures mesurées de l'eau et de l'air.</value>
+  </data>
+  <data name="FeatureSetup.marine-conditions" xml:space="preserve">
+    <value>Dans Conditions marines, Sources, choisissez la bouée NOAA, la station marégraphique et la zone de déferlement de chaque station (Suggérer liste les plus proches) ; affichez ensuite ces données sur la page Conditions publiques si vous l'utilisez.</value>
+  </data>
+  <data name="Feature.people-counts" xml:space="preserve">
+    <value>Comptages de personnes</value>
+  </data>
+  <data name="FeaturePurpose.people-counts" xml:space="preserve">
+    <value>Le nombre de personnes présentes dans chaque secteur de plage, salle, entrée ou terrain, à partir de compteurs de personnes, de systèmes de caméras qui comptent directement sur l'appareil ou de comptages manuels.</value>
+  </data>
+  <data name="FeatureValue.people-counts" xml:space="preserve">
+    <value>Le personnel voit l'affluence augmenter par rapport à la capacité, les workflows alertent lorsqu'une zone est presque complète ou complète, et le rapport indique les jours et les heures les plus fréquentés pour organiser les effectifs.</value>
+  </data>
+  <data name="FeatureSetup.people-counts" xml:space="preserve">
+    <value>Dans Comptages de personnes, Zones, ajoutez chaque zone comptée avec un code et sa capacité ; créez une clé d'API disposant de l'autorisation Envoyer les comptages de personnes pour le système de comptage, ou laissez le personnel saisir des comptages manuels.</value>
+  </data>
+  <data name="Permission.RecordPeopleCounts" xml:space="preserve">
+    <value>Saisir les comptages de personnes</value>
+  </data>
+  <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
+    <value>Qui peut saisir des comptages manuels sur la page Comptages de personnes. Sans paramètre, les administrateurs du département et des groupes, chacun uniquement pour les zones de sa propre station ou de son propre site. Les zones, les capacités et les clés d'API restent réservées aux administrateurs du département.</value>
+  </data>
 </root>

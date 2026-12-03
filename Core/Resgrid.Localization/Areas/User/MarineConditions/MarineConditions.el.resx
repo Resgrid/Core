@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Θαλάσσιες συνθήκες</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Θαλάσσιες συνθήκες</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Αρχική</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Πηγές</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Τρέχοντα θαλάσσια δεδομένα της NOAA για κάθε σταθμό: θερμοκρασία νερού, κύματα και άνεμος από σημαδούρα, παλίρροιες και η πρόγνωση ζώνης κυματισμού της Εθνικής Μετεωρολογικής Υπηρεσίας των ΗΠΑ με τον κίνδυνο ρευμάτων επιστροφής. Μόνο για ύδατα των ΗΠΑ.</value>
+  </data>
+  <data name="NoSources" xml:space="preserve">
+    <value>Κανένας σταθμός δεν έχει ακόμη πηγές θαλάσσιων δεδομένων.</value>
+  </data>
+  <data name="SetUpSources" xml:space="preserve">
+    <value>Ρύθμιση πηγών</value>
+  </data>
+  <data name="RipCurrentRisk" xml:space="preserve">
+    <value>Κίνδυνος ρευμάτων επιστροφής</value>
+  </data>
+  <data name="Risk.low" xml:space="preserve">
+    <value>Χαμηλός</value>
+  </data>
+  <data name="Risk.moderate" xml:space="preserve">
+    <value>Μέτριος</value>
+  </data>
+  <data name="Risk.high" xml:space="preserve">
+    <value>Υψηλός</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Τώρα</value>
+  </data>
+  <data name="WaterTemperature" xml:space="preserve">
+    <value>Θερμοκρασία νερού</value>
+  </data>
+  <data name="FromBuoy" xml:space="preserve">
+    <value>(σημαδούρα)</value>
+  </data>
+  <data name="FromTideStation" xml:space="preserve">
+    <value>(σταθμός παλίρροιας)</value>
+  </data>
+  <data name="Waves" xml:space="preserve">
+    <value>Κύματα (στα ανοιχτά)</value>
+  </data>
+  <data name="PeriodSeconds" xml:space="preserve">
+    <value>περίοδος {0:0} s</value>
+  </data>
+  <data name="FromDirection" xml:space="preserve">
+    <value>από {0}</value>
+  </data>
+  <data name="Wind" xml:space="preserve">
+    <value>Άνεμος</value>
+  </data>
+  <data name="Gusts" xml:space="preserve">
+    <value>ριπές {0:0} kn</value>
+  </data>
+  <data name="AirTemperature" xml:space="preserve">
+    <value>Θερμοκρασία αέρα</value>
+  </data>
+  <data name="BuoyObserved" xml:space="preserve">
+    <value>Σημαδούρα {0}, μέτρηση {1}.</value>
+  </data>
+  <data name="WaterObserved" xml:space="preserve">
+    <value>Σταθμός παλίρροιας {0}, μέτρηση {1}.</value>
+  </data>
+  <data name="NoBuoy" xml:space="preserve">
+    <value>Δεν έχει οριστεί σημαδούρα για αυτόν τον σταθμό.</value>
+  </data>
+  <data name="Tides" xml:space="preserve">
+    <value>Παλίρροιες</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>Πλημμυρίδα</value>
+  </data>
+  <data name="Low" xml:space="preserve">
+    <value>Άμπωτη</value>
+  </data>
+  <data name="TidesSource" xml:space="preserve">
+    <value>Προβλέψεις για τον σταθμό {0} (MLLW).</value>
+  </data>
+  <data name="NoTideStation" xml:space="preserve">
+    <value>Δεν έχει οριστεί σταθμός παλίρροιας για αυτόν τον σταθμό.</value>
+  </data>
+  <data name="SurfZoneForecast" xml:space="preserve">
+    <value>Πρόγνωση ζώνης κυματισμού</value>
+  </data>
+  <data name="Issued" xml:space="preserve">
+    <value>εκδόθηκε από NWS {0} {1}</value>
+  </data>
+  <data name="NoSurfZone" xml:space="preserve">
+    <value>Δεν έχει οριστεί ζώνη κυματισμού για αυτόν τον σταθμό.</value>
+  </data>
+  <data name="Problem.not-found" xml:space="preserve">
+    <value>Η NOAA δεν αναγνωρίζει αυτό το αναγνωριστικό σταθμού. Ελέγξτε το στις Πηγές.</value>
+  </data>
+  <data name="Problem.stale" xml:space="preserve">
+    <value>Τα δεδομένα δεν είναι ενημερωμένα.</value>
+  </data>
+  <data name="Problem.unavailable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η φόρτωση δεδομένων της NOAA αυτή τη στιγμή.</value>
+  </data>
+  <data name="Problem.none-issued" xml:space="preserve">
+    <value>Δεν υπάρχει πρόγνωση σε ισχύ αυτή τη στιγμή.</value>
+  </data>
+  <data name="Problem.zone-not-in-forecast" xml:space="preserve">
+    <value>Η πρόγνωση δεν καλύπτει αυτή τη ζώνη. Ελέγξτε τη στις Πηγές.</value>
+  </data>
+  <data name="Problem.buoy.not-found" xml:space="preserve">
+    <value>Η NOAA δεν αναγνωρίζει το αναγνωριστικό του σταθμού σημαδούρας. Ελέγξτε το στις Πηγές.</value>
+  </data>
+  <data name="Problem.buoy.stale" xml:space="preserve">
+    <value>Η σημαδούρα δεν έχει στείλει μετρήσεις τις τελευταίες έξι ώρες.</value>
+  </data>
+  <data name="Problem.buoy.unavailable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η φόρτωση δεδομένων σημαδούρας από τη NOAA αυτή τη στιγμή.</value>
+  </data>
+  <data name="Problem.tides.not-found" xml:space="preserve">
+    <value>Ο σταθμός παλίρροιας δεν έχει προβλέψεις παλίρροιας. Ελέγξτε τον στις Πηγές.</value>
+  </data>
+  <data name="Problem.tides.stale" xml:space="preserve">
+    <value>Η NOAA δεν επέστρεψε επερχόμενες προβλέψεις παλίρροιας.</value>
+  </data>
+  <data name="Problem.tides.unavailable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η φόρτωση προβλέψεων παλίρροιας από τη NOAA αυτή τη στιγμή.</value>
+  </data>
+  <data name="Problem.surf.none-issued" xml:space="preserve">
+    <value>Το γραφείο πρόγνωσης δεν έχει πρόγνωση ζώνης κυματισμού σε ισχύ αυτή τη στιγμή. Πολλά γραφεία την εκδίδουν μόνο κατά την κολυμβητική περίοδο.</value>
+  </data>
+  <data name="Problem.surf.zone-not-in-forecast" xml:space="preserve">
+    <value>Η τρέχουσα πρόγνωση ζώνης κυματισμού δεν καλύπτει αυτή τη ζώνη. Ελέγξτε τη στις Πηγές.</value>
+  </data>
+  <data name="Problem.surf.unavailable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η φόρτωση της πρόγνωσης ζώνης κυματισμού από την Εθνική Μετεωρολογική Υπηρεσία των ΗΠΑ αυτή τη στιγμή.</value>
+  </data>
+  <data name="Attribution" xml:space="preserve">
+    <value>Δεδομένα: Εθνικό Κέντρο Δεδομένων Σημαδούρων της NOAA, NOAA Tides and Currents (CO-OPS) και Εθνική Μετεωρολογική Υπηρεσία των ΗΠΑ. Οι μετρήσεις ανανεώνονται περίπου κάθε 10 λεπτά. Ελέγξτε τις συνθήκες στην παραλία πριν ενεργήσετε με βάση αυτές.</value>
+  </data>
+  <data name="SourcesTitle" xml:space="preserve">
+    <value>Πηγές θαλάσσιων δεδομένων</value>
+  </data>
+  <data name="SourcesIntro" xml:space="preserve">
+    <value>Επιλέξτε τις πηγές της NOAA για κάθε σταθμό. Αφήστε μια γραμμή κενή για σταθμό χωρίς θαλάσσια δεδομένα. Η «Πρόταση» εμφανίζει τους σταθμούς της NOAA που βρίσκονται πλησιέστερα στη θέση του σταθμού στον χάρτη.</value>
+  </data>
+  <data name="SourcesHelpBuoy" xml:space="preserve">
+    <value>Σταθμός σημαδούρας: μια σημαδούρα NDBC ή ένας παράκτιος σταθμός (πέντε χαρακτήρες, για παράδειγμα 46025) για θερμοκρασία νερού, κύματα, άνεμο και θερμοκρασία αέρα.</value>
+  </data>
+  <data name="SourcesHelpTide" xml:space="preserve">
+    <value>Σταθμός παλίρροιας: ένας σταθμός NOAA CO-OPS (επτά ψηφία, για παράδειγμα 9410840) για πλημμυρίδες και άμπωτες, καθώς και για θερμοκρασία νερού όταν δεν υπάρχει σημαδούρα.</value>
+  </data>
+  <data name="SourcesHelpSurf" xml:space="preserve">
+    <value>Ζώνη κυματισμού: το γραφείο πρόγνωσης της Εθνικής Μετεωρολογικής Υπηρεσίας των ΗΠΑ (τρία γράμματα, για παράδειγμα LOX) και η ζώνη της πρόγνωσης ζώνης κυματισμού του (για παράδειγμα CAZ364) για τον κίνδυνο ρευμάτων επιστροφής και το ύψος κυματισμού.</value>
+  </data>
+  <data name="NoStations" xml:space="preserve">
+    <value>Αυτό το τμήμα δεν έχει ακόμη σταθμούς. Προσθέστε πρώτα σταθμούς στις Ομάδες.</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Σταθμός</value>
+  </data>
+  <data name="BuoyStation" xml:space="preserve">
+    <value>Σταθμός σημαδούρας</value>
+  </data>
+  <data name="TideStation" xml:space="preserve">
+    <value>Σταθμός παλίρροιας</value>
+  </data>
+  <data name="ForecastOffice" xml:space="preserve">
+    <value>Γραφείο πρόγνωσης</value>
+  </data>
+  <data name="SurfZone" xml:space="preserve">
+    <value>Ζώνη κυματισμού</value>
+  </data>
+  <data name="Suggest" xml:space="preserve">
+    <value>Πρόταση</value>
+  </data>
+  <data name="NoCoordinates" xml:space="preserve">
+    <value>Ορίστε τη θέση του σταθμού για να λάβετε προτάσεις.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="SourcesSaved" xml:space="preserve">
+    <value>Οι πηγές θαλάσσιων δεδομένων αποθηκεύτηκαν.</value>
+  </data>
+  <data name="SuggestLoading" xml:space="preserve">
+    <value>Αναζήτηση κοντινών σταθμών της NOAA...</value>
+  </data>
+  <data name="SuggestFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η φόρτωση των προτάσεων.</value>
+  </data>
+  <data name="SuggestIncomplete" xml:space="preserve">
+    <value>Ορισμένες αναζητήσεις στη NOAA δεν έλαβαν απάντηση. Δοκιμάστε ξανά αργότερα.</value>
+  </data>
+  <data name="NearestBuoys" xml:space="preserve">
+    <value>Πλησιέστερες σημαδούρες:</value>
+  </data>
+  <data name="NearestTideStations" xml:space="preserve">
+    <value>Πλησιέστεροι σταθμοί παλίρροιας:</value>
+  </data>
+  <data name="SurfZonesOf" xml:space="preserve">
+    <value>Ζώνες κυματισμού του γραφείου πρόγνωσης {0}:</value>
+  </data>
+  <data name="NoSurfForecastOut" xml:space="preserve">
+    <value>Αυτό το γραφείο δεν έχει πρόγνωση ζώνης κυματισμού σε ισχύ αυτή τη στιγμή, οπότε οι ζώνες του δεν μπορούν να εμφανιστούν. Εισαγάγετε τη ζώνη μόνοι σας ή δοκιμάστε ξανά κατά την κολυμβητική περίοδο.</value>
+  </data>
+  <data name="NoneNearby" xml:space="preserve">
+    <value>Κανένα αποτέλεσμα σε ακτίνα 150 km.</value>
+  </data>
+  <data name="Use" xml:space="preserve">
+    <value>Χρήση</value>
+  </data>
+  <data name="Error.unknown-station" xml:space="preserve">
+    <value>Ο σταθμός δεν είναι ένας από τους σταθμούς αυτού του τμήματος.</value>
+  </data>
+  <data name="Error.buoy" xml:space="preserve">
+    <value>Το αναγνωριστικό σταθμού σημαδούρας αποτελείται από πέντε γράμματα ή ψηφία (για παράδειγμα 46025).</value>
+  </data>
+  <data name="Error.tide" xml:space="preserve">
+    <value>Το αναγνωριστικό σταθμού παλίρροιας αποτελείται από επτά ψηφία (για παράδειγμα 9410840).</value>
+  </data>
+  <data name="Error.office" xml:space="preserve">
+    <value>Το γραφείο πρόγνωσης αποτελείται από τρία γράμματα (για παράδειγμα LOX).</value>
+  </data>
+  <data name="Error.zone" xml:space="preserve">
+    <value>Η ζώνη κυματισμού αποτελείται από δύο γράμματα, το Z και τρία ψηφία (για παράδειγμα CAZ364).</value>
+  </data>
+  <data name="Error.surf" xml:space="preserve">
+    <value>Η πρόγνωση ζώνης κυματισμού χρειάζεται και το γραφείο πρόγνωσης και τη ζώνη.</value>
+  </data>
+  <data name="FillHint" xml:space="preserve">
+    <value>Αυτή η φόρμα μπορεί να ξεκινήσει από τις μετρήσεις της NOAA για τον σταθμό: θερμοκρασία νερού, θερμοκρασία αέρα και άνεμο.</value>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Συμπλήρωση από θαλάσσια δεδομένα</value>
+  </data>
+  <data name="FillDone" xml:space="preserve">
+    <value>Συμπληρώθηκαν {0} κενά πεδία από μετρήσεις στις {1} ({2}). Ελέγξτε τα πριν από την αποθήκευση.</value>
+  </data>
+  <data name="FillNothing" xml:space="preserve">
+    <value>Δεν υπάρχουν τρέχουσες μετρήσεις για αυτόν τον σταθμό ή τα πεδία έχουν ήδη τιμές.</value>
+  </data>
+  <data name="FillNeedStation" xml:space="preserve">
+    <value>Επιλέξτε πρώτα την παραλία ή τον σταθμό.</value>
+  </data>
+  <data name="FillFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η φόρτωση των θαλάσσιων δεδομένων.</value>
+  </data>
+</root>

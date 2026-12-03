@@ -3617,4 +3617,25 @@
   <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
     <value>Skiftlogg granskad</value>
   </data>
+  <data name="PermUpdatePublicConditionsLabel" xml:space="preserve">
+    <value>Uppdatera publika förhållanden</value>
+  </data>
+  <data name="PermUpdatePublicConditionsNote" xml:space="preserve">
+    <value>Ange nivå (flagga), faror och publik anteckning för varje plats på sidan med publika förhållanden och publicera sidans meddelanden. När behörigheten är begränsad till gruppen uppdaterar gruppadministratörer och rollinnehavare endast platsen för sin egen station. Konfigurationen av sidan ligger kvar hos avdelningsadministratörerna.</value>
+  </data>
+  <data name="AuditLogTypePublicConditionsBoardChanged" xml:space="preserve">
+    <value>Sidan med publika förhållanden ändrad</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsWrite" xml:space="preserve">
+    <value>Skicka personräkningar</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsRead" xml:space="preserve">
+    <value>Läsa personräkningar</value>
+  </data>
+  <data name="PermRecordPeopleCountsLabel" xml:space="preserve">
+    <value>Registrera personräkningar</value>
+  </data>
+  <data name="PermRecordPeopleCountsNote" xml:space="preserve">
+    <value>Ange manuella räkningar (antalet personer i ett område just nu) på sidan Personräkning. När behörigheten är begränsad till gruppen räknar gruppadministratörer och rollinnehavare endast områdena vid sin egen station eller arena. Områden, kapaciteter och API-nycklar ligger kvar hos avdelningsadministratörerna.</value>
+  </data>
 </root>

@@ -1674,4 +1674,10 @@
     <value>Χρειάζεστε θέση LMS για να εγγραφείτε ή να δηλώσετε παρουσία μόνοι σας. Ζητήστε από τον διαχειριστή σας να σας ενεργοποιήσει στο LMS ή από τον εκπαιδευτή να σας προσθέσει.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Starter.submerged-victim-search-drill" xml:space="preserve">
+    <value>Άσκηση έρευνας για βυθισμένο θύμα</value>
+  </data>
+  <data name="Starter.submerged-victim-search-drill.Help" xml:space="preserve">
+    <value>Άσκηση σε ακτή ή ανοιχτά νερά με ομοίωμα ως θύμα, κολυμβητές ασφαλείας και σκάφος διάσωσης σε ετοιμότητα.</value>
+  </data>
 </root>

@@ -3,17 +3,20 @@
   Production TSP source for resgrid-sealing. The DSS demo build ships a mock timestamp service; this file replaces it.
   Mount it into the container and point DSS at it with a system property (a system property outranks the classpath
   dss.properties), e.g. CATALINA_OPTS="-Dtsp-source=file:/etc/resgrid-sealing/tsp-config.xml".
-  In int-Fleet it is the key tsp-config.xml of the hand-made Secret resgrid-tsa (never committed with real values).
+  In int-Fleet it is the key tsp-config.xml of the hand-made Secret resgrid-tsa.
 
-  Replace the URL with the cluster's commercial RFC 3161 TSA (decision 18; a qualified EU TSA for eucentral). A TSA that
-  needs credentials or a client certificate needs them configured on the data loader; check the TSA's instructions.
+  The TSA is DigiCert's public RFC 3161 service for all three clusters (decided 2026-11-30, replacing decision 18's
+  per-cluster commercial / qualified EU TSA): no account or credentials, only a hash of the seal is sent, and its root,
+  DigiCert Trusted Root G4, goes in the sidecar's trusted.p12. Its timestamps are not eIDAS qualified. The same URL is
+  SealingConfig.TsaUrl and the url key of resgrid-tsa (Documenso). A TSA that needs credentials or a client certificate
+  needs them configured on the data loader; check the TSA's instructions.
 -->
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
     <bean id="tspSource" class="eu.europa.esig.dss.service.tsp.OnlineTSPSource">
-        <property name="tspServer" value="https://tsa.example.invalid/tsr" />
+        <property name="tspServer" value="http://timestamp.digicert.com" />
         <property name="dataLoader">
             <bean class="eu.europa.esig.dss.service.http.commons.TimestampDataLoader" />
         </property>

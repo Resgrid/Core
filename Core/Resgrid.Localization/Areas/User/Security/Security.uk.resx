@@ -3617,4 +3617,25 @@
   <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
     <value>Журнал зміни переглянуто</value>
   </data>
+  <data name="PermUpdatePublicConditionsLabel" xml:space="preserve">
+    <value>Оновлення умов для відвідувачів</value>
+  </data>
+  <data name="PermUpdatePublicConditionsNote" xml:space="preserve">
+    <value>Установлення рівня (прапора), небезпек і публічної примітки кожної локації на сторінці умов для відвідувачів і публікація її оголошень. Якщо дозвіл обмежено групою, адміністратори груп і власники ролей оновлюють лише локацію своєї станції. Налаштування сторінки залишається за адміністраторами підрозділу.</value>
+  </data>
+  <data name="AuditLogTypePublicConditionsBoardChanged" xml:space="preserve">
+    <value>Сторінку умов для відвідувачів змінено</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsWrite" xml:space="preserve">
+    <value>Надсилання підрахунків людей</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsRead" xml:space="preserve">
+    <value>Читання підрахунків людей</value>
+  </data>
+  <data name="PermRecordPeopleCountsLabel" xml:space="preserve">
+    <value>Реєстрація підрахунків людей</value>
+  </data>
+  <data name="PermRecordPeopleCountsNote" xml:space="preserve">
+    <value>Введення ручних підрахунків (людей, які зараз у зоні) на сторінці «Підрахунок людей». Якщо дозвіл обмежено групою, адміністратори груп і власники ролей рахують лише зони своєї станції чи об’єкта. Зони, місткість і API-ключі залишаються за адміністраторами підрозділу.</value>
+  </data>
 </root>

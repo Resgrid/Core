@@ -5264,6 +5264,22 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.PasskeysController.SetApproval(Resgrid.Web.Services.Models.v4.Passkeys.SetPasskeyApprovalInput,System.Threading.CancellationToken)">
             <summary>Responder passkeys only: allow or stop approving other apps' requests.</summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.PeopleCountsController">
+            <summary>
+            People Counts: counting systems (people counters, camera systems that count at the edge, turnstiles, a vendor's bridge) send counts
+            per area with a department API key holding peoplecounts.write; displays and partner dashboards read the newest counts with
+            peoplecounts.read. Counts only: there is no field for an image, a device or a person.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PeopleCountsController.SubmitCounts(Resgrid.Web.Services.Models.v4.PeopleCounts.SubmitPeopleCountsInput,System.Threading.CancellationToken)">
+            <summary>
+            Stores up to 1000 counts. Each count is checked on its own: the response says how many were stored and why any were refused.
+            Sending a count again (same area and minute) replaces it, so a sender may retry safely.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PeopleCountsController.GetCurrentCounts(System.Threading.CancellationToken)">
+            <summary>The department's active areas with their newest occupancy counts, capacity levels and today's entries and exits.</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.PersonnelController">
             <summary>
             Operations to perform against personnel in a department
@@ -19586,6 +19602,45 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Passkeys.PasskeyChangeResultData.CurrentSessionEnded">
             <summary>True when this session was one of them: the client signs in again.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.PeopleCounts.SubmitPeopleCountsInput">
+            <summary>Counts to store: at most 1000. Only these fields are read; anything else in the body is ignored and never stored.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.PeopleCounts.PeopleCountReadingInput">
+            <summary>
+            One count for one area. Occupancy = people in the area at <see cref="P:Resgrid.Web.Services.Models.v4.PeopleCounts.PeopleCountReadingInput.Time"/>. Entries / Exits = people who came in / went out during
+            the <see cref="P:Resgrid.Web.Services.Models.v4.PeopleCounts.PeopleCountReadingInput.Minutes"/> starting at <see cref="P:Resgrid.Web.Services.Models.v4.PeopleCounts.PeopleCountReadingInput.Time"/> (1, 5, 10, 15, 20, 30 or 60, starting on a multiple of that past the hour).
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.PeopleCounts.PeopleCountReadingInput.Area">
+            <summary>The area's code (People Counts → Areas).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.PeopleCounts.PeopleCountReadingInput.Time">
+            <summary>ISO 8601 with Z or an offset; stored to the minute in UTC.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.PeopleCounts.SubmitPeopleCountsResultData.Accepted">
+            <summary>Counts stored (a repeat of a stored count counts again and changes nothing).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.PeopleCounts.PeopleCountRejectionResultData.Index">
+            <summary>The count's position in the request (0-based).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.PeopleCounts.PeopleCountRejectionResultData.Code">
+            <summary>unknown-area, inactive-area, no-time, too-old, in-future, no-count, out-of-range, bad-interval or misaligned-interval.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.PeopleCounts.CurrentPeopleCountResultData">
+            <summary>An active area with its newest occupancy count and today's (department time) totals.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.PeopleCounts.CurrentPeopleCountResultData.StationId">
+            <summary>The area's station or venue group id (empty when none).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.PeopleCounts.CurrentPeopleCountResultData.CountedOn">
+            <summary>When the newest occupancy count was taken (UTC).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.PeopleCounts.CurrentPeopleCountResultData.Stale">
+            <summary>The newest occupancy count is older than 30 minutes.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.PeopleCounts.CurrentPeopleCountResultData.Level">
+            <summary>Normal, NearlyFull or Full; empty without a capacity or a fresh count.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.PersonnelLocation.PersonnelLocationInput">
             <summary>

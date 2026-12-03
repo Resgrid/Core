@@ -58,6 +58,12 @@ namespace Resgrid.Tests.Localization
 			"Areas/User/Department/DedicatedNumber",
 			// Department -> Intake Channels, the webhook page and the "via {channel}" call source (2026-11-19) shipped fully translated.
 			"Areas/User/Department/IntakeChannels",
+			// Public Conditions (lifeguard use case G1, 2026-12-02): staff screens, settings and the public page shipped fully translated.
+			"Areas/User/PublicConditions/PublicConditions",
+			// Marine conditions (lifeguard use case G5, 2026-12-03): the conditions page, NOAA sources and the record form's fill bar shipped fully translated.
+			"Areas/User/MarineConditions/MarineConditions",
+			// People Counts (lifeguard use case G2b, generic for venues and events, 2026-12-03): live page, areas and report shipped fully translated.
+			"Areas/User/PeopleCounts/PeopleCounts",
 			// Intake SMS conversation panel on View Call / Update Call (2026-11-20) shipped fully translated.
 			"Areas/User/Dispatch/IntakeConversation",
 			// Dispatcher desk on the web (M0324, 2026-11-19): shift "Dispatchers on duty", desk board, break planner, desk
@@ -309,6 +315,8 @@ namespace Resgrid.Tests.Localization
 			"DataProtection|de|AddonStatusLabel",   // "Status" is the German word too.
 			"DataProtection|pl|AddonStatusLabel",   // Polish uses "Status" as well.
 			"DataProtection|sv|AddonStatusLabel",   // So does Swedish.
+			// Lifeguard G6 (2026-12-03): "Median" is the German and Swedish statistics term too.
+			"Records|de|BeachTimeMedianShort", "Records|sv|BeachTimeMedianShort",
 			// Records report exports (2026-09-05): "Format", "Bytes" and "Description" are the target-language words.
 			"Records|de|ExportFormat",
 			"Records|de|ExportRunSize",
@@ -468,7 +476,7 @@ namespace Resgrid.Tests.Localization
 			"DepartmentImport|de|Choice.alarm", "DepartmentImport|pl|Choice.alarm", "DepartmentImport|fr|Choice.ambulance", "DepartmentImport|pl|Choice.patrol",
 			// Configure step (2026-10-16): the same word in the target language (fr Documents/Notes/Latitude/Longitude/Modules/
 			// Configuration/Description/Incidents/Missions/Actions, es Roles, es/it No) and the Business Operations product name.
-			"DepartmentImport|fr|ConfigModule.Documents", "DepartmentImport|fr|ConfigModule.Notes", "DepartmentImport|fr|ConfigLatitude", "DepartmentImport|fr|ConfigLongitude", "DepartmentImport|fr|ConfigGroup.modules", "DepartmentImport|fr|ReviewConfigurationHeader", "DepartmentImport|fr|ConfigEntity", "DepartmentImport|fr|Config.branding.description", "DepartmentImport|fr|Preset.Term.security.calls", "DepartmentImport|fr|Preset.Term.industrial.calls", "DepartmentImport|fr|Preset.Term.sar.calls", "DepartmentImport|fr|Actions", "DepartmentImport|es|ConfigNo", "DepartmentImport|it|ConfigNo", "DepartmentImport|es|ConfigRoles", "DepartmentImport|de|ConfigModule.BusinessOperations", "DepartmentImport|fr|ConfigModule.BusinessOperations", "DepartmentImport|es|ConfigModule.BusinessOperations", "DepartmentImport|it|ConfigModule.BusinessOperations", "DepartmentImport|pl|ConfigModule.BusinessOperations", "DepartmentImport|sv|ConfigModule.BusinessOperations", "DepartmentImport|uk|ConfigModule.BusinessOperations", "DepartmentImport|el|ConfigModule.BusinessOperations", "DepartmentImport|ar|ConfigModule.BusinessOperations",
+			"DepartmentImport|fr|ConfigModule.Documents", "DepartmentImport|fr|ConfigModule.Notes", "DepartmentImport|fr|ConfigLatitude", "DepartmentImport|fr|ConfigLongitude", "DepartmentImport|fr|ConfigGroup.modules", "DepartmentImport|fr|ReviewConfigurationHeader", "DepartmentImport|fr|ConfigEntity", "DepartmentImport|fr|Config.branding.description", "DepartmentImport|fr|Preset.Term.security.calls", "DepartmentImport|fr|Preset.Term.industrial.calls", "DepartmentImport|fr|Preset.Term.sar.calls", "DepartmentImport|fr|Preset.Term.lifeguard.calls", "DepartmentImport|fr|Actions", "DepartmentImport|es|ConfigNo", "DepartmentImport|it|ConfigNo", "DepartmentImport|es|ConfigRoles", "DepartmentImport|de|ConfigModule.BusinessOperations", "DepartmentImport|fr|ConfigModule.BusinessOperations", "DepartmentImport|es|ConfigModule.BusinessOperations", "DepartmentImport|it|ConfigModule.BusinessOperations", "DepartmentImport|pl|ConfigModule.BusinessOperations", "DepartmentImport|sv|ConfigModule.BusinessOperations", "DepartmentImport|uk|ConfigModule.BusinessOperations", "DepartmentImport|el|ConfigModule.BusinessOperations", "DepartmentImport|ar|ConfigModule.BusinessOperations",
 			// Module names that read the same as English in these languages (the menu uses the same words).
 			"DepartmentImport|fr|ConfigModule.Contacts", "DepartmentImport|fr|ConfigModule.Certifications", "DepartmentImport|de|ConfigModule.Chat", "DepartmentImport|es|ConfigModule.Chat", "DepartmentImport|it|ConfigModule.Chat",
 			"DepartmentImport|de|GlossaryProductColumn", "DepartmentImport|de|GlossaryResgridColumn", "DepartmentImport|it|GlossaryProductColumn", "DepartmentImport|it|GlossaryResgridColumn", "DepartmentImport|fr|ConfigKind.inspection", "DepartmentImport|sv|ConfigField.prefix",
@@ -477,6 +485,19 @@ namespace Resgrid.Tests.Localization
 			// Status in Polish and Swedish; French Type, Description, Question(s) and Score, and "{0} questions".
 			// Protocols P4: "No" is the same word in Spanish and Italian.
 			"Protocols|es|GraphLabelNo", "Protocols|it|GraphLabelNo",
+			// Lifeguard USLA statistics (2026-12-02): "Total" is the same word in Spanish.
+			"Records|es|UslaTotal",
+			// Beach attendance and activity (2026-12-02): "Cause" is the same French word (the rescue report form's own label), "Period" the same Swedish word.
+			"Records|fr|BeachRescueCause", "Records|sv|BeachPeriod",
+			// Marine conditions (2026-12-03): Station (de/fr/sv), German "Wind", French "Sources", Italian "Home" (the Italian resx's own word).
+			"MarineConditions|de|Station", "MarineConditions|fr|Station", "MarineConditions|sv|Station", "MarineConditions|de|Wind", "MarineConditions|fr|Sources", "MarineConditions|it|Home",
+			// People Counts (2026-12-03), checked side by side: "Normal" (de/es/fr level), Code (de/fr), Status (de/pl/sv), German "Name",
+			// French "Active" and "Date", Swedish "Period", Italian "Home", "Report" and "Area" (the Italian resx's own words).
+			"PeopleCounts|de|Level.Normal", "PeopleCounts|es|Level.Normal", "PeopleCounts|fr|Level.Normal", "PeopleCounts|de|Code", "PeopleCounts|fr|Code",
+			"PeopleCounts|de|Status", "PeopleCounts|pl|Status", "PeopleCounts|sv|Status", "PeopleCounts|de|Name", "PeopleCounts|fr|Active", "PeopleCounts|fr|Date",
+			"PeopleCounts|sv|Period", "PeopleCounts|it|Home", "PeopleCounts|it|Report", "PeopleCounts|it|Area",
+			// Public Conditions (2026-12-02): Link (de/it/pl), Station (de/fr/sv), Information (de/fr/sv), French Intro and "Conditions", Polish "Alert".
+			"PublicConditions|de|Link", "PublicConditions|de|Station", "PublicConditions|de|Severity.Information", "PublicConditions|fr|Intro", "PublicConditions|fr|Station", "PublicConditions|fr|PublicPageTitle", "PublicConditions|fr|Severity.Information", "PublicConditions|it|Link", "PublicConditions|pl|Link", "PublicConditions|pl|WeatherSeverity.Unknown", "PublicConditions|sv|Station", "PublicConditions|sv|Severity.Information",
 			"Protocols|de|NotApplicableLabel", "Protocols|es|NotApplicableLabel", "Protocols|fr|NotApplicableLabel", "Protocols|it|NotApplicableLabel", "Protocols|sv|NotApplicableLabel",
 			"Protocols|de|StatusLabel", "Protocols|pl|StatusLabel", "Protocols|sv|StatusLabel", "Protocols|de|CodeLabel", "Protocols|de|DetailsHeader",
 			"Protocols|fr|DescriptionLabel", "Protocols|fr|TriggerTypeColumn", "Protocols|fr|QuestionsLabel", "Protocols|fr|QuestionColumn", "Protocols|fr|QuestionsTab",

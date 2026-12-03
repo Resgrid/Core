@@ -22,7 +22,7 @@ namespace Resgrid.Tests.Rms
 		public async Task Every_template_validates_under_every_supported_profile_and_locale()
 		{
 			var catalog = await _h.Templates.GetCatalogAsync();
-			catalog.Select(p => p.PackKey).Should().BeEquivalentTo(new[] { "template.launch", "pack.cert", "pack.sar", "pack.disaster-assessment", "pack.eoc", "pack.hazmat", "pack.industrial", "pack.exercise", "pack.mutual-aid", "pack.incident-support" });
+			catalog.Select(p => p.PackKey).Should().BeEquivalentTo(new[] { "template.launch", "pack.cert", "pack.sar", "pack.disaster-assessment", "pack.eoc", "pack.hazmat", "pack.industrial", "pack.exercise", "pack.mutual-aid", "pack.incident-support", "pack.lifeguard" });
 			catalog.Single(p => p.PackKey == "template.launch").Definitions.Select(d => d.Key).Should().BeEquivalentTo(new[]
 			{
 				"template.security-patrol", "template.security-incident", "template.delivery-run", "template.bus-route-eod", "template.shift-summary", "template.job-completion"
@@ -123,6 +123,35 @@ namespace Resgrid.Tests.Rms
 							definition.Schema.FindField(key).Should().NotBeNull($"policy '{policy.Category}' of {template.Key} names '{key}'");
 					}
 				}
+		}
+
+		[Test]
+		public async Task Lifeguard_daily_log_carries_every_USLA_category_as_a_summable_field_and_victims_stay_restricted()
+		{
+			var daily = await _h.Templates.RenderAsync(RecordTemplateCatalog.LifeguardDailyLogKey, "us", null);
+			RecordTemplateCatalog.LifeguardUslaCountFields.Should().NotBeEmpty();
+			foreach (var category in RecordTemplateCatalog.LifeguardUslaCountFields)
+			{
+				var field = daily.Schema.FindField(category.Key);
+				field.Should().NotBeNull(category.Value + " is on the daily log");
+				field.Aggregatable.Should().BeTrue(category.Value + " sums in a saved report");
+				field.Classification.Should().Be(RmsFieldClassification.Standard);
+			}
+			daily.Schema.FindField("water_temperature").DefaultUnit.Should().Be("F");
+			(await _h.Templates.RenderAsync(RecordTemplateCatalog.LifeguardDailyLogKey, "ca", null)).Schema.FindField("water_temperature").DefaultUnit.Should().Be("C");
+			// Marine conditions (G5) fill the daily log's water temperature, air temperature and wind: same keys, wind options = the categories.
+			MarineFieldKeys.Applies(daily.Schema).Should().BeTrue();
+			daily.Schema.FindField("wind").Options.Select(o => o.Key).Should().Equal(MarineWindCategories.Calm, MarineWindCategories.Light, MarineWindCategories.Moderate, MarineWindCategories.Strong);
+			var filled = MarineFieldKeys.Values(daily.Schema, new MarineConditionsPrefill { WaterTemperatureC = 21.5m, WaterTemperatureSource = MarineSourceKinds.Buoy, AirTemperatureC = 18m, Wind = MarineWindCategories.Light, BuoyStationId = "46025" });
+			filled.Select(v => v.FieldKey + "=" + v.Value + v.UnitCode).Should().Equal("water_temperature=70.7F", "air_temperature=64.4F", "wind=light");
+
+			var rescue = await _h.Templates.RenderAsync("pack.lifeguard.water-rescue", "generic", null);
+			rescue.Schema.FindField("victim_name").Classification.Should().Be(RmsFieldClassification.Restricted);
+			rescue.Schema.FindField("injuries").Classification.Should().Be(RmsFieldClassification.Protected);
+			rescue.Schema.FindField("cause").Options.Select(o => o.Key).Should().Equal("rip-current", "surf", "swiftwater", "scuba", "other");
+			var lost = await _h.Templates.RenderAsync("pack.lifeguard.lost-found-person", "generic", null);
+			lost.Schema.FindField("person_name").Classification.Should().Be(RmsFieldClassification.Restricted);
+			lost.Schema.FindField("reporting_party").Classification.Should().Be(RmsFieldClassification.Restricted);
 		}
 
 		[Test]

@@ -864,6 +864,54 @@
         "PackGap.business",
         "PackGapOwner"
       ]
+    },
+    {
+      "Id": "lifeguard",
+      "LabelKey": "Pack.lifeguard",
+      "PurposeKey": "PackPurpose.lifeguard",
+      "AreaIds": [
+        "calls",
+        "people",
+        "shifts",
+        "training",
+        "units",
+        "mapping",
+        "checklists",
+        "records",
+        "communication"
+      ],
+      "RuleIds": [
+        "shift-auto-without-dispatch",
+        "shift-coverage",
+        "text-sources",
+        "empty-groups",
+        "unit-type",
+        "unit-group",
+        "station-address",
+        "person-location-age",
+        "unit-location-age",
+        "map-token",
+        "map-style",
+        "run-cards",
+        "checkin-timers",
+        "weather-zones",
+        "notification-channels",
+        "communication-tests",
+        "qualified-coverage",
+        "credential-expiry",
+        "checklist-overdue",
+        "equipment-holds",
+        "record-review",
+        "shift-open-slots",
+        "shift-overlaps",
+        "shift-trades",
+        "site-references"
+      ],
+      "PrerequisiteKeys": [
+        "PackLocalRequirements",
+        "PackGap.lifeguard",
+        "PackGapOwner"
+      ]
     }
   ],
   "Articles": [
@@ -1091,7 +1139,7 @@
       "Id": "guide.start-setup",
       "Locale": "en",
       "TitleKey": "Guide.start-setup",
-      "Body": "Department administrators can open **Admin Assist** from the top of the Department menu when setup is enabled for the deployment. It opens on **Setup Wizard**, with **Setup Report**, **Explore Resgrid & Addons** and **Admin AI** beside it. An unfinished setup also appears on the dashboard. Dismissing that prompt affects only your account; the menu remains available. Setup Wizard, Setup Report and Explore do not require Admin AI or an AI add-on; the Admin AI tab stays disabled until Admin AI is enabled for the department.\n\nChoose **Fresh setup**, **Review existing setup**, or **Import or migration**. The choice records your intent; it does not import or overwrite data. Use the department operating profile to describe your organization and link approved local policies. Fire, EMS, mental health, SAR, emergency response, Hazmat, industrial, security and mutual-aid packs suggest areas to review. They do not establish qualifications or authorize clinical, tactical or hazardous work.\n\nThe nine-step journey covers goals and applications, the department profile, all-area orientation, people and access, operational essentials, selected workflows, add-ons, verification and practice, and review and handover. Pause and resume without creating sample incidents or overwriting existing configuration.\n\nSelected operating packs suggest areas without changing your choices. Site references use existing department group IDs; policy references use existing, unexpired department document IDs. Saving checks those references and rejects concurrent overwrites. A valid reference does not prove that its contents are approved or sufficient. Verification checks whether linked policies or site groups later become unavailable, and flags documents scheduled for removal within 30 days. A reviewed profile without a continuity link receives an administrative review prompt; an external procedure may still exist. The checks do not read or certify policy contents.\n\nAn optional **Expected email polling interval** compares recorded mailbox polls with your declared maximum interval. Leave it blank when no interval has been established. Missing or future poll timestamps remain unknown, and low call volume alone does not imply failure. SMS, CAD push and API intake require separate telemetry; the expectation does not change polling or send a test.",
+      "Body": "Department administrators can open **Admin Assist** from the top of the Department menu when setup is enabled for the deployment. It opens on **Setup Wizard**, with **Setup Report**, **Explore Resgrid & Addons** and **Admin AI** beside it. An unfinished setup also appears on the dashboard. Dismissing that prompt affects only your account; the menu remains available. Setup Wizard, Setup Report and Explore do not require Admin AI or an AI add-on; the Admin AI tab stays disabled until Admin AI is enabled for the department.\n\nChoose **Fresh setup**, **Review existing setup**, or **Import or migration**. The choice records your intent; it does not import or overwrite data. Use the department operating profile to describe your organization and link approved local policies. Fire, EMS, mental health, SAR, emergency response, Hazmat, industrial, security, mutual-aid, law enforcement, business and lifeguard packs suggest areas to review. They do not establish qualifications or authorize clinical, tactical or hazardous work.\n\nThe nine-step journey covers goals and applications, the department profile, all-area orientation, people and access, operational essentials, selected workflows, add-ons, verification and practice, and review and handover. Pause and resume without creating sample incidents or overwriting existing configuration.\n\nSelected operating packs suggest areas without changing your choices. Site references use existing department group IDs; policy references use existing, unexpired department document IDs. Saving checks those references and rejects concurrent overwrites. A valid reference does not prove that its contents are approved or sufficient. Verification checks whether linked policies or site groups later become unavailable, and flags documents scheduled for removal within 30 days. A reviewed profile without a continuity link receives an administrative review prompt; an external procedure may still exist. The checks do not read or certify policy contents.\n\nAn optional **Expected email polling interval** compares recorded mailbox polls with your declared maximum interval. Leave it blank when no interval has been established. Missing or future poll timestamps remain unknown, and low call volume alone does not imply failure. SMS, CAD push and API intake require separate telemetry; the expectation does not change polling or send a test.",
       "SourcePath": "docs/admin-assist/setup-guide.md",
       "Anchor": "start-setup",
       "PackVersion": "2026.09.25.2",

@@ -1674,4 +1674,10 @@
     <value>Um sich selbst anzumelden oder einzutragen, benötigen Sie einen LMS-Platz. Bitten Sie Ihren Administrator, Sie für das LMS freizuschalten, oder die Lehrkraft, Sie hinzuzufügen.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Starter.submerged-victim-search-drill" xml:space="preserve">
+    <value>Übung Suche nach untergegangener Person</value>
+  </data>
+  <data name="Starter.submerged-victim-search-drill.Help" xml:space="preserve">
+    <value>Eine Übung am Strand oder im offenen Gewässer mit einer Übungspuppe als Opfer, Sicherungsschwimmern und einem bereitstehenden Rettungsfahrzeug.</value>
+  </data>
 </root>

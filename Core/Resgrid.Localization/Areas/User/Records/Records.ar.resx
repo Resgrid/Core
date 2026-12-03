@@ -2366,4 +2366,391 @@
     <value>لا يوجد توقيع للشريك</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="UslaTitle" xml:space="preserve">
+    <value>إحصاءات USLA السنوية</value>
+  </data>
+  <data name="UslaIntro" xml:space="preserve">
+    <value>مجاميع سجلات النشاط اليومية المعتمدة للأبراج والشواطئ المؤرخة في السنة، حسب فئات الإحصاءات الوطنية لجمعية الإنقاذ في الولايات المتحدة (USLA). أدخلها في نظام التقارير لدى USLA أو أرسلها إلى فرعك.</value>
+  </data>
+  <data name="UslaYear" xml:space="preserve">
+    <value>السنة</value>
+  </data>
+  <data name="UslaShow" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="UslaYearToDate" xml:space="preserve">
+    <value>منذ بداية السنة حتى {0}</value>
+  </data>
+  <data name="UslaFullYear" xml:space="preserve">
+    <value>من 1 يناير إلى 31 ديسمبر {0}</value>
+  </data>
+  <data name="UslaLogsCounted" xml:space="preserve">
+    <value>تم احتساب {0} من السجلات اليومية</value>
+  </data>
+  <data name="UslaCategory" xml:space="preserve">
+    <value>فئة USLA</value>
+  </data>
+  <data name="UslaFieldLabel" xml:space="preserve">
+    <value>الحقل</value>
+  </data>
+  <data name="UslaTotal" xml:space="preserve">
+    <value>المجموع</value>
+  </data>
+  <data name="UslaFromReports" xml:space="preserve">
+    <value>التقارير الفردية</value>
+  </data>
+  <data name="UslaFromReportsHelp" xml:space="preserve">
+    <value>محسوبة من تقارير الإنقاذ المائي والإسعافات الطبية والأشخاص المفقودين والمعثور عليهم وإنقاذ القوارب والغرق المؤرخة في الفترة نفسها. هي للتحقق ولا تضاف إلى المجاميع؛ والفرق يعني عادة أن تقريرًا أو قيدًا في السجل مفقود.</value>
+  </data>
+  <data name="UslaByBeach" xml:space="preserve">
+    <value>حسب الشاطئ / المركز</value>
+  </data>
+  <data name="UslaBeach" xml:space="preserve">
+    <value>الشاطئ / المركز</value>
+  </data>
+  <data name="UslaDailyLogs" xml:space="preserve">
+    <value>السجلات اليومية المحتسبة</value>
+  </data>
+  <data name="UslaNoBeach" xml:space="preserve">
+    <value>(بلا شاطئ)</value>
+  </data>
+  <data name="UslaNoDefinition" xml:space="preserve">
+    <value>لم يتم إعداد تعريف للسجل اليومي من حزمة المنقذين والسلامة المائية. أنشئ واحدًا من الحزمة ضمن تعريفات السجلات لجمع الأعداد.</value>
+  </data>
+  <data name="UslaDraftsExcluded" xml:space="preserve">
+    <value>{0} من السجلات اليومية المؤرخة في هذه الفترة غير معتمدة ولا تُحتسب.</value>
+  </data>
+  <data name="UslaGroupScoped" xml:space="preserve">
+    <value>ترى فقط المراكز التي يغطيها دورك، لذا قد تكون هذه المجاميع غير مكتملة.</value>
+  </data>
+  <data name="UslaTruncated" xml:space="preserve">
+    <value>توقف التقرير بعد {0} سجل؛ بعض السجلات لم تُحتسب.</value>
+  </data>
+  <data name="UslaMissingField" xml:space="preserve">
+    <value>التعريف {0} لا يحتوي على الحقل {1}، لذا لا تُحتسب منه أي قيمة لهذه الفئة.</value>
+  </data>
+  <data name="UslaFooter" xml:space="preserve">
+    <value>المجاميع هي سجلات النشاط اليومية المعتمدة للأبراج والشواطئ المؤرخة في الفترة. تُحتسب التقارير الفردية على حدة للتحقق ولا تضاف إلى المجاميع. لا يرسل Resgrid هذه الأرقام إلى USLA: أدخلها في نظام التقارير لدى USLA أو أرسلها إلى فرعك.</value>
+  </data>
+  <data name="UslaScheduleHint" xml:space="preserve">
+    <value>لتلقيها بالبريد الإلكتروني، أضف إحصاءات USLA السنوية كتقرير مجدول في ملفك الشخصي؛ التسليم في يناير يغطي السنة المنتهية للتو.</value>
+  </data>
+  <data name="UslaBuiltInReports" xml:space="preserve">
+    <value>التقارير المدمجة</value>
+  </data>
+  <data name="UslaIndexHint" xml:space="preserve">
+    <value>الإحصاءات السنوية حسب فئات USLA من سجلات المنقذين اليومية، مع مقارنة بالتقارير الفردية.</value>
+  </data>
+  <data name="BeachMissingField" xml:space="preserve">
+    <value>التعريف {0} لا يحتوي على الحقل {1}، لذا لا يقرأ هذا التقرير منه شيئًا.</value>
+  </data>
+  <data name="BeachTrendDay" xml:space="preserve">
+    <value>حسب اليوم</value>
+  </data>
+  <data name="BeachTrendWeek" xml:space="preserve">
+    <value>حسب الأسبوع</value>
+  </data>
+  <data name="BeachTrendMonth" xml:space="preserve">
+    <value>حسب الشهر</value>
+  </data>
+  <data name="BeachRescueCause" xml:space="preserve">
+    <value>السبب</value>
+  </data>
+  <data name="BeachRescueActivity" xml:space="preserve">
+    <value>النشاط قبل الإنقاذ</value>
+  </data>
+  <data name="BeachRescueFlag" xml:space="preserve">
+    <value>العلم المرفوع</value>
+  </data>
+  <data name="BeachRescueAttendance" xml:space="preserve">
+    <value>عدد الرواد وقت الإنقاذ</value>
+  </data>
+  <data name="BeachRescueRecognized" xml:space="preserve">
+    <value>طريقة الرصد</value>
+  </data>
+  <data name="BeachRescueMethod" xml:space="preserve">
+    <value>طريقة الإنقاذ</value>
+  </data>
+  <data name="BeachLogs" xml:space="preserve">
+    <value>السجلات</value>
+  </data>
+  <data name="BeachDays" xml:space="preserve">
+    <value>الأيام</value>
+  </data>
+  <data name="BeachAttendance" xml:space="preserve">
+    <value>عدد الرواد</value>
+  </data>
+  <data name="BeachRescues" xml:space="preserve">
+    <value>عمليات الإنقاذ</value>
+  </data>
+  <data name="BeachPreventiveActions" xml:space="preserve">
+    <value>الإجراءات الوقائية</value>
+  </data>
+  <data name="BeachMedicalAids" xml:space="preserve">
+    <value>الإسعافات الطبية</value>
+  </data>
+  <data name="BeachDrownings" xml:space="preserve">
+    <value>حالات الغرق</value>
+  </data>
+  <data name="BeachRescuesPer100k" xml:space="preserve">
+    <value>عمليات الإنقاذ لكل 100,000</value>
+  </data>
+  <data name="BeachPreventivePer100k" xml:space="preserve">
+    <value>الإجراءات الوقائية لكل 100,000</value>
+  </data>
+  <data name="BeachTitle" xml:space="preserve">
+    <value>عدد رواد الشواطئ والنشاط فيها</value>
+  </data>
+  <data name="BeachAllBeaches" xml:space="preserve">
+    <value>جميع الشواطئ</value>
+  </data>
+  <data name="BeachSummary" xml:space="preserve">
+    <value>الملخص</value>
+  </data>
+  <data name="BeachMeasure" xml:space="preserve">
+    <value>المؤشر</value>
+  </data>
+  <data name="BeachValue" xml:space="preserve">
+    <value>القيمة</value>
+  </data>
+  <data name="BeachAveragePerDay" xml:space="preserve">
+    <value>متوسط عدد الرواد يوميًا</value>
+  </data>
+  <data name="BeachPeakDay" xml:space="preserve">
+    <value>اليوم الأكثر ازدحامًا</value>
+  </data>
+  <data name="BeachPeakHour" xml:space="preserve">
+    <value>الساعة الأكثر ازدحامًا</value>
+  </data>
+  <data name="BeachLostFound" xml:space="preserve">
+    <value>الأشخاص المفقودون والمعثور عليهم</value>
+  </data>
+  <data name="BeachEnforcement" xml:space="preserve">
+    <value>إجراءات إنفاذ الأنظمة</value>
+  </data>
+  <data name="BeachMedicalPer100k" xml:space="preserve">
+    <value>الإسعافات الطبية لكل 100,000</value>
+  </data>
+  <data name="BeachPreventivePerRescue" xml:space="preserve">
+    <value>الإجراءات الوقائية لكل عملية إنقاذ</value>
+  </data>
+  <data name="BeachRescueReports" xml:space="preserve">
+    <value>تقارير الإنقاذ المائي</value>
+  </data>
+  <data name="BeachPersonsRescued" xml:space="preserve">
+    <value>الأشخاص الذين أُنقذوا (التقارير)</value>
+  </data>
+  <data name="BeachByBeach" xml:space="preserve">
+    <value>حسب الشاطئ</value>
+  </data>
+  <data name="BeachPeakAttendance" xml:space="preserve">
+    <value>عدد الرواد في اليوم الأكثر ازدحامًا</value>
+  </data>
+  <data name="BeachPeriodStart" xml:space="preserve">
+    <value>بداية الفترة</value>
+  </data>
+  <data name="BeachPeriodEnd" xml:space="preserve">
+    <value>نهاية الفترة</value>
+  </data>
+  <data name="BeachByWeekday" xml:space="preserve">
+    <value>حسب يوم الأسبوع</value>
+  </data>
+  <data name="BeachWeekday" xml:space="preserve">
+    <value>يوم الأسبوع</value>
+  </data>
+  <data name="BeachByHour" xml:space="preserve">
+    <value>حسب ساعة اليوم</value>
+  </data>
+  <data name="BeachHour" xml:space="preserve">
+    <value>الساعة</value>
+  </data>
+  <data name="BeachCounts" xml:space="preserve">
+    <value>عمليات عدّ الرواد</value>
+  </data>
+  <data name="BeachAvgOnBeach" xml:space="preserve">
+    <value>المتوسط على الشاطئ</value>
+  </data>
+  <data name="BeachAvgInWater" xml:space="preserve">
+    <value>المتوسط في الماء</value>
+  </data>
+  <data name="BeachByFlag" xml:space="preserve">
+    <value>حسب العلم المرفوع</value>
+  </data>
+  <data name="BeachFlag" xml:space="preserve">
+    <value>العلم</value>
+  </data>
+  <data name="BeachNotRecorded" xml:space="preserve">
+    <value>غير مسجل</value>
+  </data>
+  <data name="BeachByHazard" xml:space="preserve">
+    <value>حسب الخطر المسجل</value>
+  </data>
+  <data name="BeachHazard" xml:space="preserve">
+    <value>الخطر</value>
+  </data>
+  <data name="BeachRescueBreakdown" xml:space="preserve">
+    <value>تقارير الإنقاذ المائي</value>
+  </data>
+  <data name="BeachBreakdown" xml:space="preserve">
+    <value>التفصيل</value>
+  </data>
+  <data name="BeachReports" xml:space="preserve">
+    <value>التقارير</value>
+  </data>
+  <data name="BeachPersons" xml:space="preserve">
+    <value>الأشخاص</value>
+  </data>
+  <data name="BeachShare" xml:space="preserve">
+    <value>النسبة (%)</value>
+  </data>
+  <data name="BeachPer100k" xml:space="preserve">
+    <value>لكل 100,000 من الرواد</value>
+  </data>
+  <data name="BeachAverageDetail" xml:space="preserve">
+    <value>{0} يوميًا في المتوسط</value>
+  </data>
+  <data name="BeachPeopleDetail" xml:space="preserve">
+    <value>متوسط عدد الأشخاص: {0}</value>
+  </data>
+  <data name="BeachPeriod" xml:space="preserve">
+    <value>الفترة</value>
+  </data>
+  <data name="BeachNoRescueReports" xml:space="preserve">
+    <value>لا توجد تقارير إنقاذ مائي معتمدة في هذه الفترة.</value>
+  </data>
+  <data name="BeachRescueReportsSummary" xml:space="preserve">
+    <value>عدد التقارير: {0}، عدد الأشخاص الذين أُنقذوا: {1}.</value>
+  </data>
+  <data name="BeachFooter" xml:space="preserve">
+    <value>عدد الرواد والنشاط مأخوذان من سجلات النشاط اليومية المعتمدة للأبراج والشواطئ المؤرخة في الفترة؛ والأرقام حسب الساعة هي عمليات عدّ الرواد التي أجراها المنقذون. أما تفاصيل الإنقاذ المائي فمأخوذة من تقارير الإنقاذ المائي المعتمدة. أعداد فقط: بلا أسماء أو روايات.</value>
+  </data>
+  <data name="BeachDaysLogged" xml:space="preserve">
+    <value>الأيام المسجلة</value>
+  </data>
+  <data name="BeachFrom" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="BeachTo" xml:space="preserve">
+    <value>إلى</value>
+  </data>
+  <data name="BeachShow" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="BeachHeat" xml:space="preserve">
+    <value>الأشخاص المعدودون حسب يوم الأسبوع والساعة (المتوسط)</value>
+  </data>
+  <data name="BeachIndexHint" xml:space="preserve">
+    <value>عدد الرواد وعمليات الإنقاذ والإجراءات الوقائية لكل شاطئ، عبر الزمن، وحسب الساعة، ومقارنةً بالأعلام والمخاطر، من سجلات المنقذين اليومية وتقارير الإنقاذ المائي.</value>
+  </data>
+  <data name="BeachIntro" xml:space="preserve">
+    <value>عدد الرواد وعمليات الإنقاذ والإجراءات الوقائية والإسعافات الطبية من سجلات النشاط اليومية المعتمدة للأبراج والشواطئ، مع عمليات عدّ الرواد حسب الساعة، والأعلام والمخاطر المسجلة، وتقارير الإنقاذ المائي مفصّلة حسب السبب والنشاط والظروف. عدد الرواد هو ما عدّه المنقذون أو قدّروه.</value>
+  </data>
+  <data name="BeachNoConditions" xml:space="preserve">
+    <value>لا يسجله أي سجل في هذه الفترة.</value>
+  </data>
+  <data name="BeachNoData" xml:space="preserve">
+    <value>لا توجد سجلات يومية معتمدة في هذه الفترة.</value>
+  </data>
+  <data name="BeachNoHourly" xml:space="preserve">
+    <value>لا توجد عمليات عدّ للرواد أو تقارير إنقاذ مائي محددة الوقت في هذه الفترة.</value>
+  </data>
+  <data name="BeachPeakBeachDetail" xml:space="preserve">
+    <value>الشاطئ الأكثر ازدحامًا: {0} في {1} ({2})</value>
+  </data>
+  <data name="BeachPerRescueDetail" xml:space="preserve">
+    <value>{0} لكل عملية إنقاذ</value>
+  </data>
+  <data name="BeachPeriodInvalid" xml:space="preserve">
+    <value>اختر فترة لا تزيد على {0} يومًا تنتهي اليوم أو قبله، على أن تكون بدايتها قبل نهايتها.</value>
+  </data>
+  <data name="BeachRatesHelp" xml:space="preserve">
+    <value>المعدلات لكل 100,000 من الرواد، وهو المقياس الذي تستخدمه USLA للمقارنة بين الشواطئ. عمليات الإنقاذ والإجراءات الوقائية والإسعافات الطبية وحالات الغرق هنا هي أعداد السجل اليومي.</value>
+  </data>
+  <data name="BeachRescueReportsHelp" xml:space="preserve">
+    <value>تحتسب هذه التفاصيل تقارير الإنقاذ المائي المعتمدة، بمعزل عن مجاميع السجلات اليومية أعلاه.</value>
+  </data>
+  <data name="BeachDrowningsDetail" xml:space="preserve">
+    <value>{0} في منطقة محروسة · {1} في منطقة غير محروسة</value>
+  </data>
+  <data name="BeachDrowningsGuarded" xml:space="preserve">
+    <value>حالات الغرق في منطقة محروسة</value>
+  </data>
+  <data name="BeachDrowningsUnguarded" xml:space="preserve">
+    <value>حالات الغرق في منطقة غير محروسة</value>
+  </data>
+  <data name="BeachTimeToWater" xml:space="preserve">
+    <value>الوقت من البلاغ حتى النزول إلى الماء</value>
+  </data>
+  <data name="BeachTimeMedian" xml:space="preserve">
+    <value>الوسيط الزمني حتى النزول إلى الماء</value>
+  </data>
+  <data name="BeachTime90" xml:space="preserve">
+    <value>الوقت حتى النزول إلى الماء، المئين 90</value>
+  </data>
+  <data name="BeachTimeMedianShort" xml:space="preserve">
+    <value>الوسيط</value>
+  </data>
+  <data name="BeachTime90Short" xml:space="preserve">
+    <value>المئين 90</value>
+  </data>
+  <data name="BeachTimeCalls" xml:space="preserve">
+    <value>البلاغات المقيسة زمنيًا</value>
+  </data>
+  <data name="BeachTimeMedianSeconds" xml:space="preserve">
+    <value>الوسيط الزمني حتى النزول إلى الماء (بالثواني)</value>
+  </data>
+  <data name="BeachTime90Seconds" xml:space="preserve">
+    <value>الوقت حتى النزول إلى الماء، المئين 90 (بالثواني)</value>
+  </data>
+  <data name="BeachTimeNone" xml:space="preserve">
+    <value>لا يرتبط أي تقرير إنقاذ مائي في هذه الفترة ببلاغ بحالة «في الماء» أو «في الموقع»، لذلك لا توجد أوقات.</value>
+  </data>
+  <data name="BeachTimeLeftOut" xml:space="preserve">
+    <value>غير مقيسة:</value>
+  </data>
+  <data name="BeachTimeHelp" xml:space="preserve">
+    <value>من إرسال الفرق إلى البلاغ (أو تسجيله إن كان لاحقًا) حتى أول حالة «في الماء» أو «في الموقع» لوحدة أو منقذ على البلاغ. تُقاس فقط تقارير الإنقاذ المائي المرتبطة ببلاغ، ويُقاس البلاغ الذي له عدة تقارير مرة واحدة.</value>
+  </data>
+  <data name="BeachTimeNoCall" xml:space="preserve">
+    <value>تقارير غير مرتبطة ببلاغ</value>
+  </data>
+  <data name="BeachTimeNoStatus" xml:space="preserve">
+    <value>بلاغات بلا حالة «في الماء» أو «في الموقع»</value>
+  </data>
+  <data name="BeachTimeBeforeCall" xml:space="preserve">
+    <value>بلاغات كان فيها منقذ في الماء قبل بدء البلاغ</value>
+  </data>
+  <data name="BeachTimeOverLimit" xml:space="preserve">
+    <value>بلاغات تجاوز فيها الوقت حتى النزول إلى الماء ساعتين</value>
+  </data>
+  <data name="BeachTimeNotRead" xml:space="preserve">
+    <value>بلاغات لم تُقرأ (محذوفة أو تتجاوز حد 2,000)</value>
+  </data>
+  <data name="BeachYearOverYear" xml:space="preserve">
+    <value>مقارنة بالعام السابق</value>
+  </data>
+  <data name="BeachYearHelp" xml:space="preserve">
+    <value>التواريخ نفسها قبل عام، مقروءة بالطريقة نفسها. تظهر للفترات التي لا تتجاوز 366 يومًا.</value>
+  </data>
+  <data name="BeachYearTooLong" xml:space="preserve">
+    <value>اختر فترة لا تتجاوز 366 يومًا لمقارنتها بالتواريخ نفسها قبل عام.</value>
+  </data>
+  <data name="BeachYearNoData" xml:space="preserve">
+    <value>لم يُسجَّل شيء في التواريخ نفسها قبل عام.</value>
+  </data>
+  <data name="BeachThisPeriod" xml:space="preserve">
+    <value>هذه الفترة</value>
+  </data>
+  <data name="BeachYearEarlier" xml:space="preserve">
+    <value>قبل عام</value>
+  </data>
+  <data name="BeachChange" xml:space="preserve">
+    <value>التغيّر</value>
+  </data>
+  <data name="BeachChangeNew" xml:space="preserve">
+    <value>جديد</value>
+  </data>
+  <data name="BeachSeconds" xml:space="preserve">
+    <value>بالثواني</value>
+  </data>
 </root>

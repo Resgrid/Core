@@ -10763,4 +10763,85 @@
   <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
     <value>Otwórz trwający dziennik zmiany, aby zobaczyć podsumowanie; sfinalizuj go na koniec zmiany.</value>
   </data>
+  <data name="Pack.lifeguard" xml:space="preserve">
+    <value>Ratownictwo wodne i bezpieczeństwo nad wodą</value>
+  </data>
+  <data name="PackPurpose.lifeguard" xml:space="preserve">
+    <value>Przegląd obsady wież i plaż, uprawnień i ponownej kwalifikacji ratowników, stref pogodowych, kontroli jednostek ratowniczych na wodzie oraz przeglądu raportów ze zdarzeń.</value>
+  </data>
+  <data name="PackGap.lifeguard" xml:space="preserve">
+    <value>Pakiet może przejrzeć obsadę, uprawnienia, szkolenia, strefy pogodowe, listy kontrolne i ustawienia przeglądu raportów. Te kontrole nie weryfikują lokalnych regulaminów kąpielisk, standardów organizacji certyfikującej, programów jakości wody ani rocznego sprawozdania statystycznego. Przejrzyj je z kierownikiem ratowników lub osobą odpowiedzialną za szkolenia.</value>
+  </data>
+  <data name="Feature.usla-annual-statistics" xml:space="preserve">
+    <value>Roczne statystyki USLA</value>
+  </data>
+  <data name="FeaturePurpose.usla-annual-statistics" xml:space="preserve">
+    <value>Roczne statystyki służby ratowniczej w kategoriach USLA, z dziennych dzienników ratowników.</value>
+  </data>
+  <data name="FeatureValue.usla-annual-statistics" xml:space="preserve">
+    <value>Sumy roczne według plaży, sprawdzone względem raportów pojedynczych, gotowe do wprowadzenia do systemu sprawozdawczego USLA.</value>
+  </data>
+  <data name="FeatureSetup.usla-annual-statistics" xml:space="preserve">
+    <value>Utwórz dziennik dzienny z pakietu Ratownictwo wodne i bezpieczeństwo nad wodą, a następnie otwórz roczne statystyki USLA w Records, Zapisane raporty i zaplanuj je na styczeń.</value>
+  </data>
+  <data name="Feature.public-conditions" xml:space="preserve">
+    <value>Strona warunków publicznych</value>
+  </data>
+  <data name="FeaturePurpose.public-conditions" xml:space="preserve">
+    <value>Publiczna strona internetowa z bieżącymi warunkami każdej lokalizacji, obsadą, komunikatami i alertami pogodowymi.</value>
+  </data>
+  <data name="FeatureValue.public-conditions" xml:space="preserve">
+    <value>Odwiedzający sprawdzają flagi, zagrożenia i zamknięcia przed przyjazdem, a miasto może osadzić stronę w swojej witrynie.</value>
+  </data>
+  <data name="FeatureSetup.public-conditions" xml:space="preserve">
+    <value>Należy włączyć stronę w sekcji Warunki publiczne, Ustawienia, wybrać lokalizacje i nadać przełożonym uprawnienie Aktualizowanie warunków publicznych; następnie na początku dnia ustawić warunki każdej lokalizacji.</value>
+  </data>
+  <data name="Permission.UpdatePublicConditions" xml:space="preserve">
+    <value>Aktualizowanie warunków publicznych</value>
+  </data>
+  <data name="PermissionHelp.UpdatePublicConditions" xml:space="preserve">
+    <value>Ustawianie poziomu (flagi), zagrożeń i notatki publicznej każdej lokalizacji na stronie warunków publicznych oraz publikowanie jej komunikatów. Przy ograniczeniu do grupy administratorzy grupy i posiadacze ról aktualizują tylko lokalizację własnej stacji. Konfiguracja strony pozostaje w gestii administratorów działu. Bez ustawienia administratorzy działu i grup, każdy tylko dla własnej grupy.</value>
+  </data>
+  <data name="Feature.beach-activity" xml:space="preserve">
+    <value>Frekwencja i aktywność na plaży</value>
+  </data>
+  <data name="FeaturePurpose.beach-activity" xml:space="preserve">
+    <value>Frekwencja, akcje ratownicze i działania prewencyjne według plaży, w czasie, według godziny oraz w zestawieniu z wywieszonymi flagami, z dziennych dzienników ratowników i raportów z akcji ratowniczych na wodzie.</value>
+  </data>
+  <data name="FeatureValue.beach-activity" xml:space="preserve">
+    <value>Sprawdź, które plaże i godziny są najbardziej oblegane, porównaj akcje ratownicze i działania prewencyjne na 100 000 odwiedzających, poznaj przyczyny i warunki akcji ratowniczych na wodzie oraz to, jak szybko ratownicy wchodzą do wody po zgłoszeniu, i porównaj okres z tymi samymi datami rok wcześniej.</value>
+  </data>
+  <data name="FeatureSetup.beach-activity" xml:space="preserve">
+    <value>Utwórz dziennik dzienny i raport z akcji ratowniczej na wodzie z pakietu Ratownictwo wodne i bezpieczeństwo nad wodą, poproś ratowników o zapisywanie zliczeń frekwencji w ciągu dnia, a następnie otwórz raport Frekwencja i aktywność na plaży w Records, Zapisane raporty.</value>
+  </data>
+  <data name="Feature.marine-conditions" xml:space="preserve">
+    <value>Warunki morskie</value>
+  </data>
+  <data name="FeaturePurpose.marine-conditions" xml:space="preserve">
+    <value>Temperatura wody, fale, wiatr, pływy i prognoza dla strefy przyboju dla każdej stacji na plaży lub nad wodą, z NOAA.</value>
+  </data>
+  <data name="FeatureValue.marine-conditions" xml:space="preserve">
+    <value>Ratownicy widzą ryzyko prądów wstecznych i najbliższe pływy bez opuszczania Resgrid, a dzienniki dzienne są wstępnie wypełniane zmierzoną temperaturą wody i powietrza.</value>
+  </data>
+  <data name="FeatureSetup.marine-conditions" xml:space="preserve">
+    <value>W sekcji Warunki morskie, Źródła należy wybrać dla każdej stacji boję NOAA, stację mareograficzną i strefę przyboju (Zaproponuj wyświetla najbliższe); następnie można je pokazać na stronie warunków publicznych, jeśli jest używana.</value>
+  </data>
+  <data name="Feature.people-counts" xml:space="preserve">
+    <value>Liczenie osób</value>
+  </data>
+  <data name="FeaturePurpose.people-counts" xml:space="preserve">
+    <value>Liczba osób w każdej strefie plaży, hali, przy wejściu lub na placu, z liczników osób, systemów kamer liczących bezpośrednio w urządzeniu lub zliczeń ręcznych.</value>
+  </data>
+  <data name="FeatureValue.people-counts" xml:space="preserve">
+    <value>Personel widzi narastający tłok w porównaniu z pojemnością, przepływy pracy ostrzegają, gdy obszar jest prawie pełny lub pełny, a raport pokazuje najruchliwsze dni i godziny na potrzeby planowania obsady.</value>
+  </data>
+  <data name="FeatureSetup.people-counts" xml:space="preserve">
+    <value>W sekcji Liczenie osób, Obszary należy dodać każdy liczony obszar z kodem i pojemnością oraz utworzyć dla systemu liczącego klucz API, któremu zezwolono na Wysyłanie zliczeń osób, albo pozwolić personelowi wprowadzać zliczenia ręczne.</value>
+  </data>
+  <data name="Permission.RecordPeopleCounts" xml:space="preserve">
+    <value>Rejestrowanie zliczeń osób</value>
+  </data>
+  <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
+    <value>Kto może wprowadzać zliczenia ręczne na stronie Liczenie osób. Bez ustawienia administratorzy działu i grup, każdy tylko dla obszarów własnej stacji lub obiektu. Obszary, pojemności i klucze API pozostają w gestii administratorów działu.</value>
+  </data>
 </root>

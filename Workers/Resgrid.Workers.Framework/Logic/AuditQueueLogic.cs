@@ -862,6 +862,8 @@ namespace Resgrid.Workers.Framework.Logic
 				case AuditLogTypes.ShiftLogFinalized:
 				case AuditLogTypes.ShiftLogReopened:
 				case AuditLogTypes.ShiftLogReviewed:
+				// Public Conditions page (lifeguard use case G1): board settings and station list; the link token is never part of the event.
+				case AuditLogTypes.PublicConditionsBoardChanged:
 					auditLog.Data = GetSettingsChangedAuditData(auditEvent.Before, auditEvent.After);
 					break;
 

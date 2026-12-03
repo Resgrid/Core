@@ -10763,4 +10763,85 @@
   <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
     <value>افتح سجل مناوبة جاريًا لترى ملخصه، واعتمده نهائيًا في نهاية المناوبة.</value>
   </data>
+  <data name="Pack.lifeguard" xml:space="preserve">
+    <value>المنقذون والسلامة المائية</value>
+  </data>
+  <data name="PackPurpose.lifeguard" xml:space="preserve">
+    <value>مراجعة تغطية الأبراج والشواطئ، وشهادات المنقذين وإعادة تأهيلهم، ومناطق الطقس، وفحوص مركبات الإنقاذ المائية، ومراجعة سجلات الحوادث.</value>
+  </data>
+  <data name="PackGap.lifeguard" xml:space="preserve">
+    <value>يمكن للحزمة مراجعة التغطية والمؤهلات والتدريب ومناطق الطقس وقوائم التحقق وإعدادات مراجعة السجلات. لا تتحقق هذه الفحوص من أنظمة الشواطئ المحلية أو معايير جهة الاعتماد أو برامج جودة المياه أو تقرير الإحصاءات السنوي. راجعها مع رئيس المنقذين أو مسؤول التدريب.</value>
+  </data>
+  <data name="Feature.usla-annual-statistics" xml:space="preserve">
+    <value>إحصاءات USLA السنوية</value>
+  </data>
+  <data name="FeaturePurpose.usla-annual-statistics" xml:space="preserve">
+    <value>الإحصاءات السنوية لجهة الإنقاذ حسب فئات USLA، من سجلات المنقذين اليومية.</value>
+  </data>
+  <data name="FeatureValue.usla-annual-statistics" xml:space="preserve">
+    <value>مجاميع السنة حسب الشاطئ، مع التحقق مقابل التقارير الفردية، جاهزة للإدخال في نظام التقارير لدى USLA.</value>
+  </data>
+  <data name="FeatureSetup.usla-annual-statistics" xml:space="preserve">
+    <value>أنشئ السجل اليومي من حزمة المنقذين والسلامة المائية، ثم افتح إحصاءات USLA السنوية ضمن السجلات، التقارير المحفوظة، وجدولها لشهر يناير.</value>
+  </data>
+  <data name="Feature.public-conditions" xml:space="preserve">
+    <value>صفحة حالة المواقع للجمهور</value>
+  </data>
+  <data name="FeaturePurpose.public-conditions" xml:space="preserve">
+    <value>صفحة ويب عامة تعرض الحالة الراهنة لكل موقع، والطاقم المناوب، والإشعارات، وتنبيهات الطقس.</value>
+  </data>
+  <data name="FeatureValue.public-conditions" xml:space="preserve">
+    <value>يتحقق الزوار من الأعلام والمخاطر وحالات الإغلاق قبل وصولهم، ويمكن للمدينة تضمين الصفحة في موقعها على الويب.</value>
+  </data>
+  <data name="FeatureSetup.public-conditions" xml:space="preserve">
+    <value>شغّل الصفحة من حالة المواقع للجمهور، الإعدادات، واختر مواقعها، وامنح المشرفين صلاحية «تحديث حالة المواقع للجمهور»؛ ثم عيّن حالة كل موقع في بداية اليوم.</value>
+  </data>
+  <data name="Permission.UpdatePublicConditions" xml:space="preserve">
+    <value>تحديث حالة المواقع للجمهور</value>
+  </data>
+  <data name="PermissionHelp.UpdatePublicConditions" xml:space="preserve">
+    <value>تعيين مستوى كل موقع (العلم) ومخاطره وملاحظته العامة على صفحة حالة المواقع للجمهور، ونشر إشعاراتها. عند التقييد بالمجموعة، يحدّث مسؤولو المجموعات وأصحاب الأدوار موقع محطتهم فقط. يبقى إعداد الصفحة من صلاحيات مسؤولي القسم. بدون إعداد: مسؤولو القسم والمجموعات، كلٌّ لمجموعته فقط.</value>
+  </data>
+  <data name="Feature.beach-activity" xml:space="preserve">
+    <value>عدد رواد الشواطئ والنشاط فيها</value>
+  </data>
+  <data name="FeaturePurpose.beach-activity" xml:space="preserve">
+    <value>عدد الرواد وعمليات الإنقاذ والإجراءات الوقائية لكل شاطئ، عبر الزمن، وحسب الساعة، ومقارنةً بالأعلام المرفوعة، من سجلات المنقذين اليومية وتقارير الإنقاذ المائي.</value>
+  </data>
+  <data name="FeatureValue.beach-activity" xml:space="preserve">
+    <value>اعرف أي الشواطئ والساعات هي الأكثر ازدحامًا، وقارن عمليات الإنقاذ والإجراءات الوقائية لكل 100,000 من الرواد، واطّلع على أسباب عمليات الإنقاذ المائي وظروفها ومدى سرعة نزول المنقذين إلى الماء بعد البلاغ، وقارن الفترة بالتواريخ نفسها قبل عام.</value>
+  </data>
+  <data name="FeatureSetup.beach-activity" xml:space="preserve">
+    <value>أنشئ السجل اليومي وتقرير الإنقاذ المائي من حزمة المنقذين والسلامة المائية، واطلب من المنقذين تسجيل عمليات عدّ الرواد خلال اليوم، ثم افتح عدد رواد الشواطئ والنشاط فيها ضمن السجلات، التقارير المحفوظة.</value>
+  </data>
+  <data name="Feature.marine-conditions" xml:space="preserve">
+    <value>الأحوال البحرية</value>
+  </data>
+  <data name="FeaturePurpose.marine-conditions" xml:space="preserve">
+    <value>درجة حرارة المياه والأمواج والرياح والمد والجزر وتوقعات منطقة تكسّر الأمواج لكل محطة على الشاطئ أو الواجهة المائية، من NOAA.</value>
+  </data>
+  <data name="FeatureValue.marine-conditions" xml:space="preserve">
+    <value>يرى المنقذون خطر التيارات الساحبة وأوقات المد والجزر القادمة دون مغادرة Resgrid، وتبدأ السجلات اليومية بدرجتي حرارة المياه والهواء المقيستين.</value>
+  </data>
+  <data name="FeatureSetup.marine-conditions" xml:space="preserve">
+    <value>من الأحوال البحرية، المصادر، اختر لكل محطة عوامة NOAA ومحطة المد والجزر ومنطقة تكسّر الأمواج (يعرض «اقتراح» أقربها)؛ ثم اعرضها على صفحة حالة المواقع للجمهور إن كنت تستخدمها.</value>
+  </data>
+  <data name="Feature.people-counts" xml:space="preserve">
+    <value>عدّ الأشخاص</value>
+  </data>
+  <data name="FeaturePurpose.people-counts" xml:space="preserve">
+    <value>عدد الأشخاص في كل منطقة شاطئية أو قاعة أو مدخل أو ملعب، من عدّادات الأشخاص، أو أنظمة الكاميرات التي تُجري العدّ على الجهاز نفسه، أو العدّ اليدوي.</value>
+  </data>
+  <data name="FeatureValue.people-counts" xml:space="preserve">
+    <value>يرى الطاقم الازدحام مقارنةً بالسعة أثناء تزايده، وينبّه سير العمل عندما تكون منطقة شبه ممتلئة أو ممتلئة، ويعرض التقرير الأيام والساعات الأكثر ازدحاماً لتحديد احتياجات الطاقم.</value>
+  </data>
+  <data name="FeatureSetup.people-counts" xml:space="preserve">
+    <value>من عدّ الأشخاص، المناطق، أضف كل منطقة يُعدّ فيها الأشخاص مع رمزها وسعتها؛ وأنشئ لنظام العدّ مفتاح API بالصلاحية «إرسال أعداد الأشخاص»، أو دع الطاقم يُدخل العدّ اليدوي.</value>
+  </data>
+  <data name="Permission.RecordPeopleCounts" xml:space="preserve">
+    <value>تسجيل أعداد الأشخاص</value>
+  </data>
+  <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
+    <value>من يمكنه إدخال العدّ اليدوي في صفحة عدّ الأشخاص. دون إعداد: مسؤولو القسم والمجموعات، كلٌّ لمناطق محطته أو منشأته فقط. تبقى المناطق والسعات ومفاتيح API من صلاحيات مسؤولي القسم.</value>
+  </data>
 </root>

@@ -2223,6 +2223,27 @@
   <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
     <value>Registro de turno revisado</value>
   </data>
+  <data name="PermUpdatePublicConditionsLabel" xml:space="preserve">
+    <value>Actualizar condiciones públicas</value>
+  </data>
+  <data name="PermUpdatePublicConditionsNote" xml:space="preserve">
+    <value>Establecer el nivel (bandera), los peligros y la nota pública de cada ubicación en la página de condiciones públicas y publicar sus avisos. Si se limita al grupo, los administradores del grupo y los titulares de roles solo actualizan la ubicación de su propia estación. La configuración de la página sigue a cargo de los administradores del departamento.</value>
+  </data>
+  <data name="AuditLogTypePublicConditionsBoardChanged" xml:space="preserve">
+    <value>Página de condiciones públicas modificada</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsWrite" xml:space="preserve">
+    <value>Enviar recuentos de personas</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsRead" xml:space="preserve">
+    <value>Leer recuentos de personas</value>
+  </data>
+  <data name="PermRecordPeopleCountsLabel" xml:space="preserve">
+    <value>Registrar recuentos de personas</value>
+  </data>
+  <data name="PermRecordPeopleCountsNote" xml:space="preserve">
+    <value>Introducir recuentos manuales (las personas que hay ahora en una zona) en la página Recuentos de personas. Si se limita al grupo, los administradores del grupo y los titulares de roles solo cuentan las zonas de su propia estación o recinto. Las zonas, los aforos y las claves de API siguen a cargo de los administradores del departamento.</value>
+  </data>
 </root>
 
 

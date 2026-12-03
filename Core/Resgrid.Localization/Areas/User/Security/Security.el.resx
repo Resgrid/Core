@@ -2257,6 +2257,27 @@
   <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
     <value>Το ημερολόγιο βάρδιας ελέγχθηκε</value>
   </data>
+  <data name="PermUpdatePublicConditionsLabel" xml:space="preserve">
+    <value>Ενημέρωση συνθηκών για το κοινό</value>
+  </data>
+  <data name="PermUpdatePublicConditionsNote" xml:space="preserve">
+    <value>Ορισμός του επιπέδου (σημαίας), των κινδύνων και της δημόσιας σημείωσης κάθε τοποθεσίας στη σελίδα συνθηκών για το κοινό και δημοσίευση των ανακοινώσεών της. Όταν περιορίζεται στην ομάδα, οι διαχειριστές ομάδων και οι κάτοχοι ρόλων ενημερώνουν μόνο την τοποθεσία του δικού τους σταθμού. Η ρύθμιση της σελίδας παραμένει στους διαχειριστές του τμήματος.</value>
+  </data>
+  <data name="AuditLogTypePublicConditionsBoardChanged" xml:space="preserve">
+    <value>Άλλαξε η σελίδα συνθηκών για το κοινό</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsWrite" xml:space="preserve">
+    <value>Αποστολή καταμετρήσεων ατόμων</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsRead" xml:space="preserve">
+    <value>Ανάγνωση καταμετρήσεων ατόμων</value>
+  </data>
+  <data name="PermRecordPeopleCountsLabel" xml:space="preserve">
+    <value>Καταγραφή καταμετρήσεων ατόμων</value>
+  </data>
+  <data name="PermRecordPeopleCountsNote" xml:space="preserve">
+    <value>Καταχώριση χειροκίνητων καταμετρήσεων (των ατόμων που βρίσκονται τώρα σε μια περιοχή) στη σελίδα Καταμέτρηση ατόμων. Όταν περιορίζεται στην ομάδα, οι διαχειριστές ομάδων και οι κάτοχοι ρόλων μετρούν μόνο τις περιοχές του δικού τους σταθμού ή χώρου εκδηλώσεων. Οι περιοχές, οι χωρητικότητες και τα κλειδιά API παραμένουν στους διαχειριστές του τμήματος.</value>
+  </data>
 </root>
 
 

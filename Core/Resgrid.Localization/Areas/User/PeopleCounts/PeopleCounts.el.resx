@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Καταμέτρηση ατόμων</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Καταμέτρηση ατόμων</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Αρχική</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>Αναφορά</value>
+  </data>
+  <data name="Areas" xml:space="preserve">
+    <value>Περιοχές</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Πόσα άτομα βρίσκονται τώρα σε κάθε περιοχή σε σχέση με τη χωρητικότητά της, μαζί με τις σημερινές εισόδους και εξόδους. Οι καταμετρήσεις προέρχονται από μετρητές ατόμων και συστήματα καμερών που μετρούν στην ίδια τη συσκευή ή από χειροκίνητες καταμετρήσεις που καταχωρίζονται εδώ. Μόνο αριθμοί: καμία εικόνα και τίποτα που να ταυτοποιεί πρόσωπο ή τηλέφωνο.</value>
+  </data>
+  <data name="NoAreas" xml:space="preserve">
+    <value>Δεν έχουν οριστεί ακόμη περιοχές.</value>
+  </data>
+  <data name="SetUpAreas" xml:space="preserve">
+    <value>Ρύθμιση περιοχών</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Άλλες περιοχές</value>
+  </data>
+  <data name="StationNow" xml:space="preserve">
+    <value>Άτομα τώρα: {0}</value>
+  </data>
+  <data name="Area" xml:space="preserve">
+    <value>Περιοχή</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Τώρα</value>
+  </data>
+  <data name="Capacity" xml:space="preserve">
+    <value>Χωρητικότητα</value>
+  </data>
+  <data name="EntriesToday" xml:space="preserve">
+    <value>Είσοδοι σήμερα</value>
+  </data>
+  <data name="ExitsToday" xml:space="preserve">
+    <value>Έξοδοι σήμερα</value>
+  </data>
+  <data name="PeakToday" xml:space="preserve">
+    <value>Μέγιστο σήμερα</value>
+  </data>
+  <data name="HeadCount" xml:space="preserve">
+    <value>Χειροκίνητη καταμέτρηση</value>
+  </data>
+  <data name="OutOfDate" xml:space="preserve">
+    <value>μη ενημερωμένη, {0}</value>
+  </data>
+  <data name="NoCountYet" xml:space="preserve">
+    <value>Καμία καταμέτρηση ακόμη</value>
+  </data>
+  <data name="CapacityOf" xml:space="preserve">
+    <value>από {0}</value>
+  </data>
+  <data name="Level.Normal" xml:space="preserve">
+    <value>Κανονικό</value>
+  </data>
+  <data name="Level.NearlyFull" xml:space="preserve">
+    <value>Σχεδόν πλήρες</value>
+  </data>
+  <data name="Level.Full" xml:space="preserve">
+    <value>Πλήρες</value>
+  </data>
+  <data name="NoCapacity" xml:space="preserve">
+    <value>Δεν έχει οριστεί χωρητικότητα</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>Ενημερώθηκε {0}· η σελίδα ανανεώνεται κάθε λεπτό.</value>
+  </data>
+  <data name="CountsOnly" xml:space="preserve">
+    <value>Μια καταμέτρηση παλαιότερη από 30 λεπτά εμφανίζεται ως μη ενημερωμένη και δεν καθορίζει πλέον το επίπεδο.</value>
+  </data>
+  <data name="HeadCountSaved" xml:space="preserve">
+    <value>Η χειροκίνητη καταμέτρηση αποθηκεύτηκε.</value>
+  </data>
+  <data name="ErrorHeadCount" xml:space="preserve">
+    <value>Εισαγάγετε τον αριθμό ατόμων που βρίσκονται τώρα στην περιοχή (0 ή περισσότερα).</value>
+  </data>
+  <data name="AreasTitle" xml:space="preserve">
+    <value>Περιοχές καταμέτρησης ατόμων</value>
+  </data>
+  <data name="AreasIntro" xml:space="preserve">
+    <value>Περιοχή είναι ένα σημείο όπου μετρώνται άτομα: μια ζώνη παραλίας, μια αίθουσα, μια είσοδος, ένα γήπεδο. Δώστε σε καθεμία έναν κωδικό που στέλνουν τα συστήματα καταμέτρησης μαζί με τις καταμετρήσεις τους, και μια χωρητικότητα για να βλέπετε πόσο γεμάτη είναι και να ξεκινούν ροές εργασίας όταν είναι σχεδόν πλήρης ή πλήρης.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Κωδικός</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Σταθμός ή χώρος εκδηλώσεων</value>
+  </data>
+  <data name="NearlyFullAt" xml:space="preserve">
+    <value>Σχεδόν πλήρες από</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Κατάσταση</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Ενεργή</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Ανενεργή</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Επεξεργασία</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Διαγραφή</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Διαγραφή αυτής της περιοχής και όλων των καταμετρήσεών της; Η ενέργεια δεν μπορεί να αναιρεθεί.</value>
+  </data>
+  <data name="SendingCounts" xml:space="preserve">
+    <value>Αποστολή καταμετρήσεων</value>
+  </data>
+  <data name="SendingCountsIntro" xml:space="preserve">
+    <value>Τα συστήματα καταμέτρησης στέλνουν καταμετρήσεις στο API του Resgrid με ένα κλειδί API του τμήματος που έχει το δικαίωμα «Αποστολή καταμετρήσεων ατόμων». Η πληρότητα είναι ο αριθμός ατόμων στην περιοχή τη συγκεκριμένη χρονική στιγμή· οι είσοδοι και οι έξοδοι είναι τα άτομα που μπήκαν και βγήκαν κατά τα λεπτά που ξεκινούν από αυτή τη χρονική στιγμή.</value>
+  </data>
+  <data name="SendingCountsRules" xml:space="preserve">
+    <value>Έως 1000 καταμετρήσεις ανά αίτημα, ώρες σε UTC (Z ή διαφορά ώρας), καταμετρήσεις παλαιότητας έως 30 ημερών. Λεπτά για εισόδους και εξόδους: 1, 5, 10, 15, 20, 30 ή 60, με έναρξη σε πολλαπλάσιο αυτής της τιμής μετά την ακέραιη ώρα. Η εκ νέου αποστολή μιας καταμέτρησης την αντικαθιστά. Οτιδήποτε άλλο στο αίτημα αγνοείται και δεν αποθηκεύεται ποτέ.</value>
+  </data>
+  <data name="ApiKeysLink" xml:space="preserve">
+    <value>Κλειδιά API</value>
+  </data>
+  <data name="EditArea" xml:space="preserve">
+    <value>Επεξεργασία περιοχής</value>
+  </data>
+  <data name="AddArea" xml:space="preserve">
+    <value>Προσθήκη περιοχής</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Όνομα</value>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Γράμματα, ψηφία, τελείες, παύλες και κάτω παύλες· αποθηκεύεται με πεζά και είναι μοναδικός στο τμήμα, για παράδειγμα hall-a ή north-beach.</value>
+  </data>
+  <data name="NoStationChoice" xml:space="preserve">
+    <value>(κανένας)</value>
+  </data>
+  <data name="CapacityHelp" xml:space="preserve">
+    <value>Ο μέγιστος αριθμός ατόμων που μπορεί να φιλοξενήσει η περιοχή. Αφήστε το κενό για να μην οριστεί χωρητικότητα.</value>
+  </data>
+  <data name="NearlyFullHelp" xml:space="preserve">
+    <value>Ποσοστό της χωρητικότητας από το οποίο η περιοχή θεωρείται σχεδόν πλήρης (50 έως 100).</value>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>Σειρά</value>
+  </data>
+  <data name="ActiveHelp" xml:space="preserve">
+    <value>Ενεργή (δέχεται καταμετρήσεις και εμφανίζεται στη σελίδα με τα τρέχοντα στοιχεία)</value>
+  </data>
+  <data name="AreaSaved" xml:space="preserve">
+    <value>Η περιοχή αποθηκεύτηκε.</value>
+  </data>
+  <data name="AreaDeleted" xml:space="preserve">
+    <value>Η περιοχή διαγράφηκε μαζί με τις καταμετρήσεις της.</value>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>Η περιοχή δεν βρέθηκε.</value>
+  </data>
+  <data name="ErrorNameRequired" xml:space="preserve">
+    <value>Εισαγάγετε όνομα.</value>
+  </data>
+  <data name="ErrorNameTooLong" xml:space="preserve">
+    <value>Το όνομα είναι πολύ μεγάλο (έως 100 χαρακτήρες).</value>
+  </data>
+  <data name="ErrorCode" xml:space="preserve">
+    <value>Εισαγάγετε κωδικό από γράμματα, ψηφία, τελείες, παύλες ή κάτω παύλες (έως 50 χαρακτήρες), που ξεκινά με γράμμα ή ψηφίο.</value>
+  </data>
+  <data name="ErrorCodeTaken" xml:space="preserve">
+    <value>Άλλη περιοχή έχει ήδη αυτόν τον κωδικό.</value>
+  </data>
+  <data name="ErrorCapacity" xml:space="preserve">
+    <value>Η χωρητικότητα πρέπει να είναι από 1 έως 1.000.000.</value>
+  </data>
+  <data name="ErrorWarningPercent" xml:space="preserve">
+    <value>Το «Σχεδόν πλήρες» πρέπει να είναι από 50 έως 100 τοις εκατό.</value>
+  </data>
+  <data name="ErrorGroup" xml:space="preserve">
+    <value>Επιλέξτε μία από τις ομάδες του τμήματος.</value>
+  </data>
+  <data name="ErrorTooManyAreas" xml:space="preserve">
+    <value>Ένα τμήμα μπορεί να έχει έως 500 περιοχές.</value>
+  </data>
+  <data name="ErrorPeriod" xml:space="preserve">
+    <value>Επιλέξτε περίοδο έως {0} ημερών που λήγει σήμερα ή νωρίτερα. Εμφανίζονται οι τελευταίες 30 ημέρες.</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Καταμετρήσεις ατόμων</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Λήψη CSV</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Από</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Έως</value>
+  </data>
+  <data name="AllStations" xml:space="preserve">
+    <value>Όλοι οι σταθμοί και χώροι εκδηλώσεων</value>
+  </data>
+  <data name="AllAreas" xml:space="preserve">
+    <value>Όλες οι περιοχές</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Εκτέλεση</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Σύνοψη</value>
+  </data>
+  <data name="Measure" xml:space="preserve">
+    <value>Δείκτης</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Τιμή</value>
+  </data>
+  <data name="DaysWithCounts" xml:space="preserve">
+    <value>Ημέρες με καταμετρήσεις</value>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>Είσοδοι</value>
+  </data>
+  <data name="Exits" xml:space="preserve">
+    <value>Έξοδοι</value>
+  </data>
+  <data name="BusiestHour" xml:space="preserve">
+    <value>Πιο πολυσύχναστη ώρα</value>
+  </data>
+  <data name="BusiestHourOccupancy" xml:space="preserve">
+    <value>Πληρότητα την πιο πολυσύχναστη ώρα</value>
+  </data>
+  <data name="ByArea" xml:space="preserve">
+    <value>Ανά περιοχή</value>
+  </data>
+  <data name="Peak" xml:space="preserve">
+    <value>Μέγιστη καταμέτρηση</value>
+  </data>
+  <data name="PeakAt" xml:space="preserve">
+    <value>Ώρα μέγιστης καταμέτρησης</value>
+  </data>
+  <data name="AverageOccupancy" xml:space="preserve">
+    <value>Μέση πληρότητα</value>
+  </data>
+  <data name="HoursAtCapacity" xml:space="preserve">
+    <value>Ώρες σε πλήρη χωρητικότητα</value>
+  </data>
+  <data name="ByDay" xml:space="preserve">
+    <value>Ανά ημέρα</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Ημερομηνία</value>
+  </data>
+  <data name="ByHour" xml:space="preserve">
+    <value>Ανά ώρα της ημέρας</value>
+  </data>
+  <data name="Hour" xml:space="preserve">
+    <value>Ώρα</value>
+  </data>
+  <data name="DaysCounted" xml:space="preserve">
+    <value>Ημέρες που μετρήθηκαν</value>
+  </data>
+  <data name="AverageEntriesPerDay" xml:space="preserve">
+    <value>Μέσος αριθμός εισόδων ανά ημέρα</value>
+  </data>
+  <data name="HeatMap" xml:space="preserve">
+    <value>Μέση πληρότητα ανά ημέρα της εβδομάδας και ώρα</value>
+  </data>
+  <data name="Weekday" xml:space="preserve">
+    <value>Ημέρα της εβδομάδας</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Περίοδος</value>
+  </data>
+  <data name="Trend.Day" xml:space="preserve">
+    <value>Ανά ημέρα</value>
+  </data>
+  <data name="Trend.Week" xml:space="preserve">
+    <value>Ανά εβδομάδα</value>
+  </data>
+  <data name="Trend.Month" xml:space="preserve">
+    <value>Ανά μήνα</value>
+  </data>
+  <data name="ReportFooter" xml:space="preserve">
+    <value>Η πληρότητα πολλών περιοχών μαζί είναι το άθροισμα των ωριαίων μέσων όρων τους· η μέγιστη καταμέτρηση μιας περιοχής είναι η υψηλότερη μεμονωμένη καταμέτρησή της. Οι ώρες και οι ημέρες είναι στη ζώνη ώρας του τμήματος. Μόνο αριθμοί.</value>
+  </data>
+</root>

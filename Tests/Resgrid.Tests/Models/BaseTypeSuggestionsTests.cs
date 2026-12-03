@@ -56,9 +56,18 @@ namespace Resgrid.Tests.Models
 		[TestCase("Fire Alarm", CallTypeClasses.Alarm)]
 		[TestCase("Medical Emergency", CallTypeClasses.Medical)]
 		[TestCase("Mutual Aid Fire", CallTypeClasses.MutualAid)]
-		public void call_type_names(string name, CallTypeClasses expected)
+		[TestCase("Swimmer in Distress", CallTypeClasses.Rescue)]
+		[TestCase("Rip Current Rescue", CallTypeClasses.Rescue)]
+		[TestCase("Submerged Victim", CallTypeClasses.Rescue)]
+		[TestCase("Lost Child", CallTypeClasses.Rescue)]
+		[TestCase("Marine Life Sting", CallTypeClasses.Medical)]
+		[TestCase("Lightning - Clear the Water", CallTypeClasses.DisasterWeather)]
+		[TestCase("Lightning Strike Fire", CallTypeClasses.Fire)] // a fire call keeps its class
+		[TestCase("Lightning", CallTypeClasses.DisasterWeather)]
+		[TestCase("Hose Testing", null)] // "sting" alone must not read as a medical call
+		public void call_type_names(string name, CallTypeClasses? expected)
 		{
-			BaseTypeSuggestions.SuggestCallTypeClass(name).Should().Be((int)expected);
+			BaseTypeSuggestions.SuggestCallTypeClass(name).Should().Be((int?)expected);
 		}
 
 		[TestCase("Pumper", UnitTypeClasses.Engine)]
@@ -67,6 +76,11 @@ namespace Resgrid.Tests.Models
 		[TestCase("Fire Chief", UnitTypeClasses.Command)]
 		[TestCase("Medical Unit", UnitTypeClasses.MedicalResponse)]
 		[TestCase("Crash Tender", UnitTypeClasses.Engine)] // airport rescue fire apparatus, not a water tender
+		[TestCase("Lifeguard Tower", UnitTypeClasses.Rescue)] // a rescue post, not an aerial
+		[TestCase("Rescue Water Craft", UnitTypeClasses.Watercraft)]
+		[TestCase("Jet Ski", UnitTypeClasses.Watercraft)]
+		[TestCase("Rescue Boat", UnitTypeClasses.Watercraft)]
+		[TestCase("Aerial Tower", UnitTypeClasses.Aerial)]
 		public void unit_type_names(string name, UnitTypeClasses expected)
 		{
 			BaseTypeSuggestions.SuggestUnitTypeClass(name).Should().Be((int)expected);

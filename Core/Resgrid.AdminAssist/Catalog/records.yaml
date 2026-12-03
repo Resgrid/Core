@@ -2200,6 +2200,54 @@
       "DocsPath": "/web-app/records/reports-and-exports/"
     },
     {
+      "Id": "usla-annual-statistics",
+      "AreaId": "records",
+      "LabelKey": "Feature.usla-annual-statistics",
+      "PurposeKey": "FeaturePurpose.usla-annual-statistics",
+      "ValueKey": "FeatureValue.usla-annual-statistics",
+      "ExampleKey": "AreaExample.records",
+      "AdoptionKey": "FeatureSetup.usla-annual-statistics",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "RecordSavedReports",
+        "Action": "Usla"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Records.System"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/records/reports-and-exports/#usla-annual-statistics"
+    },
+    {
+      "Id": "beach-activity",
+      "AreaId": "records",
+      "LabelKey": "Feature.beach-activity",
+      "PurposeKey": "FeaturePurpose.beach-activity",
+      "ValueKey": "FeatureValue.beach-activity",
+      "ExampleKey": "AreaExample.records",
+      "AdoptionKey": "FeatureSetup.beach-activity",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "RecordSavedReports",
+        "Action": "BeachActivity"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Records.System"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/records/reports-and-exports/#beach-attendance-and-activity"
+    },
+    {
       "Id": "record-exports",
       "AreaId": "records",
       "LabelKey": "Feature.record-exports",
@@ -3014,6 +3062,28 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-10-08T00:00:00Z"
+    },
+    {
+      "Id": "usla-annual-statistics",
+      "Locale": "en",
+      "TitleKey": "Feature.usla-annual-statistics",
+      "Body": "USLA annual statistics The annual statistics of a lifeguard agency in the categories of the United States Lifesaving Association, from the lifeguard daily logs. Records, Saved reports, USLA annual statistics sums the finalized Daily Tower / Beach Activity Logs of the Lifeguard and Aquatic Safety pack for a calendar year, breaks the totals down by beach or station, and counts the individual water rescue, medical aid, lost and found person, boat rescue and drowning reports of the same period as a check that is never added to the totals. The log's own date decides the year, drafts are not counted, and members whose role sees only some stations get those stations' totals with a note. CSV and PDF need Export records. Scheduled as report type USLA annual statistics under Profile, Reporting: a delivery in January covers the year just ended. Resgrid does not submit the figures to USLA. Requires Records and a daily log definition created from the Lifeguard and Aquatic Safety pack.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "usla-annual-statistics",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-02T00:00:00Z"
+    },
+    {
+      "Id": "beach-activity",
+      "Locale": "en",
+      "TitleKey": "Feature.beach-activity",
+      "Body": "Beach attendance and activity Attendance, rescues and preventive actions per beach, over time, by hour and against the flags flown, from the lifeguard daily logs and water rescue reports. Records, Saved reports, Beach attendance and activity reads the finalized Daily Tower / Beach Activity Logs of the Lifeguard and Aquatic Safety pack for a period of up to two years (by default the current or most recent season from the department's operating profile, or the year to date when no season is set). It shows the attendance, rescues, preventive actions, medical aids and drownings in total, per beach, by day, week or month, and by day of the week; the busiest day, beach and hour; the rates per 100,000 attendance; the hourly attendance counts the lifeguards took, as a chart and a day-by-hour heat map; and the totals by the flag flown and the hazards noted. The finalized water rescue reports of the period are broken down by cause, activity before the rescue, flag, attendance level, how the person was recognized and the rescue method. Water rescue reports linked to a call also give the time from call to water: from the call's dispatch (or when it was logged, if later) to the first In Water or On Scene status of a unit or lifeguard on the call, as the median and 90th percentile overall, per beach and by how the person was recognized. A call with several reports is timed once, and the reports and calls that could not be timed are counted. For periods of up to 366 days the report compares the same dates a year earlier, in total and per beach, including the median time to water. Drownings are shown guarded and unguarded. Attendance is what lifeguards counted or estimated; there is no automatic people counting. The log's own date decides the period, drafts are not counted, restricted values are withheld, and members whose role sees only some stations get those stations with a note. CSV and PDF need Export records. Requires Records and a daily log definition created from the Lifeguard and Aquatic Safety pack.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "beach-activity",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-03T00:00:00Z"
     }
   ]
 }

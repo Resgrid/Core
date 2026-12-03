@@ -2695,4 +2695,7 @@
     <value>Los roles de bienestar. Indique el plural y la palabra para una persona, por ejemplo Responsables de seguridad y Responsable de seguridad, para que las páginas de bienestar, la ayuda de Admin Assist y las notificaciones usen sus palabras. Los roles de personal que asigna conservan los nombres que les dio.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="OrgType.lifeguard" xml:space="preserve">
+    <value>Socorrismo y seguridad acuática</value>
+  </data>
 </root>

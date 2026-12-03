@@ -22,7 +22,9 @@ namespace Resgrid.Model
 		Vehicle = 9,
 		Other = 10,
 		/// <summary>Police services and other law enforcement agencies (round 9C).</summary>
-		LawEnforcement = 11
+		LawEnforcement = 11,
+		/// <summary>Lifeguard and aquatic safety: lifeguard certifications, water rescue, rescue craft and physical requalification.</summary>
+		Aquatic = 12
 	}
 
 	/// <summary>Whether records of a type are held by a person or by a unit (plan D1.1: one catalog, two record scopes).</summary>

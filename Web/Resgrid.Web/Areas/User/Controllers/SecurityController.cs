@@ -159,6 +159,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.RecordInventoryUsage = Value(PermissionTypes.RecordInventoryUsage);
 			model.RecordInventoryUsagePermissions = Options(PermissionTypes.RecordInventoryUsage);
 
+			// Lifeguard use case G1 (140): update public conditions (levels, hazards, notes, notices). No row: department and group admins,
+			// locked to group.
+			model.UpdatePublicConditions = Value(PermissionTypes.UpdatePublicConditions);
+			model.LockUpdatePublicConditionsToGroup = Lock(PermissionTypes.UpdatePublicConditions);
+			model.UpdatePublicConditionsPermissions = Options(PermissionTypes.UpdatePublicConditions);
+
+			// People Counts (141): enter head counts. No row: department and group admins, locked to group.
+			model.RecordPeopleCounts = Value(PermissionTypes.RecordPeopleCounts);
+			model.LockRecordPeopleCountsToGroup = Lock(PermissionTypes.RecordPeopleCounts);
+			model.RecordPeopleCountsPermissions = Options(PermissionTypes.RecordPeopleCounts);
+
 			model.CreateDocument = Value(PermissionTypes.CreateDocument);
 			model.CreateDocumentPermissions = Options(PermissionTypes.CreateDocument);
 

@@ -2637,4 +2637,7 @@
     <value>Rollerna för välmående. Ange pluralformen och ordet för en person, till exempel Säkerhetsansvariga och Säkerhetsansvarig, så att sidorna för välmående, hjälpen i Admin Assist och aviseringarna använder era ord. De personalroller ni tilldelar behåller de namn ni gett dem.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="OrgType.lifeguard" xml:space="preserve">
+    <value>Livräddning och vattensäkerhet</value>
+  </data>
 </root>

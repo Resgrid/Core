@@ -1674,4 +1674,10 @@
     <value>Per iscriverti o registrarti da solo serve un posto LMS. Chiedi al tuo amministratore di abilitarti all'LMS, oppure all'istruttore di aggiungerti.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Starter.submerged-victim-search-drill" xml:space="preserve">
+    <value>Esercitazione di ricerca di una vittima sommersa</value>
+  </data>
+  <data name="Starter.submerged-victim-search-drill.Help" xml:space="preserve">
+    <value>Un'esercitazione in spiaggia o in acque libere con un manichino come vittima, nuotatori di sicurezza e un mezzo di soccorso pronto.</value>
+  </data>
 </root>

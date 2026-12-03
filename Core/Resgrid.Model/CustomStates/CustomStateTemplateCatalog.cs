@@ -232,6 +232,41 @@ namespace Resgrid.Model.CustomStates
 				},
 				new CustomStateTemplate
 				{
+					Id = "unit-lifeguard-tower",
+					Type = CustomStateTypes.Unit,
+					Name = "Lifeguard Tower",
+					Category = "Lifeguard",
+					Description = "Watch status for a lifeguard tower or fixed post: guarded, responding, a lifeguard in the water, water closed, and unguarded.",
+					Keywords = new[] { "lifeguard", "tower", "beach", "pool", "waterfront", "aquatic" },
+					Details = new List<CustomStateTemplateDetail>
+					{
+						D(0, "Guarded", ActionBaseTypes.Available, Green),
+						D(1, "Responding", ActionBaseTypes.Responding, Orange, Black, gps: true),
+						D(2, "In Water", ActionBaseTypes.OnScene, Red, gps: true),
+						D(3, "Water Closed", ActionBaseTypes.Standby, Yellow, Black, note: CustomStateNoteTypes.Optional),
+						D(4, "Unguarded", ActionBaseTypes.Unavailable, Gray)
+					}
+				},
+				new CustomStateTemplate
+				{
+					Id = "unit-lifeguard-rescue-craft",
+					Type = CustomStateTypes.Unit,
+					Name = "Lifeguard Rescue Craft and Vehicles",
+					Category = "Lifeguard",
+					Description = "Patrol and response cycle for rescue watercraft, rescue boats and beach patrol vehicles.",
+					Keywords = new[] { "lifeguard", "rescue watercraft", "jet ski", "boat", "beach patrol", "aquatic" },
+					Details = new List<CustomStateTemplateDetail>
+					{
+						D(0, "Available", ActionBaseTypes.Available, Green),
+						D(1, "On Patrol", ActionBaseTypes.OnPatrol, Slate, gps: true),
+						D(2, "Responding", ActionBaseTypes.Responding, Orange, Black, gps: true),
+						D(3, "On Scene", ActionBaseTypes.OnScene, Red, gps: true),
+						D(4, "Returning", ActionBaseTypes.Returning, Blue, gps: true),
+						D(5, "Out of Service", ActionBaseTypes.Unavailable, Gray, note: CustomStateNoteTypes.Optional)
+					}
+				},
+				new CustomStateTemplate
+				{
 					Id = "unit-industrial-fleet",
 					Type = CustomStateTypes.Unit,
 					Name = "Industrial / Fleet",
@@ -380,6 +415,24 @@ namespace Resgrid.Model.CustomStates
 						D(2, "Responding", ActionBaseTypes.Responding, Orange, Black, gps: true),
 						D(3, "On Break", ActionBaseTypes.OnBreak, LightGray, Black),
 						D(4, "Off Duty", ActionBaseTypes.Unavailable, Gray)
+					}
+				},
+				new CustomStateTemplate
+				{
+					Id = "personnel-lifeguard",
+					Type = CustomStateTypes.Personnel,
+					Name = "Lifeguard",
+					Category = "Lifeguard",
+					Description = "Tower, patrol and rescue actions for a lifeguard, including relief breaks.",
+					Keywords = new[] { "lifeguard", "tower", "beach", "pool", "rescue", "aquatic" },
+					Details = new List<CustomStateTemplateDetail>
+					{
+						D(0, "On Tower", ActionBaseTypes.Available, Green),
+						D(1, "On Patrol", ActionBaseTypes.OnPatrol, Slate, gps: true),
+						D(2, "Responding", ActionBaseTypes.Responding, Orange, Black, gps: true),
+						D(3, "In Water", ActionBaseTypes.OnScene, Red, gps: true),
+						D(4, "On Break", ActionBaseTypes.OnBreak, LightGray, Black),
+						D(5, "Off Duty", ActionBaseTypes.Unavailable, Gray)
 					}
 				},
 				new CustomStateTemplate

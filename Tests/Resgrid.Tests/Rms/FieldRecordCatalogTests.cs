@@ -39,6 +39,7 @@ namespace Resgrid.Tests.Rms
 		private Mock<IIncidentCommandService> _command;
 		private Mock<ICallSourceDataService> _callSources;
 		private Mock<IDepartmentSettingsService> _settings;
+		private Mock<IMarineConditionsService> _marine;
 		private RecordsModuleState _moduleState;
 		private DepartmentDataProtectionPolicy _policy;
 		private List<RmsRecordDefinitionVersion> _published;
@@ -89,10 +90,11 @@ namespace Resgrid.Tests.Rms
 			_command = new Mock<IIncidentCommandService>();
 			_callSources = new Mock<ICallSourceDataService>();
 			_settings = new Mock<IDepartmentSettingsService>();
+			_marine = new Mock<IMarineConditionsService>();
 
 			_service = new FieldRecordsService(_cutover.Object, _authorization.Object, _flags.Object, _definitions.Object, _protection.Object, _records.Object,
 				_assignments.Object, _units.Object, _groups.Object, _calls.Object, _command.Object, Mock.Of<IRecordsFieldRolloutService>(), _callSources.Object,
-				_settings.Object);
+				_settings.Object, _marine.Object);
 		}
 
 		[TearDown]
@@ -288,6 +290,54 @@ namespace Resgrid.Tests.Rms
 
 			Func<Task> unknown = () => _service.PrefillAsync(Dept, Me, request, "run-sheet", 99);
 			await unknown.Should().ThrowAsync<UnauthorizedAccessException>();
+		}
+
+		[Test]
+		public async Task Prefill_adds_the_stations_marine_readings_in_each_fields_unit_with_noaa_provenance()
+		{
+			Publish("daily-log", "Daily log", schema: sch =>
+			{
+				sch.Sections[0].Fields.Add(RmsDefinitionHarness.Field("water_temperature", RmsFieldType.Quantity, configure: f => { f.UnitFamily = "temperature"; f.DefaultUnit = "F"; }));
+				sch.Sections[0].Fields.Add(RmsDefinitionHarness.Field("air_temperature", RmsFieldType.Quantity, configure: f => { f.UnitFamily = "temperature"; f.DefaultUnit = "C"; }));
+				sch.Sections[0].Fields.Add(RmsDefinitionHarness.Field("wind", RmsFieldType.SingleSelect, configure: f => f.Options = new List<RecordOptionSchema>
+				{
+					new RecordOptionSchema { Key = "calm", Label = "Calm" }, new RecordOptionSchema { Key = "light", Label = "Light" }, new RecordOptionSchema { Key = "moderate", Label = "Moderate" }
+				}));
+			});
+			var observed = new DateTime(2026, 7, 4, 14, 20, 0, DateTimeKind.Utc);
+			_groups.Setup(g => g.GetGroupForUserAsync(Me, Dept)).ReturnsAsync(new DepartmentGroup { DepartmentGroupId = 4, DepartmentId = Dept, Name = "North Beach" });
+			_marine.Setup(m => m.GetPrefillAsync(Dept, 4, It.IsAny<CancellationToken>())).ReturnsAsync(new MarineConditionsPrefill
+			{
+				DepartmentGroupId = 4, WaterTemperatureC = 21.5m, WaterTemperatureSource = MarineSourceKinds.Buoy, AirTemperatureC = 18.24m, WindSpeedMs = 4.1m,
+				Wind = MarineWindCategories.Light, ObservedOnUtc = observed, BuoyStationId = "46025"
+			});
+
+			var prefill = await _service.PrefillAsync(Dept, Me, Request(), "daily-log", 3);
+
+			var values = prefill.Values.ToDictionary(v => v.FieldKey);
+			values["water_temperature"].Value.Should().Be("70.7");
+			values["water_temperature"].UnitCode.Should().Be("F");
+			values["air_temperature"].Value.Should().Be("18.2");
+			values["air_temperature"].UnitCode.Should().Be("C");
+			values["wind"].Value.Should().Be("light");
+			prefill.Provenance.Where(p => p.Source == "noaa.ndbc").Select(p => p.FieldKey).Should().BeEquivalentTo("water_temperature", "air_temperature", "wind");
+			prefill.Provenance.Where(p => p.Source == "noaa.ndbc").Should().OnlyContain(p => p.SourceId == "46025" && p.CapturedOn == observed);
+		}
+
+		[Test]
+		public async Task A_marine_failure_or_a_definition_without_marine_fields_leaves_the_prefill_as_it_was()
+		{
+			Publish("daily-log", "Daily log", schema: sch => sch.Sections[0].Fields.Add(RmsDefinitionHarness.Field("water_temperature", RmsFieldType.Quantity, configure: f => { f.UnitFamily = "temperature"; f.DefaultUnit = "C"; })));
+			Publish("shift-log", "Shift log");
+			_groups.Setup(g => g.GetGroupForUserAsync(Me, Dept)).ReturnsAsync(new DepartmentGroup { DepartmentGroupId = 4, DepartmentId = Dept, Name = "North Beach" });
+			_marine.Setup(m => m.GetPrefillAsync(Dept, 4, It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("NOAA down"));
+
+			var prefill = await _service.PrefillAsync(Dept, Me, Request(), "daily-log", 3);
+			prefill.Values.Should().NotContain(v => v.FieldKey == "water_temperature");
+			prefill.StationGroupId.Should().Be(4);
+
+			await _service.PrefillAsync(Dept, Me, Request(), "shift-log", 3);
+			_marine.Verify(m => m.GetPrefillAsync(Dept, 4, It.IsAny<CancellationToken>()), Times.Once(), "a definition without marine fields never asks for marine data");
 		}
 
 		[Test]

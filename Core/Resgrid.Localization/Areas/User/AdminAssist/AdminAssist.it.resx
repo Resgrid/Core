@@ -10763,4 +10763,85 @@
   <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
     <value>Apri un registro di turno in corso per vederne il riepilogo; finalizzalo a fine turno.</value>
   </data>
+  <data name="Pack.lifeguard" xml:space="preserve">
+    <value>Salvataggio e sicurezza in acqua</value>
+  </data>
+  <data name="PackPurpose.lifeguard" xml:space="preserve">
+    <value>Verificare la copertura di torrette e spiagge, i brevetti e le riqualifiche dei bagnini, le zone meteo, i controlli dei mezzi di soccorso in acqua e la revisione dei rapporti di intervento.</value>
+  </data>
+  <data name="PackGap.lifeguard" xml:space="preserve">
+    <value>Il pacchetto può verificare copertura, qualifiche, formazione, zone meteo, checklist e impostazioni di revisione dei rapporti. Le ordinanze balneari locali, gli standard del vostro ente certificatore, i programmi sulla qualità dell'acqua e la vostra dichiarazione statistica annuale non sono verificati da questi controlli. Verificateli con il responsabile dei bagnini o il responsabile della formazione.</value>
+  </data>
+  <data name="Feature.usla-annual-statistics" xml:space="preserve">
+    <value>Statistiche annuali USLA</value>
+  </data>
+  <data name="FeaturePurpose.usla-annual-statistics" xml:space="preserve">
+    <value>Le statistiche annuali di un servizio di salvataggio nelle categorie USLA, dai registri giornalieri dei bagnini.</value>
+  </data>
+  <data name="FeatureValue.usla-annual-statistics" xml:space="preserve">
+    <value>I totali dell'anno per spiaggia, verificati rispetto ai rapporti singoli, pronti da inserire nel sistema di rendicontazione della USLA.</value>
+  </data>
+  <data name="FeatureSetup.usla-annual-statistics" xml:space="preserve">
+    <value>Create il registro giornaliero dal pacchetto Salvataggio e sicurezza in acqua, poi aprite le statistiche annuali USLA in Records, Rapporti salvati e pianificatele per gennaio.</value>
+  </data>
+  <data name="Feature.public-conditions" xml:space="preserve">
+    <value>Pagina delle condizioni pubbliche</value>
+  </data>
+  <data name="FeaturePurpose.public-conditions" xml:space="preserve">
+    <value>Una pagina web pubblica con la condizione attuale di ogni località, il presidio, gli avvisi e le allerte meteo.</value>
+  </data>
+  <data name="FeatureValue.public-conditions" xml:space="preserve">
+    <value>I visitatori controllano bandiere, pericoli e chiusure prima di arrivare, e il comune può incorporare la pagina nel proprio sito web.</value>
+  </data>
+  <data name="FeatureSetup.public-conditions" xml:space="preserve">
+    <value>Attivi la pagina in Condizioni pubbliche, Impostazioni, scelga le località e assegni ai supervisori il permesso Aggiornare le condizioni pubbliche; poi imposti la condizione di ogni località all'inizio della giornata.</value>
+  </data>
+  <data name="Permission.UpdatePublicConditions" xml:space="preserve">
+    <value>Aggiornare le condizioni pubbliche</value>
+  </data>
+  <data name="PermissionHelp.UpdatePublicConditions" xml:space="preserve">
+    <value>Impostare il livello (bandiera), i pericoli e la nota pubblica di ogni località nella pagina delle condizioni pubbliche e pubblicarne gli avvisi. Se limitato al gruppo, gli amministratori del gruppo e i titolari di ruolo aggiornano solo la località della propria stazione. La configurazione della pagina resta di competenza degli amministratori del dipartimento. Senza impostazione, gli amministratori del dipartimento e dei gruppi, ciascuno solo per il proprio gruppo.</value>
+  </data>
+  <data name="Feature.beach-activity" xml:space="preserve">
+    <value>Presenze e attività in spiaggia</value>
+  </data>
+  <data name="FeaturePurpose.beach-activity" xml:space="preserve">
+    <value>Presenze, salvataggi e interventi preventivi per spiaggia, nel tempo, per ora e in rapporto alle bandiere esposte, dai registri giornalieri dei bagnini e dai rapporti di salvataggio in acqua.</value>
+  </data>
+  <data name="FeatureValue.beach-activity" xml:space="preserve">
+    <value>Vedete quali spiagge e orari sono più affollati, confrontate salvataggi e interventi preventivi ogni 100.000 presenze, scoprite le cause e le condizioni dei salvataggi in acqua e quanto rapidamente i bagnini entrano in acqua dopo una chiamata, e confrontate il periodo con le stesse date di un anno prima.</value>
+  </data>
+  <data name="FeatureSetup.beach-activity" xml:space="preserve">
+    <value>Create il registro giornaliero e il rapporto di salvataggio in acqua dal pacchetto Salvataggio e sicurezza in acqua, fate registrare ai bagnini i conteggi delle presenze durante la giornata, poi aprite Presenze e attività in spiaggia in Records, Report salvati.</value>
+  </data>
+  <data name="Feature.marine-conditions" xml:space="preserve">
+    <value>Condizioni marine</value>
+  </data>
+  <data name="FeaturePurpose.marine-conditions" xml:space="preserve">
+    <value>Temperatura dell'acqua, onde, vento, maree e previsione per la zona dei frangenti per ogni stazione in spiaggia o in riva all'acqua, da NOAA.</value>
+  </data>
+  <data name="FeatureValue.marine-conditions" xml:space="preserve">
+    <value>I bagnini vedono il rischio di correnti di risacca e le prossime maree senza uscire da Resgrid, e i registri giornalieri vengono precompilati con le temperature misurate dell'acqua e dell'aria.</value>
+  </data>
+  <data name="FeatureSetup.marine-conditions" xml:space="preserve">
+    <value>In Condizioni marine, Fonti, scelga per ogni stazione la boa NOAA, la stazione mareografica e la zona dei frangenti (Suggerisci elenca le più vicine); poi le mostri nella pagina delle condizioni pubbliche, se la usa.</value>
+  </data>
+  <data name="Feature.people-counts" xml:space="preserve">
+    <value>Conteggio persone</value>
+  </data>
+  <data name="FeaturePurpose.people-counts" xml:space="preserve">
+    <value>Quante persone ci sono in ogni zona di spiaggia, sala, ingresso o campo, da contapersone, sistemi di telecamere che contano sul dispositivo o conteggi manuali.</value>
+  </data>
+  <data name="FeatureValue.people-counts" xml:space="preserve">
+    <value>Il personale vede l'affollamento crescere rispetto alla capienza, i flussi di lavoro avvisano quando un'area è quasi al completo o al completo e il report mostra i giorni e le ore di punta per organizzare il personale.</value>
+  </data>
+  <data name="FeatureSetup.people-counts" xml:space="preserve">
+    <value>In Conteggio persone, Aree, aggiunga ogni area conteggiata con un codice e la sua capienza; crei una chiave API a cui è consentito Inviare i conteggi delle persone per il sistema di conteggio, oppure lasci che il personale inserisca i conteggi manuali.</value>
+  </data>
+  <data name="Permission.RecordPeopleCounts" xml:space="preserve">
+    <value>Registrare i conteggi delle persone</value>
+  </data>
+  <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
+    <value>Chi può inserire i conteggi manuali nella pagina Conteggio persone. Senza impostazione, gli amministratori del dipartimento e dei gruppi, ciascuno solo per le aree della propria stazione o sede. Aree, capienze e chiavi API restano di competenza degli amministratori del dipartimento.</value>
+  </data>
 </root>

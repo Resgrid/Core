@@ -283,6 +283,28 @@ namespace Resgrid.Model.CommandBoards
 					L("Agency Liaison", CommandNodeType.Group, "Meet and brief fire, EMS and law enforcement."),
 					L("Staging", CommandNodeType.Staging, "Security teams and responding resources.")),
 
+				// ---- Lifeguard and Aquatic Safety ----
+				T("lifeguard-submerged-victim", "Submerged Victim Search", "Lifeguard and Aquatic Safety",
+					"A beach or open-water search for a missing swimmer: line search in the water, rescue craft, shoreline, zone cover and medical.",
+					new[] { "lifeguard", "submerged", "missing swimmer", "drowning", "line search", "beach" }, true, 10,
+					L("Lifeguard Command", CommandNodeType.UnifiedCommand, "The lifeguard supervisor in command, with police and EMS when they arrive."),
+					L("Water Search", CommandNodeType.Group, "Swimmers in a line search from the last seen point.", new[] { "Lifeguard Tower" }, new[] { "Tower Lifeguard", "Rescue Swimmer" }, workTimeAmberMinutes: 15, workTimeRedMinutes: 25),
+					L("Rescue Craft", CommandNodeType.TaskForce, "Rescue watercraft and boats searching beyond the swimmers.", new[] { "Rescue Watercraft", "Rescue Boat" }),
+					L("Shoreline Search", CommandNodeType.Group, "Beach patrol searching the shore, access points and parking areas.", new[] { "Beach Patrol" }),
+					L("Zone Cover", CommandNodeType.Division, "Towers still guarding the rest of the beach; close the water if cover is too thin."),
+					L("Medical", CommandNodeType.Group, "Resuscitation and hand-off to EMS.", new[] { "Ambulance" }, new[] { "EMT", "Paramedic" }),
+					L("Staging", CommandNodeType.Staging, "Arriving lifeguards, dive teams and mutual aid.")),
+
+				T("lifeguard-mass-rescue", "Mass Rescue / Multiple Victims", "Lifeguard and Aquatic Safety",
+					"Many swimmers caught in a rip current or by a sudden change in conditions: rescue sectors, a casualty collection point and water closure.",
+					new[] { "lifeguard", "mass rescue", "rip current", "multiple victims", "surf" }, true, 10,
+					L("Lifeguard Command", CommandNodeType.UnifiedCommand, "The lifeguard supervisor in command."),
+					L("Rescue Sector A", CommandNodeType.Sector, "Swimmers and rescue craft working one side of the current.", new[] { "Lifeguard Tower", "Rescue Watercraft" }),
+					L("Rescue Sector B", CommandNodeType.Sector, "Swimmers and rescue craft working the other side.", new[] { "Lifeguard Tower", "Rescue Watercraft" }),
+					L("Casualty Collection", CommandNodeType.Group, "Triage and care on the sand until EMS takes over.", new[] { "Ambulance" }, new[] { "EMT", "Paramedic" }),
+					L("Water Closure", CommandNodeType.Division, "Clearing the water and keeping the public out."),
+					L("Staging", CommandNodeType.Staging, "Arriving lifeguards and mutual aid.")),
+
 				// ---- Event Medical / Security ----
 				T("event-unified-operations", "Large Event Medical and Security", "Event Medical / Security",
 					"A unified event board combining medical, security, crowd, access and transport operations.",

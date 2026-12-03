@@ -2637,4 +2637,7 @@
     <value>I ruoli del benessere. Indica il plurale e la parola per una persona, ad esempio Responsabili della sicurezza e Responsabile della sicurezza, perché le pagine del benessere, l'aiuto di Admin Assist e le notifiche usino le tue parole. I ruoli del personale che assegni mantengono i nomi che hai dato loro.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="OrgType.lifeguard" xml:space="preserve">
+    <value>Salvataggio e sicurezza in acqua</value>
+  </data>
 </root>

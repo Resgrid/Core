@@ -2,6 +2,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.Web.Areas.User.Models.Records.RecordDefinitionFormView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.MarineConditions.MarineConditions> marineLocalizer
 @{
 	var header = (Model.IsNew ? localizer["NewRecord"].Value : localizer["EditRecordHeader"].Value) + " — " + Model.DefinitionName;
 	ViewBag.Title = "Resgrid | " + header;
@@ -61,6 +62,15 @@
 			<div class="alert alert-success"><i class="fa fa-shield"></i> @localizer["ProtectedEditRevealed"]</div>
 		}
 		@if (Model.IsAmendment) { <div class="alert alert-info">@localizer["AmendmentOpen"]</div> }
+		@if (Model.MarineFill)
+		{
+			<div class="alert alert-info rms-marine-fill" data-url="@Url.Action("Prefill", "MarineConditions", new { area = "User" })" data-definition="@Model.DefinitionKey"
+				 data-done="@marineLocalizer["FillDone"]" data-nothing="@marineLocalizer["FillNothing"]" data-need-station="@marineLocalizer["FillNeedStation"]" data-failed="@marineLocalizer["FillFailed"]">
+				<i class="fa fa-tint"></i> @marineLocalizer["FillHint"]
+				<button type="button" class="btn btn-xs btn-info m-l-sm rms-marine-fill-button">@marineLocalizer["FillButton"]</button>
+				<span class="m-l-sm rms-marine-fill-result" role="status"></span>
+			</div>
+		}
 		@if (!string.IsNullOrWhiteSpace(Model.ProvenanceStatement)) { <div class="alert alert-info"><i class="fa fa-info-circle"></i> @Model.ProvenanceStatement</div> }
 		@if (Model.DuplicateCandidates.Count > 0)
 		{
@@ -136,6 +146,10 @@
 	<script src="~/js/record-call-picker.js" asp-append-version="true"></script>
 	<script src="~/js/record-definition-form.js" asp-append-version="true"></script>
 	<script src="~/js/record-authoring.js" asp-append-version="true"></script>
+	@if (Model.MarineFill)
+	{
+		<script src="~/js/record-marine-fill.js" asp-append-version="true"></script>
+	}
 	@if (Model.ProtectionEnforced)
 	{
 		@if (needsGrant)

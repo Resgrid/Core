@@ -1,0 +1,64 @@
+@using System.Globalization
+@using Resgrid.Model
+@using Resgrid.Model.Helpers
+@model Resgrid.Web.Areas.User.Models.PublicConditions.PublicConditionsHistoryView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.PublicConditions.PublicConditions> localizer
+@*
+    Public Conditions (lifeguard use case G1): one location's condition log, newest first (which level flew when, set by whom).
+*@
+@{
+	ViewBag.Title = "Resgrid | " + localizer["HistoryTitle"];
+	var department = Model.Department ?? new Department();
+	var culture = CultureInfo.CurrentUICulture;
+	string Local(DateTime utc) => DateTime.SpecifyKind(utc, DateTimeKind.Utc).TimeConverter(department).ToString("g", culture);
+	string Text(string key, string fallback) { var value = localizer[key].Value; return string.IsNullOrEmpty(value) || value == key ? fallback : value; }
+}
+
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8">
+		<h2>@localizer["HistoryTitle"]: @Model.LocationName</h2>
+		<ol class="breadcrumb">
+			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+			<li><a asp-controller="PublicConditions" asp-action="Index" asp-route-area="User">@localizer["PageTitle"]</a></li>
+			<li class="active"><strong>@localizer["HistoryTitle"]</strong></li>
+		</ol>
+	</div>
+</div>
+
+<div class="wrapper wrapper-content">
+	<div class="ibox">
+		<div class="ibox-content">
+			@if (Model.Changes.Count == 0)
+			{
+				<p class="text-muted">@localizer["NoHistory"]</p>
+			}
+			else
+			{
+				<table class="table table-striped">
+					<thead>
+						<tr>
+							<th>@localizer["Changed"]</th>
+							<th>@localizer["Level"]</th>
+							<th>@localizer["Hazards"]</th>
+							<th>@localizer["Note"]</th>
+							<th>@localizer["ChangedBy"]</th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var item in Model.Changes)
+						{
+							var change = item.Change;
+							<tr>
+								<td class="text-nowrap">@Local(change.ChangedOn)</td>
+								<td>@(string.IsNullOrEmpty(change.Level) ? localizer["NoLevel"].Value : Text("Level." + Model.LevelSet + "." + change.Level, change.Level))</td>
+								<td>@string.Join(", ", PublicConditionCatalog.ParseHazards(change.Hazards).Select(h => Text("Hazard." + h, h)))</td>
+								<td style="white-space:pre-line">@change.Note</td>
+								<td>@item.ChangedByName</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			}
+		</div>
+	</div>
+</div>

@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Reflection;
 using Autofac.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Hosting;
@@ -26,17 +27,20 @@ namespace Resgrid.Web.Broker
 		public static IHostBuilder CreateHostBuilder(string[] args) =>
 			Host.CreateDefaultBuilder(args)
 				.UseServiceProviderFactory(new AutofacServiceProviderFactory())
-				.ConfigureAppConfiguration((hostingContext, config) =>
-				{
-					config.AddJsonFile("appsettings.json", optional: true, reloadOnChange: false);
-					config.AddEnvironmentVariables();
-
-					var built = config.Build();
-					ConfigProcessor.LoadAndProcessConfig(built["AppOptions:ConfigPath"]);
-					ConfigProcessor.LoadAndProcessEnvVariables(built.AsEnumerable());
-				})
 				.ConfigureWebHostDefaults(webBuilder =>
 				{
+					// This delegate runs immediately, inside CreateHostBuilder; ConfigureAppConfiguration callbacks only
+					// run later in Build(). Load the static configuration here so the Sentry DSN check below sees the
+					// configured value rather than the empty default (same order as Resgrid.Web and Resgrid.Web.Services).
+					var config = new ConfigurationBuilder()
+						.SetBasePath(Directory.GetCurrentDirectory())
+						.AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
+						.AddEnvironmentVariables()
+						.Build();
+
+					ConfigProcessor.LoadAndProcessConfig(config["AppOptions:ConfigPath"]);
+					ConfigProcessor.LoadAndProcessEnvVariables(config.AsEnumerable());
+
 					webBuilder.UseStartup<Startup>();
 					webBuilder.ConfigureKestrel(ConfigureHttpsCertificate);
 
@@ -65,7 +69,7 @@ namespace Resgrid.Web.Broker
 		/// a running broker. Endpoints still come from ASPNETCORE_URLS (e.g. https://+:8443); this only supplies the
 		/// certificate for the https ones. With no path configured, nothing changes.
 		///
-		/// Kestrel builds its options when the server starts, after ConfigureAppConfiguration has loaded the static
+		/// Kestrel builds its options when the server starts, long after CreateHostBuilder has loaded the static
 		/// configuration, so DataProtectionConfig is populated here.
 		/// </summary>
 		private static void ConfigureHttpsCertificate(KestrelServerOptions kestrel)

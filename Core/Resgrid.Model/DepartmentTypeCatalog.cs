@@ -57,6 +57,7 @@ namespace Resgrid.Model
 			new DepartmentTypeDefinition("wildland-fire", "Wildland Fire", DepartmentTypeGroups.FireAndRescue),
 			new DepartmentTypeDefinition("search-and-rescue", "Search and Rescue", DepartmentTypeGroups.FireAndRescue),
 			new DepartmentTypeDefinition("hazmat", "HAZMAT", DepartmentTypeGroups.FireAndRescue),
+			new DepartmentTypeDefinition("lifeguard", "Lifeguard and Aquatic Safety", DepartmentTypeGroups.FireAndRescue),
 
 			new DepartmentTypeDefinition("ems", "EMS", DepartmentTypeGroups.HealthAndEms),
 			new DepartmentTypeDefinition("private-ambulance", "Private Ambulance and Interfacility Transport", DepartmentTypeGroups.HealthAndEms),

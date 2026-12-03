@@ -50,6 +50,7 @@ namespace Resgrid.Tests.Services
 		[TestCase("Emergency Management")]
 		[TestCase("Industry")]
 		[TestCase("Business")]
+		[TestCase("Lifeguard")]
 		public void Catalog_covers_each_requested_sector(string sector) => ChecklistTemplateCatalog.Search(sector).Should().NotBeEmpty();
 
 		[Test]

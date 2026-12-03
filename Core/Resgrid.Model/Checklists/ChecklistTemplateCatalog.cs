@@ -186,7 +186,22 @@ namespace Resgrid.Model.Checklists
 			T("business-continuity", "Continuity Readiness Review", "Business / Emergency Management", "Exercise communications and continuity arrangements on the organization's chosen cycle.",
 				ChecklistCategory.SafetyAudit, ChecklistScheduleFrequency.Quarterly, ChecklistTargetType.Department,
 				I("contacts", "Emergency contacts and notification process reviewed"), C("alternates", "Alternate operating and communications arrangements checked"),
-				I("suppliers", "Critical supplier and service dependencies reviewed"), I("exercise", "Exercise findings and corrective actions assigned"))
+				I("suppliers", "Critical supplier and service dependencies reviewed"), I("exercise", "Exercise findings and corrective actions assigned")),
+			T("lifeguard-tower-opening", "Lifeguard Tower Opening", "Lifeguard", "Start-of-day readiness for a lifeguard tower or rescue post before it is guarded.",
+				ChecklistCategory.UnitCheck, ChecklistScheduleFrequency.Daily, ChecklistTargetType.Unit,
+				C("rescue-equipment", "Rescue tubes or cans, fins and rescue board checked"), C("radio", "Radio checked with the dispatcher or headquarters"),
+				C("first-aid", "First aid kit, oxygen and AED readiness checked"), I("flags", "Flags and signs match the posted conditions"),
+				I("binoculars", "Binoculars, whistle and sun protection at the tower"), I("structure", "Tower, ramp and shade structure safe to use")),
+			T("lifeguard-rescue-watercraft", "Rescue Watercraft Pre-Operation", "Lifeguard", "Pre-launch inspection of a rescue watercraft and its rescue sled; follow the manufacturer's procedure.",
+				ChecklistCategory.UnitCheck, ChecklistScheduleFrequency.Daily, ChecklistTargetType.Unit,
+				C("hull", "Hull, intake grate and steering checked"), C("kill-switch", "Engine cut-off lanyard and start checked"),
+				C("sled", "Rescue sled attachment, handles and padding checked"), I("fuel", "Fuel level and leaks checked"),
+				C("crew-ppe", "Operator and crew life jackets, helmets and radios checked"), I("trailer", "Trailer or launch dolly checked")),
+			T("lifeguard-vehicle", "Beach Patrol Vehicle Check", "Lifeguard", "Start-of-shift check for a lifeguard truck, UTV or ATV used on the sand.",
+				ChecklistCategory.UnitCheck, ChecklistScheduleFrequency.PerShift, ChecklistTargetType.Unit,
+				C("vehicle", "Vehicle pre-use inspection completed"), C("lights", "Emergency lights, siren and PA checked"),
+				C("rescue-gear", "Rescue board, tubes and spinal board on board"), I("medical", "Medical bag, oxygen and AED checked"),
+				I("tires", "Tire pressure set for sand driving"))
 		};
 	}
 }

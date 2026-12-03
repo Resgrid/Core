@@ -552,7 +552,8 @@ namespace Resgrid.Chatbot.Services
 				Keywords = new[]
 				{
 					"water rescue", "swift water", "swiftwater", "drowning", "capsized", "boat in distress",
-					"ice rescue", "dive rescue", "person in the water", "flood rescue"
+					"ice rescue", "dive rescue", "person in the water", "flood rescue",
+					"rip current", "swimmer in distress", "submerged victim", "missing swimmer", "surf rescue"
 				},
 				Benchmarks = new[]
 				{

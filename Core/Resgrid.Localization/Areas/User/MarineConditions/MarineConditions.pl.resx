@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Warunki morskie</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Warunki morskie</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Strona główna</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Źródła</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Bieżące dane morskie NOAA dla każdej stacji: temperatura wody, fale i wiatr z boi, pływy oraz prognoza dla strefy przyboju National Weather Service wraz z ryzykiem prądów wstecznych. Tylko wody Stanów Zjednoczonych.</value>
+  </data>
+  <data name="NoSources" xml:space="preserve">
+    <value>Żadna stacja nie ma jeszcze źródeł danych morskich.</value>
+  </data>
+  <data name="SetUpSources" xml:space="preserve">
+    <value>Skonfiguruj źródła</value>
+  </data>
+  <data name="RipCurrentRisk" xml:space="preserve">
+    <value>Ryzyko prądów wstecznych</value>
+  </data>
+  <data name="Risk.low" xml:space="preserve">
+    <value>Niskie</value>
+  </data>
+  <data name="Risk.moderate" xml:space="preserve">
+    <value>Umiarkowane</value>
+  </data>
+  <data name="Risk.high" xml:space="preserve">
+    <value>Wysokie</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Teraz</value>
+  </data>
+  <data name="WaterTemperature" xml:space="preserve">
+    <value>Temperatura wody</value>
+  </data>
+  <data name="FromBuoy" xml:space="preserve">
+    <value>(boja)</value>
+  </data>
+  <data name="FromTideStation" xml:space="preserve">
+    <value>(stacja mareograficzna)</value>
+  </data>
+  <data name="Waves" xml:space="preserve">
+    <value>Fale (na otwartym morzu)</value>
+  </data>
+  <data name="PeriodSeconds" xml:space="preserve">
+    <value>okres {0:0} s</value>
+  </data>
+  <data name="FromDirection" xml:space="preserve">
+    <value>z kierunku {0}</value>
+  </data>
+  <data name="Wind" xml:space="preserve">
+    <value>Wiatr</value>
+  </data>
+  <data name="Gusts" xml:space="preserve">
+    <value>porywy {0:0} kn</value>
+  </data>
+  <data name="AirTemperature" xml:space="preserve">
+    <value>Temperatura powietrza</value>
+  </data>
+  <data name="BuoyObserved" xml:space="preserve">
+    <value>Boja {0}, pomiar: {1}.</value>
+  </data>
+  <data name="WaterObserved" xml:space="preserve">
+    <value>Stacja mareograficzna {0}, pomiar: {1}.</value>
+  </data>
+  <data name="NoBuoy" xml:space="preserve">
+    <value>Dla tej stacji nie ustawiono boi.</value>
+  </data>
+  <data name="Tides" xml:space="preserve">
+    <value>Pływy</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>Przypływ</value>
+  </data>
+  <data name="Low" xml:space="preserve">
+    <value>Odpływ</value>
+  </data>
+  <data name="TidesSource" xml:space="preserve">
+    <value>Prognozy dla stacji {0} (MLLW).</value>
+  </data>
+  <data name="NoTideStation" xml:space="preserve">
+    <value>Dla tej stacji nie ustawiono stacji mareograficznej.</value>
+  </data>
+  <data name="SurfZoneForecast" xml:space="preserve">
+    <value>Prognoza dla strefy przyboju</value>
+  </data>
+  <data name="Issued" xml:space="preserve">
+    <value>wydana przez NWS {0} {1}</value>
+  </data>
+  <data name="NoSurfZone" xml:space="preserve">
+    <value>Dla tej stacji nie ustawiono strefy przyboju.</value>
+  </data>
+  <data name="Problem.not-found" xml:space="preserve">
+    <value>NOAA nie rozpoznaje tego identyfikatora stacji. Należy go sprawdzić w sekcji Źródła.</value>
+  </data>
+  <data name="Problem.stale" xml:space="preserve">
+    <value>Dane są nieaktualne.</value>
+  </data>
+  <data name="Problem.unavailable" xml:space="preserve">
+    <value>Nie udało się teraz wczytać danych NOAA.</value>
+  </data>
+  <data name="Problem.none-issued" xml:space="preserve">
+    <value>Obecnie nie wydano żadnej prognozy.</value>
+  </data>
+  <data name="Problem.zone-not-in-forecast" xml:space="preserve">
+    <value>Prognoza nie obejmuje tej strefy. Należy ją sprawdzić w sekcji Źródła.</value>
+  </data>
+  <data name="Problem.buoy.not-found" xml:space="preserve">
+    <value>NOAA nie rozpoznaje identyfikatora stacji boi. Należy go sprawdzić w sekcji Źródła.</value>
+  </data>
+  <data name="Problem.buoy.stale" xml:space="preserve">
+    <value>Boja nie przesłała danych w ciągu ostatnich sześciu godzin.</value>
+  </data>
+  <data name="Problem.buoy.unavailable" xml:space="preserve">
+    <value>Nie udało się teraz wczytać danych boi z NOAA.</value>
+  </data>
+  <data name="Problem.tides.not-found" xml:space="preserve">
+    <value>Stacja mareograficzna nie ma prognoz pływów. Należy ją sprawdzić w sekcji Źródła.</value>
+  </data>
+  <data name="Problem.tides.stale" xml:space="preserve">
+    <value>NOAA nie zwróciło prognoz nadchodzących pływów.</value>
+  </data>
+  <data name="Problem.tides.unavailable" xml:space="preserve">
+    <value>Nie udało się teraz wczytać prognoz pływów z NOAA.</value>
+  </data>
+  <data name="Problem.surf.none-issued" xml:space="preserve">
+    <value>Biuro prognoz nie wydało obecnie prognozy dla strefy przyboju. Wiele biur wydaje ją tylko w sezonie.</value>
+  </data>
+  <data name="Problem.surf.zone-not-in-forecast" xml:space="preserve">
+    <value>Bieżąca prognoza dla strefy przyboju nie obejmuje tej strefy. Należy ją sprawdzić w sekcji Źródła.</value>
+  </data>
+  <data name="Problem.surf.unavailable" xml:space="preserve">
+    <value>Nie udało się teraz wczytać prognozy dla strefy przyboju z National Weather Service.</value>
+  </data>
+  <data name="Attribution" xml:space="preserve">
+    <value>Dane: NOAA National Data Buoy Center, NOAA Tides and Currents (CO-OPS) i National Weather Service. Odczyty odświeżają się mniej więcej co 10 minut. Przed podjęciem działań na ich podstawie należy sprawdzić warunki na plaży.</value>
+  </data>
+  <data name="SourcesTitle" xml:space="preserve">
+    <value>Źródła danych morskich</value>
+  </data>
+  <data name="SourcesIntro" xml:space="preserve">
+    <value>Należy wybrać źródła NOAA dla każdej stacji. Wiersz stacji bez danych morskich należy pozostawić pusty. Zaproponuj wyświetla stacje NOAA najbliższe położeniu stacji na mapie.</value>
+  </data>
+  <data name="SourcesHelpBuoy" xml:space="preserve">
+    <value>Stacja boi: boja lub stacja przybrzeżna NDBC (pięć znaków, na przykład 46025), z której pochodzą temperatura wody, fale, wiatr i temperatura powietrza.</value>
+  </data>
+  <data name="SourcesHelpTide" xml:space="preserve">
+    <value>Stacja mareograficzna: stacja NOAA CO-OPS (siedem cyfr, na przykład 9410840), z której pochodzą przypływy i odpływy oraz temperatura wody, gdy nie ma boi.</value>
+  </data>
+  <data name="SourcesHelpSurf" xml:space="preserve">
+    <value>Strefa przyboju: biuro prognoz National Weather Service (trzy litery, na przykład LOX) i strefa z jego prognozy dla strefy przyboju (na przykład CAZ364), z której pochodzą ryzyko prądów wstecznych i wysokość przyboju.</value>
+  </data>
+  <data name="NoStations" xml:space="preserve">
+    <value>Ten dział nie ma jeszcze stacji. Najpierw należy dodać stacje w sekcji Grupy.</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Stacja</value>
+  </data>
+  <data name="BuoyStation" xml:space="preserve">
+    <value>Stacja boi</value>
+  </data>
+  <data name="TideStation" xml:space="preserve">
+    <value>Stacja mareograficzna</value>
+  </data>
+  <data name="ForecastOffice" xml:space="preserve">
+    <value>Biuro prognoz</value>
+  </data>
+  <data name="SurfZone" xml:space="preserve">
+    <value>Strefa przyboju</value>
+  </data>
+  <data name="Suggest" xml:space="preserve">
+    <value>Zaproponuj</value>
+  </data>
+  <data name="NoCoordinates" xml:space="preserve">
+    <value>Aby otrzymać propozycje, należy ustawić położenie stacji.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Zapisz</value>
+  </data>
+  <data name="SourcesSaved" xml:space="preserve">
+    <value>Źródła danych morskich zapisane.</value>
+  </data>
+  <data name="SuggestLoading" xml:space="preserve">
+    <value>Wyszukiwanie pobliskich stacji NOAA...</value>
+  </data>
+  <data name="SuggestFailed" xml:space="preserve">
+    <value>Nie udało się wczytać propozycji.</value>
+  </data>
+  <data name="SuggestIncomplete" xml:space="preserve">
+    <value>Niektóre zapytania do NOAA pozostały bez odpowiedzi. Należy spróbować ponownie później.</value>
+  </data>
+  <data name="NearestBuoys" xml:space="preserve">
+    <value>Najbliższe boje:</value>
+  </data>
+  <data name="NearestTideStations" xml:space="preserve">
+    <value>Najbliższe stacje mareograficzne:</value>
+  </data>
+  <data name="SurfZonesOf" xml:space="preserve">
+    <value>Strefy przyboju biura prognoz {0}:</value>
+  </data>
+  <data name="NoSurfForecastOut" xml:space="preserve">
+    <value>To biuro nie wydało obecnie prognozy dla strefy przyboju, więc nie można wyświetlić jego stref. Należy wpisać strefę ręcznie lub spróbować ponownie w sezonie.</value>
+  </data>
+  <data name="NoneNearby" xml:space="preserve">
+    <value>Brak w promieniu 150 km.</value>
+  </data>
+  <data name="Use" xml:space="preserve">
+    <value>Użyj</value>
+  </data>
+  <data name="Error.unknown-station" xml:space="preserve">
+    <value>Ta stacja nie należy do stacji tego działu.</value>
+  </data>
+  <data name="Error.buoy" xml:space="preserve">
+    <value>Identyfikator stacji boi składa się z pięciu liter lub cyfr (na przykład 46025).</value>
+  </data>
+  <data name="Error.tide" xml:space="preserve">
+    <value>Identyfikator stacji mareograficznej składa się z siedmiu cyfr (na przykład 9410840).</value>
+  </data>
+  <data name="Error.office" xml:space="preserve">
+    <value>Biuro prognoz oznacza się trzema literami (na przykład LOX).</value>
+  </data>
+  <data name="Error.zone" xml:space="preserve">
+    <value>Strefa przyboju składa się z dwóch liter, litery Z i trzech cyfr (na przykład CAZ364).</value>
+  </data>
+  <data name="Error.surf" xml:space="preserve">
+    <value>Prognoza dla strefy przyboju wymaga podania zarówno biura prognoz, jak i strefy.</value>
+  </data>
+  <data name="FillHint" xml:space="preserve">
+    <value>Ten formularz można wstępnie wypełnić odczytami NOAA dla stacji: temperaturą wody, temperaturą powietrza i wiatrem.</value>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Uzupełnij z danych morskich</value>
+  </data>
+  <data name="FillDone" xml:space="preserve">
+    <value>Uzupełnione puste pola: {0}. Odczyty z {1} ({2}). Przed zapisaniem należy je sprawdzić.</value>
+  </data>
+  <data name="FillNothing" xml:space="preserve">
+    <value>Brak bieżących odczytów dla tej stacji lub pola mają już wartości.</value>
+  </data>
+  <data name="FillNeedStation" xml:space="preserve">
+    <value>Najpierw należy wybrać plażę lub stację.</value>
+  </data>
+  <data name="FillFailed" xml:space="preserve">
+    <value>Nie udało się wczytać danych morskich.</value>
+  </data>
+</root>

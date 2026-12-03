@@ -1821,4 +1821,13 @@
   <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
     <value>Skiftöverlämning bekräftad</value>
   </data>
+  <data name="Trigger.PeopleCountNearlyFull" xml:space="preserve">
+    <value>Område för personräkning nästan fullt</value>
+  </data>
+  <data name="Trigger.PeopleCountFull" xml:space="preserve">
+    <value>Område för personräkning fullt</value>
+  </data>
+  <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
+    <value>Område för personräkning åter normalt</value>
+  </data>
 </root>

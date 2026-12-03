@@ -1,0 +1,223 @@
+@using Resgrid.Model
+@model Resgrid.Web.Areas.User.Models.PublicConditions.PublicConditionsSettingsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.PublicConditions.PublicConditions> localizer
+@*
+    Public Conditions settings (lifeguard use case G1), department admins: turn the public page on or off; its title, introduction and level
+    set; how staffing is shown; which weather alerts are published; embedding; which stations are on the page; and the link (replaceable).
+*@
+@{
+	ViewBag.Title = "Resgrid | " + localizer["SettingsTitle"];
+	var input = Model.Input;
+	var board = Model.Staff.Board;
+}
+
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8">
+		<h2>@localizer["SettingsTitle"]</h2>
+		<ol class="breadcrumb">
+			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+			<li><a asp-controller="PublicConditions" asp-action="Index" asp-route-area="User">@localizer["PageTitle"]</a></li>
+			<li class="active"><strong>@localizer["Settings"]</strong></li>
+		</ol>
+	</div>
+</div>
+
+<div class="wrapper wrapper-content">
+	@if (!string.IsNullOrEmpty(Model.Message))
+	{
+		<div class="alert alert-success" role="status">@Model.Message</div>
+	}
+	@if (!string.IsNullOrEmpty(Model.Error))
+	{
+		<div class="alert alert-danger" role="alert">@Model.Error</div>
+	}
+
+	<div class="row">
+		<div class="col-lg-7">
+			<div class="ibox">
+				<div class="ibox-title"><h5>@localizer["PageSettings"]</h5></div>
+				<div class="ibox-content">
+					<form method="post" asp-controller="PublicConditions" asp-action="Settings" asp-route-area="User">
+						@Html.AntiForgeryToken()
+						<div class="checkbox">
+							<label><input type="checkbox" name="IsEnabled" value="true" checked="@input.IsEnabled" /> <strong>@localizer["Enabled"]</strong></label>
+							<input type="hidden" name="IsEnabled" value="false" />
+							<span class="help-block small">@localizer["EnabledHelp"]</span>
+						</div>
+						<div class="form-group">
+							<label for="Title">@localizer["Title"]</label>
+							<input id="Title" name="Title" class="form-control" value="@input.Title" maxlength="@PublicConditionBoard.TitleMaxLength" />
+						</div>
+						<div class="form-group">
+							<label for="Intro">@localizer["Intro"]</label>
+							<textarea id="Intro" name="Intro" class="form-control" rows="3" maxlength="@PublicConditionBoard.IntroMaxLength">@input.Intro</textarea>
+							<span class="help-block small">@localizer["IntroHelp"]</span>
+						</div>
+						<div class="form-group">
+							<label for="LevelSet">@localizer["LevelSet"]</label>
+							<select id="LevelSet" name="LevelSet" class="form-control">
+								@foreach (var set in PublicConditionCatalog.LevelSets.Keys)
+								{
+									<option value="@set" selected="@(input.LevelSet == set)">@localizer["LevelSet." + set]</option>
+								}
+							</select>
+							<span class="help-block small">@localizer["LevelSetHelp"]</span>
+						</div>
+
+						<h4>@localizer["Staffing"]</h4>
+						<div class="form-group">
+							<label for="StaffingWording">@localizer["StaffingWording"]</label>
+							<select id="StaffingWording" name="StaffingWording" class="form-control">
+								@foreach (PublicStaffingWordings wording in Enum.GetValues(typeof(PublicStaffingWordings)))
+								{
+									<option value="@((int)wording)" selected="@(input.StaffingWording == (int)wording)">@localizer["StaffingWording." + wording]</option>
+								}
+							</select>
+						</div>
+						<div class="form-group">
+							<label for="StaffingUnitTypes">@localizer["StaffingUnitTypes"]</label>
+							<textarea id="StaffingUnitTypes" name="StaffingUnitTypes" class="form-control" rows="3" maxlength="@PublicConditionBoard.StaffingUnitTypesMaxLength">@input.StaffingUnitTypes</textarea>
+							<span class="help-block small">@localizer["StaffingUnitTypesHelp"]
+								@if (Model.Staff.UnitTypes.Count > 0)
+								{
+									<br />@localizer["UnitTypesInUse"] @string.Join(", ", Model.Staff.UnitTypes)
+								}
+							</span>
+						</div>
+						<div class="form-group">
+							<label for="StaffingMaxAgeHours">@localizer["StaffingMaxAge"]</label>
+							<input id="StaffingMaxAgeHours" name="StaffingMaxAgeHours" type="number" class="form-control" style="max-width:120px"
+								   min="@PublicConditionBoard.MinStaffingMaxAgeHours" max="@PublicConditionBoard.MaxStaffingMaxAgeHours" value="@input.StaffingMaxAgeHours" />
+							<span class="help-block small">@localizer["StaffingMaxAgeHelp"]</span>
+						</div>
+
+						<h4>@localizer["WeatherAlerts"]</h4>
+						<div class="form-group">
+							<label for="WeatherAlertMode">@localizer["WeatherAlertMode"]</label>
+							<select id="WeatherAlertMode" name="WeatherAlertMode" class="form-control">
+								@foreach (PublicWeatherAlertModes mode in Enum.GetValues(typeof(PublicWeatherAlertModes)))
+								{
+									<option value="@((int)mode)" selected="@(input.WeatherAlertMode == (int)mode)">@localizer["WeatherAlertMode." + mode]</option>
+								}
+							</select>
+						</div>
+						<div class="form-group">
+							<label for="WeatherAlertEvents">@localizer["WeatherAlertEvents"]</label>
+							<textarea id="WeatherAlertEvents" name="WeatherAlertEvents" class="form-control" rows="5" maxlength="@PublicConditionBoard.WeatherAlertEventsMaxLength">@input.WeatherAlertEvents</textarea>
+							<span class="help-block small">@localizer["WeatherAlertEventsHelp"]</span>
+						</div>
+
+						<h4>@localizer["MarineConditions"]</h4>
+						<div class="checkbox">
+							<label><input type="checkbox" name="ShowMarineConditions" value="true" checked="@input.ShowMarineConditions" /> @localizer["ShowMarineConditions"]</label>
+							<input type="hidden" name="ShowMarineConditions" value="false" />
+							<span class="help-block small">@localizer["ShowMarineConditionsHelp"] <a asp-controller="MarineConditions" asp-action="Sources" asp-route-area="User">@localizer["MarineSourcesLink"]</a></span>
+						</div>
+
+						<h4>@localizer["Embedding"]</h4>
+						<div class="checkbox">
+							<label><input type="checkbox" name="EmbedEnabled" value="true" checked="@input.EmbedEnabled" /> @localizer["EmbedEnabled"]</label>
+							<input type="hidden" name="EmbedEnabled" value="false" />
+							<span class="help-block small">@localizer["EmbedHelp"]</span>
+						</div>
+						<div class="form-group">
+							<label for="EmbedOrigins">@localizer["EmbedOrigins"]</label>
+							<textarea id="EmbedOrigins" name="EmbedOrigins" class="form-control" rows="2" maxlength="@ProtocolPublicLink.EmbedOriginsMaxLength">@input.EmbedOrigins</textarea>
+							<span class="help-block small">@localizer["EmbedOriginsHelp"]</span>
+						</div>
+
+						<button type="submit" class="btn btn-primary">@localizer["Save"]</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-lg-5">
+			<div class="ibox">
+				<div class="ibox-title"><h5>@localizer["Link"]</h5></div>
+				<div class="ibox-content">
+					@if (board == null)
+					{
+						<p class="text-muted">@localizer["LinkAfterSave"]</p>
+					}
+					else
+					{
+						<div class="form-group">
+							<label for="publicUrl">@localizer["PublicLink"]</label>
+							<input id="publicUrl" class="form-control" readonly value="@Model.PublicUrl" />
+							@if (!board.IsEnabled)
+							{
+								<span class="help-block small text-warning">@localizer["LinkOff"]</span>
+							}
+						</div>
+						@if (board.EmbedEnabled)
+						{
+							<div class="form-group">
+								<label for="embedCode">@localizer["EmbedCode"]</label>
+								<textarea id="embedCode" class="form-control" rows="3" readonly>&lt;iframe src="@Model.EmbedUrl" title="@(board.Title ?? Model.Staff.Department?.Name)" style="width:100%;height:600px;border:0" loading="lazy"&gt;&lt;/iframe&gt;</textarea>
+							</div>
+						}
+						<div class="form-group">
+							<label for="feedUrl">@localizer["Feed"]</label>
+							<input id="feedUrl" class="form-control" readonly value="@Model.FeedUrl" />
+							<span class="help-block small">@localizer["FeedHelp"]</span>
+						</div>
+						<form method="post" asp-controller="PublicConditions" asp-action="ReplaceLink" asp-route-area="User">
+							@Html.AntiForgeryToken()
+							<button type="submit" class="btn btn-default">@localizer["ReplaceLink"]</button>
+							<span class="help-block small">@localizer["ReplaceLinkHelp"]</span>
+						</form>
+					}
+				</div>
+			</div>
+
+			<div class="ibox">
+				<div class="ibox-title"><h5>@localizer["Locations"]</h5></div>
+				<div class="ibox-content">
+					@if (board == null)
+					{
+						<p class="text-muted">@localizer["LocationsAfterSave"]</p>
+					}
+					else if (Model.Rows.Count == 0)
+					{
+						<p class="text-muted">@localizer["NoStations"]</p>
+					}
+					else
+					{
+						<p class="text-muted small">@localizer["LocationsHelp"]</p>
+						<form method="post" asp-controller="PublicConditions" asp-action="Locations" asp-route-area="User">
+							@Html.AntiForgeryToken()
+							<table class="table table-condensed">
+								<thead>
+									<tr>
+										<th>@localizer["Include"]</th>
+										<th>@localizer["Station"]</th>
+										<th>@localizer["PublicName"]</th>
+										<th>@localizer["Order"]</th>
+									</tr>
+								</thead>
+								<tbody>
+									@for (var i = 0; i < Model.Rows.Count; i++)
+									{
+										var row = Model.Rows[i];
+										<tr>
+											<td>
+												<input type="hidden" name="rows[@i].DepartmentGroupId" value="@row.DepartmentGroupId" />
+												<input type="checkbox" id="row-@i" name="rows[@i].Included" value="true" checked="@row.Included" aria-label="@row.StationName" />
+												<input type="hidden" name="rows[@i].Included" value="false" />
+											</td>
+											<td><label for="row-@i" style="font-weight:normal">@row.StationName</label></td>
+											<td><input name="rows[@i].PublicName" class="form-control input-sm" value="@row.PublicName" maxlength="@PublicConditionLocation.PublicNameMaxLength" placeholder="@row.StationName" aria-label="@localizer["PublicName"]" /></td>
+											<td><input name="rows[@i].SortOrder" type="number" class="form-control input-sm" style="max-width:80px" value="@row.SortOrder" aria-label="@localizer["Order"]" /></td>
+										</tr>
+									}
+								</tbody>
+							</table>
+							<button type="submit" class="btn btn-primary">@localizer["SaveLocations"]</button>
+						</form>
+					}
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

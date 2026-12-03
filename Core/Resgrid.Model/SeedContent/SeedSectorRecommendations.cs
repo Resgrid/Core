@@ -7,7 +7,7 @@ namespace Resgrid.Model
 {
 	/// <summary>
 	/// Which seeded templates suit which kinds of organization (round 9C, sector neutrality). Suggestions follow the department's operating
-	/// profile (setting 110 archetypes: fire, EMS, search and rescue, industrial, hazardous materials, security, law enforcement, business …),
+	/// profile (setting 110 archetypes: fire, EMS, search and rescue, industrial, hazardous materials, security, law enforcement, business, lifeguard …),
 	/// never the organization type (DepartmentTypeCatalogTests: the type gates and suggests nothing). A suggestion only orders a library and
 	/// marks a card "suggested": every template stays available to every department, and a department without a profile sees the library
 	/// in its plain order. An empty list means the template suits every kind of organization.
@@ -15,7 +15,7 @@ namespace Resgrid.Model
 	public static class SeedSectorRecommendations
 	{
 		private const string Fire = "fire", Ems = "ems", Sar = "sar", Response = "emergency-response", Hazmat = "hazmat", Industrial = "industrial",
-			Security = "security", LawEnforcement = "law-enforcement", Business = "business";
+			Security = "security", LawEnforcement = "law-enforcement", Business = "business", Lifeguard = "lifeguard";
 
 		private static readonly Dictionary<string, string[]> Map = new Dictionary<string, string[]>(StringComparer.Ordinal)
 		{
@@ -28,6 +28,7 @@ namespace Resgrid.Model
 			[SeedContentLocalization.ProtocolTemplates + ":law-enforcement-policy-starter"] = new[] { LawEnforcement },
 			[SeedContentLocalization.ProtocolTemplates + ":security-post-orders-starter"] = new[] { Security },
 			[SeedContentLocalization.ProtocolTemplates + ":workplace-policies-starter"] = new[] { Business, Industrial },
+			[SeedContentLocalization.ProtocolTemplates + ":lifeguard-operations-starter"] = new[] { Lifeguard },
 
 			// Starter courses.
 			[SeedContentLocalization.StarterCourses + ":driver-evo-basics"] = new[] { Fire, Ems },
@@ -39,6 +40,7 @@ namespace Resgrid.Model
 			[SeedContentLocalization.StarterCourses + ":hazwoper-refresher-outline"] = new[] { Hazmat, Industrial },
 			[SeedContentLocalization.StarterCourses + ":security-officer-orientation"] = new[] { Security },
 			[SeedContentLocalization.StarterCourses + ":annual-policy-review"] = new[] { LawEnforcement, Security },
+			[SeedContentLocalization.StarterCourses + ":lifeguard-inservice-refresher"] = new[] { Lifeguard },
 
 			// Training category templates.
 			[SeedContentLocalization.CategoryTemplates + ":" + TrainingCategoryTemplateCatalog.IsoFsrs] = new[] { Fire },
@@ -48,7 +50,8 @@ namespace Resgrid.Model
 			[SeedContentLocalization.CategoryTemplates + ":" + TrainingCategoryTemplateCatalog.IndustrialSafety] = new[] { Industrial, Hazmat },
 			[SeedContentLocalization.CategoryTemplates + ":" + TrainingCategoryTemplateCatalog.SarTeam] = new[] { Sar },
 			[SeedContentLocalization.CategoryTemplates + ":" + TrainingCategoryTemplateCatalog.LawEnforcementInService] = new[] { LawEnforcement },
-			[SeedContentLocalization.CategoryTemplates + ":" + TrainingCategoryTemplateCatalog.SecurityLicensing] = new[] { Security }
+			[SeedContentLocalization.CategoryTemplates + ":" + TrainingCategoryTemplateCatalog.SecurityLicensing] = new[] { Security },
+			[SeedContentLocalization.CategoryTemplates + ":" + TrainingCategoryTemplateCatalog.LifeguardInService] = new[] { Lifeguard }
 		};
 
 		/// <summary>The archetype codes a template suits (empty: every kind of organization, or not listed).</summary>

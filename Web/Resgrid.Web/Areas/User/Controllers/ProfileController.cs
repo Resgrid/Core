@@ -68,6 +68,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IBusinessOperationsAccessService _businessOperationsAccess;
 		/// <summary>Workforce Pro SM10b: the scheduled "Task completion and overdue" report is offered to members who hold the Tasks report (Manage tasks).</summary>
 		private readonly IDepartmentTasksService _departmentTasks;
+		/// <summary>Lifeguard use case G4: the scheduled USLA annual statistics are offered when the department has a lifeguard daily log definition.</summary>
+		private readonly IUslaStatisticsService _uslaStatistics;
 		private readonly ILimitsService _limitsService;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> _profileLocalizer;
 		private readonly IMfaPolicyService _mfaPolicyService;
@@ -85,9 +87,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IEventAggregator eventAggregator, IProtectedReadService protectedReadService, IBusinessOperationsAccessService businessOperationsAccess,
 			ILimitsService limitsService, IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> profileLocalizer,
 			IMfaPolicyService mfaPolicyService, IMfaEvidenceService mfaEvidenceService, ISsoBrokerService ssoBroker,
-			ISsoReturnTargetRegistry ssoReturnTargets, IDepartmentTasksService departmentTasks = null)
+			ISsoReturnTargetRegistry ssoReturnTargets, IDepartmentTasksService departmentTasks = null, IUslaStatisticsService uslaStatistics = null)
 		{
 			_departmentTasks = departmentTasks;
+			_uslaStatistics = uslaStatistics;
 			_ssoBroker = ssoBroker;
 			_ssoReturnTargets = ssoReturnTargets;
 			_departmentsService = departmentsService;
@@ -135,14 +138,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		#region Reporting
-		private static string ChecklistReportName(ReportTypes type) => (int)type >= 6 && (int)type <= 13 ? Resgrid.Services.InventoryReportDocuments.Title((Resgrid.Model.Inventories.InventoryReportKind)((int)type - 6)) : type == ReportTypes.ChecklistCompliance ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistComplianceReport") : type == ReportTypes.ChecklistMissed ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistMissedReport") : type == ReportTypes.CertificationCompliance ? "Certification Compliance" : type == ReportTypes.ErtManagement ? Resgrid.Services.FireProtectionService.Localized("MrTitle", System.Globalization.CultureInfo.CurrentUICulture) : type == ReportTypes.DepartmentTaskCompletion ? Resgrid.Services.DepartmentTasksService.Localized("CompletionReport", "Task completion and overdue", System.Globalization.CultureInfo.CurrentUICulture) : type.ToString();
+		private static string ChecklistReportName(ReportTypes type) => (int)type >= 6 && (int)type <= 13 ? Resgrid.Services.InventoryReportDocuments.Title((Resgrid.Model.Inventories.InventoryReportKind)((int)type - 6)) : type == ReportTypes.ChecklistCompliance ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistComplianceReport") : type == ReportTypes.ChecklistMissed ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistMissedReport") : type == ReportTypes.CertificationCompliance ? "Certification Compliance" : type == ReportTypes.ErtManagement ? Resgrid.Services.FireProtectionService.Localized("MrTitle", System.Globalization.CultureInfo.CurrentUICulture) : type == ReportTypes.DepartmentTaskCompletion ? Resgrid.Services.DepartmentTasksService.Localized("CompletionReport", "Task completion and overdue", System.Globalization.CultureInfo.CurrentUICulture) : type == ReportTypes.UslaAnnualStatistics ? Resgrid.Services.Records.UslaStatisticsService.Localized("UslaTitle", "USLA annual statistics", System.Globalization.CultureInfo.CurrentUICulture) : type.ToString();
 		private async Task<SelectList> ChecklistReportTypesAsync(ReportTypes selected)
 		{
 			var businessOperationsEnabled = await _businessOperationsAccess.IsEnabledAsync(DepartmentId);
 			var tasksReport = await CanScheduleTaskReportAsync();
+			var uslaReport = await CanScheduleUslaReportAsync();
 			return new SelectList(Enum.GetValues<ReportTypes>()
 				.Where(t => !businessOperationsEnabled || t != ReportTypes.Certifications)
 				.Where(t => t != ReportTypes.DepartmentTaskCompletion || tasksReport || t == selected)
+				.Where(t => t != ReportTypes.UslaAnnualStatistics || uslaReport || t == selected)
 				.Select(t => new { Value = (int)t, Text = ChecklistReportName(t) }), "Value", "Text", (int)selected);
 		}
 
@@ -157,6 +162,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return access?.Offered == true && access.HasManagePermission;
 			}
 			catch (Exception ex) { Logging.LogException(ex, "The Tasks report access could not be read for the report schedule picker."); return false; }
+		}
+
+		/// <summary>Lifeguard use case G4: the USLA statistics are offered when the department has a lifeguard daily log definition. Delivery re-checks
+		/// availability and the subscriber's permission to run Record reports on every run.</summary>
+		private async Task<bool> CanScheduleUslaReportAsync()
+		{
+			if (_uslaStatistics == null) return false;
+			try { return await _uslaStatistics.IsAvailableAsync(DepartmentId); }
+			catch (Exception ex) { Logging.LogException(ex, "USLA statistics availability could not be read for the report schedule picker."); return false; }
 		}
 
 		[HttpGet]
@@ -248,6 +262,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (model.ReportType == ReportTypes.Certifications && await _businessOperationsAccess.IsEnabledAsync(DepartmentId))
 				return NotFound();
 			if (model.ReportType == ReportTypes.DepartmentTaskCompletion && !await CanScheduleTaskReportAsync())
+				return NotFound();
+			if (model.ReportType == ReportTypes.UslaAnnualStatistics && !await CanScheduleUslaReportAsync())
 				return NotFound();
 			model.ReportTypes = await ChecklistReportTypesAsync(model.ReportType);
 
@@ -373,6 +389,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (model.ReportType == ReportTypes.Certifications && await _businessOperationsAccess.IsEnabledAsync(DepartmentId))
 				return NotFound();
 			if (model.ReportType == ReportTypes.DepartmentTaskCompletion && !await CanScheduleTaskReportAsync())
+				return NotFound();
+			if (model.ReportType == ReportTypes.UslaAnnualStatistics && !await CanScheduleUslaReportAsync())
 				return NotFound();
 			model.ReportTypes = await ChecklistReportTypesAsync(model.ReportType);
 

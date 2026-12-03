@@ -48,6 +48,12 @@ namespace Resgrid.Web.Areas.User.Models.Security
 		public IEnumerable<SelectListItem> ManageFireProtectionPermissions { get; set; }
 		public int RecordInventoryUsage { get; set; }
 		public IEnumerable<SelectListItem> RecordInventoryUsagePermissions { get; set; }
+		public int UpdatePublicConditions { get; set; }
+		public bool LockUpdatePublicConditionsToGroup { get; set; }
+		public IEnumerable<SelectListItem> UpdatePublicConditionsPermissions { get; set; }
+		public int RecordPeopleCounts { get; set; }
+		public bool LockRecordPeopleCountsToGroup { get; set; }
+		public IEnumerable<SelectListItem> RecordPeopleCountsPermissions { get; set; }
 
 		public int CreateDocument { get; set; }
 		public IEnumerable<SelectListItem> CreateDocumentPermissions { get; set; }

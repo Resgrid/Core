@@ -1820,4 +1820,13 @@
   <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
     <value>تم الإقرار باستلام المناوبة</value>
   </data>
+  <data name="Trigger.PeopleCountNearlyFull" xml:space="preserve">
+    <value>منطقة عدّ أشخاص شبه ممتلئة</value>
+  </data>
+  <data name="Trigger.PeopleCountFull" xml:space="preserve">
+    <value>منطقة عدّ أشخاص ممتلئة</value>
+  </data>
+  <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
+    <value>عادت منطقة عدّ أشخاص إلى الوضع الطبيعي</value>
+  </data>
 </root>

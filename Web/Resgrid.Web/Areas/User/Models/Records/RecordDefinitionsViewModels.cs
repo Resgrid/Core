@@ -245,6 +245,36 @@ namespace Resgrid.Web.Areas.User.Models.Records
 		public Department Department { get; set; }
 		public List<RmsSavedReportDefinition> Reports { get; set; } = new List<RmsSavedReportDefinition>();
 		public bool CanManage { get; set; }
+		/// <summary>Lifeguard use case G4: the department has a lifeguard daily log definition, so the USLA statistics are offered.</summary>
+		public bool UslaAvailable { get; set; }
+		/// <summary>Lifeguard use case G2a: the same condition, for the beach attendance and activity report.</summary>
+		public bool BeachActivityAvailable { get; set; }
+	}
+
+	/// <summary>Lifeguard use case G4: the USLA annual statistics page.</summary>
+	public class RecordUslaStatisticsView : RecordsBaseView
+	{
+		public Department Department { get; set; }
+		public int Year { get; set; }
+		public List<int> Years { get; set; } = new List<int>();
+		public UslaAnnualStatistics Statistics { get; set; }
+		public List<string> Warnings { get; set; } = new List<string>();
+		public bool CanExport { get; set; }
+	}
+
+	/// <summary>Lifeguard use case G2a: the beach attendance and activity page.</summary>
+	public class RecordBeachActivityView : RecordsBaseView
+	{
+		public Department Department { get; set; }
+		public DateTime From { get; set; }
+		public DateTime To { get; set; }
+		/// <summary>The department's today, the latest day the period may end.</summary>
+		public DateTime Today { get; set; }
+		public int? StationGroupId { get; set; }
+		public List<SelectListItem> Beaches { get; set; } = new List<SelectListItem>();
+		public BeachActivityReport Report { get; set; }
+		public List<string> Warnings { get; set; } = new List<string>();
+		public bool CanExport { get; set; }
 	}
 
 	public class RecordSavedReportEditView : RecordsBaseView
@@ -430,6 +460,8 @@ namespace Resgrid.Web.Areas.User.Models.Records
 		public string ExternalId { get; set; }
 		public DateTime? StartedOn { get; set; }
 		public DateTime? EndedOn { get; set; }
+		/// <summary>Offer "Fill from marine data" (lifeguard use case G5): the schema has marine condition fields and a station has NOAA sources.</summary>
+		public bool MarineFill { get; set; }
 		public RecordDefinitionSchema Schema { get; set; } = new RecordDefinitionSchema();
 		public RecordValueSet Values { get; set; }
 		public RecordRuleEvaluation Evaluation { get; set; } = new RecordRuleEvaluation();

@@ -1674,4 +1674,10 @@
     <value>Щоб самостійно записатися або зареєструватися, потрібне місце LMS. Попросіть адміністратора увімкнути вам доступ до LMS або інструктора — додати вас.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Starter.submerged-victim-search-drill" xml:space="preserve">
+    <value>Навчання з пошуку потопельника під водою</value>
+  </data>
+  <data name="Starter.submerged-victim-search-drill.Help" xml:space="preserve">
+    <value>Навчання на пляжі або на відкритій воді з манекеном у ролі постраждалого, страхувальними плавцями та рятувальним плавзасобом у готовності.</value>
+  </data>
 </root>

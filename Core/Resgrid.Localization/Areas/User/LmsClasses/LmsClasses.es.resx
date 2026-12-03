@@ -1674,4 +1674,10 @@
     <value>Necesita una plaza del LMS para inscribirse o registrarse usted mismo. Pida a su administrador que le habilite en el LMS, o al instructor que le añada.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Starter.submerged-victim-search-drill" xml:space="preserve">
+    <value>Simulacro de búsqueda de víctima sumergida</value>
+  </data>
+  <data name="Starter.submerged-victim-search-drill.Help" xml:space="preserve">
+    <value>Un simulacro en playa o aguas abiertas con un maniquí como víctima, nadadores de seguridad y una embarcación de rescate preparada.</value>
+  </data>
 </root>

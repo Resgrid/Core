@@ -2695,4 +2695,7 @@
     <value>أدوار الرفاهية. أدخل صيغة الجمع والكلمة الدالة على شخص واحد، مثل مسؤولو السلامة ومسؤول السلامة، لكي تستخدم صفحات الرفاهية ومساعدة Admin Assist والإشعارات كلماتك. تحتفظ أدوار الموظفين التي تسندها بالأسماء التي أعطيتها لها.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="OrgType.lifeguard" xml:space="preserve">
+    <value>المنقذون والسلامة المائية</value>
+  </data>
 </root>

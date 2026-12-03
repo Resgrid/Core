@@ -2366,4 +2366,391 @@
     <value>Ingen partnersignatur</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="UslaTitle" xml:space="preserve">
+    <value>Årsstatistik för USLA</value>
+  </data>
+  <data name="UslaIntro" xml:space="preserve">
+    <value>Summor av årets slutförda dagliga aktivitetsloggar för torn och stränder, i kategorierna i United States Lifesaving Associations nationella livräddningsstatistik. Ange dem i USLA:s rapporteringssystem eller skicka dem till din avdelning.</value>
+  </data>
+  <data name="UslaYear" xml:space="preserve">
+    <value>År</value>
+  </data>
+  <data name="UslaShow" xml:space="preserve">
+    <value>Visa</value>
+  </data>
+  <data name="UslaYearToDate" xml:space="preserve">
+    <value>Hittills i år, till och med {0}</value>
+  </data>
+  <data name="UslaFullYear" xml:space="preserve">
+    <value>1 januari till 31 december {0}</value>
+  </data>
+  <data name="UslaLogsCounted" xml:space="preserve">
+    <value>{0} dagliga loggar räknade</value>
+  </data>
+  <data name="UslaCategory" xml:space="preserve">
+    <value>USLA-kategori</value>
+  </data>
+  <data name="UslaFieldLabel" xml:space="preserve">
+    <value>Fält</value>
+  </data>
+  <data name="UslaTotal" xml:space="preserve">
+    <value>Summa</value>
+  </data>
+  <data name="UslaFromReports" xml:space="preserve">
+    <value>Enskilda rapporter</value>
+  </data>
+  <data name="UslaFromReportsHelp" xml:space="preserve">
+    <value>Räknade från rapporterna om vattenräddningar, sjukvårdsinsatser, försvunna och återfunna personer, båträddningar och drunkningar under samma period. De är en kontroll och läggs inte till summorna; en skillnad betyder oftast att en rapport eller en loggpost saknas.</value>
+  </data>
+  <data name="UslaByBeach" xml:space="preserve">
+    <value>Per strand / station</value>
+  </data>
+  <data name="UslaBeach" xml:space="preserve">
+    <value>Strand / station</value>
+  </data>
+  <data name="UslaDailyLogs" xml:space="preserve">
+    <value>Räknade dagliga loggar</value>
+  </data>
+  <data name="UslaNoBeach" xml:space="preserve">
+    <value>(ingen strand)</value>
+  </data>
+  <data name="UslaNoDefinition" xml:space="preserve">
+    <value>Ingen definition för den dagliga loggen från paketet Livräddning och vattensäkerhet är upplagd. Skapa en från paketet under Records-definitioner för att samla in antalen.</value>
+  </data>
+  <data name="UslaDraftsExcluded" xml:space="preserve">
+    <value>{0} dagliga loggar från perioden är inte slutförda och räknas inte.</value>
+  </data>
+  <data name="UslaGroupScoped" xml:space="preserve">
+    <value>Du ser bara de stationer som din roll omfattar, så summorna kan vara ofullständiga.</value>
+  </data>
+  <data name="UslaTruncated" xml:space="preserve">
+    <value>Rapporten stoppade efter {0} poster; vissa poster räknas inte.</value>
+  </data>
+  <data name="UslaMissingField" xml:space="preserve">
+    <value>Definitionen {0} saknar fältet {1}, så den kategorin räknar inget från den.</value>
+  </data>
+  <data name="UslaFooter" xml:space="preserve">
+    <value>Summorna är periodens slutförda dagliga aktivitetsloggar för torn och stränder. Enskilda rapporter räknas separat som kontroll och läggs inte till summorna. Resgrid skickar inte dessa siffror till USLA: ange dem i USLA:s rapporteringssystem eller skicka dem till din avdelning.</value>
+  </data>
+  <data name="UslaScheduleHint" xml:space="preserve">
+    <value>För att få den via e-post lägger du till årsstatistiken för USLA som schemalagd rapport i din profil; ett utskick i januari omfattar året som just tagit slut.</value>
+  </data>
+  <data name="UslaBuiltInReports" xml:space="preserve">
+    <value>Inbyggda rapporter</value>
+  </data>
+  <data name="UslaIndexHint" xml:space="preserve">
+    <value>Årsstatistiken i USLA:s kategorier från era dagliga livräddarloggar, kontrollerad mot de enskilda rapporterna.</value>
+  </data>
+  <data name="BeachMissingField" xml:space="preserve">
+    <value>Definitionen {0} saknar fältet {1}, så den här rapporten läser inget från den.</value>
+  </data>
+  <data name="BeachTrendDay" xml:space="preserve">
+    <value>Per dag</value>
+  </data>
+  <data name="BeachTrendWeek" xml:space="preserve">
+    <value>Per vecka</value>
+  </data>
+  <data name="BeachTrendMonth" xml:space="preserve">
+    <value>Per månad</value>
+  </data>
+  <data name="BeachRescueCause" xml:space="preserve">
+    <value>Orsak</value>
+  </data>
+  <data name="BeachRescueActivity" xml:space="preserve">
+    <value>Aktivitet före räddningen</value>
+  </data>
+  <data name="BeachRescueFlag" xml:space="preserve">
+    <value>Hissad flagga</value>
+  </data>
+  <data name="BeachRescueAttendance" xml:space="preserve">
+    <value>Besöksantal vid tillfället</value>
+  </data>
+  <data name="BeachRescueRecognized" xml:space="preserve">
+    <value>Upptäckt genom</value>
+  </data>
+  <data name="BeachRescueMethod" xml:space="preserve">
+    <value>Räddningsmetod</value>
+  </data>
+  <data name="BeachLogs" xml:space="preserve">
+    <value>Loggar</value>
+  </data>
+  <data name="BeachDays" xml:space="preserve">
+    <value>Dagar</value>
+  </data>
+  <data name="BeachAttendance" xml:space="preserve">
+    <value>Besöksantal</value>
+  </data>
+  <data name="BeachRescues" xml:space="preserve">
+    <value>Räddningar</value>
+  </data>
+  <data name="BeachPreventiveActions" xml:space="preserve">
+    <value>Förebyggande åtgärder</value>
+  </data>
+  <data name="BeachMedicalAids" xml:space="preserve">
+    <value>Sjukvårdsinsatser</value>
+  </data>
+  <data name="BeachDrownings" xml:space="preserve">
+    <value>Drunkningar</value>
+  </data>
+  <data name="BeachRescuesPer100k" xml:space="preserve">
+    <value>Räddningar per 100 000</value>
+  </data>
+  <data name="BeachPreventivePer100k" xml:space="preserve">
+    <value>Förebyggande åtgärder per 100 000</value>
+  </data>
+  <data name="BeachTitle" xml:space="preserve">
+    <value>Besöksantal och aktivitet på stranden</value>
+  </data>
+  <data name="BeachAllBeaches" xml:space="preserve">
+    <value>Alla stränder</value>
+  </data>
+  <data name="BeachSummary" xml:space="preserve">
+    <value>Sammanfattning</value>
+  </data>
+  <data name="BeachMeasure" xml:space="preserve">
+    <value>Mått</value>
+  </data>
+  <data name="BeachValue" xml:space="preserve">
+    <value>Värde</value>
+  </data>
+  <data name="BeachAveragePerDay" xml:space="preserve">
+    <value>Genomsnittligt besöksantal per dag</value>
+  </data>
+  <data name="BeachPeakDay" xml:space="preserve">
+    <value>Mest välbesökta dag</value>
+  </data>
+  <data name="BeachPeakHour" xml:space="preserve">
+    <value>Mest välbesökta timme</value>
+  </data>
+  <data name="BeachLostFound" xml:space="preserve">
+    <value>Försvunna och återfunna personer</value>
+  </data>
+  <data name="BeachEnforcement" xml:space="preserve">
+    <value>Ordningsingripanden</value>
+  </data>
+  <data name="BeachMedicalPer100k" xml:space="preserve">
+    <value>Sjukvårdsinsatser per 100 000</value>
+  </data>
+  <data name="BeachPreventivePerRescue" xml:space="preserve">
+    <value>Förebyggande åtgärder per räddning</value>
+  </data>
+  <data name="BeachRescueReports" xml:space="preserve">
+    <value>Rapporter om vattenräddningar</value>
+  </data>
+  <data name="BeachPersonsRescued" xml:space="preserve">
+    <value>Räddade personer (rapporter)</value>
+  </data>
+  <data name="BeachByBeach" xml:space="preserve">
+    <value>Per strand</value>
+  </data>
+  <data name="BeachPeakAttendance" xml:space="preserve">
+    <value>Besöksantal den mest välbesökta dagen</value>
+  </data>
+  <data name="BeachPeriodStart" xml:space="preserve">
+    <value>Periodens början</value>
+  </data>
+  <data name="BeachPeriodEnd" xml:space="preserve">
+    <value>Periodens slut</value>
+  </data>
+  <data name="BeachByWeekday" xml:space="preserve">
+    <value>Per veckodag</value>
+  </data>
+  <data name="BeachWeekday" xml:space="preserve">
+    <value>Veckodag</value>
+  </data>
+  <data name="BeachByHour" xml:space="preserve">
+    <value>Per timme på dygnet</value>
+  </data>
+  <data name="BeachHour" xml:space="preserve">
+    <value>Timme</value>
+  </data>
+  <data name="BeachCounts" xml:space="preserve">
+    <value>Besöksräkningar</value>
+  </data>
+  <data name="BeachAvgOnBeach" xml:space="preserve">
+    <value>Genomsnitt på stranden</value>
+  </data>
+  <data name="BeachAvgInWater" xml:space="preserve">
+    <value>Genomsnitt i vattnet</value>
+  </data>
+  <data name="BeachByFlag" xml:space="preserve">
+    <value>Per hissad flagga</value>
+  </data>
+  <data name="BeachFlag" xml:space="preserve">
+    <value>Flagga</value>
+  </data>
+  <data name="BeachNotRecorded" xml:space="preserve">
+    <value>Ej registrerat</value>
+  </data>
+  <data name="BeachByHazard" xml:space="preserve">
+    <value>Per noterad fara</value>
+  </data>
+  <data name="BeachHazard" xml:space="preserve">
+    <value>Fara</value>
+  </data>
+  <data name="BeachRescueBreakdown" xml:space="preserve">
+    <value>Rapporter om vattenräddningar</value>
+  </data>
+  <data name="BeachBreakdown" xml:space="preserve">
+    <value>Fördelning</value>
+  </data>
+  <data name="BeachReports" xml:space="preserve">
+    <value>Rapporter</value>
+  </data>
+  <data name="BeachPersons" xml:space="preserve">
+    <value>Personer</value>
+  </data>
+  <data name="BeachShare" xml:space="preserve">
+    <value>Andel (%)</value>
+  </data>
+  <data name="BeachPer100k" xml:space="preserve">
+    <value>per 100 000 besökare</value>
+  </data>
+  <data name="BeachAverageDetail" xml:space="preserve">
+    <value>{0} per dag i genomsnitt</value>
+  </data>
+  <data name="BeachPeopleDetail" xml:space="preserve">
+    <value>{0} personer i genomsnitt</value>
+  </data>
+  <data name="BeachPeriod" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="BeachNoRescueReports" xml:space="preserve">
+    <value>Inga slutförda rapporter om vattenräddningar under perioden.</value>
+  </data>
+  <data name="BeachRescueReportsSummary" xml:space="preserve">
+    <value>{0} rapporter, {1} räddade personer.</value>
+  </data>
+  <data name="BeachFooter" xml:space="preserve">
+    <value>Besöksantal och aktivitet kommer från periodens slutförda dagliga aktivitetsloggar för torn och stränder; timsiffrorna är livräddarnas besöksräkningar. Fördelningarna av vattenräddningar kommer från de slutförda rapporterna om vattenräddningar. Endast antal: inga namn eller beskrivningar.</value>
+  </data>
+  <data name="BeachDaysLogged" xml:space="preserve">
+    <value>Loggade dagar</value>
+  </data>
+  <data name="BeachFrom" xml:space="preserve">
+    <value>Från</value>
+  </data>
+  <data name="BeachTo" xml:space="preserve">
+    <value>Till</value>
+  </data>
+  <data name="BeachShow" xml:space="preserve">
+    <value>Visa</value>
+  </data>
+  <data name="BeachHeat" xml:space="preserve">
+    <value>Räknade personer per veckodag och timme (genomsnitt)</value>
+  </data>
+  <data name="BeachIndexHint" xml:space="preserve">
+    <value>Besöksantal, räddningar och förebyggande åtgärder per strand, över tid, per timme och i förhållande till flaggor och faror, från era dagliga livräddarloggar och rapporter om vattenräddningar.</value>
+  </data>
+  <data name="BeachIntro" xml:space="preserve">
+    <value>Besöksantal, räddningar, förebyggande åtgärder och sjukvårdsinsatser från de slutförda dagliga aktivitetsloggarna för torn och stränder, med besöksräkningarna per timme, de noterade flaggorna och farorna samt rapporterna om vattenräddningar fördelade på orsak, aktivitet och förhållanden. Besöksantalet är det som livräddarna har räknat eller uppskattat.</value>
+  </data>
+  <data name="BeachNoConditions" xml:space="preserve">
+    <value>Inga loggar under perioden anger det.</value>
+  </data>
+  <data name="BeachNoData" xml:space="preserve">
+    <value>Inga slutförda dagliga loggar under perioden.</value>
+  </data>
+  <data name="BeachNoHourly" xml:space="preserve">
+    <value>Inga besöksräkningar eller tidsatta rapporter om vattenräddningar under perioden.</value>
+  </data>
+  <data name="BeachPeakBeachDetail" xml:space="preserve">
+    <value>mest välbesökta strand: {0} den {1} ({2})</value>
+  </data>
+  <data name="BeachPerRescueDetail" xml:space="preserve">
+    <value>{0} per räddning</value>
+  </data>
+  <data name="BeachPeriodInvalid" xml:space="preserve">
+    <value>Välj en period på högst {0} dagar som slutar i dag eller tidigare, med början före slutet.</value>
+  </data>
+  <data name="BeachRatesHelp" xml:space="preserve">
+    <value>Kvoterna anges per 100 000 besökare, det mått som USLA använder för att jämföra stränder. Räddningar, förebyggande åtgärder, sjukvårdsinsatser och drunkningar är här antalen från de dagliga loggarna.</value>
+  </data>
+  <data name="BeachRescueReportsHelp" xml:space="preserve">
+    <value>Fördelningarna räknar de slutförda rapporterna om vattenräddningar, separat från summorna från de dagliga loggarna ovan.</value>
+  </data>
+  <data name="BeachDrowningsDetail" xml:space="preserve">
+    <value>{0} bevakade · {1} obevakade</value>
+  </data>
+  <data name="BeachDrowningsGuarded" xml:space="preserve">
+    <value>Drunkningar, bevakat område</value>
+  </data>
+  <data name="BeachDrowningsUnguarded" xml:space="preserve">
+    <value>Drunkningar, obevakat område</value>
+  </data>
+  <data name="BeachTimeToWater" xml:space="preserve">
+    <value>Tid från larm till vatten</value>
+  </data>
+  <data name="BeachTimeMedian" xml:space="preserve">
+    <value>Mediantid till vatten</value>
+  </data>
+  <data name="BeachTime90" xml:space="preserve">
+    <value>Tid till vatten, 90:e percentilen</value>
+  </data>
+  <data name="BeachTimeMedianShort" xml:space="preserve">
+    <value>Median</value>
+  </data>
+  <data name="BeachTime90Short" xml:space="preserve">
+    <value>90:e percentilen</value>
+  </data>
+  <data name="BeachTimeCalls" xml:space="preserve">
+    <value>Tidtagna larm</value>
+  </data>
+  <data name="BeachTimeMedianSeconds" xml:space="preserve">
+    <value>Mediantid till vatten (sekunder)</value>
+  </data>
+  <data name="BeachTime90Seconds" xml:space="preserve">
+    <value>Tid till vatten, 90:e percentilen (sekunder)</value>
+  </data>
+  <data name="BeachTimeNone" xml:space="preserve">
+    <value>Ingen vattenräddningsrapport i perioden är kopplad till ett larm med statusen I vattnet eller På plats, så det finns inga tider.</value>
+  </data>
+  <data name="BeachTimeLeftOut" xml:space="preserve">
+    <value>Inte tidtagna:</value>
+  </data>
+  <data name="BeachTimeHelp" xml:space="preserve">
+    <value>Från larmets utlarmning (eller registrering, om den var senare) till den första statusen I vattnet eller På plats för en enhet eller livräddare på larmet. Bara vattenräddningsrapporter som är kopplade till ett larm tidtas; ett larm med flera rapporter tidtas en gång.</value>
+  </data>
+  <data name="BeachTimeNoCall" xml:space="preserve">
+    <value>Rapporter utan kopplat larm</value>
+  </data>
+  <data name="BeachTimeNoStatus" xml:space="preserve">
+    <value>Larm utan statusen I vattnet eller På plats</value>
+  </data>
+  <data name="BeachTimeBeforeCall" xml:space="preserve">
+    <value>Larm där en livräddare var i vattnet innan larmet startade</value>
+  </data>
+  <data name="BeachTimeOverLimit" xml:space="preserve">
+    <value>Larm med över två timmar till vatten</value>
+  </data>
+  <data name="BeachTimeNotRead" xml:space="preserve">
+    <value>Larm som inte lästes (borttagna eller över gränsen 2 000)</value>
+  </data>
+  <data name="BeachYearOverYear" xml:space="preserve">
+    <value>Jämfört med ett år tidigare</value>
+  </data>
+  <data name="BeachYearHelp" xml:space="preserve">
+    <value>Samma datum ett år tidigare, lästa på samma sätt. Visas för perioder på upp till 366 dagar.</value>
+  </data>
+  <data name="BeachYearTooLong" xml:space="preserve">
+    <value>Välj en period på upp till 366 dagar för att jämföra den med samma datum ett år tidigare.</value>
+  </data>
+  <data name="BeachYearNoData" xml:space="preserve">
+    <value>Inget registrerades för samma datum ett år tidigare.</value>
+  </data>
+  <data name="BeachThisPeriod" xml:space="preserve">
+    <value>Den här perioden</value>
+  </data>
+  <data name="BeachYearEarlier" xml:space="preserve">
+    <value>Ett år tidigare</value>
+  </data>
+  <data name="BeachChange" xml:space="preserve">
+    <value>Förändring</value>
+  </data>
+  <data name="BeachChangeNew" xml:space="preserve">
+    <value>ny</value>
+  </data>
+  <data name="BeachSeconds" xml:space="preserve">
+    <value>sekunder</value>
+  </data>
 </root>

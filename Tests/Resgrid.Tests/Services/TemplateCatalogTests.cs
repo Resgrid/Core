@@ -22,7 +22,8 @@ namespace Resgrid.Tests.Services
 			"Security Companies",
 			"Event Medical / Security",
 			"Industrial Response",
-			"Delivery Companies"
+			"Delivery Companies",
+			"Lifeguard and Aquatic Safety"
 		};
 
 		[Test]

@@ -1821,4 +1821,13 @@
   <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
     <value>Передачу зміни підтверджено</value>
   </data>
+  <data name="Trigger.PeopleCountNearlyFull" xml:space="preserve">
+    <value>Зона підрахунку людей майже заповнена</value>
+  </data>
+  <data name="Trigger.PeopleCountFull" xml:space="preserve">
+    <value>Зона підрахунку людей заповнена</value>
+  </data>
+  <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
+    <value>Зона підрахунку людей повернулася до норми</value>
+  </data>
 </root>

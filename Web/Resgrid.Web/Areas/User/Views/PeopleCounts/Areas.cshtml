@@ -1,0 +1,171 @@
+@using System.Globalization
+@using Resgrid.Model.PeopleCounts
+@model Resgrid.Web.Areas.User.Models.PeopleCounts.PeopleCountAreasView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.PeopleCounts.PeopleCounts> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["AreasTitle"];
+	var culture = CultureInfo.CurrentUICulture;
+	var editing = Model.Edit.PeopleCountAreaId > 0;
+}
+
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-6">
+		<h2>@localizer["AreasTitle"]</h2>
+		<ol class="breadcrumb">
+			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@localizer["Home"]</a></li>
+			<li><a asp-controller="PeopleCounts" asp-action="Index" asp-route-area="User">@localizer["PageTitle"]</a></li>
+			<li class="active"><strong>@localizer["AreasTitle"]</strong></li>
+		</ol>
+	</div>
+</div>
+
+<div class="wrapper wrapper-content animated fadeInRight">
+	<p class="text-muted">@localizer["AreasIntro"]</p>
+	@if (!string.IsNullOrEmpty(Model.Message))
+	{
+		<div class="alert alert-success">@Model.Message</div>
+	}
+	@if (!string.IsNullOrEmpty(Model.Error))
+	{
+		<div class="alert alert-danger">@Model.Error</div>
+	}
+
+	<div class="row">
+		<div class="col-md-7">
+			<div class="ibox">
+				<div class="ibox-title"><h5>@localizer["AreasTitle"]</h5></div>
+				<div class="ibox-content">
+					@if (Model.Areas.Count == 0)
+					{
+						<p>@localizer["NoAreas"]</p>
+					}
+					else
+					{
+						<div class="table-responsive">
+							<table class="table table-striped">
+								<thead>
+									<tr>
+										<th>@localizer["Area"]</th>
+										<th>@localizer["Code"]</th>
+										<th>@localizer["Station"]</th>
+										<th class="text-right">@localizer["Capacity"]</th>
+										<th class="text-right">@localizer["NearlyFullAt"]</th>
+										<th>@localizer["Status"]</th>
+										<th></th>
+									</tr>
+								</thead>
+								<tbody>
+									@foreach (var area in Model.Areas)
+									{
+										<tr>
+											<td>@area.Name</td>
+											<td><code>@area.Code</code></td>
+											<td>@(area.DepartmentGroupId.HasValue && Model.Groups.TryGetValue(area.DepartmentGroupId.Value, out var groupName) ? groupName : "—")</td>
+											<td class="text-right">@(area.Capacity.HasValue ? area.Capacity.Value.ToString("N0", culture) : "—")</td>
+											<td class="text-right">@(area.Capacity.HasValue ? area.WarningPercent.ToString(culture) + " %" : "—")</td>
+											<td>@(area.IsActive ? localizer["Active"].Value : localizer["Inactive"].Value)</td>
+											<td class="text-nowrap">
+												<a class="btn btn-default btn-xs" asp-controller="PeopleCounts" asp-action="Areas" asp-route-id="@area.PeopleCountAreaId" asp-route-area="User">@localizer["Edit"]</a>
+												<form asp-controller="PeopleCounts" asp-action="DeleteArea" asp-route-area="User" method="post" style="display:inline" class="people-count-delete">
+													<input type="hidden" name="areaId" value="@area.PeopleCountAreaId" />
+													<button type="submit" class="btn btn-danger btn-xs" data-confirm="@localizer["DeleteConfirm"]">@localizer["Delete"]</button>
+												</form>
+											</td>
+										</tr>
+									}
+								</tbody>
+							</table>
+						</div>
+					}
+				</div>
+			</div>
+
+			<div class="ibox">
+				<div class="ibox-title"><h5>@localizer["SendingCounts"]</h5></div>
+				<div class="ibox-content">
+					<p>@localizer["SendingCountsIntro"]</p>
+					<pre>POST /api/v4/PeopleCounts/SubmitCounts
+X-Resgrid-ApiKey: rgk_...
+Content-Type: application/json
+
+{ "counts": [
+  { "area": "@(Model.Areas.FirstOrDefault()?.Code ?? "hall-a")", "time": "2026-07-04T14:15:00Z", "occupancy": 812 },
+  { "area": "@(Model.Areas.FirstOrDefault()?.Code ?? "hall-a")", "time": "2026-07-04T14:00:00Z", "minutes": 15, "entries": 120, "exits": 98 }
+] }</pre>
+					<p class="small text-muted">@localizer["SendingCountsRules"]</p>
+					<a class="btn btn-default btn-sm" asp-controller="Security" asp-action="ApiKeys" asp-route-area="User">@localizer["ApiKeysLink"]</a>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-md-5">
+			<div class="ibox">
+				<div class="ibox-title"><h5>@(editing ? localizer["EditArea"] : localizer["AddArea"])</h5></div>
+				<div class="ibox-content">
+					<form asp-controller="PeopleCounts" asp-action="SaveArea" asp-route-area="User" method="post" class="people-count-area-form">
+						<input type="hidden" name="PeopleCountAreaId" value="@Model.Edit.PeopleCountAreaId" />
+						<div class="form-group">
+							<label for="area-name">@localizer["Name"]</label>
+							<input id="area-name" name="Name" class="form-control" maxlength="@PeopleCountFormat.NameMaxLength" value="@Model.Edit.Name" required />
+						</div>
+						<div class="form-group">
+							<label for="area-code">@localizer["Code"]</label>
+							<input id="area-code" name="Code" class="form-control" maxlength="@PeopleCountFormat.CodeMaxLength" value="@Model.Edit.Code" pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]*" required />
+							<span class="help-block">@localizer["CodeHelp"]</span>
+						</div>
+						<div class="form-group">
+							<label for="area-group">@localizer["Station"]</label>
+							<select id="area-group" name="DepartmentGroupId" class="form-control">
+								<option value="">@localizer["NoStationChoice"]</option>
+								@foreach (var group in Model.Groups)
+								{
+									if (group.Key == Model.Edit.DepartmentGroupId)
+									{
+										<option value="@group.Key" selected>@group.Value</option>
+									}
+									else
+									{
+										<option value="@group.Key">@group.Value</option>
+									}
+								}
+							</select>
+						</div>
+						<div class="form-group">
+							<label for="area-capacity">@localizer["Capacity"]</label>
+							<input id="area-capacity" name="Capacity" type="number" min="1" max="@PeopleCountFormat.MaxCount" class="form-control" value="@Model.Edit.Capacity" />
+							<span class="help-block">@localizer["CapacityHelp"]</span>
+						</div>
+						<div class="form-group">
+							<label for="area-warning">@localizer["NearlyFullAt"]</label>
+							<input id="area-warning" name="WarningPercent" type="number" min="@PeopleCountFormat.MinWarningPercent" max="@PeopleCountFormat.MaxWarningPercent" class="form-control" value="@(Model.Edit.WarningPercent ?? PeopleCountFormat.DefaultWarningPercent)" />
+							<span class="help-block">@localizer["NearlyFullHelp"]</span>
+						</div>
+						<div class="form-group">
+							<label for="area-order">@localizer["SortOrder"]</label>
+							<input id="area-order" name="SortOrder" type="number" class="form-control" value="@Model.Edit.SortOrder" />
+						</div>
+						<div class="checkbox">
+							<label>
+								<input type="checkbox" name="IsActive" value="true" @(Model.Edit.IsActive ? "checked" : "") /> @localizer["ActiveHelp"]
+							</label>
+							<input type="hidden" name="IsActive" value="false" />
+						</div>
+						<button type="submit" class="btn btn-primary">@localizer["Save"]</button>
+						@if (editing)
+						{
+							<a class="btn btn-default" asp-controller="PeopleCounts" asp-action="Areas" asp-route-area="User">@localizer["Cancel"]</a>
+						}
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<script>
+		$('.people-count-delete button[data-confirm]').on('click', function (e) {
+			if (!window.confirm($(this).attr('data-confirm'))) { e.preventDefault(); }
+		});
+	</script>
+}

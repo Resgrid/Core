@@ -932,6 +932,11 @@ namespace Resgrid.Services
 			builder.RegisterType<Records.RecordTemplatePacksService>().As<IRecordTemplatePacksService>().InstancePerLifetimeScope();
 			builder.RegisterType<Records.RecordDefinitionsService>().As<IRecordDefinitionsService>().InstancePerLifetimeScope();
 			builder.RegisterType<Records.RecordSavedReportsService>().As<IRecordSavedReportsService>().InstancePerLifetimeScope();
+			builder.RegisterType<Records.UslaStatisticsService>().As<IUslaStatisticsService>().InstancePerLifetimeScope();
+			builder.RegisterType<Records.BeachActivityService>().As<IBeachActivityService>().InstancePerLifetimeScope();
+			builder.RegisterType<PublicConditionsService>().As<IPublicConditionsService>().InstancePerLifetimeScope();
+			builder.RegisterType<MarineConditionsService>().As<IMarineConditionsService>().InstancePerLifetimeScope();
+			builder.RegisterType<PeopleCountsService>().As<IPeopleCountsService>().InstancePerLifetimeScope();
 			builder.RegisterType<Records.RecordDeploymentsService>().As<IRecordDeploymentsService>().InstancePerLifetimeScope();
 			builder.RegisterType<Records.RecordsRevealService>().As<IRecordsRevealService>().InstancePerLifetimeScope();
 			builder.RegisterType<Records.RecordsBulkPacketService>().As<IRecordsBulkPacketService>().InstancePerLifetimeScope();

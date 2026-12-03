@@ -10763,4 +10763,85 @@
   <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
     <value>Öppna en pågående skiftlogg för att se sammanställningen; slutför den i slutet av skiftet.</value>
   </data>
+  <data name="Pack.lifeguard" xml:space="preserve">
+    <value>Livräddning och vattensäkerhet</value>
+  </data>
+  <data name="PackPurpose.lifeguard" xml:space="preserve">
+    <value>Granska bevakningen av torn och stränder, livräddarnas certifikat och återkvalificering, väderzoner, kontroller av räddningsfarkoster och granskning av händelserapporter.</value>
+  </data>
+  <data name="PackGap.lifeguard" xml:space="preserve">
+    <value>Paketet kan granska bevakning, behörigheter, utbildning, väderzoner, checklistor och inställningar för rapportgranskning. Lokala badföreskrifter, den certifierande organisationens standarder, program för vattenkvalitet och er årliga statistikrapport verifieras inte av dessa kontroller. Granska dem med livräddningschefen eller utbildningsansvarig.</value>
+  </data>
+  <data name="Feature.usla-annual-statistics" xml:space="preserve">
+    <value>Årsstatistik för USLA</value>
+  </data>
+  <data name="FeaturePurpose.usla-annual-statistics" xml:space="preserve">
+    <value>En livräddningsorganisations årsstatistik i USLA:s kategorier, från livräddarnas dagliga loggar.</value>
+  </data>
+  <data name="FeatureValue.usla-annual-statistics" xml:space="preserve">
+    <value>Årets summor per strand, kontrollerade mot de enskilda rapporterna, klara att anges i USLA:s rapporteringssystem.</value>
+  </data>
+  <data name="FeatureSetup.usla-annual-statistics" xml:space="preserve">
+    <value>Skapa den dagliga loggen från paketet Livräddning och vattensäkerhet, öppna sedan årsstatistiken för USLA under Records, Sparade rapporter och schemalägg den till januari.</value>
+  </data>
+  <data name="Feature.public-conditions" xml:space="preserve">
+    <value>Sida med publika förhållanden</value>
+  </data>
+  <data name="FeaturePurpose.public-conditions" xml:space="preserve">
+    <value>En publik webbsida med aktuella förhållanden, bemanning, meddelanden och vädervarningar för varje plats.</value>
+  </data>
+  <data name="FeatureValue.public-conditions" xml:space="preserve">
+    <value>Besökare kontrollerar flaggor, faror och avstängningar innan de kommer, och kommunen kan bädda in sidan på sin webbplats.</value>
+  </data>
+  <data name="FeatureSetup.public-conditions" xml:space="preserve">
+    <value>Slå på sidan under Publika förhållanden, Inställningar, välj platser och ge arbetsledare behörigheten Uppdatera publika förhållanden; ange sedan förhållandena för varje plats i början av dagen.</value>
+  </data>
+  <data name="Permission.UpdatePublicConditions" xml:space="preserve">
+    <value>Uppdatera publika förhållanden</value>
+  </data>
+  <data name="PermissionHelp.UpdatePublicConditions" xml:space="preserve">
+    <value>Ange nivå (flagga), faror och publik anteckning för varje plats på sidan med publika förhållanden och publicera sidans meddelanden. När behörigheten är begränsad till gruppen uppdaterar gruppadministratörer och rollinnehavare endast platsen för sin egen station. Konfigurationen av sidan ligger kvar hos avdelningsadministratörerna. Utan inställning avdelningens och gruppernas administratörer, var och en bara för sin egen grupp.</value>
+  </data>
+  <data name="Feature.beach-activity" xml:space="preserve">
+    <value>Besöksantal och aktivitet på stranden</value>
+  </data>
+  <data name="FeaturePurpose.beach-activity" xml:space="preserve">
+    <value>Besöksantal, räddningar och förebyggande åtgärder per strand, över tid, per timme och i förhållande till hissade flaggor, från livräddarnas dagliga loggar och rapporterna om vattenräddningar.</value>
+  </data>
+  <data name="FeatureValue.beach-activity" xml:space="preserve">
+    <value>Se vilka stränder och timmar som är mest välbesökta, jämför räddningar och förebyggande åtgärder per 100 000 besökare, se orsakerna och förhållandena bakom vattenräddningarna och hur snabbt livräddarna är i vattnet efter ett larm, och jämför perioden med samma datum ett år tidigare.</value>
+  </data>
+  <data name="FeatureSetup.beach-activity" xml:space="preserve">
+    <value>Skapa den dagliga loggen och rapporten om vattenräddning från paketet Livräddning och vattensäkerhet, låt livräddarna registrera besöksräkningarna under dagen och öppna sedan Besöksantal och aktivitet på stranden under Records, Sparade rapporter.</value>
+  </data>
+  <data name="Feature.marine-conditions" xml:space="preserve">
+    <value>Marina förhållanden</value>
+  </data>
+  <data name="FeaturePurpose.marine-conditions" xml:space="preserve">
+    <value>Vattentemperatur, vågor, vind, tidvatten och prognosen för bränningszonen för varje station på en strand eller vid vattnet, från NOAA.</value>
+  </data>
+  <data name="FeatureValue.marine-conditions" xml:space="preserve">
+    <value>Livräddare ser risken för ripströmmar och nästa tidvatten utan att lämna Resgrid, och de dagliga loggarna förifylls med uppmätt vatten- och lufttemperatur.</value>
+  </data>
+  <data name="FeatureSetup.marine-conditions" xml:space="preserve">
+    <value>Välj under Marina förhållanden, Källor varje stations NOAA-boj, tidvattenstation och bränningszon (Föreslå listar de närmaste); visa dem sedan på sidan med publika förhållanden om den används.</value>
+  </data>
+  <data name="Feature.people-counts" xml:space="preserve">
+    <value>Personräkning</value>
+  </data>
+  <data name="FeaturePurpose.people-counts" xml:space="preserve">
+    <value>Hur många personer som finns i varje strandzon, hall, entré eller fält, från personräknare, kamerasystem som räknar i själva enheten eller manuella räkningar.</value>
+  </data>
+  <data name="FeatureValue.people-counts" xml:space="preserve">
+    <value>Personalen ser trängseln i förhållande till kapaciteten medan den byggs upp, arbetsflöden varnar när ett område är nästan fullt eller fullt, och rapporten visar de mest besökta dagarna och timmarna som underlag för bemanningen.</value>
+  </data>
+  <data name="FeatureSetup.people-counts" xml:space="preserve">
+    <value>Lägg till varje räknat område med en kod och dess kapacitet under Personräkning, Områden; skapa en API-nyckel som tillåter Skicka personräkningar för räknesystemet, eller låt personalen ange manuella räkningar.</value>
+  </data>
+  <data name="Permission.RecordPeopleCounts" xml:space="preserve">
+    <value>Registrera personräkningar</value>
+  </data>
+  <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
+    <value>Vem som får ange manuella räkningar på sidan Personräkning. Utan inställning avdelningens och gruppernas administratörer, var och en bara för områdena vid sin egen station eller arena. Områden, kapaciteter och API-nycklar ligger kvar hos avdelningsadministratörerna.</value>
+  </data>
 </root>

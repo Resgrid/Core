@@ -1,0 +1,610 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Condiciones públicas</value>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Condiciones públicas</value>
+  </data>
+  <data name="StaffIntro" xml:space="preserve">
+    <value>Establezca la condición actual de cada ubicación y publique avisos. Los niveles, peligros, notas públicas y avisos los puede ver cualquier persona que tenga el enlace de condiciones públicas del departamento.</value>
+  </data>
+  <data name="OpenPublicPage" xml:space="preserve">
+    <value>Abrir página pública</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Configuración</value>
+  </data>
+  <data name="NotSetUp" xml:space="preserve">
+    <value>La página de condiciones públicas aún no está configurada.</value>
+  </data>
+  <data name="NotSetUpAdmin" xml:space="preserve">
+    <value>Configúrela en Configuración: elija sus ubicaciones, el conjunto de niveles y qué más muestra la página.</value>
+  </data>
+  <data name="BoardOff" xml:space="preserve">
+    <value>La página pública está desactivada: el enlace no muestra nada. Un administrador del departamento puede activarla en Configuración. Las condiciones que establezca ahora se conservan.</value>
+  </data>
+  <data name="NoLocations" xml:space="preserve">
+    <value>Todavía no hay ubicaciones en la página. Un administrador del departamento las elige en Configuración.</value>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>oculta</value>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Última actualización</value>
+  </data>
+  <data name="NeverUpdated" xml:space="preserve">
+    <value>Aún no se ha establecido ninguna condición.</value>
+  </data>
+  <data name="By" xml:space="preserve">
+    <value>por {0}</value>
+  </data>
+  <data name="Level" xml:space="preserve">
+    <value>Nivel</value>
+  </data>
+  <data name="NoLevel" xml:space="preserve">
+    <value>Sin establecer</value>
+  </data>
+  <data name="Hazards" xml:space="preserve">
+    <value>Peligros</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Nota pública</value>
+  </data>
+  <data name="NoteHelp" xml:space="preserve">
+    <value>Se muestra al público. Nunca incluya nombres, datos de pacientes ni nada sobre una llamada.</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>Historial</value>
+  </data>
+  <data name="Notices" xml:space="preserve">
+    <value>Avisos</value>
+  </data>
+  <data name="NoNotices" xml:space="preserve">
+    <value>No hay avisos vigentes.</value>
+  </data>
+  <data name="PublishNotice" xml:space="preserve">
+    <value>Publicar aviso</value>
+  </data>
+  <data name="NoticeSeverity" xml:space="preserve">
+    <value>Gravedad</value>
+  </data>
+  <data name="NoticeTitle" xml:space="preserve">
+    <value>Título</value>
+  </data>
+  <data name="NoticeBody" xml:space="preserve">
+    <value>Detalles</value>
+  </data>
+  <data name="NoticeLocation" xml:space="preserve">
+    <value>Ubicación</value>
+  </data>
+  <data name="NoticeWhen" xml:space="preserve">
+    <value>Vigencia</value>
+  </data>
+  <data name="WholePage" xml:space="preserve">
+    <value>Toda la página</value>
+  </data>
+  <data name="NoticeStarts" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="NoticeStartsHelp" xml:space="preserve">
+    <value>En blanco: ahora.</value>
+  </data>
+  <data name="NoticeExpires" xml:space="preserve">
+    <value>Vencimiento</value>
+  </data>
+  <data name="NoticeExpiresHelp" xml:space="preserve">
+    <value>En blanco: hasta que se retire.</value>
+  </data>
+  <data name="NoExpiry" xml:space="preserve">
+    <value>hasta que se retire</value>
+  </data>
+  <data name="Scheduled" xml:space="preserve">
+    <value>programado</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Retirar</value>
+  </data>
+  <data name="Until" xml:space="preserve">
+    <value>Hasta {0}</value>
+  </data>
+  <data name="ConditionSaved" xml:space="preserve">
+    <value>Condición actualizada. La página pública la muestra en menos de un minuto.</value>
+  </data>
+  <data name="NoticePublished" xml:space="preserve">
+    <value>Aviso publicado.</value>
+  </data>
+  <data name="NoticeRemoved" xml:space="preserve">
+    <value>Aviso retirado.</value>
+  </data>
+  <data name="StaffingLifeguardOn" xml:space="preserve">
+    <value>Socorrista de servicio</value>
+  </data>
+  <data name="StaffingLifeguardOff" xml:space="preserve">
+    <value>Sin socorrista de servicio</value>
+  </data>
+  <data name="StaffingStaffedOn" xml:space="preserve">
+    <value>Con personal</value>
+  </data>
+  <data name="StaffingStaffedOff" xml:space="preserve">
+    <value>Sin personal</value>
+  </data>
+  <data name="StaffingCount" xml:space="preserve">
+    <value>{0} de {1} puestos con personal</value>
+  </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>Historial de condiciones</value>
+  </data>
+  <data name="Changed" xml:space="preserve">
+    <value>Modificado</value>
+  </data>
+  <data name="ChangedBy" xml:space="preserve">
+    <value>Por</value>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Aún no hay cambios.</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Configuración de condiciones públicas</value>
+  </data>
+  <data name="PageSettings" xml:space="preserve">
+    <value>Página pública</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Página pública activada</value>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>Desactivada: el enlace no muestra nada (un simple «no encontrado»). Activada: cualquier persona con el enlace ve las ubicaciones de abajo, sus condiciones y los avisos.</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Título</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Introducción</value>
+  </data>
+  <data name="IntroHelp" xml:space="preserve">
+    <value>Un texto breve en la parte superior de la página, por ejemplo, el horario en que hay socorristas de servicio.</value>
+  </data>
+  <data name="LevelSet" xml:space="preserve">
+    <value>Conjunto de niveles</value>
+  </data>
+  <data name="LevelSetHelp" xml:space="preserve">
+    <value>Los niveles entre los que el personal elige para cada ubicación. Al cambiar el conjunto se borran los niveles que el nuevo conjunto no tiene.</value>
+  </data>
+  <data name="LevelSet.beach-flags" xml:space="preserve">
+    <value>Banderas de advertencia de playa (verde, amarilla, roja, doble roja)</value>
+  </data>
+  <data name="LevelSet.open-caution-closed" xml:space="preserve">
+    <value>Abierto, precaución, cerrado</value>
+  </data>
+  <data name="LevelSet.none" xml:space="preserve">
+    <value>Sin nivel (solo peligros y notas)</value>
+  </data>
+  <data name="Staffing" xml:space="preserve">
+    <value>Dotación</value>
+  </data>
+  <data name="StaffingWording" xml:space="preserve">
+    <value>Mostrar la dotación como</value>
+  </data>
+  <data name="StaffingWording.Hidden" xml:space="preserve">
+    <value>No mostrar la dotación</value>
+  </data>
+  <data name="StaffingWording.Lifeguard" xml:space="preserve">
+    <value>Socorrista de servicio / Sin socorrista de servicio</value>
+  </data>
+  <data name="StaffingWording.Staffed" xml:space="preserve">
+    <value>Con personal / Sin personal</value>
+  </data>
+  <data name="StaffingUnitTypes" xml:space="preserve">
+    <value>Tipos de unidad que cuentan</value>
+  </data>
+  <data name="StaffingUnitTypesHelp" xml:space="preserve">
+    <value>Uno por línea. En blanco: cuentan todas las unidades de la estación de la ubicación. Una unidad está de servicio mientras su estado actual signifique disponible o asignada (para una torre: «Guarded», «Responding», «In Water» o «Water Closed»).</value>
+  </data>
+  <data name="UnitTypesInUse" xml:space="preserve">
+    <value>Tipos de unidad en uso:</value>
+  </data>
+  <data name="StaffingMaxAge" xml:space="preserve">
+    <value>Un estado cuenta durante (horas)</value>
+  </data>
+  <data name="StaffingMaxAgeHelp" xml:space="preserve">
+    <value>Un estado más antiguo cuenta como fuera de servicio, de modo que una torre que se deja en «Guarded» durante la noche aparece sin personal.</value>
+  </data>
+  <data name="WeatherAlerts" xml:space="preserve">
+    <value>Alertas meteorológicas</value>
+  </data>
+  <data name="WeatherAlertMode" xml:space="preserve">
+    <value>Mostrar las alertas meteorológicas del departamento</value>
+  </data>
+  <data name="WeatherAlertMode.Off" xml:space="preserve">
+    <value>No mostrar</value>
+  </data>
+  <data name="WeatherAlertMode.SevereAndExtreme" xml:space="preserve">
+    <value>Solo graves y extremas</value>
+  </data>
+  <data name="WeatherAlertMode.All" xml:space="preserve">
+    <value>Todos los niveles</value>
+  </data>
+  <data name="WeatherAlertEvents" xml:space="preserve">
+    <value>Eventos de alerta que se muestran</value>
+  </data>
+  <data name="WeatherAlertEventsHelp" xml:space="preserve">
+    <value>Uno por línea, exactamente como se emiten (por ejemplo, «Rip Current Statement»). En blanco: todos los eventos. Las alertas provienen de las fuentes de alertas meteorológicas del departamento.</value>
+  </data>
+  <data name="Embedding" xml:space="preserve">
+    <value>Inserción</value>
+  </data>
+  <data name="EmbedEnabled" xml:space="preserve">
+    <value>Permitir la inserción en otros sitios web</value>
+  </data>
+  <data name="EmbedHelp" xml:space="preserve">
+    <value>Permite que el sitio web del departamento o de la ciudad muestre la página en un iframe.</value>
+  </data>
+  <data name="EmbedOrigins" xml:space="preserve">
+    <value>Sitios web autorizados para insertarla</value>
+  </data>
+  <data name="EmbedOriginsHelp" xml:space="preserve">
+    <value>Orígenes https, uno por línea (por ejemplo, https://www.city.gov), como máximo 10. En blanco: cualquier sitio https.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>Enlace</value>
+  </data>
+  <data name="PublicLink" xml:space="preserve">
+    <value>Página pública</value>
+  </data>
+  <data name="LinkOff" xml:space="preserve">
+    <value>La página está desactivada, así que este enlace aún no muestra nada.</value>
+  </data>
+  <data name="LinkAfterSave" xml:space="preserve">
+    <value>El enlace aparece una vez guardada la configuración.</value>
+  </data>
+  <data name="EmbedCode" xml:space="preserve">
+    <value>Código de inserción</value>
+  </data>
+  <data name="Feed" xml:space="preserve">
+    <value>Fuente JSON</value>
+  </data>
+  <data name="FeedHelp" xml:space="preserve">
+    <value>Los mismos datos en JSON para el sitio web o las aplicaciones propias del departamento (horas en UTC).</value>
+  </data>
+  <data name="ReplaceLink" xml:space="preserve">
+    <value>Reemplazar enlace</value>
+  </data>
+  <data name="ReplaceLinkHelp" xml:space="preserve">
+    <value>Asigna una nueva dirección a la página. La anterior deja de funcionar en menos de un minuto; actualice cualquier sitio web que la enlace o la inserte.</value>
+  </data>
+  <data name="Locations" xml:space="preserve">
+    <value>Ubicaciones</value>
+  </data>
+  <data name="LocationsAfterSave" xml:space="preserve">
+    <value>Elija las ubicaciones una vez guardada la configuración.</value>
+  </data>
+  <data name="NoStations" xml:space="preserve">
+    <value>El departamento no tiene estaciones. Agréguelas en Estaciones y grupos.</value>
+  </data>
+  <data name="LocationsHelp" xml:space="preserve">
+    <value>Marque las estaciones que desea mostrar, asígneles un nombre público si es necesario y establezca el orden. Una estación que se quita conserva su historial de condiciones.</value>
+  </data>
+  <data name="Include" xml:space="preserve">
+    <value>Mostrar</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Estación</value>
+  </data>
+  <data name="PublicName" xml:space="preserve">
+    <value>Nombre público</value>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Orden</value>
+  </data>
+  <data name="SaveLocations" xml:space="preserve">
+    <value>Guardar ubicaciones</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Configuración guardada.</value>
+  </data>
+  <data name="LocationsSaved" xml:space="preserve">
+    <value>Ubicaciones guardadas.</value>
+  </data>
+  <data name="LinkReplaced" xml:space="preserve">
+    <value>La página tiene un nuevo enlace.</value>
+  </data>
+  <data name="NotAuthorized" xml:space="preserve">
+    <value>No tiene permiso para hacer esto.</value>
+  </data>
+  <data name="NotAvailable" xml:space="preserve">
+    <value>La página de condiciones públicas no está disponible para este departamento.</value>
+  </data>
+  <data name="InvalidInput" xml:space="preserve">
+    <value>Algunos valores no son válidos.</value>
+  </data>
+  <data name="InvalidLevelSet" xml:space="preserve">
+    <value>Elija un conjunto de niveles.</value>
+  </data>
+  <data name="InvalidStaffingAge" xml:space="preserve">
+    <value>Elija entre 1 y 72 horas.</value>
+  </data>
+  <data name="InvalidEmbedOrigins" xml:space="preserve">
+    <value>Cada sitio web que inserte la página debe ser un origen https como https://www.example.org (como máximo 10).</value>
+  </data>
+  <data name="TooManyWeatherEvents" xml:space="preserve">
+    <value>La lista de eventos de alerta es demasiado larga.</value>
+  </data>
+  <data name="TooManyUnitTypes" xml:space="preserve">
+    <value>La lista de tipos de unidad es demasiado larga.</value>
+  </data>
+  <data name="TooManyLocations" xml:space="preserve">
+    <value>La página puede tener como máximo 100 ubicaciones.</value>
+  </data>
+  <data name="LocationNotFound" xml:space="preserve">
+    <value>Esa ubicación ya no está en la página.</value>
+  </data>
+  <data name="InvalidLevel" xml:space="preserve">
+    <value>Elija un nivel de la lista.</value>
+  </data>
+  <data name="NoticeTitleRequired" xml:space="preserve">
+    <value>Un aviso necesita un título.</value>
+  </data>
+  <data name="NoticeExpiresBeforeStart" xml:space="preserve">
+    <value>Un aviso debe vencer después de su inicio.</value>
+  </data>
+  <data name="NoticeTooFar" xml:space="preserve">
+    <value>Un aviso puede durar como máximo un año.</value>
+  </data>
+  <data name="TooManyNotices" xml:space="preserve">
+    <value>Puede haber como máximo 50 avisos vigentes a la vez.</value>
+  </data>
+  <data name="NoticeNotFound" xml:space="preserve">
+    <value>Ese aviso ya no está en la página.</value>
+  </data>
+  <data name="PublicPageTitle" xml:space="preserve">
+    <value>Condiciones</value>
+  </data>
+  <data name="PublicNotices" xml:space="preserve">
+    <value>Avisos</value>
+  </data>
+  <data name="PublicWeatherAlerts" xml:space="preserve">
+    <value>Alertas meteorológicas</value>
+  </data>
+  <data name="PublicNoLocations" xml:space="preserve">
+    <value>Aún no hay ubicaciones publicadas.</value>
+  </data>
+  <data name="PublicNotSet" xml:space="preserve">
+    <value>Sin información actual</value>
+  </data>
+  <data name="PublicUpdated" xml:space="preserve">
+    <value>Actualizado {0}</value>
+  </data>
+  <data name="PublicAutoRefresh" xml:space="preserve">
+    <value>Esta página se actualiza sola cada minuto.</value>
+  </data>
+  <data name="PublicFooter" xml:space="preserve">
+    <value>Publicado por {0}. En caso de emergencia, llame a su número de emergencias local.</value>
+  </data>
+  <data name="Level.beach-flags.green" xml:space="preserve">
+    <value>Bandera verde</value>
+  </data>
+  <data name="LevelMeaning.beach-flags.green" xml:space="preserve">
+    <value>Peligro bajo. Condiciones tranquilas; nade con precaución.</value>
+  </data>
+  <data name="Level.beach-flags.yellow" xml:space="preserve">
+    <value>Bandera amarilla</value>
+  </data>
+  <data name="LevelMeaning.beach-flags.yellow" xml:space="preserve">
+    <value>Peligro medio. Oleaje y/o corrientes moderados.</value>
+  </data>
+  <data name="Level.beach-flags.red" xml:space="preserve">
+    <value>Bandera roja</value>
+  </data>
+  <data name="LevelMeaning.beach-flags.red" xml:space="preserve">
+    <value>Peligro alto. Oleaje fuerte y/o corrientes intensas.</value>
+  </data>
+  <data name="Level.beach-flags.double-red" xml:space="preserve">
+    <value>Doble bandera roja</value>
+  </data>
+  <data name="LevelMeaning.beach-flags.double-red" xml:space="preserve">
+    <value>Agua cerrada al público.</value>
+  </data>
+  <data name="Level.open-caution-closed.open" xml:space="preserve">
+    <value>Abierto</value>
+  </data>
+  <data name="LevelMeaning.open-caution-closed.open" xml:space="preserve">
+    <value>Abierto con normalidad.</value>
+  </data>
+  <data name="Level.open-caution-closed.caution" xml:space="preserve">
+    <value>Precaución</value>
+  </data>
+  <data name="LevelMeaning.open-caution-closed.caution" xml:space="preserve">
+    <value>Abierto con peligros. Extreme las precauciones.</value>
+  </data>
+  <data name="Level.open-caution-closed.closed" xml:space="preserve">
+    <value>Cerrado</value>
+  </data>
+  <data name="LevelMeaning.open-caution-closed.closed" xml:space="preserve">
+    <value>Cerrado al público.</value>
+  </data>
+  <data name="Hazard.rip-currents" xml:space="preserve">
+    <value>Corrientes de resaca</value>
+  </data>
+  <data name="Hazard.high-surf" xml:space="preserve">
+    <value>Oleaje fuerte</value>
+  </data>
+  <data name="Hazard.shorebreak" xml:space="preserve">
+    <value>Rompiente en la orilla</value>
+  </data>
+  <data name="Hazard.strong-winds" xml:space="preserve">
+    <value>Vientos fuertes</value>
+  </data>
+  <data name="Hazard.lightning" xml:space="preserve">
+    <value>Rayos</value>
+  </data>
+  <data name="Hazard.dangerous-marine-life" xml:space="preserve">
+    <value>Fauna marina peligrosa</value>
+  </data>
+  <data name="Hazard.shark-sighting" xml:space="preserve">
+    <value>Avistamiento de tiburón</value>
+  </data>
+  <data name="Hazard.water-quality" xml:space="preserve">
+    <value>Aviso sobre la calidad del agua</value>
+  </data>
+  <data name="Hazard.cold-water" xml:space="preserve">
+    <value>Agua fría</value>
+  </data>
+  <data name="Hazard.heat" xml:space="preserve">
+    <value>Calor extremo</value>
+  </data>
+  <data name="Hazard.poor-visibility" xml:space="preserve">
+    <value>Visibilidad reducida</value>
+  </data>
+  <data name="Hazard.debris" xml:space="preserve">
+    <value>Restos en el agua</value>
+  </data>
+  <data name="Hazard.flooding" xml:space="preserve">
+    <value>Inundaciones</value>
+  </data>
+  <data name="Hazard.air-quality" xml:space="preserve">
+    <value>Mala calidad del aire</value>
+  </data>
+  <data name="Hazard.ice" xml:space="preserve">
+    <value>Hielo</value>
+  </data>
+  <data name="Severity.Information" xml:space="preserve">
+    <value>Información</value>
+  </data>
+  <data name="Severity.Advisory" xml:space="preserve">
+    <value>Precaución</value>
+  </data>
+  <data name="Severity.Warning" xml:space="preserve">
+    <value>Advertencia</value>
+  </data>
+  <data name="Severity.Closure" xml:space="preserve">
+    <value>Cierre</value>
+  </data>
+  <data name="WeatherSeverity.Extreme" xml:space="preserve">
+    <value>Extrema</value>
+  </data>
+  <data name="WeatherSeverity.Severe" xml:space="preserve">
+    <value>Grave</value>
+  </data>
+  <data name="WeatherSeverity.Moderate" xml:space="preserve">
+    <value>Moderada</value>
+  </data>
+  <data name="WeatherSeverity.Minor" xml:space="preserve">
+    <value>Menor</value>
+  </data>
+  <data name="WeatherSeverity.Unknown" xml:space="preserve">
+    <value>Alerta</value>
+  </data>
+  <data name="MarineConditions" xml:space="preserve">
+    <value>Condiciones marinas</value>
+  </data>
+  <data name="ShowMarineConditions" xml:space="preserve">
+    <value>Mostrar las condiciones marinas de cada ubicación</value>
+  </data>
+  <data name="ShowMarineConditionsHelp" xml:space="preserve">
+    <value>Temperatura del agua, oleaje en la orilla, olas, las próximas mareas y el riesgo de corrientes de resaca de la NOAA, para las ubicaciones cuya estación tiene fuentes de datos marinos.</value>
+  </data>
+  <data name="MarineSourcesLink" xml:space="preserve">
+    <value>Configurar las fuentes de datos marinos</value>
+  </data>
+  <data name="MarineRipCurrentRisk" xml:space="preserve">
+    <value>Riesgo de corrientes de resaca</value>
+  </data>
+  <data name="MarineRisk.low" xml:space="preserve">
+    <value>Bajo</value>
+  </data>
+  <data name="MarineRisk.moderate" xml:space="preserve">
+    <value>Moderado</value>
+  </data>
+  <data name="MarineRisk.high" xml:space="preserve">
+    <value>Alto</value>
+  </data>
+  <data name="MarineWaterTemperature" xml:space="preserve">
+    <value>Temperatura del agua</value>
+  </data>
+  <data name="MarineSurf" xml:space="preserve">
+    <value>Oleaje en la orilla</value>
+  </data>
+  <data name="MarineWaves" xml:space="preserve">
+    <value>Olas mar adentro</value>
+  </data>
+  <data name="MarineWavePeriod" xml:space="preserve">
+    <value>período de {0:0} s</value>
+  </data>
+  <data name="MarineHighTide" xml:space="preserve">
+    <value>Marea alta</value>
+  </data>
+  <data name="MarineLowTide" xml:space="preserve">
+    <value>Marea baja</value>
+  </data>
+  <data name="MarineSource" xml:space="preserve">
+    <value>Datos marinos: la NOAA y el Servicio Meteorológico Nacional</value>
+  </data>
+  <data name="MarineObserved" xml:space="preserve">
+    <value>observación: {0}</value>
+  </data>
+</root>

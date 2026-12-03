@@ -2366,4 +2366,391 @@
     <value>Немає підпису партнера</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="UslaTitle" xml:space="preserve">
+    <value>Річна статистика USLA</value>
+  </data>
+  <data name="UslaIntro" xml:space="preserve">
+    <value>Підсумки завершених щоденних журналів діяльності веж і пляжів за рік у категоріях національної статистики рятування United States Lifesaving Association. Внесіть їх у систему звітності USLA або надішліть своєму відділенню.</value>
+  </data>
+  <data name="UslaYear" xml:space="preserve">
+    <value>Рік</value>
+  </data>
+  <data name="UslaShow" xml:space="preserve">
+    <value>Показати</value>
+  </data>
+  <data name="UslaYearToDate" xml:space="preserve">
+    <value>З початку року до {0}</value>
+  </data>
+  <data name="UslaFullYear" xml:space="preserve">
+    <value>З 1 січня по 31 грудня {0}</value>
+  </data>
+  <data name="UslaLogsCounted" xml:space="preserve">
+    <value>Враховано щоденних журналів: {0}</value>
+  </data>
+  <data name="UslaCategory" xml:space="preserve">
+    <value>Категорія USLA</value>
+  </data>
+  <data name="UslaFieldLabel" xml:space="preserve">
+    <value>Поле</value>
+  </data>
+  <data name="UslaTotal" xml:space="preserve">
+    <value>Разом</value>
+  </data>
+  <data name="UslaFromReports" xml:space="preserve">
+    <value>Окремі звіти</value>
+  </data>
+  <data name="UslaFromReportsHelp" xml:space="preserve">
+    <value>Пораховано зі звітів про рятування на воді, медичну допомогу, зниклих і знайдених осіб, рятування човнів і утоплення за той самий період. Вони слугують для перевірки й не додаються до підсумків; розбіжність зазвичай означає, що бракує звіту або запису в журналі.</value>
+  </data>
+  <data name="UslaByBeach" xml:space="preserve">
+    <value>За пляжем / постом</value>
+  </data>
+  <data name="UslaBeach" xml:space="preserve">
+    <value>Пляж / пост</value>
+  </data>
+  <data name="UslaDailyLogs" xml:space="preserve">
+    <value>Враховані щоденні журнали</value>
+  </data>
+  <data name="UslaNoBeach" xml:space="preserve">
+    <value>(без пляжу)</value>
+  </data>
+  <data name="UslaNoDefinition" xml:space="preserve">
+    <value>Визначення щоденного журналу з пакета «Рятування на воді та безпека на воді» не налаштовано. Створіть його з пакета у визначеннях Records, щоб збирати показники.</value>
+  </data>
+  <data name="UslaDraftsExcluded" xml:space="preserve">
+    <value>Щоденні журнали за цей період, які не завершено й не враховано: {0}.</value>
+  </data>
+  <data name="UslaGroupScoped" xml:space="preserve">
+    <value>Ви бачите лише пости, які охоплює ваша роль, тому ці підсумки можуть бути неповними.</value>
+  </data>
+  <data name="UslaTruncated" xml:space="preserve">
+    <value>Звіт зупинився після {0} записів; деякі записи не враховано.</value>
+  </data>
+  <data name="UslaMissingField" xml:space="preserve">
+    <value>Визначення {0} не має поля {1}, тому ця категорія нічого з нього не враховує.</value>
+  </data>
+  <data name="UslaFooter" xml:space="preserve">
+    <value>Підсумки — це завершені щоденні журнали діяльності веж і пляжів за період. Окремі звіти рахуються окремо для перевірки й не додаються до підсумків. Resgrid не надсилає ці дані до USLA: внесіть їх у систему звітності USLA або надішліть своєму відділенню.</value>
+  </data>
+  <data name="UslaScheduleHint" xml:space="preserve">
+    <value>Щоб отримувати її електронною поштою, додайте річну статистику USLA як запланований звіт у своєму профілі; надсилання в січні охоплює рік, що щойно минув.</value>
+  </data>
+  <data name="UslaBuiltInReports" xml:space="preserve">
+    <value>Вбудовані звіти</value>
+  </data>
+  <data name="UslaIndexHint" xml:space="preserve">
+    <value>Річна статистика в категоріях USLA з щоденних журналів ваших рятувальників, звірена з окремими звітами.</value>
+  </data>
+  <data name="BeachMissingField" xml:space="preserve">
+    <value>Визначення {0} не має поля {1}, тому цей звіт нічого з нього не зчитує.</value>
+  </data>
+  <data name="BeachTrendDay" xml:space="preserve">
+    <value>За днями</value>
+  </data>
+  <data name="BeachTrendWeek" xml:space="preserve">
+    <value>За тижнями</value>
+  </data>
+  <data name="BeachTrendMonth" xml:space="preserve">
+    <value>За місяцями</value>
+  </data>
+  <data name="BeachRescueCause" xml:space="preserve">
+    <value>Причина</value>
+  </data>
+  <data name="BeachRescueActivity" xml:space="preserve">
+    <value>Діяльність перед рятуванням</value>
+  </data>
+  <data name="BeachRescueFlag" xml:space="preserve">
+    <value>Піднятий прапор</value>
+  </data>
+  <data name="BeachRescueAttendance" xml:space="preserve">
+    <value>Відвідуваність на той момент</value>
+  </data>
+  <data name="BeachRescueRecognized" xml:space="preserve">
+    <value>Як виявлено</value>
+  </data>
+  <data name="BeachRescueMethod" xml:space="preserve">
+    <value>Спосіб рятування</value>
+  </data>
+  <data name="BeachLogs" xml:space="preserve">
+    <value>Журнали</value>
+  </data>
+  <data name="BeachDays" xml:space="preserve">
+    <value>Дні</value>
+  </data>
+  <data name="BeachAttendance" xml:space="preserve">
+    <value>Відвідуваність</value>
+  </data>
+  <data name="BeachRescues" xml:space="preserve">
+    <value>Рятування</value>
+  </data>
+  <data name="BeachPreventiveActions" xml:space="preserve">
+    <value>Профілактичні дії</value>
+  </data>
+  <data name="BeachMedicalAids" xml:space="preserve">
+    <value>Медична допомога</value>
+  </data>
+  <data name="BeachDrownings" xml:space="preserve">
+    <value>Утоплення</value>
+  </data>
+  <data name="BeachRescuesPer100k" xml:space="preserve">
+    <value>Рятування на 100 000</value>
+  </data>
+  <data name="BeachPreventivePer100k" xml:space="preserve">
+    <value>Профілактичні дії на 100 000</value>
+  </data>
+  <data name="BeachTitle" xml:space="preserve">
+    <value>Відвідуваність і діяльність на пляжах</value>
+  </data>
+  <data name="BeachAllBeaches" xml:space="preserve">
+    <value>Усі пляжі</value>
+  </data>
+  <data name="BeachSummary" xml:space="preserve">
+    <value>Підсумок</value>
+  </data>
+  <data name="BeachMeasure" xml:space="preserve">
+    <value>Показник</value>
+  </data>
+  <data name="BeachValue" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="BeachAveragePerDay" xml:space="preserve">
+    <value>Середня відвідуваність за день</value>
+  </data>
+  <data name="BeachPeakDay" xml:space="preserve">
+    <value>Найлюдніший день</value>
+  </data>
+  <data name="BeachPeakHour" xml:space="preserve">
+    <value>Найлюдніша година</value>
+  </data>
+  <data name="BeachLostFound" xml:space="preserve">
+    <value>Зниклі та знайдені особи</value>
+  </data>
+  <data name="BeachEnforcement" xml:space="preserve">
+    <value>Заходи з охорони правопорядку</value>
+  </data>
+  <data name="BeachMedicalPer100k" xml:space="preserve">
+    <value>Медична допомога на 100 000</value>
+  </data>
+  <data name="BeachPreventivePerRescue" xml:space="preserve">
+    <value>Профілактичні дії на одне рятування</value>
+  </data>
+  <data name="BeachRescueReports" xml:space="preserve">
+    <value>Звіти про рятування на воді</value>
+  </data>
+  <data name="BeachPersonsRescued" xml:space="preserve">
+    <value>Врятовані особи (звіти)</value>
+  </data>
+  <data name="BeachByBeach" xml:space="preserve">
+    <value>За пляжами</value>
+  </data>
+  <data name="BeachPeakAttendance" xml:space="preserve">
+    <value>Відвідуваність у найлюдніший день</value>
+  </data>
+  <data name="BeachPeriodStart" xml:space="preserve">
+    <value>Початок періоду</value>
+  </data>
+  <data name="BeachPeriodEnd" xml:space="preserve">
+    <value>Кінець періоду</value>
+  </data>
+  <data name="BeachByWeekday" xml:space="preserve">
+    <value>За днями тижня</value>
+  </data>
+  <data name="BeachWeekday" xml:space="preserve">
+    <value>День тижня</value>
+  </data>
+  <data name="BeachByHour" xml:space="preserve">
+    <value>За годинами доби</value>
+  </data>
+  <data name="BeachHour" xml:space="preserve">
+    <value>Година</value>
+  </data>
+  <data name="BeachCounts" xml:space="preserve">
+    <value>Підрахунки відвідувачів</value>
+  </data>
+  <data name="BeachAvgOnBeach" xml:space="preserve">
+    <value>У середньому на пляжі</value>
+  </data>
+  <data name="BeachAvgInWater" xml:space="preserve">
+    <value>У середньому у воді</value>
+  </data>
+  <data name="BeachByFlag" xml:space="preserve">
+    <value>За піднятим прапором</value>
+  </data>
+  <data name="BeachFlag" xml:space="preserve">
+    <value>Прапор</value>
+  </data>
+  <data name="BeachNotRecorded" xml:space="preserve">
+    <value>Не зафіксовано</value>
+  </data>
+  <data name="BeachByHazard" xml:space="preserve">
+    <value>За зафіксованою небезпекою</value>
+  </data>
+  <data name="BeachHazard" xml:space="preserve">
+    <value>Небезпека</value>
+  </data>
+  <data name="BeachRescueBreakdown" xml:space="preserve">
+    <value>Звіти про рятування на воді</value>
+  </data>
+  <data name="BeachBreakdown" xml:space="preserve">
+    <value>Розбивка</value>
+  </data>
+  <data name="BeachReports" xml:space="preserve">
+    <value>Звіти</value>
+  </data>
+  <data name="BeachPersons" xml:space="preserve">
+    <value>Особи</value>
+  </data>
+  <data name="BeachShare" xml:space="preserve">
+    <value>Частка (%)</value>
+  </data>
+  <data name="BeachPer100k" xml:space="preserve">
+    <value>на 100 000 відвідувачів</value>
+  </data>
+  <data name="BeachAverageDetail" xml:space="preserve">
+    <value>у середньому {0} на день</value>
+  </data>
+  <data name="BeachPeopleDetail" xml:space="preserve">
+    <value>у середньому людей: {0}</value>
+  </data>
+  <data name="BeachPeriod" xml:space="preserve">
+    <value>Період</value>
+  </data>
+  <data name="BeachNoRescueReports" xml:space="preserve">
+    <value>За цей період немає завершених звітів про рятування на воді.</value>
+  </data>
+  <data name="BeachRescueReportsSummary" xml:space="preserve">
+    <value>Звітів: {0}, врятовано осіб: {1}.</value>
+  </data>
+  <data name="BeachFooter" xml:space="preserve">
+    <value>Відвідуваність і діяльність — це завершені щоденні журнали діяльності веж і пляжів за період; погодинні дані — це підрахунки відвідувачів, які проводили рятувальники. Розбивки рятувань на воді взято із завершених звітів про рятування на воді. Лише кількісні дані: без імен і описів подій.</value>
+  </data>
+  <data name="BeachDaysLogged" xml:space="preserve">
+    <value>Дні в журналах</value>
+  </data>
+  <data name="BeachFrom" xml:space="preserve">
+    <value>З</value>
+  </data>
+  <data name="BeachTo" xml:space="preserve">
+    <value>По</value>
+  </data>
+  <data name="BeachShow" xml:space="preserve">
+    <value>Показати</value>
+  </data>
+  <data name="BeachHeat" xml:space="preserve">
+    <value>Підраховані люди за днями тижня та годинами (у середньому)</value>
+  </data>
+  <data name="BeachIndexHint" xml:space="preserve">
+    <value>Відвідуваність, рятування та профілактичні дії за пляжами, у часі, за годинами та залежно від прапорів і небезпек — зі щоденних журналів ваших рятувальників і звітів про рятування на воді.</value>
+  </data>
+  <data name="BeachIntro" xml:space="preserve">
+    <value>Відвідуваність, рятування, профілактичні дії та медична допомога із завершених щоденних журналів діяльності веж і пляжів — з погодинними підрахунками відвідувачів, зафіксованими прапорами й небезпеками та звітами про рятування на воді з розбивкою за причиною, діяльністю та умовами. Відвідуваність — це кількість людей, яку рятувальники підрахували або оцінили.</value>
+  </data>
+  <data name="BeachNoConditions" xml:space="preserve">
+    <value>Жоден журнал за цей період цього не фіксує.</value>
+  </data>
+  <data name="BeachNoData" xml:space="preserve">
+    <value>За цей період немає завершених щоденних журналів.</value>
+  </data>
+  <data name="BeachNoHourly" xml:space="preserve">
+    <value>За цей період немає підрахунків відвідувачів чи звітів про рятування на воді із зазначеним часом.</value>
+  </data>
+  <data name="BeachPeakBeachDetail" xml:space="preserve">
+    <value>найлюдніший пляж: {0}, {1} ({2})</value>
+  </data>
+  <data name="BeachPerRescueDetail" xml:space="preserve">
+    <value>{0} на одне рятування</value>
+  </data>
+  <data name="BeachPeriodInvalid" xml:space="preserve">
+    <value>Виберіть період не довший за {0} дн., що закінчується не пізніше сьогодні; початок має бути раніше за кінець.</value>
+  </data>
+  <data name="BeachRatesHelp" xml:space="preserve">
+    <value>Показники наведено на 100 000 відвідувачів — цю міру USLA використовує для порівняння пляжів. Рятування, профілактичні дії, медична допомога та утоплення тут — це підрахунки зі щоденних журналів.</value>
+  </data>
+  <data name="BeachRescueReportsHelp" xml:space="preserve">
+    <value>Ці розбивки враховують завершені звіти про рятування на воді окремо від наведених вище підсумків щоденних журналів.</value>
+  </data>
+  <data name="BeachDrowningsDetail" xml:space="preserve">
+    <value>{0} в охоронюваній зоні · {1} у неохоронюваній</value>
+  </data>
+  <data name="BeachDrowningsGuarded" xml:space="preserve">
+    <value>Утоплення, охоронювана зона</value>
+  </data>
+  <data name="BeachDrowningsUnguarded" xml:space="preserve">
+    <value>Утоплення, неохоронювана зона</value>
+  </data>
+  <data name="BeachTimeToWater" xml:space="preserve">
+    <value>Час від виклику до входу у воду</value>
+  </data>
+  <data name="BeachTimeMedian" xml:space="preserve">
+    <value>Медіана часу до входу у воду</value>
+  </data>
+  <data name="BeachTime90" xml:space="preserve">
+    <value>Час до входу у воду, 90-й процентиль</value>
+  </data>
+  <data name="BeachTimeMedianShort" xml:space="preserve">
+    <value>Медіана</value>
+  </data>
+  <data name="BeachTime90Short" xml:space="preserve">
+    <value>90-й процентиль</value>
+  </data>
+  <data name="BeachTimeCalls" xml:space="preserve">
+    <value>Викликів із виміряним часом</value>
+  </data>
+  <data name="BeachTimeMedianSeconds" xml:space="preserve">
+    <value>Медіана часу до входу у воду (секунди)</value>
+  </data>
+  <data name="BeachTime90Seconds" xml:space="preserve">
+    <value>Час до входу у воду, 90-й процентиль (секунди)</value>
+  </data>
+  <data name="BeachTimeNone" xml:space="preserve">
+    <value>Жоден звіт про рятування на воді за цей період не пов'язаний із викликом зі статусом «У воді» або «На місці», тому часу немає.</value>
+  </data>
+  <data name="BeachTimeLeftOut" xml:space="preserve">
+    <value>Не виміряно:</value>
+  </data>
+  <data name="BeachTimeHelp" xml:space="preserve">
+    <value>Від направлення сил на виклик (або його реєстрації, якщо вона була пізніше) до першого статусу «У воді» або «На місці» підрозділу чи рятувальника на виклику. Вимірюються лише звіти про рятування на воді, пов'язані з викликом; виклик із кількома звітами вимірюється один раз.</value>
+  </data>
+  <data name="BeachTimeNoCall" xml:space="preserve">
+    <value>Звіти, не пов'язані з викликом</value>
+  </data>
+  <data name="BeachTimeNoStatus" xml:space="preserve">
+    <value>Виклики без статусу «У воді» або «На місці»</value>
+  </data>
+  <data name="BeachTimeBeforeCall" xml:space="preserve">
+    <value>Виклики, на яких рятувальник був у воді до початку виклику</value>
+  </data>
+  <data name="BeachTimeOverLimit" xml:space="preserve">
+    <value>Виклики з часом до входу у воду понад дві години</value>
+  </data>
+  <data name="BeachTimeNotRead" xml:space="preserve">
+    <value>Непрочитані виклики (видалені або понад ліміт 2 000)</value>
+  </data>
+  <data name="BeachYearOverYear" xml:space="preserve">
+    <value>Порівняння з попереднім роком</value>
+  </data>
+  <data name="BeachYearHelp" xml:space="preserve">
+    <value>Ті самі дати роком раніше, прочитані так само. Показується для періодів до 366 днів.</value>
+  </data>
+  <data name="BeachYearTooLong" xml:space="preserve">
+    <value>Виберіть період до 366 днів, щоб порівняти його з тими самими датами роком раніше.</value>
+  </data>
+  <data name="BeachYearNoData" xml:space="preserve">
+    <value>За ті самі дати роком раніше нічого не зафіксовано.</value>
+  </data>
+  <data name="BeachThisPeriod" xml:space="preserve">
+    <value>Цей період</value>
+  </data>
+  <data name="BeachYearEarlier" xml:space="preserve">
+    <value>Роком раніше</value>
+  </data>
+  <data name="BeachChange" xml:space="preserve">
+    <value>Зміна</value>
+  </data>
+  <data name="BeachChangeNew" xml:space="preserve">
+    <value>нове</value>
+  </data>
+  <data name="BeachSeconds" xml:space="preserve">
+    <value>секунди</value>
+  </data>
 </root>

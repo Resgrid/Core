@@ -85,6 +85,7 @@ namespace Resgrid.Model
 		private const string HazmatCode = "hazmat";
 		private const string IndustrialCode = "industrial";
 		private const string SecurityCode = "security";
+		private const string LifeguardCode = "lifeguard";
 
 		private static readonly string[] Everyone = Array.Empty<string>();
 		private static readonly string[] FireEms = { FireCode, EmsCode };
@@ -105,11 +106,11 @@ namespace Resgrid.Model
 				() => Single(Layer(MapVisualizationKeys.SourceCalls, MapVisualizationKeys.DisplayPoints, MapVisualizationKeys.ColorByPriority), lastDays: 90)),
 			new MapVisualizationTemplate("call-outcomes", MapVisualizationCategories.CallDemand, Everyone,
 				() => Single(Layer(MapVisualizationKeys.SourceCalls, MapVisualizationKeys.DisplayPoints, MapVisualizationKeys.ColorByOutcome))),
-			new MapVisualizationTemplate("time-of-day", MapVisualizationCategories.CallDemand, new[] { FireCode, EmsCode, EmergencyResponseCode },
+			new MapVisualizationTemplate("time-of-day", MapVisualizationCategories.CallDemand, new[] { FireCode, EmsCode, EmergencyResponseCode, LifeguardCode },
 				() => Single(Layer(MapVisualizationKeys.SourceCalls, MapVisualizationKeys.DisplayPoints, MapVisualizationKeys.ColorByTimeOfDay))),
 			new MapVisualizationTemplate("weekday-vs-weekend", MapVisualizationCategories.CallDemand, Everyone,
 				() => Single(Layer(MapVisualizationKeys.SourceCalls, MapVisualizationKeys.DisplayPoints, MapVisualizationKeys.ColorByWeekpart)), recommendedForVolunteers: true),
-			new MapVisualizationTemplate("seasonal-patterns", MapVisualizationCategories.CallDemand, new[] { FireCode, SarCode, EmergencyResponseCode },
+			new MapVisualizationTemplate("seasonal-patterns", MapVisualizationCategories.CallDemand, new[] { FireCode, SarCode, EmergencyResponseCode, LifeguardCode },
 				() => Single(Layer(MapVisualizationKeys.SourceCalls, MapVisualizationKeys.DisplayPoints, MapVisualizationKeys.ColorByMonth), lastDays: 730)),
 
 			// Response performance
@@ -144,7 +145,7 @@ namespace Resgrid.Model
 					stationRings: new List<double> { 5 }, distanceUnit: MapVisualizationKeys.DistanceMiles), recommendedForVolunteers: true),
 
 			// Community risk / repeat demand
-			new MapVisualizationTemplate("repeat-locations", MapVisualizationCategories.CommunityRisk, new[] { EmsCode, MentalHealthCode, SecurityCode, FireCode },
+			new MapVisualizationTemplate("repeat-locations", MapVisualizationCategories.CommunityRisk, new[] { EmsCode, MentalHealthCode, SecurityCode, FireCode, LifeguardCode },
 				() =>
 				{
 					var definition = Single(Layer(MapVisualizationKeys.SourceCalls, MapVisualizationKeys.DisplayPoints, MapVisualizationKeys.ColorByRepeatBand,
@@ -163,7 +164,7 @@ namespace Resgrid.Model
 			// Tracking
 			new MapVisualizationTemplate("unit-movement-24h", MapVisualizationCategories.Tracking, Everyone,
 				() => Single(Layer(MapVisualizationKeys.SourceUnitTracks, MapVisualizationKeys.DisplayTracks, MapVisualizationKeys.ColorByUnit), lastDays: 1, showStations: false)),
-			new MapVisualizationTemplate("patrol-coverage", MapVisualizationCategories.Tracking, new[] { SecurityCode, IndustrialCode },
+			new MapVisualizationTemplate("patrol-coverage", MapVisualizationCategories.Tracking, new[] { SecurityCode, IndustrialCode, LifeguardCode },
 				() => Single(Layer(MapVisualizationKeys.SourceUnitTracks, MapVisualizationKeys.DisplayHeat, palette: MapVisualizationKeys.PaletteBlues), lastDays: 7, showStations: false)),
 			new MapVisualizationTemplate("search-coverage", MapVisualizationCategories.Tracking, new[] { SarCode, EmergencyResponseCode },
 				() =>

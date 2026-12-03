@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>الأحوال البحرية</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>الأحوال البحرية</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>الرئيسية</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>المصادر</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>بيانات NOAA البحرية الحالية لكل محطة: درجة حرارة المياه والأمواج والرياح من عوامة، والمد والجزر، وتوقعات منطقة تكسّر الأمواج الصادرة عن هيئة الأرصاد الجوية الوطنية الأمريكية مع خطر التيارات الساحبة. لمياه الولايات المتحدة فقط.</value>
+  </data>
+  <data name="NoSources" xml:space="preserve">
+    <value>لا توجد مصادر بيانات بحرية لأي محطة بعد.</value>
+  </data>
+  <data name="SetUpSources" xml:space="preserve">
+    <value>إعداد المصادر</value>
+  </data>
+  <data name="RipCurrentRisk" xml:space="preserve">
+    <value>خطر التيارات الساحبة</value>
+  </data>
+  <data name="Risk.low" xml:space="preserve">
+    <value>منخفض</value>
+  </data>
+  <data name="Risk.moderate" xml:space="preserve">
+    <value>متوسط</value>
+  </data>
+  <data name="Risk.high" xml:space="preserve">
+    <value>مرتفع</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>الآن</value>
+  </data>
+  <data name="WaterTemperature" xml:space="preserve">
+    <value>درجة حرارة المياه</value>
+  </data>
+  <data name="FromBuoy" xml:space="preserve">
+    <value>(عوامة)</value>
+  </data>
+  <data name="FromTideStation" xml:space="preserve">
+    <value>(محطة المد والجزر)</value>
+  </data>
+  <data name="Waves" xml:space="preserve">
+    <value>الأمواج (في عرض البحر)</value>
+  </data>
+  <data name="PeriodSeconds" xml:space="preserve">
+    <value>دورة {0:0} s</value>
+  </data>
+  <data name="FromDirection" xml:space="preserve">
+    <value>من {0}</value>
+  </data>
+  <data name="Wind" xml:space="preserve">
+    <value>الرياح</value>
+  </data>
+  <data name="Gusts" xml:space="preserve">
+    <value>هبّات {0:0} kn</value>
+  </data>
+  <data name="AirTemperature" xml:space="preserve">
+    <value>درجة حرارة الهواء</value>
+  </data>
+  <data name="BuoyObserved" xml:space="preserve">
+    <value>العوامة {0}، وقت الرصد {1}.</value>
+  </data>
+  <data name="WaterObserved" xml:space="preserve">
+    <value>محطة المد والجزر {0}، وقت الرصد {1}.</value>
+  </data>
+  <data name="NoBuoy" xml:space="preserve">
+    <value>لم تُحدَّد عوامة لهذه المحطة.</value>
+  </data>
+  <data name="Tides" xml:space="preserve">
+    <value>المد والجزر</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>المد</value>
+  </data>
+  <data name="Low" xml:space="preserve">
+    <value>الجزر</value>
+  </data>
+  <data name="TidesSource" xml:space="preserve">
+    <value>توقعات المحطة {0} (MLLW).</value>
+  </data>
+  <data name="NoTideStation" xml:space="preserve">
+    <value>لم تُحدَّد محطة مد وجزر لهذه المحطة.</value>
+  </data>
+  <data name="SurfZoneForecast" xml:space="preserve">
+    <value>توقعات منطقة تكسّر الأمواج</value>
+  </data>
+  <data name="Issued" xml:space="preserve">
+    <value>صادرة عن NWS {0} {1}</value>
+  </data>
+  <data name="NoSurfZone" xml:space="preserve">
+    <value>لم تُحدَّد منطقة تكسّر أمواج لهذه المحطة.</value>
+  </data>
+  <data name="Problem.not-found" xml:space="preserve">
+    <value>لا تعرف NOAA معرّف هذه المحطة. تحقق منه في المصادر.</value>
+  </data>
+  <data name="Problem.stale" xml:space="preserve">
+    <value>البيانات غير محدَّثة.</value>
+  </data>
+  <data name="Problem.unavailable" xml:space="preserve">
+    <value>تعذّر تحميل بيانات NOAA حالياً.</value>
+  </data>
+  <data name="Problem.none-issued" xml:space="preserve">
+    <value>لا توجد توقعات صادرة حالياً.</value>
+  </data>
+  <data name="Problem.zone-not-in-forecast" xml:space="preserve">
+    <value>لا تشمل التوقعات هذه المنطقة. تحقق منها في المصادر.</value>
+  </data>
+  <data name="Problem.buoy.not-found" xml:space="preserve">
+    <value>لا تعرف NOAA معرّف محطة العوامة. تحقق منه في المصادر.</value>
+  </data>
+  <data name="Problem.buoy.stale" xml:space="preserve">
+    <value>لم ترسل العوامة أي قراءات خلال الساعات الست الأخيرة.</value>
+  </data>
+  <data name="Problem.buoy.unavailable" xml:space="preserve">
+    <value>تعذّر تحميل بيانات العوامة من NOAA حالياً.</value>
+  </data>
+  <data name="Problem.tides.not-found" xml:space="preserve">
+    <value>لا توجد توقعات للمد والجزر لمحطة المد والجزر هذه. تحقق منها في المصادر.</value>
+  </data>
+  <data name="Problem.tides.stale" xml:space="preserve">
+    <value>لم تُرجع NOAA أي توقعات قادمة للمد والجزر.</value>
+  </data>
+  <data name="Problem.tides.unavailable" xml:space="preserve">
+    <value>تعذّر تحميل توقعات المد والجزر من NOAA حالياً.</value>
+  </data>
+  <data name="Problem.surf.none-issued" xml:space="preserve">
+    <value>لا توجد لدى مكتب التوقعات توقعات صادرة لمنطقة تكسّر الأمواج حالياً. تصدرها مكاتب كثيرة في موسم السباحة فقط.</value>
+  </data>
+  <data name="Problem.surf.zone-not-in-forecast" xml:space="preserve">
+    <value>لا تشمل توقعات منطقة تكسّر الأمواج الحالية هذه المنطقة. تحقق منها في المصادر.</value>
+  </data>
+  <data name="Problem.surf.unavailable" xml:space="preserve">
+    <value>تعذّر تحميل توقعات منطقة تكسّر الأمواج من هيئة الأرصاد الجوية الوطنية الأمريكية حالياً.</value>
+  </data>
+  <data name="Attribution" xml:space="preserve">
+    <value>البيانات: المركز الوطني لبيانات العوامات التابع لـ NOAA، وNOAA Tides and Currents (CO-OPS)، وهيئة الأرصاد الجوية الوطنية الأمريكية. تُحدَّث القراءات كل 10 دقائق تقريباً. تحقق من الأحوال على الشاطئ قبل التصرف بناءً عليها.</value>
+  </data>
+  <data name="SourcesTitle" xml:space="preserve">
+    <value>مصادر البيانات البحرية</value>
+  </data>
+  <data name="SourcesIntro" xml:space="preserve">
+    <value>اختر مصادر NOAA لكل محطة. اترك الصف فارغاً للمحطة التي لا تتوفر لها بيانات بحرية. يعرض «اقتراح» أقرب محطات NOAA إلى موقع المحطة على الخريطة.</value>
+  </data>
+  <data name="SourcesHelpBuoy" xml:space="preserve">
+    <value>محطة العوامة: عوامة NDBC أو محطة ساحلية (خمسة أحرف، مثل 46025) لدرجة حرارة المياه والأمواج والرياح ودرجة حرارة الهواء.</value>
+  </data>
+  <data name="SourcesHelpTide" xml:space="preserve">
+    <value>محطة المد والجزر: محطة NOAA CO-OPS (سبعة أرقام، مثل 9410840) لأوقات المد والجزر، ولدرجة حرارة المياه عند عدم وجود عوامة.</value>
+  </data>
+  <data name="SourcesHelpSurf" xml:space="preserve">
+    <value>منطقة تكسّر الأمواج: مكتب التوقعات التابع لهيئة الأرصاد الجوية الوطنية الأمريكية (ثلاثة أحرف، مثل LOX) والمنطقة الواردة في توقعاته لمنطقة تكسّر الأمواج (مثل CAZ364)، لمعرفة خطر التيارات الساحبة وارتفاع الأمواج.</value>
+  </data>
+  <data name="NoStations" xml:space="preserve">
+    <value>لا توجد محطات لدى هذا القسم بعد. أضف المحطات أولاً من المجموعات.</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>المحطة</value>
+  </data>
+  <data name="BuoyStation" xml:space="preserve">
+    <value>محطة العوامة</value>
+  </data>
+  <data name="TideStation" xml:space="preserve">
+    <value>محطة المد والجزر</value>
+  </data>
+  <data name="ForecastOffice" xml:space="preserve">
+    <value>مكتب التوقعات</value>
+  </data>
+  <data name="SurfZone" xml:space="preserve">
+    <value>منطقة تكسّر الأمواج</value>
+  </data>
+  <data name="Suggest" xml:space="preserve">
+    <value>اقتراح</value>
+  </data>
+  <data name="NoCoordinates" xml:space="preserve">
+    <value>عيّن موقع المحطة للحصول على اقتراحات.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="SourcesSaved" xml:space="preserve">
+    <value>تم حفظ مصادر البيانات البحرية.</value>
+  </data>
+  <data name="SuggestLoading" xml:space="preserve">
+    <value>جارٍ البحث عن محطات NOAA القريبة...</value>
+  </data>
+  <data name="SuggestFailed" xml:space="preserve">
+    <value>تعذّر تحميل الاقتراحات.</value>
+  </data>
+  <data name="SuggestIncomplete" xml:space="preserve">
+    <value>لم تستجب بعض استعلامات NOAA. حاول مرة أخرى لاحقاً.</value>
+  </data>
+  <data name="NearestBuoys" xml:space="preserve">
+    <value>أقرب العوامات:</value>
+  </data>
+  <data name="NearestTideStations" xml:space="preserve">
+    <value>أقرب محطات المد والجزر:</value>
+  </data>
+  <data name="SurfZonesOf" xml:space="preserve">
+    <value>مناطق تكسّر الأمواج لمكتب التوقعات {0}:</value>
+  </data>
+  <data name="NoSurfForecastOut" xml:space="preserve">
+    <value>لا توجد لدى هذا المكتب توقعات صادرة لمنطقة تكسّر الأمواج حالياً، لذا لا يمكن عرض مناطقه. أدخل المنطقة بنفسك، أو حاول مرة أخرى في موسم السباحة.</value>
+  </data>
+  <data name="NoneNearby" xml:space="preserve">
+    <value>لا شيء ضمن نطاق 150 km.</value>
+  </data>
+  <data name="Use" xml:space="preserve">
+    <value>استخدام</value>
+  </data>
+  <data name="Error.unknown-station" xml:space="preserve">
+    <value>المحطة ليست من محطات هذا القسم.</value>
+  </data>
+  <data name="Error.buoy" xml:space="preserve">
+    <value>يتكون معرّف محطة العوامة من خمسة أحرف أو أرقام (مثل 46025).</value>
+  </data>
+  <data name="Error.tide" xml:space="preserve">
+    <value>يتكون معرّف محطة المد والجزر من سبعة أرقام (مثل 9410840).</value>
+  </data>
+  <data name="Error.office" xml:space="preserve">
+    <value>يتكون رمز مكتب التوقعات من ثلاثة أحرف (مثل LOX).</value>
+  </data>
+  <data name="Error.zone" xml:space="preserve">
+    <value>تتكون منطقة تكسّر الأمواج من حرفين ثم Z ثم ثلاثة أرقام (مثل CAZ364).</value>
+  </data>
+  <data name="Error.surf" xml:space="preserve">
+    <value>تحتاج توقعات منطقة تكسّر الأمواج إلى مكتب التوقعات والمنطقة معاً.</value>
+  </data>
+  <data name="FillHint" xml:space="preserve">
+    <value>يمكن أن يبدأ هذا النموذج من قراءات NOAA للمحطة: درجة حرارة المياه ودرجة حرارة الهواء والرياح.</value>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>تعبئة من البيانات البحرية</value>
+  </data>
+  <data name="FillDone" xml:space="preserve">
+    <value>تمت تعبئة {0} من الحقول الفارغة من القراءات المسجلة في {1} ({2}). تحقق منها قبل الحفظ.</value>
+  </data>
+  <data name="FillNothing" xml:space="preserve">
+    <value>لا توجد قراءات حالية لهذه المحطة، أو أن الحقول تحتوي على قيم بالفعل.</value>
+  </data>
+  <data name="FillNeedStation" xml:space="preserve">
+    <value>اختر الشاطئ أو المحطة أولاً.</value>
+  </data>
+  <data name="FillFailed" xml:space="preserve">
+    <value>تعذّر تحميل البيانات البحرية.</value>
+  </data>
+</root>

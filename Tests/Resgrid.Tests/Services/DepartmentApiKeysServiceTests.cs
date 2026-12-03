@@ -207,6 +207,8 @@ namespace Resgrid.Tests.Services
 				["Dispatch.GetCallTemplates"] = DepartmentApiKeyScopes.ReferenceRead,
 				["Units.GetAllUnits"] = DepartmentApiKeyScopes.UnitsRead,
 				["UnitStatus.GetAllUnitStatuses"] = DepartmentApiKeyScopes.UnitsRead,
+				["PeopleCounts.SubmitCounts"] = DepartmentApiKeyScopes.PeopleCountsWrite,
+				["PeopleCounts.GetCurrentCounts"] = DepartmentApiKeyScopes.PeopleCountsRead,
 			};
 
 			var actual = new Dictionary<string, string>();

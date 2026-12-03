@@ -3617,4 +3617,25 @@
   <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
     <value>Journal de garde examiné</value>
   </data>
+  <data name="PermUpdatePublicConditionsLabel" xml:space="preserve">
+    <value>Mettre à jour les conditions publiques</value>
+  </data>
+  <data name="PermUpdatePublicConditionsNote" xml:space="preserve">
+    <value>Définir le niveau (drapeau), les dangers et la note publique de chaque site sur la page des conditions publiques et publier ses avis. Lorsque l'accès est limité au groupe, les administrateurs de groupe et les titulaires de rôles ne mettent à jour que le site de leur propre station. La configuration de la page reste réservée aux administrateurs du département.</value>
+  </data>
+  <data name="AuditLogTypePublicConditionsBoardChanged" xml:space="preserve">
+    <value>Page des conditions publiques modifiée</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsWrite" xml:space="preserve">
+    <value>Envoyer les comptages de personnes</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsRead" xml:space="preserve">
+    <value>Lire les comptages de personnes</value>
+  </data>
+  <data name="PermRecordPeopleCountsLabel" xml:space="preserve">
+    <value>Saisir les comptages de personnes</value>
+  </data>
+  <data name="PermRecordPeopleCountsNote" xml:space="preserve">
+    <value>Saisir des comptages manuels (les personnes présentes dans une zone en ce moment) sur la page Comptages de personnes. Lorsque l'accès est limité au groupe, les administrateurs de groupe et les titulaires de rôles ne comptent que les zones de leur propre station ou site. Les zones, les capacités et les clés d'API restent réservées aux administrateurs du département.</value>
+  </data>
 </root>

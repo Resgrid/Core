@@ -4718,4 +4718,13 @@
     <value>Protocolli</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Preset.Term.lifeguard.calls" xml:space="preserve">
+    <value>Incidenti</value>
+  </data>
+  <data name="Preset.Term.lifeguard.personnel" xml:space="preserve">
+    <value>Bagnini</value>
+  </data>
+  <data name="Choice.aquatic" xml:space="preserve">
+    <value>Salvataggio in acqua</value>
+  </data>
 </root>

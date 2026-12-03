@@ -1,0 +1,152 @@
+@using System.Globalization
+@using Resgrid.Model
+@using Resgrid.Model.Helpers
+@using Resgrid.Model.PeopleCounts
+@model Resgrid.Web.Areas.User.Models.PeopleCounts.PeopleCountsIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.PeopleCounts.PeopleCounts> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["PageTitle"];
+	var culture = CultureInfo.CurrentUICulture;
+	string When(DateTime utc) { var local = DateTime.SpecifyKind(utc, DateTimeKind.Utc).TimeConverter(Model.Department); return local.Date == Model.LocalNow.Date ? local.ToString("t", culture) : local.ToString("g", culture); }
+	string LevelClass(PeopleCountLevels? level) => level == PeopleCountLevels.Full ? "label-danger" : level == PeopleCountLevels.NearlyFull ? "label-warning" : "label-primary";
+	string BarClass(PeopleCountLevels? level) => level == PeopleCountLevels.Full ? "progress-bar-danger" : level == PeopleCountLevels.NearlyFull ? "progress-bar-warning" : "progress-bar-success";
+	string Number(int? value) => value.HasValue ? value.Value.ToString("N0", culture) : "—";
+}
+
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-6">
+		<h2>@localizer["PageTitle"]</h2>
+		<ol class="breadcrumb">
+			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@localizer["Home"]</a></li>
+			<li class="active"><strong>@localizer["PageTitle"]</strong></li>
+		</ol>
+	</div>
+	<div class="col-sm-6">
+		<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
+			<a class="btn btn-default" asp-controller="PeopleCounts" asp-action="Report" asp-route-area="User">@localizer["Report"]</a>
+			@if (Model.IsAdmin)
+			{
+				<a class="btn btn-default" asp-controller="PeopleCounts" asp-action="Areas" asp-route-area="User">@localizer["Areas"]</a>
+			}
+		</div>
+	</div>
+</div>
+
+<div class="wrapper wrapper-content animated fadeInRight">
+	<p class="text-muted">@localizer["IndexIntro"]</p>
+	@if (!string.IsNullOrEmpty(Model.Message))
+	{
+		<div class="alert alert-success">@Model.Message</div>
+	}
+	@if (!string.IsNullOrEmpty(Model.Error))
+	{
+		<div class="alert alert-danger">@Model.Error</div>
+	}
+
+	@if (!Model.Live.Stations.Any())
+	{
+		<div class="ibox"><div class="ibox-content">
+			<p>@localizer["NoAreas"]</p>
+			@if (Model.IsAdmin)
+			{
+				<a class="btn btn-primary btn-sm" asp-controller="PeopleCounts" asp-action="Areas" asp-route-area="User">@localizer["SetUpAreas"]</a>
+			}
+		</div></div>
+	}
+
+	@foreach (var station in Model.Live.Stations)
+	{
+		<div class="ibox people-count-station">
+			<div class="ibox-title">
+				<h5>@(station.Name ?? localizer["NoStation"].Value)</h5>
+				@if (station.Occupancy.HasValue)
+				{
+					<span class="m-l-sm text-muted">@string.Format(culture, localizer["StationNow"].Value, station.Occupancy.Value.ToString("N0", culture))</span>
+				}
+			</div>
+			<div class="ibox-content">
+				<div class="table-responsive">
+					<table class="table table-striped">
+						<thead>
+							<tr>
+								<th>@localizer["Area"]</th>
+								<th class="text-right">@localizer["Now"]</th>
+								<th style="width:22%">@localizer["Capacity"]</th>
+								<th class="text-right">@localizer["EntriesToday"]</th>
+								<th class="text-right">@localizer["ExitsToday"]</th>
+								<th class="text-right">@localizer["PeakToday"]</th>
+								<th>@localizer["HeadCount"]</th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach (var live in station.Areas)
+							{
+								<tr class="people-count-area" data-area-code="@live.Area.Code">
+									<td>@live.Area.Name<br /><small class="text-muted">@live.Area.Code</small></td>
+									<td class="text-right">
+										@if (live.Occupancy.HasValue)
+										{
+											<strong class="@(live.Stale ? "text-muted" : "")">@live.Occupancy.Value.ToString("N0", culture)</strong>
+											<br /><small class="text-muted">@(live.Stale ? string.Format(culture, localizer["OutOfDate"].Value, When(live.OccupancyOn.Value)) : When(live.OccupancyOn.Value))</small>
+										}
+										else
+										{
+											<span class="text-muted">@localizer["NoCountYet"]</span>
+										}
+									</td>
+									<td>
+										@if (live.Area.Capacity.HasValue)
+										{
+											<div>@string.Format(culture, localizer["CapacityOf"].Value, live.Area.Capacity.Value.ToString("N0", culture))</div>
+											@if (live.PercentOfCapacity.HasValue)
+											{
+												var width = (int)Math.Min(100m, Math.Round(live.PercentOfCapacity.Value));
+												<div class="progress progress-mini" style="margin:4px 0;"><div class="progress-bar @BarClass(live.Level)" style="width:@width.ToString(CultureInfo.InvariantCulture)%"></div></div>
+												<span class="label @LevelClass(live.Level)">@localizer["Level." + live.Level]</span>
+												<small class="m-l-xs">@live.PercentOfCapacity.Value.ToString("0.#", culture) %</small>
+											}
+										}
+										else
+										{
+											<span class="text-muted">@localizer["NoCapacity"]</span>
+										}
+									</td>
+									<td class="text-right">@Number(live.EntriesToday)</td>
+									<td class="text-right">@Number(live.ExitsToday)</td>
+									<td class="text-right">@Number(live.PeakToday)</td>
+									<td>
+										@if (Model.RecordableAreaIds.Contains(live.Area.PeopleCountAreaId))
+										{
+											<form asp-controller="PeopleCounts" asp-action="Record" asp-route-area="User" method="post" class="form-inline people-count-record">
+												<input type="hidden" name="areaId" value="@live.Area.PeopleCountAreaId" />
+												<input type="number" name="occupancy" min="0" max="@PeopleCountFormat.MaxCount" class="form-control input-sm" style="width:90px" aria-label="@localizer["HeadCount"]" required />
+												<button type="submit" class="btn btn-primary btn-sm">@localizer["Save"]</button>
+											</form>
+										}
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	}
+
+	@if (Model.Live.Stations.Any())
+	{
+		<p class="text-muted small">@string.Format(culture, localizer["UpdatedAt"].Value, Model.LocalNow.ToString("t", culture)) @localizer["CountsOnly"]</p>
+	}
+</div>
+
+@section Scripts {
+	<script>
+		(function () {
+			// Refresh every minute unless someone is typing a head count.
+			setInterval(function () {
+				var typing = $('.people-count-record input[name="occupancy"]').filter(function () { return this.value !== '' || this === document.activeElement; }).length > 0;
+				if (!typing) { window.location.reload(); }
+			}, 60000);
+		})();
+	</script>
+}

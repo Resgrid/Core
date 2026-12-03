@@ -4717,4 +4717,13 @@
   <data name="TabProtocols" xml:space="preserve">
     <value>Protocols</value>
   </data>
+  <data name="Preset.Term.lifeguard.calls" xml:space="preserve">
+    <value>Incidents</value>
+  </data>
+  <data name="Preset.Term.lifeguard.personnel" xml:space="preserve">
+    <value>Lifeguards</value>
+  </data>
+  <data name="Choice.aquatic" xml:space="preserve">
+    <value>Lifeguard and aquatic</value>
+  </data>
 </root>

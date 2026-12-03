@@ -336,4 +336,7 @@
     <value>Γενικό</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CategoryAquatic" xml:space="preserve">
+    <value>Ναυαγοσωστική και νερό</value>
+  </data>
 </root>

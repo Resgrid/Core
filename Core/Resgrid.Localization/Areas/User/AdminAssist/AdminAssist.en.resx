@@ -10191,4 +10191,85 @@
   <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
     <value>Open a running shift log to see its digest; finalize it at the end of the shift.</value>
   </data>
+  <data name="Pack.lifeguard" xml:space="preserve">
+    <value>Lifeguard and aquatic safety</value>
+  </data>
+  <data name="PackPurpose.lifeguard" xml:space="preserve">
+    <value>Review tower and beach coverage, lifeguard certifications and requalification, weather zones, rescue craft checks and incident record review.</value>
+  </data>
+  <data name="PackGap.lifeguard" xml:space="preserve">
+    <value>The pack can review coverage, credentials, training, weather zones, checklists and record review settings. Local beach ordinances, your certifying agency's standards, water-quality programs and your annual statistics return are not verified by these checks. Review them with the lifeguard chief or training officer.</value>
+  </data>
+  <data name="Feature.usla-annual-statistics" xml:space="preserve">
+    <value>USLA annual statistics</value>
+  </data>
+  <data name="FeaturePurpose.usla-annual-statistics" xml:space="preserve">
+    <value>The annual statistics of a lifeguard agency in the USLA categories, from the lifeguard daily logs.</value>
+  </data>
+  <data name="FeatureValue.usla-annual-statistics" xml:space="preserve">
+    <value>The year's totals, by beach, with a check against the individual reports, ready to enter in the USLA reporting system.</value>
+  </data>
+  <data name="FeatureSetup.usla-annual-statistics" xml:space="preserve">
+    <value>Create the daily log from the Lifeguard and Aquatic Safety pack, then open USLA annual statistics under Records, Saved reports and schedule it for January.</value>
+  </data>
+  <data name="Feature.public-conditions" xml:space="preserve">
+    <value>Public conditions page</value>
+  </data>
+  <data name="FeaturePurpose.public-conditions" xml:space="preserve">
+    <value>A public web page with each location's current condition, staffing, notices and weather alerts.</value>
+  </data>
+  <data name="FeatureValue.public-conditions" xml:space="preserve">
+    <value>Visitors check flags, hazards and closures before they arrive, and the city can embed the page on its website.</value>
+  </data>
+  <data name="FeatureSetup.public-conditions" xml:space="preserve">
+    <value>Turn the page on in Public Conditions, Settings, choose its locations and give supervisors Update Public Conditions; then set each location's condition at the start of the day.</value>
+  </data>
+  <data name="Permission.UpdatePublicConditions" xml:space="preserve">
+    <value>Update public conditions</value>
+  </data>
+  <data name="PermissionHelp.UpdatePublicConditions" xml:space="preserve">
+    <value>Who can set each location's level (flag), hazards and public note on the public conditions page and publish its notices. With no setting, department and group admins, each for their own station only. Setting the page up stays with department admins.</value>
+  </data>
+  <data name="Feature.beach-activity" xml:space="preserve">
+    <value>Beach attendance and activity</value>
+  </data>
+  <data name="FeaturePurpose.beach-activity" xml:space="preserve">
+    <value>Attendance, rescues and preventive actions per beach, over time, by hour and against the flags flown, from the lifeguard daily logs and water rescue reports.</value>
+  </data>
+  <data name="FeatureValue.beach-activity" xml:space="preserve">
+    <value>See which beaches and hours are busiest, compare rescues and preventive actions per 100,000 attendance, see the causes and conditions behind the water rescues and how fast lifeguards reach the water after a call, and compare the period with the same dates a year earlier.</value>
+  </data>
+  <data name="FeatureSetup.beach-activity" xml:space="preserve">
+    <value>Create the daily log and the water rescue report from the Lifeguard and Aquatic Safety pack, have lifeguards record the attendance counts during the day, then open Beach attendance and activity under Records, Saved reports.</value>
+  </data>
+  <data name="Feature.marine-conditions" xml:space="preserve">
+    <value>Marine conditions</value>
+  </data>
+  <data name="FeaturePurpose.marine-conditions" xml:space="preserve">
+    <value>Water temperature, waves, wind, tides and the surf zone forecast for each beach or waterfront station, from NOAA.</value>
+  </data>
+  <data name="FeatureValue.marine-conditions" xml:space="preserve">
+    <value>Lifeguards see the rip current risk and the next tides without leaving Resgrid, and daily logs start from the measured water and air temperature.</value>
+  </data>
+  <data name="FeatureSetup.marine-conditions" xml:space="preserve">
+    <value>In Marine Conditions, Sources, choose each station's NOAA buoy, tide station and surf zone (Suggest lists the nearest ones); then show them on the public conditions page if you use it.</value>
+  </data>
+  <data name="Feature.people-counts" xml:space="preserve">
+    <value>People counts</value>
+  </data>
+  <data name="FeaturePurpose.people-counts" xml:space="preserve">
+    <value>How many people are in each beach zone, hall, entrance or field, from people counters, camera systems that count on the device, or head counts.</value>
+  </data>
+  <data name="FeatureValue.people-counts" xml:space="preserve">
+    <value>Staff see crowding against capacity as it builds, workflows alert when an area is nearly full or full, and the report shows the busiest days and hours for staffing.</value>
+  </data>
+  <data name="FeatureSetup.people-counts" xml:space="preserve">
+    <value>In People Counts, Areas, add each counted area with a code and its capacity; create an API key with the scope Send people counts for the counting system, or let staff enter head counts.</value>
+  </data>
+  <data name="Permission.RecordPeopleCounts" xml:space="preserve">
+    <value>Record people counts</value>
+  </data>
+  <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
+    <value>Who can enter head counts on the People Counts page. With no setting, department and group admins, each for their own station's or venue's areas only. Areas, capacities and API keys stay with department admins.</value>
+  </data>
 </root>

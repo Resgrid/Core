@@ -1,0 +1,133 @@
+{
+  "format": "resgrid-protocols",
+  "version": 2,
+  "exportedOn": "2026-12-02T00:00:00Z",
+  "set": {
+    "key": "lifeguard-operations-starter",
+    "title": "Lifeguard operations starter set",
+    "description": "Five documents written by Resgrid for beach, open-water, waterfront and pool lifeguard agencies: tower operations and surveillance, water rescue, suspected spinal injury in the water, lost and found persons, and hazardous conditions and water closures. Fill in your agency's details and have your medical director and training officer review them before use.",
+    "publisher": "Resgrid",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "setVersion": "1.0"
+  },
+  "protocols": [
+    {
+      "code": "LG-101",
+      "name": "Tower operations and surveillance",
+      "kind": "Sog",
+      "tags": "lifeguard,tower,surveillance,scanning",
+      "description": "Opening a tower, keeping watch over the water, relief and closing.",
+      "requiresAcknowledgment": true,
+      "reviewIntervalDays": 365,
+      "versionLabel": "1.0",
+      "content": {
+        "schema": 2,
+        "blocks": [
+          { "type": "steps", "key": "open", "title": "Opening the tower", "items": [
+            { "key": "o1", "html": "<p>Check in with the dispatcher or supervisor and set your status to on tower.</p>" },
+            { "key": "o2", "html": "<p>Check the rescue equipment, radio, first aid kit and AED, and complete the tower opening checklist.</p>" },
+            { "key": "o3", "html": "<p>Assess the water and the weather, raise the flag that matches the conditions and record them in the daily log.</p>" }
+          ] },
+          { "type": "steps", "key": "watch", "title": "Surveillance", "items": [
+            { "key": "w1", "html": "<p>Scan your whole zone continuously, overlapping the zones of the towers on either side.</p>" },
+            { "key": "w2", "html": "<p>Make preventive contacts early: move swimmers away from rip currents, structures and hazards before a rescue is needed, and count each one.</p>" },
+            { "key": "w3", "html": "<p>Never leave the zone unwatched: call for cover before you enter the water, and announce on the radio when you do.</p>" }
+          ] },
+          { "type": "paragraph", "key": "relief", "html": "<p>[Insert your agency's relief rotation, breaks, attendance count times and closing procedure.]</p>" }
+        ]
+      }
+    },
+    {
+      "code": "LG-102",
+      "name": "Water rescue",
+      "kind": "Sog",
+      "tags": "lifeguard,rescue,water",
+      "description": "Recognizing a person in distress, making the rescue and reporting it.",
+      "requiresAcknowledgment": true,
+      "reviewIntervalDays": 365,
+      "versionLabel": "1.0",
+      "content": {
+        "schema": 2,
+        "blocks": [
+          { "type": "steps", "key": "rescue", "title": "Rescue", "items": [
+            { "key": "r1", "html": "<p>Signal the rescue, call for cover and back-up, and take your rescue tube or can.</p>" },
+            { "key": "r2", "html": "<p>Keep the victim in sight, enter where the current helps you, and reach them with the flotation between you.</p>" },
+            { "key": "r3", "html": "<p>Bring the victim to shore or to the rescue craft, assess them and give the care your training allows.</p>" },
+            { "key": "r4", "html": "<p>Call EMS for anyone who was unconscious, struggled to breathe or may have a spinal injury.</p>" }
+          ] },
+          { "type": "warning", "key": "multiple", "title": "Multiple victims or a missing swimmer", "html": "<p>Call for every available unit and rescue craft at once. A swimmer who went under and was not seen again is a submerged victim: start the search immediately and do not stand it down without a supervisor.</p>" },
+          { "type": "paragraph", "key": "report", "html": "<p>Record the rescue in a water rescue report and in the daily log counts before the end of your shift.</p>" }
+        ]
+      }
+    },
+    {
+      "code": "LG-103",
+      "name": "Suspected spinal injury in the water",
+      "kind": "Sog",
+      "tags": "lifeguard,spinal,medical",
+      "description": "Stabilizing and removing a person who may have a neck or back injury.",
+      "requiresAcknowledgment": true,
+      "reviewIntervalDays": 365,
+      "versionLabel": "1.0",
+      "content": {
+        "schema": 2,
+        "blocks": [
+          { "type": "caution", "key": "direction", "title": "Medical direction", "html": "<p>Follow your agency's medical director and the techniques you were trained and certified in. This document is a framework, not clinical instruction.</p>" },
+          { "type": "steps", "key": "stabilize", "title": "Stabilize and remove", "items": [
+            { "key": "s1", "html": "<p>Suspect a spinal injury after a dive into shallow water, a wave impact or a fall.</p>" },
+            { "key": "s2", "html": "<p>Call for back-up and EMS, and keep the head and neck in line while the person is in the water.</p>" },
+            { "key": "s3", "html": "<p>Make sure the airway is open and the person is breathing; that comes before stabilization.</p>" },
+            { "key": "s4", "html": "<p>Remove the person with the team and equipment your agency uses, and hand over to EMS.</p>" }
+          ] },
+          { "type": "paragraph", "key": "equipment", "html": "<p>[Insert the spinal management equipment kept at each tower and who may use it.]</p>" }
+        ]
+      }
+    },
+    {
+      "code": "LG-104",
+      "name": "Lost and found persons",
+      "kind": "Procedure",
+      "tags": "lifeguard,lost child,missing person",
+      "description": "Searching for a lost child or adult and reuniting them.",
+      "requiresAcknowledgment": false,
+      "reviewIntervalDays": 365,
+      "versionLabel": "1.0",
+      "content": {
+        "schema": 2,
+        "blocks": [
+          { "type": "steps", "key": "search", "title": "Search", "items": [
+            { "key": "l1", "html": "<p>Take a description: name, age, clothing, where and when last seen, and the reporting party's phone number.</p>" },
+            { "key": "l2", "html": "<p>Broadcast the description to every tower and unit, and check the water first.</p>" },
+            { "key": "l3", "html": "<p>Send units to the beach access points, restrooms and parking areas, and tell the police if the person is not found within [minutes].</p>" }
+          ] },
+          { "type": "steps", "key": "found", "title": "Found", "items": [
+            { "key": "f1", "html": "<p>Keep a found child at the tower or headquarters with a lifeguard until a parent or guardian arrives.</p>" },
+            { "key": "f2", "html": "<p>Confirm the relationship before handing the child over, then cancel the search on the radio.</p>" }
+          ] }
+        ]
+      }
+    },
+    {
+      "code": "LG-105",
+      "name": "Hazardous conditions and water closures",
+      "kind": "Procedure",
+      "tags": "lifeguard,flags,lightning,closure",
+      "description": "Changing flags, clearing the water for lightning and other hazards, and reopening.",
+      "requiresAcknowledgment": true,
+      "reviewIntervalDays": 365,
+      "versionLabel": "1.0",
+      "content": {
+        "schema": 2,
+        "blocks": [
+          { "type": "steps", "key": "flags", "title": "Flags", "items": [
+            { "key": "g1", "html": "<p>Raise the flag that matches the conditions and record each change in the daily log.</p>" },
+            { "key": "g2", "html": "<p>Double red closes the water: clear it, then keep it clear until a supervisor reopens it.</p>" }
+          ] },
+          { "type": "warning", "key": "lightning", "title": "Lightning", "html": "<p>Clear the water and the towers when lightning is seen or thunder is heard, and wait [minutes] after the last strike before you reopen.</p>" },
+          { "type": "paragraph", "key": "other", "html": "<p>[Insert your agency's triggers for marine life, water quality advisories, high surf and debris.]</p>" }
+        ]
+      }
+    }
+  ]
+}

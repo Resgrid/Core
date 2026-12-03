@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Personenzählung</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Personenzählung</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Startseite</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>Bericht</value>
+  </data>
+  <data name="Areas" xml:space="preserve">
+    <value>Bereiche</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Wie viele Personen sich gerade in jedem Bereich aufhalten, im Verhältnis zu seiner Kapazität, mit den Eintritten und Austritten von heute. Die Zählungen stammen von Personenzählern und Kamerasystemen, die direkt auf dem Gerät zählen, oder aus hier eingegebenen Kopfzählungen. Nur Zählwerte: keine Bilder und nichts, was eine Person oder ein Telefon identifiziert.</value>
+  </data>
+  <data name="NoAreas" xml:space="preserve">
+    <value>Es sind noch keine Bereiche eingerichtet.</value>
+  </data>
+  <data name="SetUpAreas" xml:space="preserve">
+    <value>Bereiche einrichten</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Weitere Bereiche</value>
+  </data>
+  <data name="StationNow" xml:space="preserve">
+    <value>{0} Personen aktuell</value>
+  </data>
+  <data name="Area" xml:space="preserve">
+    <value>Bereich</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Aktuell</value>
+  </data>
+  <data name="Capacity" xml:space="preserve">
+    <value>Kapazität</value>
+  </data>
+  <data name="EntriesToday" xml:space="preserve">
+    <value>Eintritte heute</value>
+  </data>
+  <data name="ExitsToday" xml:space="preserve">
+    <value>Austritte heute</value>
+  </data>
+  <data name="PeakToday" xml:space="preserve">
+    <value>Höchstwert heute</value>
+  </data>
+  <data name="HeadCount" xml:space="preserve">
+    <value>Kopfzählung</value>
+  </data>
+  <data name="OutOfDate" xml:space="preserve">
+    <value>veraltet, {0}</value>
+  </data>
+  <data name="NoCountYet" xml:space="preserve">
+    <value>Noch keine Zählung</value>
+  </data>
+  <data name="CapacityOf" xml:space="preserve">
+    <value>von {0}</value>
+  </data>
+  <data name="Level.Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Level.NearlyFull" xml:space="preserve">
+    <value>Fast voll</value>
+  </data>
+  <data name="Level.Full" xml:space="preserve">
+    <value>Voll</value>
+  </data>
+  <data name="NoCapacity" xml:space="preserve">
+    <value>Keine Kapazität festgelegt</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>Aktualisiert {0}; die Seite wird jede Minute aktualisiert.</value>
+  </data>
+  <data name="CountsOnly" xml:space="preserve">
+    <value>Eine Zählung, die älter als 30 Minuten ist, wird als veraltet angezeigt und bestimmt die Stufe nicht mehr.</value>
+  </data>
+  <data name="HeadCountSaved" xml:space="preserve">
+    <value>Kopfzählung gespeichert.</value>
+  </data>
+  <data name="ErrorHeadCount" xml:space="preserve">
+    <value>Geben Sie die Anzahl der Personen ein, die sich gerade im Bereich aufhalten (0 oder mehr).</value>
+  </data>
+  <data name="AreasTitle" xml:space="preserve">
+    <value>Bereiche der Personenzählung</value>
+  </data>
+  <data name="AreasIntro" xml:space="preserve">
+    <value>Ein Bereich ist ein Ort, an dem Personen gezählt werden: ein Strandabschnitt, eine Halle, ein Eingang, ein Platz. Geben Sie jedem Bereich einen Code, den Zählsysteme mit ihren Zählungen senden, und eine Kapazität, um zu sehen, wie voll er ist, und um Workflows zu starten, wenn er fast voll oder voll ist.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Station oder Veranstaltungsort</value>
+  </data>
+  <data name="NearlyFullAt" xml:space="preserve">
+    <value>Fast voll ab</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bearbeiten</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Diesen Bereich und alle seine Zählungen löschen? Dies kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="SendingCounts" xml:space="preserve">
+    <value>Zählungen senden</value>
+  </data>
+  <data name="SendingCountsIntro" xml:space="preserve">
+    <value>Zählsysteme senden Zählungen mit einem API-Schlüssel der Abteilung, der die Berechtigung „Personenzählungen senden“ hat, an die Resgrid-API. Die Belegung ist die Anzahl der Personen, die sich zum Zeitpunkt der Zählung im Bereich aufhalten; Eintritte und Austritte sind die Personen, die in den Minuten ab diesem Zeitpunkt hinein- und hinausgegangen sind.</value>
+  </data>
+  <data name="SendingCountsRules" xml:space="preserve">
+    <value>Bis zu 1000 Zählungen pro Anfrage, Zeiten in UTC (Z oder ein Offset), Zählungen höchstens 30 Tage alt. Minuten für Eintritte und Austritte: 1, 5, 10, 15, 20, 30 oder 60, beginnend bei einem Vielfachen davon nach der vollen Stunde. Eine erneut gesendete Zählung ersetzt die bisherige. Alles andere in der Anfrage wird ignoriert und nie gespeichert.</value>
+  </data>
+  <data name="ApiKeysLink" xml:space="preserve">
+    <value>API-Schlüssel</value>
+  </data>
+  <data name="EditArea" xml:space="preserve">
+    <value>Bereich bearbeiten</value>
+  </data>
+  <data name="AddArea" xml:space="preserve">
+    <value>Bereich hinzufügen</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche; wird in Kleinbuchstaben gespeichert und ist in der Abteilung eindeutig, zum Beispiel hall-a oder north-beach.</value>
+  </data>
+  <data name="NoStationChoice" xml:space="preserve">
+    <value>(keine)</value>
+  </data>
+  <data name="CapacityHelp" xml:space="preserve">
+    <value>Die Höchstzahl an Personen, die der Bereich aufnehmen darf. Leer lassen für keine Kapazität.</value>
+  </data>
+  <data name="NearlyFullHelp" xml:space="preserve">
+    <value>Prozentsatz der Kapazität, ab dem der Bereich fast voll ist (50 bis 100).</value>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>Reihenfolge</value>
+  </data>
+  <data name="ActiveHelp" xml:space="preserve">
+    <value>Aktiv (nimmt Zählungen an und wird auf der Live-Seite angezeigt)</value>
+  </data>
+  <data name="AreaSaved" xml:space="preserve">
+    <value>Bereich gespeichert.</value>
+  </data>
+  <data name="AreaDeleted" xml:space="preserve">
+    <value>Bereich mit seinen Zählungen gelöscht.</value>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>Der Bereich wurde nicht gefunden.</value>
+  </data>
+  <data name="ErrorNameRequired" xml:space="preserve">
+    <value>Geben Sie einen Namen ein.</value>
+  </data>
+  <data name="ErrorNameTooLong" xml:space="preserve">
+    <value>Der Name ist zu lang (höchstens 100 Zeichen).</value>
+  </data>
+  <data name="ErrorCode" xml:space="preserve">
+    <value>Geben Sie einen Code aus Buchstaben, Ziffern, Punkten, Bindestrichen oder Unterstrichen ein (höchstens 50 Zeichen), der mit einem Buchstaben oder einer Ziffer beginnt.</value>
+  </data>
+  <data name="ErrorCodeTaken" xml:space="preserve">
+    <value>Ein anderer Bereich hat bereits diesen Code.</value>
+  </data>
+  <data name="ErrorCapacity" xml:space="preserve">
+    <value>Die Kapazität muss zwischen 1 und 1.000.000 liegen.</value>
+  </data>
+  <data name="ErrorWarningPercent" xml:space="preserve">
+    <value>„Fast voll“ muss zwischen 50 und 100 Prozent liegen.</value>
+  </data>
+  <data name="ErrorGroup" xml:space="preserve">
+    <value>Wählen Sie eine der Gruppen der Abteilung.</value>
+  </data>
+  <data name="ErrorTooManyAreas" xml:space="preserve">
+    <value>Eine Abteilung kann höchstens 500 Bereiche haben.</value>
+  </data>
+  <data name="ErrorPeriod" xml:space="preserve">
+    <value>Wählen Sie einen Zeitraum von höchstens {0} Tagen, der heute oder früher endet. Angezeigt werden die letzten 30 Tage.</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Personenzählungen</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>CSV herunterladen</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Von</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Bis</value>
+  </data>
+  <data name="AllStations" xml:space="preserve">
+    <value>Alle Stationen und Veranstaltungsorte</value>
+  </data>
+  <data name="AllAreas" xml:space="preserve">
+    <value>Alle Bereiche</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Ausführen</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Zusammenfassung</value>
+  </data>
+  <data name="Measure" xml:space="preserve">
+    <value>Kennzahl</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Wert</value>
+  </data>
+  <data name="DaysWithCounts" xml:space="preserve">
+    <value>Tage mit Zählungen</value>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>Eintritte</value>
+  </data>
+  <data name="Exits" xml:space="preserve">
+    <value>Austritte</value>
+  </data>
+  <data name="BusiestHour" xml:space="preserve">
+    <value>Spitzenstunde</value>
+  </data>
+  <data name="BusiestHourOccupancy" xml:space="preserve">
+    <value>Belegung in der Spitzenstunde</value>
+  </data>
+  <data name="ByArea" xml:space="preserve">
+    <value>Nach Bereich</value>
+  </data>
+  <data name="Peak" xml:space="preserve">
+    <value>Höchster Zählwert</value>
+  </data>
+  <data name="PeakAt" xml:space="preserve">
+    <value>Zeitpunkt des höchsten Zählwerts</value>
+  </data>
+  <data name="AverageOccupancy" xml:space="preserve">
+    <value>Durchschnittliche Belegung</value>
+  </data>
+  <data name="HoursAtCapacity" xml:space="preserve">
+    <value>Stunden an der Kapazitätsgrenze</value>
+  </data>
+  <data name="ByDay" xml:space="preserve">
+    <value>Nach Tag</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="ByHour" xml:space="preserve">
+    <value>Nach Tagesstunde</value>
+  </data>
+  <data name="Hour" xml:space="preserve">
+    <value>Stunde</value>
+  </data>
+  <data name="DaysCounted" xml:space="preserve">
+    <value>Gezählte Tage</value>
+  </data>
+  <data name="AverageEntriesPerDay" xml:space="preserve">
+    <value>Durchschnittliche Eintritte pro Tag</value>
+  </data>
+  <data name="HeatMap" xml:space="preserve">
+    <value>Durchschnittliche Belegung nach Wochentag und Stunde</value>
+  </data>
+  <data name="Weekday" xml:space="preserve">
+    <value>Wochentag</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Zeitraum</value>
+  </data>
+  <data name="Trend.Day" xml:space="preserve">
+    <value>Nach Tag</value>
+  </data>
+  <data name="Trend.Week" xml:space="preserve">
+    <value>Nach Woche</value>
+  </data>
+  <data name="Trend.Month" xml:space="preserve">
+    <value>Nach Monat</value>
+  </data>
+  <data name="ReportFooter" xml:space="preserve">
+    <value>Die Belegung mehrerer Bereiche zusammen ist die Summe ihrer Stundendurchschnitte; der höchste Zählwert eines Bereichs ist seine höchste Einzelzählung. Stunden und Tage beziehen sich auf die Zeitzone der Abteilung. Nur Zählwerte.</value>
+  </data>
+</root>

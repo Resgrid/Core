@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Marine Conditions</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Marine Conditions</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Current NOAA marine data for each station: water temperature, waves and wind from a buoy, tides, and the National Weather Service surf zone forecast with its rip current risk. United States waters only.</value>
+  </data>
+  <data name="NoSources" xml:space="preserve">
+    <value>No station has marine data sources yet.</value>
+  </data>
+  <data name="SetUpSources" xml:space="preserve">
+    <value>Set up sources</value>
+  </data>
+  <data name="RipCurrentRisk" xml:space="preserve">
+    <value>Rip current risk</value>
+  </data>
+  <data name="Risk.low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Risk.moderate" xml:space="preserve">
+    <value>Moderate</value>
+  </data>
+  <data name="Risk.high" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="WaterTemperature" xml:space="preserve">
+    <value>Water temperature</value>
+  </data>
+  <data name="FromBuoy" xml:space="preserve">
+    <value>(buoy)</value>
+  </data>
+  <data name="FromTideStation" xml:space="preserve">
+    <value>(tide station)</value>
+  </data>
+  <data name="Waves" xml:space="preserve">
+    <value>Waves (offshore)</value>
+  </data>
+  <data name="PeriodSeconds" xml:space="preserve">
+    <value>{0:0} s period</value>
+  </data>
+  <data name="FromDirection" xml:space="preserve">
+    <value>from {0}</value>
+  </data>
+  <data name="Wind" xml:space="preserve">
+    <value>Wind</value>
+  </data>
+  <data name="Gusts" xml:space="preserve">
+    <value>gusts {0:0} kn</value>
+  </data>
+  <data name="AirTemperature" xml:space="preserve">
+    <value>Air temperature</value>
+  </data>
+  <data name="BuoyObserved" xml:space="preserve">
+    <value>Buoy {0}, observed {1}.</value>
+  </data>
+  <data name="WaterObserved" xml:space="preserve">
+    <value>Tide station {0}, observed {1}.</value>
+  </data>
+  <data name="NoBuoy" xml:space="preserve">
+    <value>No buoy is set for this station.</value>
+  </data>
+  <data name="Tides" xml:space="preserve">
+    <value>Tides</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="TidesSource" xml:space="preserve">
+    <value>Predictions for station {0} (MLLW).</value>
+  </data>
+  <data name="NoTideStation" xml:space="preserve">
+    <value>No tide station is set for this station.</value>
+  </data>
+  <data name="SurfZoneForecast" xml:space="preserve">
+    <value>Surf zone forecast</value>
+  </data>
+  <data name="Issued" xml:space="preserve">
+    <value>issued by NWS {0} {1}</value>
+  </data>
+  <data name="NoSurfZone" xml:space="preserve">
+    <value>No surf zone is set for this station.</value>
+  </data>
+  <data name="Problem.not-found" xml:space="preserve">
+    <value>NOAA does not know this station id. Check it under Sources.</value>
+  </data>
+  <data name="Problem.stale" xml:space="preserve">
+    <value>The data is out of date.</value>
+  </data>
+  <data name="Problem.unavailable" xml:space="preserve">
+    <value>NOAA data could not be loaded right now.</value>
+  </data>
+  <data name="Problem.none-issued" xml:space="preserve">
+    <value>No forecast is out right now.</value>
+  </data>
+  <data name="Problem.zone-not-in-forecast" xml:space="preserve">
+    <value>The forecast does not cover this zone. Check it under Sources.</value>
+  </data>
+  <data name="Problem.buoy.not-found" xml:space="preserve">
+    <value>NOAA does not know the buoy station id. Check it under Sources.</value>
+  </data>
+  <data name="Problem.buoy.stale" xml:space="preserve">
+    <value>The buoy has not reported in the last six hours.</value>
+  </data>
+  <data name="Problem.buoy.unavailable" xml:space="preserve">
+    <value>Buoy data could not be loaded from NOAA right now.</value>
+  </data>
+  <data name="Problem.tides.not-found" xml:space="preserve">
+    <value>The tide station has no tide predictions. Check it under Sources.</value>
+  </data>
+  <data name="Problem.tides.stale" xml:space="preserve">
+    <value>NOAA returned no upcoming tide predictions.</value>
+  </data>
+  <data name="Problem.tides.unavailable" xml:space="preserve">
+    <value>Tide predictions could not be loaded from NOAA right now.</value>
+  </data>
+  <data name="Problem.surf.none-issued" xml:space="preserve">
+    <value>The forecast office has no surf zone forecast out right now. Many offices issue it only in season.</value>
+  </data>
+  <data name="Problem.surf.zone-not-in-forecast" xml:space="preserve">
+    <value>The current surf zone forecast does not cover this zone. Check it under Sources.</value>
+  </data>
+  <data name="Problem.surf.unavailable" xml:space="preserve">
+    <value>The surf zone forecast could not be loaded from the National Weather Service right now.</value>
+  </data>
+  <data name="Attribution" xml:space="preserve">
+    <value>Data: NOAA National Data Buoy Center, NOAA Tides and Currents (CO-OPS) and the National Weather Service. Readings refresh about every 10 minutes. Check conditions on the beach before acting on them.</value>
+  </data>
+  <data name="SourcesTitle" xml:space="preserve">
+    <value>Marine Data Sources</value>
+  </data>
+  <data name="SourcesIntro" xml:space="preserve">
+    <value>Choose the NOAA sources for each station. Leave a row blank for a station without marine data. Suggest lists the nearest NOAA stations to the station's map location.</value>
+  </data>
+  <data name="SourcesHelpBuoy" xml:space="preserve">
+    <value>Buoy station: an NDBC buoy or coastal station (five characters, for example 46025) for water temperature, waves, wind and air temperature.</value>
+  </data>
+  <data name="SourcesHelpTide" xml:space="preserve">
+    <value>Tide station: a NOAA CO-OPS station (seven digits, for example 9410840) for high and low tides, and for water temperature when there is no buoy.</value>
+  </data>
+  <data name="SourcesHelpSurf" xml:space="preserve">
+    <value>Surf zone: the National Weather Service forecast office (three letters, for example LOX) and the zone of its surf zone forecast (for example CAZ364) for rip current risk and surf height.</value>
+  </data>
+  <data name="NoStations" xml:space="preserve">
+    <value>This department has no stations yet. Add stations under Groups first.</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Station</value>
+  </data>
+  <data name="BuoyStation" xml:space="preserve">
+    <value>Buoy station</value>
+  </data>
+  <data name="TideStation" xml:space="preserve">
+    <value>Tide station</value>
+  </data>
+  <data name="ForecastOffice" xml:space="preserve">
+    <value>Forecast office</value>
+  </data>
+  <data name="SurfZone" xml:space="preserve">
+    <value>Surf zone</value>
+  </data>
+  <data name="Suggest" xml:space="preserve">
+    <value>Suggest</value>
+  </data>
+  <data name="NoCoordinates" xml:space="preserve">
+    <value>Set the station's location to get suggestions.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SourcesSaved" xml:space="preserve">
+    <value>Marine data sources saved.</value>
+  </data>
+  <data name="SuggestLoading" xml:space="preserve">
+    <value>Looking up nearby NOAA stations...</value>
+  </data>
+  <data name="SuggestFailed" xml:space="preserve">
+    <value>The suggestions could not be loaded.</value>
+  </data>
+  <data name="SuggestIncomplete" xml:space="preserve">
+    <value>Some NOAA lookups did not answer. Try again later.</value>
+  </data>
+  <data name="NearestBuoys" xml:space="preserve">
+    <value>Nearest buoys:</value>
+  </data>
+  <data name="NearestTideStations" xml:space="preserve">
+    <value>Nearest tide stations:</value>
+  </data>
+  <data name="SurfZonesOf" xml:space="preserve">
+    <value>Surf zones of forecast office {0}:</value>
+  </data>
+  <data name="NoSurfForecastOut" xml:space="preserve">
+    <value>This office has no surf zone forecast out right now, so its zones cannot be listed. Enter the zone yourself, or try again in season.</value>
+  </data>
+  <data name="NoneNearby" xml:space="preserve">
+    <value>None within 150 km.</value>
+  </data>
+  <data name="Use" xml:space="preserve">
+    <value>Use</value>
+  </data>
+  <data name="Error.unknown-station" xml:space="preserve">
+    <value>The station is not one of this department's stations.</value>
+  </data>
+  <data name="Error.buoy" xml:space="preserve">
+    <value>A buoy station id is five letters or digits (for example 46025).</value>
+  </data>
+  <data name="Error.tide" xml:space="preserve">
+    <value>A tide station id is seven digits (for example 9410840).</value>
+  </data>
+  <data name="Error.office" xml:space="preserve">
+    <value>A forecast office is three letters (for example LOX).</value>
+  </data>
+  <data name="Error.zone" xml:space="preserve">
+    <value>A surf zone is two letters, Z and three digits (for example CAZ364).</value>
+  </data>
+  <data name="Error.surf" xml:space="preserve">
+    <value>A surf zone forecast needs both the forecast office and the zone.</value>
+  </data>
+  <data name="FillHint" xml:space="preserve">
+    <value>This form can start from the station's NOAA readings: water temperature, air temperature and wind.</value>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Fill from marine data</value>
+  </data>
+  <data name="FillDone" xml:space="preserve">
+    <value>Filled {0} blank fields from readings at {1} ({2}). Check them before saving.</value>
+  </data>
+  <data name="FillNothing" xml:space="preserve">
+    <value>There are no current readings for this station, or the fields already have values.</value>
+  </data>
+  <data name="FillNeedStation" xml:space="preserve">
+    <value>Choose the beach or station first.</value>
+  </data>
+  <data name="FillFailed" xml:space="preserve">
+    <value>Marine data could not be loaded.</value>
+  </data>
+</root>

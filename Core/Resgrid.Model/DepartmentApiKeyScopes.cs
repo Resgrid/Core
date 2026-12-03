@@ -30,9 +30,16 @@ namespace Resgrid.Model
 		/// <summary>Read the department's units and their current statuses.</summary>
 		public const string UnitsRead = "units.read";
 
+		/// <summary>Send people counts (occupancy, entries, exits) for the department's People Counts areas: a counting system or camera
+		/// vendor's bridge. Counts only.</summary>
+		public const string PeopleCountsWrite = "peoplecounts.write";
+
+		/// <summary>Read the People Counts areas with their newest counts and capacity levels (signage, partner dashboards).</summary>
+		public const string PeopleCountsRead = "peoplecounts.read";
+
 		public static readonly IReadOnlyList<string> All = new[]
 		{
-			CallsRead, CallsCreate, CallsUpdate, CallsClose, ReferenceRead, UnitsRead
+			CallsRead, CallsCreate, CallsUpdate, CallsClose, ReferenceRead, UnitsRead, PeopleCountsWrite, PeopleCountsRead
 		};
 
 		/// <summary>Claim carried by a key principal, one per granted scope.</summary>

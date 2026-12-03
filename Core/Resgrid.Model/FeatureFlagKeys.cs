@@ -45,6 +45,9 @@ namespace Resgrid.Model
 		/// <summary>Fire protection (Industrial ERT G3: impairments and fire watches) rollout gate. Also requires Readiness Pro (Maintenance.WorkOrders and the add-on). Seeded off by M0424.</summary>
 		public const string ReadinessFireWatch = "Readiness.FireWatch";
 
+		/// <summary>Public conditions page (lifeguard use case G1) rollout and kill switch: staff screens, the anonymous page, embed and feed. Seeded off by M0435.</summary>
+		public const string PublicConditions = "Public.Conditions";
+
 		/// <summary>
 		/// Routes inbound Twilio SMS through the new chatbot ingress pipeline. When off (globally or for a
 		/// specific department) the original text-command handling in TwilioController is used instead.

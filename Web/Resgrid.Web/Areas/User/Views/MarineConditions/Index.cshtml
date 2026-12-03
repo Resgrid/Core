@@ -1,0 +1,164 @@
+@using System.Globalization
+@using Resgrid.Model
+@using Resgrid.Model.Helpers
+@model Resgrid.Web.Areas.User.Models.MarineConditions.MarineConditionsIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.MarineConditions.MarineConditions> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["PageTitle"];
+	var culture = CultureInfo.CurrentUICulture;
+	DateTime Local(DateTime utc) => DateTime.SpecifyKind(utc, DateTimeKind.Utc).TimeConverter(Model.Department);
+	string When(DateTime utc) { var local = Local(utc); return local.Date == Model.LocalNow.Date ? local.ToString("t", culture) : local.ToString("g", culture); }
+	string Temperature(decimal celsius) => string.Format(culture, "{0:0.#} °C ({1:0} °F)", celsius, MarineUnits.Fahrenheit(celsius));
+	string Metres(decimal metres) => string.Format(culture, "{0:0.0#} m ({1:0.0} ft)", metres, MarineUnits.Feet(metres));
+	string RiskClass(string risk) => risk == MarineRipCurrentRisk.High ? "label-danger" : risk == MarineRipCurrentRisk.Moderate ? "label-warning" : "label-primary";
+	string Problem(string source, string code) => localizer["Problem." + source + "." + code].ResourceNotFound ? localizer["Problem." + code].Value : localizer["Problem." + source + "." + code].Value;
+}
+
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-6">
+		<h2>@localizer["PageTitle"]</h2>
+		<ol class="breadcrumb">
+			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@localizer["Home"]</a></li>
+			<li class="active"><strong>@localizer["PageTitle"]</strong></li>
+		</ol>
+	</div>
+	<div class="col-sm-6">
+		@if (Model.CanEditSources)
+		{
+			<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
+				<a class="btn btn-default" asp-controller="MarineConditions" asp-action="Sources" asp-route-area="User">@localizer["Sources"]</a>
+			</div>
+		}
+	</div>
+</div>
+
+<div class="wrapper wrapper-content animated fadeInRight">
+	<p class="text-muted">@localizer["IndexIntro"]</p>
+
+	@if (Model.Locations.Count == 0)
+	{
+		<div class="ibox"><div class="ibox-content">
+			<p>@localizer["NoSources"]</p>
+			@if (Model.CanEditSources)
+			{
+				<a class="btn btn-primary btn-sm" asp-controller="MarineConditions" asp-action="Sources" asp-route-area="User">@localizer["SetUpSources"]</a>
+			}
+		</div></div>
+	}
+
+	@foreach (var location in Model.Locations)
+	{
+		var buoy = location.Buoy;
+		<div class="ibox marine-location" data-group-id="@location.DepartmentGroupId">
+			<div class="ibox-title">
+				<h5>@location.Name</h5>
+				@if (location.RipCurrentRisk != null)
+				{
+					<span class="label @RiskClass(location.RipCurrentRisk) m-l-sm">@localizer["RipCurrentRisk"]: @localizer["Risk." + location.RipCurrentRisk]</span>
+				}
+			</div>
+			<div class="ibox-content">
+				<div class="row">
+					<div class="col-md-4">
+						<h4>@localizer["Now"]</h4>
+						<dl class="dl-horizontal marine-readings">
+							@if (location.WaterTemperatureC.HasValue)
+							{
+								<dt>@localizer["WaterTemperature"]</dt>
+								<dd>@Temperature(location.WaterTemperatureC.Value) <small class="text-muted">@(location.WaterTemperatureSource == MarineSourceKinds.Tides ? localizer["FromTideStation"] : localizer["FromBuoy"])</small></dd>
+							}
+							@if (buoy?.WaveHeightM != null)
+							{
+								<dt>@localizer["Waves"]</dt>
+								<dd>@Metres(buoy.WaveHeightM.Value)@if (buoy.DominantWavePeriodS.HasValue) {<text>, @string.Format(culture, localizer["PeriodSeconds"].Value, buoy.DominantWavePeriodS.Value)</text>}@if (buoy.WaveDirectionDegrees.HasValue) {<text>, @string.Format(culture, localizer["FromDirection"].Value, MarineUnits.Compass(buoy.WaveDirectionDegrees))</text>}</dd>
+							}
+							@if (buoy?.WindSpeedMs != null)
+							{
+								<dt>@localizer["Wind"]</dt>
+								<dd>@string.Format(culture, "{0:0.#} m/s ({1:0} kn)", buoy.WindSpeedMs.Value, MarineUnits.Knots(buoy.WindSpeedMs.Value))@if (buoy.WindGustMs.HasValue) {<text>, @string.Format(culture, localizer["Gusts"].Value, MarineUnits.Knots(buoy.WindGustMs.Value))</text>}@if (buoy.WindDirectionDegrees.HasValue) {<text>, @string.Format(culture, localizer["FromDirection"].Value, MarineUnits.Compass(buoy.WindDirectionDegrees))</text>}</dd>
+							}
+							@if (buoy?.AirTemperatureC != null)
+							{
+								<dt>@localizer["AirTemperature"]</dt>
+								<dd>@Temperature(buoy.AirTemperatureC.Value)</dd>
+							}
+						</dl>
+						@if (buoy?.ObservedOnUtc != null)
+						{
+							<p class="small text-muted">@string.Format(culture, localizer["BuoyObserved"].Value, location.Source.BuoyStationId, When(buoy.ObservedOnUtc.Value)) <a href="https://www.ndbc.noaa.gov/station_page.php?station=@location.Source.BuoyStationId.ToLowerInvariant()" target="_blank" rel="noopener noreferrer">NDBC</a></p>
+						}
+						else if (location.WaterTemperatureObservedOnUtc.HasValue)
+						{
+							<p class="small text-muted">@string.Format(culture, localizer["WaterObserved"].Value, location.Source.TideStationId, When(location.WaterTemperatureObservedOnUtc.Value))</p>
+						}
+						@if (location.Source.BuoyStationId == null && !location.WaterTemperatureC.HasValue)
+						{
+							<p class="small text-muted">@localizer["NoBuoy"]</p>
+						}
+					</div>
+					<div class="col-md-3">
+						<h4>@localizer["Tides"]</h4>
+						@if (location.NextTides.Count > 0)
+						{
+							<table class="table table-condensed marine-tides">
+								<tbody>
+									@if (location.PreviousTide != null)
+									{
+										<tr class="text-muted"><td>@(location.PreviousTide.High ? localizer["High"] : localizer["Low"])</td><td>@When(location.PreviousTide.TimeUtc)</td><td>@Metres(location.PreviousTide.HeightM)</td></tr>
+									}
+									@foreach (var tide in location.NextTides)
+									{
+										<tr><td><strong>@(tide.High ? localizer["High"] : localizer["Low"])</strong></td><td>@When(tide.TimeUtc)</td><td>@Metres(tide.HeightM)</td></tr>
+									}
+								</tbody>
+							</table>
+							<p class="small text-muted">@string.Format(culture, localizer["TidesSource"].Value, location.Source.TideStationId) <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=@location.Source.TideStationId" target="_blank" rel="noopener noreferrer">CO-OPS</a></p>
+						}
+						else if (location.Source.TideStationId == null)
+						{
+							<p class="small text-muted">@localizer["NoTideStation"]</p>
+						}
+					</div>
+					<div class="col-md-5">
+						<h4>@localizer["SurfZoneForecast"]</h4>
+						@if (location.Surf != null)
+						{
+							<p class="small text-muted">@location.Surf.AreaName@if (location.SurfIssuedOnUtc.HasValue) {<text> · @string.Format(culture, localizer["Issued"].Value, location.Source.SurfForecastOffice, When(location.SurfIssuedOnUtc.Value))</text>}</p>
+							@if (!string.IsNullOrWhiteSpace(location.Surf.Headline))
+							{
+								<p><strong>@location.Surf.Headline</strong></p>
+							}
+							@foreach (var period in location.Surf.Periods.Take(2))
+							{
+								<h5 class="m-t-sm">@period.Name</h5>
+								<table class="table table-condensed marine-surf">
+									<tbody>
+										@foreach (var item in period.Items)
+										{
+											<tr><th style="width:40%">@item.Label</th><td style="white-space:pre-line">@item.Value</td></tr>
+										}
+									</tbody>
+								</table>
+							}
+						}
+						else if (location.Source.SurfZoneId == null)
+						{
+							<p class="small text-muted">@localizer["NoSurfZone"]</p>
+						}
+					</div>
+				</div>
+				@if (location.Problems.Count > 0)
+				{
+					<ul class="list-unstyled small text-warning marine-problems">
+						@foreach (var problem in location.Problems)
+						{
+							<li><i class="fa fa-exclamation-triangle"></i> @Problem(problem.Source, problem.Code)</li>
+						}
+					</ul>
+				}
+			</div>
+		</div>
+	}
+
+	<p class="small text-muted">@localizer["Attribution"]</p>
+</div>

@@ -1674,4 +1674,10 @@
     <value>تحتاج إلى مقعد LMS لتسجيل نفسك أو تسجيل حضورك بنفسك. اطلب من المسؤول تفعيل وصولك إلى نظام إدارة التعلم، أو اطلب من المدرّب إضافتك.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Starter.submerged-victim-search-drill" xml:space="preserve">
+    <value>تمرين البحث عن ضحية غارقة</value>
+  </data>
+  <data name="Starter.submerged-victim-search-drill.Help" xml:space="preserve">
+    <value>تمرين على الشاطئ أو في المياه المفتوحة باستخدام دمية كضحية، مع سباحي سلامة ومركبة إنقاذ في وضع الاستعداد.</value>
+  </data>
 </root>

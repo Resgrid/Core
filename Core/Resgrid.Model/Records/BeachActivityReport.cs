@@ -46,6 +46,10 @@ namespace Resgrid.Model
 		public BeachActivityHour PeakHour { get; set; }
 
 		public List<BeachActivityBeach> Beaches { get; set; } = new List<BeachActivityBeach>();
+		/// <summary>The most beaches <see cref="Beaches"/> lists; the rest are still in the totals and counted in <see cref="BeachesOmitted"/>.</summary>
+		public const int MaxBeaches = 200;
+		/// <summary>Distinct beaches counted in the totals but left out of <see cref="Beaches"/> because it stops at <see cref="MaxBeaches"/>.</summary>
+		public int BeachesOmitted { get; set; }
 		/// <summary>The period by day, week or month (<see cref="Granularity"/>), oldest first, with empty buckets included.</summary>
 		public List<BeachActivityBucket> Trend { get; set; } = new List<BeachActivityBucket>();
 		/// <summary>Monday to Sunday.</summary>
@@ -110,7 +114,7 @@ namespace Resgrid.Model
 		public int NoInWaterStatus { get; set; }
 		/// <summary>Calls whose first in-water status came more than <see cref="MaxSeconds"/> after the clock started.</summary>
 		public int OverLimit { get; set; }
-		/// <summary>Calls not read: deleted, in another department, or past <see cref="MaxCalls"/>.</summary>
+		/// <summary>Calls not read: deleted, in another department, not visible to the runner, or past <see cref="MaxCalls"/>.</summary>
 		public int CallsNotRead { get; set; }
 
 		public BeachActivityTimeStats Overall { get; set; } = new BeachActivityTimeStats();

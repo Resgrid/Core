@@ -2429,6 +2429,18 @@
   <data name="UslaMissingField" xml:space="preserve">
     <value>La définition {0} n'a pas de champ {1} ; cette catégorie n'en compte donc rien.</value>
   </data>
+  <data name="UslaMissingFieldVersions" xml:space="preserve">
+    <value>La définition {0} n'a pas de champ {1} dans ces versions : {2}. Les journaux de ces versions ne comptent rien pour cette catégorie.</value>
+  </data>
+  <data name="UslaMixedCurrencies" xml:space="preserve">
+    <value>{0} comporte des montants dans plus d'une devise ({1}). Chaque devise est totalisée séparément ; des montants en devises différentes ne sont jamais additionnés.</value>
+  </data>
+  <data name="UslaNotes" xml:space="preserve">
+    <value>Remarques</value>
+  </data>
+  <data name="UslaScheduleUnavailable" xml:space="preserve">
+    <value>Les statistiques annuelles USLA ne peuvent pas être planifiées : Records est désactivé, le service n'a pas de définition de journal quotidien de sauvetage, ou vous ne pouvez pas exécuter et exporter les rapports Records. Choisissez un autre rapport, ou revenez en arrière et désactivez cette planification.</value>
+  </data>
   <data name="UslaFooter" xml:space="preserve">
     <value>Les totaux proviennent des journaux d'activité quotidiens des postes et plages finalisés et datés de la période. Les rapports individuels sont comptés à part pour contrôle et ne sont pas ajoutés aux totaux. Resgrid ne transmet pas ces chiffres à l'USLA : saisissez-les dans le système de déclaration de l'USLA ou envoyez-les à votre section.</value>
   </data>
@@ -2443,6 +2455,15 @@
   </data>
   <data name="BeachMissingField" xml:space="preserve">
     <value>La définition {0} n'a pas de champ {1} ; ce rapport n'en lit donc rien.</value>
+  </data>
+  <data name="BeachCsvNotes" xml:space="preserve">
+    <value>Remarques</value>
+  </data>
+  <data name="BeachPreviousTruncated" xml:space="preserve">
+    <value>Les mêmes dates un an plus tôt se sont arrêtées après {0} enregistrements ; les chiffres de l'année précédente sont donc incomplets et aucune évolution n'est affichée.</value>
+  </data>
+  <data name="BeachBeachesOmitted" xml:space="preserve">
+    <value>{0} plages de plus figurent dans les totaux mais pas dans la liste par plage, qui affiche les {1} premières.</value>
   </data>
   <data name="BeachTrendDay" xml:space="preserve">
     <value>Par jour</value>
@@ -2663,6 +2684,9 @@
   <data name="BeachPeriodInvalid" xml:space="preserve">
     <value>Choisissez une période de {0} jours au maximum qui se termine aujourd'hui ou avant, avec un début antérieur à la fin.</value>
   </data>
+  <data name="BeachStationInvalid" xml:space="preserve">
+    <value>La plage demandée n'est pas une station du service. Choisissez une plage dans la liste.</value>
+  </data>
   <data name="BeachRatesHelp" xml:space="preserve">
     <value>Les taux sont exprimés pour 100 000 visiteurs, la mesure qu'utilise l'USLA pour comparer les plages. Les sauvetages, actions préventives, interventions de soins et noyades sont ici les comptages des journaux quotidiens.</value>
   </data>
@@ -2724,7 +2748,7 @@
     <value>Appels à plus de deux heures de la mise à l'eau</value>
   </data>
   <data name="BeachTimeNotRead" xml:space="preserve">
-    <value>Appels non lus (supprimés, ou au-delà de la limite de 2 000)</value>
+    <value>Appels non lus (supprimés, non visibles pour vous, ou au-delà de la limite de 2 000)</value>
   </data>
   <data name="BeachYearOverYear" xml:space="preserve">
     <value>Comparaison avec l'année précédente</value>

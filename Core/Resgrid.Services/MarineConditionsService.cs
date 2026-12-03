@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Resgrid.Model;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 
 namespace Resgrid.Services
@@ -32,16 +33,18 @@ namespace Resgrid.Services
 		private readonly IDepartmentGroupsService _groups;
 		private readonly IDepartmentSettingsService _settings;
 		private readonly ICacheProvider _cache;
+		private readonly IUnitOfWork _unitOfWork;
 		private readonly TimeProvider _clock;
 
 		public MarineConditionsService(IMarineConditionSourcesRepository sources, IMarineConditionsProvider provider, IDepartmentGroupsService groups,
-			IDepartmentSettingsService settings, ICacheProvider cache, TimeProvider clock)
+			IDepartmentSettingsService settings, ICacheProvider cache, IUnitOfWork unitOfWork, TimeProvider clock)
 		{
 			_sources = sources;
 			_provider = provider;
 			_groups = groups;
 			_settings = settings;
 			_cache = cache;
+			_unitOfWork = unitOfWork;
 			_clock = clock ?? TimeProvider.System;
 		}
 
@@ -92,7 +95,7 @@ namespace Resgrid.Services
 				if (buoy != null && !MarineSourceFormat.IsBuoy(buoy))
 					throw new MarineConditionsException("buoy", "A buoy station id is five letters or digits (for example 46025).");
 				if (tide != null && !MarineSourceFormat.IsTideStation(tide))
-					throw new MarineConditionsException("tide", "A tide station id is seven digits (for example 9410840).");
+					throw new MarineConditionsException("tide", "A tide station id is seven letters or digits (for example 9410840).");
 				if (office != null && !MarineSourceFormat.IsOffice(office))
 					throw new MarineConditionsException("office", "A forecast office is three letters (for example LOX).");
 				if (zone != null && !MarineSourceFormat.IsZone(zone))
@@ -102,28 +105,40 @@ namespace Resgrid.Services
 				rows.Add((input, buoy, tide, office, zone));
 			}
 
+			// Every row in one transaction: a failed write leaves the department's sources (and the cached menu answer) as they were.
 			var now = UtcNow;
-			foreach (var (input, buoy, tide, office, zone) in rows)
+			_unitOfWork.CreateOrGetConnection();
+			try
 			{
-				existing.TryGetValue(input.DepartmentGroupId, out var source);
-				var blank = buoy == null && tide == null && zone == null;
-				if (blank)
+				foreach (var (input, buoy, tide, office, zone) in rows)
 				{
-					if (source != null) await _sources.DeleteAsync(source, cancellationToken);
-					continue;
-				}
-				if (source != null && source.BuoyStationId == buoy && source.TideStationId == tide && source.SurfForecastOffice == office && source.SurfZoneId == zone)
-					continue;
+					existing.TryGetValue(input.DepartmentGroupId, out var source);
+					var blank = buoy == null && tide == null && zone == null;
+					if (blank)
+					{
+						if (source != null) await _sources.DeleteAsync(source, cancellationToken);
+						continue;
+					}
+					if (source != null && source.BuoyStationId == buoy && source.TideStationId == tide && source.SurfForecastOffice == office && source.SurfZoneId == zone)
+						continue;
 
-				source ??= new MarineConditionSource { DepartmentId = departmentId, DepartmentGroupId = input.DepartmentGroupId };
-				source.BuoyStationId = buoy;
-				source.TideStationId = tide;
-				source.SurfForecastOffice = office;
-				source.SurfZoneId = zone;
-				source.UpdatedOn = now;
-				source.UpdatedByUserId = userId;
-				if (source.MarineConditionSourceId == 0) await _sources.InsertAsync(source, cancellationToken);
-				else await _sources.UpdateAsync(source, cancellationToken);
+					source ??= new MarineConditionSource { DepartmentId = departmentId, DepartmentGroupId = input.DepartmentGroupId };
+					source.BuoyStationId = buoy;
+					source.TideStationId = tide;
+					source.SurfForecastOffice = office;
+					source.SurfZoneId = zone;
+					source.UpdatedOn = now;
+					source.UpdatedByUserId = userId;
+					if (source.MarineConditionSourceId == 0) await _sources.InsertAsync(source, cancellationToken);
+					else await _sources.UpdateAsync(source, cancellationToken);
+				}
+
+				_unitOfWork.CommitChanges();
+			}
+			catch
+			{
+				_unitOfWork.DiscardChanges();
+				throw;
 			}
 
 			await _cache.RemoveAsync(MenuCacheKey(departmentId));
@@ -192,10 +207,10 @@ namespace Resgrid.Services
 			var (lat, lon) = point.Value;
 
 			try { suggestions.Buoys = Nearest(await _provider.GetBuoyStationsAsync(cancellationToken), lat, lon); }
-			catch (Exception ex) { Unavailable("buoy station list", ex); suggestions.Incomplete = true; }
+			catch (Exception ex) when (Upstream(ex, cancellationToken)) { Unavailable("buoy station list", ex); suggestions.Incomplete = true; }
 
 			try { suggestions.TideStations = Nearest(await _provider.GetTideStationsAsync(cancellationToken), lat, lon); }
-			catch (Exception ex) { Unavailable("tide station list", ex); suggestions.Incomplete = true; }
+			catch (Exception ex) when (Upstream(ex, cancellationToken)) { Unavailable("tide station list", ex); suggestions.Incomplete = true; }
 
 			try
 			{
@@ -210,7 +225,7 @@ namespace Resgrid.Services
 							.GroupBy(z => z.ZoneId).Select(z => z.First()).ToList();
 				}
 			}
-			catch (Exception ex) { Unavailable("surf zone forecast lookup", ex); suggestions.Incomplete = true; }
+			catch (Exception ex) when (Upstream(ex, cancellationToken)) { Unavailable("surf zone forecast lookup", ex); suggestions.Incomplete = true; }
 
 			return suggestions;
 		}
@@ -245,9 +260,12 @@ namespace Resgrid.Services
 				DepartmentGroupId = departmentGroupId,
 				WaterTemperatureC = location.WaterTemperatureC,
 				WaterTemperatureSource = location.WaterTemperatureSource,
+				WaterTemperatureObservedOnUtc = location.WaterTemperatureC.HasValue ? location.WaterTemperatureObservedOnUtc : null,
 				AirTemperatureC = buoy?.AirTemperatureC,
+				AirTemperatureObservedOnUtc = buoy?.AirTemperatureC.HasValue == true ? buoy.AirTemperatureObservedOnUtc ?? buoy.ObservedOnUtc : null,
 				WindSpeedMs = buoy?.WindSpeedMs,
 				Wind = MarineWindCategories.For(buoy?.WindSpeedMs),
+				WindObservedOnUtc = buoy?.WindSpeedMs.HasValue == true ? buoy.WindObservedOnUtc ?? buoy.ObservedOnUtc : null,
 				ObservedOnUtc = buoy?.ObservedOnUtc ?? location.WaterTemperatureObservedOnUtc,
 				BuoyStationId = buoy != null ? source.BuoyStationId : null,
 				TideStationId = location.WaterTemperatureSource == MarineSourceKinds.Tides ? source.TideStationId : null
@@ -269,16 +287,18 @@ namespace Resgrid.Services
 					else if (!buoy.ObservedOnUtc.HasValue || now - buoy.ObservedOnUtc.Value > MaxReadingAge) Problem(MarineSourceKinds.Buoy, MarineProblemCodes.Stale);
 					else
 					{
-						location.Buoy = buoy;
-						if (buoy.WaterTemperatureC.HasValue)
+						// The newest row can be current while a measurement in it is "MM" and came from an older row: each one is aged on its own.
+						var fresh = FreshMeasurements(buoy, now);
+						location.Buoy = fresh;
+						if (fresh.WaterTemperatureC.HasValue)
 						{
-							location.WaterTemperatureC = buoy.WaterTemperatureC;
+							location.WaterTemperatureC = fresh.WaterTemperatureC;
 							location.WaterTemperatureSource = MarineSourceKinds.Buoy;
-							location.WaterTemperatureObservedOnUtc = buoy.ObservedOnUtc;
+							location.WaterTemperatureObservedOnUtc = fresh.WaterTemperatureObservedOnUtc ?? fresh.ObservedOnUtc;
 						}
 					}
 				}
-				catch (Exception ex)
+				catch (Exception ex) when (Upstream(ex, cancellationToken))
 				{
 					Unavailable("buoy " + source.BuoyStationId, ex);
 					Problem(MarineSourceKinds.Buoy, MarineProblemCodes.Unavailable);
@@ -301,7 +321,7 @@ namespace Resgrid.Services
 							if (location.NextTides.Count == 0) Problem(MarineSourceKinds.Tides, MarineProblemCodes.Stale);
 						}
 					}
-					catch (Exception ex)
+					catch (Exception ex) when (Upstream(ex, cancellationToken))
 					{
 						Unavailable("tides " + source.TideStationId, ex);
 						Problem(MarineSourceKinds.Tides, MarineProblemCodes.Unavailable);
@@ -321,7 +341,7 @@ namespace Resgrid.Services
 							location.WaterTemperatureObservedOnUtc = water.ObservedOnUtc;
 						}
 					}
-					catch (Exception ex)
+					catch (Exception ex) when (Upstream(ex, cancellationToken))
 					{
 						Unavailable("water temperature " + source.TideStationId, ex);
 					}
@@ -336,6 +356,8 @@ namespace Resgrid.Services
 					var segment = product?.Found == true ? product.ForZone(source.SurfZoneId) : null;
 					if (product == null || !product.Found) Problem(MarineSourceKinds.Surf, MarineProblemCodes.NoneIssued);
 					else if (segment == null) Problem(MarineSourceKinds.Surf, MarineProblemCodes.ZoneNotInForecast);
+					// Past its UGC expiration with no newer product out (checked here, so a cached product expires on time too).
+					else if (segment.ExpiresOnUtc.HasValue && segment.ExpiresOnUtc.Value <= now) Problem(MarineSourceKinds.Surf, MarineProblemCodes.NoneIssued);
 					else
 					{
 						location.Surf = segment;
@@ -343,7 +365,7 @@ namespace Resgrid.Services
 						location.RipCurrentRisk = segment.Periods.FirstOrDefault()?.RipCurrentRisk;
 					}
 				}
-				catch (Exception ex)
+				catch (Exception ex) when (Upstream(ex, cancellationToken))
 				{
 					Unavailable("surf zone forecast " + source.SurfForecastOffice, ex);
 					Problem(MarineSourceKinds.Surf, MarineProblemCodes.Unavailable);
@@ -352,6 +374,46 @@ namespace Resgrid.Services
 
 			return location;
 		}
+
+		/// <summary>
+		/// A copy of the observation without the measurements older than <see cref="MaxReadingAge"/> (each by the time of its own row; a
+		/// measurement without one is aged by the newest row). The cached observation is left as it is.
+		/// </summary>
+		private static MarineBuoyObservation FreshMeasurements(MarineBuoyObservation buoy, DateTime now)
+		{
+			bool Current(DateTime? at)
+			{
+				var time = at ?? buoy.ObservedOnUtc;
+				return time.HasValue && now - time.Value <= MaxReadingAge;
+			}
+
+			var water = Current(buoy.WaterTemperatureObservedOnUtc);
+			var air = Current(buoy.AirTemperatureObservedOnUtc);
+			var waves = Current(buoy.WavesObservedOnUtc);
+			var wind = Current(buoy.WindObservedOnUtc);
+			return new MarineBuoyObservation
+			{
+				StationId = buoy.StationId,
+				Found = buoy.Found,
+				ObservedOnUtc = buoy.ObservedOnUtc,
+				WaterTemperatureC = water ? buoy.WaterTemperatureC : null,
+				WaterTemperatureObservedOnUtc = water ? buoy.WaterTemperatureObservedOnUtc : null,
+				AirTemperatureC = air ? buoy.AirTemperatureC : null,
+				AirTemperatureObservedOnUtc = air ? buoy.AirTemperatureObservedOnUtc : null,
+				WaveHeightM = waves ? buoy.WaveHeightM : null,
+				DominantWavePeriodS = waves ? buoy.DominantWavePeriodS : null,
+				WaveDirectionDegrees = waves ? buoy.WaveDirectionDegrees : null,
+				WavesObservedOnUtc = waves ? buoy.WavesObservedOnUtc : null,
+				WindSpeedMs = wind ? buoy.WindSpeedMs : null,
+				WindGustMs = wind ? buoy.WindGustMs : null,
+				WindDirectionDegrees = wind ? buoy.WindDirectionDegrees : null,
+				WindObservedOnUtc = wind ? buoy.WindObservedOnUtc : null
+			};
+		}
+
+		/// <summary>False for the caller's own cancellation, which propagates instead of being reported as a NOAA outage.</summary>
+		private static bool Upstream(Exception ex, CancellationToken cancellationToken) =>
+			!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested);
 
 		/// <summary>NOAA outages are routine; logged as information, never as an error event.</summary>
 		private static void Unavailable(string what, Exception ex) =>

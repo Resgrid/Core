@@ -111,7 +111,7 @@ namespace Resgrid.Tests.Web.User
 		{
 			var root = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
 			while (root != null && !File.Exists(Path.Combine(root.FullName, "Resgrid.sln"))) root = root.Parent;
-			var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = Path.Combine(root!.FullName, "Web", "Resgrid.Web"), EnvironmentName = "Testing" });
+			var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = Path.Combine((root ?? throw new InvalidOperationException("Could not locate Resgrid.sln above the test output.")).FullName, "Web", "Resgrid.Web"), EnvironmentName = "Testing" });
 			builder.Logging.ClearProviders(); builder.WebHost.UseUrls("http://127.0.0.1:0");
 			builder.Services.AddHttpContextAccessor(); builder.Services.AddLocalization(); builder.Services.AddAdminAssistFieldHelpStubs();
 			builder.Services.AddWebOptimizer(); builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
@@ -149,6 +149,7 @@ namespace Resgrid.Tests.Web.User
 				.And.Contain("(no beach)").And.Contain("Double red").And.Contain("Not recorded").And.Contain("Rip currents").And.Contain("Rip current")
 				.And.Contain("1 daily logs dated in this period are not finalized")
 				.And.Contain("id=\"beachTrend\"").And.Contain("id=\"beachHours\"").And.Contain("rms-heat")
+				.And.Contain("[null,null,null", "an hour without a count is drawn as no bar, not a zero")
 				.And.Contain("/User/RecordSavedReports/BeachActivityCsv?from=2026-07-01&amp;to=2026-07-31")
 				.And.Contain("/User/RecordSavedReports/BeachActivityPdf?from=2026-07-01&amp;to=2026-07-31")
 				.And.Contain("max=\"2026-09-15\"");

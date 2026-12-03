@@ -2429,6 +2429,18 @@
   <data name="UslaMissingField" xml:space="preserve">
     <value>Визначення {0} не має поля {1}, тому ця категорія нічого з нього не враховує.</value>
   </data>
+  <data name="UslaMissingFieldVersions" xml:space="preserve">
+    <value>Визначення {0} не має поля {1} у цих версіях: {2}. Журнали цих версій нічого не враховують для цієї категорії.</value>
+  </data>
+  <data name="UslaMixedCurrencies" xml:space="preserve">
+    <value>{0} містить суми в кількох валютах ({1}). Кожну валюту підсумовують окремо; суми в різних валютах ніколи не додаються.</value>
+  </data>
+  <data name="UslaNotes" xml:space="preserve">
+    <value>Примітки</value>
+  </data>
+  <data name="UslaScheduleUnavailable" xml:space="preserve">
+    <value>Річну статистику USLA не можна запланувати: Records вимкнено, підрозділ не має визначення щоденного журналу рятувальників, або ви не можете запускати й експортувати звіти Records. Виберіть інший звіт або поверніться й деактивуйте цей розклад.</value>
+  </data>
   <data name="UslaFooter" xml:space="preserve">
     <value>Підсумки — це завершені щоденні журнали діяльності веж і пляжів за період. Окремі звіти рахуються окремо для перевірки й не додаються до підсумків. Resgrid не надсилає ці дані до USLA: внесіть їх у систему звітності USLA або надішліть своєму відділенню.</value>
   </data>
@@ -2443,6 +2455,15 @@
   </data>
   <data name="BeachMissingField" xml:space="preserve">
     <value>Визначення {0} не має поля {1}, тому цей звіт нічого з нього не зчитує.</value>
+  </data>
+  <data name="BeachCsvNotes" xml:space="preserve">
+    <value>Примітки</value>
+  </data>
+  <data name="BeachPreviousTruncated" xml:space="preserve">
+    <value>Ті самі дати роком раніше зупинилися після {0} записів, тому дані попереднього року неповні, і зміну не показано.</value>
+  </data>
+  <data name="BeachBeachesOmitted" xml:space="preserve">
+    <value>Ще {0} пляжів враховано в підсумках, але не в списку за пляжами, який показує перші {1}.</value>
   </data>
   <data name="BeachTrendDay" xml:space="preserve">
     <value>За днями</value>
@@ -2663,6 +2684,9 @@
   <data name="BeachPeriodInvalid" xml:space="preserve">
     <value>Виберіть період не довший за {0} дн., що закінчується не пізніше сьогодні; початок має бути раніше за кінець.</value>
   </data>
+  <data name="BeachStationInvalid" xml:space="preserve">
+    <value>Запитаний пляж не є станцією підрозділу. Виберіть пляж зі списку.</value>
+  </data>
   <data name="BeachRatesHelp" xml:space="preserve">
     <value>Показники наведено на 100 000 відвідувачів — цю міру USLA використовує для порівняння пляжів. Рятування, профілактичні дії, медична допомога та утоплення тут — це підрахунки зі щоденних журналів.</value>
   </data>
@@ -2724,7 +2748,7 @@
     <value>Виклики з часом до входу у воду понад дві години</value>
   </data>
   <data name="BeachTimeNotRead" xml:space="preserve">
-    <value>Непрочитані виклики (видалені або понад ліміт 2 000)</value>
+    <value>Непрочитані виклики (видалені, недоступні вам або понад ліміт 2 000)</value>
   </data>
   <data name="BeachYearOverYear" xml:space="preserve">
     <value>Порівняння з попереднім роком</value>

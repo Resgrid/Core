@@ -105,7 +105,8 @@ body.rgcond-embedded {
 .rgcond-locations {
     display: grid;
     gap: 14px;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    /* Never wider than the container: a narrow embed gets one full-width column instead of overflowing. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
 }
 
 .rgcond-location {

@@ -19,6 +19,22 @@ namespace Resgrid.Model.Repositories
 		Task<List<PublicConditionLocation>> GetForDepartmentAsync(int departmentId);
 
 		Task<PublicConditionLocation> GetByIdForDepartmentAsync(int departmentId, int locationId);
+
+		/// <summary>
+		/// Writes only the page placement (public name, sort order, visibility), so a settings save never writes back a condition that a
+		/// member changed since the row was read. False when the row is not the department's.
+		/// </summary>
+		Task<bool> UpdatePlacementAsync(int departmentId, int locationId, string publicName, int sortOrder, bool isVisible, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Writes only the condition (level, hazards, note, when and by whom), so a condition update never writes back a placement that an
+		/// administrator changed since the row was read. False when the row is not the department's.
+		/// </summary>
+		Task<bool> UpdateConditionAsync(int departmentId, int locationId, string level, string hazards, string note, DateTime updatedOnUtc, string updatedByUserId,
+			CancellationToken cancellationToken = default);
+
+		/// <summary>Clears the level only while it is still <paramref name="level"/> (a level the board's new level set does not have).</summary>
+		Task<bool> ClearLevelAsync(int departmentId, int locationId, string level, CancellationToken cancellationToken = default);
 	}
 
 	public interface IPublicConditionNoticesRepository : IRepository<PublicConditionNotice>

@@ -195,12 +195,79 @@ namespace Resgrid.Tests.Rms
 
 			lines[0].Should().Be("USLA category,Field,Total,Individual reports");
 			lines.Should().Contain(l => l.StartsWith("Beach Attendance,", StringComparison.Ordinal) && l.Contains(",12000,"));
-			lines.Should().Contain(l => l.StartsWith("Boat - Vessel Value,", StringComparison.Ordinal) && l.Contains("25000.5"));
+			lines.Should().Contain(l => l.StartsWith("Boat - Vessel Value (USD),", StringComparison.Ordinal) && l.Contains("25000.5"), "a currency total states its denomination");
 			lines.Should().Contain(l => l.StartsWith("North Beach,1,12000,", StringComparison.Ordinal));
-			lines.Count(l => !string.IsNullOrEmpty(l)).Should().Be(1 + RecordTemplateCatalog.LifeguardUslaCountFields.Count + 2);
+			// Category header + one row per category, the beach header + one beach, then the notes header + the period.
+			lines.Count(l => !string.IsNullOrEmpty(l)).Should().Be(1 + RecordTemplateCatalog.LifeguardUslaCountFields.Count + 2 + 2);
+			lines.Should().Contain("Notes").And.Contain($"\"January 1 to December 31, {_year}\"");
 
 			var html = _service.Html(stats, new Department { Name = "Bay <Lifeguards>" }, CultureInfo.GetCultureInfo("en"));
-			html.Should().Contain("Bay &lt;Lifeguards&gt;").And.Contain("Beach Attendance").And.Contain("does not submit");
+			html.Should().Contain("Bay &lt;Lifeguards&gt;").And.Contain("Beach Attendance").And.Contain("does not submit").And.Contain("25,001 USD");
+		}
+
+		[Test]
+		public async Task Csv_carries_the_warnings_that_make_the_totals_partial()
+		{
+			await DefineAsync("tower-log", RecordTemplateCatalog.LifeguardDailyLogKey);
+			_h.Authorization.Setup(a => a.IsGroupScopedAsync(Dept)).ReturnsAsync(true);
+			_h.Authorization.Setup(a => a.GetVisibleGroupIdsAsync(Author, Dept)).ReturnsAsync(new List<int> { 11 });
+			await LogAsync($"{_year}-07-04", 11, counts: new[] { ("beach_attendance", "12000") });
+			await LogAsync($"{_year}-07-05", 11, finalize: false, counts: new[] { ("beach_attendance", "10") });
+
+			var stats = await _service.BuildAsync(Dept, Author, _year);
+			var lines = _service.ToCsv(stats, CultureInfo.InvariantCulture).TrimStart('﻿').Split(new[] { "\r\n", "\n" }, StringSplitOptions.None).ToList();
+
+			lines[0].Should().Be("USLA category,Field,Total,Individual reports", "the category table stays first");
+			var notes = lines.IndexOf("Notes");
+			notes.Should().BeGreaterThan(RecordTemplateCatalog.LifeguardUslaCountFields.Count, "the notes are their own section after the tables");
+			lines.Skip(notes).Should().Contain(l => l.Contains("stations your role covers")).And.Contain(l => l.Contains("not finalized"));
+		}
+
+		[Test]
+		public async Task A_count_field_dropped_in_a_later_definition_version_is_named_with_that_version()
+		{
+			await DefineAsync("tower-log", RecordTemplateCatalog.LifeguardDailyLogKey);
+			await LogAsync($"{_year}-07-04", 11, counts: new[] { ("preventive_actions", "40") });
+			var draft = await _h.Definitions.OpenDraftAsync(Dept, Admin, "tower-log");
+			var input = RecordDefinitionsService.ToDraftInput(draft);
+			input.Schema.FindSection("usla").Fields.RemoveAll(f => f.Key == "preventive_actions");
+			await _h.Definitions.SaveDraftAsync(Dept, Admin, "tower-log", draft.Version, draft.RowVersion, input);
+			await _h.PublishAsync("tower-log");
+			await LogAsync($"{_year}-07-05", 12, counts: new[] { ("beach_attendance", "100") });
+
+			var stats = await _service.BuildAsync(Dept, Author, _year);
+
+			stats.DailyLogs.Should().Be(2);
+			Category(stats, "preventive_actions").Total.Should().Be(40m, "the version-1 log still counts");
+			stats.MissingFields.Should().ContainSingle().Which.Should().Match<UslaMissingField>(m => m.FieldKey == "preventive_actions" && m.Versions.SequenceEqual(new[] { draft.Version }));
+			UslaStatisticsService.Warnings(stats, CultureInfo.InvariantCulture).Should().Contain(w => w.Contains("preventive_actions") && w.Contains("versions: " + draft.Version));
+		}
+
+		[Test]
+		public async Task Vessel_values_in_different_currencies_are_never_added_into_one_figure()
+		{
+			await DefineAsync("tower-log", RecordTemplateCatalog.LifeguardDailyLogKey);
+			RecordValueInput Money(string amount, string code) => new RecordValueInput { SectionKey = "usla", FieldKey = "boat_vessel_value", Value = amount, CurrencyCode = code };
+			var on = DateTime.Parse($"{_year}-07-04T18:00:00Z", CultureInfo.InvariantCulture).ToUniversalTime();
+			await RecordAsync("tower-log", on, true, Value("log", "log_date", $"{_year}-07-04"), Reference("log", "beach", "11", "group"), Money("25000", null));
+			await RecordAsync("tower-log", on, true, Value("log", "log_date", $"{_year}-07-05"), Reference("log", "beach", "11", "group"), Money("9000", "CAD"));
+
+			var stats = await _service.BuildAsync(Dept, Author, _year);
+			var vessel = Category(stats, "boat_vessel_value");
+
+			vessel.TotalsByCurrency.Should().BeEquivalentTo(new Dictionary<string, decimal> { ["USD"] = 25000m, ["CAD"] = 9000m });
+			UslaStatisticsService.Amount(vessel, false, CultureInfo.InvariantCulture).Should().Be("9,000 CAD; 25,000 USD");
+			UslaStatisticsService.Warnings(stats, CultureInfo.InvariantCulture).Should().Contain(w => w.Contains("more than one currency (CAD, USD)"));
+
+			var lines = _service.ToCsv(stats, CultureInfo.InvariantCulture).TrimStart('﻿').Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+			lines.Should().Contain("Boat - Vessel Value (CAD),Vessel value,9000,").And.Contain("Boat - Vessel Value (USD),Vessel value,25000,");
+			lines.Should().NotContain(l => l.StartsWith("Boat - Vessel Value,", StringComparison.Ordinal), "no row adds the two currencies");
+			var beachHeader = lines.First(l => l.StartsWith("Beach / station,", StringComparison.Ordinal)).Split(',').ToList();
+			var vesselColumn = beachHeader.IndexOf("Boat - Vessel Value");
+			vesselColumn.Should().BeGreaterThan(1);
+			lines.First(l => l.StartsWith("North Beach,", StringComparison.Ordinal)).Split(',')[vesselColumn].Should().BeEmpty("a beach total cannot add two currencies");
+
+			_service.Html(stats, new Department { Name = "Bay" }, CultureInfo.GetCultureInfo("en")).Should().Contain("9,000 CAD; 25,000 USD");
 		}
 
 		[Test]
@@ -226,6 +293,61 @@ namespace Resgrid.Tests.Rms
 			task.Data = ((int)ReportTypes.ErtManagement).ToString(CultureInfo.InvariantCulture);
 			Func<Task> otherReport = () => _service.BuildScheduledAsync(new ScheduledTask { ScheduledTaskId = 5, DepartmentId = Dept, UserId = Author });
 			await otherReport.Should().ThrowAsync<UnauthorizedAccessException>();
+		}
+
+		private void ScheduledSubscriber()
+		{
+			var task = new ScheduledTask { ScheduledTaskId = 5, DepartmentId = Dept, UserId = Author, Active = true, TaskType = (int)TaskTypes.ReportDelivery, Data = ((int)ReportTypes.UslaAnnualStatistics).ToString(CultureInfo.InvariantCulture) };
+			_tasks.Setup(t => t.GetScheduledTaskByIdAsync(5)).ReturnsAsync(task);
+			_h.Departments.Setup(d => d.GetDepartmentMemberAsync(Author, Dept, true)).ReturnsAsync(new DepartmentMember { DepartmentId = Dept, UserId = Author });
+			_users.Setup(u => u.GetUserById(Author, true)).Returns(new Resgrid.Model.Identity.IdentityUser { Id = Author, Email = "chief@example.com" });
+			_pdf.Setup(p => p.ConvertHtmlToPdf(It.IsAny<string>())).Returns(System.Text.Encoding.ASCII.GetBytes("%PDF-1.7 test"));
+		}
+
+		[Test]
+		public async Task A_scheduled_delivery_needs_the_export_permission_the_on_demand_pdf_needs()
+		{
+			await DefineAsync("tower-log", RecordTemplateCatalog.LifeguardDailyLogKey);
+			ScheduledSubscriber();
+			_h.Authorization.Setup(a => a.HasPermissionAsync(Author, Dept, PermissionTypes.ExportRecords)).ReturnsAsync(false);
+
+			Func<Task> mail = () => _service.BuildScheduledAsync(new ScheduledTask { ScheduledTaskId = 5, DepartmentId = Dept, UserId = Author });
+
+			await mail.Should().ThrowAsync<UnauthorizedAccessException>("the worker logs it as a skip");
+			_pdf.Verify(p => p.ConvertHtmlToPdf(It.IsAny<string>()), Times.Never);
+			(await _service.CanReceiveScheduledAsync(Dept, Author)).Should().BeFalse();
+		}
+
+		[Test]
+		public async Task A_scheduled_delivery_is_not_mailed_when_Records_goes_off_during_the_build()
+		{
+			await DefineAsync("tower-log", RecordTemplateCatalog.LifeguardDailyLogKey);
+			ScheduledSubscriber();
+			// On for the availability check, off by the time the statistics are built.
+			_cutover.SetupSequence(c => c.GetModuleStateAsync(Dept, It.IsAny<bool>()))
+				.ReturnsAsync(new RecordsModuleState { DepartmentId = Dept, FlagEnabled = true, Activated = true })
+				.ReturnsAsync(new RecordsModuleState { DepartmentId = Dept, FlagEnabled = false });
+
+			Func<Task> mail = () => _service.BuildScheduledAsync(new ScheduledTask { ScheduledTaskId = 5, DepartmentId = Dept, UserId = Author });
+
+			await mail.Should().ThrowAsync<UslaStatisticsUnavailableException>();
+			_pdf.Verify(p => p.ConvertHtmlToPdf(It.IsAny<string>()), Times.Never);
+		}
+
+		[Test]
+		public async Task Only_members_who_can_run_and_export_Record_reports_can_receive_the_scheduled_delivery()
+		{
+			(await _service.CanReceiveScheduledAsync(Dept, Author)).Should().BeFalse("no lifeguard daily log definition yet");
+			await DefineAsync("tower-log", RecordTemplateCatalog.LifeguardDailyLogKey);
+			(await _service.CanReceiveScheduledAsync(Dept, Author)).Should().BeTrue();
+			(await _service.CanReceiveScheduledAsync(Dept, null)).Should().BeFalse();
+
+			_h.Authorization.Setup(a => a.HasPermissionAsync("viewer", Dept, PermissionTypes.CreateRecord)).ReturnsAsync(false);
+			_h.Authorization.Setup(a => a.HasPermissionAsync("viewer", Dept, PermissionTypes.ManageRecordReports)).ReturnsAsync(false);
+			(await _service.CanReceiveScheduledAsync(Dept, "viewer")).Should().BeFalse("the member cannot run Record reports");
+
+			_h.Authorization.Setup(a => a.HasPermissionAsync("manager", Dept, PermissionTypes.CreateRecord)).ReturnsAsync(false);
+			(await _service.CanReceiveScheduledAsync(Dept, "manager")).Should().BeTrue("managing Record reports is enough to run them");
 		}
 
 		[TestCase(2027, 1, 15, 2026)]

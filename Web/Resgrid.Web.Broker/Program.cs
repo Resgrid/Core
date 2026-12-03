@@ -24,18 +24,28 @@ namespace Resgrid.Web.Broker
 			CreateHostBuilder(args).Build().Run();
 		}
 
-		public static IHostBuilder CreateHostBuilder(string[] args) =>
-			Host.CreateDefaultBuilder(args)
+		/// <summary>
+		/// The process's command-line arguments. Startup's own configuration pass adds them too, so a value given on the command line
+		/// (e.g. --RESGRID:DataProtectionConfig:BrokerRunsMigrations=false) wins over the config file and environment in both passes.
+		/// </summary>
+		internal static string[] CommandLineArgs { get; private set; } = Array.Empty<string>();
+
+		public static IHostBuilder CreateHostBuilder(string[] args)
+		{
+			CommandLineArgs = args ?? Array.Empty<string>();
+			return Host.CreateDefaultBuilder(args)
 				.UseServiceProviderFactory(new AutofacServiceProviderFactory())
 				.ConfigureWebHostDefaults(webBuilder =>
 				{
 					// This delegate runs immediately, inside CreateHostBuilder; ConfigureAppConfiguration callbacks only
 					// run later in Build(). Load the static configuration here so the Sentry DSN check below sees the
 					// configured value rather than the empty default (same order as Resgrid.Web and Resgrid.Web.Services).
+					// The command line comes last, as in the default host configuration it replaced.
 					var config = new ConfigurationBuilder()
 						.SetBasePath(Directory.GetCurrentDirectory())
 						.AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
 						.AddEnvironmentVariables()
+						.AddCommandLine(CommandLineArgs)
 						.Build();
 
 					ConfigProcessor.LoadAndProcessConfig(config["AppOptions:ConfigPath"]);
@@ -61,6 +71,7 @@ namespace Resgrid.Web.Broker
 						});
 					}
 				});
+		}
 
 		/// <summary>
 		/// Serves the HTTPS listener's certificate from <see cref="DataProtectionConfig.BrokerHttpsCertificatePath"/> and

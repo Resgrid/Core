@@ -322,6 +322,22 @@ namespace Resgrid.Tests.Rms
 			values["wind"].Value.Should().Be("light");
 			prefill.Provenance.Where(p => p.Source == "noaa.ndbc").Select(p => p.FieldKey).Should().BeEquivalentTo("water_temperature", "air_temperature", "wind");
 			prefill.Provenance.Where(p => p.Source == "noaa.ndbc").Should().OnlyContain(p => p.SourceId == "46025" && p.CapturedOn == observed);
+
+			// A tide-station water temperature is dated by the tide station, not by the buoy's newest row.
+			var tideTime = observed.AddMinutes(35);
+			var airTime = observed.AddMinutes(-40);
+			_marine.Setup(m => m.GetPrefillAsync(Dept, 4, It.IsAny<CancellationToken>())).ReturnsAsync(new MarineConditionsPrefill
+			{
+				DepartmentGroupId = 4, WaterTemperatureC = 20.1m, WaterTemperatureSource = MarineSourceKinds.Tides, WaterTemperatureObservedOnUtc = tideTime,
+				AirTemperatureC = 18.24m, AirTemperatureObservedOnUtc = airTime, WindSpeedMs = 4.1m, Wind = MarineWindCategories.Light, WindObservedOnUtc = observed,
+				ObservedOnUtc = observed, BuoyStationId = "46025", TideStationId = "9410840"
+			});
+
+			prefill = await _service.PrefillAsync(Dept, Me, Request(), "daily-log", 3);
+
+			prefill.Provenance.Single(p => p.FieldKey == "water_temperature").Should().Match<FieldRecordPrefillProvenance>(p => p.Source == "noaa.coops" && p.SourceId == "9410840" && p.CapturedOn == tideTime);
+			prefill.Provenance.Single(p => p.FieldKey == "air_temperature").CapturedOn.Should().Be(airTime);
+			prefill.Provenance.Single(p => p.FieldKey == "wind").CapturedOn.Should().Be(observed);
 		}
 
 		[Test]

@@ -17,7 +17,8 @@ namespace Resgrid.Repositories.DataRepository
 	/// People Counts (M0437): areas through the generic repository; readings (key area + minute) and hourly rows (key area + hour) by
 	/// dialect-specific upserts. SQL Server updates under UPDLOCK/SERIALIZABLE and inserts when nothing matched; PostgreSQL uses
 	/// INSERT ... ON CONFLICT. Optional values are left out of the SQL rather than tested with "@p IS NULL" (untyped null parameters
-	/// fail on PostgreSQL).
+	/// fail on PostgreSQL). Hour recomputes and the area delete run in a transaction that locks the area row first; settings saves
+	/// write the settings columns only, never the newest count.
 	/// </summary>
 	public class PeopleCountsRepository : RmsRepositoryBase<PeopleCountArea>, IPeopleCountsRepository
 	{
@@ -34,18 +35,96 @@ namespace Resgrid.Repositories.DataRepository
 
 		private static DateTime Utc(DateTime value) => DateTime.SpecifyKind(value, DateTimeKind.Utc);
 
+		private static PeopleCountArea AsUtc(PeopleCountArea area)
+		{
+			if (area == null) return null;
+			area.LastReadingOn = area.LastReadingOn.HasValue ? Utc(area.LastReadingOn.Value) : null;
+			area.LastOccupancyOn = area.LastOccupancyOn.HasValue ? Utc(area.LastOccupancyOn.Value) : null;
+			area.AlertLevelChangedOn = area.AlertLevelChangedOn.HasValue ? Utc(area.AlertLevelChangedOn.Value) : null;
+			return area;
+		}
+
+		/// <summary>
+		/// Runs <paramref name="work"/> in the caller's transaction, or in one of its own that commits only when the work completes and
+		/// rolls back when it throws.
+		/// </summary>
+		private async Task<TResult> InTransactionAsync<TResult>(Func<Task<TResult>> work, CancellationToken cancellationToken)
+		{
+			var owns = UnitOfWork.Transaction == null;
+			await UnitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+			try
+			{
+				var result = await work();
+				if (owns) UnitOfWork.CommitChanges();
+				return result;
+			}
+			catch
+			{
+				if (owns) UnitOfWork.DiscardChanges();
+				throw;
+			}
+		}
+
+		/// <summary>
+		/// Locks the area row for the rest of the transaction (a write that changes nothing; it takes the row lock on both engines). Hour
+		/// recomputes and the area delete take it first, so they run one at a time per area and in the same lock order. False when the
+		/// area is gone.
+		/// </summary>
+		private async Task<bool> LockAreaAsync(int departmentId, int areaId, CancellationToken cancellationToken) =>
+			await ExecuteAsync($"UPDATE {Tbl("PeopleCountAreas")} SET {Col("AlertLevel")} = {Col("AlertLevel")} " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("PeopleCountAreaId")} = {P}AreaId",
+				new { DepartmentId = departmentId, AreaId = areaId }, cancellationToken) == 1;
+
 		public async Task<List<PeopleCountArea>> GetAreasForDepartmentAsync(int departmentId)
 		{
 			var areas = (await QueryAsync<PeopleCountArea>(
 				$"SELECT * FROM {Tbl("PeopleCountAreas")} WHERE {Col("DepartmentId")} = {P}DepartmentId ORDER BY {Col("SortOrder")}, {Col("Name")}",
 				new { DepartmentId = departmentId })).ToList();
 			foreach (var area in areas)
-			{
-				area.LastReadingOn = area.LastReadingOn.HasValue ? Utc(area.LastReadingOn.Value) : null;
-				area.LastOccupancyOn = area.LastOccupancyOn.HasValue ? Utc(area.LastOccupancyOn.Value) : null;
-				area.AlertLevelChangedOn = area.AlertLevelChangedOn.HasValue ? Utc(area.AlertLevelChangedOn.Value) : null;
-			}
+				AsUtc(area);
 			return areas;
+		}
+
+		public async Task<PeopleCountArea> GetAreaAsync(int departmentId, int areaId, CancellationToken cancellationToken = default) =>
+			AsUtc(await QueryFirstOrDefaultAsync<PeopleCountArea>(
+				$"SELECT * FROM {Tbl("PeopleCountAreas")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("PeopleCountAreaId")} = {P}AreaId",
+				new { DepartmentId = departmentId, AreaId = areaId }, cancellationToken));
+
+		public Task<int?> UpdateAreaSettingsAsync(PeopleCountArea area, CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("AreaId", area.PeopleCountAreaId);
+			parameters.Add("DepartmentId", area.DepartmentId);
+			parameters.Add("Name", area.Name, DbType.String);
+			parameters.Add("Code", area.Code, DbType.AnsiString);
+			parameters.Add("DepartmentGroupId", area.DepartmentGroupId, DbType.Int32);
+			parameters.Add("Capacity", area.Capacity, DbType.Int32);
+			parameters.Add("WarningPercent", area.WarningPercent);
+			parameters.Add("SortOrder", area.SortOrder);
+			parameters.Add("IsActive", area.IsActive);
+			AddTimestamp(parameters, "UpdatedOn", area.UpdatedOn);
+			parameters.Add("UpdatedByUserId", area.UpdatedByUserId, DbType.String);
+
+			// The level comes from the occupancy stored when this statement runs, not from the copy the edit screen loaded. Without a
+			// capacity there are no levels; the capacity is known here, so the SQL never tests a parameter for null.
+			string level;
+			if (area.Capacity.HasValue && area.Capacity.Value > 0)
+			{
+				parameters.Add("NearlyFullAt", PeopleCountMath.NearlyFullAt(area.Capacity.Value, area.WarningPercent));
+				level = $"CASE WHEN {Col("LastOccupancy")} IS NULL THEN {(int)PeopleCountLevels.Normal} " +
+					$"WHEN {Col("LastOccupancy")} >= {P}Capacity THEN {(int)PeopleCountLevels.Full} " +
+					$"WHEN {Col("LastOccupancy")} >= {P}NearlyFullAt THEN {(int)PeopleCountLevels.NearlyFull} ELSE {(int)PeopleCountLevels.Normal} END";
+			}
+			else
+				level = ((int)PeopleCountLevels.Normal).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+			var sets = $"{Col("Name")} = {P}Name, {Col("Code")} = {P}Code, {Col("DepartmentGroupId")} = {P}DepartmentGroupId, {Col("Capacity")} = {P}Capacity, " +
+				$"{Col("WarningPercent")} = {P}WarningPercent, {Col("SortOrder")} = {P}SortOrder, {Col("IsActive")} = {P}IsActive, {Col("UpdatedOn")} = {P}UpdatedOn, " +
+				$"{Col("UpdatedByUserId")} = {P}UpdatedByUserId, {Col("AlertLevel")} = {level}";
+			var where = $"WHERE {Col("PeopleCountAreaId")} = {P}AreaId AND {Col("DepartmentId")} = {P}DepartmentId";
+			return ScalarAsync<int?>(IsPostgres
+				? $"UPDATE {Tbl("PeopleCountAreas")} SET {sets} {where} RETURNING {Col("AlertLevel")}"
+				: $"UPDATE {Tbl("PeopleCountAreas")} SET {sets} OUTPUT inserted.{Col("AlertLevel")} {where}", parameters, cancellationToken);
 		}
 
 		public async Task UpsertReadingAsync(PeopleCountReading reading, CancellationToken cancellationToken = default)
@@ -111,7 +190,20 @@ namespace Resgrid.Repositories.DataRepository
 			return rows;
 		}
 
-		public async Task UpsertHourAsync(PeopleCountHour hour, CancellationToken cancellationToken = default)
+		public Task RecomputeHourAsync(int departmentId, int areaId, DateTime hourStartUtc, Func<List<PeopleCountReading>, PeopleCountHour> build,
+			CancellationToken cancellationToken = default) =>
+			InTransactionAsync(async () =>
+			{
+				// The read and the write happen under the area's lock: a recompute that waited here reads every reading committed before
+				// the one ahead of it finished, so the row written last always covers every stored reading of the hour.
+				if (!await LockAreaAsync(departmentId, areaId, cancellationToken))
+					return false;
+				var readings = await GetReadingsAsync(areaId, hourStartUtc, hourStartUtc.AddHours(1), cancellationToken);
+				await UpsertHourAsync(build(readings), cancellationToken);
+				return true;
+			}, cancellationToken);
+
+		private async Task UpsertHourAsync(PeopleCountHour hour, CancellationToken cancellationToken)
 		{
 			var parameters = new DynamicParameters();
 			parameters.Add("AreaId", hour.PeopleCountAreaId);
@@ -182,16 +274,20 @@ namespace Resgrid.Repositories.DataRepository
 			return ExecuteAsync($"UPDATE {Tbl("PeopleCountAreas")} SET {sets} WHERE {Col("PeopleCountAreaId")} = {P}AreaId", parameters, cancellationToken);
 		}
 
-		public async Task<bool> TrySetAlertLevelAsync(int areaId, int expected, int next, DateTime changedOnUtc, CancellationToken cancellationToken = default)
+		public async Task<bool> TrySetAlertLevelAsync(int areaId, int expected, int next, DateTime changedOnUtc, DateTime occupancyOnUtc, int occupancy,
+			CancellationToken cancellationToken = default)
 		{
 			var parameters = new DynamicParameters();
 			parameters.Add("AreaId", areaId);
 			parameters.Add("Expected", expected);
 			parameters.Add("Next", next);
 			AddTimestamp(parameters, "On", changedOnUtc);
+			AddTimestamp(parameters, "OccupancyOn", occupancyOnUtc);
+			parameters.Add("Occupancy", occupancy);
 			return await ExecuteAsync(
 				$"UPDATE {Tbl("PeopleCountAreas")} SET {Col("AlertLevel")} = {P}Next, {Col("AlertLevelChangedOn")} = {P}On " +
-				$"WHERE {Col("PeopleCountAreaId")} = {P}AreaId AND {Col("AlertLevel")} = {P}Expected", parameters, cancellationToken) == 1;
+				$"WHERE {Col("PeopleCountAreaId")} = {P}AreaId AND {Col("AlertLevel")} = {P}Expected " +
+				$"AND {Col("LastOccupancyOn")} = {P}OccupancyOn AND {Col("LastOccupancy")} = {P}Occupancy", parameters, cancellationToken) == 1;
 		}
 
 		public Task<int> DeleteReadingsBeforeAsync(int departmentId, DateTime cutoffUtc, CancellationToken cancellationToken = default)
@@ -203,13 +299,19 @@ namespace Resgrid.Repositories.DataRepository
 				parameters, cancellationToken);
 		}
 
-		public async Task DeleteAreaDataAsync(int departmentId, int areaId, CancellationToken cancellationToken = default)
-		{
-			var parameters = new { DepartmentId = departmentId, AreaId = areaId };
-			await ExecuteAsync($"DELETE FROM {Tbl("PeopleCountReadings")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("PeopleCountAreaId")} = {P}AreaId",
-				parameters, cancellationToken);
-			await ExecuteAsync($"DELETE FROM {Tbl("PeopleCountHours")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("PeopleCountAreaId")} = {P}AreaId",
-				parameters, cancellationToken);
-		}
+		public Task<bool> DeleteAreaAsync(int departmentId, int areaId, CancellationToken cancellationToken = default) =>
+			InTransactionAsync(async () =>
+			{
+				// The area's lock first, as an hour recompute takes it, so the two never wait on each other in opposite order.
+				if (!await LockAreaAsync(departmentId, areaId, cancellationToken))
+					return false;
+				var parameters = new { DepartmentId = departmentId, AreaId = areaId };
+				await ExecuteAsync($"DELETE FROM {Tbl("PeopleCountReadings")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("PeopleCountAreaId")} = {P}AreaId",
+					parameters, cancellationToken);
+				await ExecuteAsync($"DELETE FROM {Tbl("PeopleCountHours")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("PeopleCountAreaId")} = {P}AreaId",
+					parameters, cancellationToken);
+				return await ExecuteAsync($"DELETE FROM {Tbl("PeopleCountAreas")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("PeopleCountAreaId")} = {P}AreaId",
+					parameters, cancellationToken) == 1;
+			}, cancellationToken);
 	}
 }

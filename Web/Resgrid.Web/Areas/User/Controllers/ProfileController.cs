@@ -138,7 +138,23 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		#region Reporting
-		private static string ChecklistReportName(ReportTypes type) => (int)type >= 6 && (int)type <= 13 ? Resgrid.Services.InventoryReportDocuments.Title((Resgrid.Model.Inventories.InventoryReportKind)((int)type - 6)) : type == ReportTypes.ChecklistCompliance ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistComplianceReport") : type == ReportTypes.ChecklistMissed ? Resgrid.Services.ChecklistReportDocuments.Text("ChecklistMissedReport") : type == ReportTypes.CertificationCompliance ? "Certification Compliance" : type == ReportTypes.ErtManagement ? Resgrid.Services.FireProtectionService.Localized("MrTitle", System.Globalization.CultureInfo.CurrentUICulture) : type == ReportTypes.DepartmentTaskCompletion ? Resgrid.Services.DepartmentTasksService.Localized("CompletionReport", "Task completion and overdue", System.Globalization.CultureInfo.CurrentUICulture) : type == ReportTypes.UslaAnnualStatistics ? Resgrid.Services.Records.UslaStatisticsService.Localized("UslaTitle", "USLA annual statistics", System.Globalization.CultureInfo.CurrentUICulture) : type.ToString();
+		private static string ChecklistReportName(ReportTypes type)
+		{
+			// The eight inventory reports (6-13) share one title source.
+			if ((int)type >= 6 && (int)type <= 13)
+				return Resgrid.Services.InventoryReportDocuments.Title((Resgrid.Model.Inventories.InventoryReportKind)((int)type - 6));
+			var culture = System.Globalization.CultureInfo.CurrentUICulture;
+			return type switch
+			{
+				ReportTypes.ChecklistCompliance => Resgrid.Services.ChecklistReportDocuments.Text("ChecklistComplianceReport"),
+				ReportTypes.ChecklistMissed => Resgrid.Services.ChecklistReportDocuments.Text("ChecklistMissedReport"),
+				ReportTypes.CertificationCompliance => "Certification Compliance",
+				ReportTypes.ErtManagement => Resgrid.Services.FireProtectionService.Localized("MrTitle", culture),
+				ReportTypes.DepartmentTaskCompletion => Resgrid.Services.DepartmentTasksService.Localized("CompletionReport", "Task completion and overdue", culture),
+				ReportTypes.UslaAnnualStatistics => Resgrid.Services.Records.UslaStatisticsService.Localized("UslaTitle", "USLA annual statistics", culture),
+				_ => type.ToString()
+			};
+		}
 		private async Task<SelectList> ChecklistReportTypesAsync(ReportTypes selected)
 		{
 			var businessOperationsEnabled = await _businessOperationsAccess.IsEnabledAsync(DepartmentId);
@@ -164,14 +180,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 			catch (Exception ex) { Logging.LogException(ex, "The Tasks report access could not be read for the report schedule picker."); return false; }
 		}
 
-		/// <summary>Lifeguard use case G4: the USLA statistics are offered when the department has a lifeguard daily log definition. Delivery re-checks
-		/// availability and the subscriber's permission to run Record reports on every run.</summary>
+		/// <summary>Lifeguard use case G4: the USLA statistics are offered when the department has a lifeguard daily log definition and the member
+		/// may run Record reports and export Records (the delivery mails a PDF). Delivery re-checks the same on every run.</summary>
 		private async Task<bool> CanScheduleUslaReportAsync()
 		{
 			if (_uslaStatistics == null) return false;
-			try { return await _uslaStatistics.IsAvailableAsync(DepartmentId); }
-			catch (Exception ex) { Logging.LogException(ex, "USLA statistics availability could not be read for the report schedule picker."); return false; }
+			try { return await _uslaStatistics.CanReceiveScheduledAsync(DepartmentId, UserId); }
+			catch (Exception ex) { Logging.LogException(ex, "USLA statistics eligibility could not be read for the report schedule picker."); return false; }
 		}
+
+		/// <summary>Why a USLA schedule cannot be saved; the form keeps the selection so the member can pick another report or go back and deactivate.</summary>
+		private static string UslaScheduleUnavailableMessage() => Resgrid.Services.Records.UslaStatisticsService.Localized("UslaScheduleUnavailable",
+			"The USLA annual statistics cannot be scheduled: Records is off, the department has no lifeguard daily log definition, or you may not run and export Record reports. Choose another report, or go back and deactivate this schedule.",
+			System.Globalization.CultureInfo.CurrentUICulture);
 
 		[HttpGet]
 		[Authorize(Policy = ResgridResources.Profile_View)]
@@ -264,7 +285,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (model.ReportType == ReportTypes.DepartmentTaskCompletion && !await CanScheduleTaskReportAsync())
 				return NotFound();
 			if (model.ReportType == ReportTypes.UslaAnnualStatistics && !await CanScheduleUslaReportAsync())
-				return NotFound();
+				ModelState.AddModelError("", UslaScheduleUnavailableMessage());
 			model.ReportTypes = await ChecklistReportTypesAsync(model.ReportType);
 
 			if (!model.SpecificDatetime)
@@ -358,6 +379,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var model = new EditScheduledReportView();
 			model.ReportType = (ReportTypes)int.Parse(schedule.Data);
 			model.ReportTypes = await ChecklistReportTypesAsync(model.ReportType);
+			// The saved USLA selection stays (the form must not swap the report type silently); say up front why it cannot be saved as is.
+			if (model.ReportType == ReportTypes.UslaAnnualStatistics && !await CanScheduleUslaReportAsync())
+				ModelState.AddModelError("", UslaScheduleUnavailableMessage());
 			if (schedule.ScheduleType == (int)ScheduleTypes.SpecifcDateTime)
 			{
 				model.SpecificDatetime = true;
@@ -391,7 +415,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (model.ReportType == ReportTypes.DepartmentTaskCompletion && !await CanScheduleTaskReportAsync())
 				return NotFound();
 			if (model.ReportType == ReportTypes.UslaAnnualStatistics && !await CanScheduleUslaReportAsync())
-				return NotFound();
+				ModelState.AddModelError("", UslaScheduleUnavailableMessage());
 			model.ReportTypes = await ChecklistReportTypesAsync(model.ReportType);
 
 
@@ -480,6 +504,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var task = await _scheduledTasksService.GetScheduledTaskByIdAsync(scheduleId);
 			if (task == null || task.DepartmentId != DepartmentId || task.UserId != UserId || task.TaskType != (int)TaskTypes.ReportDelivery) return NotFound();
 			if (task.Data == ((int)ReportTypes.Certifications).ToString() && await _businessOperationsAccess.IsEnabledAsync(DepartmentId))
+				return NotFound();
+			// Reactivating a USLA schedule is subscribing again: the same eligibility as creating one (delivery still re-checks every run).
+			if (task.Data == ((int)ReportTypes.UslaAnnualStatistics).ToString() && !await CanScheduleUslaReportAsync())
 				return NotFound();
 			await _scheduledTasksService.EnableScheduledTaskByIdAsync(scheduleId, cancellationToken);
 			return new EmptyResult();

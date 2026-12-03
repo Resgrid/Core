@@ -277,7 +277,9 @@ namespace Resgrid.Tests.Web.User
 
 				// A partial view does not render @section Scripts: check the fill script is there and fills blank fields only.
 				var script = await File.ReadAllTextAsync(Path.Combine(root.FullName, "Web", "Resgrid.Web", "wwwroot", "js", "record-marine-fill.js"));
-				script.Should().Contain(".rms-marine-fill-button").And.Contain("input.val() !== ''").And.Contain("data-need-station");
+				script.Should().Contain(".rms-marine-fill-button").And.Contain("input.val() !== ''").And.Contain("data-need-station")
+					.And.Contain("if (stationId(form) !== group) { result.text(''); return; }", "readings of a station the user changed away from are not applied")
+					.And.Contain("if (item.unit && (!unit.length", "a value whose unit the form cannot show is skipped before the number is set");
 			}
 			finally { ClaimsAuthorizationHelper._httpContextAccessor = previous; await app.StopAsync(); }
 		}

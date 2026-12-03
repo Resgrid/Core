@@ -2429,6 +2429,18 @@
   <data name="UslaMissingField" xml:space="preserve">
     <value>Definitionen {0} saknar fältet {1}, så den kategorin räknar inget från den.</value>
   </data>
+  <data name="UslaMissingFieldVersions" xml:space="preserve">
+    <value>Definitionen {0} saknar fältet {1} i dessa versioner: {2}. Loggar på dem räknar inget för den kategorin.</value>
+  </data>
+  <data name="UslaMixedCurrencies" xml:space="preserve">
+    <value>{0} har belopp i mer än en valuta ({1}). Varje valuta summeras för sig; belopp i olika valutor läggs aldrig ihop.</value>
+  </data>
+  <data name="UslaNotes" xml:space="preserve">
+    <value>Anteckningar</value>
+  </data>
+  <data name="UslaScheduleUnavailable" xml:space="preserve">
+    <value>Årsstatistiken för USLA kan inte schemaläggas: Records är avstängt, avdelningen har ingen definition för livräddarnas dagliga logg, eller så får du inte köra och exportera Records-rapporter. Välj en annan rapport, eller gå tillbaka och inaktivera det här schemat.</value>
+  </data>
   <data name="UslaFooter" xml:space="preserve">
     <value>Summorna är periodens slutförda dagliga aktivitetsloggar för torn och stränder. Enskilda rapporter räknas separat som kontroll och läggs inte till summorna. Resgrid skickar inte dessa siffror till USLA: ange dem i USLA:s rapporteringssystem eller skicka dem till din avdelning.</value>
   </data>
@@ -2443,6 +2455,15 @@
   </data>
   <data name="BeachMissingField" xml:space="preserve">
     <value>Definitionen {0} saknar fältet {1}, så den här rapporten läser inget från den.</value>
+  </data>
+  <data name="BeachCsvNotes" xml:space="preserve">
+    <value>Anmärkningar</value>
+  </data>
+  <data name="BeachPreviousTruncated" xml:space="preserve">
+    <value>Samma datum ett år tidigare stoppade efter {0} poster, så siffrorna för året innan är ofullständiga och ingen förändring visas.</value>
+  </data>
+  <data name="BeachBeachesOmitted" xml:space="preserve">
+    <value>{0} stränder till ingår i summorna men inte i listan per strand, som visar de första {1}.</value>
   </data>
   <data name="BeachTrendDay" xml:space="preserve">
     <value>Per dag</value>
@@ -2663,6 +2684,9 @@
   <data name="BeachPeriodInvalid" xml:space="preserve">
     <value>Välj en period på högst {0} dagar som slutar i dag eller tidigare, med början före slutet.</value>
   </data>
+  <data name="BeachStationInvalid" xml:space="preserve">
+    <value>Den begärda stranden är inte en av avdelningens stationer. Välj en strand i listan.</value>
+  </data>
   <data name="BeachRatesHelp" xml:space="preserve">
     <value>Kvoterna anges per 100 000 besökare, det mått som USLA använder för att jämföra stränder. Räddningar, förebyggande åtgärder, sjukvårdsinsatser och drunkningar är här antalen från de dagliga loggarna.</value>
   </data>
@@ -2724,7 +2748,7 @@
     <value>Larm med över två timmar till vatten</value>
   </data>
   <data name="BeachTimeNotRead" xml:space="preserve">
-    <value>Larm som inte lästes (borttagna eller över gränsen 2 000)</value>
+    <value>Larm som inte lästes (borttagna, inte synliga för dig eller över gränsen 2 000)</value>
   </data>
   <data name="BeachYearOverYear" xml:space="preserve">
     <value>Jämfört med ett år tidigare</value>

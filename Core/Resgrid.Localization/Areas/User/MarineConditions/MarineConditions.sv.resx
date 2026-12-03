@@ -209,7 +209,7 @@
     <value>Bojstation: en NDBC-boj eller kuststation (fem tecken, till exempel 46025) för vattentemperatur, vågor, vind och lufttemperatur.</value>
   </data>
   <data name="SourcesHelpTide" xml:space="preserve">
-    <value>Tidvattenstation: en NOAA CO-OPS-station (sju siffror, till exempel 9410840) för hög- och lågvatten, och för vattentemperatur när det inte finns någon boj.</value>
+    <value>Tidvattenstation: en NOAA CO-OPS-station (sju bokstäver eller siffror, till exempel 9410840) för hög- och lågvatten, och för vattentemperatur när det inte finns någon boj.</value>
   </data>
   <data name="SourcesHelpSurf" xml:space="preserve">
     <value>Bränningszon: National Weather Services prognoskontor (tre bokstäver, till exempel LOX) och zonen i dess prognos för bränningszonen (till exempel CAZ364) för risk för ripströmmar och bränningens höjd.</value>
@@ -278,7 +278,7 @@
     <value>Ett bojstations-ID består av fem bokstäver eller siffror (till exempel 46025).</value>
   </data>
   <data name="Error.tide" xml:space="preserve">
-    <value>Ett tidvattenstations-ID består av sju siffror (till exempel 9410840).</value>
+    <value>Ett tidvattenstations-ID består av sju bokstäver eller siffror (till exempel 9410840).</value>
   </data>
   <data name="Error.office" xml:space="preserve">
     <value>Ett prognoskontor anges med tre bokstäver (till exempel LOX).</value>

@@ -209,7 +209,7 @@
     <value>Stazione boa: una boa o stazione costiera NDBC (cinque caratteri, ad esempio 46025) per temperatura dell'acqua, onde, vento e temperatura dell'aria.</value>
   </data>
   <data name="SourcesHelpTide" xml:space="preserve">
-    <value>Stazione mareografica: una stazione NOAA CO-OPS (sette cifre, ad esempio 9410840) per alta e bassa marea e per la temperatura dell'acqua quando non c'è una boa.</value>
+    <value>Stazione mareografica: una stazione NOAA CO-OPS (sette lettere o cifre, ad esempio 9410840) per alta e bassa marea e per la temperatura dell'acqua quando non c'è una boa.</value>
   </data>
   <data name="SourcesHelpSurf" xml:space="preserve">
     <value>Zona dei frangenti: l'ufficio previsioni del National Weather Service (tre lettere, ad esempio LOX) e la zona della sua previsione per la zona dei frangenti (ad esempio CAZ364), per il rischio di correnti di risacca e l'altezza dei frangenti.</value>
@@ -278,7 +278,7 @@
     <value>L'ID di una stazione boa è composto da cinque lettere o cifre (ad esempio 46025).</value>
   </data>
   <data name="Error.tide" xml:space="preserve">
-    <value>L'ID di una stazione mareografica è composto da sette cifre (ad esempio 9410840).</value>
+    <value>L'ID di una stazione mareografica è composto da sette lettere o cifre (ad esempio 9410840).</value>
   </data>
   <data name="Error.office" xml:space="preserve">
     <value>Un ufficio previsioni è indicato da tre lettere (ad esempio LOX).</value>

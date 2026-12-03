@@ -119,12 +119,20 @@ namespace Resgrid.Services
 			area.IsActive = input.IsActive;
 			area.UpdatedOn = UtcNow;
 			area.UpdatedByUserId = userId;
-			// A new capacity or threshold re-reads the level from the newest count, quietly: an alert is for a count crossing a line, not a line moving.
-			area.AlertLevel = (int)(area.Capacity.HasValue && area.LastOccupancy.HasValue
-				? PeopleCountMath.Level(area.LastOccupancy.Value, area.Capacity, area.WarningPercent) : PeopleCountLevels.Normal);
 
-			if (area.PeopleCountAreaId == 0) await _repository.InsertAsync(area, cancellationToken);
-			else await _repository.UpdateAsync(area, cancellationToken);
+			if (area.PeopleCountAreaId == 0)
+			{
+				area.AlertLevel = (int)PeopleCountLevels.Normal;
+				await _repository.InsertAsync(area, cancellationToken);
+			}
+			else
+			{
+				// Settings only: a count stored while the form was open keeps its occupancy, and the level is read again from the newest
+				// stored count at the write, quietly (an alert is for a count crossing a line, not a line moving).
+				var level = await _repository.UpdateAreaSettingsAsync(area, cancellationToken);
+				if (!level.HasValue) return new PeopleCountSaveResult { Error = "ErrorNotFound" };
+				area.AlertLevel = level.Value;
+			}
 			await _cache.RemoveAsync(MenuCacheKey(departmentId));
 			return new PeopleCountSaveResult { Area = area };
 		}
@@ -133,8 +141,9 @@ namespace Resgrid.Services
 		{
 			var area = (await GetAreasAsync(departmentId)).FirstOrDefault(a => a.PeopleCountAreaId == areaId);
 			if (area == null) return new PeopleCountSaveResult { Error = "ErrorNotFound" };
-			await _repository.DeleteAreaDataAsync(departmentId, areaId, cancellationToken);
-			await _repository.DeleteAsync(area, cancellationToken);
+			// The area, its readings and its hours go together or not at all.
+			if (!await _repository.DeleteAreaAsync(departmentId, areaId, cancellationToken))
+				return new PeopleCountSaveResult { Error = "ErrorNotFound" };
 			await _cache.RemoveAsync(MenuCacheKey(departmentId));
 			return new PeopleCountSaveResult { Area = area };
 		}
@@ -257,44 +266,38 @@ namespace Resgrid.Services
 			foreach (var reading in readings.Values)
 				await _repository.UpsertReadingAsync(reading, cancellationToken);
 
+			// Each touched hour is rebuilt from all of its stored readings, one recompute per area at a time (see RecomputeHourAsync).
 			foreach (var touched in readings.Values.Select(r => (r.PeopleCountAreaId, Hour: PeopleCountMath.ToHour(r.ObservedOn))).Distinct())
-			{
-				var hourReadings = await _repository.GetReadingsAsync(touched.PeopleCountAreaId, touched.Hour, touched.Hour.AddHours(1), cancellationToken);
-				await _repository.UpsertHourAsync(PeopleCountMath.Hour(departmentId, touched.PeopleCountAreaId, touched.Hour, hourReadings, now), cancellationToken);
-			}
+				await _repository.RecomputeHourAsync(departmentId, touched.PeopleCountAreaId, touched.Hour,
+					hourReadings => PeopleCountMath.Hour(departmentId, touched.PeopleCountAreaId, touched.Hour, hourReadings, now), cancellationToken);
 
-			var byCode = areas.Values.ToDictionary(a => a.PeopleCountAreaId);
+			Dictionary<int, string> stationNames = null;
+			var loaded = areas.Values.ToDictionary(a => a.PeopleCountAreaId);
 			foreach (var group in readings.Values.GroupBy(r => r.PeopleCountAreaId))
 			{
-				var area = byCode[group.Key];
 				var newest = group.OrderByDescending(r => r.ObservedOn).First();
-				await _repository.UpdateLatestAsync(area.PeopleCountAreaId, newest.ObservedOn, null, cancellationToken);
+				await _repository.UpdateLatestAsync(group.Key, newest.ObservedOn, null, cancellationToken);
 				var newestOccupancy = group.Where(r => r.Occupancy.HasValue).OrderByDescending(r => r.ObservedOn).FirstOrDefault();
 				if (newestOccupancy == null) continue;
-				await _repository.UpdateLatestAsync(area.PeopleCountAreaId, newestOccupancy.ObservedOn, newestOccupancy.Occupancy, cancellationToken);
+				await _repository.UpdateLatestAsync(group.Key, newestOccupancy.ObservedOn, newestOccupancy.Occupancy, cancellationToken);
 
-				// Only the area's newest, fresh occupancy count moves its level; a late count from the past never alerts.
-				if (!area.Capacity.HasValue || newestOccupancy.ObservedOn < now.AddMinutes(-PeopleCountFormat.FreshMinutes)
-					|| (area.LastOccupancyOn.HasValue && newestOccupancy.ObservedOn < area.LastOccupancyOn.Value))
+				// A late count from the past never alerts, and an area without a capacity has no levels (a capacity set meanwhile re-levels
+				// the area on its own save).
+				if (!loaded[group.Key].Capacity.HasValue || newestOccupancy.ObservedOn < now.AddMinutes(-PeopleCountFormat.FreshMinutes))
 					continue;
-				var current = (PeopleCountLevels)area.AlertLevel;
-				var next = PeopleCountMath.NextLevel(current, newestOccupancy.Occupancy.Value, area.Capacity, area.WarningPercent);
-				if (next == current || !await _repository.TrySetAlertLevelAsync(area.PeopleCountAreaId, (int)current, (int)next, now, cancellationToken))
-					continue;
-				area.AlertLevel = (int)next;
+				var crossing = await MoveLevelAsync(departmentId, group.Key, newestOccupancy.ObservedOn, newestOccupancy.Occupancy.Value, now, cancellationToken);
+				if (crossing == null) continue;
 
-				PeopleCountWorkflowChanges? change = next == PeopleCountLevels.Full ? PeopleCountWorkflowChanges.Full
-					: next == PeopleCountLevels.NearlyFull && current == PeopleCountLevels.Normal ? PeopleCountWorkflowChanges.NearlyFull
-					: next == PeopleCountLevels.Normal ? PeopleCountWorkflowChanges.BackToNormal : (PeopleCountWorkflowChanges?)null;
-				if (change == null) continue;
-
+				var (area, change) = crossing.Value;
 				string stationName = null;
 				if (area.DepartmentGroupId.HasValue)
-					stationName = ((await _groups.GetAllGroupsForDepartmentAsync(departmentId)) ?? new List<DepartmentGroup>())
-						.FirstOrDefault(g => g != null && g.DepartmentGroupId == area.DepartmentGroupId.Value)?.Name;
+				{
+					stationNames ??= await StationNamesForEventAsync(departmentId);
+					stationNames.TryGetValue(area.DepartmentGroupId.Value, out stationName);
+				}
 				ContentWorkflowContext.Publish(_events, new PeopleCountWorkflowEvent
 				{
-					DepartmentId = departmentId, Change = change.Value, AreaId = area.PeopleCountAreaId, AreaName = area.Name, AreaCode = area.Code,
+					DepartmentId = departmentId, Change = change, AreaId = area.PeopleCountAreaId, AreaName = area.Name, AreaCode = area.Code,
 					StationGroupId = area.DepartmentGroupId ?? 0, StationName = stationName, Occupancy = newestOccupancy.Occupancy.Value, Capacity = area.Capacity.Value,
 					WarningPercent = area.WarningPercent, PercentOfCapacity = Math.Round(newestOccupancy.Occupancy.Value * 100m / area.Capacity.Value, 1),
 					CountedOn = newestOccupancy.ObservedOn, OccurredOn = now
@@ -305,10 +308,63 @@ namespace Resgrid.Services
 			return result;
 		}
 
+		/// <summary>How many times a level change is tried again after the area moved under it (another count, a settings save).</summary>
+		private const int LevelAttempts = 3;
+
+		/// <summary>
+		/// Moves the area's level for the count <paramref name="occupancy"/> at <paramref name="observedOn"/>, from the area as stored now
+		/// (its level, capacity and threshold, not the copy this request loaded). Only while that count is still the area's newest: a newer
+		/// count, or a replacement in the same minute, decides instead in its own request. The change is written only if the level and the
+		/// newest count are still what was read, so two requests never both alert one crossing and an older count never leaves its level
+		/// beside a newer count. Returns the area and the workflow change to raise, or null when nothing is to be raised.
+		/// </summary>
+		private async Task<(PeopleCountArea Area, PeopleCountWorkflowChanges Change)?> MoveLevelAsync(int departmentId, int areaId, DateTime observedOn, int occupancy,
+			DateTime now, CancellationToken cancellationToken)
+		{
+			for (var attempt = 0; attempt < LevelAttempts; attempt++)
+			{
+				var area = await _repository.GetAreaAsync(departmentId, areaId, cancellationToken);
+				if (area == null || !area.Capacity.HasValue || area.LastOccupancyOn != observedOn || area.LastOccupancy != occupancy)
+					return null;
+				var current = (PeopleCountLevels)area.AlertLevel;
+				var next = PeopleCountMath.NextLevel(current, occupancy, area.Capacity, area.WarningPercent);
+				if (next == current)
+					return null;
+				if (!await _repository.TrySetAlertLevelAsync(areaId, (int)current, (int)next, now, observedOn, occupancy, cancellationToken))
+					continue;
+				area.AlertLevel = (int)next;
+
+				PeopleCountWorkflowChanges? change = next == PeopleCountLevels.Full ? PeopleCountWorkflowChanges.Full
+					: next == PeopleCountLevels.NearlyFull && current == PeopleCountLevels.Normal ? PeopleCountWorkflowChanges.NearlyFull
+					: next == PeopleCountLevels.Normal ? PeopleCountWorkflowChanges.BackToNormal : (PeopleCountWorkflowChanges?)null;
+				return change.HasValue ? (area, change.Value) : null;
+			}
+			return null;
+		}
+
+		/// <summary>Station names for a workflow event; a failed lookup leaves the name out rather than losing an event whose level is already stored.</summary>
+		private async Task<Dictionary<int, string>> StationNamesForEventAsync(int departmentId)
+		{
+			try
+			{
+				return await GroupNamesAsync(departmentId);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "People counts: station names could not be read for a capacity alert.");
+				return new Dictionary<int, string>();
+			}
+		}
+
+		/// <summary>After a failed prune, the next one is tried this much later rather than the next day.</summary>
+		private static readonly TimeSpan PruneRetry = TimeSpan.FromMinutes(10);
+
 		/// <summary>Deletes readings past retention, at most once a day per department (the hourly rows built from them stay).</summary>
 		private async Task PruneAsync(int departmentId, DateTime now, CancellationToken cancellationToken)
 		{
 			if (PruneMarks.TryGetValue(departmentId, out var last) && now - last < TimeSpan.FromDays(1)) return;
+			// The mark is taken before the delete so concurrent requests do not all prune at once; a failed delete moves it back so the
+			// next attempt comes after PruneRetry, not a day later.
 			PruneMarks[departmentId] = now;
 			try
 			{
@@ -316,6 +372,7 @@ namespace Resgrid.Services
 			}
 			catch (Exception ex)
 			{
+				PruneMarks.TryUpdate(departmentId, now - TimeSpan.FromDays(1) + PruneRetry, now);
 				Logging.LogException(ex, "People counts: old readings could not be pruned.");
 			}
 		}
@@ -443,9 +500,13 @@ namespace Resgrid.Services
 			return (today.AddDays(-29), today);
 		}
 
-		/// <summary>Running sums for one set of hours.</summary>
+		/// <summary>
+		/// Running sums for one UTC hour across the areas. <see cref="Local"/> is its department-time label: the hour repeated when the clock
+		/// falls back gives two slots with one label, kept apart so neither hour's occupancy is added to the other's.
+		/// </summary>
 		private sealed class Slot
 		{
+			public DateTime Local;
 			public decimal Occupancy;
 			public bool HasOccupancy;
 			public int Entries;
@@ -497,7 +558,7 @@ namespace Resgrid.Services
 					var local = hour.HourStart.TimeConverter(department);
 					var key = new DateTime(local.Year, local.Month, local.Day, local.Hour, 0, 0);
 					if (key.Date < from || key.Date > to) continue;
-					if (!slots.TryGetValue(key, out var slot)) slots[key] = slot = new Slot();
+					if (!slots.TryGetValue(hour.HourStart, out var slot)) slots[hour.HourStart] = slot = new Slot { Local = key };
 					var counted = false;
 					if (hour.Samples > 0 && hour.OccupancyAverage.HasValue)
 					{
@@ -524,46 +585,50 @@ namespace Resgrid.Services
 			report.Areas = report.Areas.OrderBy(a => a.StationName == null ? 1 : 0).ThenBy(a => a.StationName, StringComparer.CurrentCultureIgnoreCase)
 				.ThenBy(a => a.Area.SortOrder).ThenBy(a => a.Area.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
 
-			void AddTo(PeopleCountTotals totals, DateTime key, Slot slot)
+			void AddTo(PeopleCountTotals totals, Slot slot)
 			{
 				if (slot.HasEntries) totals.Entries = (totals.Entries ?? 0) + slot.Entries;
 				if (slot.HasExits) totals.Exits = (totals.Exits ?? 0) + slot.Exits;
 				if (slot.HasOccupancy && (!totals.BusiestHourOccupancy.HasValue || slot.Occupancy > totals.BusiestHourOccupancy))
 				{
 					totals.BusiestHourOccupancy = slot.Occupancy;
-					totals.BusiestHourAt = key;
+					totals.BusiestHourAt = slot.Local;
 				}
 			}
 
-			var byDate = slots.GroupBy(s => s.Key.Date).ToDictionary(g => g.Key, g => g.ToList());
+			var byDate = slots.Values.GroupBy(s => s.Local.Date).ToDictionary(g => g.Key, g => g.ToList());
 			foreach (var bucket in report.Trend.Concat(report.Days).Append(new PeopleCountReportBucket { Start = from, End = to, Totals = report.Totals }))
 			{
 				foreach (var date in byDate.Keys.Where(d => d >= bucket.Start && d <= bucket.End))
 				{
 					bucket.Totals.DaysWithCounts++;
-					foreach (var slot in byDate[date]) AddTo(bucket.Totals, slot.Key, slot.Value);
+					foreach (var slot in byDate[date]) AddTo(bucket.Totals, slot);
 				}
 			}
 
+			// Averages are over the hours observed (each UTC hour once; the repeated hour of a fall-back day counts as two); "days" counts
+			// the department-local days among them.
 			for (var hour = 0; hour < 24; hour++)
 			{
-				var atHour = slots.Where(s => s.Key.Hour == hour).ToList();
-				var occupancy = atHour.Where(s => s.Value.HasOccupancy).ToList();
-				var entries = atHour.Where(s => s.Value.HasEntries).ToList();
+				var atHour = slots.Values.Where(s => s.Local.Hour == hour).ToList();
+				var occupancy = atHour.Where(s => s.HasOccupancy).ToList();
+				var entries = atHour.Where(s => s.HasEntries).ToList();
+				var entryDays = entries.Select(s => s.Local.Date).Distinct().Count();
 				report.ByHour.Add(new PeopleCountReportHour
 				{
 					Hour = hour,
-					Days = occupancy.Count,
-					AverageOccupancy = occupancy.Count > 0 ? Math.Round(occupancy.Sum(s => s.Value.Occupancy) / occupancy.Count, 1) : null,
-					Entries = entries.Count > 0 ? entries.Sum(s => s.Value.Entries) : null,
-					AverageEntriesPerDay = entries.Count > 0 ? Math.Round((decimal)entries.Sum(s => s.Value.Entries) / entries.Count, 1) : null
+					Days = occupancy.Select(s => s.Local.Date).Distinct().Count(),
+					AverageOccupancy = occupancy.Count > 0 ? Math.Round(occupancy.Sum(s => s.Occupancy) / occupancy.Count, 1) : null,
+					Entries = entries.Count > 0 ? entries.Sum(s => s.Entries) : null,
+					AverageEntriesPerDay = entryDays > 0 ? Math.Round((decimal)entries.Sum(s => s.Entries) / entryDays, 1) : null
 				});
 			}
 
-			foreach (var cell in slots.Where(s => s.Value.HasOccupancy).GroupBy(s => (Weekday: ((int)s.Key.DayOfWeek + 6) % 7, s.Key.Hour)).OrderBy(g => g.Key.Weekday).ThenBy(g => g.Key.Hour))
+			foreach (var cell in slots.Values.Where(s => s.HasOccupancy).GroupBy(s => (Weekday: ((int)s.Local.DayOfWeek + 6) % 7, s.Local.Hour)).OrderBy(g => g.Key.Weekday).ThenBy(g => g.Key.Hour))
 				report.Heat.Add(new PeopleCountHeatCell
 				{
-					Weekday = cell.Key.Weekday, Hour = cell.Key.Hour, Days = cell.Count(), AverageOccupancy = Math.Round(cell.Sum(s => s.Value.Occupancy) / cell.Count(), 1)
+					Weekday = cell.Key.Weekday, Hour = cell.Key.Hour, Days = cell.Select(s => s.Local.Date).Distinct().Count(),
+					AverageOccupancy = Math.Round(cell.Sum(s => s.Occupancy) / cell.Count(), 1)
 				});
 
 			return report;

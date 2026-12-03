@@ -209,7 +209,7 @@
     <value>Estación de boya: una boya o estación costera del NDBC (cinco caracteres, por ejemplo, 46025) para la temperatura del agua, las olas, el viento y la temperatura del aire.</value>
   </data>
   <data name="SourcesHelpTide" xml:space="preserve">
-    <value>Estación de mareas: una estación CO-OPS de la NOAA (siete dígitos, por ejemplo, 9410840) para las mareas altas y bajas, y para la temperatura del agua cuando no hay boya.</value>
+    <value>Estación de mareas: una estación CO-OPS de la NOAA (siete letras o dígitos, por ejemplo, 9410840) para las mareas altas y bajas, y para la temperatura del agua cuando no hay boya.</value>
   </data>
   <data name="SourcesHelpSurf" xml:space="preserve">
     <value>Zona de rompiente: la oficina de pronóstico del Servicio Meteorológico Nacional (tres letras, por ejemplo, LOX) y la zona de su pronóstico de la zona de rompiente (por ejemplo, CAZ364) para el riesgo de corrientes de resaca y la altura del oleaje en la orilla.</value>
@@ -278,7 +278,7 @@
     <value>El identificador de una estación de boya tiene cinco letras o dígitos (por ejemplo, 46025).</value>
   </data>
   <data name="Error.tide" xml:space="preserve">
-    <value>El identificador de una estación de mareas tiene siete dígitos (por ejemplo, 9410840).</value>
+    <value>El identificador de una estación de mareas tiene siete letras o dígitos (por ejemplo, 9410840).</value>
   </data>
   <data name="Error.office" xml:space="preserve">
     <value>Una oficina de pronóstico se indica con tres letras (por ejemplo, LOX).</value>

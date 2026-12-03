@@ -26,9 +26,14 @@ namespace Resgrid.Services.Records
 	public class BeachActivityService : IBeachActivityService
 	{
 		private static readonly string[] RescueFields = { "rescues_rip_current", "rescues_surf", "rescues_swiftwater", "rescues_scuba", "rescues_other" };
-		/// <summary>Daily log fields the report reads; a definition missing one is named in the warnings.</summary>
-		private static readonly string[] ReadFields = { "beach_attendance", "preventive_actions", "flag", "hazards", "counted_at", "on_beach", "in_water" };
-		private const int MaxBeaches = 200;
+		/// <summary>
+		/// Daily log fields the report reads (every count <see cref="LogTotals"/> sums, the conditions and the hourly counts); a definition
+		/// version missing one is named in the warnings, since a missing count would otherwise read as zero.
+		/// </summary>
+		private static readonly string[] ReadFields = new[] { "beach_attendance" }.Concat(RescueFields)
+			.Concat(new[] { "preventive_actions", "medical_aids_minor", "medical_aids_major", "drownings_unguarded", "drownings_guarded", "lost_found_persons", "enforcement_actions",
+				"flag", "hazards", "counted_at", "on_beach", "in_water" }).ToArray();
+		private const int MaxBeaches = BeachActivityReport.MaxBeaches;
 
 		private readonly RecordValueScanner _scanner;
 		private readonly IRecordsAuthorizationService _authorization;
@@ -247,10 +252,12 @@ namespace Resgrid.Services.Records
 			var attendanceByBeachDay = new Dictionary<(string Beach, DateTime Date), decimal>();
 			var heat = new BeachActivityHeatCell[7, 24];
 
+			var omittedBeaches = new HashSet<string>(StringComparer.Ordinal);
 			foreach (var definition in dailyDefinitions)
 			{
 				report.DefinitionNames.Add(definition.Name);
-				var checkedFields = false;
+				// Each pinned version is checked once: a later version can drop a field an earlier one had.
+				var checkedVersions = new HashSet<int>();
 				await _scanner.ScanAsync(departmentId, userId, definition.Key, RecordValueScanner.CountedStates.Concat(RecordValueScanner.DraftStates).ToArray(), visibleGroups,
 					windowFrom, windowBefore, scan, (record, values, schema) =>
 				{
@@ -262,23 +269,27 @@ namespace Resgrid.Services.Records
 					if (RecordValueScanner.DraftStates.Contains(record.State)) { report.DraftLogs++; return; }
 					report.DailyLogs++;
 
-					if (!checkedFields)
+					if (checkedVersions.Add(record.DefinitionVersion))
 					{
 						foreach (var key in ReadFields)
 							if (schema.FindField(key) == null && !report.MissingFields.Any(m => m.Key == definition.Name && m.Value == key))
 								report.MissingFields.Add(new KeyValuePair<string, string>(definition.Name, key));
-						checkedFields = true;
 					}
 
 					var day = date.Value;
 					var log = LogTotals(values);
 					total.Add(day, log);
 
-					if (!beaches.TryGetValue(beachKey, out var beach) && beaches.Count < MaxBeaches)
+					if (!beaches.TryGetValue(beachKey, out var beach))
 					{
-						beaches[beachKey] = beach = new Acc();
-						beachNames[beachKey] = groupNames.TryGetValue(beachKey, out var groupName) ? groupName
-							: !string.IsNullOrWhiteSpace(beachCell?.Display) && !beachCell.Withheld ? beachCell.Display : null;
+						if (beaches.Count < MaxBeaches)
+						{
+							beaches[beachKey] = beach = new Acc();
+							beachNames[beachKey] = groupNames.TryGetValue(beachKey, out var groupName) ? groupName
+								: !string.IsNullOrWhiteSpace(beachCell?.Display) && !beachCell.Withheld ? beachCell.Display : null;
+						}
+						else
+							omittedBeaches.Add(beachKey);
 					}
 					beach?.Add(day, log);
 
@@ -313,6 +324,9 @@ namespace Resgrid.Services.Records
 						var onBeach = RecordValueScanner.Number(row.Cell("on_beach"));
 						var inWater = RecordValueScanner.Number(row.Cell("in_water"));
 						if (at == null || (onBeach == null && inWater == null)) continue;
+						// A count belongs to the day its log records: one taken on another date would put that date's hour and weekday
+						// (possibly outside the period) into the hourly figures and the heat map.
+						if (at.Value.Date != day) continue;
 						var hour = report.ByHour[at.Value.Hour];
 						hour.Counts++;
 						hour.OnBeach += onBeach ?? 0m;
@@ -326,8 +340,13 @@ namespace Resgrid.Services.Records
 			}
 
 			var callLinks = await RescueReportsAsync(departmentId, userId, from, to, filterKey, visibleGroups, department, groupNames, report, windowFrom, windowBefore, scan, cancellationToken);
-			await TimeToWaterAsync(departmentId, callLinks, report.TimeToWater, cancellationToken);
+			await TimeToWaterAsync(departmentId, userId, callLinks, report.TimeToWater, cancellationToken);
 
+			// A filter on a station that is not a group of the department (a removed one, say) keeps an explicit label: the name the
+			// records carry, else its id. Only a report without a filter covers all beaches.
+			if (filterKey != null && report.StationName == null)
+				report.StationName = beachNames.TryGetValue(filterKey, out var seenName) && seenName != null ? seenName : "#" + filterKey;
+			report.BeachesOmitted = omittedBeaches.Count;
 			report.Totals = total.Totals;
 			report.Beaches = beaches.Select(b => new BeachActivityBeach
 			{
@@ -465,9 +484,10 @@ namespace Resgrid.Services.Records
 		/// G6: time from call to water, once per call (credited to its earliest report). The clock starts at the call's dispatch, or when it was
 		/// logged if that is later (a scheduled call), as on the call maps; it stops at the first status on the call with the On Scene base type,
 		/// from a dispatched unit (its first On Scene, as in the unit times report) or a person (their status, through the department's custom
-		/// statuses). Statuses come from the call's record, linked and inferred, read in chunks for many calls at once.
+		/// statuses). Statuses come from the call's record, linked and inferred, read in chunks for many calls at once. A call the runner
+		/// cannot read (the check linking a call to evidence uses) is left out, so a report never shows the timing of a call outside their reach.
 		/// </summary>
-		private async Task TimeToWaterAsync(int departmentId, List<RescueCallLink> links, BeachActivityTimeToWater result, CancellationToken cancellationToken)
+		private async Task TimeToWaterAsync(int departmentId, string userId, List<RescueCallLink> links, BeachActivityTimeToWater result, CancellationToken cancellationToken)
 		{
 			if (links.Count == 0) return;
 			var firstByCall = links.GroupBy(l => l.CallId).Select(g => g.OrderBy(l => l.OccurredAt ?? DateTime.MaxValue).First())
@@ -481,7 +501,11 @@ namespace Resgrid.Services.Records
 			{
 				cancellationToken.ThrowIfCancellationRequested();
 				var call = await _calls.GetCallByIdAsync(link.CallId);
-				if (call == null || call.DepartmentId != departmentId || call.IsDeleted) { result.CallsNotRead++; continue; }
+				if (call == null || call.DepartmentId != departmentId || call.IsDeleted || !await _authorization.CanReadSourceCallAsync(userId, departmentId, call))
+				{
+					result.CallsNotRead++;
+					continue;
+				}
 				calls.Add(call);
 			}
 			if (calls.Count == 0) return;
@@ -557,9 +581,23 @@ namespace Resgrid.Services.Records
 				yield return Localized("UslaGroupScoped", "You see only the stations your role covers, so these totals may be incomplete.", culture);
 			if (report.Truncated)
 				yield return string.Format(culture, Localized("UslaTruncated", "The report stopped after {0} records; some records are not counted.", culture), RecordValueScanner.MaxRecordsScanned.ToString("N0", culture));
-			foreach (var missing in report.MissingFields)
+			if (report.BeachesOmitted > 0)
+				yield return string.Format(culture, Localized("BeachBeachesOmitted", "{0} more beaches are in the totals but not in the list by beach, which shows the first {1}.", culture),
+					report.BeachesOmitted.ToString("N0", culture), BeachActivityReport.MaxBeaches.ToString("N0", culture));
+			// The year-earlier figures are read the same way, with their own budget: their gaps are the comparison's gaps.
+			if (report.PreviousYear?.Truncated == true)
+				yield return string.Format(culture, Localized("BeachPreviousTruncated", "The same dates a year earlier stopped after {0} records, so the year-earlier figures are incomplete and no change is shown.", culture),
+					RecordValueScanner.MaxRecordsScanned.ToString("N0", culture));
+			var missingFields = report.MissingFields.Concat(report.PreviousYear?.MissingFields ?? new List<KeyValuePair<string, string>>()).Distinct().ToList();
+			foreach (var missing in missingFields)
 				yield return string.Format(culture, Localized("BeachMissingField", "The definition {0} has no field {1}, so this report reads nothing from it.", culture), missing.Key, missing.Value);
 		}
+
+		/// <summary>
+		/// Whether the changes against a year earlier can be shown: there is a comparison and neither period stopped at the record limit
+		/// (partial totals on either side would make a change look larger or smaller than it was). The values themselves are still shown.
+		/// </summary>
+		public static bool ChangesComparable(BeachActivityReport report) => report?.PreviousYear != null && !report.Truncated && !report.PreviousYear.Truncated;
 
 		public static string Amount(decimal value, CultureInfo culture) => value.ToString(value == decimal.Truncate(value) ? "N0" : "N1", culture);
 
@@ -611,6 +649,14 @@ namespace Resgrid.Services.Records
 				Plain(t.PreventiveActions), Plain(t.MedicalAids), Plain(t.Drownings), Plain(Round(t.RescuesPer100k)), Plain(Round(t.PreventiveActionsPer100k)) };
 
 			Line(L("BeachTitle", "Beach attendance and activity"), Day(report.From), Day(report.To), report.StationName ?? L("BeachAllBeaches", "All beaches"));
+			// The same notes the page and the PDF show above the figures (drafts left out, group scope, the record limit, missing fields),
+			// so partial totals are never read as complete ones.
+			var notes = Warnings(report, culture).ToList();
+			if (notes.Count > 0)
+			{
+				Section(L("BeachCsvNotes", "Notes"));
+				foreach (var note in notes) Line(note);
+			}
 			Section(L("BeachSummary", "Summary"));
 			Line(L("BeachMeasure", "Measure"), L("BeachValue", "Value"));
 			var t0 = report.Totals;
@@ -795,7 +841,7 @@ namespace Resgrid.Services.Records
 			if (times.NoInWaterStatus > 0) yield return (Localized("BeachTimeNoStatus", "Calls with no In Water or On Scene status", culture), times.NoInWaterStatus);
 			if (times.InWaterBeforeCall > 0) yield return (Localized("BeachTimeBeforeCall", "Calls where a lifeguard was in the water before the call started", culture), times.InWaterBeforeCall);
 			if (times.OverLimit > 0) yield return (Localized("BeachTimeOverLimit", "Calls over two hours to water", culture), times.OverLimit);
-			if (times.CallsNotRead > 0) yield return (Localized("BeachTimeNotRead", "Calls not read (deleted, or past the limit of 2,000)", culture), times.CallsNotRead);
+			if (times.CallsNotRead > 0) yield return (Localized("BeachTimeNotRead", "Calls not read (deleted, not visible to you, or past the limit of 2,000)", culture), times.CallsNotRead);
 		}
 
 		public string Html(BeachActivityReport report, Department department, CultureInfo culture)
@@ -889,12 +935,14 @@ namespace Resgrid.Services.Records
 
 			if (report.PreviousYear != null)
 			{
+				var comparable = ChangesComparable(report);
+				string Changed(decimal? current, decimal? previous, BeachActivityMeasureKind kind) => comparable ? Change(current, previous, kind, culture) : "—";
 				html.Append("<h2>").Append(E(L("BeachYearOverYear", "Compared with a year earlier"))).Append("</h2><table><tr><th></th><th class=\"n\">")
 					.Append(E(report.From.ToString("d", culture) + " – " + report.To.ToString("d", culture))).Append("</th><th class=\"n\">")
 					.Append(E(report.PreviousYear.From.ToString("d", culture) + " – " + report.PreviousYear.To.ToString("d", culture))).Append("</th><th class=\"n\">").Append(E(L("BeachChange", "Change"))).Append("</th></tr>");
 				foreach (var measure in YearSummary(report, culture))
 					html.Append("<tr><td>").Append(E(measure.Label)).Append("</td><td class=\"n\">").Append(E(Format(measure.Current, measure.Kind, culture))).Append("</td><td class=\"n\">")
-						.Append(E(Format(measure.Previous, measure.Kind, culture))).Append("</td><td class=\"n\">").Append(E(Change(measure.Current, measure.Previous, measure.Kind, culture))).Append("</td></tr>");
+						.Append(E(Format(measure.Previous, measure.Kind, culture))).Append("</td><td class=\"n\">").Append(E(Changed(measure.Current, measure.Previous, measure.Kind))).Append("</td></tr>");
 				html.Append("</table>");
 				if (report.YearOverYear.Count > 0)
 				{
@@ -906,8 +954,8 @@ namespace Resgrid.Services.Records
 					foreach (var row in report.YearOverYear)
 					{
 						html.Append("<tr><td>").Append(E(row.Name ?? L("UslaNoBeach", "(no beach)"))).Append("</td>");
-						foreach (var value in new[] { Amount(row.Current.Attendance, culture), Change(row.Current.Attendance, row.Previous.Attendance, BeachActivityMeasureKind.Amount, culture),
-							Amount(row.Current.Rescues, culture), Change(row.Current.Rescues, row.Previous.Rescues, BeachActivityMeasureKind.Amount, culture),
+						foreach (var value in new[] { Amount(row.Current.Attendance, culture), Changed(row.Current.Attendance, row.Previous.Attendance, BeachActivityMeasureKind.Amount),
+							Amount(row.Current.Rescues, culture), Changed(row.Current.Rescues, row.Previous.Rescues, BeachActivityMeasureKind.Amount),
 							Rate(row.Current.RescuesPer100k, culture) + " (" + Rate(row.Previous.RescuesPer100k, culture) + ")", Duration(row.CurrentMedianSeconds, culture), Duration(row.PreviousMedianSeconds, culture) })
 							html.Append("<td class=\"n\">").Append(E(value)).Append("</td>");
 						html.Append("</tr>");

@@ -172,6 +172,7 @@ namespace Resgrid.Tests.Chatbot
 		[TestCase("Search", "Missing person, overdue hiker", IncidentPlaybookType.SearchAndRescue)]
 		[TestCase("Technical Rescue", "Trench collapse", IncidentPlaybookType.TechnicalRescue)]
 		[TestCase("Water Rescue", "Swift water, person in the water", IncidentPlaybookType.WaterRescue)]
+		[TestCase("Rescue", "Rip-current rescue", IncidentPlaybookType.WaterRescue)]
 		[TestCase("Shooting", "Active shooter reported", IncidentPlaybookType.ActiveThreat)]
 		public void Infer_PicksTheIncidentFamilyFromTheCall(string type, string nature, IncidentPlaybookType expected)
 		{

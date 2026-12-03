@@ -306,14 +306,12 @@ namespace Resgrid.Services
 
 			board = created ? await _boards.InsertAsync(board, cancellationToken) : await _boards.UpdateAsync(board, cancellationToken);
 
-			// A level the new set does not have is cleared, so the page never shows a flag from another set.
+			// A level the new set does not have is cleared, so the page never shows a flag from another set. Only the level column, and only
+			// while it still holds that level: a condition a member sets meanwhile is kept.
 			if (!created && previousLevelSet != board.LevelSet)
 				foreach (var location in await _locations.GetForDepartmentAsync(departmentId) ?? new List<PublicConditionLocation>())
 					if (location.Level != null && PublicConditionCatalog.Level(board.LevelSet, location.Level) == null)
-					{
-						location.Level = null;
-						await _locations.UpdateAsync(location, cancellationToken);
-					}
+						await _locations.ClearLevelAsync(departmentId, location.PublicConditionLocationId, location.Level, cancellationToken);
 
 			await AuditAsync(departmentId, userId, board.PublicConditionBoardId, created ? "Created" : "Updated", new { Before = before, After = Snapshot(board) });
 			ClearPageCache();
@@ -356,10 +354,8 @@ namespace Resgrid.Services
 					existing.Remove(input.DepartmentGroupId);
 					if (location.PublicName == name && location.SortOrder == input.SortOrder && location.IsVisible == input.IsVisible)
 						continue;
-					location.PublicName = name;
-					location.SortOrder = input.SortOrder;
-					location.IsVisible = input.IsVisible;
-					await _locations.UpdateAsync(location, cancellationToken);
+					// Placement columns only: the row's level, hazards and note may have changed since it was read.
+					await _locations.UpdatePlacementAsync(departmentId, location.PublicConditionLocationId, name, input.SortOrder, input.IsVisible, cancellationToken);
 				}
 				else
 				{
@@ -372,10 +368,7 @@ namespace Resgrid.Services
 
 			// A station taken off the page keeps its row (and its condition log) hidden, so putting it back restores its history.
 			foreach (var location in existing.Values.Where(l => l.IsVisible))
-			{
-				location.IsVisible = false;
-				await _locations.UpdateAsync(location, cancellationToken);
-			}
+				await _locations.UpdatePlacementAsync(departmentId, location.PublicConditionLocationId, location.PublicName, location.SortOrder, false, cancellationToken);
 
 			await AuditAsync(departmentId, userId, board.PublicConditionBoardId, "LocationsChanged",
 				new { Locations = wanted.Select(w => new { w.DepartmentGroupId, w.IsVisible, w.SortOrder }).ToList() });
@@ -404,7 +397,9 @@ namespace Resgrid.Services
 			location.Note = PublicConditionCatalog.CleanText(note, PublicConditionLocation.NoteMaxLength, multiline: true);
 			location.ConditionUpdatedOn = now;
 			location.ConditionUpdatedByUserId = userId;
-			location = await _locations.UpdateAsync(location, cancellationToken);
+			// Condition columns only: the row's public name, order and visibility may have changed since it was read.
+			if (!await _locations.UpdateConditionAsync(departmentId, location.PublicConditionLocationId, location.Level, location.Hazards, location.Note, now, userId, cancellationToken))
+				throw new PublicConditionsException(404, "LocationNotFound");
 
 			await _changes.InsertAsync(new PublicConditionChange
 			{
@@ -520,18 +515,37 @@ namespace Resgrid.Services
 				return null;
 
 			var now = UtcNow;
-			if (PageCache.TryGetValue(token, out var cached) && cached.ExpiresUtc > now)
-				return cached.Page;
+			if (!PageCache.TryGetValue(token, out var current) || current.ExpiresUtc <= now)
+			{
+				if (PageCache.Count >= MaxCachedPages)
+					PageCache.Clear();
 
-			PublicConditionsPage page = null;
+				// Single flight: concurrent misses for one token share one build (and its repository, staffing, weather and marine reads)
+				// instead of each building the page. The entry goes in before the build runs, so a change that clears the cache meanwhile
+				// also drops this build's result.
+				var building = new CachedPage { Page = new Lazy<Task<PublicConditionsPage>>(() => LoadPageAsync(token)), ExpiresUtc = now.AddSeconds(PageCacheSeconds) };
+				current = PageCache.AddOrUpdate(token, building, (_, existing) => existing.ExpiresUtc > now ? existing : building);
+			}
+
+			try
+			{
+				return await current.Page.Value;
+			}
+			catch
+			{
+				// A failed build is not kept: the next request builds again.
+				PageCache.TryRemove(new KeyValuePair<string, CachedPage>(token, current));
+				throw;
+			}
+		}
+
+		/// <summary>The page for a token, or null (no such board, board off, flag off); cached as is, null included.</summary>
+		private async Task<PublicConditionsPage> LoadPageAsync(string token)
+		{
 			var board = await _boards.GetByTokenAsync(token);
 			if (board != null && board.IsEnabled && await IsAvailableAsync(board.DepartmentId))
-				page = await BuildPageAsync(board);
-
-			if (PageCache.Count >= MaxCachedPages)
-				PageCache.Clear();
-			PageCache[token] = new CachedPage { Page = page, ExpiresUtc = now.AddSeconds(PageCacheSeconds) };
-			return page;
+				return await BuildPageAsync(board);
+			return null;
 		}
 
 		public async Task<PublicConditionsEmbedPolicy> GetEmbedPolicyAsync(string token)
@@ -743,7 +757,8 @@ namespace Resgrid.Services
 
 		private static object Snapshot(PublicConditionBoard board) => new
 		{
-			board.IsEnabled, board.Title, board.LevelSet, board.StaffingWording, board.StaffingUnitTypes, board.StaffingMaxAgeHours, board.WeatherAlertMode,
+			// Every setting the board save writes, the link token excepted.
+			board.IsEnabled, board.Title, board.Intro, board.LevelSet, board.StaffingWording, board.StaffingUnitTypes, board.StaffingMaxAgeHours, board.WeatherAlertMode,
 			board.WeatherAlertEvents, board.EmbedEnabled, board.EmbedOrigins, board.ShowMarineConditions
 		};
 
@@ -763,7 +778,7 @@ namespace Resgrid.Services
 
 		private sealed class CachedPage
 		{
-			public PublicConditionsPage Page;
+			public Lazy<Task<PublicConditionsPage>> Page;
 			public DateTime ExpiresUtc;
 		}
 

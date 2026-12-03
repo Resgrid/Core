@@ -2429,6 +2429,18 @@
   <data name="UslaMissingField" xml:space="preserve">
     <value>Ο ορισμός {0} δεν έχει το πεδίο {1}, οπότε αυτή η κατηγορία δεν καταμετρά τίποτα από αυτόν.</value>
   </data>
+  <data name="UslaMissingFieldVersions" xml:space="preserve">
+    <value>Ο ορισμός {0} δεν έχει το πεδίο {1} σε αυτές τις εκδόσεις: {2}. Τα αρχεία αυτών των εκδόσεων δεν καταμετρούν τίποτα για αυτή την κατηγορία.</value>
+  </data>
+  <data name="UslaMixedCurrencies" xml:space="preserve">
+    <value>Το {0} έχει ποσά σε περισσότερα από ένα νομίσματα ({1}). Κάθε νόμισμα αθροίζεται χωριστά· ποσά σε διαφορετικά νομίσματα δεν προστίθενται ποτέ.</value>
+  </data>
+  <data name="UslaNotes" xml:space="preserve">
+    <value>Σημειώσεις</value>
+  </data>
+  <data name="UslaScheduleUnavailable" xml:space="preserve">
+    <value>Τα ετήσια στατιστικά USLA δεν μπορούν να προγραμματιστούν: το Records είναι απενεργοποιημένο, η υπηρεσία δεν έχει ορισμό ημερήσιου αρχείου ναυαγοσωστών, ή δεν μπορείτε να εκτελείτε και να εξάγετε αναφορές Records. Επιλέξτε άλλη αναφορά ή επιστρέψτε και απενεργοποιήστε αυτόν τον προγραμματισμό.</value>
+  </data>
   <data name="UslaFooter" xml:space="preserve">
     <value>Τα σύνολα προέρχονται από τα οριστικοποιημένα ημερήσια αρχεία δραστηριότητας πύργων και ακτών της περιόδου. Οι μεμονωμένες αναφορές καταμετρώνται χωριστά ως έλεγχος και δεν προστίθενται στα σύνολα. Το Resgrid δεν υποβάλλει αυτά τα στοιχεία στην USLA: καταχωρίστε τα στο σύστημα αναφορών της USLA ή στείλτε τα στο παράρτημά σας.</value>
   </data>
@@ -2443,6 +2455,15 @@
   </data>
   <data name="BeachMissingField" xml:space="preserve">
     <value>Ο ορισμός {0} δεν έχει το πεδίο {1}, οπότε αυτή η αναφορά δεν διαβάζει τίποτα από αυτόν.</value>
+  </data>
+  <data name="BeachCsvNotes" xml:space="preserve">
+    <value>Σημειώσεις</value>
+  </data>
+  <data name="BeachPreviousTruncated" xml:space="preserve">
+    <value>Οι ίδιες ημερομηνίες ένα χρόνο νωρίτερα σταμάτησαν μετά από {0} εγγραφές, οπότε τα στοιχεία του προηγούμενου έτους είναι ελλιπή και δεν εμφανίζεται μεταβολή.</value>
+  </data>
+  <data name="BeachBeachesOmitted" xml:space="preserve">
+    <value>{0} ακόμη παραλίες περιλαμβάνονται στα σύνολα αλλά όχι στη λίστα ανά παραλία, η οποία δείχνει τις πρώτες {1}.</value>
   </data>
   <data name="BeachTrendDay" xml:space="preserve">
     <value>Ανά ημέρα</value>
@@ -2663,6 +2684,9 @@
   <data name="BeachPeriodInvalid" xml:space="preserve">
     <value>Επιλέξτε περίοδο έως {0} ημερών που λήγει σήμερα ή νωρίτερα, με την αρχή πριν από το τέλος.</value>
   </data>
+  <data name="BeachStationInvalid" xml:space="preserve">
+    <value>Η παραλία που ζητήθηκε δεν είναι σταθμός του τμήματος. Επιλέξτε μια παραλία από τη λίστα.</value>
+  </data>
   <data name="BeachRatesHelp" xml:space="preserve">
     <value>Οι δείκτες είναι ανά 100.000 λουόμενους, το μέτρο που χρησιμοποιεί η USLA για να συγκρίνει τις ακτές. Οι διασώσεις, οι προληπτικές ενέργειες, η ιατρική βοήθεια και οι πνιγμοί εδώ είναι οι καταμετρήσεις των ημερήσιων αρχείων.</value>
   </data>
@@ -2724,7 +2748,7 @@
     <value>Κλήσεις με πάνω από δύο ώρες έως το νερό</value>
   </data>
   <data name="BeachTimeNotRead" xml:space="preserve">
-    <value>Κλήσεις που δεν διαβάστηκαν (διαγραμμένες ή πέρα από το όριο των 2.000)</value>
+    <value>Κλήσεις που δεν διαβάστηκαν (διαγραμμένες, μη ορατές σε εσάς ή πέρα από το όριο των 2.000)</value>
   </data>
   <data name="BeachYearOverYear" xml:space="preserve">
     <value>Σύγκριση με ένα έτος νωρίτερα</value>

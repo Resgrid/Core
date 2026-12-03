@@ -111,6 +111,8 @@ namespace Resgrid.Tests.Web.User
 				Heat = new List<PeopleCountHeatCell> { new PeopleCountHeatCell { Weekday = 5, Hour = 14, Days = 1, AverageOccupancy = 1180.5m } }
 			};
 			report.Trend[0].Totals = new PeopleCountTotals { DaysWithCounts = 1, Entries = 4000, BusiestHourOccupancy = 1180.5m, BusiestHourAt = from.AddHours(14) };
+			// A day with occupancy but no entries, in a period with entries: no bar, not an occupancy bar on the entries scale.
+			report.Trend[1].Totals = new PeopleCountTotals { DaysWithCounts = 1, BusiestHourOccupancy = 2000m, BusiestHourAt = from.AddDays(1).AddHours(14) };
 			for (var hour = 0; hour < 24; hour++)
 				report.ByHour.Add(new PeopleCountReportHour { Hour = hour, Days = hour == 14 ? 1 : 0, AverageOccupancy = hour == 14 ? 1180.5m : null, Entries = hour == 14 ? 400 : null,
 					AverageEntriesPerDay = hour == 14 ? 400m : null });
@@ -201,12 +203,59 @@ namespace Resgrid.Tests.Web.User
 			service.Setup(s => s.SaveAreaAsync(DepartmentId, It.IsAny<PeopleCountAreaInput>(), "user", It.IsAny<CancellationToken>()))
 				.ReturnsAsync(new PeopleCountSaveResult { Error = "ErrorCodeTaken" });
 
-			var result = await controller.SaveArea(new PeopleCountAreaInput { PeopleCountAreaId = 3, Name = "Hall", Code = "hall" });
+			var areas = new List<PeopleCountArea> { new PeopleCountArea { PeopleCountAreaId = 3, DepartmentId = DepartmentId, Name = "Hall", Code = "hall-a" } };
+			service.Setup(s => s.GetAreasAsync(DepartmentId)).ReturnsAsync(areas);
+			var input = new PeopleCountAreaInput { PeopleCountAreaId = 3, Name = "Hall (renamed)", Code = "gate-3", Capacity = 750, WarningPercent = 70, IsActive = true };
 
-			var redirect = result.Should().BeOfType<RedirectToActionResult>().Which;
+			var result = await controller.SaveArea(input);
+
+			var view = result.Should().BeOfType<ViewResult>().Which;
+			view.ViewName.Should().Be("Areas");
+			var model = view.Model.Should().BeOfType<PeopleCountAreasView>().Which;
+			model.Error.Should().Be("ErrorCodeTaken");
+			model.Edit.Should().BeSameAs(input, "what was entered comes back to be corrected, not the stored area");
+			model.Areas.Should().BeSameAs(areas);
+			model.Groups.Should().NotBeNull();
+		}
+
+		[Test]
+		public async Task Saving_an_area_deleted_meanwhile_goes_back_to_the_list()
+		{
+			var (controller, service) = Build(departmentAdmin: true);
+			service.Setup(s => s.SaveAreaAsync(DepartmentId, It.IsAny<PeopleCountAreaInput>(), "user", It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new PeopleCountSaveResult { Error = "ErrorNotFound" });
+
+			var redirect = (await controller.SaveArea(new PeopleCountAreaInput { PeopleCountAreaId = 3, Name = "Hall", Code = "hall" })).Should().BeOfType<RedirectToActionResult>().Which;
+
 			redirect.ActionName.Should().Be("Areas");
-			redirect.RouteValues["id"].Should().Be(3);
-			controller.TempData["PeopleCountsError"].Should().Be("ErrorCodeTaken");
+			redirect.RouteValues.Should().BeNull();
+			controller.TempData["PeopleCountsError"].Should().Be("ErrorNotFound");
+		}
+
+		[TestCase("Capacity", "ErrorCapacity")]
+		[TestCase("WarningPercent", "ErrorWarningPercent")]
+		[TestCase("DepartmentGroupId", "ErrorGroup")]
+		public async Task A_field_the_form_could_not_read_is_refused_rather_than_saved_empty(string field, string error)
+		{
+			var (controller, service) = Build(departmentAdmin: true);
+			controller.ModelState.AddModelError(field, "The value 'abc' is not valid.");
+			var input = new PeopleCountAreaInput { PeopleCountAreaId = 3, Name = "Hall", Code = "hall", IsActive = true };
+
+			var view = (await controller.SaveArea(input)).Should().BeOfType<ViewResult>().Which;
+
+			view.ViewName.Should().Be("Areas");
+			view.Model.Should().BeOfType<PeopleCountAreasView>().Which.Error.Should().Be(error);
+			service.Verify(s => s.SaveAreaAsync(It.IsAny<int>(), It.IsAny<PeopleCountAreaInput>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never());
+		}
+
+		[Test]
+		public async Task A_head_count_refused_by_the_service_for_a_permission_taken_away_meanwhile_is_forbidden()
+		{
+			var (controller, service) = Build(departmentAdmin: false);
+			service.Setup(s => s.GetRecordableAreaIdsAsync(DepartmentId, "user")).ReturnsAsync(new HashSet<int> { 5 });
+			service.Setup(s => s.RecordHeadCountAsync(DepartmentId, "user", 5, 40, It.IsAny<CancellationToken>())).ThrowsAsync(new UnauthorizedAccessException());
+
+			(await controller.Record(5, 40)).Should().BeOfType<ForbidResult>();
 		}
 
 		[Test]
@@ -238,6 +287,20 @@ namespace Resgrid.Tests.Web.User
 			file.FileDownloadName.Should().Be("people-counts-2026-06-05-2026-07-04.csv");
 			file.ContentType.Should().Be("text/csv");
 			Encoding.UTF8.GetString(file.FileContents).Should().Be("a,b");
+		}
+
+		[Test]
+		public async Task A_CSV_for_a_period_out_of_range_is_refused_not_swapped_for_another_period()
+		{
+			var (controller, service) = Build(departmentAdmin: false);
+			service.Setup(s => s.BuildReportAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>(), null, null, It.IsAny<CancellationToken>()))
+				.ThrowsAsync(new ArgumentOutOfRangeException("to"));
+
+			var result = await controller.ReportCsv(new DateTime(2020, 1, 1), new DateTime(2026, 7, 4), null, null);
+
+			result.Should().BeOfType<BadRequestObjectResult>().Which.Value.Should().Be("ErrorPeriod");
+			service.Verify(s => s.BuildReportAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>(), null, null, It.IsAny<CancellationToken>()), Times.Once());
+			service.Verify(s => s.ToCsv(It.IsAny<PeopleCountReport>(), It.IsAny<System.Globalization.CultureInfo>()), Times.Never());
 		}
 
 		[Test]
@@ -293,12 +356,20 @@ namespace Resgrid.Tests.Web.User
 					.And.Contain("Edit area").And.Contain("name=\"PeopleCountAreaId\" value=\"1\"").And.Contain("<option value=\"12\" selected>")
 					.And.Contain("POST /api/v4/PeopleCounts/SubmitCounts").And.Contain("\"area\": \"hall-a\"").And.Contain("Send people counts")
 					.And.Contain("Another area already has this code.").And.Contain("__RequestVerificationToken").And.Contain("/User/Security/ApiKeys");
+				// The example's times are recent (a copy sent as is is not too old): the head count this minute, the last whole quarter hour's flow.
+				var exampleTimes = System.Text.RegularExpressions.Regex.Matches(html, "\"time\": \"([0-9T:-]+Z)\"")
+					.Select(m => DateTime.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal)).ToList();
+				exampleTimes.Should().HaveCount(2);
+				exampleTimes[0].Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(2));
+				exampleTimes[1].Minute.Should().Be(exampleTimes[1].Minute / 15 * 15);
+				(exampleTimes[0] - exampleTimes[1]).Should().BeGreaterThanOrEqualTo(TimeSpan.FromMinutes(15)).And.BeLessThan(TimeSpan.FromMinutes(30));
 
 				html = await Get("/User/PeopleCountsRendering/Report");
 				html.Should().Contain("Download CSV").And.Contain("/User/PeopleCounts/ReportCsv?from=2026-07-04&amp;to=2026-07-05")
 					.And.Contain("Hall &lt;b&gt;A&lt;/b&gt;").And.NotContain("Hall <b>A</b>")
 					.And.Contain("5,200").And.Contain("1,180.5").And.Contain("640.4").And.Contain("1,012")
-					.And.Contain("By day").And.Contain("By hour of day").And.Contain("Average occupancy by day of the week and hour").And.Contain("Sat");
+					.And.Contain("By day").And.Contain("By hour of day").And.Contain("Average occupancy by day of the week and hour").And.Contain("Sat")
+					.And.Contain("progress-bar\" style=\"width:100%\"").And.Contain("progress-bar\" style=\"width:0%\"").And.NotContain("width:50%");
 			}
 			finally { ClaimsAuthorizationHelper._httpContextAccessor = previous; await app.StopAsync(); }
 		}

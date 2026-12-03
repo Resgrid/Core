@@ -13,6 +13,12 @@ namespace Resgrid.Model.Services
 		/// <summary>Records is on and the department has a definition cloned from the lifeguard daily log template.</summary>
 		Task<bool> IsAvailableAsync(int departmentId);
 
+		/// <summary>
+		/// Whether <paramref name="userId"/> may receive the scheduled delivery: the statistics are available, and the member may run Record
+		/// reports and export Records (the delivery mails a PDF, which the on-demand PDF also requires). Delivery re-checks it on every run.
+		/// </summary>
+		Task<bool> CanReceiveScheduledAsync(int departmentId, string userId);
+
 		/// <summary>The statistics of a calendar year (department-local dates), as the runner can see them.</summary>
 		/// <exception cref="System.UnauthorizedAccessException">The runner may not run Record reports.</exception>
 		/// <exception cref="System.ArgumentOutOfRangeException">The year is in the future or before 2000.</exception>

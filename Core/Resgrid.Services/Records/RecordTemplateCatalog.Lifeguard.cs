@@ -134,13 +134,14 @@ namespace Resgrid.Services.Records
 					F("assessment", "Assessment and care", RmsFieldType.LongText, false, false, false, RmsFieldClassification.Protected)),
 				Section("disposition", "Disposition",
 					Select("disposition", "Disposition", true, true, "Released", "Refused care", "Transported by EMS", "Left by private vehicle"),
-					F("ems_called", "EMS called", RmsFieldType.Boolean, false, false, true), F("ems_agency", "EMS agency / unit", RmsFieldType.ShortText), F("refusal_signature", "Refusal signature", RmsFieldType.Signature)),
+					F("ems_called", "EMS called", RmsFieldType.Boolean, false, false, true), F("ems_agency", "EMS agency / unit", RmsFieldType.ShortText), F("refusal_signature", "Refusal signature", RmsFieldType.Signature, false, false, false, RmsFieldClassification.Restricted)),
 				Section("review", "Review", F("reviewer", "Reviewer", RmsFieldType.Person), F("provider_signature", "Provider signature", RmsFieldType.Signature, true)));
 			medical.Schema.FindField("ems_agency").Rules.Add(ShowWhen("ems_called", "true"));
 			medical.Schema.FindField("refusal_signature").Rules.Add(ShowWhen("disposition", "refused-care"));
-			Policy(medical, "subject-clue-recovery", RmsFieldClassification.Restricted, "Patients are identifiable members of the public.", "patient_name", "patient_age");
+			// The refusal signature is the patient's own mark: it identifies them as surely as their name.
+			Policy(medical, "subject-clue-recovery", RmsFieldClassification.Restricted, "Patients are identifiable members of the public, and a care refusal carries the patient's signature.", "patient_name", "patient_age", "refusal_signature");
 			Policy(medical, "treatment-casualty", RmsFieldClassification.Protected, "Assessment and care are health information; sealed under ADP where enrolled.", "assessment");
-			pack.Definitions.Add(WithOverlays(medical, Fr("occurred_at", "Survenu le", "severity", "Gravité", "complaint", "Plainte principale", "disposition", "Décision"), null, null, "patient_name", "patient_age", "assessment"));
+			pack.Definitions.Add(WithOverlays(medical, Fr("occurred_at", "Survenu le", "severity", "Gravité", "complaint", "Plainte principale", "disposition", "Décision"), null, null, "patient_name", "patient_age", "assessment", "refusal_signature"));
 
 			// ---- lost and found person ------------------------------------------------------------------------
 			var lost = Template(LifeguardPackKey + ".lost-found-person", pack.Key, "Lost / Found Person", "Lifeguard", "A lost child or adult reported to lifeguards: description, last seen, search actions and reunification.", RmsLifecyclePreset.QuickEntry, "LFP", "call,group",

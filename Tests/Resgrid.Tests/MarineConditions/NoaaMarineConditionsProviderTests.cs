@@ -63,6 +63,29 @@ namespace Resgrid.Tests.MarineConditions
 			observation.WavesObservedOnUtc.Should().Be(new DateTime(2026, 12, 3, 14, 10, 0, DateTimeKind.Utc));
 			observation.DominantWavePeriodS.Should().Be(11m);
 			observation.WaveDirectionDegrees.Should().Be(264);
+			observation.WaterTemperatureObservedOnUtc.Should().Be(new DateTime(2026, 12, 3, 14, 20, 0, DateTimeKind.Utc));
+			observation.AirTemperatureObservedOnUtc.Should().Be(new DateTime(2026, 12, 3, 14, 20, 0, DateTimeKind.Utc));
+			observation.WindObservedOnUtc.Should().Be(new DateTime(2026, 12, 3, 14, 20, 0, DateTimeKind.Utc));
+		}
+
+		[Test]
+		public void Each_ndbc_measurement_keeps_the_time_of_the_row_it_came_from()
+		{
+			var text = Ndbc.Split('\n').Take(2).Concat(new[]
+			{
+				"2026 12 03 14 20 230  2.0  3.0    MM    MM   7.1  MM 1014.0    MM    MM  13.8   MM   MM    MM",
+				"2026 12 03 12 30 230  2.0  3.0    MM    MM   7.1  MM 1014.0  19.0    MM  13.8   MM   MM    MM",
+				"2026 12 03 11 30 200  2.5  3.5   1.6    11   7.1 264 1014.0  19.1  21.4  13.5   MM   MM    MM"
+			});
+
+			var observation = NoaaMarineConditionsProvider.ParseNdbcRealtime(string.Join("\n", text), "46025");
+
+			observation.ObservedOnUtc.Should().Be(new DateTime(2026, 12, 3, 14, 20, 0, DateTimeKind.Utc));
+			observation.WaterTemperatureC.Should().Be(21.4m);
+			observation.WaterTemperatureObservedOnUtc.Should().Be(new DateTime(2026, 12, 3, 11, 30, 0, DateTimeKind.Utc), "the newer rows have WTMP=MM");
+			observation.AirTemperatureObservedOnUtc.Should().Be(new DateTime(2026, 12, 3, 12, 30, 0, DateTimeKind.Utc));
+			observation.WindObservedOnUtc.Should().Be(new DateTime(2026, 12, 3, 14, 20, 0, DateTimeKind.Utc));
+			observation.WaterTemperatureObservedOnUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
 		}
 
 		[Test]
@@ -128,6 +151,35 @@ namespace Resgrid.Tests.MarineConditions
 
 			product.ForZone("caz354").Periods[0].RipCurrentRisk.Should().Be(MarineRipCurrentRisk.Low);
 			product.ForZone("CAZ999").Should().BeNull();
+			la.ExpiresOnUtc.Should().Be(new DateTime(2026, 12, 4, 0, 0, 0, DateTimeKind.Utc), "the UGC line's 040000 expiration");
+			la.ExpiresOnUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
+		}
+
+		[Test]
+		public void A_wrapped_ugc_block_is_read_through_its_expiration_even_when_a_continuation_line_starts_with_a_full_zone()
+		{
+			const string text = "ORZ001-\nWAZ021-031100-\nNorth Oregon Coast-\nSouth Washington Coast-\n300 AM PST Thu Dec 3 2026\n\n" +
+				".TODAY...\nRip Current Risk*.............Moderate.\n\n$$\n";
+
+			var product = NoaaMarineConditionsProvider.ParseSurfZoneForecast(text, "PQR", new DateTime(2026, 12, 3, 11, 0, 0, DateTimeKind.Utc));
+
+			var segment = product.Segments.Single();
+			segment.Zones.Should().Equal("ORZ001", "WAZ021");
+			segment.AreaName.Should().Be("North Oregon Coast, South Washington Coast", "the continuation line is not taken for an area name");
+			segment.ExpiresOnUtc.Should().Be(new DateTime(2026, 12, 3, 11, 0, 0, DateTimeKind.Utc));
+			product.ForZone("WAZ021").Periods.Single().RipCurrentRisk.Should().Be(MarineRipCurrentRisk.Moderate);
+		}
+
+		[TestCase("CAZ354-040000-", "2026-12-03T10:05:00Z", "2026-12-04T00:00:00Z")]
+		[TestCase("CAZ354-011200-", "2026-12-31T21:00:00Z", "2027-01-01T12:00:00Z")]
+		[TestCase("CAZ354-311200-", "2026-11-30T21:00:00Z", null)]
+		[TestCase("CAZ354-", "2026-12-03T10:05:00Z", null)]
+		[TestCase("CAZ354-042500-", "2026-12-03T10:05:00Z", null)]
+		[TestCase("CAZ354-040000-", null, null)]
+		public void A_ugc_expiration_is_read_in_the_month_of_issue_or_the_next(string ugc, string issued, string expires)
+		{
+			DateTime? Utc(string value) => value == null ? (DateTime?)null : DateTime.Parse(value, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal);
+			NoaaMarineConditionsProvider.UgcExpiration(ugc, Utc(issued)).Should().Be(Utc(expires));
 		}
 
 		[Test]
@@ -172,8 +224,12 @@ namespace Resgrid.Tests.MarineConditions
 			buoys[0].Latitude.Should().BeApproximately(33.765, 0.0001);
 
 			var tides = NoaaMarineConditionsProvider.ParseCoopsStations(
-				"{\"count\":2,\"stations\":[{\"state\":\"CA\",\"id\":\"9410840\",\"name\":\"Santa Monica\",\"lat\":34.0083,\"lng\":-118.5},{\"id\":\"TWC0405\",\"name\":\"x\",\"lat\":1,\"lng\":1}]}");
-			tides.Should().ContainSingle().Which.Name.Should().Be("Santa Monica, CA");
+				"{\"count\":3,\"stations\":[{\"state\":\"CA\",\"id\":\"9410840\",\"name\":\"Santa Monica\",\"lat\":34.0083,\"lng\":-118.5},{\"id\":\"TWC0405\",\"name\":\"x\",\"lat\":1,\"lng\":1},{\"id\":\"94108\",\"name\":\"short\",\"lat\":1,\"lng\":1}]}");
+			tides.Select(t => t.Id).Should().Equal(new[] { "9410840", "TWC0405" }, "subordinate tide prediction stations carry letters; a five-character id is not a CO-OPS id");
+			tides[0].Name.Should().Be("Santa Monica, CA");
+			MarineSourceFormat.IsTideStation("TWC0405").Should().BeTrue();
+			MarineSourceFormat.IsTideStation("941084").Should().BeFalse();
+			MarineSourceFormat.IsTideStation("../x/..").Should().BeFalse();
 		}
 
 		[Test]
@@ -213,13 +269,32 @@ namespace Resgrid.Tests.MarineConditions
 			}
 		}
 
-		private static (NoaaMarineConditionsProvider Provider, StubHandler Handler) Create(DateTime now)
+		private static (NoaaMarineConditionsProvider Provider, StubHandler Handler) Create(DateTime now, TimeSpan? requestTimeout = null)
 		{
 			var handler = new StubHandler();
 			var clock = new Moq.Mock<TimeProvider>();
 			clock.Setup(c => c.GetUtcNow()).Returns(new DateTimeOffset(now));
-			return (new NoaaMarineConditionsProvider(new HttpClient(handler), new InMemoryCacheProvider(), clock.Object), handler);
+			return (new NoaaMarineConditionsProvider(new HttpClient(handler), new InMemoryCacheProvider(), clock.Object, requestTimeout), handler);
 		}
+
+		/// <summary>A body that sends nothing after the headers until the read is cancelled.</summary>
+		private sealed class StallingStream : System.IO.Stream
+		{
+			public override bool CanRead => true;
+			public override bool CanSeek => false;
+			public override bool CanWrite => false;
+			public override long Length => throw new NotSupportedException();
+			public override long Position { get => 0; set => throw new NotSupportedException(); }
+			public override void Flush() { }
+			public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException("async only");
+			public override long Seek(long offset, System.IO.SeekOrigin origin) => throw new NotSupportedException();
+			public override void SetLength(long value) => throw new NotSupportedException();
+			public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+			public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) { await Task.Delay(Timeout.Infinite, cancellationToken); return 0; }
+			public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) { await Task.Delay(Timeout.Infinite, cancellationToken); return 0; }
+		}
+
+		private static HttpResponseMessage Stalling() => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new StallingStream()) };
 
 		private static HttpResponseMessage Text(string body, HttpStatusCode status = HttpStatusCode.OK) => new HttpResponseMessage(status) { Content = new StringContent(body) };
 
@@ -292,6 +367,57 @@ namespace Resgrid.Tests.MarineConditions
 			handler.Requests.Count(r => r.Contains("api.weather.gov")).Should().Be(1, "the second call is refused during the back-off");
 
 			(await provider.GetBuoyObservationAsync("46025")).WaterTemperatureC.Should().Be(22.1m, "NDBC is not in the NWS back-off");
+		}
+
+		[Test]
+		public async Task The_request_deadline_covers_a_body_that_stops_after_the_headers_and_starts_the_back_off()
+		{
+			var (provider, handler) = Create(new DateTime(2026, 12, 3, 15, 0, 0, DateTimeKind.Utc), TimeSpan.FromMilliseconds(200));
+			handler.Answer = _ => Stalling();
+
+			Func<Task> json = () => provider.GetWaterTemperatureAsync("9410840");
+			await json.Should().ThrowAsync<OperationCanceledException>("the whole-string read stops at the deadline");
+			Func<Task> lines = () => provider.GetBuoyObservationAsync("46025");
+			await lines.Should().ThrowAsync<OperationCanceledException>("the line-by-line read stops at the deadline too");
+
+			Func<Task> again = () => provider.GetTidePredictionsAsync("9410840");
+			await again.Should().ThrowAsync<HttpRequestException>("an upstream timeout starts the family's back-off");
+			handler.Requests.Should().HaveCount(2);
+		}
+
+		[Test]
+		public async Task The_callers_own_cancellation_does_not_start_a_back_off()
+		{
+			var (provider, handler) = Create(new DateTime(2026, 12, 3, 15, 0, 0, DateTimeKind.Utc));
+			handler.Answer = _ => Stalling();
+			using var caller = new CancellationTokenSource(TimeSpan.FromMilliseconds(150));
+
+			Func<Task> gone = () => provider.GetWaterTemperatureAsync("9410840", caller.Token);
+			await gone.Should().ThrowAsync<OperationCanceledException>();
+
+			handler.Answer = _ => Text("{\"data\":[{\"t\":\"2026-12-03 14:48\", \"v\":\"21.2\"}]}");
+			(await provider.GetWaterTemperatureAsync("9410840")).TemperatureC.Should().Be(21.2m, "CO-OPS was not put into a back-off by the caller leaving");
+			handler.Requests.Should().HaveCount(2);
+		}
+
+		[Test]
+		public async Task A_station_specific_client_error_does_not_back_off_the_whole_service_but_throttling_does()
+		{
+			var (provider, handler) = Create(new DateTime(2026, 12, 3, 15, 0, 0, DateTimeKind.Utc));
+			handler.Answer = request => request.RequestUri.Query.Contains("station=1111111")
+				? Text("{\"error\":\"bad station\"}", HttpStatusCode.BadRequest)
+				: Text("{\"data\":[{\"t\":\"2026-12-03 14:48\", \"v\":\"21.2\"}]}");
+
+			Func<Task> bad = () => provider.GetWaterTemperatureAsync("1111111");
+			await bad.Should().ThrowAsync<HttpRequestException>();
+			(await provider.GetWaterTemperatureAsync("9410840")).TemperatureC.Should().Be(21.2m, "another station of the same service is still asked");
+
+			handler.Answer = _ => Text("{}", (HttpStatusCode)429);
+			Func<Task> throttled = () => provider.GetWaterTemperatureAsync("9410660");
+			await throttled.Should().ThrowAsync<HttpRequestException>();
+			Func<Task> during = () => provider.GetWaterTemperatureAsync("9414290");
+			await during.Should().ThrowAsync<HttpRequestException>();
+			handler.Requests.Should().HaveCount(3, "the request after a 429 is refused during the back-off");
 		}
 	}
 }

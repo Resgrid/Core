@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Resgrid.Model;
 using Resgrid.Model.AdminAssist;
@@ -51,6 +52,35 @@ namespace Resgrid.Tests.PublicConditions
 			public readonly Department Department = new Department { DepartmentId = DepartmentId, Name = "Bay Lifeguards", ManagingUserId = "admin", TimeZone = "UTC" };
 			public PublicConditionsService Service;
 			public readonly Mock<IMarineConditionsService> Marine = new Mock<IMarineConditionsService>();
+			public readonly Mock<IPublicConditionLocationsRepository> LocationsRepository = new Mock<IPublicConditionLocationsRepository>();
+
+			/// <summary>Location reads return copies, as the database does, so a write made after a read is not seen through the read's object.</summary>
+			public bool CopyOnRead;
+
+			/// <summary>Runs once, after the next location read: another member's write landing between that read and the service's write.</summary>
+			public Action AfterLocationsRead;
+
+			/// <summary>Board-by-token reads (one per page build); a gate holds them open, a failure makes the next one throw.</summary>
+			public int TokenReads;
+			public TaskCompletionSource<bool> TokenGate;
+			public bool FailNextTokenRead;
+
+			private PublicConditionLocation Read(PublicConditionLocation l) => l == null || !CopyOnRead ? l : new PublicConditionLocation
+			{
+				PublicConditionLocationId = l.PublicConditionLocationId, DepartmentId = l.DepartmentId, DepartmentGroupId = l.DepartmentGroupId, PublicName = l.PublicName,
+				SortOrder = l.SortOrder, IsVisible = l.IsVisible, Level = l.Level, Hazards = l.Hazards, Note = l.Note, ConditionUpdatedOn = l.ConditionUpdatedOn,
+				ConditionUpdatedByUserId = l.ConditionUpdatedByUserId
+			};
+
+			private T Then<T>(T result)
+			{
+				var after = AfterLocationsRead;
+				AfterLocationsRead = null;
+				after?.Invoke();
+				return result;
+			}
+
+			private PublicConditionLocation Stored(int departmentId, int id) => Locations.FirstOrDefault(l => l.DepartmentId == departmentId && l.PublicConditionLocationId == id);
 
 			public Harness()
 			{
@@ -67,20 +97,58 @@ namespace Resgrid.Tests.PublicConditions
 
 				var boards = new Mock<IPublicConditionBoardsRepository>();
 				boards.Setup(r => r.GetByDepartmentIdAsync(It.IsAny<int>())).ReturnsAsync((int d) => Boards.FirstOrDefault(b => b.DepartmentId == d));
-				boards.Setup(r => r.GetByTokenAsync(It.IsAny<string>())).ReturnsAsync((string t) => ProtocolPublicPages.IsTokenShape(t) ? Boards.FirstOrDefault(b => b.Token == t) : null);
+				boards.Setup(r => r.GetByTokenAsync(It.IsAny<string>())).Returns(async (string t) =>
+				{
+					Interlocked.Increment(ref TokenReads);
+					if (TokenGate != null)
+						await TokenGate.Task;
+					if (FailNextTokenRead)
+					{
+						FailNextTokenRead = false;
+						throw new InvalidOperationException("database unavailable");
+					}
+					return ProtocolPublicPages.IsTokenShape(t) ? Boards.FirstOrDefault(b => b.Token == t) : null;
+				});
 				boards.Setup(r => r.InsertAsync(It.IsAny<PublicConditionBoard>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 					.ReturnsAsync((PublicConditionBoard b, CancellationToken _, bool __) => { b.PublicConditionBoardId = Boards.Count + 1; Boards.Add(b); return b; });
 				boards.Setup(r => r.UpdateAsync(It.IsAny<PublicConditionBoard>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 					.ReturnsAsync((PublicConditionBoard b, CancellationToken _, bool __) => b);
 
-				var locations = new Mock<IPublicConditionLocationsRepository>();
-				locations.Setup(r => r.GetForDepartmentAsync(It.IsAny<int>())).ReturnsAsync((int d) => Locations.Where(l => l.DepartmentId == d).OrderBy(l => l.SortOrder).ToList());
+				var locations = LocationsRepository;
+				locations.Setup(r => r.GetForDepartmentAsync(It.IsAny<int>()))
+					.ReturnsAsync((int d) => Then(Locations.Where(l => l.DepartmentId == d).OrderBy(l => l.SortOrder).Select(Read).ToList()));
 				locations.Setup(r => r.GetByIdForDepartmentAsync(It.IsAny<int>(), It.IsAny<int>()))
-					.ReturnsAsync((int d, int id) => Locations.FirstOrDefault(l => l.DepartmentId == d && l.PublicConditionLocationId == id));
+					.ReturnsAsync((int d, int id) => Then(Read(Stored(d, id))));
 				locations.Setup(r => r.InsertAsync(It.IsAny<PublicConditionLocation>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 					.ReturnsAsync((PublicConditionLocation l, CancellationToken _, bool __) => { l.PublicConditionLocationId = Locations.Count + 100; Locations.Add(l); return l; });
 				locations.Setup(r => r.UpdateAsync(It.IsAny<PublicConditionLocation>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 					.ReturnsAsync((PublicConditionLocation l, CancellationToken _, bool __) => l);
+				// The column-scoped writes touch only their own columns of the stored row, as their UPDATE statements do.
+				locations.Setup(r => r.UpdatePlacementAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+					.ReturnsAsync((int d, int id, string name, int order, bool visible, CancellationToken _) =>
+					{
+						var row = Stored(d, id);
+						if (row == null) return false;
+						row.PublicName = name; row.SortOrder = order; row.IsVisible = visible;
+						return true;
+					});
+				locations.Setup(r => r.UpdateConditionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>(),
+						It.IsAny<string>(), It.IsAny<CancellationToken>()))
+					.ReturnsAsync((int d, int id, string level, string hazards, string note, DateTime on, string userId, CancellationToken _) =>
+					{
+						var row = Stored(d, id);
+						if (row == null) return false;
+						row.Level = level; row.Hazards = hazards; row.Note = note; row.ConditionUpdatedOn = on; row.ConditionUpdatedByUserId = userId;
+						return true;
+					});
+				locations.Setup(r => r.ClearLevelAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+					.ReturnsAsync((int d, int id, string level, CancellationToken _) =>
+					{
+						var row = Stored(d, id);
+						if (row == null || row.Level != level) return false;
+						row.Level = null;
+						return true;
+					});
 
 				var notices = new Mock<IPublicConditionNoticesRepository>();
 				notices.Setup(r => r.GetCurrentForDepartmentAsync(It.IsAny<int>(), It.IsAny<DateTime>()))
@@ -634,6 +702,137 @@ namespace Resgrid.Tests.PublicConditions
 			PublicConditionCatalog.ParseHazards("lightning,,unknown,heat").Should().Equal("lightning", "heat");
 			PublicConditionCatalog.Level(PublicConditionCatalog.BeachFlags, "purple").Should().BeNull();
 			PublicConditionCatalog.LevelSets.Keys.Should().BeEquivalentTo(new[] { PublicConditionCatalog.BeachFlags, PublicConditionCatalog.OpenCautionClosed, PublicConditionCatalog.NoLevels });
+		}
+
+		// PR #597 review (CR8): the settings page and the condition form write different columns of one location row. A full-row write from
+		// either one put back the other's columns as they were when it read the row: a settings save restored an older flag on the public page.
+
+		[Test]
+		public async Task A_locations_save_keeps_a_condition_set_after_it_read_the_rows()
+		{
+			var h = new Harness();
+			await h.SetUpAsync();
+			h.CopyOnRead = true;
+			h.AfterLocationsRead = () =>
+			{
+				var north = h.LocationOf(NorthBeach);
+				north.Level = "red"; north.Note = "Rip currents at the jetty."; north.ConditionUpdatedByUserId = "captain";
+				h.LocationOf(SouthBeach).Level = "yellow";
+			};
+
+			// North Beach renamed, South Beach taken off the page.
+			await h.Service.SaveLocationsAsync(DepartmentId, "admin", new[]
+			{
+				new PublicConditionLocationInput { DepartmentGroupId = NorthBeach, Included = true, PublicName = "North Beach (Tower 1)", SortOrder = 1 }
+			});
+
+			var stored = h.LocationOf(NorthBeach);
+			stored.PublicName.Should().Be("North Beach (Tower 1)");
+			stored.Level.Should().Be("red", "the save writes only the name, order and visibility");
+			stored.Note.Should().Be("Rip currents at the jetty.");
+			stored.ConditionUpdatedByUserId.Should().Be("captain");
+			h.LocationOf(SouthBeach).IsVisible.Should().BeFalse();
+			h.LocationOf(SouthBeach).Level.Should().Be("yellow", "hiding a location writes only its placement");
+			h.LocationsRepository.Verify(r => r.UpdateAsync(It.IsAny<PublicConditionLocation>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never());
+		}
+
+		[Test]
+		public async Task A_condition_update_keeps_a_placement_changed_after_it_read_the_row()
+		{
+			var h = new Harness();
+			var board = await h.SetUpAsync();
+			h.CopyOnRead = true;
+			var south = h.LocationOf(SouthBeach).PublicConditionLocationId;
+			h.AfterLocationsRead = () => h.LocationOf(SouthBeach).IsVisible = false;
+
+			var updated = await h.Service.UpdateConditionAsync(DepartmentId, "admin", south, "yellow", new[] { "high-surf" }, "High surf near the pier.");
+
+			updated.Level.Should().Be("yellow");
+			var stored = h.LocationOf(SouthBeach);
+			stored.IsVisible.Should().BeFalse("the condition update writes only the condition columns, so the location stays off the page");
+			stored.PublicName.Should().Be("South Beach (Pier)");
+			stored.Level.Should().Be("yellow");
+			stored.Hazards.Should().Be("high-surf");
+			stored.Note.Should().Be("High surf near the pier.");
+			stored.ConditionUpdatedOn.Should().Be(h.Now);
+			stored.ConditionUpdatedByUserId.Should().Be("admin");
+			h.Changes.Should().ContainSingle(c => c.PublicConditionLocationId == south && c.Level == "yellow");
+			(await h.Service.GetPublicPageAsync(board.Token)).Locations.Select(l => l.Name).Should().Equal("North Beach");
+		}
+
+		[Test]
+		public async Task Changing_the_level_set_keeps_a_level_set_after_the_save_read_the_rows()
+		{
+			var h = new Harness();
+			await h.SetUpAsync();
+			await h.Service.UpdateConditionAsync(DepartmentId, "admin", h.LocationOf(NorthBeach).PublicConditionLocationId, "double-red", new[] { "high-surf" }, "Closed to swimmers.");
+			await h.Service.UpdateConditionAsync(DepartmentId, "admin", h.LocationOf(SouthBeach).PublicConditionLocationId, "double-red", null, null);
+			h.CopyOnRead = true;
+			h.AfterLocationsRead = () => h.LocationOf(SouthBeach).Level = "closed";
+
+			await h.Service.SaveBoardAsync(DepartmentId, "admin", new PublicConditionBoardInput { IsEnabled = true, LevelSet = PublicConditionCatalog.OpenCautionClosed, StaffingMaxAgeHours = 12 });
+
+			h.LocationOf(NorthBeach).Level.Should().BeNull("a level the new set does not have is cleared");
+			h.LocationOf(NorthBeach).Hazards.Should().Be("high-surf", "only the level column is cleared");
+			h.LocationOf(NorthBeach).Note.Should().Be("Closed to swimmers.");
+			h.LocationOf(SouthBeach).Level.Should().Be("closed", "a level set after the save read the row is not the one it clears");
+		}
+
+		[Test]
+		public async Task An_intro_only_change_is_recorded_in_the_board_audit()
+		{
+			var h = new Harness();
+			await h.SetUpAsync();
+
+			await h.Service.SaveBoardAsync(DepartmentId, "admin", new PublicConditionBoardInput
+			{
+				IsEnabled = true, Title = "Beach conditions", Intro = "Lifeguards on duty 10 to 6.", LevelSet = PublicConditionCatalog.BeachFlags,
+				StaffingWording = (int)PublicStaffingWordings.Lifeguard, StaffingMaxAgeHours = 12, WeatherAlertMode = (int)PublicWeatherAlertModes.Off
+			});
+
+			var details = JObject.Parse(h.Audits.Last().Data)["Details"];
+			details["Before"]["Intro"].Value<string>().Should().Be("Lifeguards on duty 9 to 5.");
+			details["After"]["Intro"].Value<string>().Should().Be("Lifeguards on duty 10 to 6.");
+			h.Audits.Last().Data.Should().NotContain(h.Boards.Single().Token, "the link token stays out of the audit");
+		}
+
+		// PR #597 review (N1): concurrent misses for one token used to build the page once each (repository, staffing, weather and marine
+		// reads per request). They now share one build; a failed build is not kept.
+
+		[Test]
+		public async Task Concurrent_misses_for_one_token_share_one_page_build()
+		{
+			var h = new Harness();
+			var board = await h.SetUpAsync();
+			PublicConditionsService.ClearPageCache();
+			h.TokenReads = 0;
+			h.TokenGate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+			var requests = Enumerable.Range(0, 5).Select(_ => h.Service.GetPublicPageAsync(board.Token)).ToList();
+			h.TokenGate.SetResult(true);
+			var pages = await Task.WhenAll(requests);
+
+			h.TokenReads.Should().Be(1, "every request waits on the one build already running");
+			pages.Should().OnlyContain(p => p != null && ReferenceEquals(p, pages[0]));
+
+			// A change still drops the cached page at once.
+			await h.Service.UpdateConditionAsync(DepartmentId, "admin", h.LocationOf(NorthBeach).PublicConditionLocationId, "red", null, null);
+			(await h.Service.GetPublicPageAsync(board.Token)).Locations[0].Level.Should().Be("red");
+			h.TokenReads.Should().Be(2);
+		}
+
+		[Test]
+		public async Task A_failed_page_build_is_not_cached()
+		{
+			var h = new Harness();
+			var board = await h.SetUpAsync();
+			PublicConditionsService.ClearPageCache();
+			h.FailNextTokenRead = true;
+
+			Func<Task> failing = () => h.Service.GetPublicPageAsync(board.Token);
+			await failing.Should().ThrowAsync<InvalidOperationException>();
+
+			(await h.Service.GetPublicPageAsync(board.Token)).Should().NotBeNull("the next request builds the page again");
 		}
 	}
 }

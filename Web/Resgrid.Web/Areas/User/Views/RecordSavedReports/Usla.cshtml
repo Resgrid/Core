@@ -73,12 +73,12 @@
 					<tbody>
 						@foreach (var category in stats.Categories)
 						{
-							var differs = category.FromReports.HasValue && category.FromReports.Value != category.Total;
+							var differs = Resgrid.Services.Records.UslaStatisticsService.ReportsDiffer(category);
 							<tr>
 								<td>@category.UslaLabel</td>
 								<td class="text-muted">@category.FieldLabel</td>
-								<td class="text-right"><strong>@Amount(category.Total, category.Key)</strong></td>
-								<td class="text-right @(differs ? "text-warning" : "text-muted")">@(category.FromReports.HasValue ? Amount(category.FromReports.Value, category.Key) : "—")</td>
+								<td class="text-right"><strong>@Resgrid.Services.Records.UslaStatisticsService.Amount(category, false, culture)</strong></td>
+								<td class="text-right @(differs ? "text-warning" : "text-muted")">@(category.FromReports.HasValue ? Resgrid.Services.Records.UslaStatisticsService.Amount(category, true, culture) : "—")</td>
 							</tr>
 						}
 					</tbody>

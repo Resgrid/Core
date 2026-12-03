@@ -72,7 +72,18 @@ namespace Resgrid.Services.Records
 			while (true)
 			{
 				cancellationToken.ThrowIfCancellationRequested();
-				if (scan.Scanned >= MaxRecordsScanned) { scan.Truncated = true; return; }
+				var remaining = MaxRecordsScanned - scan.Scanned;
+				if (remaining <= 0)
+				{
+					// The budget is spent. The report is incomplete only when a record of this definition is actually left unread:
+					// a report that ends exactly at the limit is complete.
+					query.Take = 1;
+					var next = await _records.QueryAsync(departmentId, query);
+					if (next != null && next.Count > 0) scan.Truncated = true;
+					return;
+				}
+				// Never read past the budget: the last page of a report is cut to what is left of it.
+				query.Take = Math.Min(ProjectionPageSize, remaining);
 				var projections = await _records.QueryAsync(departmentId, query);
 				if (projections == null || projections.Count == 0) return;
 				query.Skip += projections.Count;
@@ -106,7 +117,7 @@ namespace Resgrid.Services.Records
 						valuesByRecord[record.RmsOperationalRecordId].Where(v => isDraft ? v.RevisionId == null : v.RevisionId == record.CurrentRevisionId), false);
 					visit(record, set, version.Schema);
 				}
-				if (projections.Count < ProjectionPageSize) return;
+				if (projections.Count < query.Take) return;
 			}
 		}
 

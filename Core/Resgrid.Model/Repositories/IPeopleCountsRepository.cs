@@ -11,6 +11,16 @@ namespace Resgrid.Model.Repositories
 	{
 		Task<List<PeopleCountArea>> GetAreasForDepartmentAsync(int departmentId);
 
+		/// <summary>One area of the department as stored now (null when there is none).</summary>
+		Task<PeopleCountArea> GetAreaAsync(int departmentId, int areaId, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Writes an area's settings only (name, code, station, capacity, nearly-full percent, sort order, active, updated by/on) and sets
+		/// its level from the newest occupancy stored at the time of the write, quietly. The newest count and its time are never written
+		/// here, so a count stored while the settings were being edited stays. Returns the level written, or null when the area is gone.
+		/// </summary>
+		Task<int?> UpdateAreaSettingsAsync(PeopleCountArea area, CancellationToken cancellationToken = default);
+
 		/// <summary>
 		/// Stores a reading under its area and minute. A reading already there keeps the part the new one does not carry: occupancy is
 		/// replaced only by an occupancy count, entries/exits (with their interval) only by an entries/exits count. Safe to repeat.
@@ -19,20 +29,30 @@ namespace Resgrid.Model.Repositories
 
 		Task<List<PeopleCountReading>> GetReadingsAsync(int areaId, DateTime fromUtc, DateTime beforeUtc, CancellationToken cancellationToken = default);
 
-		/// <summary>Stores (replaces) an area's row for one hour.</summary>
-		Task UpsertHourAsync(PeopleCountHour hour, CancellationToken cancellationToken = default);
+		/// <summary>
+		/// Rebuilds an area's row for one hour from the readings stored in it: <paramref name="build"/> turns the hour's readings into the
+		/// row, which replaces the stored one. Recomputes of the same area run one at a time (the area row is locked for the read and the
+		/// write), so the row written last was built from every reading stored before it. Nothing is written for an area that is gone.
+		/// </summary>
+		Task RecomputeHourAsync(int departmentId, int areaId, DateTime hourStartUtc, Func<List<PeopleCountReading>, PeopleCountHour> build,
+			CancellationToken cancellationToken = default);
 
 		Task<List<PeopleCountHour>> GetHoursAsync(int departmentId, DateTime fromUtc, DateTime beforeUtc, CancellationToken cancellationToken = default);
 
 		/// <summary>Moves the area's newest-count fields forward to <paramref name="readingOn"/> (never back).</summary>
 		Task UpdateLatestAsync(int areaId, DateTime readingOn, int? occupancy, CancellationToken cancellationToken = default);
 
-		/// <summary>Sets the area's alert level when it is still <paramref name="expected"/>; true when this call changed it (one alert per crossing).</summary>
-		Task<bool> TrySetAlertLevelAsync(int areaId, int expected, int next, DateTime changedOnUtc, CancellationToken cancellationToken = default);
+		/// <summary>
+		/// Sets the area's alert level when it is still <paramref name="expected"/> and its newest occupancy is still
+		/// <paramref name="occupancy"/> counted at <paramref name="occupancyOnUtc"/> (the count the level describes); true when this call
+		/// changed it (one alert per crossing). A newer count, a same-minute replacement or another level change in between makes it false.
+		/// </summary>
+		Task<bool> TrySetAlertLevelAsync(int areaId, int expected, int next, DateTime changedOnUtc, DateTime occupancyOnUtc, int occupancy,
+			CancellationToken cancellationToken = default);
 
 		Task<int> DeleteReadingsBeforeAsync(int departmentId, DateTime cutoffUtc, CancellationToken cancellationToken = default);
 
-		/// <summary>Deletes an area's readings and hourly rows (the area row goes through the generic delete).</summary>
-		Task DeleteAreaDataAsync(int departmentId, int areaId, CancellationToken cancellationToken = default);
+		/// <summary>Deletes an area with its readings and hourly rows in one transaction; false when the area was not there.</summary>
+		Task<bool> DeleteAreaAsync(int departmentId, int areaId, CancellationToken cancellationToken = default);
 	}
 }

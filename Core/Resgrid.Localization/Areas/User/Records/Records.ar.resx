@@ -2429,6 +2429,18 @@
   <data name="UslaMissingField" xml:space="preserve">
     <value>التعريف {0} لا يحتوي على الحقل {1}، لذا لا تُحتسب منه أي قيمة لهذه الفئة.</value>
   </data>
+  <data name="UslaMissingFieldVersions" xml:space="preserve">
+    <value>التعريف {0} لا يحتوي على الحقل {1} في هذه الإصدارات: {2}. السجلات التي تستخدمها لا تُحتسب منها أي قيمة لهذه الفئة.</value>
+  </data>
+  <data name="UslaMixedCurrencies" xml:space="preserve">
+    <value>تحتوي {0} على مبالغ بأكثر من عملة واحدة ({1}). يُجمع كل عملة على حدة؛ ولا تُجمع المبالغ بعملات مختلفة معًا أبدًا.</value>
+  </data>
+  <data name="UslaNotes" xml:space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="UslaScheduleUnavailable" xml:space="preserve">
+    <value>لا يمكن جدولة إحصاءات USLA السنوية: Records معطّل، أو لا يوجد لدى القسم تعريف للسجل اليومي للمنقذين، أو لا يُسمح لك بتشغيل تقارير Records وتصديرها. اختر تقريرًا آخر، أو ارجع وألغِ تفعيل هذا الجدول.</value>
+  </data>
   <data name="UslaFooter" xml:space="preserve">
     <value>المجاميع هي سجلات النشاط اليومية المعتمدة للأبراج والشواطئ المؤرخة في الفترة. تُحتسب التقارير الفردية على حدة للتحقق ولا تضاف إلى المجاميع. لا يرسل Resgrid هذه الأرقام إلى USLA: أدخلها في نظام التقارير لدى USLA أو أرسلها إلى فرعك.</value>
   </data>
@@ -2443,6 +2455,15 @@
   </data>
   <data name="BeachMissingField" xml:space="preserve">
     <value>التعريف {0} لا يحتوي على الحقل {1}، لذا لا يقرأ هذا التقرير منه شيئًا.</value>
+  </data>
+  <data name="BeachCsvNotes" xml:space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="BeachPreviousTruncated" xml:space="preserve">
+    <value>توقفت التواريخ نفسها من العام السابق بعد {0} سجل، لذا فإن أرقام العام السابق غير مكتملة ولا يُعرض أي تغيير.</value>
+  </data>
+  <data name="BeachBeachesOmitted" xml:space="preserve">
+    <value>{0} شواطئ أخرى محتسبة في الإجماليات لكنها ليست في القائمة حسب الشاطئ، التي تعرض أول {1}.</value>
   </data>
   <data name="BeachTrendDay" xml:space="preserve">
     <value>حسب اليوم</value>
@@ -2663,6 +2684,9 @@
   <data name="BeachPeriodInvalid" xml:space="preserve">
     <value>اختر فترة لا تزيد على {0} يومًا تنتهي اليوم أو قبله، على أن تكون بدايتها قبل نهايتها.</value>
   </data>
+  <data name="BeachStationInvalid" xml:space="preserve">
+    <value>الشاطئ المطلوب ليس من محطات القسم. اختر شاطئًا من القائمة.</value>
+  </data>
   <data name="BeachRatesHelp" xml:space="preserve">
     <value>المعدلات لكل 100,000 من الرواد، وهو المقياس الذي تستخدمه USLA للمقارنة بين الشواطئ. عمليات الإنقاذ والإجراءات الوقائية والإسعافات الطبية وحالات الغرق هنا هي أعداد السجل اليومي.</value>
   </data>
@@ -2724,7 +2748,7 @@
     <value>بلاغات تجاوز فيها الوقت حتى النزول إلى الماء ساعتين</value>
   </data>
   <data name="BeachTimeNotRead" xml:space="preserve">
-    <value>بلاغات لم تُقرأ (محذوفة أو تتجاوز حد 2,000)</value>
+    <value>بلاغات لم تُقرأ (محذوفة أو غير مرئية لك أو تتجاوز حد 2,000)</value>
   </data>
   <data name="BeachYearOverYear" xml:space="preserve">
     <value>مقارنة بالعام السابق</value>

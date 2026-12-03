@@ -52,6 +52,52 @@ namespace Resgrid.Repositories.DataRepository
 				$"SELECT * FROM {Tbl("PublicConditionLocations")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("PublicConditionLocationId")} = {P}Id",
 				new { DepartmentId = departmentId, Id = locationId });
 		}
+
+		// Column-scoped writes: the settings page and the condition form edit different columns of one row, and a full-row update from
+		// either would write back the other's columns as they were when it read the row.
+		public async Task<bool> UpdatePlacementAsync(int departmentId, int locationId, string publicName, int sortOrder, bool isVisible, CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Id", locationId);
+			parameters.Add("PublicName", publicName, System.Data.DbType.String);
+			parameters.Add("SortOrder", sortOrder);
+			parameters.Add("IsVisible", isVisible);
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("PublicConditionLocations")} SET {Col("PublicName")} = {P}PublicName, {Col("SortOrder")} = {P}SortOrder, {Col("IsVisible")} = {P}IsVisible " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("PublicConditionLocationId")} = {P}Id",
+				parameters, cancellationToken) == 1;
+		}
+
+		public async Task<bool> UpdateConditionAsync(int departmentId, int locationId, string level, string hazards, string note, DateTime updatedOnUtc, string updatedByUserId,
+			CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Id", locationId);
+			parameters.Add("Level", level, System.Data.DbType.String);
+			parameters.Add("Hazards", hazards, System.Data.DbType.String);
+			parameters.Add("Note", note, System.Data.DbType.String);
+			parameters.Add("On", DatabaseTimestamp(updatedOnUtc));
+			parameters.Add("UserId", updatedByUserId, System.Data.DbType.String);
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("PublicConditionLocations")} SET {Col("Level")} = {P}Level, {Col("Hazards")} = {P}Hazards, {Col("Note")} = {P}Note, " +
+				$"{Col("ConditionUpdatedOn")} = {P}On, {Col("ConditionUpdatedByUserId")} = {P}UserId " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("PublicConditionLocationId")} = {P}Id",
+				parameters, cancellationToken) == 1;
+		}
+
+		public async Task<bool> ClearLevelAsync(int departmentId, int locationId, string level, CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Id", locationId);
+			parameters.Add("Level", level, System.Data.DbType.String);
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("PublicConditionLocations")} SET {Col("Level")} = NULL " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("PublicConditionLocationId")} = {P}Id AND {Col("Level")} = {P}Level",
+				parameters, cancellationToken) == 1;
+		}
 	}
 
 	public class PublicConditionNoticesRepository : RmsRepositoryBase<PublicConditionNotice>, IPublicConditionNoticesRepository

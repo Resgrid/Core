@@ -2429,6 +2429,18 @@
   <data name="UslaMissingField" xml:space="preserve">
     <value>Definicja {0} nie ma pola {1}, więc ta kategoria nic z niej nie liczy.</value>
   </data>
+  <data name="UslaMissingFieldVersions" xml:space="preserve">
+    <value>Definicja {0} nie ma pola {1} w tych wersjach: {2}. Dzienniki z tych wersji nic nie liczą dla tej kategorii.</value>
+  </data>
+  <data name="UslaMixedCurrencies" xml:space="preserve">
+    <value>{0} zawiera kwoty w więcej niż jednej walucie ({1}). Każda waluta jest sumowana osobno; kwoty w różnych walutach nigdy nie są dodawane.</value>
+  </data>
+  <data name="UslaNotes" xml:space="preserve">
+    <value>Uwagi</value>
+  </data>
+  <data name="UslaScheduleUnavailable" xml:space="preserve">
+    <value>Rocznych statystyk USLA nie można zaplanować: Records jest wyłączony, jednostka nie ma definicji dziennika ratowników, albo nie możesz uruchamiać i eksportować raportów Records. Wybierz inny raport albo wróć i dezaktywuj ten harmonogram.</value>
+  </data>
   <data name="UslaFooter" xml:space="preserve">
     <value>Sumy pochodzą z zatwierdzonych dziennych dzienników aktywności wież i plaż z danego okresu. Raporty pojedyncze są liczone osobno dla kontroli i nie są doliczane do sum. Resgrid nie przesyła tych danych do USLA: wprowadź je do systemu sprawozdawczego USLA lub wyślij do swojego oddziału.</value>
   </data>
@@ -2443,6 +2455,15 @@
   </data>
   <data name="BeachMissingField" xml:space="preserve">
     <value>Definicja {0} nie ma pola {1}, więc ten raport nic z niej nie odczytuje.</value>
+  </data>
+  <data name="BeachCsvNotes" xml:space="preserve">
+    <value>Uwagi</value>
+  </data>
+  <data name="BeachPreviousTruncated" xml:space="preserve">
+    <value>Te same daty rok wcześniej zatrzymały się po {0} rekordach, więc dane z poprzedniego roku są niepełne i nie pokazano zmiany.</value>
+  </data>
+  <data name="BeachBeachesOmitted" xml:space="preserve">
+    <value>{0} kolejnych plaż jest uwzględnionych w sumach, ale nie na liście według plaży, która pokazuje pierwsze {1}.</value>
   </data>
   <data name="BeachTrendDay" xml:space="preserve">
     <value>Według dnia</value>
@@ -2663,6 +2684,9 @@
   <data name="BeachPeriodInvalid" xml:space="preserve">
     <value>Wybierz okres trwający najwyżej {0} dni, kończący się dzisiaj lub wcześniej, z początkiem przed końcem.</value>
   </data>
+  <data name="BeachStationInvalid" xml:space="preserve">
+    <value>Wskazana plaża nie jest stacją jednostki. Wybierz plażę z listy.</value>
+  </data>
   <data name="BeachRatesHelp" xml:space="preserve">
     <value>Wskaźniki podano na 100 000 odwiedzających (frekwencja), czyli według miary, której USLA używa do porównywania plaż. Akcje ratownicze, działania prewencyjne, pomoc medyczna i utonięcia to tutaj liczby z dzienników dziennych.</value>
   </data>
@@ -2724,7 +2748,7 @@
     <value>Zgłoszenia z czasem do wejścia do wody powyżej dwóch godzin</value>
   </data>
   <data name="BeachTimeNotRead" xml:space="preserve">
-    <value>Nieodczytane zgłoszenia (usunięte lub ponad limit 2000)</value>
+    <value>Nieodczytane zgłoszenia (usunięte, niewidoczne dla Ciebie lub ponad limit 2000)</value>
   </data>
   <data name="BeachYearOverYear" xml:space="preserve">
     <value>Porównanie z poprzednim rokiem</value>

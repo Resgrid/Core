@@ -37,7 +37,7 @@ namespace Resgrid.Web.Services.Models.v4.PeopleCounts
 
 	public class SubmitPeopleCountsResultData
 	{
-		/// <summary>Counts stored (a repeat of a stored count counts again and changes nothing).</summary>
+		/// <summary>Counts stored. A count for an area and minute already stored replaces the values it carries (occupancy, or entries and exits).</summary>
 		public int Accepted { get; set; }
 
 		public List<PeopleCountRejectionResultData> Rejected { get; set; } = new List<PeopleCountRejectionResultData>();

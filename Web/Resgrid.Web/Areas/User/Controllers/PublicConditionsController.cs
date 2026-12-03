@@ -85,6 +85,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			return await RunAsync(async () =>
 			{
+				// A start or expiry that did not parse binds as null, and the notice would then start now or never expire. A blank one is valid.
+				if (!ModelState.IsValid)
+					throw new PublicConditionsException(400, "InvalidInput");
+
 				// The form's times are department-local wall-clock times.
 				var department = await _departments.GetDepartmentByIdAsync(DepartmentId, false) ?? new Department();
 				await _conditions.PublishNoticeAsync(DepartmentId, UserId, new PublicConditionNoticeInput

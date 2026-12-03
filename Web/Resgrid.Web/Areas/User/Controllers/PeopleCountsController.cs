@@ -80,7 +80,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return RedirectToAction("Index");
 			}
 
-			var result = await _peopleCounts.RecordHeadCountAsync(DepartmentId, UserId, areaId, occupancy.Value, cancellationToken);
+			PeopleCountSubmitResult result;
+			try
+			{
+				result = await _peopleCounts.RecordHeadCountAsync(DepartmentId, UserId, areaId, occupancy.Value, cancellationToken);
+			}
+			catch (UnauthorizedAccessException)
+			{
+				// The permission was taken away between the check above and the service's own check.
+				return Forbid();
+			}
 			if (result.Accepted > 0) TempData[MessageKey] = _text["HeadCountSaved"].Value;
 			else TempData[ErrorKey] = _text["ErrorHeadCount"].Value;
 			return RedirectToAction("Index");
@@ -93,14 +102,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Forbid();
 
 			var areas = await _peopleCounts.GetAreasAsync(DepartmentId);
-			var model = new PeopleCountAreasView
-			{
-				Department = await _departments.GetDepartmentByIdAsync(DepartmentId, false),
-				Areas = areas,
-				Groups = await GroupsAsync(),
-				Message = TempData[MessageKey] as string,
-				Error = TempData[ErrorKey] as string
-			};
+			var model = await AreasViewAsync(areas);
+			model.Message = TempData[MessageKey] as string;
+			model.Error = TempData[ErrorKey] as string;
 			var edit = id.HasValue ? areas.FirstOrDefault(a => a.PeopleCountAreaId == id.Value) : null;
 			if (edit != null)
 				model.Edit = new PeopleCountAreaInput
@@ -111,6 +115,26 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return View(model);
 		}
 
+		private async Task<PeopleCountAreasView> AreasViewAsync(List<PeopleCountArea> areas = null) => new PeopleCountAreasView
+		{
+			Department = await _departments.GetDepartmentByIdAsync(DepartmentId, false),
+			Areas = areas ?? await _peopleCounts.GetAreasAsync(DepartmentId),
+			Groups = await GroupsAsync()
+		};
+
+		/// <summary>
+		/// A value the binder could not read leaves the field empty, and an empty capacity, threshold or station means something (no limit,
+		/// the default, none), so such a post is refused rather than saved with the field cleared.
+		/// </summary>
+		private string UnreadableField()
+		{
+			bool Invalid(string field) => ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0;
+			if (Invalid(nameof(PeopleCountAreaInput.Capacity))) return "ErrorCapacity";
+			if (Invalid(nameof(PeopleCountAreaInput.WarningPercent))) return "ErrorWarningPercent";
+			if (Invalid(nameof(PeopleCountAreaInput.DepartmentGroupId))) return "ErrorGroup";
+			return null;
+		}
+
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> SaveArea(PeopleCountAreaInput input, CancellationToken cancellationToken = default)
@@ -118,14 +142,29 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
 				return Forbid();
 
-			var result = await _peopleCounts.SaveAreaAsync(DepartmentId, input, UserId, cancellationToken);
-			if (result.Success)
+			var error = UnreadableField();
+			if (error == null)
 			{
-				TempData[MessageKey] = _text["AreaSaved"].Value;
+				var result = await _peopleCounts.SaveAreaAsync(DepartmentId, input, UserId, cancellationToken);
+				if (result.Success)
+				{
+					TempData[MessageKey] = _text["AreaSaved"].Value;
+					return RedirectToAction("Areas");
+				}
+				error = result.Error;
+			}
+			if (error == "ErrorNotFound")
+			{
+				// Nothing left to edit (the area was deleted meanwhile).
+				TempData[ErrorKey] = _text[error].Value;
 				return RedirectToAction("Areas");
 			}
-			TempData[ErrorKey] = _text[result.Error].Value;
-			return RedirectToAction("Areas", new { id = input?.PeopleCountAreaId > 0 ? input.PeopleCountAreaId : (int?)null });
+
+			// The form comes back with what was entered, so a refused save (a code already taken, say) is corrected, not typed again.
+			var model = await AreasViewAsync();
+			model.Edit = input ?? model.Edit;
+			model.Error = _text[error].Value;
+			return View("Areas", model);
 		}
 
 		[HttpPost]
@@ -141,8 +180,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return RedirectToAction("Areas");
 		}
 
+		/// <summary>
+		/// The report for the period asked for. A period out of range falls back to the default one with a message when
+		/// <paramref name="fallBack"/> (the page shows both); otherwise the <see cref="ArgumentOutOfRangeException"/> goes to the caller.
+		/// </summary>
 		private async Task<(PeopleCountReportView View, PeopleCountReport Report)> BuildAsync(DateTime? from, DateTime? to, int? stationGroupId, int? areaId,
-			CancellationToken cancellationToken)
+			CancellationToken cancellationToken, bool fallBack = true)
 		{
 			var view = new PeopleCountReportView { Department = await _departments.GetDepartmentByIdAsync(DepartmentId, false) };
 			var areas = await _peopleCounts.GetAreasAsync(DepartmentId);
@@ -157,13 +200,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				view.Report = await _peopleCounts.BuildReportAsync(DepartmentId, from ?? period.From, to ?? period.To, stationGroupId, areaId, cancellationToken);
 			}
-			catch (ArgumentOutOfRangeException)
+			catch (ArgumentOutOfRangeException) when (fallBack)
 			{
-				view.Error = string.Format(CultureInfo.CurrentUICulture, _text["ErrorPeriod"].Value, PeopleCountReport.MaxPeriodDays);
+				view.Error = PeriodError();
 				view.Report = await _peopleCounts.BuildReportAsync(DepartmentId, period.From, period.To, stationGroupId, areaId, cancellationToken);
 			}
 			return (view, view.Report);
 		}
+
+		private string PeriodError() => string.Format(CultureInfo.CurrentUICulture, _text["ErrorPeriod"].Value, PeopleCountReport.MaxPeriodDays);
 
 		[HttpGet]
 		public async Task<IActionResult> Report(DateTime? from, DateTime? to, int? stationGroupId, int? areaId, CancellationToken cancellationToken = default)
@@ -175,7 +220,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpGet]
 		public async Task<IActionResult> ReportCsv(DateTime? from, DateTime? to, int? stationGroupId, int? areaId, CancellationToken cancellationToken = default)
 		{
-			var (_, report) = await BuildAsync(from, to, stationGroupId, areaId, cancellationToken);
+			PeopleCountReport report;
+			try
+			{
+				// A download is the period asked for or nothing: a file of another period would pass for the one requested.
+				(_, report) = await BuildAsync(from, to, stationGroupId, areaId, cancellationToken, fallBack: false);
+			}
+			catch (ArgumentOutOfRangeException)
+			{
+				return BadRequest(PeriodError());
+			}
 			var csv = _peopleCounts.ToCsv(report, CultureInfo.CurrentUICulture);
 			var name = string.Format(CultureInfo.InvariantCulture, "people-counts-{0:yyyy-MM-dd}-{1:yyyy-MM-dd}.csv", report.From, report.To);
 			return File(Encoding.UTF8.GetBytes(csv), "text/csv", name);

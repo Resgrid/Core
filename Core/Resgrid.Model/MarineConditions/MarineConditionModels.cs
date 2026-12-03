@@ -31,7 +31,7 @@ namespace Resgrid.Model
 		[MaxLength(MarineSourceFormat.BuoyMaxLength)]
 		public string BuoyStationId { get; set; }
 
-		/// <summary>CO-OPS station id (7 digits, e.g. 9410840); null = none.</summary>
+		/// <summary>CO-OPS station id (7 letters or digits, e.g. 9410840 or TWC0405); null = none.</summary>
 		[MaxLength(MarineSourceFormat.TideStationLength)]
 		public string TideStationId { get; set; }
 
@@ -80,7 +80,8 @@ namespace Resgrid.Model
 		public const int ZoneLength = 6;
 
 		private static readonly Regex Buoy = new Regex("^[A-Z0-9]{5}$", RegexOptions.CultureInvariant);
-		private static readonly Regex Tide = new Regex("^[0-9]{7}$", RegexOptions.CultureInvariant);
+		/// <summary>Seven characters: reference stations are digits (9410840), subordinate tide prediction stations carry letters (TWC0405).</summary>
+		private static readonly Regex Tide = new Regex("^[0-9A-Z]{7}$", RegexOptions.CultureInvariant);
 		private static readonly Regex Office = new Regex("^[A-Z]{3}$", RegexOptions.CultureInvariant);
 		private static readonly Regex Zone = new Regex("^[A-Z]{2}Z[0-9]{3}$", RegexOptions.CultureInvariant);
 
@@ -93,7 +94,11 @@ namespace Resgrid.Model
 		public static bool IsZone(string value) => value != null && Zone.IsMatch(value);
 	}
 
-	/// <summary>The latest NDBC observation of a buoy or coastal station (newest value of each measurement within three hours of the newest row).</summary>
+	/// <summary>
+	/// The latest NDBC observation of a buoy or coastal station (newest value of each measurement within three hours of the newest row).
+	/// Each measurement keeps the time of the row it came from: a newer row with "MM" can leave a measurement hours older than
+	/// <see cref="ObservedOnUtc"/>, so freshness is decided per measurement.
+	/// </summary>
 	[ProtoContract]
 	public class MarineBuoyObservation
 	{
@@ -111,6 +116,12 @@ namespace Resgrid.Model
 		[ProtoMember(10)] public decimal? WindGustMs { get; set; }
 		[ProtoMember(11)] public int? WindDirectionDegrees { get; set; }
 		[ProtoMember(12, DataFormat = DataFormat.WellKnown)] public DateTime? WavesObservedOnUtc { get; set; }
+		/// <summary>The row time of <see cref="WaterTemperatureC"/>.</summary>
+		[ProtoMember(13, DataFormat = DataFormat.WellKnown)] public DateTime? WaterTemperatureObservedOnUtc { get; set; }
+		/// <summary>The row time of <see cref="AirTemperatureC"/>.</summary>
+		[ProtoMember(14, DataFormat = DataFormat.WellKnown)] public DateTime? AirTemperatureObservedOnUtc { get; set; }
+		/// <summary>The row time of <see cref="WindSpeedMs"/>.</summary>
+		[ProtoMember(15, DataFormat = DataFormat.WellKnown)] public DateTime? WindObservedOnUtc { get; set; }
 	}
 
 	/// <summary>CO-OPS high and low tide predictions for a station (UTC, metres above MLLW).</summary>
@@ -165,6 +176,8 @@ namespace Resgrid.Model
 		/// <summary>The segment headline without dots (e.g. "HIGH RIP CURRENT RISK"); null when none.</summary>
 		[ProtoMember(3)] public string Headline { get; set; }
 		[ProtoMember(4)] public List<MarineSurfPeriod> Periods { get; set; } = new List<MarineSurfPeriod>();
+		/// <summary>When the segment stops being valid (the UGC line's DDHHMM expiration, UTC); null when it could not be read.</summary>
+		[ProtoMember(5, DataFormat = DataFormat.WellKnown)] public DateTime? ExpiresOnUtc { get; set; }
 	}
 
 	[ProtoContract]
@@ -338,6 +351,10 @@ namespace Resgrid.Model
 		/// <summary><see cref="MarineWindCategories"/>; null when there is no wind reading.</summary>
 		public string Wind { get; set; }
 		public DateTime? ObservedOnUtc { get; set; }
+		/// <summary>When <see cref="WaterTemperatureC"/> was measured (the buoy's or the tide station's time).</summary>
+		public DateTime? WaterTemperatureObservedOnUtc { get; set; }
+		public DateTime? AirTemperatureObservedOnUtc { get; set; }
+		public DateTime? WindObservedOnUtc { get; set; }
 		public string BuoyStationId { get; set; }
 		public string TideStationId { get; set; }
 		public bool IsEmpty => !WaterTemperatureC.HasValue && !AirTemperatureC.HasValue && Wind == null;
@@ -367,7 +384,7 @@ namespace Resgrid.Model
 		public const string WaterTemperature = "water_temperature";
 		public const string AirTemperature = "air_temperature";
 		public const string Wind = "wind";
-		public static readonly string[] All = { WaterTemperature, AirTemperature, Wind };
+		public static readonly IReadOnlyList<string> All = Array.AsReadOnly(new[] { WaterTemperature, AirTemperature, Wind });
 
 		/// <summary>Whether a schema has a field a marine prefill can fill (a standard field of a non-repeating section).</summary>
 		public static bool Applies(RecordDefinitionSchema schema) =>
@@ -387,11 +404,11 @@ namespace Resgrid.Model
 				{
 					if (field.Key == WaterTemperature && prefill.WaterTemperatureC.HasValue && IsTemperature(field))
 						values.Add(Temperature(section, field, prefill.WaterTemperatureC.Value, prefill.WaterTemperatureSource == MarineSourceKinds.Tides ? "noaa.coops" : "noaa.ndbc",
-							prefill.WaterTemperatureSource == MarineSourceKinds.Tides ? prefill.TideStationId : prefill.BuoyStationId));
+							prefill.WaterTemperatureSource == MarineSourceKinds.Tides ? prefill.TideStationId : prefill.BuoyStationId, prefill.WaterTemperatureObservedOnUtc));
 					else if (field.Key == AirTemperature && prefill.AirTemperatureC.HasValue && IsTemperature(field))
-						values.Add(Temperature(section, field, prefill.AirTemperatureC.Value, "noaa.ndbc", prefill.BuoyStationId));
+						values.Add(Temperature(section, field, prefill.AirTemperatureC.Value, "noaa.ndbc", prefill.BuoyStationId, prefill.AirTemperatureObservedOnUtc));
 					else if (field.Key == Wind && prefill.Wind != null && field.Type == RmsFieldType.SingleSelect && field.Options.Any(o => string.Equals(o.Key, prefill.Wind, StringComparison.OrdinalIgnoreCase)))
-						values.Add(new MarineFieldValue { SectionKey = section.Key, FieldKey = field.Key, Value = field.Options.First(o => string.Equals(o.Key, prefill.Wind, StringComparison.OrdinalIgnoreCase)).Key, Source = "noaa.ndbc", SourceId = prefill.BuoyStationId });
+						values.Add(new MarineFieldValue { SectionKey = section.Key, FieldKey = field.Key, Value = field.Options.First(o => string.Equals(o.Key, prefill.Wind, StringComparison.OrdinalIgnoreCase)).Key, Source = "noaa.ndbc", SourceId = prefill.BuoyStationId, ObservedOnUtc = prefill.WindObservedOnUtc });
 				}
 			}
 			return values;
@@ -400,14 +417,14 @@ namespace Resgrid.Model
 		private static bool IsTemperature(RecordFieldSchema field) =>
 			field.Type == RmsFieldType.Quantity && string.Equals(field.UnitFamily, "temperature", StringComparison.OrdinalIgnoreCase);
 
-		private static MarineFieldValue Temperature(RecordSectionSchema section, RecordFieldSchema field, decimal celsius, string source, string sourceId)
+		private static MarineFieldValue Temperature(RecordSectionSchema section, RecordFieldSchema field, decimal celsius, string source, string sourceId, DateTime? observedOnUtc)
 		{
 			var fahrenheit = string.Equals(field.DefaultUnit, "F", StringComparison.Ordinal);
 			var value = fahrenheit ? Math.Round(celsius * 9m / 5m + 32m, 1, MidpointRounding.AwayFromZero) : Math.Round(celsius, 1, MidpointRounding.AwayFromZero);
 			return new MarineFieldValue
 			{
 				SectionKey = section.Key, FieldKey = field.Key, Value = value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture),
-				UnitCode = fahrenheit ? "F" : "C", Source = source, SourceId = sourceId
+				UnitCode = fahrenheit ? "F" : "C", Source = source, SourceId = sourceId, ObservedOnUtc = observedOnUtc
 			};
 		}
 	}
@@ -423,6 +440,8 @@ namespace Resgrid.Model
 		/// <summary>noaa.ndbc or noaa.coops.</summary>
 		public string Source { get; set; }
 		public string SourceId { get; set; }
+		/// <summary>When this value was measured at its source; null when the prefill did not say.</summary>
+		public DateTime? ObservedOnUtc { get; set; }
 	}
 
 	/// <summary>A refused sources change (wrong id shape, unknown station group); the message is safe to show.</summary>

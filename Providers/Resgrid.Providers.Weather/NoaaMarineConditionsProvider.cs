@@ -44,23 +44,28 @@ namespace Resgrid.Providers.Weather
 		/// <summary>Measurements older than this relative to the newest row of the file are not used.</summary>
 		public static readonly TimeSpan ObservationWindow = TimeSpan.FromHours(3);
 
-		private static readonly HttpClient SharedHttpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
+		/// <summary>The whole request, headers and body: <see cref="HttpClient.Timeout"/> stops applying once the headers are in.</summary>
+		public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(12);
+
+		private static readonly HttpClient SharedHttpClient = new HttpClient { Timeout = RequestTimeout };
 		private static readonly ConcurrentDictionary<string, DateTime> FailedUntil = new ConcurrentDictionary<string, DateTime>(StringComparer.Ordinal);
 
 		private readonly HttpClient _httpClient;
 		private readonly ICacheProvider _cacheProvider;
 		private readonly TimeProvider _clock;
+		private readonly TimeSpan _requestTimeout;
 
 		public NoaaMarineConditionsProvider(ICacheProvider cacheProvider) : this(SharedHttpClient, cacheProvider, TimeProvider.System)
 		{
 		}
 
-		/// <summary>Constructor exposed for deterministic provider tests with a stubbed HTTP handler and clock.</summary>
-		public NoaaMarineConditionsProvider(HttpClient httpClient, ICacheProvider cacheProvider, TimeProvider clock)
+		/// <summary>Constructor exposed for deterministic provider tests with a stubbed HTTP handler, clock and request deadline.</summary>
+		public NoaaMarineConditionsProvider(HttpClient httpClient, ICacheProvider cacheProvider, TimeProvider clock, TimeSpan? requestTimeout = null)
 		{
 			_httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
 			_cacheProvider = cacheProvider ?? throw new ArgumentNullException(nameof(cacheProvider));
 			_clock = clock ?? TimeProvider.System;
+			_requestTimeout = requestTimeout ?? RequestTimeout;
 		}
 
 		private DateTime UtcNow => _clock.GetUtcNow().UtcDateTime;
@@ -83,7 +88,8 @@ namespace Resgrid.Providers.Weather
 				return ParseNdbcRealtime(text, stationId);
 			}
 
-			return _cacheProvider.RetrieveAsync("MarineBuoy:" + stationId, fetch, ObservationCache);
+			// v2: observations carry a time per measurement (entries cached before that are not read).
+			return _cacheProvider.RetrieveAsync("MarineBuoy2:" + stationId, fetch, ObservationCache);
 		}
 
 		public Task<MarineTidePredictions> GetTidePredictionsAsync(string stationId, CancellationToken cancellationToken = default)
@@ -136,7 +142,8 @@ namespace Resgrid.Providers.Weather
 				return ParseSurfZoneForecast(text, office, newest.Value.IssuedUtc);
 			}
 
-			return _cacheProvider.RetrieveAsync("MarineSurf:" + office, fetch, SurfCache);
+			// v2: segments carry their UGC expiration (entries cached before that are not read).
+			return _cacheProvider.RetrieveAsync("MarineSurf2:" + office, fetch, SurfCache);
 		}
 
 		public async Task<string> GetForecastOfficeAsync(decimal latitude, decimal longitude, CancellationToken cancellationToken = default)
@@ -183,7 +190,9 @@ namespace Resgrid.Providers.Weather
 
 		/// <summary>
 		/// GETs a URL as text. 404 comes back as a status for <paramref name="maxLines"/> reads (NDBC) or when allowed; any other failure
-		/// throws and starts the family's back-off. <paramref name="maxLines"/> &gt; 0 stops reading after that many lines.
+		/// throws. <paramref name="maxLines"/> &gt; 0 stops reading after that many lines. The request deadline covers the body as well as
+		/// the headers. A timeout, throttling (429) or an outage (5xx, refused connection, 401/403) starts the family's back-off; a 4xx
+		/// about the one request (a station NOAA refuses) does not, and neither does the caller's own cancellation.
 		/// </summary>
 		private async Task<(HttpStatusCode Status, string Text)> GetTextAsync(string family, string url, string accept, int maxLines, CancellationToken cancellationToken, bool allowNotFound = false)
 		{
@@ -191,30 +200,37 @@ namespace Resgrid.Providers.Weather
 			if (FailedUntil.TryGetValue(family, out var until) && until > now)
 				throw new HttpRequestException($"NOAA {family} is in a short back-off after a failed request.");
 
+			using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+			deadline.CancelAfter(_requestTimeout);
+			var token = deadline.Token;
 			try
 			{
 				using var request = new HttpRequestMessage(HttpMethod.Get, url);
 				if (!string.IsNullOrEmpty(accept)) request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(accept));
 				request.Headers.UserAgent.ParseAdd(UserAgent);
 
-				using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+				using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
 				if (response.StatusCode == HttpStatusCode.NotFound && (maxLines > 0 || allowNotFound))
 					return (HttpStatusCode.NotFound, null);
 				response.EnsureSuccessStatusCode();
 
 				if (maxLines <= 0)
-					return (response.StatusCode, await response.Content.ReadAsStringAsync(cancellationToken));
+					return (response.StatusCode, await response.Content.ReadAsStringAsync(token));
 
-				await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+				await using var stream = await response.Content.ReadAsStreamAsync(token);
 				using var reader = new StreamReader(stream, Encoding.UTF8);
 				var builder = new StringBuilder();
 				for (var i = 0; i < maxLines; i++)
 				{
-					var line = await reader.ReadLineAsync(cancellationToken);
+					var line = await reader.ReadLineAsync(token);
 					if (line == null) break;
 					builder.Append(line).Append('\n');
 				}
 				return (response.StatusCode, builder.ToString());
+			}
+			catch (HttpRequestException ex) when (IsRequestSpecific(ex.StatusCode))
+			{
+				throw;
 			}
 			catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
 			{
@@ -222,6 +238,12 @@ namespace Resgrid.Providers.Weather
 				throw;
 			}
 		}
+
+		/// <summary>A 4xx about this request alone (a bad or unknown station), as opposed to throttling (429), a timeout (408) or a refusal of every request (401/403).</summary>
+		private static bool IsRequestSpecific(HttpStatusCode? status) =>
+			status.HasValue && (int)status.Value >= 400 && (int)status.Value < 500
+			&& status.Value != HttpStatusCode.RequestTimeout && status.Value != HttpStatusCode.TooManyRequests
+			&& status.Value != HttpStatusCode.Unauthorized && status.Value != HttpStatusCode.Forbidden;
 
 		private static (string Id, DateTime IssuedUtc)? NewestProduct(string listJson)
 		{
@@ -286,14 +308,20 @@ namespace Resgrid.Providers.Weather
 				return null;
 			}
 
-			observation.WaterTemperatureC = Latest("WTMP")?.Value;
-			observation.AirTemperatureC = Latest("ATMP")?.Value;
+			var water = Latest("WTMP");
+			observation.WaterTemperatureC = water?.Value;
+			observation.WaterTemperatureObservedOnUtc = water?.Time;
+			var air = Latest("ATMP");
+			observation.AirTemperatureC = air?.Value;
+			observation.AirTemperatureObservedOnUtc = air?.Time;
 			var waves = Latest("WVHT");
 			observation.WaveHeightM = waves?.Value;
 			observation.WavesObservedOnUtc = waves?.Time;
 			observation.DominantWavePeriodS = Latest("DPD")?.Value;
 			observation.WaveDirectionDegrees = (int?)Latest("MWD")?.Value;
-			observation.WindSpeedMs = Latest("WSPD")?.Value;
+			var wind = Latest("WSPD");
+			observation.WindSpeedMs = wind?.Value;
+			observation.WindObservedOnUtc = wind?.Time;
 			observation.WindGustMs = Latest("GST")?.Value;
 			observation.WindDirectionDegrees = (int?)Latest("WDIR")?.Value;
 			return observation;
@@ -390,6 +418,8 @@ namespace Resgrid.Providers.Weather
 
 		private static readonly Regex UgcStart = new Regex(@"^[A-Z]{2}[CZ][0-9]{3}[0-9A-Z>\-]*-$", RegexOptions.CultureInvariant);
 		private static readonly Regex UgcContinuation = new Regex(@"^[0-9A-Z>\-]+-$", RegexOptions.CultureInvariant);
+		/// <summary>The terminal DDHHMM- token that closes a UGC block (zone tokens are three digits, never six).</summary>
+		private static readonly Regex UgcExpiry = new Regex(@"(?:^|-)(?<d>[0-9]{2})(?<h>[0-9]{2})(?<m>[0-9]{2})-$", RegexOptions.CultureInvariant);
 		private static readonly Regex IssuedLine = new Regex(@"^[0-9]{3,4} (AM|PM) [A-Z]{3,4} [A-Za-z]{3} [A-Za-z]{3} [0-9]{1,2} [0-9]{4}$", RegexOptions.CultureInvariant);
 		private static readonly Regex Headline = new Regex(@"^\.\.\.(?<text>.+?)\.\.\.$", RegexOptions.CultureInvariant);
 		private static readonly Regex PeriodLine = new Regex(@"^\.(?<name>[A-Z][A-Z0-9 /'&-]*?)\.\.\.(?<rest>.*)$", RegexOptions.CultureInvariant);
@@ -413,15 +443,16 @@ namespace Resgrid.Providers.Weather
 				var line = lines[i].TrimEnd();
 				if (!UgcStart.IsMatch(line)) { i++; continue; }
 
+				// A wrapped UGC block runs to its DDHHMM- expiration; a continuation line may start with a full zone id (WAZ021-031100-).
 				var ugc = new StringBuilder(line);
 				i++;
-				while (i < lines.Length && UgcContinuation.IsMatch(lines[i].TrimEnd()) && !UgcStart.IsMatch(lines[i].TrimEnd()) && !lines[i].TrimEnd().Contains(' '))
+				while (!UgcExpiry.IsMatch(ugc.ToString()) && i < lines.Length && UgcContinuation.IsMatch(lines[i].TrimEnd()) && !lines[i].TrimEnd().Contains(' '))
 				{
 					ugc.Append(lines[i].TrimEnd());
 					i++;
 				}
 
-				var segment = new MarineSurfSegment { Zones = ExpandUgc(ugc.ToString()) };
+				var segment = new MarineSurfSegment { Zones = ExpandUgc(ugc.ToString()), ExpiresOnUtc = UgcExpiration(ugc.ToString(), issuedOnUtc) };
 				var areas = new List<string>();
 				while (i < lines.Length && !IssuedLine.IsMatch(lines[i].Trim()) && lines[i].Trim() != "$$" && !lines[i].StartsWith(".", StringComparison.Ordinal))
 				{
@@ -508,6 +539,28 @@ namespace Resgrid.Providers.Weather
 			if (string.IsNullOrEmpty(value)) return value;
 			var lines = value.Split('\n').Select(l => l.TrimEnd()).Select(l => l.EndsWith(".", StringComparison.Ordinal) && !l.EndsWith("..", StringComparison.Ordinal) ? l.Substring(0, l.Length - 1) : l);
 			return string.Join("\n", lines);
+		}
+
+		/// <summary>
+		/// The UTC expiration of a UGC block from its DDHHMM- token: the day is in the month of issue, or the next month when it is
+		/// earlier than the day of issue. Null without an issue time or a readable token.
+		/// </summary>
+		public static DateTime? UgcExpiration(string ugc, DateTime? issuedOnUtc)
+		{
+			if (!issuedOnUtc.HasValue || string.IsNullOrWhiteSpace(ugc)) return null;
+			var match = UgcExpiry.Match(ugc.Replace("\n", string.Empty).Replace(" ", string.Empty));
+			if (!match.Success
+				|| !int.TryParse(match.Groups["d"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var day)
+				|| !int.TryParse(match.Groups["h"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var hour)
+				|| !int.TryParse(match.Groups["m"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var minute)
+				|| day < 1 || hour > 23 || minute > 59)
+				return null;
+
+			var issued = issuedOnUtc.Value;
+			var month = new DateTime(issued.Year, issued.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+			if (day < issued.Day) month = month.AddMonths(1);
+			if (day > DateTime.DaysInMonth(month.Year, month.Month)) return null;
+			return new DateTime(month.Year, month.Month, day, hour, minute, 0, DateTimeKind.Utc);
 		}
 
 		/// <summary>Expands a UGC string ("CAZ040>043-087-CAC037-040000-") to its codes (CAZ040, CAZ041, CAZ042, CAZ043, CAZ087, CAC037).</summary>

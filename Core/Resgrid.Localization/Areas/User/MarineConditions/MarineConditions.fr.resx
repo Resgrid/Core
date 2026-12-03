@@ -209,7 +209,7 @@
     <value>Station de bouée : une bouée ou station côtière du NDBC (cinq caractères, par exemple 46025) pour la température de l'eau, les vagues, le vent et la température de l'air.</value>
   </data>
   <data name="SourcesHelpTide" xml:space="preserve">
-    <value>Station marégraphique : une station CO-OPS de la NOAA (sept chiffres, par exemple 9410840) pour les marées hautes et basses, et pour la température de l'eau en l'absence de bouée.</value>
+    <value>Station marégraphique : une station CO-OPS de la NOAA (sept lettres ou chiffres, par exemple 9410840) pour les marées hautes et basses, et pour la température de l'eau en l'absence de bouée.</value>
   </data>
   <data name="SourcesHelpSurf" xml:space="preserve">
     <value>Zone de déferlement : le bureau de prévision du Service météorologique national (trois lettres, par exemple LOX) et la zone de sa prévision pour la zone de déferlement (par exemple CAZ364) pour le risque de courants d'arrachement et la hauteur des vagues au bord.</value>
@@ -278,7 +278,7 @@
     <value>L'identifiant d'une station de bouée comporte cinq lettres ou chiffres (par exemple 46025).</value>
   </data>
   <data name="Error.tide" xml:space="preserve">
-    <value>L'identifiant d'une station marégraphique comporte sept chiffres (par exemple 9410840).</value>
+    <value>L'identifiant d'une station marégraphique comporte sept lettres ou chiffres (par exemple 9410840).</value>
   </data>
   <data name="Error.office" xml:space="preserve">
     <value>Un bureau de prévision s'indique par trois lettres (par exemple LOX).</value>

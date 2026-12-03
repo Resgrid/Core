@@ -11,6 +11,7 @@ using Resgrid.Model;
 using Resgrid.Model.AdminAssist;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 using Resgrid.Services;
 using Resgrid.Tests.Security.Live;
@@ -36,6 +37,8 @@ namespace Resgrid.Tests.MarineConditions
 			public readonly List<string> Writes = new List<string>();
 			public readonly Mock<IMarineConditionsProvider> Provider = new Mock<IMarineConditionsProvider>();
 			public readonly InMemoryCacheProvider Cache = new InMemoryCacheProvider();
+			public readonly Mock<IUnitOfWork> UnitOfWork = new Mock<IUnitOfWork>();
+			public readonly Mock<IMarineConditionSourcesRepository> Repository = new Mock<IMarineConditionSourcesRepository>();
 			public readonly List<DepartmentGroup> Stations;
 			public DepartmentOperatingProfile Profile;
 			public DateTime Now = new DateTime(2026, 7, 4, 15, 0, 0, DateTimeKind.Utc);
@@ -51,7 +54,7 @@ namespace Resgrid.Tests.MarineConditions
 					new DepartmentGroup { DepartmentGroupId = OtherDepartmentStation, DepartmentId = 8, Name = "Elsewhere", Type = 2 }
 				};
 
-				var repository = new Mock<IMarineConditionSourcesRepository>();
+				var repository = Repository;
 				repository.Setup(r => r.GetForDepartmentAsync(It.IsAny<int>())).ReturnsAsync((int d) => Sources.Where(s => s.DepartmentId == d).OrderBy(s => s.DepartmentGroupId).ToList());
 				repository.Setup(r => r.InsertAsync(It.IsAny<MarineConditionSource>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 					.ReturnsAsync((MarineConditionSource s, CancellationToken _, bool __) => { s.MarineConditionSourceId = Sources.Count + 1; Sources.Add(s); Writes.Add("insert " + s.DepartmentGroupId); return s; });
@@ -70,7 +73,7 @@ namespace Resgrid.Tests.MarineConditions
 				var clock = new Mock<TimeProvider>();
 				clock.Setup(c => c.GetUtcNow()).Returns(() => new DateTimeOffset(Now));
 
-				Service = new MarineConditionsService(repository.Object, Provider.Object, groups.Object, settings.Object, Cache, clock.Object);
+				Service = new MarineConditionsService(repository.Object, Provider.Object, groups.Object, settings.Object, Cache, UnitOfWork.Object, clock.Object);
 			}
 
 			public MarineConditionSource Add(int groupId, string buoy = null, string tide = null, string office = null, string zone = null)
@@ -174,9 +177,43 @@ namespace Resgrid.Tests.MarineConditions
 			h.Sources.Single(s => s.DepartmentGroupId == SouthBeach).DepartmentId.Should().Be(DepartmentId);
 			(await h.Cache.GetStringAsync("MarineSourcesAny:" + DepartmentId)).Should().BeNull("the menu answer is worked out again after a save");
 
+			h.UnitOfWork.Verify(u => u.CommitChanges(), Times.Once(), "the rows are written in one transaction");
+			h.UnitOfWork.Verify(u => u.DiscardChanges(), Times.Never());
+
 			h.Writes.Clear();
 			await h.Service.SaveSourcesAsync(DepartmentId, "admin", new[] { new MarineSourceInput { DepartmentGroupId = NorthBeach, BuoyStationId = "46025", TideStationId = "9410840", SurfForecastOffice = "LOX", SurfZoneId = "CAZ364" } });
 			h.Writes.Should().BeEmpty("an unchanged row is not written");
+		}
+
+		[Test]
+		public async Task A_failed_write_rolls_the_whole_save_back_and_keeps_the_menu_answer()
+		{
+			var h = new Harness();
+			h.Add(NorthBeach, buoy: "46025");
+			await h.Cache.SetStringAsync("MarineSourcesAny:" + DepartmentId, "0", TimeSpan.FromDays(1));
+			h.Repository.Setup(r => r.UpdateAsync(It.IsAny<MarineConditionSource>(), It.IsAny<CancellationToken>(), It.IsAny<bool>())).ThrowsAsync(new InvalidOperationException("db down"));
+
+			Func<Task> save = () => h.Service.SaveSourcesAsync(DepartmentId, "admin", new[]
+			{
+				new MarineSourceInput { DepartmentGroupId = SouthBeach, BuoyStationId = "46221" },
+				new MarineSourceInput { DepartmentGroupId = NorthBeach, BuoyStationId = "46026" }
+			});
+
+			await save.Should().ThrowAsync<InvalidOperationException>();
+			h.UnitOfWork.Verify(u => u.CreateOrGetConnection(), Times.Once());
+			h.UnitOfWork.Verify(u => u.DiscardChanges(), Times.Once(), "the South Beach insert before the failure is rolled back with it");
+			h.UnitOfWork.Verify(u => u.CommitChanges(), Times.Never());
+			(await h.Cache.GetStringAsync("MarineSourcesAny:" + DepartmentId)).Should().Be("0", "nothing was saved, so the menu answer still holds");
+		}
+
+		[Test]
+		public async Task A_tide_station_id_with_letters_is_accepted()
+		{
+			var h = new Harness();
+
+			await h.Service.SaveSourcesAsync(DepartmentId, "admin", new[] { new MarineSourceInput { DepartmentGroupId = NorthBeach, TideStationId = "twc0405" } });
+
+			h.Sources.Single(s => s.DepartmentGroupId == NorthBeach).TideStationId.Should().Be("TWC0405", "subordinate tide prediction stations carry letters");
 		}
 
 		[Test]
@@ -297,6 +334,91 @@ namespace Resgrid.Tests.MarineConditions
 			h.Provider.Verify(p => p.GetBuoyObservationAsync("46222", It.IsAny<CancellationToken>()), Times.Never());
 		}
 
+		[Test]
+		public async Task Each_buoy_measurement_is_aged_by_its_own_row_and_a_stale_water_temperature_falls_back_to_the_tide_station()
+		{
+			var h = new Harness();
+			h.Add(NorthBeach, "46025", "9410840");
+			// The newest row (5 h old) has wind but WTMP=MM; the water temperature came from a row 7 h old, the air temperature from one 5.5 h old.
+			h.Provider.Setup(p => p.GetBuoyObservationAsync("46025", It.IsAny<CancellationToken>())).ReturnsAsync(new MarineBuoyObservation
+			{
+				StationId = "46025", Found = true, ObservedOnUtc = h.Now.AddHours(-5),
+				WaterTemperatureC = 17.5m, WaterTemperatureObservedOnUtc = h.Now.AddHours(-7),
+				AirTemperatureC = 18.2m, AirTemperatureObservedOnUtc = h.Now.AddHours(-5.5),
+				WindSpeedMs = 4.1m, WindGustMs = 6m, WindDirectionDegrees = 250, WindObservedOnUtc = h.Now.AddHours(-5),
+				WaveHeightM = 1.2m, DominantWavePeriodS = 11m, WaveDirectionDegrees = 270, WavesObservedOnUtc = h.Now.AddHours(-6.5)
+			});
+			h.Tides("9410840");
+			h.Provider.Setup(p => p.GetWaterTemperatureAsync("9410840", It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new MarineWaterTemperature { StationId = "9410840", Found = true, TemperatureC = 20.1m, ObservedOnUtc = h.Now.AddMinutes(-12) });
+
+			var north = (await h.Service.GetConditionsAsync(DepartmentId)).Single();
+
+			north.Problems.Should().BeEmpty("the buoy's newest row is current");
+			north.Buoy.WaterTemperatureC.Should().BeNull("WTMP came from a row seven hours old");
+			north.Buoy.WaveHeightM.Should().BeNull();
+			north.Buoy.DominantWavePeriodS.Should().BeNull();
+			north.Buoy.AirTemperatureC.Should().Be(18.2m);
+			north.Buoy.WindSpeedMs.Should().Be(4.1m);
+			north.Buoy.WindDirectionDegrees.Should().Be(250);
+			north.WaterTemperatureC.Should().Be(20.1m);
+			north.WaterTemperatureSource.Should().Be(MarineSourceKinds.Tides);
+			north.WaterTemperatureObservedOnUtc.Should().Be(h.Now.AddMinutes(-12));
+
+			var prefill = await h.Service.GetPrefillAsync(DepartmentId, NorthBeach);
+			prefill.WaterTemperatureC.Should().Be(20.1m);
+			prefill.WaterTemperatureObservedOnUtc.Should().Be(h.Now.AddMinutes(-12), "the tide station's own time, not the buoy's row");
+			prefill.AirTemperatureObservedOnUtc.Should().Be(h.Now.AddHours(-5.5));
+			prefill.WindObservedOnUtc.Should().Be(h.Now.AddHours(-5));
+			prefill.TideStationId.Should().Be("9410840");
+			prefill.BuoyStationId.Should().Be("46025");
+		}
+
+		[Test]
+		public async Task A_surf_zone_segment_past_its_expiration_is_not_served()
+		{
+			var h = new Harness();
+			h.Add(NorthBeach, office: "LOX", zone: "CAZ364");
+			h.Add(SouthBeach, office: "SGX", zone: "CAZ552");
+			var expired = Segment("CAZ364", "High");
+			expired.ExpiresOnUtc = h.Now.AddMinutes(-1);
+			var current = Segment("CAZ552", "Low");
+			current.ExpiresOnUtc = h.Now.AddHours(9);
+			h.Surf("LOX", expired);
+			h.Surf("SGX", current);
+
+			var all = await h.Service.GetConditionsAsync(DepartmentId);
+
+			var north = all.Single(l => l.DepartmentGroupId == NorthBeach);
+			north.Surf.Should().BeNull();
+			north.RipCurrentRisk.Should().BeNull("an expired rip current risk is not shown as current");
+			north.Problem(MarineSourceKinds.Surf).Should().Be(MarineProblemCodes.NoneIssued);
+			all.Single(l => l.DepartmentGroupId == SouthBeach).RipCurrentRisk.Should().Be(MarineRipCurrentRisk.Low);
+		}
+
+		[Test]
+		public async Task The_callers_cancellation_propagates_instead_of_being_reported_as_a_noaa_outage()
+		{
+			var h = new Harness();
+			h.Add(NorthBeach, "46025", "9410840", "LOX", "CAZ364");
+			using var cancelled = new CancellationTokenSource();
+			cancelled.Cancel();
+			h.Provider.Setup(p => p.GetBuoyObservationAsync("46025", It.IsAny<CancellationToken>())).ThrowsAsync(new OperationCanceledException(cancelled.Token));
+			h.Provider.Setup(p => p.GetBuoyStationsAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new OperationCanceledException(cancelled.Token));
+
+			Func<Task> conditions = () => h.Service.GetConditionsAsync(DepartmentId, null, cancelled.Token);
+			await conditions.Should().ThrowAsync<OperationCanceledException>();
+			Func<Task> prefill = () => h.Service.GetPrefillAsync(DepartmentId, NorthBeach, cancelled.Token);
+			await prefill.Should().ThrowAsync<OperationCanceledException>();
+			Func<Task> suggest = () => h.Service.SuggestAsync(DepartmentId, NorthBeach, cancelled.Token);
+			await suggest.Should().ThrowAsync<OperationCanceledException>();
+			h.Provider.Verify(p => p.GetTideStationsAsync(It.IsAny<CancellationToken>()), Times.Never(), "nothing more is fetched once the caller has gone");
+
+			// An upstream timeout while the caller still waits stays a per-source problem.
+			var location = (await h.Service.GetConditionsAsync(DepartmentId)).Single();
+			location.Problem(MarineSourceKinds.Buoy).Should().Be(MarineProblemCodes.Unavailable);
+		}
+
 		#endregion
 
 		#region Prefill
@@ -386,6 +508,14 @@ namespace Resgrid.Tests.MarineConditions
 
 			prefill.Wind = MarineWindCategories.Light;
 			MarineFieldKeys.Values(schema, prefill).Should().Contain(v => v.FieldKey == MarineFieldKeys.Wind && v.Value == "light" && v.Source == "noaa.ndbc" && v.SourceId == "46025");
+
+			var waterTime = new DateTime(2026, 7, 4, 14, 48, 0, DateTimeKind.Utc);
+			var windTime = new DateTime(2026, 7, 4, 14, 0, 0, DateTimeKind.Utc);
+			prefill.WaterTemperatureObservedOnUtc = waterTime;
+			prefill.WindObservedOnUtc = windTime;
+			var timed = MarineFieldKeys.Values(schema, prefill);
+			timed.Single(v => v.FieldKey == MarineFieldKeys.WaterTemperature).ObservedOnUtc.Should().Be(waterTime, "each value carries its own source's time");
+			timed.Single(v => v.FieldKey == MarineFieldKeys.Wind).ObservedOnUtc.Should().Be(windTime);
 
 			var lengthField = new RecordDefinitionSchema { Sections = new List<RecordSectionSchema> { new RecordSectionSchema { Key = "s", Fields = new List<RecordFieldSchema>
 			{

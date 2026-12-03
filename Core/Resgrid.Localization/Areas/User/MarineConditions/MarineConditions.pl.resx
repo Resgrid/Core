@@ -209,7 +209,7 @@
     <value>Stacja boi: boja lub stacja przybrzeżna NDBC (pięć znaków, na przykład 46025), z której pochodzą temperatura wody, fale, wiatr i temperatura powietrza.</value>
   </data>
   <data name="SourcesHelpTide" xml:space="preserve">
-    <value>Stacja mareograficzna: stacja NOAA CO-OPS (siedem cyfr, na przykład 9410840), z której pochodzą przypływy i odpływy oraz temperatura wody, gdy nie ma boi.</value>
+    <value>Stacja mareograficzna: stacja NOAA CO-OPS (siedem liter lub cyfr, na przykład 9410840), z której pochodzą przypływy i odpływy oraz temperatura wody, gdy nie ma boi.</value>
   </data>
   <data name="SourcesHelpSurf" xml:space="preserve">
     <value>Strefa przyboju: biuro prognoz National Weather Service (trzy litery, na przykład LOX) i strefa z jego prognozy dla strefy przyboju (na przykład CAZ364), z której pochodzą ryzyko prądów wstecznych i wysokość przyboju.</value>
@@ -278,7 +278,7 @@
     <value>Identyfikator stacji boi składa się z pięciu liter lub cyfr (na przykład 46025).</value>
   </data>
   <data name="Error.tide" xml:space="preserve">
-    <value>Identyfikator stacji mareograficznej składa się z siedmiu cyfr (na przykład 9410840).</value>
+    <value>Identyfikator stacji mareograficznej składa się z siedmiu liter lub cyfr (na przykład 9410840).</value>
   </data>
   <data name="Error.office" xml:space="preserve">
     <value>Biuro prognoz oznacza się trzema literami (na przykład LOX).</value>

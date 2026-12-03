@@ -163,6 +163,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var thisYear = DateTime.UtcNow.TimeConverter(department ?? new Department()).Year;
 			var model = new RecordUslaStatisticsView { Department = department, Year = Math.Clamp(year ?? thisYear, 2000, thisYear), CanExport = await CanExportAsync() };
 			for (var y = thisYear; y >= Math.Max(2000, thisYear - 9); y--) model.Years.Add(y);
+			// An older year asked for by link keeps its place in the picker, so the picker shows the year the figures are for.
+			if (!model.Years.Contains(model.Year)) model.Years.Add(model.Year);
 			try
 			{
 				model.Statistics = await _usla.BuildAsync(DepartmentId, UserId, model.Year, cancellationToken);
@@ -222,6 +224,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Beaches = ((await _departmentGroups.GetAllStationGroupsForDepartmentAsync(DepartmentId)) ?? new List<DepartmentGroup>())
 				.Where(g => g != null && g.DepartmentId == DepartmentId).OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
 				.Select(g => new SelectListItem { Value = g.DepartmentGroupId.ToString(System.Globalization.CultureInfo.InvariantCulture), Text = g.Name, Selected = g.DepartmentGroupId == stationGroupId }).ToList();
+			// A value that does not bind (a station id or a date that is not one) arrives as null, which would quietly report all beaches
+			// or the default period instead of what was asked for: say so and build nothing. A missing value is still valid.
+			if (!ModelState.IsValid)
+			{
+				model.ErrorMessage = ModelState.TryGetValue(nameof(stationGroupId), out var station) && station.Errors.Count > 0
+					? _localizer["BeachStationInvalid"].Value
+					: string.Format(System.Globalization.CultureInfo.CurrentUICulture, _localizer["BeachPeriodInvalid"].Value, BeachActivityReport.MaxPeriodDays);
+				return View(model);
+			}
 			try
 			{
 				model.Report = await _beach.BuildAsync(DepartmentId, UserId, model.From, model.To, stationGroupId, cancellationToken);
@@ -241,6 +252,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> BeachActivityCsv(DateTime from, DateTime to, int? stationGroupId, CancellationToken cancellationToken)
 		{
 			if (!await CanExportAsync()) return Forbid();
+			// An unbound station id would export every beach instead of the one asked for.
+			if (!ModelState.IsValid) return BadRequest();
 			if (!await _beach.IsAvailableAsync(DepartmentId)) return NotFound();
 			try
 			{
@@ -256,6 +269,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> BeachActivityPdf(DateTime from, DateTime to, int? stationGroupId, CancellationToken cancellationToken)
 		{
 			if (!await CanExportAsync()) return Forbid();
+			if (!ModelState.IsValid) return BadRequest();
 			if (!await _beach.IsAvailableAsync(DepartmentId)) return NotFound();
 			try
 			{

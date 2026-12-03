@@ -25,11 +25,11 @@
 		var input = field.find('[name$=".Value"]').first();
 		if (!input.length || input.prop('disabled') || (input.val() !== null && input.val() !== '')) { return false; }
 		if (input.is('select') && !input.find('option').filter(function () { return this.value === item.value; }).length) { return false; }
+		// A reading whose unit this form cannot show (the record's pinned version may use another unit family) stays blank for manual entry.
+		var unit = item.unit ? field.find('select[name$=".UnitCode"]').first() : $();
+		if (item.unit && (!unit.length || unit.prop('disabled') || !unit.find('option').filter(function () { return this.value === item.unit; }).length)) { return false; }
 		input.val(item.value).trigger('change');
-		if (item.unit) {
-			var unit = field.find('select[name$=".UnitCode"]').first();
-			if (unit.length && unit.find('option').filter(function () { return this.value === item.unit; }).length) { unit.val(item.unit).trigger('change'); }
-		}
+		if (item.unit) { unit.val(item.unit).trigger('change'); }
 		return true;
 	}
 
@@ -42,6 +42,8 @@
 
 		var button = $(this).prop('disabled', true);
 		$.getJSON(bar.attr('data-url'), { groupId: group, definitionKey: bar.attr('data-definition') }).done(function (data) {
+			// The station was changed while the request was out: these readings belong to the old one.
+			if (stationId(form) !== group) { result.text(''); return; }
 			var filled = 0;
 			(data.values || []).forEach(function (item) { if (fill(form, item)) { filled++; } });
 			result.text(filled === 0

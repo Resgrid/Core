@@ -28,9 +28,22 @@ namespace Resgrid.Model
 		public bool Truncated { get; set; }
 		public List<UslaStatisticsCategory> Categories { get; set; } = new List<UslaStatisticsCategory>();
 		public List<UslaStatisticsBeach> Beaches { get; set; } = new List<UslaStatisticsBeach>();
-		/// <summary>Daily log definitions (name) that lack a USLA count field (key), so that category counts nothing from them.</summary>
-		public List<KeyValuePair<string, string>> MissingFields { get; set; } = new List<KeyValuePair<string, string>>();
+		/// <summary>
+		/// Daily log definitions that lack a USLA count field, so that category counts nothing from their logs. Each counted definition
+		/// version is checked once: a field can be missing from every version counted, or from some of them only.
+		/// </summary>
+		public List<UslaMissingField> MissingFields { get; set; } = new List<UslaMissingField>();
 		public List<string> DefinitionNames { get; set; } = new List<string>();
+	}
+
+	/// <summary>A USLA count field missing from the pinned versions of a daily log definition that had logs counted.</summary>
+	public sealed class UslaMissingField
+	{
+		public string DefinitionName { get; set; }
+		/// <summary>The daily log field key (the category).</summary>
+		public string FieldKey { get; set; }
+		/// <summary>The definition versions without the field, ascending; empty when no counted version has it.</summary>
+		public List<int> Versions { get; set; } = new List<int>();
 	}
 
 	public sealed class UslaStatisticsCategory
@@ -41,9 +54,17 @@ namespace Resgrid.Model
 		public string UslaLabel { get; set; }
 		/// <summary>The department's label of the daily log field.</summary>
 		public string FieldLabel { get; set; }
+		/// <summary>The sum of the logs' values. For a currency category it means something only when <see cref="TotalsByCurrency"/> has one code.</summary>
 		public decimal Total { get; set; }
 		/// <summary>The same category counted from individual reports; null when no report kind counts it or the department has no such definition.</summary>
 		public decimal? FromReports { get; set; }
+		/// <summary>
+		/// Currency categories (the vessel value): the logs' amounts by ISO currency code. Each stored amount keeps its own code, so amounts
+		/// in different currencies are totalled separately and never shown as one figure.
+		/// </summary>
+		public Dictionary<string, decimal> TotalsByCurrency { get; set; } = new Dictionary<string, decimal>(StringComparer.Ordinal);
+		/// <summary>The individual reports' amounts by currency code, as <see cref="TotalsByCurrency"/>.</summary>
+		public Dictionary<string, decimal> FromReportsByCurrency { get; set; } = new Dictionary<string, decimal>(StringComparer.Ordinal);
 	}
 
 	public sealed class UslaStatisticsBeach

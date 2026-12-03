@@ -149,6 +149,10 @@ namespace Resgrid.Tests.Rms
 			rescue.Schema.FindField("victim_name").Classification.Should().Be(RmsFieldClassification.Restricted);
 			rescue.Schema.FindField("injuries").Classification.Should().Be(RmsFieldClassification.Protected);
 			rescue.Schema.FindField("cause").Options.Select(o => o.Key).Should().Equal("rip-current", "surf", "swiftwater", "scuba", "other");
+			var medical = await _h.Templates.RenderAsync("pack.lifeguard.medical-aid", "generic", null);
+			medical.Schema.FindField("patient_name").Classification.Should().Be(RmsFieldClassification.Restricted);
+			medical.Schema.FindField("refusal_signature").Classification.Should().Be(RmsFieldClassification.Restricted, "the patient's own signature identifies them as surely as their name");
+			medical.Policies.Should().Contain(p => p.Category == "subject-clue-recovery" && p.FieldKeys.Contains("refusal_signature"));
 			var lost = await _h.Templates.RenderAsync("pack.lifeguard.lost-found-person", "generic", null);
 			lost.Schema.FindField("person_name").Classification.Should().Be(RmsFieldClassification.Restricted);
 			lost.Schema.FindField("reporting_party").Classification.Should().Be(RmsFieldClassification.Restricted);

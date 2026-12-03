@@ -462,7 +462,7 @@ namespace Resgrid.Model.PeopleCounts
 		public static DateTime ToHour(DateTime utc) => new DateTime(utc.Ticks - utc.Ticks % TimeSpan.TicksPerHour, DateTimeKind.Utc);
 
 		/// <summary>Occupancy that makes the area nearly full: <paramref name="warningPercent"/> of the capacity, rounded up.</summary>
-		public static int NearlyFullAt(int capacity, int warningPercent) => (int)Math.Ceiling(capacity * warningPercent / 100m);
+		public static int NearlyFullAt(int capacity, int warningPercent) => (int)Math.Ceiling((decimal)capacity * warningPercent / 100m);
 
 		/// <summary>The level an occupancy count means on its own.</summary>
 		public static PeopleCountLevels Level(int occupancy, int? capacity, int warningPercent)

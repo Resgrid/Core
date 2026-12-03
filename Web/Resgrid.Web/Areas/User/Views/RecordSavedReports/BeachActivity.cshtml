@@ -214,6 +214,9 @@
 		@if (report.PreviousYear != null)
 		{
 			var previous = report.PreviousYear;
+			// Partial totals on either side would make a change look larger or smaller than it was; the warning above says why.
+			var comparable = BeachActivityService.ChangesComparable(report);
+			string Changed(decimal? current, decimal? earlier, BeachActivityMeasureKind kind) => comparable ? BeachActivityService.Change(current, earlier, kind, culture) : "—";
 			<div class="ibox" id="year-over-year">
 				<div class="ibox-title"><h5>@localizer["BeachYearOverYear"]</h5></div>
 				<div class="ibox-content table-responsive">
@@ -226,7 +229,7 @@
 						<tbody>
 							@foreach (var measure in BeachActivityService.YearSummary(report, culture))
 							{
-								<tr><td>@measure.Label</td><td class="text-right">@BeachActivityService.Format(measure.Current, measure.Kind, culture)</td><td class="text-right">@BeachActivityService.Format(measure.Previous, measure.Kind, culture)</td><td class="text-right">@BeachActivityService.Change(measure.Current, measure.Previous, measure.Kind, culture)</td></tr>
+								<tr><td>@measure.Label</td><td class="text-right">@BeachActivityService.Format(measure.Current, measure.Kind, culture)</td><td class="text-right">@BeachActivityService.Format(measure.Previous, measure.Kind, culture)</td><td class="text-right">@Changed(measure.Current, measure.Previous, measure.Kind)</td></tr>
 							}
 						</tbody>
 					</table>
@@ -250,8 +253,8 @@
 								{
 									<tr>
 										<td>@(row.Name ?? localizer["UslaNoBeach"].Value)</td>
-										<td class="text-right">@A(row.Current.Attendance)</td><td class="text-right">@A(row.Previous.Attendance)</td><td class="text-right">@BeachActivityService.Change(row.Current.Attendance, row.Previous.Attendance, BeachActivityMeasureKind.Amount, culture)</td>
-										<td class="text-right">@A(row.Current.Rescues)</td><td class="text-right">@A(row.Previous.Rescues)</td><td class="text-right">@BeachActivityService.Change(row.Current.Rescues, row.Previous.Rescues, BeachActivityMeasureKind.Amount, culture)</td>
+										<td class="text-right">@A(row.Current.Attendance)</td><td class="text-right">@A(row.Previous.Attendance)</td><td class="text-right">@Changed(row.Current.Attendance, row.Previous.Attendance, BeachActivityMeasureKind.Amount)</td>
+										<td class="text-right">@A(row.Current.Rescues)</td><td class="text-right">@A(row.Previous.Rescues)</td><td class="text-right">@Changed(row.Current.Rescues, row.Previous.Rescues, BeachActivityMeasureKind.Amount)</td>
 										<td class="text-right">@R(row.Current.RescuesPer100k)</td><td class="text-right">@R(row.Previous.RescuesPer100k)</td>
 										<td class="text-right">@BeachActivityService.Duration(row.CurrentMedianSeconds, culture)</td><td class="text-right">@BeachActivityService.Duration(row.PreviousMedianSeconds, culture)</td>
 									</tr>
@@ -405,8 +408,9 @@
 					{ type: 'line', label: '@JsEncoder.Encode(localizer["BeachPreventiveActions"])', data: @Html.ScriptJson(report.Trend.Select(b => b.Totals.PreventiveActions)), borderColor: '#1c84c6', backgroundColor: '#1c84c6', tension: 0.3, yAxisID: 'y2' }
 				]);
 				chart('beachHours', @Html.ScriptJson(report.ByHour.Select(h => BeachActivityService.HourLabel(h.Hour, culture))), [
-					{ type: 'bar', label: '@JsEncoder.Encode(localizer["BeachAvgOnBeach"])', data: @Html.ScriptJson(report.ByHour.Select(h => Math.Round(h.AverageOnBeach ?? 0m))), backgroundColor: 'rgba(248,172,89,0.7)', stack: 'people', yAxisID: 'y' },
-					{ type: 'bar', label: '@JsEncoder.Encode(localizer["BeachAvgInWater"])', data: @Html.ScriptJson(report.ByHour.Select(h => Math.Round(h.AverageInWater ?? 0m))), backgroundColor: 'rgba(28,132,198,0.7)', stack: 'people', yAxisID: 'y' },
+					// An hour without a count is null (no bar), not zero: not counted is not the same as nobody there.
+					{ type: 'bar', label: '@JsEncoder.Encode(localizer["BeachAvgOnBeach"])', data: @Html.ScriptJson(report.ByHour.Select(h => h.AverageOnBeach.HasValue ? Math.Round(h.AverageOnBeach.Value) : (decimal?)null)), backgroundColor: 'rgba(248,172,89,0.7)', stack: 'people', yAxisID: 'y' },
+					{ type: 'bar', label: '@JsEncoder.Encode(localizer["BeachAvgInWater"])', data: @Html.ScriptJson(report.ByHour.Select(h => h.AverageInWater.HasValue ? Math.Round(h.AverageInWater.Value) : (decimal?)null)), backgroundColor: 'rgba(28,132,198,0.7)', stack: 'people', yAxisID: 'y' },
 					{ type: 'line', label: '@JsEncoder.Encode(localizer["BeachRescueReports"])', data: @Html.ScriptJson(report.ByHour.Select(h => h.Rescues)), borderColor: '#ed5565', backgroundColor: '#ed5565', tension: 0.3, yAxisID: 'y2' }
 				], true);
 			});

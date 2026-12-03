@@ -10,7 +10,10 @@
 	string Amount(decimal? value) => PeopleCountsService.Amount(value, culture);
 	string Whole(int? value) => value.HasValue ? value.Value.ToString("N0", culture) : "—";
 	string HourAt(DateTime? value) => value.HasValue ? value.Value.ToString("d", culture) + " " + PeopleCountsService.HourLabel(value.Value.Hour, culture) : "—";
-	var maxTrend = report.Trend.Count == 0 ? 0m : report.Trend.Max(b => (decimal?)(report.HasFlow ? b.Totals.Entries : null) ?? b.Totals.BusiestHourOccupancy ?? 0m);
+	// One measure for every bar: entries when the period has any, otherwise the busiest hour. A bucket without that measure gets no bar,
+	// never a bar of the other measure on the same scale.
+	decimal? TrendValue(PeopleCountReportBucket bucket) => report.HasFlow ? bucket.Totals.Entries : bucket.Totals.BusiestHourOccupancy;
+	var maxTrend = report.Trend.Count == 0 ? 0m : report.Trend.Max(b => TrendValue(b) ?? 0m);
 	var maxHeat = report.Heat.Count == 0 ? 0m : report.Heat.Max(c => c.AverageOccupancy);
 	var routeValues = new Dictionary<string, string>
 	{
@@ -138,7 +141,7 @@
 					<tbody>
 						@foreach (var bucket in report.Trend)
 						{
-							var value = (report.HasFlow ? bucket.Totals.Entries : null) ?? bucket.Totals.BusiestHourOccupancy ?? 0m;
+							var value = TrendValue(bucket) ?? 0m;
 							var width = maxTrend > 0 ? (int)Math.Round(value * 100m / maxTrend) : 0;
 							<tr>
 								<td>@PeopleCountsService.BucketLabel(bucket, report.Granularity, culture)</td>

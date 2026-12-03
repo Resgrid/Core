@@ -209,7 +209,7 @@
     <value>Bojenstation: eine NDBC-Boje oder Küstenstation (fünf Zeichen, zum Beispiel 46025) für Wassertemperatur, Wellen, Wind und Lufttemperatur.</value>
   </data>
   <data name="SourcesHelpTide" xml:space="preserve">
-    <value>Gezeitenstation: eine NOAA-CO-OPS-Station (sieben Ziffern, zum Beispiel 9410840) für Hoch- und Niedrigwasser sowie für die Wassertemperatur, wenn keine Boje vorhanden ist.</value>
+    <value>Gezeitenstation: eine NOAA-CO-OPS-Station (sieben Buchstaben oder Ziffern, zum Beispiel 9410840) für Hoch- und Niedrigwasser sowie für die Wassertemperatur, wenn keine Boje vorhanden ist.</value>
   </data>
   <data name="SourcesHelpSurf" xml:space="preserve">
     <value>Brandungszone: das Vorhersagebüro des Nationalen Wetterdienstes (drei Buchstaben, zum Beispiel LOX) und die Zone seiner Brandungszonenvorhersage (zum Beispiel CAZ364) für das Rippströmungsrisiko und die Brandungshöhe.</value>
@@ -278,7 +278,7 @@
     <value>Eine Bojenstations-ID besteht aus fünf Buchstaben oder Ziffern (zum Beispiel 46025).</value>
   </data>
   <data name="Error.tide" xml:space="preserve">
-    <value>Eine Gezeitenstations-ID besteht aus sieben Ziffern (zum Beispiel 9410840).</value>
+    <value>Eine Gezeitenstations-ID besteht aus sieben Buchstaben oder Ziffern (zum Beispiel 9410840).</value>
   </data>
   <data name="Error.office" xml:space="preserve">
     <value>Ein Vorhersagebüro wird mit drei Buchstaben angegeben (zum Beispiel LOX).</value>

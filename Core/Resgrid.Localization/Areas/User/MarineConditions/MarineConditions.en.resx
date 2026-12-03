@@ -209,7 +209,7 @@
     <value>Buoy station: an NDBC buoy or coastal station (five characters, for example 46025) for water temperature, waves, wind and air temperature.</value>
   </data>
   <data name="SourcesHelpTide" xml:space="preserve">
-    <value>Tide station: a NOAA CO-OPS station (seven digits, for example 9410840) for high and low tides, and for water temperature when there is no buoy.</value>
+    <value>Tide station: a NOAA CO-OPS station (seven letters or digits, for example 9410840) for high and low tides, and for water temperature when there is no buoy.</value>
   </data>
   <data name="SourcesHelpSurf" xml:space="preserve">
     <value>Surf zone: the National Weather Service forecast office (three letters, for example LOX) and the zone of its surf zone forecast (for example CAZ364) for rip current risk and surf height.</value>
@@ -278,7 +278,7 @@
     <value>A buoy station id is five letters or digits (for example 46025).</value>
   </data>
   <data name="Error.tide" xml:space="preserve">
-    <value>A tide station id is seven digits (for example 9410840).</value>
+    <value>A tide station id is seven letters or digits (for example 9410840).</value>
   </data>
   <data name="Error.office" xml:space="preserve">
     <value>A forecast office is three letters (for example LOX).</value>

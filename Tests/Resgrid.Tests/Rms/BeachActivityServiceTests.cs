@@ -517,6 +517,152 @@ namespace Resgrid.Tests.Rms
 			(ten.MedianSeconds, ten.Percentile90Seconds).Should().Be(((int?)5, (int?)9));
 		}
 
+		[Test]
+		public async Task A_call_the_runner_cannot_read_is_left_out_of_the_time_to_water()
+		{
+			await DefineAsync("tower-log", RecordTemplateCatalog.LifeguardDailyLogKey);
+			await DefineAsync("rescue", UslaStatisticsService.WaterRescueTemplateKey);
+			var logged = new DateTime(2026, 7, 4, 21, 20, 0, DateTimeKind.Utc);
+			CallOn(601, logged);
+			CallOn(602, logged);
+			await RescueOnCallAsync(601, logged.AddMinutes(5), 11);
+			await RescueOnCallAsync(602, logged.AddMinutes(6), 12);
+			// The rescue report is visible (its station), but its call is outside the runner's dispatch area.
+			_h.Authorization.Setup(a => a.CanReadSourceCallAsync(Author, Dept, It.Is<Call>(c => c.CallId == 602))).ReturnsAsync(false);
+			_attribution.Setup(a => a.GetUnitStatesForCallsAsync(Dept, It.IsAny<IReadOnlyCollection<Call>>())).ReturnsAsync(new Dictionary<int, List<UnitState>>
+			{
+				[601] = new List<UnitState> { new UnitState { UnitStateId = 1, UnitId = 1, State = (int)UnitStateTypes.OnScene, Timestamp = logged.AddSeconds(90) } },
+				[602] = new List<UnitState> { new UnitState { UnitStateId = 2, UnitId = 2, State = (int)UnitStateTypes.OnScene, Timestamp = logged.AddSeconds(30) } }
+			});
+			_attribution.Setup(a => a.GetUnitDispatchesForCallsAsync(Dept, It.IsAny<IReadOnlyCollection<Call>>())).ReturnsAsync(new Dictionary<int, List<CallDispatchUnit>>
+			{
+				[601] = new List<CallDispatchUnit> { new CallDispatchUnit { CallId = 601, UnitId = 1, DispatchedOn = logged } },
+				[602] = new List<CallDispatchUnit> { new CallDispatchUnit { CallId = 602, UnitId = 2, DispatchedOn = logged } }
+			});
+
+			var report = await _service.BuildAsync(Dept, Author, July1, July31, null);
+
+			var times = report.TimeToWater;
+			times.Calls.Should().Be(2);
+			times.CallsNotRead.Should().Be(1, "call 602 is not readable to the runner");
+			times.Overall.Count.Should().Be(1);
+			times.Overall.MedianSeconds.Should().Be(90);
+			times.ByBeach.Select(g => g.Key).Should().Equal("11");
+			_attribution.Verify(a => a.GetUnitStatesForCallsAsync(Dept, It.Is<IReadOnlyCollection<Call>>(calls => calls.Any(c => c.CallId == 602))), Times.Never);
+			BeachActivityService.NotTimed(times, CultureInfo.InvariantCulture).Should().Contain(n => n.Label.Contains("not visible to you") && n.Count == 1);
+		}
+
+		[Test]
+		public async Task Every_pinned_version_is_checked_for_each_count_the_report_reads()
+		{
+			// Version 1 has no major medical aids count; version 2 adds it back.
+			var created = await _h.Definitions.CreateAsync(Dept, Admin, new RecordDefinitionCreateInput { DefinitionKey = "tower-log", Name = "Tower log", TemplateKey = RecordTemplateCatalog.LifeguardDailyLogKey, JurisdictionProfileKey = "us" });
+			var input = RecordDefinitionsService.ToDraftInput(created.Draft);
+			input.LifecyclePreset = RmsLifecyclePreset.QuickEntry;
+			foreach (var field in input.Schema.AllFields()) { field.RequiredToFinalize = false; field.Rules?.RemoveAll(r => r.Effect == RmsRuleEffect.Require); }
+			var section = input.Schema.Sections.First(s => s.Fields.Any(f => f.Key == "medical_aids_major"));
+			var removed = section.Fields.First(f => f.Key == "medical_aids_major");
+			section.Fields.Remove(removed);
+			await _h.Definitions.SaveDraftAsync(Dept, Admin, "tower-log", created.Draft.Version, created.Draft.RowVersion, input);
+			await _h.PublishAsync("tower-log");
+			await LogAsync("2026-07-04", 11, counts: new[] { ("beach_attendance", "100") });
+
+			var draft = await _h.Definitions.OpenDraftAsync(Dept, Admin, "tower-log");
+			var next = RecordDefinitionsService.ToDraftInput(draft);
+			next.Schema.Sections.First(s => s.Key == section.Key).Fields.Add(removed);
+			await _h.Definitions.SaveDraftAsync(Dept, Admin, "tower-log", draft.Version, draft.RowVersion, next);
+			await _h.PublishAsync("tower-log");
+			await LogAsync("2026-07-05", 11, counts: new[] { ("beach_attendance", "200"), ("medical_aids_major", "1") });
+
+			var report = await _service.BuildAsync(Dept, Author, July1, July31, null);
+
+			report.DailyLogs.Should().Be(2);
+			report.Totals.MedicalAids.Should().Be(1m);
+			report.MissingFields.Should().ContainSingle().Which.Should().Be(new KeyValuePair<string, string>("Tower log", "medical_aids_major"),
+				"a count the report sums is checked on every version a counted log is pinned to");
+		}
+
+		[Test]
+		public async Task An_attendance_count_dated_another_day_stays_out_of_the_hours_and_the_heat_map()
+		{
+			await DefineAsync("tower-log", RecordTemplateCatalog.LifeguardDailyLogKey);
+			// The July 4 log carries a count taken on July 3 (14:00 local), the day before the period's first counted log.
+			await LogAsync("2026-07-04", 11, extra: AttendanceRow(0, Utc(7, 3, 21), "900", "100").Concat(AttendanceRow(1, Utc(7, 4, 18), "800", "200")),
+				counts: new[] { ("beach_attendance", "5000") });
+
+			var report = await _service.BuildAsync(Dept, Author, July1, July31, null);
+
+			report.ByHour[14].Counts.Should().Be(0, "the July 3 count is not part of the July 4 log's day");
+			report.ByHour[11].Counts.Should().Be(1);
+			report.AttendanceHeat.Select(c => (c.Weekday, c.Hour)).Should().Equal((5, 11));
+		}
+
+		[Test]
+		public async Task A_station_filter_that_is_not_a_department_group_keeps_an_explicit_label()
+		{
+			await DefineAsync("tower-log", RecordTemplateCatalog.LifeguardDailyLogKey);
+
+			var unknown = await _service.BuildAsync(Dept, Author, July1, July31, 99);
+			unknown.StationName.Should().Be("#99", "only a report without a filter covers all beaches");
+			_service.ToCsv(unknown, CultureInfo.InvariantCulture).Should().NotContain("All beaches");
+
+			// A removed station still named on its logs keeps that name.
+			await LogAsync("2026-07-04", 98, counts: new[] { ("beach_attendance", "10") });
+			var removed = await _service.BuildAsync(Dept, Author, July1, July31, 98);
+			removed.StationName.Should().Be("South Beach");
+		}
+
+		[Test]
+		public async Task Beaches_past_the_list_limit_are_counted_and_disclosed()
+		{
+			await DefineAsync("tower-log", RecordTemplateCatalog.LifeguardDailyLogKey);
+			for (var beach = 0; beach < BeachActivityReport.MaxBeaches + 2; beach++)
+				await LogAsync("2026-07-04", 1000 + beach, counts: new[] { ("beach_attendance", "1") });
+
+			var report = await _service.BuildAsync(Dept, Author, July1, July31, null);
+
+			report.Totals.Attendance.Should().Be(BeachActivityReport.MaxBeaches + 2);
+			report.Beaches.Should().HaveCount(BeachActivityReport.MaxBeaches);
+			report.BeachesOmitted.Should().Be(2);
+			BeachActivityService.Warnings(report, CultureInfo.InvariantCulture).Should().Contain(w => w.StartsWith("2 more beaches", StringComparison.Ordinal) && w.Contains("200"));
+		}
+
+		[Test]
+		public void An_incomplete_year_earlier_is_named_in_every_output_and_shows_no_change()
+		{
+			var report = new BeachActivityReport
+			{
+				From = July1, To = July31, Available = true, Totals = new BeachActivityTotals { Attendance = 1250m, Logs = 1, Days = 1 },
+				PreviousYear = new BeachActivityReport { From = July1.AddYears(-1), To = July31.AddYears(-1), Available = true, Truncated = true, Totals = new BeachActivityTotals { Attendance = 1000m, Logs = 1, Days = 1 } }
+			};
+			report.YearOverYear = BeachActivityService.YearOverYearRows(report, report.PreviousYear);
+
+			BeachActivityService.ChangesComparable(report).Should().BeFalse();
+			var warnings = BeachActivityService.Warnings(report, CultureInfo.InvariantCulture).ToList();
+			warnings.Should().ContainSingle(w => w.Contains("year earlier") && w.Contains("50,000"));
+
+			var csv = _service.ToCsv(report, CultureInfo.InvariantCulture).TrimStart('﻿').Split(new[] { "\r\n", "\n" }, StringSplitOptions.None).ToList();
+			var notes = csv.IndexOf("Notes");
+			notes.Should().BeGreaterThan(0, "the CSV carries the report's notes in their own section");
+			csv[notes + 1].Should().Contain("year earlier");
+			csv.IndexOf("Summary").Should().BeGreaterThan(notes);
+
+			var html = _service.Html(report, new Department(), CultureInfo.GetCultureInfo("en"));
+			html.Should().Contain("year earlier stopped after").And.NotContain("+25.0 %");
+
+			report.PreviousYear.Truncated = false;
+			BeachActivityService.ChangesComparable(report).Should().BeTrue();
+			_service.Html(report, new Department(), CultureInfo.GetCultureInfo("en")).Should().Contain("+25.0 %");
+		}
+
+		[Test]
+		public void A_complete_report_has_no_notes_section_in_the_csv()
+		{
+			var report = new BeachActivityReport { From = July1, To = July31, Available = true };
+
+			_service.ToCsv(report, CultureInfo.InvariantCulture).Should().NotContain("Notes");
+		}
+
 		[TestCase(null, "—")]
 		[TestCase(0, "0:00")]
 		[TestCase(65, "1:05")]

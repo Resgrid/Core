@@ -2412,6 +2412,18 @@
   <data name="UslaMissingField" xml:space="preserve">
     <value>The definition {0} has no field {1}, so that category counts nothing from it.</value>
   </data>
+  <data name="UslaMissingFieldVersions" xml:space="preserve">
+    <value>The definition {0} has no field {1} in these versions: {2}. Logs on them count nothing for that category.</value>
+  </data>
+  <data name="UslaMixedCurrencies" xml:space="preserve">
+    <value>{0} has amounts in more than one currency ({1}). Each currency is totalled separately; amounts in different currencies are never added together.</value>
+  </data>
+  <data name="UslaNotes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="UslaScheduleUnavailable" xml:space="preserve">
+    <value>The USLA annual statistics cannot be scheduled: Records is off, the department has no lifeguard daily log definition, or you may not run and export Record reports. Choose another report, or go back and deactivate this schedule.</value>
+  </data>
   <data name="UslaFooter" xml:space="preserve">
     <value>Totals are the finalized daily tower / beach activity logs dated in the period. Individual reports are counted separately as a check and are not added to the totals. Resgrid does not submit these figures to USLA: enter them in the USLA reporting system or send them to your chapter.</value>
   </data>
@@ -2426,6 +2438,15 @@
   </data>
   <data name="BeachMissingField" xml:space="preserve">
     <value>The definition {0} has no field {1}, so this report reads nothing from it.</value>
+  </data>
+  <data name="BeachCsvNotes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="BeachPreviousTruncated" xml:space="preserve">
+    <value>The same dates a year earlier stopped after {0} records, so the year-earlier figures are incomplete and no change is shown.</value>
+  </data>
+  <data name="BeachBeachesOmitted" xml:space="preserve">
+    <value>{0} more beaches are in the totals but not in the list by beach, which shows the first {1}.</value>
   </data>
   <data name="BeachTrendDay" xml:space="preserve">
     <value>By day</value>
@@ -2646,6 +2667,9 @@
   <data name="BeachPeriodInvalid" xml:space="preserve">
     <value>Choose a period of at most {0} days that ends today or earlier, with the start before the end.</value>
   </data>
+  <data name="BeachStationInvalid" xml:space="preserve">
+    <value>The beach asked for is not one of the department's stations. Choose a beach from the list.</value>
+  </data>
   <data name="BeachRatesHelp" xml:space="preserve">
     <value>Rates are per 100,000 attendance, the measure USLA uses to compare beaches. Rescues, preventive actions, medical aids and drownings here are the daily log counts.</value>
   </data>
@@ -2707,7 +2731,7 @@
     <value>Calls over two hours to water</value>
   </data>
   <data name="BeachTimeNotRead" xml:space="preserve">
-    <value>Calls not read (deleted, or past the limit of 2,000)</value>
+    <value>Calls not read (deleted, not visible to you, or past the limit of 2,000)</value>
   </data>
   <data name="BeachYearOverYear" xml:space="preserve">
     <value>Compared with a year earlier</value>

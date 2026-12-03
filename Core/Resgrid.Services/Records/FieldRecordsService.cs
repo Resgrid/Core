@@ -518,7 +518,8 @@ namespace Resgrid.Services.Records
 				if (prefill.Values.Any(v => v.SectionKey == value.SectionKey && v.FieldKey == value.FieldKey && string.IsNullOrEmpty(v.RowKey)))
 					continue;
 				prefill.Values.Add(new RecordValueInput { SectionKey = value.SectionKey, FieldKey = value.FieldKey, Value = value.Value, UnitCode = value.UnitCode });
-				prefill.Provenance.Add(new FieldRecordPrefillProvenance { FieldKey = value.FieldKey, Source = value.Source, SourceId = value.SourceId, CapturedOn = marine.ObservedOnUtc ?? now });
+				// Each value carries its own source's time: a tide-station water temperature is not dated by the buoy's row.
+				prefill.Provenance.Add(new FieldRecordPrefillProvenance { FieldKey = value.FieldKey, Source = value.Source, SourceId = value.SourceId, CapturedOn = value.ObservedOnUtc ?? marine.ObservedOnUtc ?? now });
 			}
 		}
 

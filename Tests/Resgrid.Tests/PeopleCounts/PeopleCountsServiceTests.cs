@@ -51,6 +51,12 @@ namespace Resgrid.Tests.PeopleCounts
 			public readonly InMemoryCacheProvider Cache = new InMemoryCacheProvider();
 			public Permission Permission;
 			public bool AnotherNodeWins;
+			public bool PruneFails;
+			public bool GroupsFail;
+			/// <summary>Runs once, inside the next level write, before its check (a request that wrote to the area meanwhile).</summary>
+			public Action<PeopleCountArea> BeforeLevelWrite;
+			public Action BeforeSettingsWrite;
+			public Action BeforeDelete;
 			public DateTime Now = new DateTime(2026, 7, 4, 15, 7, 30, DateTimeKind.Utc);
 			public readonly Department Department = new Department { DepartmentId = DepartmentId, Name = "Bay Lifeguards", ManagingUserId = "admin", TimeZone = "UTC" };
 			public readonly PeopleCountsService Service;
@@ -83,13 +89,39 @@ namespace Resgrid.Tests.PeopleCounts
 					});
 				repository.Setup(r => r.DeleteAsync(It.IsAny<PeopleCountArea>(), It.IsAny<CancellationToken>()))
 					.ReturnsAsync((PeopleCountArea a, CancellationToken _) => { Areas.RemoveAll(x => x.PeopleCountAreaId == a.PeopleCountAreaId); Writes.Add("delete " + a.Code); return true; });
-				repository.Setup(r => r.DeleteAreaDataAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
-					.Returns((int d, int id, CancellationToken _) =>
+				repository.Setup(r => r.GetAreaAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+					.ReturnsAsync((int d, int id, CancellationToken _) => Areas.Where(a => a.DepartmentId == d && a.PeopleCountAreaId == id).Select(Clone).FirstOrDefault());
+				// Settings only, with the level from the occupancy stored at the write (the SQL's CASE on LastOccupancy).
+				repository.Setup(r => r.UpdateAreaSettingsAsync(It.IsAny<PeopleCountArea>(), It.IsAny<CancellationToken>()))
+					.ReturnsAsync((PeopleCountArea a, CancellationToken _) =>
 					{
+						BeforeSettingsWrite?.Invoke();
+						var stored = Areas.FirstOrDefault(x => x.DepartmentId == a.DepartmentId && x.PeopleCountAreaId == a.PeopleCountAreaId);
+						if (stored == null) return (int?)null;
+						stored.Name = a.Name;
+						stored.Code = a.Code;
+						stored.DepartmentGroupId = a.DepartmentGroupId;
+						stored.Capacity = a.Capacity;
+						stored.WarningPercent = a.WarningPercent;
+						stored.SortOrder = a.SortOrder;
+						stored.IsActive = a.IsActive;
+						stored.UpdatedOn = a.UpdatedOn;
+						stored.UpdatedByUserId = a.UpdatedByUserId;
+						stored.AlertLevel = !stored.Capacity.HasValue || !stored.LastOccupancy.HasValue ? (int)PeopleCountLevels.Normal
+							: (int)PeopleCountMath.Level(stored.LastOccupancy.Value, stored.Capacity, stored.WarningPercent);
+						Writes.Add("update " + a.Code);
+						return stored.AlertLevel;
+					});
+				repository.Setup(r => r.DeleteAreaAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+					.ReturnsAsync((int d, int id, CancellationToken _) =>
+					{
+						BeforeDelete?.Invoke();
+						if (!Areas.Any(a => a.DepartmentId == d && a.PeopleCountAreaId == id)) return false;
 						foreach (var key in Readings.Keys.Where(k => k.Area == id).ToList()) Readings.Remove(key);
 						foreach (var key in Hours.Keys.Where(k => k.Area == id).ToList()) Hours.Remove(key);
-						Writes.Add("delete data " + id);
-						return Task.CompletedTask;
+						Areas.RemoveAll(a => a.PeopleCountAreaId == id);
+						Writes.Add("delete " + id);
+						return true;
 					});
 				repository.Setup(r => r.UpsertReadingAsync(It.IsAny<PeopleCountReading>(), It.IsAny<CancellationToken>()))
 					.Returns((PeopleCountReading reading, CancellationToken _) =>
@@ -112,8 +144,17 @@ namespace Resgrid.Tests.PeopleCounts
 				repository.Setup(r => r.GetReadingsAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
 					.ReturnsAsync((int id, DateTime from, DateTime before, CancellationToken _) =>
 						Readings.Values.Where(r => r.PeopleCountAreaId == id && r.ObservedOn >= from && r.ObservedOn < before).OrderBy(r => r.ObservedOn).ToList());
-				repository.Setup(r => r.UpsertHourAsync(It.IsAny<PeopleCountHour>(), It.IsAny<CancellationToken>()))
-					.Returns((PeopleCountHour hour, CancellationToken _) => { Hours[(hour.PeopleCountAreaId, hour.HourStart)] = hour; return Task.CompletedTask; });
+				repository.Setup(r => r.RecomputeHourAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<Func<List<PeopleCountReading>, PeopleCountHour>>(),
+						It.IsAny<CancellationToken>()))
+					.Returns((int d, int id, DateTime hourStart, Func<List<PeopleCountReading>, PeopleCountHour> build, CancellationToken _) =>
+					{
+						if (!Areas.Any(a => a.DepartmentId == d && a.PeopleCountAreaId == id)) return Task.CompletedTask;
+						var inHour = Readings.Values.Where(r => r.PeopleCountAreaId == id && r.ObservedOn >= hourStart && r.ObservedOn < hourStart.AddHours(1))
+							.OrderBy(r => r.ObservedOn).ToList();
+						var hour = build(inHour);
+						Hours[(hour.PeopleCountAreaId, hour.HourStart)] = hour;
+						return Task.CompletedTask;
+					});
 				repository.Setup(r => r.GetHoursAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
 					.ReturnsAsync((int d, DateTime from, DateTime before, CancellationToken _) =>
 						Hours.Values.Where(h => h.DepartmentId == d && h.HourStart >= from && h.HourStart < before).OrderBy(h => h.HourStart).ToList());
@@ -129,13 +170,18 @@ namespace Resgrid.Tests.PeopleCounts
 						}
 						return Task.CompletedTask;
 					});
-				repository.Setup(r => r.TrySetAlertLevelAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
-					.ReturnsAsync((int id, int expected, int next, DateTime on, CancellationToken _) =>
+				repository.Setup(r => r.TrySetAlertLevelAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int>(),
+						It.IsAny<CancellationToken>()))
+					.ReturnsAsync((int id, int expected, int next, DateTime on, DateTime occupancyOn, int occupancy, CancellationToken _) =>
 					{
 						var area = Areas.Single(a => a.PeopleCountAreaId == id);
+						// Another request wrote to the area between this request's read and its update.
+						var meanwhile = BeforeLevelWrite;
+						BeforeLevelWrite = null;
+						meanwhile?.Invoke(area);
 						// Another node stored the same crossing between this request's load and its update.
 						if (AnotherNodeWins) area.AlertLevel = next;
-						if (area.AlertLevel != expected) return false;
+						if (area.AlertLevel != expected || area.LastOccupancyOn != occupancyOn || area.LastOccupancy != occupancy) return false;
 						area.AlertLevel = next;
 						area.AlertLevelChangedOn = on;
 						return true;
@@ -144,7 +190,8 @@ namespace Resgrid.Tests.PeopleCounts
 					.ReturnsAsync((int d, DateTime cutoff, CancellationToken _) =>
 					{
 						Prunes.Add(cutoff);
-						var old = Readings.Where(r => r.Value.DepartmentId == d && r.Value.ObservedOn < cutoff).Select(r => r.Key).ToList();
+						if (PruneFails) throw new InvalidOperationException("The database is unavailable.");
+						var old =Readings.Where(r => r.Value.DepartmentId == d && r.Value.ObservedOn < cutoff).Select(r => r.Key).ToList();
 						foreach (var key in old) Readings.Remove(key);
 						return old.Count;
 					});
@@ -156,7 +203,8 @@ namespace Resgrid.Tests.PeopleCounts
 
 				var groups = new Mock<IDepartmentGroupsService>();
 				// The stray group of another department proves the service filters by department as well.
-				groups.Setup(g => g.GetAllGroupsForDepartmentAsync(It.IsAny<int>())).ReturnsAsync(() => Groups.ToList());
+				groups.Setup(g => g.GetAllGroupsForDepartmentAsync(It.IsAny<int>()))
+					.ReturnsAsync(() => GroupsFail ? throw new InvalidOperationException("The groups could not be read.") : Groups.ToList());
 				groups.Setup(g => g.GetGroupForUserAsync(It.IsAny<string>(), DepartmentId)).ReturnsAsync((string u, int d) => UserGroups.TryGetValue(u, out var g) ? g : null);
 
 				var permissions = new Mock<IPermissionsService>();
@@ -393,6 +441,28 @@ namespace Resgrid.Tests.PeopleCounts
 			h.Hours.Keys.Should().Contain((area.PeopleCountAreaId, PeopleCountMath.ToHour(old.ObservedOn)), "hourly rows stay for the report");
 		}
 
+		[Test]
+		public async Task A_failed_prune_is_tried_again_minutes_later_not_the_next_day()
+		{
+			var h = new Harness();
+			h.Add("north", NorthBeach);
+			h.PruneFails = true;
+
+			(await h.Occupancy("north", 10)).Accepted.Should().Be(1, "a failed prune does not fail the request");
+			h.PruneFails = false;
+			h.Now = h.Now.AddMinutes(5);
+			await h.Occupancy("north", 11);
+			h.Prunes.Should().HaveCount(1, "the retry waits a few minutes");
+
+			h.Now = h.Now.AddMinutes(6);
+			await h.Occupancy("north", 12);
+			h.Prunes.Should().HaveCount(2);
+
+			h.Now = h.Now.AddHours(2);
+			await h.Occupancy("north", 13);
+			h.Prunes.Should().HaveCount(2, "after a prune that worked the next is a day later");
+		}
+
 		#endregion Checking and storing counts
 
 		#region Capacity levels and workflow events
@@ -510,6 +580,53 @@ namespace Resgrid.Tests.PeopleCounts
 			h.Stored(area.PeopleCountAreaId).AlertLevel.Should().Be((int)PeopleCountLevels.Full);
 		}
 
+		[Test]
+		public async Task An_older_count_never_leaves_its_level_beside_a_newer_count_stored_meanwhile()
+		{
+			var h = new Harness();
+			var area = h.Add("north", NorthBeach, capacity: 100);
+			var newer = PeopleCountMath.ToMinute(h.Now).AddMinutes(1);
+			// Request B stores 10 people a minute later (still Normal, nothing to change) between request A's read and A's level write.
+			h.BeforeLevelWrite = stored => { stored.LastOccupancy = 10; stored.LastOccupancyOn = newer; stored.LastReadingOn = newer; };
+
+			await h.Occupancy("north", 100);
+
+			h.Events.Should().BeEmpty("the area is no longer at 100: B's count is the newest and B decides the level");
+			var after = h.Stored(area.PeopleCountAreaId);
+			after.AlertLevel.Should().Be((int)PeopleCountLevels.Normal);
+			after.LastOccupancy.Should().Be(10);
+		}
+
+		[Test]
+		public async Task A_level_write_that_lost_to_a_settings_save_is_tried_again_from_the_stored_level()
+		{
+			var h = new Harness();
+			var area = h.Add("north", NorthBeach, capacity: 100, warning: 80);
+			// A settings save moved the level quietly between this request's read and its write; the count is still the newest.
+			h.BeforeLevelWrite = stored => stored.AlertLevel = (int)PeopleCountLevels.NearlyFull;
+
+			await h.Occupancy("north", 100);
+
+			h.Events.Select(e => e.Change).Should().Equal(PeopleCountWorkflowChanges.Full);
+			h.Stored(area.PeopleCountAreaId).AlertLevel.Should().Be((int)PeopleCountLevels.Full);
+		}
+
+		[Test]
+		public async Task A_station_name_that_cannot_be_read_leaves_the_name_out_but_keeps_the_event()
+		{
+			var h = new Harness();
+			var area = h.Add("north", NorthBeach, capacity: 100);
+			h.GroupsFail = true;
+
+			await h.Occupancy("north", 100);
+
+			var raised = h.Events.Should().ContainSingle().Which;
+			raised.Change.Should().Be(PeopleCountWorkflowChanges.Full);
+			raised.StationGroupId.Should().Be(NorthBeach);
+			raised.StationName.Should().BeNull();
+			h.Stored(area.PeopleCountAreaId).AlertLevel.Should().Be((int)PeopleCountLevels.Full);
+		}
+
 		#endregion Capacity levels and workflow events
 
 		#region Areas
@@ -595,6 +712,47 @@ namespace Resgrid.Tests.PeopleCounts
 			h.Readings.Should().BeEmpty();
 			h.Hours.Should().BeEmpty();
 			h.Areas.Select(a => a.PeopleCountAreaId).Should().Equal(77);
+		}
+
+		[Test]
+		public async Task Deleting_an_area_another_admin_deleted_meanwhile_is_not_found()
+		{
+			var h = new Harness();
+			var area = h.Add("north", NorthBeach);
+			h.BeforeDelete = () => h.Areas.RemoveAll(a => a.PeopleCountAreaId == area.PeopleCountAreaId);
+
+			(await h.Service.DeleteAreaAsync(DepartmentId, area.PeopleCountAreaId)).Error.Should().Be("ErrorNotFound");
+		}
+
+		[Test]
+		public async Task Saving_settings_keeps_a_count_stored_while_the_form_was_open_and_levels_from_it()
+		{
+			var h = new Harness();
+			var area = h.Add("north", NorthBeach, capacity: 1000, warning: 80);
+			await h.Occupancy("north", 100);
+			var counted = PeopleCountMath.ToMinute(h.Now).AddMinutes(1);
+			// A counter stores 950 people between the admin opening the form and saving it.
+			h.BeforeSettingsWrite = () =>
+			{
+				var stored = h.Stored(area.PeopleCountAreaId);
+				stored.LastOccupancy = 950;
+				stored.LastOccupancyOn = counted;
+			};
+
+			var saved = await h.Service.SaveAreaAsync(DepartmentId, new PeopleCountAreaInput
+			{
+				PeopleCountAreaId = area.PeopleCountAreaId, Name = "North", Code = "north", DepartmentGroupId = NorthBeach, Capacity = 1200, WarningPercent = 75, IsActive = true
+			}, "admin");
+
+			saved.Error.Should().BeNull();
+			var after = h.Stored(area.PeopleCountAreaId);
+			after.LastOccupancy.Should().Be(950, "a settings save never writes the newest count back");
+			after.LastOccupancyOn.Should().Be(counted);
+			after.Capacity.Should().Be(1200);
+			after.WarningPercent.Should().Be(75);
+			after.AlertLevel.Should().Be((int)PeopleCountLevels.NearlyFull, "950 of 1200 is past 75 % (900), read from the count stored at the write");
+			saved.Area.AlertLevel.Should().Be((int)PeopleCountLevels.NearlyFull);
+			h.Events.Should().BeEmpty("a moved line is not a crossing");
 		}
 
 		[Test]
@@ -794,6 +952,34 @@ namespace Resgrid.Tests.PeopleCounts
 			report.AreaName.Should().Be("NORTH");
 			report.Totals.BusiestHourAt.Should().Be(new DateTime(2026, 7, 4, 19, 0, 0));
 			report.ByHour[19].AverageOccupancy.Should().Be(42m);
+		}
+
+		[Test]
+		public async Task The_repeated_hour_of_a_fall_back_day_is_two_hours_not_one_of_double_occupancy()
+		{
+			var h = new Harness();
+			h.Department.TimeZone = "Pacific Standard Time";
+			h.Now = new DateTime(2026, 11, 2, 20, 0, 0, DateTimeKind.Utc);
+			var north = h.Add("north", NorthBeach);
+			// Clocks go back at 02:00 PDT on 2026-11-01: 08:00 UTC is 01:00 PDT and 09:00 UTC is 01:00 PST.
+			foreach (var start in new[] { new DateTime(2026, 11, 1, 8, 0, 0, DateTimeKind.Utc), new DateTime(2026, 11, 1, 9, 0, 0, DateTimeKind.Utc) })
+				h.Hours[(north.PeopleCountAreaId, start)] = new PeopleCountHour
+				{
+					PeopleCountAreaId = north.PeopleCountAreaId, DepartmentId = DepartmentId, HourStart = start, OccupancyAverage = 80m, OccupancyPeak = 90, Samples = 4,
+					Entries = 10
+				};
+
+			var report = await h.Service.BuildReportAsync(DepartmentId, new DateTime(2026, 11, 1), new DateTime(2026, 11, 1), null, null);
+
+			report.Totals.BusiestHourOccupancy.Should().Be(80m, "one area's occupancy in either 01:00 hour was 80, never 160");
+			report.Totals.BusiestHourAt.Should().Be(new DateTime(2026, 11, 1, 1, 0, 0));
+			report.Totals.Entries.Should().Be(20, "entries of both hours are counted");
+			report.Totals.DaysWithCounts.Should().Be(1);
+			report.ByHour[1].Days.Should().Be(1);
+			report.ByHour[1].AverageOccupancy.Should().Be(80m);
+			report.ByHour[1].AverageEntriesPerDay.Should().Be(20m);
+			report.Heat.Should().ContainSingle().Which.Should().BeEquivalentTo(new PeopleCountHeatCell { Weekday = 6, Hour = 1, Days = 1, AverageOccupancy = 80m });
+			report.Areas.Single().HoursWithCounts.Should().Be(2);
 		}
 
 		[Test]

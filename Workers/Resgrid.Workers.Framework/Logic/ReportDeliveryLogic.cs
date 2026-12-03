@@ -126,7 +126,8 @@ namespace Resgrid.Workers.Framework.Logic
 				catch (Exception ex) { Logging.LogError($"Task report delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "Task report delivery failed."); }
 			}
 			// Lifeguard use case G4 (19): the USLA annual statistics, counts only, as a PDF. A department without Records or a lifeguard daily log
-			// definition, or a subscriber who can no longer run Record reports, is skipped and the occurrence logged so it is not retried.
+			// definition, or a subscriber who can no longer run Record reports or export Records (the mailed PDF is an export), is skipped and the
+			// occurrence logged so it is not retried.
 			if (item?.ScheduledTask?.Data == ((int)ReportTypes.UslaAnnualStatistics).ToString())
 			{
 				try

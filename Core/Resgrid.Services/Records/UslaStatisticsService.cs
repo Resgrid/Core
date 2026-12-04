@@ -278,23 +278,50 @@ namespace Resgrid.Services.Records
 			category.TotalsByCurrency.Keys.Union(category.FromReportsByCurrency.Keys).Distinct(StringComparer.Ordinal).OrderBy(c => c, StringComparer.Ordinal).ToList();
 
 		/// <summary>
+		/// The part of a currency category's total (or individual-report count) stored with no currency: a definition version that had the
+		/// field as a plain number. It is stated on its own beside the per-currency amounts, never dropped and never added to one of them.
+		/// Zero for a category with no currency amounts at all (that category is a plain number).
+		/// </summary>
+		public static decimal Uncoded(UslaStatisticsCategory category, bool fromReports)
+		{
+			if (CurrencyCodes(category).Count == 0) return 0m;
+			var byCurrency = fromReports ? category.FromReportsByCurrency : category.TotalsByCurrency;
+			return (fromReports ? category.FromReports ?? 0m : category.Total) - byCurrency.Values.Sum();
+		}
+
+		private static string NoCurrency(CultureInfo culture) => Localized("UslaNoCurrency", "no currency", culture);
+
+		/// <summary>
 		/// A category's total (or its individual-report count) as shown: a currency category is stated per currency ("25,000 USD; 9,000 CAD"),
-		/// never as one figure that adds different currencies; any other category is a number.
+		/// with any amount stored without a currency on its own ("100 (no currency)"), never as one figure that adds different currencies;
+		/// any other category is a number.
 		/// </summary>
 		public static string Amount(UslaStatisticsCategory category, bool fromReports, CultureInfo culture)
 		{
+			if (CurrencyCodes(category).Count == 0)
+				return Format(fromReports ? category.FromReports ?? 0m : category.Total, category.Key, culture);
 			var byCurrency = fromReports ? category.FromReportsByCurrency : category.TotalsByCurrency;
-			if (byCurrency.Count > 0)
-				return string.Join("; ", ByCode(byCurrency).Select(c => c.Value.ToString("N0", culture) + " " + c.Key));
-			return Format(fromReports ? category.FromReports ?? 0m : category.Total, category.Key, culture);
+			var parts = ByCode(byCurrency).Select(c => c.Value.ToString("N0", culture) + " " + c.Key).ToList();
+			var uncoded = Uncoded(category, fromReports);
+			if (uncoded != 0m) parts.Add(uncoded.ToString("N0", culture) + " (" + NoCurrency(culture) + ")");
+			return parts.Count == 0 ? 0m.ToString("N0", culture) : string.Join("; ", parts);
 		}
 
-		/// <summary>Whether the individual reports count something other than the logs (per currency for a currency category).</summary>
+		/// <summary>Whether the individual reports count something other than the logs (per currency, and without one, for a currency category).</summary>
 		public static bool ReportsDiffer(UslaStatisticsCategory category)
 		{
 			if (!category.FromReports.HasValue) return false;
-			if (category.TotalsByCurrency.Count == 0 && category.FromReportsByCurrency.Count == 0) return category.FromReports.Value != category.Total;
-			return CurrencyCodes(category).Any(code => (category.TotalsByCurrency.TryGetValue(code, out var t) ? t : 0m) != (category.FromReportsByCurrency.TryGetValue(code, out var r) ? r : 0m));
+			if (CurrencyCodes(category).Count == 0) return category.FromReports.Value != category.Total;
+			return Uncoded(category, false) != Uncoded(category, true)
+				|| CurrencyCodes(category).Any(code => (category.TotalsByCurrency.TryGetValue(code, out var t) ? t : 0m) != (category.FromReportsByCurrency.TryGetValue(code, out var r) ? r : 0m));
+		}
+
+		/// <summary>The currency codes a category's amounts are in, with "no currency" last when some were stored without one.</summary>
+		private static List<string> AmountLabels(UslaStatisticsCategory category, CultureInfo culture)
+		{
+			var labels = CurrencyCodes(category);
+			if (Uncoded(category, false) != 0m || Uncoded(category, true) != 0m) labels.Add(NoCurrency(culture));
+			return labels;
 		}
 
 		/// <summary>The period the statistics cover, as the page and the PDF state it.</summary>
@@ -319,17 +346,25 @@ namespace Resgrid.Services.Records
 					sb.AppendLine(string.Join(",", new[] { category.UslaLabel, category.FieldLabel, Plain(category.Total), Plain(category.FromReports) }.Select(Cell)));
 					continue;
 				}
-				// A currency category: one row per currency, the code in the label, so no figure adds different currencies.
+				// A currency category: one row per currency, the code in the label, so no figure adds different currencies; amounts stored
+				// without a currency get a row of their own.
 				foreach (var code in codes)
 					sb.AppendLine(string.Join(",", new[] { category.UslaLabel + " (" + code + ")", category.FieldLabel,
 						Plain(category.TotalsByCurrency.TryGetValue(code, out var total) ? total : 0m),
 						category.FromReports.HasValue ? Plain(category.FromReportsByCurrency.TryGetValue(code, out var reported) ? reported : 0m) : string.Empty }.Select(Cell)));
+				var uncodedTotal = Uncoded(category, false);
+				var uncodedReported = Uncoded(category, true);
+				if (uncodedTotal != 0m || uncodedReported != 0m)
+					sb.AppendLine(string.Join(",", new[] { category.UslaLabel + " (" + NoCurrency(culture) + ")", category.FieldLabel, Plain(uncodedTotal),
+						category.FromReports.HasValue ? Plain(uncodedReported) : string.Empty }.Select(Cell)));
 			}
 			if (statistics.Beaches.Count > 0)
 			{
-				// Beach totals are single figures: a currency category is labelled with its one currency, and left blank when the logs mix several.
-				string BeachLabel(UslaStatisticsCategory c) => c.TotalsByCurrency.Count == 1 ? c.UslaLabel + " (" + c.TotalsByCurrency.Keys.First() + ")" : c.UslaLabel;
-				string BeachValue(UslaStatisticsBeach beach, UslaStatisticsCategory c) => c.TotalsByCurrency.Count > 1 ? string.Empty : beach.Totals.TryGetValue(c.Key, out var v) ? Plain(v) : "0";
+				// Beach totals are single figures: a currency category is labelled with its one currency, and left blank when the logs mix
+				// several (an amount stored without a currency counts as one more).
+				bool Mixed(UslaStatisticsCategory c) => c.TotalsByCurrency.Count + (Uncoded(c, false) != 0m ? 1 : 0) > 1;
+				string BeachLabel(UslaStatisticsCategory c) => c.TotalsByCurrency.Count == 1 && !Mixed(c) ? c.UslaLabel + " (" + c.TotalsByCurrency.Keys.First() + ")" : c.UslaLabel;
+				string BeachValue(UslaStatisticsBeach beach, UslaStatisticsCategory c) => Mixed(c) ? string.Empty : beach.Totals.TryGetValue(c.Key, out var v) ? Plain(v) : "0";
 				sb.AppendLine();
 				sb.AppendLine(string.Join(",", new[] { Localized("UslaBeach", "Beach / station", culture), Localized("UslaDailyLogs", "Daily logs counted", culture) }
 					.Concat(statistics.Categories.Select(BeachLabel)).Select(Cell)));
@@ -404,9 +439,14 @@ namespace Resgrid.Services.Records
 					? string.Format(culture, Localized("UslaMissingField", "The definition {0} has no field {1}, so that category counts nothing from it.", culture), missing.DefinitionName, missing.FieldKey)
 					: string.Format(culture, Localized("UslaMissingFieldVersions", "The definition {0} has no field {1} in these versions: {2}. Logs on them count nothing for that category.", culture),
 						missing.DefinitionName, missing.FieldKey, string.Join(", ", missing.Versions.Select(v => v.ToString(CultureInfo.InvariantCulture))));
-			foreach (var category in statistics.Categories.Where(c => c.TotalsByCurrency.Count > 1 || c.FromReportsByCurrency.Count > 1))
-				yield return string.Format(culture, Localized("UslaMixedCurrencies", "{0} has amounts in more than one currency ({1}). Each currency is totalled separately; amounts in different currencies are never added together.", culture),
-					category.UslaLabel, string.Join(", ", CurrencyCodes(category)));
+			// An amount stored without a currency (a version that had the field as a plain number) counts as one more currency here.
+			foreach (var category in statistics.Categories)
+			{
+				var labels = AmountLabels(category, culture);
+				if (labels.Count > 1)
+					yield return string.Format(culture, Localized("UslaMixedCurrencies", "{0} has amounts in more than one currency ({1}). Each currency is totalled separately; amounts in different currencies are never added together.", culture),
+						category.UslaLabel, string.Join(", ", labels));
+			}
 		}
 
 		public async Task<EmailNotification> BuildScheduledAsync(ScheduledTask queuedTask)

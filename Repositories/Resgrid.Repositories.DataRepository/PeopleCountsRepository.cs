@@ -17,7 +17,7 @@ namespace Resgrid.Repositories.DataRepository
 	/// People Counts (M0437): areas through the generic repository; readings (key area + minute) and hourly rows (key area + hour) by
 	/// dialect-specific upserts. SQL Server updates under UPDLOCK/SERIALIZABLE and inserts when nothing matched; PostgreSQL uses
 	/// INSERT ... ON CONFLICT. Optional values are left out of the SQL rather than tested with "@p IS NULL" (untyped null parameters
-	/// fail on PostgreSQL). Hour recomputes and the area delete run in a transaction that locks the area row first; settings saves
+	/// fail on PostgreSQL). Reading writes, hour recomputes and the area delete run in a transaction that locks the area row first; settings saves
 	/// write the settings columns only, never the newest count.
 	/// </summary>
 	public class PeopleCountsRepository : RmsRepositoryBase<PeopleCountArea>, IPeopleCountsRepository
@@ -66,9 +66,9 @@ namespace Resgrid.Repositories.DataRepository
 		}
 
 		/// <summary>
-		/// Locks the area row for the rest of the transaction (a write that changes nothing; it takes the row lock on both engines). Hour
-		/// recomputes and the area delete take it first, so they run one at a time per area and in the same lock order. False when the
-		/// area is gone.
+		/// Locks the area row for the rest of the transaction (a write that changes nothing; it takes the row lock on both engines). Reading
+		/// writes, hour recomputes and the area delete take it first, so they run one at a time per area and in the same lock order. False
+		/// when the area is gone.
 		/// </summary>
 		private async Task<bool> LockAreaAsync(int departmentId, int areaId, CancellationToken cancellationToken) =>
 			await ExecuteAsync($"UPDATE {Tbl("PeopleCountAreas")} SET {Col("AlertLevel")} = {Col("AlertLevel")} " +
@@ -127,7 +127,18 @@ namespace Resgrid.Repositories.DataRepository
 				: $"UPDATE {Tbl("PeopleCountAreas")} SET {sets} OUTPUT inserted.{Col("AlertLevel")} {where}", parameters, cancellationToken);
 		}
 
-		public async Task UpsertReadingAsync(PeopleCountReading reading, CancellationToken cancellationToken = default)
+		public Task UpsertReadingAsync(PeopleCountReading reading, CancellationToken cancellationToken = default) =>
+			InTransactionAsync(async () =>
+			{
+				// The area's lock first, as the area delete takes it: a reading written before a delete is removed by it, and one that waited
+				// for a delete finds the area gone and is not stored (the readings table has no foreign key to refuse it).
+				if (!await LockAreaAsync(reading.DepartmentId, reading.PeopleCountAreaId, cancellationToken))
+					return false;
+				await WriteReadingAsync(reading, cancellationToken);
+				return true;
+			}, cancellationToken);
+
+		private async Task WriteReadingAsync(PeopleCountReading reading, CancellationToken cancellationToken)
 		{
 			var hasOccupancy = reading.Occupancy.HasValue;
 			var hasFlow = reading.Entries.HasValue || reading.Exits.HasValue;
@@ -274,8 +285,8 @@ namespace Resgrid.Repositories.DataRepository
 			return ExecuteAsync($"UPDATE {Tbl("PeopleCountAreas")} SET {sets} WHERE {Col("PeopleCountAreaId")} = {P}AreaId", parameters, cancellationToken);
 		}
 
-		public async Task<bool> TrySetAlertLevelAsync(int areaId, int expected, int next, DateTime changedOnUtc, DateTime occupancyOnUtc, int occupancy,
-			CancellationToken cancellationToken = default)
+		public async Task<bool> TrySetAlertLevelAsync(int areaId, int expected, int next, DateTime changedOnUtc, DateTime occupancyOnUtc, int occupancy, int capacity,
+			int warningPercent, CancellationToken cancellationToken = default)
 		{
 			var parameters = new DynamicParameters();
 			parameters.Add("AreaId", areaId);
@@ -284,10 +295,15 @@ namespace Resgrid.Repositories.DataRepository
 			AddTimestamp(parameters, "On", changedOnUtc);
 			AddTimestamp(parameters, "OccupancyOn", occupancyOnUtc);
 			parameters.Add("Occupancy", occupancy);
+			parameters.Add("Capacity", capacity);
+			parameters.Add("WarningPercent", warningPercent);
+			// The capacity and threshold too: a settings save re-levels the area from them, and a level judged against the old ones must
+			// not be written over it even when the re-levelled value happens to equal the expected one.
 			return await ExecuteAsync(
 				$"UPDATE {Tbl("PeopleCountAreas")} SET {Col("AlertLevel")} = {P}Next, {Col("AlertLevelChangedOn")} = {P}On " +
 				$"WHERE {Col("PeopleCountAreaId")} = {P}AreaId AND {Col("AlertLevel")} = {P}Expected " +
-				$"AND {Col("LastOccupancyOn")} = {P}OccupancyOn AND {Col("LastOccupancy")} = {P}Occupancy", parameters, cancellationToken) == 1;
+				$"AND {Col("LastOccupancyOn")} = {P}OccupancyOn AND {Col("LastOccupancy")} = {P}Occupancy " +
+				$"AND {Col("Capacity")} = {P}Capacity AND {Col("WarningPercent")} = {P}WarningPercent", parameters, cancellationToken) == 1;
 		}
 
 		public Task<int> DeleteReadingsBeforeAsync(int departmentId, DateTime cutoffUtc, CancellationToken cancellationToken = default)

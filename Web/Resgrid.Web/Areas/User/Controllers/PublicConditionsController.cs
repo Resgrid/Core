@@ -86,8 +86,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return await RunAsync(async () =>
 			{
 				// A start or expiry that did not parse binds as null, and the notice would then start now or never expire. A blank one is valid.
+				// With the module off the answer is the 404 every action gives then, not an input error.
 				if (!ModelState.IsValid)
+				{
+					if (!await _conditions.IsAvailableAsync(DepartmentId))
+						throw new PublicConditionsException(404, "NotAvailable");
 					throw new PublicConditionsException(400, "InvalidInput");
+				}
 
 				// The form's times are department-local wall-clock times.
 				var department = await _departments.GetDepartmentByIdAsync(DepartmentId, false) ?? new Department();

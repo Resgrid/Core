@@ -2435,6 +2435,9 @@
   <data name="UslaMixedCurrencies" xml:space="preserve">
     <value>{0} містить суми в кількох валютах ({1}). Кожну валюту підсумовують окремо; суми в різних валютах ніколи не додаються.</value>
   </data>
+  <data name="UslaNoCurrency" xml:space="preserve">
+    <value>без валюти</value>
+  </data>
   <data name="UslaNotes" xml:space="preserve">
     <value>Примітки</value>
   </data>

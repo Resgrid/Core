@@ -207,10 +207,19 @@ namespace Resgrid.Services.Records
 				row.Name ??= name;
 				return row;
 			}
-			foreach (var beach in current?.Beaches ?? new List<BeachActivityBeach>()) Row(beach.Key, beach.Name).Current = beach.Totals;
-			foreach (var beach in previous?.Beaches ?? new List<BeachActivityBeach>()) Row(beach.Key, beach.Name).Previous = beach.Totals;
+			var listedNow = new HashSet<string>(StringComparer.Ordinal);
+			var listedThen = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var beach in current?.Beaches ?? new List<BeachActivityBeach>()) { Row(beach.Key, beach.Name).Current = beach.Totals; listedNow.Add(beach.Key ?? string.Empty); }
+			foreach (var beach in previous?.Beaches ?? new List<BeachActivityBeach>()) { Row(beach.Key, beach.Name).Previous = beach.Totals; listedThen.Add(beach.Key ?? string.Empty); }
 			foreach (var time in current?.TimeToWater.ByBeach ?? new List<BeachActivityTimeGroup>()) Row(time.Key, time.Label).CurrentMedianSeconds = time.Stats.MedianSeconds;
 			foreach (var time in previous?.TimeToWater.ByBeach ?? new List<BeachActivityTimeGroup>()) Row(time.Key, time.Label).PreviousMedianSeconds = time.Stats.MedianSeconds;
+			// A beach missing from a period that listed every beach had no logs there (zero). One missing from a period whose list stopped at
+			// MaxBeaches may have had logs: its counts there are not known, and the row shows no value or change for that period.
+			foreach (var row in rows.Values)
+			{
+				row.CurrentKnown = listedNow.Contains(row.Key) || (current?.BeachesOmitted ?? 0) == 0;
+				row.PreviousKnown = listedThen.Contains(row.Key) || (previous?.BeachesOmitted ?? 0) == 0;
+			}
 			return rows.Values.OrderBy(r => r.Name == null ? 1 : 0).ThenBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(r => r.Key, StringComparer.Ordinal).ToList();
 		}
 
@@ -599,6 +608,18 @@ namespace Resgrid.Services.Records
 		/// </summary>
 		public static bool ChangesComparable(BeachActivityReport report) => report?.PreviousYear != null && !report.Truncated && !report.PreviousYear.Truncated;
 
+		/// <summary>
+		/// A beach's count in one period of the comparison (<paramref name="current"/>, else a year earlier), or null when that period's list
+		/// by beach stopped at <see cref="BeachActivityReport.MaxBeaches"/> without the beach: not known, never zero. A null side shows "—" and
+		/// no change (<see cref="Change"/>); the period totals above are complete either way.
+		/// </summary>
+		public static decimal? YearValue(BeachActivityYearRow row, bool current, Func<BeachActivityTotals, decimal?> value)
+		{
+			if (row == null || !(current ? row.CurrentKnown : row.PreviousKnown)) return null;
+			var totals = current ? row.Current : row.Previous;
+			return totals == null ? null : value(totals);
+		}
+
 		public static string Amount(decimal value, CultureInfo culture) => value.ToString(value == decimal.Truncate(value) ? "N0" : "N1", culture);
 
 		public static string Rate(decimal? value, CultureInfo culture) => value.HasValue ? value.Value.ToString(value.Value >= 100m ? "N0" : "N1", culture) : "—";
@@ -712,9 +733,12 @@ namespace Resgrid.Services.Records
 					Line(L("UslaBeach", "Beach / station"), L("BeachAttendance", "Attendance"), L("BeachYearEarlier", "A year earlier"), L("BeachRescues", "Rescues"), L("BeachYearEarlier", "A year earlier"),
 						L("BeachPreventiveActions", "Preventive actions"), L("BeachYearEarlier", "A year earlier"), L("BeachRescuesPer100k", "Rescues per 100,000"), L("BeachYearEarlier", "A year earlier"),
 						L("BeachTimeMedianSeconds", "Median time to water (seconds)"), L("BeachYearEarlier", "A year earlier"));
+					// A count not known for a period (the beach past that period's list) is blank, not 0.
 					foreach (var row in report.YearOverYear)
-						Line(row.Name ?? L("UslaNoBeach", "(no beach)"), Plain(row.Current.Attendance), Plain(row.Previous.Attendance), Plain(row.Current.Rescues), Plain(row.Previous.Rescues),
-							Plain(row.Current.PreventiveActions), Plain(row.Previous.PreventiveActions), Plain(Round(row.Current.RescuesPer100k)), Plain(Round(row.Previous.RescuesPer100k)),
+						Line(row.Name ?? L("UslaNoBeach", "(no beach)"), Plain(YearValue(row, true, b => b.Attendance)), Plain(YearValue(row, false, b => b.Attendance)),
+							Plain(YearValue(row, true, b => b.Rescues)), Plain(YearValue(row, false, b => b.Rescues)),
+							Plain(YearValue(row, true, b => b.PreventiveActions)), Plain(YearValue(row, false, b => b.PreventiveActions)),
+							Plain(Round(YearValue(row, true, b => b.RescuesPer100k))), Plain(Round(YearValue(row, false, b => b.RescuesPer100k))),
 							Seconds(row.CurrentMedianSeconds), Seconds(row.PreviousMedianSeconds));
 				}
 			}
@@ -954,9 +978,12 @@ namespace Resgrid.Services.Records
 					foreach (var row in report.YearOverYear)
 					{
 						html.Append("<tr><td>").Append(E(row.Name ?? L("UslaNoBeach", "(no beach)"))).Append("</td>");
-						foreach (var value in new[] { Amount(row.Current.Attendance, culture), Changed(row.Current.Attendance, row.Previous.Attendance, BeachActivityMeasureKind.Amount),
-							Amount(row.Current.Rescues, culture), Changed(row.Current.Rescues, row.Previous.Rescues, BeachActivityMeasureKind.Amount),
-							Rate(row.Current.RescuesPer100k, culture) + " (" + Rate(row.Previous.RescuesPer100k, culture) + ")", Duration(row.CurrentMedianSeconds, culture), Duration(row.PreviousMedianSeconds, culture) })
+						var attendance = (Now: YearValue(row, true, b => b.Attendance), Then: YearValue(row, false, b => b.Attendance));
+						var rescues = (Now: YearValue(row, true, b => b.Rescues), Then: YearValue(row, false, b => b.Rescues));
+						foreach (var value in new[] { Format(attendance.Now, BeachActivityMeasureKind.Amount, culture), Changed(attendance.Now, attendance.Then, BeachActivityMeasureKind.Amount),
+							Format(rescues.Now, BeachActivityMeasureKind.Amount, culture), Changed(rescues.Now, rescues.Then, BeachActivityMeasureKind.Amount),
+							Rate(YearValue(row, true, b => b.RescuesPer100k), culture) + " (" + Rate(YearValue(row, false, b => b.RescuesPer100k), culture) + ")",
+							Duration(row.CurrentMedianSeconds, culture), Duration(row.PreviousMedianSeconds, culture) })
 							html.Append("<td class=\"n\">").Append(E(value)).Append("</td>");
 						html.Append("</tr>");
 					}

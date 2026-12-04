@@ -93,6 +93,24 @@ namespace Resgrid.Tests.Rms
 			_reads.Where(r => r.Key == "log" && r.Take > 1).Sum(r => r.Returned).Should().Be(MaxRecordsScanned, "nothing past the budget is processed");
 		}
 
+		/// <summary>
+		/// PR #597 review (Kody): a definition that ends exactly at the budget does not end the scan. Each later definition is still probed
+		/// for one record, and the report is incomplete only when a later one has a record left.
+		/// </summary>
+		[TestCase(5, true)]
+		[TestCase(0, false)]
+		public async Task A_definition_ending_exactly_at_the_limit_still_has_the_next_one_probed(int later, bool truncated)
+		{
+			_records["a-log"] = MaxRecordsScanned;
+			_records["b-log"] = later;
+
+			var report = await BuildAsync();
+
+			// The first b-log read is this period's (the year earlier has its own budget and reads after it).
+			_reads.First(r => r.Key == "b-log").Take.Should().Be(1, "nothing is left of the budget, so b-log is only probed");
+			report.Truncated.Should().Be(truncated);
+		}
+
 		[Test]
 		public async Task A_later_definition_reads_only_what_is_left_of_the_budget()
 		{

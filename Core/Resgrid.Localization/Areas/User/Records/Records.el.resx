@@ -2435,6 +2435,9 @@
   <data name="UslaMixedCurrencies" xml:space="preserve">
     <value>Το {0} έχει ποσά σε περισσότερα από ένα νομίσματα ({1}). Κάθε νόμισμα αθροίζεται χωριστά· ποσά σε διαφορετικά νομίσματα δεν προστίθενται ποτέ.</value>
   </data>
+  <data name="UslaNoCurrency" xml:space="preserve">
+    <value>χωρίς νόμισμα</value>
+  </data>
   <data name="UslaNotes" xml:space="preserve">
     <value>Σημειώσεις</value>
   </data>

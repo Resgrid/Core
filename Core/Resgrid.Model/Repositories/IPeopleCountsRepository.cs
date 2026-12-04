@@ -23,7 +23,9 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>
 		/// Stores a reading under its area and minute. A reading already there keeps the part the new one does not carry: occupancy is
-		/// replaced only by an occupancy count, entries/exits (with their interval) only by an entries/exits count. Safe to repeat.
+		/// replaced only by an occupancy count, entries/exits (with their interval) only by an entries/exits count, and then all three
+		/// together (a count with exits only clears the stored entries). Safe to repeat. Written under the area's lock, as the area delete
+		/// takes it: nothing is stored for an area that is gone, and a reading stored first is removed by a delete that follows.
 		/// </summary>
 		Task UpsertReadingAsync(PeopleCountReading reading, CancellationToken cancellationToken = default);
 
@@ -44,11 +46,13 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>
 		/// Sets the area's alert level when it is still <paramref name="expected"/> and its newest occupancy is still
-		/// <paramref name="occupancy"/> counted at <paramref name="occupancyOnUtc"/> (the count the level describes); true when this call
-		/// changed it (one alert per crossing). A newer count, a same-minute replacement or another level change in between makes it false.
+		/// <paramref name="occupancy"/> counted at <paramref name="occupancyOnUtc"/> (the count the level describes) and its capacity and
+		/// warning percent are still <paramref name="capacity"/> and <paramref name="warningPercent"/> (what the level was judged against);
+		/// true when this call changed it (one alert per crossing). A newer count, a same-minute replacement, a settings save or another
+		/// level change in between makes it false.
 		/// </summary>
-		Task<bool> TrySetAlertLevelAsync(int areaId, int expected, int next, DateTime changedOnUtc, DateTime occupancyOnUtc, int occupancy,
-			CancellationToken cancellationToken = default);
+		Task<bool> TrySetAlertLevelAsync(int areaId, int expected, int next, DateTime changedOnUtc, DateTime occupancyOnUtc, int occupancy, int capacity,
+			int warningPercent, CancellationToken cancellationToken = default);
 
 		Task<int> DeleteReadingsBeforeAsync(int departmentId, DateTime cutoffUtc, CancellationToken cancellationToken = default);
 

@@ -2435,6 +2435,9 @@
   <data name="UslaMixedCurrencies" xml:space="preserve">
     <value>{0} har belopp i mer än en valuta ({1}). Varje valuta summeras för sig; belopp i olika valutor läggs aldrig ihop.</value>
   </data>
+  <data name="UslaNoCurrency" xml:space="preserve">
+    <value>utan valuta</value>
+  </data>
   <data name="UslaNotes" xml:space="preserve">
     <value>Anteckningar</value>
   </data>

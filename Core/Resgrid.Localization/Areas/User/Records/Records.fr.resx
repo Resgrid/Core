@@ -2435,6 +2435,9 @@
   <data name="UslaMixedCurrencies" xml:space="preserve">
     <value>{0} comporte des montants dans plus d'une devise ({1}). Chaque devise est totalisée séparément ; des montants en devises différentes ne sont jamais additionnés.</value>
   </data>
+  <data name="UslaNoCurrency" xml:space="preserve">
+    <value>sans devise</value>
+  </data>
   <data name="UslaNotes" xml:space="preserve">
     <value>Remarques</value>
   </data>

@@ -2418,6 +2418,9 @@
   <data name="UslaMixedCurrencies" xml:space="preserve">
     <value>{0} has amounts in more than one currency ({1}). Each currency is totalled separately; amounts in different currencies are never added together.</value>
   </data>
+  <data name="UslaNoCurrency" xml:space="preserve">
+    <value>no currency</value>
+  </data>
   <data name="UslaNotes" xml:space="preserve">
     <value>Notes</value>
   </data>

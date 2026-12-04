@@ -407,8 +407,9 @@ namespace Resgrid.Model
 							prefill.WaterTemperatureSource == MarineSourceKinds.Tides ? prefill.TideStationId : prefill.BuoyStationId, prefill.WaterTemperatureObservedOnUtc));
 					else if (field.Key == AirTemperature && prefill.AirTemperatureC.HasValue && IsTemperature(field))
 						values.Add(Temperature(section, field, prefill.AirTemperatureC.Value, "noaa.ndbc", prefill.BuoyStationId, prefill.AirTemperatureObservedOnUtc));
-					else if (field.Key == Wind && prefill.Wind != null && field.Type == RmsFieldType.SingleSelect && field.Options.Any(o => string.Equals(o.Key, prefill.Wind, StringComparison.OrdinalIgnoreCase)))
-						values.Add(new MarineFieldValue { SectionKey = section.Key, FieldKey = field.Key, Value = field.Options.First(o => string.Equals(o.Key, prefill.Wind, StringComparison.OrdinalIgnoreCase)).Key, Source = "noaa.ndbc", SourceId = prefill.BuoyStationId, ObservedOnUtc = prefill.WindObservedOnUtc });
+					else if (field.Key == Wind && prefill.Wind != null && field.Type == RmsFieldType.SingleSelect
+						&& field.Options?.FirstOrDefault(o => o != null && string.Equals(o.Key, prefill.Wind, StringComparison.OrdinalIgnoreCase)) is { } windOption)
+						values.Add(new MarineFieldValue { SectionKey = section.Key, FieldKey = field.Key, Value = windOption.Key, Source = "noaa.ndbc", SourceId = prefill.BuoyStationId, ObservedOnUtc = prefill.WindObservedOnUtc });
 				}
 			}
 			return values;

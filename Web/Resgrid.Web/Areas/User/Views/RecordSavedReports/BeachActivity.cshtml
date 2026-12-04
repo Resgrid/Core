@@ -15,6 +15,7 @@
 	var culture = CultureInfo.CurrentUICulture;
 	var t = report?.Totals ?? new BeachActivityTotals();
 	string A(decimal value) => BeachActivityService.Amount(value, culture);
+	string N(decimal? value) => BeachActivityService.Format(value, BeachActivityMeasureKind.Amount, culture);
 	string Avg(decimal? value) => value.HasValue ? BeachActivityService.Amount(Math.Round(value.Value), culture) : "—";
 	string R(decimal? value) => BeachActivityService.Rate(value, culture);
 	var per100k = localizer["BeachPer100k"].Value;
@@ -251,11 +252,18 @@
 							<tbody>
 								@foreach (var row in report.YearOverYear)
 								{
+									// A beach past one period's list by beach is not known in that period: "—", not 0, and no change.
+									var attendanceNow = BeachActivityService.YearValue(row, true, b => b.Attendance);
+									var attendanceThen = BeachActivityService.YearValue(row, false, b => b.Attendance);
+									var rescuesNow = BeachActivityService.YearValue(row, true, b => b.Rescues);
+									var rescuesThen = BeachActivityService.YearValue(row, false, b => b.Rescues);
+									var rateNow = BeachActivityService.YearValue(row, true, b => b.RescuesPer100k);
+									var rateThen = BeachActivityService.YearValue(row, false, b => b.RescuesPer100k);
 									<tr>
 										<td>@(row.Name ?? localizer["UslaNoBeach"].Value)</td>
-										<td class="text-right">@A(row.Current.Attendance)</td><td class="text-right">@A(row.Previous.Attendance)</td><td class="text-right">@Changed(row.Current.Attendance, row.Previous.Attendance, BeachActivityMeasureKind.Amount)</td>
-										<td class="text-right">@A(row.Current.Rescues)</td><td class="text-right">@A(row.Previous.Rescues)</td><td class="text-right">@Changed(row.Current.Rescues, row.Previous.Rescues, BeachActivityMeasureKind.Amount)</td>
-										<td class="text-right">@R(row.Current.RescuesPer100k)</td><td class="text-right">@R(row.Previous.RescuesPer100k)</td>
+										<td class="text-right">@N(attendanceNow)</td><td class="text-right">@N(attendanceThen)</td><td class="text-right">@Changed(attendanceNow, attendanceThen, BeachActivityMeasureKind.Amount)</td>
+										<td class="text-right">@N(rescuesNow)</td><td class="text-right">@N(rescuesThen)</td><td class="text-right">@Changed(rescuesNow, rescuesThen, BeachActivityMeasureKind.Amount)</td>
+										<td class="text-right">@R(rateNow)</td><td class="text-right">@R(rateThen)</td>
 										<td class="text-right">@BeachActivityService.Duration(row.CurrentMedianSeconds, culture)</td><td class="text-right">@BeachActivityService.Duration(row.PreviousMedianSeconds, culture)</td>
 									</tr>
 								}

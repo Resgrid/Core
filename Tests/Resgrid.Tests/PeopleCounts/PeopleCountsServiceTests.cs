@@ -55,6 +55,8 @@ namespace Resgrid.Tests.PeopleCounts
 			public bool GroupsFail;
 			/// <summary>Runs once, inside the next level write, before its check (a request that wrote to the area meanwhile).</summary>
 			public Action<PeopleCountArea> BeforeLevelWrite;
+			/// <summary>Runs once, right after the next area list is read (a settings save that lands after the request loaded its areas).</summary>
+			public Action AfterAreasRead;
 			public Action BeforeSettingsWrite;
 			public Action BeforeDelete;
 			public DateTime Now = new DateTime(2026, 7, 4, 15, 7, 30, DateTimeKind.Utc);
@@ -76,7 +78,14 @@ namespace Resgrid.Tests.PeopleCounts
 
 				var repository = new Mock<IPeopleCountsRepository>();
 				repository.Setup(r => r.GetAreasForDepartmentAsync(It.IsAny<int>()))
-					.ReturnsAsync((int d) => Areas.Where(a => a.DepartmentId == d).Select(Clone).ToList());
+					.ReturnsAsync((int d) =>
+					{
+						var loaded = Areas.Where(a => a.DepartmentId == d).Select(Clone).ToList();
+						var meanwhile = AfterAreasRead;
+						AfterAreasRead = null;
+						meanwhile?.Invoke();
+						return loaded;
+					});
 				repository.Setup(r => r.InsertAsync(It.IsAny<PeopleCountArea>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
 					.ReturnsAsync((PeopleCountArea a, CancellationToken _, bool __) => { a.PeopleCountAreaId = Areas.Count + 100; Areas.Add(Clone(a)); Writes.Add("insert " + a.Code); return a; });
 				repository.Setup(r => r.UpdateAsync(It.IsAny<PeopleCountArea>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
@@ -171,8 +180,8 @@ namespace Resgrid.Tests.PeopleCounts
 						return Task.CompletedTask;
 					});
 				repository.Setup(r => r.TrySetAlertLevelAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int>(),
-						It.IsAny<CancellationToken>()))
-					.ReturnsAsync((int id, int expected, int next, DateTime on, DateTime occupancyOn, int occupancy, CancellationToken _) =>
+						It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+					.ReturnsAsync((int id, int expected, int next, DateTime on, DateTime occupancyOn, int occupancy, int capacity, int warningPercent, CancellationToken _) =>
 					{
 						var area = Areas.Single(a => a.PeopleCountAreaId == id);
 						// Another request wrote to the area between this request's read and its update.
@@ -181,7 +190,8 @@ namespace Resgrid.Tests.PeopleCounts
 						meanwhile?.Invoke(area);
 						// Another node stored the same crossing between this request's load and its update.
 						if (AnotherNodeWins) area.AlertLevel = next;
-						if (area.AlertLevel != expected || area.LastOccupancyOn != occupancyOn || area.LastOccupancy != occupancy) return false;
+						if (area.AlertLevel != expected || area.LastOccupancyOn != occupancyOn || area.LastOccupancy != occupancy
+							|| area.Capacity != capacity || area.WarningPercent != warningPercent) return false;
 						area.AlertLevel = next;
 						area.AlertLevelChangedOn = on;
 						return true;
@@ -609,6 +619,35 @@ namespace Resgrid.Tests.PeopleCounts
 
 			h.Events.Select(e => e.Change).Should().Equal(PeopleCountWorkflowChanges.Full);
 			h.Stored(area.PeopleCountAreaId).AlertLevel.Should().Be((int)PeopleCountLevels.Full);
+		}
+
+		[Test]
+		public async Task A_capacity_set_after_the_request_loaded_its_areas_still_levels_the_newest_count()
+		{
+			var h = new Harness();
+			var area = h.Add("north", NorthBeach);
+			// The settings save adds a capacity after this request read the area list (which had none) and before it stores the count.
+			h.AfterAreasRead = () => h.Stored(area.PeopleCountAreaId).Capacity = 100;
+
+			await h.Occupancy("north", 100);
+
+			h.Events.Select(e => e.Change).Should().Equal(PeopleCountWorkflowChanges.Full);
+			h.Stored(area.PeopleCountAreaId).AlertLevel.Should().Be((int)PeopleCountLevels.Full);
+		}
+
+		[Test]
+		public async Task A_level_judged_against_a_capacity_changed_meanwhile_is_not_written()
+		{
+			var h = new Harness();
+			var area = h.Add("north", NorthBeach, capacity: 100, warning: 80);
+			// A settings save raises the capacity to 200 between this request's read and its level write, and re-levels 110 people as
+			// Normal: the same level the request read, so only the capacity tells the write it is stale.
+			h.BeforeLevelWrite = stored => { stored.Capacity = 200; stored.AlertLevel = (int)PeopleCountLevels.Normal; };
+
+			await h.Occupancy("north", 110);
+
+			h.Events.Should().BeEmpty("110 of 200 is below 80 %; the Full judged against 100 must not be stored or raised");
+			h.Stored(area.PeopleCountAreaId).AlertLevel.Should().Be((int)PeopleCountLevels.Normal);
 		}
 
 		[Test]

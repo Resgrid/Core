@@ -272,7 +272,6 @@ namespace Resgrid.Services
 					hourReadings => PeopleCountMath.Hour(departmentId, touched.PeopleCountAreaId, touched.Hour, hourReadings, now), cancellationToken);
 
 			Dictionary<int, string> stationNames = null;
-			var loaded = areas.Values.ToDictionary(a => a.PeopleCountAreaId);
 			foreach (var group in readings.Values.GroupBy(r => r.PeopleCountAreaId))
 			{
 				var newest = group.OrderByDescending(r => r.ObservedOn).First();
@@ -281,9 +280,9 @@ namespace Resgrid.Services
 				if (newestOccupancy == null) continue;
 				await _repository.UpdateLatestAsync(group.Key, newestOccupancy.ObservedOn, newestOccupancy.Occupancy, cancellationToken);
 
-				// A late count from the past never alerts, and an area without a capacity has no levels (a capacity set meanwhile re-levels
-				// the area on its own save).
-				if (!loaded[group.Key].Capacity.HasValue || newestOccupancy.ObservedOn < now.AddMinutes(-PeopleCountFormat.FreshMinutes))
+				// A late count from the past never alerts. Whether the area has a capacity (no capacity, no levels) is decided by MoveLevelAsync
+				// from the area as stored now, not from the copy this request loaded: a capacity set after that load still levels this count.
+				if (newestOccupancy.ObservedOn < now.AddMinutes(-PeopleCountFormat.FreshMinutes))
 					continue;
 				var crossing = await MoveLevelAsync(departmentId, group.Key, newestOccupancy.ObservedOn, newestOccupancy.Occupancy.Value, now, cancellationToken);
 				if (crossing == null) continue;
@@ -315,8 +314,10 @@ namespace Resgrid.Services
 		/// Moves the area's level for the count <paramref name="occupancy"/> at <paramref name="observedOn"/>, from the area as stored now
 		/// (its level, capacity and threshold, not the copy this request loaded). Only while that count is still the area's newest: a newer
 		/// count, or a replacement in the same minute, decides instead in its own request. The change is written only if the level and the
-		/// newest count are still what was read, so two requests never both alert one crossing and an older count never leaves its level
-		/// beside a newer count. Returns the area and the workflow change to raise, or null when nothing is to be raised.
+		/// newest count are still what was read, and the capacity and threshold it was judged against are still the stored ones, so two
+		/// requests never both alert one crossing, an older count never leaves its level beside a newer count, and a settings save made
+		/// meanwhile never has a level from the old capacity written over the one it set. Returns the area and the workflow change to raise,
+		/// or null when nothing is to be raised.
 		/// </summary>
 		private async Task<(PeopleCountArea Area, PeopleCountWorkflowChanges Change)?> MoveLevelAsync(int departmentId, int areaId, DateTime observedOn, int occupancy,
 			DateTime now, CancellationToken cancellationToken)
@@ -330,7 +331,8 @@ namespace Resgrid.Services
 				var next = PeopleCountMath.NextLevel(current, occupancy, area.Capacity, area.WarningPercent);
 				if (next == current)
 					return null;
-				if (!await _repository.TrySetAlertLevelAsync(areaId, (int)current, (int)next, now, observedOn, occupancy, cancellationToken))
+				if (!await _repository.TrySetAlertLevelAsync(areaId, (int)current, (int)next, now, observedOn, occupancy, area.Capacity.Value, area.WarningPercent,
+						cancellationToken))
 					continue;
 				area.AlertLevel = (int)next;
 

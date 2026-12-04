@@ -37,6 +37,7 @@ namespace Resgrid.Tests.Web.User
 			_conditions = new Mock<IPublicConditionsService>();
 			_conditions.Setup(c => c.PublishNoticeAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<PublicConditionNoticeInput>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync(new PublicConditionNotice());
+			_conditions.Setup(c => c.IsAvailableAsync(It.IsAny<int>())).ReturnsAsync(true);
 			var departments = new Mock<IDepartmentsService>();
 			departments.Setup(d => d.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = DepartmentId, TimeZone = "UTC" });
 			var text = new Mock<IStringLocalizer<Resgrid.Localization.Areas.User.PublicConditions.PublicConditions>>();
@@ -68,6 +69,20 @@ namespace Resgrid.Tests.Web.User
 
 			result.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be("Index");
 			controller.TempData["PublicConditionsError"].Should().Be("InvalidInput");
+			_conditions.Verify(c => c.PublishNoticeAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<PublicConditionNoticeInput>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task A_bad_time_with_the_module_off_is_a_404_not_an_input_error()
+		{
+			var controller = Build();
+			_conditions.Setup(c => c.IsAvailableAsync(DepartmentId)).ReturnsAsync(false);
+			controller.ModelState.AddModelError("expiresOn", "The value 'next tuesday' is not valid.");
+
+			var result = await controller.PublishNotice(null, (int)PublicNoticeSeverities.Warning, "Beach closed", null, null, null, CancellationToken.None);
+
+			result.Should().BeOfType<NotFoundResult>();
+			controller.TempData.ContainsKey("PublicConditionsError").Should().BeFalse();
 			_conditions.Verify(c => c.PublishNoticeAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<PublicConditionNoticeInput>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 

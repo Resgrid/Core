@@ -270,6 +270,46 @@ namespace Resgrid.Tests.Rms
 			_service.Html(stats, new Department { Name = "Bay" }, CultureInfo.GetCultureInfo("en")).Should().Contain("9,000 CAD; 25,000 USD");
 		}
 
+		/// <summary>
+		/// PR #597 review: a definition version can retype the vessel value. A log that stored it as a plain number was in the total but in no
+		/// currency, so the page, CSV, HTML and PDF showed only the currency amounts. The amount without a currency is now stated on its own.
+		/// </summary>
+		[Test]
+		public void A_vessel_value_stored_without_a_currency_is_stated_beside_the_currency_amounts()
+		{
+			var vessel = new UslaStatisticsCategory
+			{
+				Key = "boat_vessel_value", UslaLabel = "Boat - Vessel Value", FieldLabel = "Vessel value", Total = 300m, FromReports = 300m,
+				TotalsByCurrency = { ["USD"] = 200m }, FromReportsByCurrency = { ["USD"] = 200m }
+			};
+			var stats = new UslaAnnualStatistics
+			{
+				Year = _year, Available = true, Categories = { vessel },
+				Beaches = { new UslaStatisticsBeach { Key = "11", Name = "North Beach", DailyLogs = 2, Totals = { ["boat_vessel_value"] = 300m } } }
+			};
+			var culture = CultureInfo.InvariantCulture;
+
+			UslaStatisticsService.Amount(vessel, false, culture).Should().Be("200 USD; 100 (no currency)");
+			UslaStatisticsService.Amount(vessel, true, culture).Should().Be("200 USD; 100 (no currency)");
+			UslaStatisticsService.ReportsDiffer(vessel).Should().BeFalse();
+			UslaStatisticsService.Warnings(stats, culture).Should().Contain(w => w.Contains("more than one currency (USD, no currency)"));
+
+			var lines = _service.ToCsv(stats, culture).TrimStart('﻿').Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+			lines.Should().Contain("Boat - Vessel Value (USD),Vessel value,200,200").And.Contain("Boat - Vessel Value (no currency),Vessel value,100,100");
+			var beachHeader = lines.First(l => l.StartsWith("Beach / station,", StringComparison.Ordinal)).Split(',').ToList();
+			var vesselColumn = beachHeader.IndexOf("Boat - Vessel Value");
+			vesselColumn.Should().BeGreaterThan(1, "one currency plus amounts without one is not labelled with the currency");
+			lines.First(l => l.StartsWith("North Beach,", StringComparison.Ordinal)).Split(',')[vesselColumn].Should().BeEmpty("a beach total cannot add a currency and a plain number");
+
+			stats.Beaches.Clear();
+			_service.Html(stats, new Department { Name = "Bay" }, CultureInfo.GetCultureInfo("en")).Should().Contain("200 USD; 100 (no currency)");
+
+			// The individual reports in the currency only: they differ from the logs.
+			vessel.FromReports = 200m;
+			UslaStatisticsService.ReportsDiffer(vessel).Should().BeTrue();
+			UslaStatisticsService.Amount(vessel, true, culture).Should().Be("200 USD");
+		}
+
 		[Test]
 		public async Task A_scheduled_delivery_checks_the_task_and_the_subscriber_then_mails_a_pdf()
 		{

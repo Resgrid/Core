@@ -177,6 +177,12 @@ namespace Resgrid.Model
 		public string Name { get; set; }
 		public BeachActivityTotals Current { get; set; } = new BeachActivityTotals();
 		public BeachActivityTotals Previous { get; set; } = new BeachActivityTotals();
+		/// <summary>
+		/// False when the period's list by beach stopped at <see cref="BeachActivityReport.MaxBeaches"/> without this beach: its counts in
+		/// that period are in the period's totals but not known here, so they are shown as unknown, not as zero, and no change is computed.
+		/// </summary>
+		public bool CurrentKnown { get; set; } = true;
+		public bool PreviousKnown { get; set; } = true;
 		public int? CurrentMedianSeconds { get; set; }
 		public int? PreviousMedianSeconds { get; set; }
 	}

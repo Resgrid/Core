@@ -655,6 +655,44 @@ namespace Resgrid.Tests.Rms
 			_service.Html(report, new Department(), CultureInfo.GetCultureInfo("en")).Should().Contain("+25.0 %");
 		}
 
+		/// <summary>
+		/// PR #597 review: a beach left out of one period's list by beach (past MaxBeaches) is not known in that period. Treated as zero it
+		/// read "new" (or -100 %); its count and change are now unknown. A beach missing from a period that listed every beach did have none.
+		/// </summary>
+		[Test]
+		public void A_beach_past_one_periods_list_by_beach_has_no_count_or_change_there()
+		{
+			BeachActivityBeach Beach(string key, string name, decimal attendance) =>
+				new BeachActivityBeach { Key = key, Name = name, Totals = new BeachActivityTotals { Attendance = attendance, Rescues = 2m, Logs = 1, Days = 1 } };
+			var previous = new BeachActivityReport
+			{
+				From = July1.AddYears(-1), To = July31.AddYears(-1), Available = true, BeachesOmitted = 3,
+				Beaches = { Beach("1", "North", 400m), Beach("3", "East", 200m) }, Totals = new BeachActivityTotals { Attendance = 1500m, Logs = 5, Days = 5 }
+			};
+			var report = new BeachActivityReport
+			{
+				From = July1, To = July31, Available = true, PreviousYear = previous,
+				Beaches = { Beach("1", "North", 500m), Beach("2", "South", 300m) }, Totals = new BeachActivityTotals { Attendance = 800m, Logs = 2, Days = 2 }
+			};
+			report.YearOverYear = BeachActivityService.YearOverYearRows(report, previous);
+			var rows = report.YearOverYear.ToDictionary(r => r.Name);
+
+			(rows["North"].CurrentKnown, rows["North"].PreviousKnown).Should().Be((true, true));
+			BeachActivityService.YearValue(rows["North"], false, b => b.Attendance).Should().Be(400m);
+			rows["South"].PreviousKnown.Should().BeFalse("the year earlier listed only some beaches, and not this one");
+			BeachActivityService.YearValue(rows["South"], false, b => b.Attendance).Should().BeNull();
+			BeachActivityService.Change(BeachActivityService.YearValue(rows["South"], true, b => b.Attendance), BeachActivityService.YearValue(rows["South"], false, b => b.Attendance),
+				BeachActivityMeasureKind.Amount, CultureInfo.InvariantCulture).Should().Be("—");
+			rows["East"].CurrentKnown.Should().BeTrue("this period listed every beach, so East had no logs in it");
+			BeachActivityService.YearValue(rows["East"], true, b => b.Attendance).Should().Be(0m);
+
+			BeachActivityService.ChangesComparable(report).Should().BeTrue("the period totals are complete either way");
+			var csv = _service.ToCsv(report, CultureInfo.InvariantCulture).Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+			csv.Should().Contain(l => l.StartsWith("South,300,,2,,", StringComparison.Ordinal)).And.Contain(l => l.StartsWith("East,0,200,", StringComparison.Ordinal));
+			var html = _service.Html(report, new Department(), CultureInfo.GetCultureInfo("en"));
+			html.Should().Contain("<td>South</td><td class=\"n\">300</td><td class=\"n\">—</td>").And.NotContain(">new<");
+		}
+
 		[Test]
 		public void A_complete_report_has_no_notes_section_in_the_csv()
 		{

@@ -2435,6 +2435,9 @@
   <data name="UslaMixedCurrencies" xml:space="preserve">
     <value>تحتوي {0} على مبالغ بأكثر من عملة واحدة ({1}). يُجمع كل عملة على حدة؛ ولا تُجمع المبالغ بعملات مختلفة معًا أبدًا.</value>
   </data>
+  <data name="UslaNoCurrency" xml:space="preserve">
+    <value>بدون عملة</value>
+  </data>
   <data name="UslaNotes" xml:space="preserve">
     <value>ملاحظات</value>
   </data>

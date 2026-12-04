@@ -523,7 +523,7 @@ namespace Resgrid.Services
 				// Single flight: concurrent misses for one token share one build (and its repository, staffing, weather and marine reads)
 				// instead of each building the page. The entry goes in before the build runs, so a change that clears the cache meanwhile
 				// also drops this build's result.
-				var building = new CachedPage { Page = new Lazy<Task<PublicConditionsPage>>(() => LoadPageAsync(token)), ExpiresUtc = now.AddSeconds(PageCacheSeconds) };
+				var building = new CachedPage(new Lazy<Task<PublicConditionsPage>>(() => LoadPageAsync(token)), now.AddSeconds(PageCacheSeconds));
 				current = PageCache.AddOrUpdate(token, building, (_, existing) => existing.ExpiresUtc > now ? existing : building);
 			}
 
@@ -776,10 +776,17 @@ namespace Resgrid.Services
 			Data = JsonConvert.SerializeObject(new { Action = action, Details = data })
 		}, CancellationToken.None);
 
+		/// <summary>One cached page build, shared by concurrent requests: set once, never changed (a newer build replaces the entry).</summary>
 		private sealed class CachedPage
 		{
-			public Lazy<Task<PublicConditionsPage>> Page;
-			public DateTime ExpiresUtc;
+			public CachedPage(Lazy<Task<PublicConditionsPage>> page, DateTime expiresUtc)
+			{
+				Page = page;
+				ExpiresUtc = expiresUtc;
+			}
+
+			public readonly Lazy<Task<PublicConditionsPage>> Page;
+			public readonly DateTime ExpiresUtc;
 		}
 
 		#endregion

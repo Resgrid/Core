@@ -382,14 +382,6 @@
     <value>يرجى التوقيع في المربع أو استخدام الاسم كتوقيع.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignAccountHeading" xml:space="preserve">
-    <value>فريق Documenso لهذه الإدارة</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignActiveLabel" xml:space="preserve">
-    <value>استخدام هذا الحساب لروابط التوقيع</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignClusterHeading" xml:space="preserve">
     <value>خدمات التوقيع في هذا التثبيت</value>
     <comment>machine-translated</comment>
@@ -399,39 +391,39 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ESignIntro" xml:space="preserve">
-    <value>حساب منصة التوقيع الإلكتروني الذي يرسل المستندات للتوقيع عبر رابط، وحالة ختم المستندات.</value>
+    <value>هل يمكن إرسال المستندات للتوقيع عبر رابط، وحالة ختم المستندات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkDedicated" xml:space="preserve">
+    <value>متاح، عبر فريق توقيع إلكتروني أنشأه مشغّل هذا التثبيت لقسمك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHeading" xml:space="preserve">
+    <value>التوقيع عبر رابط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHelp" xml:space="preserve">
+    <value>يدير مشغّل هذا التثبيت حساب التوقيع الإلكتروني، لذا لا يوجد ما تُدخله هنا. يتطلب إرسال مستند عبر رابط أيضًا الإضافة التي يتبعها هذا النوع من المستندات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkShared" xml:space="preserve">
+    <value>متاح، عبر فريق التوقيع الإلكتروني المشترك في هذا التثبيت.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkUnavailable" xml:space="preserve">
+    <value>غير متاح: لا يوجد في هذا التثبيت حساب توقيع إلكتروني لقسمك.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ESignPlatformConfigured" xml:space="preserve">
     <value>منصة التوقيع الإلكتروني (Documenso)</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignRemoveButton" xml:space="preserve">
-    <value>إزالة الرمز المميز</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignSaved" xml:space="preserve">
-    <value>تم حفظ إعدادات التوقيع الإلكتروني.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignTab" xml:space="preserve">
     <value>إعدادات التوقيع الإلكتروني</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignTeamIdLabel" xml:space="preserve">
-    <value>معرّف الفريق</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignTitle" xml:space="preserve">
     <value>إعدادات التوقيع الإلكتروني</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTokenHelp" xml:space="preserve">
-    <value>رمز API خاص بالفريق. يُخزَّن مشفرًا ولا تظهر إلا أحرفه الأربعة الأخيرة. اتركه فارغًا للإبقاء على الرمز الحالي.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTokenLabel" xml:space="preserve">
-    <value>رمز API</value>
     <comment>machine-translated</comment>
   </data>
   <data name="EmbedFrameTitle" xml:space="preserve">

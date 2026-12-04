@@ -141,8 +141,8 @@ namespace Resgrid.Services.Signatures
 			if (_provider == null || !_provider.IsAvailable)
 				return SignatureRequestRefusals.ProviderUnavailable;
 
-			var account = await _accounts.GetAsync(departmentId);
-			if (account == null || !account.IsActive || string.IsNullOrWhiteSpace(account.ApiTokenEncrypted))
+			// The installation's shared team, or the department's own team set by an operator (plan §22.3 as amended 2026-12-04).
+			if (await _accounts.GetSourceAsync(departmentId) == ESignCredentialSources.None)
 				return SignatureRequestRefusals.ProviderUnavailable;
 
 			return SignatureRequestRefusals.None;
@@ -249,7 +249,10 @@ namespace Resgrid.Services.Signatures
 			{
 				try
 				{
-					var token = await _accounts.GetApiTokenAsync(input.DepartmentId);
+					// The token source is pinned on the request: every later call for this envelope uses the same team.
+					var credential = await _accounts.ResolveForNewRequestAsync(input.DepartmentId) ?? throw new InvalidOperationException("esign_account_not_configured");
+					request.ESignProviderAccountId = credential.AccountId;
+					var token = credential.ApiToken;
 					var pdf = RenderSigningInput(info, request, input.Culture, out var signaturePage);
 					var envelope = await _provider.CreateEnvelopeAsync(token, new ESignEnvelopeRequest
 					{
@@ -792,7 +795,7 @@ namespace Resgrid.Services.Signatures
 			if (_provider == null || !_provider.IsAvailable)
 				return request;
 
-			var token = await _accounts.GetApiTokenAsync(departmentId);
+			var token = await _accounts.GetApiTokenForRequestAsync(request);
 			if (string.IsNullOrWhiteSpace(token))
 				return request;
 
@@ -1085,7 +1088,7 @@ namespace Resgrid.Services.Signatures
 				return;
 			try
 			{
-				var token = await _accounts.GetApiTokenAsync(request.DepartmentId);
+				var token = await _accounts.GetApiTokenForRequestAsync(request);
 				if (!string.IsNullOrWhiteSpace(token))
 					await _provider.DeleteEnvelopeAsync(token, request.ProviderEnvelopeId);
 			}

@@ -382,14 +382,6 @@
     <value>Signera i rutan eller använd namnet som signatur.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignAccountHeading" xml:space="preserve">
-    <value>Documenso-team för organisationen</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignActiveLabel" xml:space="preserve">
-    <value>Använd kontot för signeringslänkar</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignClusterHeading" xml:space="preserve">
     <value>Signeringstjänster i installationen</value>
     <comment>machine-translated</comment>
@@ -399,39 +391,39 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ESignIntro" xml:space="preserve">
-    <value>E-signeringskontot som skickar dokument för signering via länk, och läget för dokumentförsegling.</value>
+    <value>Om dokument kan skickas för signering via länk, och läget för dokumentförsegling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkDedicated" xml:space="preserve">
+    <value>Tillgänglig via ett e-signeringsteam som den som driver installationen har skapat för er avdelning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHeading" xml:space="preserve">
+    <value>Signering via länk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHelp" xml:space="preserve">
+    <value>Den som driver installationen hanterar e-signeringskontot, så här finns inget att fylla i. För att skicka ett dokument via länk krävs också tillägget som den dokumenttypen hör till.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkShared" xml:space="preserve">
+    <value>Tillgänglig via installationens gemensamma e-signeringsteam.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkUnavailable" xml:space="preserve">
+    <value>Inte tillgänglig: installationen har inget e-signeringskonto för er avdelning.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ESignPlatformConfigured" xml:space="preserve">
     <value>E-signeringsplattform (Documenso)</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignRemoveButton" xml:space="preserve">
-    <value>Ta bort token</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignSaved" xml:space="preserve">
-    <value>E-signeringsinställningarna har sparats.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignTab" xml:space="preserve">
     <value>E-signering</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignTeamIdLabel" xml:space="preserve">
-    <value>Team-ID</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignTitle" xml:space="preserve">
     <value>Inställningar för e-signering</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTokenHelp" xml:space="preserve">
-    <value>En API-token för teamet. Den lagras krypterad och bara de fyra sista tecknen visas. Lämna tomt för att behålla nuvarande token.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTokenLabel" xml:space="preserve">
-    <value>API-token</value>
     <comment>machine-translated</comment>
   </data>
   <data name="EmbedFrameTitle" xml:space="preserve">

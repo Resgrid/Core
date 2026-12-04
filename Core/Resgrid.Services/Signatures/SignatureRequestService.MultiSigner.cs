@@ -141,7 +141,10 @@ namespace Resgrid.Services.Signatures
 			{
 				try
 				{
-					var token = await _accounts.GetApiTokenAsync(input.DepartmentId);
+					// The token source is pinned on the request: every later call for this envelope uses the same team.
+					var credential = await _accounts.ResolveForNewRequestAsync(input.DepartmentId) ?? throw new InvalidOperationException("esign_account_not_configured");
+					request.ESignProviderAccountId = credential.AccountId;
+					var token = credential.ApiToken;
 					var pdf = RenderSigningInput(info, request, input.Culture, out var signaturePage);
 					var remoteSigners = signers.Where(s => !s.IsMember).ToList();
 					var envelope = await _provider.CreateEnvelopeAsync(token, new ESignEnvelopeRequest
@@ -594,7 +597,7 @@ namespace Resgrid.Services.Signatures
 				{
 					try
 					{
-						var token = await _accounts.GetApiTokenAsync(request.DepartmentId);
+						var token = await _accounts.GetApiTokenForRequestAsync(request);
 						var envelope = string.IsNullOrWhiteSpace(token) ? null : await _provider.GetEnvelopeAsync(token, request.ProviderEnvelopeId, cancellationToken);
 						if (envelope?.Completed == true)
 							providerCompleted = await StoreProviderDocumentsAsync(request, token, envelope, cancellationToken);

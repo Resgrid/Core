@@ -257,6 +257,31 @@ namespace Resgrid.Tests.Signatures
 		}
 
 		[Test]
+		public async Task The_token_check_reads_one_envelope_and_tells_a_refused_token_from_an_outage()
+		{
+			ESignConfig.DocumensoBaseUrl = "http://documenso.test";
+			var status = HttpStatusCode.OK;
+			var handler = new RecordingHandler { Respond = r => status == HttpStatusCode.OK ? Json(new { data = new object[0], count = 0 }) : new HttpResponseMessage(status) };
+			var provider = new DocumensoESignProvider(new HttpClient(handler));
+
+			(await provider.CheckTokenAsync("api_shared")).Should().BeTrue();
+			handler.Calls.Single().Request.Method.Should().Be(HttpMethod.Get);
+			handler.Calls.Single().Request.RequestUri.ToString().Should().Be("http://documenso.test/api/v2/envelope?perPage=1");
+			handler.Calls.Single().Request.Headers.GetValues("Authorization").Single().Should().Be("api_shared");
+
+			status = HttpStatusCode.Unauthorized;
+			(await provider.CheckTokenAsync("api_shared")).Should().BeFalse();
+			status = HttpStatusCode.Forbidden;
+			(await provider.CheckTokenAsync("api_shared")).Should().BeFalse();
+			status = HttpStatusCode.BadGateway;
+			(await provider.CheckTokenAsync("api_shared")).Should().BeNull("an outage is not a refused token");
+
+			handler.Respond = r => throw new HttpRequestException("connection refused");
+			(await provider.CheckTokenAsync("api_shared")).Should().BeNull();
+			(await provider.CheckTokenAsync(" ")).Should().BeNull();
+		}
+
+		[Test]
 		public void The_embed_url_is_on_the_public_origin_with_the_name_locked()
 		{
 			ESignConfig.DocumensoBaseUrl = "http://documenso:3000";

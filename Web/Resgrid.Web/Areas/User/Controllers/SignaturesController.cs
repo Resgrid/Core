@@ -258,41 +258,25 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		#endregion
 
-		#region E-sign platform account (department admin)
+		#region E-sign status (department admin)
 
+		/// <summary>
+		/// Read only: whether this department can send documents for signing by link, and the cluster's sealing state. The e-sign
+		/// account is the operator's (the cluster's shared team, or a department team set in BackOffice), so there is nothing to
+		/// enter here and no token reaches a department admin (plan §22.3 as amended 2026-12-04).
+		/// </summary>
 		[HttpGet]
 		public async Task<IActionResult> ESign()
 		{
 			if (!IsAdmin)
 				return Unauthorized();
-			var account = await _accounts.GetAsync(DepartmentId);
 			return View(new ESignSettingsView
 			{
 				PlatformConfigured = _accounts.IsPlatformConfigured(),
 				Sealing = _sealing.GetAvailability(),
-				TeamId = account?.TeamId,
-				TokenHint = account?.TokenHint,
-				HasToken = !string.IsNullOrEmpty(account?.ApiTokenEncrypted),
-				IsActive = account?.IsActive ?? true,
-				Saved = TempData["SignatureSaved"] is bool saved && saved,
+				Source = await _accounts.GetSourceAsync(DepartmentId),
 				Message = TempData["SignatureMessage"] as string
 			});
-		}
-
-		[HttpPost, ValidateAntiForgeryToken]
-		[RequiresRecentTwoFactor]
-		public async Task<IActionResult> ESign(string teamId, string apiToken, bool isActive, bool remove, CancellationToken cancellationToken)
-		{
-			if (!IsAdmin)
-				return Unauthorized();
-
-			if (remove)
-				await _accounts.RemoveAsync(DepartmentId, UserId, cancellationToken);
-			else
-				await _accounts.SaveAsync(DepartmentId, teamId, apiToken, isActive, UserId, cancellationToken);
-
-			TempData["SignatureSaved"] = true;
-			return RedirectToAction("ESign");
 		}
 
 		#endregion

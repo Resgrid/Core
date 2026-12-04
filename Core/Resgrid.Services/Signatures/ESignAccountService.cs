@@ -13,9 +13,11 @@ using Resgrid.Model.Services;
 namespace Resgrid.Services.Signatures
 {
 	/// <summary>
-	/// The department's Documenso team and its team-scoped API token (one team per department, one organisation per cluster,
-	/// plan §22.3). The token is encrypted with the department key (IEncryptionService.EncryptForDepartment, the connector-secret
-	/// pattern) and never shown again: only its last four characters are kept in clear.
+	/// Which Documenso token a department signs with (plan §22.3 as amended 2026-12-04): the cluster's shared team
+	/// (ESignConfig.PlatformApiToken), unless an operator gave the department its own team in BackOffice. An override token is
+	/// encrypted with the department key (IEncryptionService.EncryptForDepartment, the connector-secret pattern) and never shown
+	/// again: only its last four characters are kept in clear. Each request pins the source it was created with, so moving a
+	/// department between the shared team and its own never strands an open envelope.
 	/// </summary>
 	public class ESignAccountService : IESignAccountService
 	{
@@ -36,6 +38,12 @@ namespace Resgrid.Services.Signatures
 		}
 
 		public bool IsPlatformConfigured() => _provider != null && _provider.IsAvailable;
+
+		public bool HasPlatformToken() => !string.IsNullOrWhiteSpace(ESignConfig.PlatformApiToken);
+
+		private static string PlatformToken => string.IsNullOrWhiteSpace(ESignConfig.PlatformApiToken) ? null : ESignConfig.PlatformApiToken.Trim();
+
+		private static bool Usable(ESignProviderAccount account) => account != null && account.IsActive && !string.IsNullOrWhiteSpace(account.ApiTokenEncrypted);
 
 		public async Task<ESignProviderAccount> GetAsync(int departmentId)
 		{
@@ -110,16 +118,81 @@ namespace Resgrid.Services.Signatures
 			return removed;
 		}
 
-		public async Task<string> GetApiTokenAsync(int departmentId)
+		public async Task<ESignCredentialSources> GetSourceAsync(int departmentId)
 		{
-			var account = await GetAsync(departmentId);
-			if (account == null || !account.IsActive || string.IsNullOrWhiteSpace(account.ApiTokenEncrypted))
+			if (departmentId <= 0 || !IsPlatformConfigured())
+				return ESignCredentialSources.None;
+			if (Usable(await GetAsync(departmentId)))
+				return ESignCredentialSources.Override;
+			return HasPlatformToken() ? ESignCredentialSources.Platform : ESignCredentialSources.None;
+		}
+
+		public async Task<ESignCredential> ResolveForNewRequestAsync(int departmentId)
+		{
+			if (departmentId <= 0)
 				return null;
 
+			var account = await GetAsync(departmentId);
+			if (Usable(account))
+			{
+				// An active override that cannot be decrypted refuses rather than falling back: the operator chose that team.
+				var token = await DecryptAsync(account);
+				return token == null ? null : new ESignCredential { ApiToken = token, AccountId = account.ESignProviderAccountId };
+			}
+
+			var platform = PlatformToken;
+			return platform == null ? null : new ESignCredential { ApiToken = platform, AccountId = null };
+		}
+
+		public async Task<string> GetApiTokenForRequestAsync(SignatureRequestRecord request)
+		{
+			if (request == null || request.DepartmentId <= 0)
+				return null;
+			if (!request.ESignProviderAccountId.HasValue)
+				return PlatformToken;
+
+			// The pinned account, active or not (IsActive only steers new requests). Another department's row is never used.
+			var account = await _accounts.GetByIdAsync(request.ESignProviderAccountId.Value);
+			if (account == null || account.DepartmentId != request.DepartmentId || string.IsNullOrWhiteSpace(account.ApiTokenEncrypted))
+			{
+				Logging.LogError($"E-sign request {request.SignatureRequestId} (department {request.DepartmentId}) is pinned to e-sign account {request.ESignProviderAccountId.Value}, which no longer has a token; its envelope cannot be reconciled until the request expires.");
+				return null;
+			}
+			return await DecryptAsync(account);
+		}
+
+		public async Task<bool?> CheckPlatformTokenAsync(CancellationToken cancellationToken = default)
+		{
+			var platform = PlatformToken;
+			if (platform == null || !IsPlatformConfigured())
+				return null;
+
+			bool? accepted;
 			try
 			{
-				var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
-				return _encryption.DecryptForDepartment(account.ApiTokenEncrypted, departmentId, department?.Code);
+				accepted = await _provider.CheckTokenAsync(platform, cancellationToken);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "The e-sign platform token check could not reach the platform.");
+				return null;
+			}
+
+			if (accepted == false)
+				Logging.LogError("The e-sign platform refused the shared API token (ESignConfig.PlatformApiToken): signing by link is down for every department without its own team. Create a new token on the shared Documenso team, update RESGRID__ESignConfig__PlatformApiToken and roll the pods.");
+			return accepted;
+		}
+
+		private async Task<string> DecryptAsync(ESignProviderAccount account)
+		{
+			try
+			{
+				var department = await _departments.GetDepartmentByIdAsync(account.DepartmentId, false);
+				return _encryption.DecryptForDepartment(account.ApiTokenEncrypted, account.DepartmentId, department?.Code);
 			}
 			catch (Exception ex)
 			{

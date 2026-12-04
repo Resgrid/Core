@@ -26,18 +26,58 @@ namespace Resgrid.Workers.Framework.Logic
 	/// open remote envelopes whose reconcile time has come, expires requests past their expiry, retries pending seals with
 	/// backoff (nothing is attempted while sealing is not configured — it never seals with a local time), re-timestamps B-LTA
 	/// archives that are due and purges old hints. S3 adds the reminders to signers of multi-signer requests whose turn it still is. Every step starts from a due-work query, never a sweep of departments, and
-	/// asks no billing gate. One failing step never stops the others.
+	/// asks no billing gate. One failing step never stops the others. At most once an hour per host it also asks the platform
+	/// whether the shared e-sign token still works, so a revoked token shows in Sentry before departments report it.
 	/// </summary>
 	public class SignaturesLogic
 	{
 		public const int BatchSize = 25;
 
+		/// <summary>How often each host checks the shared platform token.</summary>
+		public static readonly TimeSpan PlatformTokenCheckInterval = TimeSpan.FromHours(1);
+
+		private static long _nextPlatformTokenCheckTicks;
+
 		public async Task<SignaturesRunResult> Process(CancellationToken cancellationToken = default)
 		{
 			using var scope = Bootstrapper.GetKernel().BeginLifetimeScope();
-			return await Process(scope.Resolve<ISignatureRequestService>(), scope.Resolve<IDocumentSealingService>(), scope.Resolve<IESignWebhookService>(),
-				DateTime.UtcNow, cancellationToken);
+			var utcNow = DateTime.UtcNow;
+			var result = await Process(scope.Resolve<ISignatureRequestService>(), scope.Resolve<IDocumentSealingService>(), scope.Resolve<IESignWebhookService>(),
+				utcNow, cancellationToken);
+			await CheckPlatformTokenAsync(scope.Resolve<IESignAccountService>(), utcNow, cancellationToken);
+			return result;
 		}
+
+		/// <summary>
+		/// Asks the platform about the shared token when this host's interval has passed. Returns the answer (null when the check
+		/// was skipped, there is no shared token, or the platform gave no clear answer); a refusal is logged as an error by the
+		/// account service. Never throws except for the caller's cancellation.
+		/// </summary>
+		public static async Task<bool?> CheckPlatformTokenAsync(IESignAccountService accounts, DateTime utcNow, CancellationToken cancellationToken = default)
+		{
+			if (accounts == null)
+				return null;
+			var due = Interlocked.Read(ref _nextPlatformTokenCheckTicks);
+			if (utcNow.Ticks < due || Interlocked.CompareExchange(ref _nextPlatformTokenCheckTicks, (utcNow + PlatformTokenCheckInterval).Ticks, due) != due)
+				return null;
+
+			try
+			{
+				return await accounts.CheckPlatformTokenAsync(cancellationToken);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Worker 90 step failed: platform token check");
+				return null;
+			}
+		}
+
+		/// <summary>Test seam: the next run checks the token again.</summary>
+		public static void ResetPlatformTokenCheck() => Interlocked.Exchange(ref _nextPlatformTokenCheckTicks, 0);
 
 		/// <summary>The run itself, with its services passed in (tests).</summary>
 		public static async Task<SignaturesRunResult> Process(ISignatureRequestService requests, IDocumentSealingService sealing, IESignWebhookService webhooks,

@@ -58,16 +58,12 @@ namespace Resgrid.Web.Areas.User.Models.Signatures
 		public string Message { get; set; }
 	}
 
-	/// <summary>The department's e-sign platform account (Documenso team id and token).</summary>
+	/// <summary>The department's e-sign status: whether it can sign by link, through which team, and the cluster's sealing state.</summary>
 	public class ESignSettingsView
 	{
 		public bool PlatformConfigured { get; set; }
 		public SealingAvailability Sealing { get; set; }
-		public string TeamId { get; set; }
-		public string TokenHint { get; set; }
-		public bool HasToken { get; set; }
-		public bool IsActive { get; set; } = true;
-		public bool Saved { get; set; }
+		public ESignCredentialSources Source { get; set; }
 		public string Message { get; set; }
 	}
 

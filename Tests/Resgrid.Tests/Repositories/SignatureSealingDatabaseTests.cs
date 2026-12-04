@@ -158,6 +158,47 @@ namespace Resgrid.Tests.Repositories
 		}
 
 		[Test, Order(2)]
+		public async Task M0438_pins_existing_envelopes_to_their_departments_account_and_the_pin_round_trips()
+		{
+			const int withAccount = 4201, withoutAccount = 4202;
+			var now = DateTime.UtcNow;
+			var accounts = Repository((c, s, u, q) => new ESignProviderAccountsRepository(c, s, u, q));
+			var account = await accounts.InsertAsync(new ESignProviderAccount { DepartmentId = withAccount, ProviderKind = 1, ApiTokenEncrypted = "enc2:tok", TokenHint = "1234", IsActive = true, CreatedOn = now }, default, true);
+
+			var requests = Repository((c, s, u, q) => new SignatureRequestsRepository(c, s, u, q));
+			SignatureRequestRecord Request(int departmentId, string envelopeId) => new SignatureRequestRecord
+			{
+				DepartmentId = departmentId, SubjectKind = 6, SubjectId = "dtr-pin", ArtifactSha256 = new string('a', 64), RequiredLevel = 4, Status = (int)SignatureRequestStatuses.Sent,
+				Channel = (int)(envelopeId == null ? SignatureRequestChannels.InPerson : SignatureRequestChannels.Remote), ExpiresOn = now.AddDays(7),
+				ProviderKind = envelopeId == null ? 0 : 1, ProviderEnvelopeId = envelopeId, CreatedOn = now
+			};
+			// Rows as they were before M0438: every envelope was created with its department's own account.
+			var departmentEnvelope = await requests.InsertAsync(Request(withAccount, "envelope_pin_1"), default, true);
+			var noAccount = await requests.InsertAsync(Request(withoutAccount, "envelope_pin_2"), default, true);
+			var inPerson = await requests.InsertAsync(Request(withAccount, null), default, true);
+
+			var version = IsPostgres ? "\"VersionInfo\"" : "[VersionInfo]";
+			var versionColumn = IsPostgres ? "\"Version\"" : "[Version]";
+			await using (var database = Connect(_connection))
+				await database.ExecuteAsync($"DELETE FROM {version} WHERE {versionColumn} >= 438");
+			using (var runner = Runner())
+			using (var scope = runner.CreateScope())
+				scope.ServiceProvider.GetRequiredService<IMigrationRunner>().MigrateUp();
+
+			(await requests.GetByIdForDepartmentAsync(withAccount, departmentEnvelope.SignatureRequestId)).ESignProviderAccountId.Should().Be(account.ESignProviderAccountId);
+			(await requests.GetByIdForDepartmentAsync(withoutAccount, noAccount.SignatureRequestId)).ESignProviderAccountId.Should().BeNull("no account: the shared team");
+			(await requests.GetByIdForDepartmentAsync(withAccount, inPerson.SignatureRequestId)).ESignProviderAccountId.Should().BeNull("no envelope, nothing to pin");
+
+			// New requests store whichever source they were created with.
+			var shared = Request(withAccount, "envelope_pin_3");
+			var stored = await requests.InsertAsync(shared, default, true);
+			(await requests.GetByIdForDepartmentAsync(withAccount, stored.SignatureRequestId)).ESignProviderAccountId.Should().BeNull();
+			stored.ESignProviderAccountId = account.ESignProviderAccountId;
+			await requests.UpdateAsync(stored, default, true);
+			(await requests.GetByIdForDepartmentAsync(withAccount, stored.SignatureRequestId)).ESignProviderAccountId.Should().Be(account.ESignProviderAccountId);
+		}
+
+		[Test, Order(2)]
 		public async Task Sealed_documents_are_found_by_subject_and_bytes_and_claimed_once()
 		{
 			var repository = Repository((c, s, u, q) => new SealedDocumentsRepository(c, s, u, q));

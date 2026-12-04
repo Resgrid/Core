@@ -41,6 +41,29 @@ namespace Resgrid.Model
 		Documenso = 1
 	}
 
+	/// <summary>Where a department's new link-signing envelopes get their platform API token. Not persisted.</summary>
+	public enum ESignCredentialSources
+	{
+		/// <summary>No e-sign platform, or no token for this department: link signing is unavailable.</summary>
+		None = 0,
+
+		/// <summary>The installation's shared team (ESignConfig.PlatformApiToken).</summary>
+		Platform = 1,
+
+		/// <summary>The department's own team, set by an operator (an active <see cref="ESignProviderAccount"/>).</summary>
+		Override = 2
+	}
+
+	/// <summary>The API token for a new envelope and the account to pin on its request (null = the platform token).</summary>
+	public sealed class ESignCredential
+	{
+		public string ApiToken { get; set; }
+
+		public int? AccountId { get; set; }
+
+		public override string ToString() => AccountId.HasValue ? "override:" + AccountId.Value : "platform";
+	}
+
 	/// <summary>The external signer's role (SignatureRequestSigners.Role). Persisted: append only.</summary>
 	public enum SignatureSignerRoles
 	{
@@ -154,6 +177,13 @@ namespace Resgrid.Model
 
 		[MaxLength(128)]
 		public string ProviderEnvelopeId { get; set; }
+
+		/// <summary>
+		/// The <see cref="ESignProviderAccount"/> whose token created the envelope (M0438); null = the installation's shared platform
+		/// token. Every later call for this envelope (reconcile, completion, withdraw) uses the same token, so moving the department
+		/// between the shared team and its own team never strands an open envelope.
+		/// </summary>
+		public int? ESignProviderAccountId { get; set; }
 
 		public string StatementVersion { get; set; }
 
@@ -452,8 +482,10 @@ namespace Resgrid.Model
 	}
 
 	/// <summary>
-	/// A department's account on the e-sign platform (M0359): one Documenso team per department, its team-scoped API token
-	/// encrypted with the department key (IEncryptionService.EncryptForDepartment). Department users never get platform logins.
+	/// A department's own account on the e-sign platform (M0359): an operator-set override of the installation's shared team
+	/// (ESignConfig.PlatformApiToken), holding the department team's API token encrypted with the department key
+	/// (IEncryptionService.EncryptForDepartment). Set from BackOffice only; department users never see tokens or get platform logins.
+	/// <see cref="IsActive"/> decides new requests only: requests already pinned to the row keep using its token.
 	/// </summary>
 	[Table("ESignProviderAccounts")]
 	public class ESignProviderAccount : IEntity

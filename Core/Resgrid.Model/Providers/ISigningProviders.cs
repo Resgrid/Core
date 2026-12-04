@@ -139,6 +139,10 @@ namespace Resgrid.Model.Providers
 
 		Task<bool> DeleteEnvelopeAsync(string apiToken, string envelopeId, CancellationToken cancellationToken = default);
 
+		/// <summary>Whether the platform accepts the token: true when it does, false when it refuses it (401/403), null when the
+		/// platform could not be reached or answered anything else.</summary>
+		Task<bool?> CheckTokenAsync(string apiToken, CancellationToken cancellationToken = default);
+
 		/// <summary>The URL the signing page embeds for a recipient token (only after Resgrid's consent + OTP gate).</summary>
 		string BuildEmbedUrl(string signingToken, string signerName);
 	}

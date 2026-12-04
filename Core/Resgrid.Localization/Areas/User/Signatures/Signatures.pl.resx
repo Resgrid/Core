@@ -382,14 +382,6 @@
     <value>Podpisz w polu lub użyj imienia i nazwiska jako podpisu.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignAccountHeading" xml:space="preserve">
-    <value>Zespół Documenso tej jednostki</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignActiveLabel" xml:space="preserve">
-    <value>Używaj tego konta do linków do podpisu</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignClusterHeading" xml:space="preserve">
     <value>Usługi podpisu w tej instalacji</value>
     <comment>machine-translated</comment>
@@ -399,39 +391,39 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ESignIntro" xml:space="preserve">
-    <value>Konto platformy e-podpisu wysyłające dokumenty do podpisu przez link oraz stan pieczętowania dokumentów.</value>
+    <value>Czy dokumenty można wysyłać do podpisu przez link, oraz stan pieczętowania dokumentów.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkDedicated" xml:space="preserve">
+    <value>Dostępny przez zespół e-podpisu, który operator tej instalacji utworzył dla Twojego działu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHeading" xml:space="preserve">
+    <value>Podpis przez link</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHelp" xml:space="preserve">
+    <value>Kontem e-podpisu zarządza operator tej instalacji, więc nie trzeba tu nic wpisywać. Wysłanie dokumentu przez link wymaga też dodatku, do którego należy ten typ dokumentu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkShared" xml:space="preserve">
+    <value>Dostępny przez wspólny zespół e-podpisu tej instalacji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkUnavailable" xml:space="preserve">
+    <value>Niedostępny: ta instalacja nie ma konta e-podpisu dla Twojego działu.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ESignPlatformConfigured" xml:space="preserve">
     <value>Platforma e-podpisu (Documenso)</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignRemoveButton" xml:space="preserve">
-    <value>Usuń token</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignSaved" xml:space="preserve">
-    <value>Ustawienia e-podpisu zostały zapisane.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignTab" xml:space="preserve">
     <value>Ustawienia e-podpisu</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignTeamIdLabel" xml:space="preserve">
-    <value>Identyfikator zespołu</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignTitle" xml:space="preserve">
     <value>Ustawienia e-podpisu</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTokenHelp" xml:space="preserve">
-    <value>Token API zespołu. Jest przechowywany w postaci zaszyfrowanej, widać tylko cztery ostatnie znaki. Pozostaw puste, aby zachować obecny token.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTokenLabel" xml:space="preserve">
-    <value>Token API</value>
     <comment>machine-translated</comment>
   </data>
   <data name="EmbedFrameTitle" xml:space="preserve">

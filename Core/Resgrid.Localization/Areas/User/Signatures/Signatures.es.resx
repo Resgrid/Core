@@ -382,14 +382,6 @@
     <value>Firme en el recuadro o use el nombre como firma.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignAccountHeading" xml:space="preserve">
-    <value>Equipo de Documenso de este departamento</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignActiveLabel" xml:space="preserve">
-    <value>Usar esta cuenta para los enlaces de firma</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignClusterHeading" xml:space="preserve">
     <value>Servicios de firma de esta instalación</value>
     <comment>machine-translated</comment>
@@ -399,39 +391,39 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ESignIntro" xml:space="preserve">
-    <value>La cuenta de la plataforma de firma electrónica que envía documentos para firmar por enlace y el estado del sellado de documentos.</value>
+    <value>Si se pueden enviar documentos para firmar por enlace y el estado del sellado de documentos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkDedicated" xml:space="preserve">
+    <value>Disponible, a través de un equipo de firma electrónica que el operador de esta instalación configuró para su departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHeading" xml:space="preserve">
+    <value>Firma por enlace</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHelp" xml:space="preserve">
+    <value>El operador de esta instalación gestiona la cuenta de firma electrónica, así que aquí no hay nada que introducir. Enviar un documento por enlace también requiere el complemento al que pertenece ese tipo de documento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkShared" xml:space="preserve">
+    <value>Disponible, a través del equipo compartido de firma electrónica de esta instalación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkUnavailable" xml:space="preserve">
+    <value>No disponible: esta instalación no tiene una cuenta de firma electrónica para su departamento.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ESignPlatformConfigured" xml:space="preserve">
     <value>Plataforma de firma electrónica (Documenso)</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignRemoveButton" xml:space="preserve">
-    <value>Quitar el token</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignSaved" xml:space="preserve">
-    <value>Se guardó la configuración de firma electrónica.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignTab" xml:space="preserve">
     <value>Firma electrónica</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignTeamIdLabel" xml:space="preserve">
-    <value>ID del equipo</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignTitle" xml:space="preserve">
     <value>Configuración de firma electrónica</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTokenHelp" xml:space="preserve">
-    <value>Un token de API del equipo. Se guarda cifrado y solo se muestran sus cuatro últimos caracteres. Déjelo vacío para mantener el actual.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTokenLabel" xml:space="preserve">
-    <value>Token de API</value>
     <comment>machine-translated</comment>
   </data>
   <data name="EmbedFrameTitle" xml:space="preserve">

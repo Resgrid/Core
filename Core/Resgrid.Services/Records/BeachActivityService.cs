@@ -213,12 +213,14 @@ namespace Resgrid.Services.Records
 			foreach (var beach in previous?.Beaches ?? new List<BeachActivityBeach>()) { Row(beach.Key, beach.Name).Previous = beach.Totals; listedThen.Add(beach.Key ?? string.Empty); }
 			foreach (var time in current?.TimeToWater.ByBeach ?? new List<BeachActivityTimeGroup>()) Row(time.Key, time.Label).CurrentMedianSeconds = time.Stats.MedianSeconds;
 			foreach (var time in previous?.TimeToWater.ByBeach ?? new List<BeachActivityTimeGroup>()) Row(time.Key, time.Label).PreviousMedianSeconds = time.Stats.MedianSeconds;
-			// A beach missing from a period that listed every beach had no logs there (zero). One missing from a period whose list stopped at
-			// MaxBeaches may have had logs: its counts there are not known, and the row shows no value or change for that period.
+			// A beach missing from a period that read every log and listed every beach had no logs there (zero). One missing from a period
+			// whose list stopped at MaxBeaches, or whose scan stopped at the record limit, may have had logs: its counts there are not known,
+			// and the row shows no value or change for that period. A listed beach keeps its (possibly partial) counts.
+			static bool Complete(BeachActivityReport period) => period == null || (period.BeachesOmitted == 0 && !period.Truncated);
 			foreach (var row in rows.Values)
 			{
-				row.CurrentKnown = listedNow.Contains(row.Key) || (current?.BeachesOmitted ?? 0) == 0;
-				row.PreviousKnown = listedThen.Contains(row.Key) || (previous?.BeachesOmitted ?? 0) == 0;
+				row.CurrentKnown = listedNow.Contains(row.Key) || Complete(current);
+				row.PreviousKnown = listedThen.Contains(row.Key) || Complete(previous);
 			}
 			return rows.Values.OrderBy(r => r.Name == null ? 1 : 0).ThenBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(r => r.Key, StringComparer.Ordinal).ToList();
 		}
@@ -609,9 +611,9 @@ namespace Resgrid.Services.Records
 		public static bool ChangesComparable(BeachActivityReport report) => report?.PreviousYear != null && !report.Truncated && !report.PreviousYear.Truncated;
 
 		/// <summary>
-		/// A beach's count in one period of the comparison (<paramref name="current"/>, else a year earlier), or null when that period's list
-		/// by beach stopped at <see cref="BeachActivityReport.MaxBeaches"/> without the beach: not known, never zero. A null side shows "—" and
-		/// no change (<see cref="Change"/>); the period totals above are complete either way.
+		/// A beach's count in one period of the comparison (<paramref name="current"/>, else a year earlier), or null when the beach is not in
+		/// that period's list and the list may be incomplete (it stopped at <see cref="BeachActivityReport.MaxBeaches"/>, or the period's scan
+		/// stopped at the record limit): not known, never zero. A null side shows "—" and no change (<see cref="Change"/>).
 		/// </summary>
 		public static decimal? YearValue(BeachActivityYearRow row, bool current, Func<BeachActivityTotals, decimal?> value)
 		{

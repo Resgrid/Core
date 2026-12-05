@@ -394,10 +394,6 @@
     <value>Czy dokumenty można wysyłać do podpisu przez link, oraz stan pieczętowania dokumentów.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignLinkDedicated" xml:space="preserve">
-    <value>Dostępny przez zespół e-podpisu, który operator tej instalacji utworzył dla Twojego działu.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignLinkHeading" xml:space="preserve">
     <value>Podpis przez link</value>
     <comment>machine-translated</comment>

@@ -394,10 +394,6 @@
     <value>Si des documents peuvent être envoyés à signer par lien, et l'état du scellement des documents.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignLinkDedicated" xml:space="preserve">
-    <value>Disponible, via une équipe de signature électronique que l'exploitant de cette installation a créée pour votre service.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignLinkHeading" xml:space="preserve">
     <value>Signature par lien</value>
     <comment>machine-translated</comment>

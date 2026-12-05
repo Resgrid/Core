@@ -394,10 +394,6 @@
     <value>Si se pueden enviar documentos para firmar por enlace y el estado del sellado de documentos.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignLinkDedicated" xml:space="preserve">
-    <value>Disponible, a través de un equipo de firma electrónica que el operador de esta instalación configuró para su departamento.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignLinkHeading" xml:space="preserve">
     <value>Firma por enlace</value>
     <comment>machine-translated</comment>

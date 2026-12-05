@@ -310,9 +310,6 @@
   <data name="ESignIntro" xml:space="preserve">
     <value>Whether documents can be sent for signing by link, and the state of document sealing.</value>
   </data>
-  <data name="ESignLinkDedicated" xml:space="preserve">
-    <value>Available, through an e-sign team the operator of this installation set up for your department.</value>
-  </data>
   <data name="ESignLinkHeading" xml:space="preserve">
     <value>Signing by link</value>
   </data>

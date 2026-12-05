@@ -394,10 +394,6 @@
     <value>Om dokument kan skickas för signering via länk, och läget för dokumentförsegling.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignLinkDedicated" xml:space="preserve">
-    <value>Tillgänglig via ett e-signeringsteam som den som driver installationen har skapat för er avdelning.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignLinkHeading" xml:space="preserve">
     <value>Signering via länk</value>
     <comment>machine-translated</comment>

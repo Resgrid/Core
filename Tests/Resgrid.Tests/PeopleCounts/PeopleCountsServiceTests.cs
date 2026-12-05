@@ -135,6 +135,8 @@ namespace Resgrid.Tests.PeopleCounts
 				repository.Setup(r => r.UpsertReadingAsync(It.IsAny<PeopleCountReading>(), It.IsAny<CancellationToken>()))
 					.Returns((PeopleCountReading reading, CancellationToken _) =>
 					{
+						// As the repository: nothing is stored for an area that is gone (or another department's).
+						if (!Areas.Any(a => a.DepartmentId == reading.DepartmentId && a.PeopleCountAreaId == reading.PeopleCountAreaId)) return Task.FromResult(false);
 						var key = (reading.PeopleCountAreaId, reading.ObservedOn);
 						if (!Readings.TryGetValue(key, out var stored))
 							Readings[key] = stored = new PeopleCountReading { PeopleCountAreaId = reading.PeopleCountAreaId, DepartmentId = reading.DepartmentId, ObservedOn = reading.ObservedOn };
@@ -148,7 +150,7 @@ namespace Resgrid.Tests.PeopleCounts
 						stored.Source = reading.Source;
 						stored.ReceivedOn = reading.ReceivedOn;
 						stored.EnteredByUserId = reading.EnteredByUserId;
-						return Task.CompletedTask;
+						return Task.FromResult(true);
 					});
 				repository.Setup(r => r.GetReadingsAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
 					.ReturnsAsync((int id, DateTime from, DateTime before, CancellationToken _) =>
@@ -633,6 +635,34 @@ namespace Resgrid.Tests.PeopleCounts
 
 			h.Events.Select(e => e.Change).Should().Equal(PeopleCountWorkflowChanges.Full);
 			h.Stored(area.PeopleCountAreaId).AlertLevel.Should().Be((int)PeopleCountLevels.Full);
+		}
+
+		/// <summary>
+		/// PR #597 review: an area deleted after the request read its areas is not written to (the repository refuses the reading). Its counts
+		/// were still reported as accepted and its hour, newest count and level were still worked on. They are now rejected as an unknown area,
+		/// in request order, and the other areas' counts are unaffected.
+		/// </summary>
+		[Test]
+		public async Task A_count_for_an_area_deleted_while_the_request_ran_is_rejected_not_accepted()
+		{
+			var h = new Harness();
+			var north = h.Add("north", NorthBeach, capacity: 100);
+			h.Add("south", NorthBeach);
+			h.AfterAreasRead = () => h.Areas.RemoveAll(a => a.PeopleCountAreaId == north.PeopleCountAreaId);
+			var at = h.Now.AddMinutes(-1);
+
+			var result = await h.Send(
+				new PeopleCountInput { Area = "north", Time = at, Occupancy = 90 },
+				new PeopleCountInput { Area = "nope", Time = at, Occupancy = 5 },
+				new PeopleCountInput { Area = "north", Time = at, Entries = 4, Exits = 1, Minutes = 1 },
+				new PeopleCountInput { Area = "south", Time = at, Occupancy = 12 });
+
+			result.Accepted.Should().Be(1, "only the south count was stored");
+			result.Rejected.Select(r => (r.Index, r.Code)).Should().Equal((0, PeopleCountRejectionCodes.UnknownArea), (1, PeopleCountRejectionCodes.UnknownArea),
+				(2, PeopleCountRejectionCodes.UnknownArea));
+			h.Readings.Keys.Should().OnlyContain(k => k.Area != north.PeopleCountAreaId);
+			h.Hours.Keys.Should().OnlyContain(k => k.Area != north.PeopleCountAreaId);
+			h.Events.Should().BeEmpty();
 		}
 
 		[Test]

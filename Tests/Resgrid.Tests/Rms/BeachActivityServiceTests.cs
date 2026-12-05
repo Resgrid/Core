@@ -693,6 +693,32 @@ namespace Resgrid.Tests.Rms
 			html.Should().Contain("<td>South</td><td class=\"n\">300</td><td class=\"n\">—</td>").And.NotContain(">new<");
 		}
 
+		/// <summary>
+		/// PR #597 review: a period whose scan stopped at the record limit may not list a beach whose logs were never read. Such a beach is
+		/// unknown in that period, not zero; a beach the period did list keeps its counts.
+		/// </summary>
+		[Test]
+		public void A_beach_missing_from_a_period_that_stopped_at_the_record_limit_is_unknown_there()
+		{
+			BeachActivityBeach Beach(string key, string name, decimal attendance) =>
+				new BeachActivityBeach { Key = key, Name = name, Totals = new BeachActivityTotals { Attendance = attendance, Logs = 1, Days = 1 } };
+			var previous = new BeachActivityReport { From = July1.AddYears(-1), To = July31.AddYears(-1), Available = true, Truncated = true, Beaches = { Beach("1", "North", 400m) } };
+			var report = new BeachActivityReport { From = July1, To = July31, Available = true, PreviousYear = previous, Beaches = { Beach("1", "North", 500m), Beach("2", "South", 300m) } };
+
+			var rows = BeachActivityService.YearOverYearRows(report, previous).ToDictionary(r => r.Name);
+
+			rows["North"].PreviousKnown.Should().BeTrue("a listed beach keeps the counts that were read");
+			rows["South"].PreviousKnown.Should().BeFalse("the year earlier stopped before reading every log, so South may have had some");
+			BeachActivityService.YearValue(rows["South"], false, b => b.Attendance).Should().BeNull();
+			rows["South"].CurrentKnown.Should().BeTrue();
+
+			report.Truncated = true;
+			previous.Truncated = false;
+			var reversed = BeachActivityService.YearOverYearRows(report, previous).ToDictionary(r => r.Name);
+			reversed["South"].PreviousKnown.Should().BeTrue("a complete year earlier without South had none there");
+			BeachActivityService.YearValue(reversed["South"], false, b => b.Attendance).Should().Be(0m);
+		}
+
 		[Test]
 		public void A_complete_report_has_no_notes_section_in_the_csv()
 		{

@@ -1,8 +1,8 @@
 @model Resgrid.Web.Areas.User.Models.Signatures.ESignSettingsView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Signatures.Signatures> signatureText
 @*
-    Read only (plan §22.3 as amended 2026-12-04): whether the department can send documents for signing by link, through the
-    installation's shared e-sign team or a team the operator set up for it in BackOffice, and the cluster's sealing configuration.
+    Read only (plan §22.3 as amended 2026-12-05): whether the department can send documents for signing by link, through the
+    installation's shared e-sign team (one per installation, never per department), and the cluster's sealing configuration.
     No token is entered or shown here. Department admins.
 *@
 @{
@@ -12,12 +12,7 @@
     ViewData["Subtitle"] = signatureText["ESignIntro"].Value;
     ViewData["Message"] = Model.Message;
     var linkAvailable = Model.Source != Resgrid.Model.ESignCredentialSources.None;
-    var linkStatus = Model.Source switch
-    {
-        Resgrid.Model.ESignCredentialSources.Platform => signatureText["ESignLinkShared"].Value,
-        Resgrid.Model.ESignCredentialSources.Override => signatureText["ESignLinkDedicated"].Value,
-        _ => signatureText["ESignLinkUnavailable"].Value
-    };
+    var linkStatus = linkAvailable ? signatureText["ESignLinkShared"].Value : signatureText["ESignLinkUnavailable"].Value;
 }
 
 @await Html.PartialAsync("~/Areas/User/Views/Signatures/_Shell.cshtml")

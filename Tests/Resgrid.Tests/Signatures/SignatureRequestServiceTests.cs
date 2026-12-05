@@ -186,7 +186,7 @@ namespace Resgrid.Tests.Signatures
 
 			_accounts = new Mock<IESignAccountService>();
 			_accounts.Setup(x => x.GetSourceAsync(Dept)).ReturnsAsync(ESignCredentialSources.Platform);
-			_accounts.Setup(x => x.ResolveForNewRequestAsync(Dept)).ReturnsAsync(new ESignCredential { ApiToken = "api_token", AccountId = null });
+			_accounts.Setup(x => x.ResolveForNewRequestAsync(Dept)).ReturnsAsync("api_token");
 			_accounts.Setup(x => x.GetApiTokenForRequestAsync(It.Is<SignatureRequestRecord>(r => r.DepartmentId == Dept))).ReturnsAsync("api_token");
 
 			_businessOps = new Mock<IBusinessOperationsAccessService>();
@@ -275,12 +275,9 @@ namespace Resgrid.Tests.Signatures
 		}
 
 		[Test]
-		public async Task The_shared_team_or_a_department_team_makes_remote_signing_available()
+		public async Task The_shared_team_makes_remote_signing_available()
 		{
 			_accounts.Setup(x => x.GetSourceAsync(Dept)).ReturnsAsync(ESignCredentialSources.Platform);
-			(await _service.CheckRemoteAsync(Dept, SignatureSubjectKinds.TimeReport)).Should().Be(SignatureRequestRefusals.None);
-
-			_accounts.Setup(x => x.GetSourceAsync(Dept)).ReturnsAsync(ESignCredentialSources.Override);
 			(await _service.CheckRemoteAsync(Dept, SignatureSubjectKinds.TimeReport)).Should().Be(SignatureRequestRefusals.None);
 		}
 
@@ -312,18 +309,15 @@ namespace Resgrid.Tests.Signatures
 		}
 
 		[Test]
-		public async Task A_remote_request_pins_the_token_it_was_created_with_and_later_calls_use_it()
+		public async Task A_request_from_before_the_shared_team_is_reconciled_with_its_departments_token()
 		{
-			_accounts.Setup(x => x.ResolveForNewRequestAsync(Dept)).ReturnsAsync(new ESignCredential { ApiToken = "dept_token", AccountId = 7 });
 			_accounts.Setup(x => x.GetApiTokenForRequestAsync(It.Is<SignatureRequestRecord>(r => r.ESignProviderAccountId == 7))).ReturnsAsync("dept_token");
 
 			var result = await RemoteAsync();
-			// The department moves to the shared team afterwards: the open envelope keeps its own team's token.
-			_accounts.Setup(x => x.ResolveForNewRequestAsync(Dept)).ReturnsAsync(new ESignCredential { ApiToken = "api_token", AccountId = null });
+			// As M0438 left an envelope the department's own team created: later calls ask that team, not the shared one.
+			result.Request.ESignProviderAccountId = 7;
 			await _service.ReconcileAsync(Dept, result.Request.SignatureRequestId);
 
-			result.Request.ESignProviderAccountId.Should().Be(7);
-			_provider.Verify(x => x.CreateEnvelopeAsync("dept_token", It.IsAny<ESignEnvelopeRequest>(), It.IsAny<CancellationToken>()), Times.Once());
 			_provider.Verify(x => x.GetEnvelopeAsync("dept_token", "envelope_1", It.IsAny<CancellationToken>()), Times.Once());
 			_provider.Verify(x => x.GetEnvelopeAsync("api_token", It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never());
 		}
@@ -340,7 +334,7 @@ namespace Resgrid.Tests.Signatures
 		[Test]
 		public async Task Without_a_token_for_the_department_the_remote_request_is_voided()
 		{
-			_accounts.Setup(x => x.ResolveForNewRequestAsync(Dept)).ReturnsAsync((ESignCredential)null);
+			_accounts.Setup(x => x.ResolveForNewRequestAsync(Dept)).ReturnsAsync((string)null);
 
 			var result = await RemoteAsync();
 

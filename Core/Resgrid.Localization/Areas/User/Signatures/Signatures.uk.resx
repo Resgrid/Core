@@ -394,10 +394,6 @@
     <value>Чи можна надсилати документи на підпис за посиланням, і стан запечатування документів.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignLinkDedicated" xml:space="preserve">
-    <value>Доступний через команду електронного підпису, яку оператор цієї інсталяції створив для вашого підрозділу.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignLinkHeading" xml:space="preserve">
     <value>Підпис за посиланням</value>
     <comment>machine-translated</comment>

@@ -144,7 +144,7 @@ namespace Resgrid.Tests.Repositories
 				CreatedOn = Base, UpdatedOn = Base
 			}, CancellationToken.None);
 
-		private static Task CountAsync(PeopleCountsRepository repository, int areaId, DateTime at, int occupancy) =>
+		private static Task<bool> CountAsync(PeopleCountsRepository repository, int areaId, DateTime at, int occupancy) =>
 			repository.UpsertReadingAsync(new PeopleCountReading
 			{
 				PeopleCountAreaId = areaId, DepartmentId = DepartmentId, ObservedOn = at, Occupancy = occupancy, Source = (int)PeopleCountSources.Api, ReceivedOn = at
@@ -306,11 +306,11 @@ namespace Resgrid.Tests.Repositories
 			await repository.DeleteAreaAsync(DepartmentId, north.PeopleCountAreaId);
 
 			// A request that validated the area before the delete writes its reading after it.
-			await CountAsync(repository, north.PeopleCountAreaId, Base.AddMinutes(5), 10);
+			(await CountAsync(repository, north.PeopleCountAreaId, Base.AddMinutes(5), 10)).Should().BeFalse("the caller is told nothing was stored");
 			(await repository.GetReadingsAsync(north.PeopleCountAreaId, Base, Base.AddHours(1))).Should().BeEmpty("the area is gone, so the reading is not stored");
 
 			var other = await AreaAsync("other", null, departmentId: 8);
-			await CountAsync(repository, other.PeopleCountAreaId, Base.AddMinutes(5), 10);
+			(await CountAsync(repository, other.PeopleCountAreaId, Base.AddMinutes(5), 10)).Should().BeFalse();
 			(await repository.GetReadingsAsync(other.PeopleCountAreaId, Base, Base.AddHours(1))).Should().BeEmpty("the reading's department does not own the area");
 
 			// Readings and a delete of the same area at once: each reading is either removed by the delete or refused after it.
@@ -320,7 +320,7 @@ namespace Resgrid.Tests.Repositories
 			(await repository.GetReadingsAsync(south.PeopleCountAreaId, Base, Base.AddHours(1))).Should().BeEmpty();
 
 			var east = await AreaAsync("east", null);
-			await CountAsync(repository, east.PeopleCountAreaId, Base.AddMinutes(5), 10);
+			(await CountAsync(repository, east.PeopleCountAreaId, Base.AddMinutes(5), 10)).Should().BeTrue();
 			(await repository.GetReadingsAsync(east.PeopleCountAreaId, Base, Base.AddHours(1))).Should().ContainSingle("an area that is there takes its reading");
 		}
 	}

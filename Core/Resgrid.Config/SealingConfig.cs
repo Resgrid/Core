@@ -76,10 +76,10 @@ namespace Resgrid.Config
 		public static string DocumensoPublicUrl = "";
 
 		/// <summary>
-		/// The API token of the installation's shared Documenso team (one team per cluster, plan §22.3 as amended 2026-12-04). Every
-		/// department uses it unless an operator gave the department its own team in BackOffice. A secret: set it from the hand-made
-		/// Secret (RESGRID__ESignConfig__PlatformApiToken), never in a ConfigMap. Blank = only departments with their own team can
-		/// sign by link. Rotate by creating a second token on the same team, updating the Secret, rolling the pods, then deleting
+		/// The API token of the installation's shared Documenso team (one team per cluster, plan §22.3 as amended 2026-12-05). Every
+		/// department uses it; departments do not get their own team. A secret: set it from the hand-made Secret
+		/// (RESGRID__ESignConfig__PlatformApiToken), never in a ConfigMap. Blank = no department can sign by link (in-person signing
+		/// keeps working). Rotate by creating a second token on the same team, updating the Secret, rolling the pods, then deleting
 		/// the old token; a token of a different team strands the envelopes that are open.
 		/// </summary>
 		public static string PlatformApiToken = "";

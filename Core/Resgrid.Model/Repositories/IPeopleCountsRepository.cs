@@ -25,9 +25,10 @@ namespace Resgrid.Model.Repositories
 		/// Stores a reading under its area and minute. A reading already there keeps the part the new one does not carry: occupancy is
 		/// replaced only by an occupancy count, entries/exits (with their interval) only by an entries/exits count, and then all three
 		/// together (a count with exits only clears the stored entries). Safe to repeat. Written under the area's lock, as the area delete
-		/// takes it: nothing is stored for an area that is gone, and a reading stored first is removed by a delete that follows.
+		/// takes it: nothing is stored for an area that is gone, and a reading stored first is removed by a delete that follows. True when
+		/// the reading was stored; false when the area is gone (or not the reading's department's) and nothing was written.
 		/// </summary>
-		Task UpsertReadingAsync(PeopleCountReading reading, CancellationToken cancellationToken = default);
+		Task<bool> UpsertReadingAsync(PeopleCountReading reading, CancellationToken cancellationToken = default);
 
 		Task<List<PeopleCountReading>> GetReadingsAsync(int areaId, DateTime fromUtc, DateTime beforeUtc, CancellationToken cancellationToken = default);
 

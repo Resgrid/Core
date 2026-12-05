@@ -44,7 +44,8 @@ namespace Resgrid.Workers.Framework.Logic
 			var utcNow = DateTime.UtcNow;
 			var result = await Process(scope.Resolve<ISignatureRequestService>(), scope.Resolve<IDocumentSealingService>(), scope.Resolve<IESignWebhookService>(),
 				utcNow, cancellationToken);
-			await CheckPlatformTokenAsync(scope.Resolve<IESignAccountService>(), utcNow, cancellationToken);
+			// The probe claims its interval at the time it runs, after the work above, so checks stay an hour apart however long the work took.
+			await CheckPlatformTokenAsync(scope.Resolve<IESignAccountService>(), DateTime.UtcNow, cancellationToken);
 			return result;
 		}
 

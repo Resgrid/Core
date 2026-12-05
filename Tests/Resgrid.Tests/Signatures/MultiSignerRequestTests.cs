@@ -153,7 +153,7 @@ namespace Resgrid.Tests.Signatures
 				});
 			var accounts = new Mock<IESignAccountService>();
 			accounts.Setup(x => x.GetSourceAsync(Dept)).ReturnsAsync(ESignCredentialSources.Platform);
-			accounts.Setup(x => x.ResolveForNewRequestAsync(Dept)).ReturnsAsync(new ESignCredential { ApiToken = "api_token", AccountId = null });
+			accounts.Setup(x => x.ResolveForNewRequestAsync(Dept)).ReturnsAsync("api_token");
 			accounts.Setup(x => x.GetApiTokenForRequestAsync(It.Is<SignatureRequestRecord>(r => r.DepartmentId == Dept))).ReturnsAsync("api_token");
 
 			_readiness = new Mock<IReadinessAccessService>();

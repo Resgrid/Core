@@ -127,7 +127,7 @@ namespace Resgrid.Repositories.DataRepository
 				: $"UPDATE {Tbl("PeopleCountAreas")} SET {sets} OUTPUT inserted.{Col("AlertLevel")} {where}", parameters, cancellationToken);
 		}
 
-		public Task UpsertReadingAsync(PeopleCountReading reading, CancellationToken cancellationToken = default) =>
+		public Task<bool> UpsertReadingAsync(PeopleCountReading reading, CancellationToken cancellationToken = default) =>
 			InTransactionAsync(async () =>
 			{
 				// The area's lock first, as the area delete takes it: a reading written before a delete is removed by it, and one that waited

@@ -155,9 +155,9 @@ namespace Resgrid.Model.Services
 	}
 
 	/// <summary>
-	/// Which e-sign platform token a department uses: the installation's shared team (ESignConfig.PlatformApiToken), unless an
-	/// operator gave the department its own team (an active <see cref="ESignProviderAccount"/>, set from BackOffice). Each request
-	/// pins the source it was created with (<see cref="SignatureRequestRecord.ESignProviderAccountId"/>).
+	/// The e-sign platform token: one Documenso instance and one shared team per installation (ESignConfig.PlatformApiToken), used
+	/// by every department (plan §22.3 as amended 2026-12-05; departments no longer get their own team). Requests created while
+	/// per-department teams existed stay pinned to theirs (<see cref="SignatureRequestRecord.ESignProviderAccountId"/>) until they close.
 	/// </summary>
 	public interface IESignAccountService
 	{
@@ -167,24 +167,16 @@ namespace Resgrid.Model.Services
 		/// <summary>The installation's shared platform token is set.</summary>
 		bool HasPlatformToken();
 
-		/// <summary>The department's own (override) account, active or not; null when it uses the shared team.</summary>
-		Task<ESignProviderAccount> GetAsync(int departmentId);
-
-		/// <summary>Operators only (BackOffice): saves the override's team id and, when given, a new API token (encrypted with the
-		/// department key). A new token must belong to the same team while requests sent with the old one are open.</summary>
-		Task<ESignProviderAccount> SaveAsync(int departmentId, string teamId, string apiToken, bool isActive, string userId, CancellationToken cancellationToken = default);
-
-		/// <summary>Operators only (BackOffice): deletes the override. Open requests pinned to it can no longer be reconciled.</summary>
-		Task<bool> RemoveAsync(int departmentId, string userId, CancellationToken cancellationToken = default);
-
-		/// <summary>Where the department's new link-signing envelopes would get their token (no decryption).</summary>
+		/// <summary>Whether the department's new link-signing envelopes have a token: Platform when the platform and the shared token
+		/// are configured, else None.</summary>
 		Task<ESignCredentialSources> GetSourceAsync(int departmentId);
 
-		/// <summary>The token for a new envelope (an active override, else the shared platform token) and the account to pin on the
-		/// request. Null when link signing has no token for the department. The token is never shown or logged.</summary>
-		Task<ESignCredential> ResolveForNewRequestAsync(int departmentId);
+		/// <summary>The shared platform token for a new envelope; null when link signing has no token. New requests pin no account.
+		/// The token is never shown or logged.</summary>
+		Task<string> ResolveForNewRequestAsync(int departmentId);
 
-		/// <summary>The token the request's envelope was created with: its pinned account (active or not), else the platform token.</summary>
+		/// <summary>The token the request's envelope was created with: the shared platform token, or, for a request created while its
+		/// department had its own team, that pinned account's token (active or not).</summary>
 		Task<string> GetApiTokenForRequestAsync(SignatureRequestRecord request);
 
 		/// <summary>Worker 90: whether the platform still accepts the shared token. Null when there is no shared token or the

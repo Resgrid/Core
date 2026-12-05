@@ -262,8 +262,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		/// <summary>
 		/// Read only: whether this department can send documents for signing by link, and the cluster's sealing state. The e-sign
-		/// account is the operator's (the cluster's shared team, or a department team set in BackOffice), so there is nothing to
-		/// enter here and no token reaches a department admin (plan §22.3 as amended 2026-12-04).
+		/// account is the operator's (the installation's one shared team, used by every department), so there is nothing to enter
+		/// here and no token reaches a department admin (plan §22.3 as amended 2026-12-05).
 		/// </summary>
 		[HttpGet]
 		public async Task<IActionResult> ESign()

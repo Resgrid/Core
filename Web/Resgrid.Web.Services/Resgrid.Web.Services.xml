@@ -19619,7 +19619,7 @@
             <summary>ISO 8601 with Z or an offset; stored to the minute in UTC.</summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.PeopleCounts.SubmitPeopleCountsResultData.Accepted">
-            <summary>Counts stored. A count for an area and minute already stored replaces part of it: an occupancy count replaces the occupancy; an entries/exits count replaces entries, exits and minutes together, so one that leaves out entries or exits clears the stored value.</summary>
+            <summary>Counts stored. A count for an area and minute already stored replaces part of it: an occupancy count replaces the occupancy; an entries/exits count replaces entries, exits and minutes together, so one that leaves out entries or exits clears the stored value. Two counts for the same area and minute in one request are both counted here, the later one applied over the earlier the same way. A count for an area deleted while the request ran is rejected (unknown area), not counted.</summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.PeopleCounts.PeopleCountRejectionResultData.Index">
             <summary>The count's position in the request (0-based).</summary>

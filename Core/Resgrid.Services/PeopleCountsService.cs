@@ -186,6 +186,9 @@ namespace Resgrid.Services
 			var oldest = now.AddDays(-PeopleCountFormat.MaxAgeDays);
 			var latest = now.AddMinutes(PeopleCountFormat.MaxFutureMinutes);
 			var readings = new Dictionary<(int Area, DateTime Minute), PeopleCountReading>();
+			// The inputs merged into each reading, so a reading the repository could not store (its area deleted since the list above was
+			// read) turns back into rejections of those inputs.
+			var inputs = new Dictionary<(int Area, DateTime Minute), List<(int Index, string Code)>>();
 
 			for (var i = 0; i < counts.Count; i++)
 			{
@@ -245,12 +248,17 @@ namespace Resgrid.Services
 				}
 
 				// Two counts for the same area and minute in one request: the later one wins, part by part, as it would on a second request.
+				// Each input is counted as accepted: its parts are applied, as they would be on a request of their own.
 				if (!readings.TryGetValue((area.PeopleCountAreaId, time), out var reading))
+				{
 					readings[(area.PeopleCountAreaId, time)] = reading = new PeopleCountReading
 					{
 						PeopleCountAreaId = area.PeopleCountAreaId, DepartmentId = departmentId, ObservedOn = time, Source = (int)source, ReceivedOn = now,
 						EnteredByUserId = source == PeopleCountSources.Manual ? userId : null
 					};
+					inputs[(area.PeopleCountAreaId, time)] = new List<(int Index, string Code)>();
+				}
+				inputs[(area.PeopleCountAreaId, time)].Add((i, code));
 				if (count.Occupancy.HasValue) reading.Occupancy = count.Occupancy;
 				if (hasFlow)
 				{
@@ -263,16 +271,33 @@ namespace Resgrid.Services
 
 			if (readings.Count == 0) return result;
 
-			foreach (var reading in readings.Values)
-				await _repository.UpsertReadingAsync(reading, cancellationToken);
+			// A reading whose area was deleted after the list above was read is not stored: its inputs are rejected, not accepted, and its
+			// area gets no hour rebuild, newest count or level change.
+			var stored = new List<PeopleCountReading>();
+			foreach (var pair in readings)
+			{
+				if (await _repository.UpsertReadingAsync(pair.Value, cancellationToken))
+				{
+					stored.Add(pair.Value);
+					continue;
+				}
+				foreach (var input in inputs[pair.Key])
+				{
+					result.Accepted--;
+					result.Rejected.Add(Reject(input.Index, input.Code, PeopleCountRejectionCodes.UnknownArea, "No area of this department has this code."));
+				}
+			}
+			if (stored.Count < readings.Count)
+				result.Rejected = result.Rejected.OrderBy(r => r.Index).ToList();
+			if (stored.Count == 0) return result;
 
 			// Each touched hour is rebuilt from all of its stored readings, one recompute per area at a time (see RecomputeHourAsync).
-			foreach (var touched in readings.Values.Select(r => (r.PeopleCountAreaId, Hour: PeopleCountMath.ToHour(r.ObservedOn))).Distinct())
+			foreach (var touched in stored.Select(r => (r.PeopleCountAreaId, Hour: PeopleCountMath.ToHour(r.ObservedOn))).Distinct())
 				await _repository.RecomputeHourAsync(departmentId, touched.PeopleCountAreaId, touched.Hour,
 					hourReadings => PeopleCountMath.Hour(departmentId, touched.PeopleCountAreaId, touched.Hour, hourReadings, now), cancellationToken);
 
 			Dictionary<int, string> stationNames = null;
-			foreach (var group in readings.Values.GroupBy(r => r.PeopleCountAreaId))
+			foreach (var group in stored.GroupBy(r => r.PeopleCountAreaId))
 			{
 				var newest = group.OrderByDescending(r => r.ObservedOn).First();
 				await _repository.UpdateLatestAsync(group.Key, newest.ObservedOn, null, cancellationToken);

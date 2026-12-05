@@ -44,24 +44,11 @@ namespace Resgrid.Model
 	/// <summary>Where a department's new link-signing envelopes get their platform API token. Not persisted.</summary>
 	public enum ESignCredentialSources
 	{
-		/// <summary>No e-sign platform, or no token for this department: link signing is unavailable.</summary>
+		/// <summary>No e-sign platform, or no shared token: link signing is unavailable.</summary>
 		None = 0,
 
 		/// <summary>The installation's shared team (ESignConfig.PlatformApiToken).</summary>
-		Platform = 1,
-
-		/// <summary>The department's own team, set by an operator (an active <see cref="ESignProviderAccount"/>).</summary>
-		Override = 2
-	}
-
-	/// <summary>The API token for a new envelope and the account to pin on its request (null = the platform token).</summary>
-	public sealed class ESignCredential
-	{
-		public string ApiToken { get; set; }
-
-		public int? AccountId { get; set; }
-
-		public override string ToString() => AccountId.HasValue ? "override:" + AccountId.Value : "platform";
+		Platform = 1
 	}
 
 	/// <summary>The external signer's role (SignatureRequestSigners.Role). Persisted: append only.</summary>
@@ -180,8 +167,8 @@ namespace Resgrid.Model
 
 		/// <summary>
 		/// The <see cref="ESignProviderAccount"/> whose token created the envelope (M0438); null = the installation's shared platform
-		/// token. Every later call for this envelope (reconcile, completion, withdraw) uses the same token, so moving the department
-		/// between the shared team and its own team never strands an open envelope.
+		/// token. New requests always use the shared team and leave this null; a value only remains on requests created while their
+		/// department had its own team, and every later call for that envelope (reconcile, completion, withdraw) keeps using its token.
 		/// </summary>
 		public int? ESignProviderAccountId { get; set; }
 
@@ -482,10 +469,10 @@ namespace Resgrid.Model
 	}
 
 	/// <summary>
-	/// A department's own account on the e-sign platform (M0359): an operator-set override of the installation's shared team
-	/// (ESignConfig.PlatformApiToken), holding the department team's API token encrypted with the department key
-	/// (IEncryptionService.EncryptForDepartment). Set from BackOffice only; department users never see tokens or get platform logins.
-	/// <see cref="IsActive"/> decides new requests only: requests already pinned to the row keep using its token.
+	/// A department's own account on the e-sign platform (M0359), from before every department moved to the installation's shared
+	/// team (ESignConfig.PlatformApiToken, 2026-12-05). Nothing creates rows any more and new requests never use one: a row is read
+	/// only for requests still pinned to it (<see cref="SignatureRequestRecord.ESignProviderAccountId"/>), with its token encrypted
+	/// with the department key (IEncryptionService.EncryptForDepartment). Department users never see tokens or get platform logins.
 	/// </summary>
 	[Table("ESignProviderAccounts")]
 	public class ESignProviderAccount : IEntity

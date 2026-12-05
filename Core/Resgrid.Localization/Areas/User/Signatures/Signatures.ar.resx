@@ -394,10 +394,6 @@
     <value>هل يمكن إرسال المستندات للتوقيع عبر رابط، وحالة ختم المستندات.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignLinkDedicated" xml:space="preserve">
-    <value>متاح، عبر فريق توقيع إلكتروني أنشأه مشغّل هذا التثبيت لقسمك.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignLinkHeading" xml:space="preserve">
     <value>التوقيع عبر رابط</value>
     <comment>machine-translated</comment>

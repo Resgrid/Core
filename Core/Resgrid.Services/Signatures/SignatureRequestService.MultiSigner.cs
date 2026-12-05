@@ -141,10 +141,8 @@ namespace Resgrid.Services.Signatures
 			{
 				try
 				{
-					// The token source is pinned on the request: every later call for this envelope uses the same team.
-					var credential = await _accounts.ResolveForNewRequestAsync(input.DepartmentId) ?? throw new InvalidOperationException("esign_account_not_configured");
-					request.ESignProviderAccountId = credential.AccountId;
-					var token = credential.ApiToken;
+					// The installation's shared team (plan §22.3 as amended 2026-12-05); a new request pins no account.
+					var token = await _accounts.ResolveForNewRequestAsync(input.DepartmentId) ?? throw new InvalidOperationException("esign_account_not_configured");
 					var pdf = RenderSigningInput(info, request, input.Culture, out var signaturePage);
 					var remoteSigners = signers.Where(s => !s.IsMember).ToList();
 					var envelope = await _provider.CreateEnvelopeAsync(token, new ESignEnvelopeRequest

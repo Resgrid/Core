@@ -37,7 +37,7 @@ namespace Resgrid.Web.Services.Models.v4.PeopleCounts
 
 	public class SubmitPeopleCountsResultData
 	{
-		/// <summary>Counts stored. A count for an area and minute already stored replaces part of it: an occupancy count replaces the occupancy; an entries/exits count replaces entries, exits and minutes together, so one that leaves out entries or exits clears the stored value.</summary>
+		/// <summary>Counts stored. A count for an area and minute already stored replaces part of it: an occupancy count replaces the occupancy; an entries/exits count replaces entries, exits and minutes together, so one that leaves out entries or exits clears the stored value. Two counts for the same area and minute in one request are both counted here, the later one applied over the earlier the same way. A count for an area deleted while the request ran is rejected (unknown area), not counted.</summary>
 		public int Accepted { get; set; }
 
 		public List<PeopleCountRejectionResultData> Rejected { get; set; } = new List<PeopleCountRejectionResultData>();

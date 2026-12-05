@@ -382,14 +382,6 @@
     <value>Signez dans le cadre ou utilisez le nom comme signature.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignAccountHeading" xml:space="preserve">
-    <value>Équipe Documenso de ce service</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignActiveLabel" xml:space="preserve">
-    <value>Utiliser ce compte pour les liens de signature</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignClusterHeading" xml:space="preserve">
     <value>Services de signature de cette installation</value>
     <comment>machine-translated</comment>
@@ -399,39 +391,35 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ESignIntro" xml:space="preserve">
-    <value>Le compte de la plateforme de signature électronique qui envoie les documents à signer par lien, et l'état du scellement des documents.</value>
+    <value>Si des documents peuvent être envoyés à signer par lien, et l'état du scellement des documents.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHeading" xml:space="preserve">
+    <value>Signature par lien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHelp" xml:space="preserve">
+    <value>L'exploitant de cette installation gère le compte de signature électronique : il n'y a rien à saisir ici. L'envoi d'un document par lien nécessite aussi le module complémentaire dont relève ce type de document.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkShared" xml:space="preserve">
+    <value>Disponible, via l'équipe de signature électronique partagée de cette installation.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkUnavailable" xml:space="preserve">
+    <value>Non disponible : la signature par lien n'est pas configurée sur cette installation.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ESignPlatformConfigured" xml:space="preserve">
-    <value>Plateforme de signature électronique (Documenso)</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignRemoveButton" xml:space="preserve">
-    <value>Supprimer le jeton</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignSaved" xml:space="preserve">
-    <value>Les paramètres de signature électronique ont été enregistrés.</value>
+    <value>Plateforme de signature électronique</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ESignTab" xml:space="preserve">
-    <value>Signature électronique</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTeamIdLabel" xml:space="preserve">
-    <value>ID de l'équipe</value>
+    <value>État de la signature électronique</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ESignTitle" xml:space="preserve">
-    <value>Paramètres de signature électronique</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTokenHelp" xml:space="preserve">
-    <value>Un jeton d'API limité à l'équipe. Il est stocké chiffré et seuls ses quatre derniers caractères sont affichés. Laissez vide pour conserver le jeton actuel.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTokenLabel" xml:space="preserve">
-    <value>Jeton d'API</value>
+    <value>État de la signature électronique</value>
     <comment>machine-translated</comment>
   </data>
   <data name="EmbedFrameTitle" xml:space="preserve">
@@ -607,7 +595,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="RemoteUnavailableProviderUnavailable" xml:space="preserve">
-    <value>La signature par lien n'est pas configurée (signature électronique) ; la signature en personne est disponible.</value>
+    <value>La signature par lien n'est pas disponible sur cette installation ; la signature en personne est disponible.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="RemoteUnavailableRevisionChanged" xml:space="preserve">

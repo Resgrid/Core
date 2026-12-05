@@ -208,28 +208,31 @@ namespace Resgrid.Tests.Localization
 			ProtocolTemplateLibrary.Sets.Select(s => s.Set.Key).Should().Contain(new[] { "law-enforcement-policy-starter", "security-post-orders-starter", "workplace-policies-starter" });
 			ProtocolTemplateLibrary.Get("law-enforcement-policy-starter").Protocols.Should().Contain(p => p.Code == "LE-101" && p.RequiresAcknowledgment);
 			ProtocolTemplateLibrary.Get("workplace-policies-starter").Protocols.Should().Contain(p => p.Code == "WP-101" && p.RequiresAcknowledgment);
+			ProtocolTemplateLibrary.Get("lifeguard-operations-starter").Protocols.Select(p => p.Code).Should().Equal("LG-101", "LG-102", "LG-103", "LG-104", "LG-105");
 
 			LmsStarterCourseCatalog.Problems.Should().BeEmpty();
 			LmsStarterCourseCatalog.Courses.Select(c => c.Key).Should().Contain(new[]
 			{
-				"workplace-onboarding", "confined-space-awareness", "lockout-tagout-awareness", "hazwoper-refresher-outline", "security-officer-orientation", "annual-policy-review"
+				"workplace-onboarding", "confined-space-awareness", "lockout-tagout-awareness", "hazwoper-refresher-outline", "security-officer-orientation", "annual-policy-review",
+				"lifeguard-inservice-refresher"
 			});
 
 			TrainingCategoryTemplateCatalog.All.Select(t => t.Key).Should().Contain(new[]
 			{
 				TrainingCategoryTemplateCatalog.WorkplaceCompliance, TrainingCategoryTemplateCatalog.IndustrialSafety, TrainingCategoryTemplateCatalog.SarTeam,
 				TrainingCategoryTemplateCatalog.LawEnforcementInService, TrainingCategoryTemplateCatalog.SecurityLicensing, TrainingCategoryTemplateCatalog.CpdHours,
-				TrainingCategoryTemplateCatalog.CanadaWorkplace, TrainingCategoryTemplateCatalog.EuWorkplace
+				TrainingCategoryTemplateCatalog.CanadaWorkplace, TrainingCategoryTemplateCatalog.EuWorkplace, TrainingCategoryTemplateCatalog.LifeguardInService
 			});
 			TrainingCategoryTemplateCatalog.All.SelectMany(t => t.Items).Select(i => i.Code).Should().OnlyHaveUniqueItems();
 			// Region and sector templates are structure only: the organization sets the hours its regulator or licensing body requires.
 			TrainingCategoryTemplateCatalog.All.Where(t => t.Kind == TrainingCategoryKinds.Custom).SelectMany(t => t.Items).Should().OnlyContain(i => i.TargetHours == null);
 
-			LmsLessonPlanStarterCatalog.All.Select(s => s.Key).Should().Contain(new[] { "evacuation-drill", "confined-space-rescue-drill", "sar-field-exercise", "scenario-de-escalation" });
-			LmsSkillTemplateCatalog.Sheets.Select(s => s.Sector).Should().Contain(new[] { "SAR", "Industrial", "Workplace", "Security" });
+			LmsLessonPlanStarterCatalog.All.Select(s => s.Key).Should().Contain(new[] { "evacuation-drill", "confined-space-rescue-drill", "sar-field-exercise", "scenario-de-escalation", "submerged-victim-search-drill" });
+			LmsSkillTemplateCatalog.Sheets.Select(s => s.Sector).Should().Contain(new[] { "SAR", "Industrial", "Workplace", "Security", "Lifeguard" });
 
 			CertificationTypeTemplateCatalog.All.Select(t => t.Code).Should().OnlyHaveUniqueItems();
 			CertificationTypeTemplateCatalog.GetByCategory(CertificationCategories.LawEnforcement).Should().NotBeEmpty();
+			CertificationTypeTemplateCatalog.GetByCategory(CertificationCategories.Aquatic).Should().NotBeEmpty();
 			CertificationTypeTemplateCatalog.Search("canada").Should().HaveCountGreaterThan(3);
 			CertificationTypeTemplateCatalog.Search("eu").Should().HaveCountGreaterThan(3);
 		}
@@ -261,6 +264,8 @@ namespace Resgrid.Tests.Localization
 			SeedSectorRecommendations.Suggested(SeedContentLocalization.StarterCourses, LmsStarterCourseCatalog.All.Select(s => s.Key), null).Should().BeEmpty();
 			SeedSectorRecommendations.IsSuggested(SeedContentLocalization.ProtocolTemplates, "security-post-orders-starter",
 				new DepartmentOperatingProfile { Archetypes = new List<string> { "security" } }).Should().BeTrue();
+			SeedSectorRecommendations.IsSuggested(SeedContentLocalization.ProtocolTemplates, "lifeguard-operations-starter",
+				new DepartmentOperatingProfile { Archetypes = new List<string> { "lifeguard" } }).Should().BeTrue();
 		}
 	}
 }

@@ -60,6 +60,7 @@ namespace Resgrid.Model
 		public const string SarTeam = "sar-team";
 		public const string LawEnforcementInService = "law-enforcement-in-service";
 		public const string SecurityLicensing = "security-licensing";
+		public const string LifeguardInService = "lifeguard-in-service";
 		public const string CpdHours = "cpd-hours";
 		public const string CanadaWorkplace = "canada-workplace";
 		public const string EuWorkplace = "eu-workplace";
@@ -205,6 +206,20 @@ namespace Resgrid.Model
 					new TrainingCategoryTemplateItem { Code = "SL-SITE", Name = "Site and post orders", Description = "Site induction and post orders read and acknowledged.", TargetPeriod = TrainingTargetPeriods.None, TargetAppliesTo = "per officer and site" },
 					new TrainingCategoryTemplateItem { Code = "SL-FIRSTAID", Name = "First aid", Description = "First aid and life-saving skills.", TargetPeriod = TrainingTargetPeriods.PerCycle, TargetAppliesTo = "per officer" },
 					new TrainingCategoryTemplateItem { Code = "SL-FORCE", Name = "Use of force and restraint", Description = "Where the law and the officer's licence allow it.", TargetPeriod = TrainingTargetPeriods.PerYear, TargetAppliesTo = "per officer authorized to use it" }
+				}
+			},
+			new TrainingCategoryTemplate
+			{
+				Key = LifeguardInService, Name = "Lifeguard in-service training", Kind = TrainingCategoryKinds.Custom,
+				Description = "The pre-season and in-service training lifeguard agencies track: physical requalification, rescue skills, medical care, rescue craft and surveillance. Set the hours and tests your certifying agency and your own standards require.",
+				Source = "Resgrid structure; hours and tests set by the agency and its certifying body",
+				Items = new List<TrainingCategoryTemplateItem>
+				{
+					new TrainingCategoryTemplateItem { Code = "LG-REQUAL", Name = "Physical requalification", Description = "Timed swim and run-swim-run tests before the season and during it.", TargetPeriod = TrainingTargetPeriods.PerYear, TargetAppliesTo = "per lifeguard" },
+					new TrainingCategoryTemplateItem { Code = "LG-RESCUE", Name = "Rescue skills", Description = "Swim, board and multiple-victim rescues, and submerged victim search.", TargetPeriod = TrainingTargetPeriods.PerYear, TargetAppliesTo = "per lifeguard" },
+					new TrainingCategoryTemplateItem { Code = "LG-MED", Name = "Medical care", Description = "CPR, AED, oxygen, first aid and spinal management.", TargetPeriod = TrainingTargetPeriods.PerYear, TargetAppliesTo = "per lifeguard" },
+					new TrainingCategoryTemplateItem { Code = "LG-CRAFT", Name = "Rescue craft and vehicles", Description = "Rescue watercraft, boat and beach vehicle operation.", TargetPeriod = TrainingTargetPeriods.PerYear, TargetAppliesTo = "per operator" },
+					new TrainingCategoryTemplateItem { Code = "LG-SURV", Name = "Surveillance and preventive actions", Description = "Scanning, zone coverage, rip current recognition and public education.", TargetPeriod = TrainingTargetPeriods.PerYear, TargetAppliesTo = "per lifeguard" }
 				}
 			},
 			new TrainingCategoryTemplate

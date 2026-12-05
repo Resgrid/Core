@@ -336,4 +336,7 @@
     <value>Allgemein</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CategoryAquatic" xml:space="preserve">
+    <value>Rettungsschwimmen und Wasser</value>
+  </data>
 </root>

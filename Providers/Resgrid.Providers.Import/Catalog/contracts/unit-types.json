@@ -111,7 +111,8 @@
           "Aliases": [
             "rescue unit",
             "heavy rescue",
-            "squad"
+            "squad",
+            "lifeguard tower"
           ]
         },
         {
@@ -185,7 +186,15 @@
           "Aliases": [
             "boat",
             "fire boat",
-            "vessel"
+            "vessel",
+            "rescue boat",
+            "rescue watercraft",
+            "rwc",
+            "personal watercraft",
+            "pwc",
+            "jet ski",
+            "irb",
+            "inflatable rescue boat"
           ]
         },
         {

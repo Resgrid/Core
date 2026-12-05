@@ -1,0 +1,610 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Умови для відвідувачів</value>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Умови для відвідувачів</value>
+  </data>
+  <data name="StaffIntro" xml:space="preserve">
+    <value>Установіть поточний стан кожної локації та публікуйте оголошення. Рівні, небезпеки, публічні примітки й оголошення бачить кожен, хто має посилання на сторінку умов для відвідувачів підрозділу.</value>
+  </data>
+  <data name="OpenPublicPage" xml:space="preserve">
+    <value>Відкрити публічну сторінку</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Налаштування</value>
+  </data>
+  <data name="NotSetUp" xml:space="preserve">
+    <value>Сторінку умов для відвідувачів ще не налаштовано.</value>
+  </data>
+  <data name="NotSetUpAdmin" xml:space="preserve">
+    <value>Налаштуйте її в розділі «Налаштування»: виберіть локації, набір рівнів і що ще показуватиме сторінка.</value>
+  </data>
+  <data name="BoardOff" xml:space="preserve">
+    <value>Публічну сторінку вимкнено: за посиланням нічого не відображається. Адміністратор підрозділу може ввімкнути її в розділі «Налаштування». Стани, які ви встановлюєте зараз, зберігаються.</value>
+  </data>
+  <data name="NoLocations" xml:space="preserve">
+    <value>На сторінці ще немає локацій. Адміністратор підрозділу вибирає їх у розділі «Налаштування».</value>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>приховано</value>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Останнє оновлення</value>
+  </data>
+  <data name="NeverUpdated" xml:space="preserve">
+    <value>Стан ще не встановлено.</value>
+  </data>
+  <data name="By" xml:space="preserve">
+    <value>автор: {0}</value>
+  </data>
+  <data name="Level" xml:space="preserve">
+    <value>Рівень</value>
+  </data>
+  <data name="NoLevel" xml:space="preserve">
+    <value>Не встановлено</value>
+  </data>
+  <data name="Hazards" xml:space="preserve">
+    <value>Небезпеки</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Публічна примітка</value>
+  </data>
+  <data name="NoteHelp" xml:space="preserve">
+    <value>Відображається для всіх. Ніколи не вказуйте імена, дані пацієнтів або будь-які відомості про виклик.</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Оновити</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>Історія</value>
+  </data>
+  <data name="Notices" xml:space="preserve">
+    <value>Оголошення</value>
+  </data>
+  <data name="NoNotices" xml:space="preserve">
+    <value>Немає чинних оголошень.</value>
+  </data>
+  <data name="PublishNotice" xml:space="preserve">
+    <value>Опублікувати оголошення</value>
+  </data>
+  <data name="NoticeSeverity" xml:space="preserve">
+    <value>Важливість</value>
+  </data>
+  <data name="NoticeTitle" xml:space="preserve">
+    <value>Заголовок</value>
+  </data>
+  <data name="NoticeBody" xml:space="preserve">
+    <value>Подробиці</value>
+  </data>
+  <data name="NoticeLocation" xml:space="preserve">
+    <value>Локація</value>
+  </data>
+  <data name="NoticeWhen" xml:space="preserve">
+    <value>Період показу</value>
+  </data>
+  <data name="WholePage" xml:space="preserve">
+    <value>Уся сторінка</value>
+  </data>
+  <data name="NoticeStarts" xml:space="preserve">
+    <value>Початок</value>
+  </data>
+  <data name="NoticeStartsHelp" xml:space="preserve">
+    <value>Порожнє поле: зараз.</value>
+  </data>
+  <data name="NoticeExpires" xml:space="preserve">
+    <value>Закінчення</value>
+  </data>
+  <data name="NoticeExpiresHelp" xml:space="preserve">
+    <value>Порожнє поле: до видалення.</value>
+  </data>
+  <data name="NoExpiry" xml:space="preserve">
+    <value>до видалення</value>
+  </data>
+  <data name="Scheduled" xml:space="preserve">
+    <value>заплановано</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="Until" xml:space="preserve">
+    <value>До {0}</value>
+  </data>
+  <data name="ConditionSaved" xml:space="preserve">
+    <value>Стан оновлено. Публічна сторінка покаже його протягом хвилини.</value>
+  </data>
+  <data name="NoticePublished" xml:space="preserve">
+    <value>Оголошення опубліковано.</value>
+  </data>
+  <data name="NoticeRemoved" xml:space="preserve">
+    <value>Оголошення видалено.</value>
+  </data>
+  <data name="StaffingLifeguardOn" xml:space="preserve">
+    <value>Рятувальник на посту</value>
+  </data>
+  <data name="StaffingLifeguardOff" xml:space="preserve">
+    <value>Рятувальника на посту немає</value>
+  </data>
+  <data name="StaffingStaffedOn" xml:space="preserve">
+    <value>Персонал на місці</value>
+  </data>
+  <data name="StaffingStaffedOff" xml:space="preserve">
+    <value>Персоналу немає</value>
+  </data>
+  <data name="StaffingCount" xml:space="preserve">
+    <value>Зайнято постів: {0} з {1}</value>
+  </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>Історія стану</value>
+  </data>
+  <data name="Changed" xml:space="preserve">
+    <value>Змінено</value>
+  </data>
+  <data name="ChangedBy" xml:space="preserve">
+    <value>Ким</value>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Змін ще немає.</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Налаштування умов для відвідувачів</value>
+  </data>
+  <data name="PageSettings" xml:space="preserve">
+    <value>Публічна сторінка</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Публічну сторінку ввімкнено</value>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>Вимкнено: за посиланням нічого не відображається (просто «не знайдено»). Увімкнено: кожен, хто має посилання, бачить наведені нижче локації, їхній стан та оголошення.</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Заголовок</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Вступ</value>
+  </data>
+  <data name="IntroHelp" xml:space="preserve">
+    <value>Короткий текст угорі сторінки, наприклад години чергування рятувальників.</value>
+  </data>
+  <data name="LevelSet" xml:space="preserve">
+    <value>Набір рівнів</value>
+  </data>
+  <data name="LevelSetHelp" xml:space="preserve">
+    <value>Рівні, з яких персонал вибирає для кожної локації. Зміна набору скидає рівні, яких немає в новому наборі.</value>
+  </data>
+  <data name="LevelSet.beach-flags" xml:space="preserve">
+    <value>Пляжні попереджувальні прапори (зелений, жовтий, червоний, подвійний червоний)</value>
+  </data>
+  <data name="LevelSet.open-caution-closed" xml:space="preserve">
+    <value>Відкрито, обережно, закрито</value>
+  </data>
+  <data name="LevelSet.none" xml:space="preserve">
+    <value>Без рівня (лише небезпеки та примітки)</value>
+  </data>
+  <data name="Staffing" xml:space="preserve">
+    <value>Наявність персоналу</value>
+  </data>
+  <data name="StaffingWording" xml:space="preserve">
+    <value>Показувати наявність персоналу як</value>
+  </data>
+  <data name="StaffingWording.Hidden" xml:space="preserve">
+    <value>Не показувати наявність персоналу</value>
+  </data>
+  <data name="StaffingWording.Lifeguard" xml:space="preserve">
+    <value>Рятувальник на посту / Рятувальника на посту немає</value>
+  </data>
+  <data name="StaffingWording.Staffed" xml:space="preserve">
+    <value>Персонал на місці / Персоналу немає</value>
+  </data>
+  <data name="StaffingUnitTypes" xml:space="preserve">
+    <value>Типи одиниць, що враховуються</value>
+  </data>
+  <data name="StaffingUnitTypesHelp" xml:space="preserve">
+    <value>По одному в рядку. Порожнє поле: враховуються всі одиниці станції локації. Одиниця вважається на чергуванні, поки її поточний статус означає «доступна» або «задіяна» (для вежі: «Під охороною», «Реагує», «У воді» або «Купання заборонено»).</value>
+  </data>
+  <data name="UnitTypesInUse" xml:space="preserve">
+    <value>Типи одиниць, що використовуються:</value>
+  </data>
+  <data name="StaffingMaxAge" xml:space="preserve">
+    <value>Статус дійсний протягом (годин)</value>
+  </data>
+  <data name="StaffingMaxAgeHelp" xml:space="preserve">
+    <value>Старіший статус вважається відсутністю чергування, тож вежа, яку залишили на ніч зі статусом «Під охороною», показується як без персоналу.</value>
+  </data>
+  <data name="WeatherAlerts" xml:space="preserve">
+    <value>Попередження про погоду</value>
+  </data>
+  <data name="WeatherAlertMode" xml:space="preserve">
+    <value>Показувати попередження про погоду підрозділу</value>
+  </data>
+  <data name="WeatherAlertMode.Off" xml:space="preserve">
+    <value>Не показувати</value>
+  </data>
+  <data name="WeatherAlertMode.SevereAndExtreme" xml:space="preserve">
+    <value>Лише серйозні та екстремальні</value>
+  </data>
+  <data name="WeatherAlertMode.All" xml:space="preserve">
+    <value>Усі рівні</value>
+  </data>
+  <data name="WeatherAlertEvents" xml:space="preserve">
+    <value>Події попереджень для показу</value>
+  </data>
+  <data name="WeatherAlertEventsHelp" xml:space="preserve">
+    <value>По одній у рядку, точно як у виданому попередженні (наприклад, Rip Current Statement). Порожнє поле: усі події. Попередження надходять із джерел попереджень про погоду підрозділу.</value>
+  </data>
+  <data name="Embedding" xml:space="preserve">
+    <value>Вбудовування</value>
+  </data>
+  <data name="EmbedEnabled" xml:space="preserve">
+    <value>Дозволити вбудовування на інших вебсайтах</value>
+  </data>
+  <data name="EmbedHelp" xml:space="preserve">
+    <value>Дозволяє вебсайту підрозділу або міста показувати сторінку в iframe.</value>
+  </data>
+  <data name="EmbedOrigins" xml:space="preserve">
+    <value>Вебсайти, яким дозволено вбудовування</value>
+  </data>
+  <data name="EmbedOriginsHelp" xml:space="preserve">
+    <value>Джерела https, по одному в рядку (наприклад, https://www.city.gov), не більше 10. Порожнє поле: будь-який сайт https.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>Посилання</value>
+  </data>
+  <data name="PublicLink" xml:space="preserve">
+    <value>Публічна сторінка</value>
+  </data>
+  <data name="LinkOff" xml:space="preserve">
+    <value>Сторінку вимкнено, тому за цим посиланням поки нічого не відображається.</value>
+  </data>
+  <data name="LinkAfterSave" xml:space="preserve">
+    <value>Посилання з’явиться після збереження налаштувань.</value>
+  </data>
+  <data name="EmbedCode" xml:space="preserve">
+    <value>Код для вбудовування</value>
+  </data>
+  <data name="Feed" xml:space="preserve">
+    <value>Канал JSON</value>
+  </data>
+  <data name="FeedHelp" xml:space="preserve">
+    <value>Ті самі дані у форматі JSON для власного вебсайту або застосунків підрозділу (час в UTC).</value>
+  </data>
+  <data name="ReplaceLink" xml:space="preserve">
+    <value>Замінити посилання</value>
+  </data>
+  <data name="ReplaceLinkHelp" xml:space="preserve">
+    <value>Надає сторінці нову адресу. Стара перестане працювати протягом хвилини; оновіть усі вебсайти, що посилаються на неї або вбудовують її.</value>
+  </data>
+  <data name="Locations" xml:space="preserve">
+    <value>Локації</value>
+  </data>
+  <data name="LocationsAfterSave" xml:space="preserve">
+    <value>Виберіть локації після збереження налаштувань.</value>
+  </data>
+  <data name="NoStations" xml:space="preserve">
+    <value>У підрозділі немає станцій. Додайте їх у розділі «Станції та групи».</value>
+  </data>
+  <data name="LocationsHelp" xml:space="preserve">
+    <value>Позначте станції для показу, за потреби задайте їм публічну назву та встановіть порядок. Станція, яку прибрали зі сторінки, зберігає історію стану.</value>
+  </data>
+  <data name="Include" xml:space="preserve">
+    <value>Показувати</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Станція</value>
+  </data>
+  <data name="PublicName" xml:space="preserve">
+    <value>Публічна назва</value>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Порядок</value>
+  </data>
+  <data name="SaveLocations" xml:space="preserve">
+    <value>Зберегти локації</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Налаштування збережено.</value>
+  </data>
+  <data name="LocationsSaved" xml:space="preserve">
+    <value>Локації збережено.</value>
+  </data>
+  <data name="LinkReplaced" xml:space="preserve">
+    <value>Сторінка отримала нове посилання.</value>
+  </data>
+  <data name="NotAuthorized" xml:space="preserve">
+    <value>У вас немає дозволу на цю дію.</value>
+  </data>
+  <data name="NotAvailable" xml:space="preserve">
+    <value>Сторінка умов для відвідувачів недоступна для цього підрозділу.</value>
+  </data>
+  <data name="InvalidInput" xml:space="preserve">
+    <value>Деякі значення недійсні.</value>
+  </data>
+  <data name="InvalidLevelSet" xml:space="preserve">
+    <value>Виберіть набір рівнів.</value>
+  </data>
+  <data name="InvalidStaffingAge" xml:space="preserve">
+    <value>Виберіть значення від 1 до 72 годин.</value>
+  </data>
+  <data name="InvalidEmbedOrigins" xml:space="preserve">
+    <value>Кожен вебсайт для вбудовування має бути джерелом https, наприклад https://www.example.org (не більше 10).</value>
+  </data>
+  <data name="TooManyWeatherEvents" xml:space="preserve">
+    <value>Список подій попереджень задовгий.</value>
+  </data>
+  <data name="TooManyUnitTypes" xml:space="preserve">
+    <value>Список типів одиниць задовгий.</value>
+  </data>
+  <data name="TooManyLocations" xml:space="preserve">
+    <value>На сторінці може бути не більше 100 локацій.</value>
+  </data>
+  <data name="LocationNotFound" xml:space="preserve">
+    <value>Цієї локації вже немає на сторінці.</value>
+  </data>
+  <data name="InvalidLevel" xml:space="preserve">
+    <value>Виберіть рівень зі списку.</value>
+  </data>
+  <data name="NoticeTitleRequired" xml:space="preserve">
+    <value>Оголошення повинно мати заголовок.</value>
+  </data>
+  <data name="NoticeExpiresBeforeStart" xml:space="preserve">
+    <value>Оголошення має закінчуватися після свого початку.</value>
+  </data>
+  <data name="NoticeTooFar" xml:space="preserve">
+    <value>Оголошення може діяти не довше одного року.</value>
+  </data>
+  <data name="TooManyNotices" xml:space="preserve">
+    <value>Одночасно чинними може бути не більше 50 оголошень.</value>
+  </data>
+  <data name="NoticeNotFound" xml:space="preserve">
+    <value>Цього оголошення вже немає на сторінці.</value>
+  </data>
+  <data name="PublicPageTitle" xml:space="preserve">
+    <value>Умови</value>
+  </data>
+  <data name="PublicNotices" xml:space="preserve">
+    <value>Оголошення</value>
+  </data>
+  <data name="PublicWeatherAlerts" xml:space="preserve">
+    <value>Попередження про погоду</value>
+  </data>
+  <data name="PublicNoLocations" xml:space="preserve">
+    <value>Ще не опубліковано жодної локації.</value>
+  </data>
+  <data name="PublicNotSet" xml:space="preserve">
+    <value>Немає актуальної інформації</value>
+  </data>
+  <data name="PublicUpdated" xml:space="preserve">
+    <value>Оновлено {0}</value>
+  </data>
+  <data name="PublicAutoRefresh" xml:space="preserve">
+    <value>Ця сторінка оновлюється автоматично щохвилини.</value>
+  </data>
+  <data name="PublicFooter" xml:space="preserve">
+    <value>Опубліковано: {0}. У надзвичайній ситуації телефонуйте на місцевий номер екстреної допомоги.</value>
+  </data>
+  <data name="Level.beach-flags.green" xml:space="preserve">
+    <value>Зелений прапор</value>
+  </data>
+  <data name="LevelMeaning.beach-flags.green" xml:space="preserve">
+    <value>Низька небезпека. Спокійні умови; купайтеся обережно.</value>
+  </data>
+  <data name="Level.beach-flags.yellow" xml:space="preserve">
+    <value>Жовтий прапор</value>
+  </data>
+  <data name="LevelMeaning.beach-flags.yellow" xml:space="preserve">
+    <value>Середня небезпека. Помірний прибій та/або течії.</value>
+  </data>
+  <data name="Level.beach-flags.red" xml:space="preserve">
+    <value>Червоний прапор</value>
+  </data>
+  <data name="LevelMeaning.beach-flags.red" xml:space="preserve">
+    <value>Висока небезпека. Сильний прибій та/або сильні течії.</value>
+  </data>
+  <data name="Level.beach-flags.double-red" xml:space="preserve">
+    <value>Подвійний червоний прапор</value>
+  </data>
+  <data name="LevelMeaning.beach-flags.double-red" xml:space="preserve">
+    <value>Вхід у воду для відвідувачів заборонено.</value>
+  </data>
+  <data name="Level.open-caution-closed.open" xml:space="preserve">
+    <value>Відкрито</value>
+  </data>
+  <data name="LevelMeaning.open-caution-closed.open" xml:space="preserve">
+    <value>Працює у звичайному режимі.</value>
+  </data>
+  <data name="Level.open-caution-closed.caution" xml:space="preserve">
+    <value>Обережно</value>
+  </data>
+  <data name="LevelMeaning.open-caution-closed.caution" xml:space="preserve">
+    <value>Відкрито, але є небезпеки. Будьте особливо уважні.</value>
+  </data>
+  <data name="Level.open-caution-closed.closed" xml:space="preserve">
+    <value>Закрито</value>
+  </data>
+  <data name="LevelMeaning.open-caution-closed.closed" xml:space="preserve">
+    <value>Закрито для відвідувачів.</value>
+  </data>
+  <data name="Hazard.rip-currents" xml:space="preserve">
+    <value>Розривні течії</value>
+  </data>
+  <data name="Hazard.high-surf" xml:space="preserve">
+    <value>Сильний прибій</value>
+  </data>
+  <data name="Hazard.shorebreak" xml:space="preserve">
+    <value>Береговий прибій</value>
+  </data>
+  <data name="Hazard.strong-winds" xml:space="preserve">
+    <value>Сильний вітер</value>
+  </data>
+  <data name="Hazard.lightning" xml:space="preserve">
+    <value>Блискавки</value>
+  </data>
+  <data name="Hazard.dangerous-marine-life" xml:space="preserve">
+    <value>Небезпечні морські тварини</value>
+  </data>
+  <data name="Hazard.shark-sighting" xml:space="preserve">
+    <value>Помічено акулу</value>
+  </data>
+  <data name="Hazard.water-quality" xml:space="preserve">
+    <value>Попередження щодо якості води</value>
+  </data>
+  <data name="Hazard.cold-water" xml:space="preserve">
+    <value>Холодна вода</value>
+  </data>
+  <data name="Hazard.heat" xml:space="preserve">
+    <value>Сильна спека</value>
+  </data>
+  <data name="Hazard.poor-visibility" xml:space="preserve">
+    <value>Погана видимість</value>
+  </data>
+  <data name="Hazard.debris" xml:space="preserve">
+    <value>Сміття та уламки у воді</value>
+  </data>
+  <data name="Hazard.flooding" xml:space="preserve">
+    <value>Підтоплення</value>
+  </data>
+  <data name="Hazard.air-quality" xml:space="preserve">
+    <value>Погана якість повітря</value>
+  </data>
+  <data name="Hazard.ice" xml:space="preserve">
+    <value>Лід</value>
+  </data>
+  <data name="Severity.Information" xml:space="preserve">
+    <value>Інформація</value>
+  </data>
+  <data name="Severity.Advisory" xml:space="preserve">
+    <value>Рекомендація</value>
+  </data>
+  <data name="Severity.Warning" xml:space="preserve">
+    <value>Попередження</value>
+  </data>
+  <data name="Severity.Closure" xml:space="preserve">
+    <value>Закриття</value>
+  </data>
+  <data name="WeatherSeverity.Extreme" xml:space="preserve">
+    <value>Екстремальна</value>
+  </data>
+  <data name="WeatherSeverity.Severe" xml:space="preserve">
+    <value>Серйозна</value>
+  </data>
+  <data name="WeatherSeverity.Moderate" xml:space="preserve">
+    <value>Помірна</value>
+  </data>
+  <data name="WeatherSeverity.Minor" xml:space="preserve">
+    <value>Незначна</value>
+  </data>
+  <data name="WeatherSeverity.Unknown" xml:space="preserve">
+    <value>Сповіщення</value>
+  </data>
+  <data name="MarineConditions" xml:space="preserve">
+    <value>Морські умови</value>
+  </data>
+  <data name="ShowMarineConditions" xml:space="preserve">
+    <value>Показувати морські умови для кожної локації</value>
+  </data>
+  <data name="ShowMarineConditionsHelp" xml:space="preserve">
+    <value>Температура води, прибій, хвилі, найближчі припливи й відпливи та ризик розривних течій від NOAA для локацій, станція яких має джерела морських даних.</value>
+  </data>
+  <data name="MarineSourcesLink" xml:space="preserve">
+    <value>Налаштувати джерела морських даних</value>
+  </data>
+  <data name="MarineRipCurrentRisk" xml:space="preserve">
+    <value>Ризик розривних течій</value>
+  </data>
+  <data name="MarineRisk.low" xml:space="preserve">
+    <value>Низький</value>
+  </data>
+  <data name="MarineRisk.moderate" xml:space="preserve">
+    <value>Помірний</value>
+  </data>
+  <data name="MarineRisk.high" xml:space="preserve">
+    <value>Високий</value>
+  </data>
+  <data name="MarineWaterTemperature" xml:space="preserve">
+    <value>Температура води</value>
+  </data>
+  <data name="MarineSurf" xml:space="preserve">
+    <value>Прибій</value>
+  </data>
+  <data name="MarineWaves" xml:space="preserve">
+    <value>Хвилі у відкритому морі</value>
+  </data>
+  <data name="MarineWavePeriod" xml:space="preserve">
+    <value>період {0:0} s</value>
+  </data>
+  <data name="MarineHighTide" xml:space="preserve">
+    <value>Приплив</value>
+  </data>
+  <data name="MarineLowTide" xml:space="preserve">
+    <value>Відплив</value>
+  </data>
+  <data name="MarineSource" xml:space="preserve">
+    <value>Морські дані: NOAA та Національна метеорологічна служба США</value>
+  </data>
+  <data name="MarineObserved" xml:space="preserve">
+    <value>виміряно {0}</value>
+  </data>
+</root>

@@ -117,7 +117,7 @@ namespace Resgrid.Tests.Services
 			RunCardTemplateCatalog.All.Select(t => t.Category).Distinct().Should().Contain(new[]
 			{
 				"Fire Departments", "EMS", "Law Enforcement", "Search and Rescue", "Emergency Management", "Disaster Response",
-				"Security Companies", "Event Medical / Security", "Industrial Response", "Delivery Companies", "General"
+				"Security Companies", "Event Medical / Security", "Industrial Response", "Delivery Companies", "General", "Lifeguard and Aquatic Safety"
 			});
 			RunCardTemplateCatalog.GetById("FIRE-STRUCTURE-FIRST-ALARM").Should().NotBeNull();
 			RunCardTemplateCatalog.Search("cardiac").Should().Contain(t => t.Id == "ems-cardiac-arrest-all-call");

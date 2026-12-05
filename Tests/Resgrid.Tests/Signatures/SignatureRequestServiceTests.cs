@@ -185,8 +185,9 @@ namespace Resgrid.Tests.Signatures
 			_provider.Setup(x => x.DownloadCompletedPdfAsync(It.IsAny<string>(), It.IsAny<ESignEnvelope>(), It.IsAny<CancellationToken>())).ReturnsAsync(Encoding.ASCII.GetBytes("%PDF-1.7 completed"));
 
 			_accounts = new Mock<IESignAccountService>();
-			_accounts.Setup(x => x.GetAsync(Dept)).ReturnsAsync(new ESignProviderAccount { DepartmentId = Dept, IsActive = true, ApiTokenEncrypted = "enc" });
-			_accounts.Setup(x => x.GetApiTokenAsync(Dept)).ReturnsAsync("api_token");
+			_accounts.Setup(x => x.GetSourceAsync(Dept)).ReturnsAsync(ESignCredentialSources.Platform);
+			_accounts.Setup(x => x.ResolveForNewRequestAsync(Dept)).ReturnsAsync("api_token");
+			_accounts.Setup(x => x.GetApiTokenForRequestAsync(It.Is<SignatureRequestRecord>(r => r.DepartmentId == Dept))).ReturnsAsync("api_token");
 
 			_businessOps = new Mock<IBusinessOperationsAccessService>();
 			_businessOps.Setup(x => x.HasActiveAddonAsync(Dept)).ReturnsAsync(true);
@@ -263,14 +264,21 @@ namespace Resgrid.Tests.Signatures
 		}
 
 		[Test]
-		public async Task Without_the_platform_or_the_department_token_remote_signing_is_unavailable()
+		public async Task Without_the_platform_or_a_token_for_the_department_remote_signing_is_unavailable()
 		{
 			_provider.SetupGet(x => x.IsAvailable).Returns(false);
 			(await _service.CheckRemoteAsync(Dept, SignatureSubjectKinds.TimeReport)).Should().Be(SignatureRequestRefusals.ProviderUnavailable);
 
 			_provider.SetupGet(x => x.IsAvailable).Returns(true);
-			_accounts.Setup(x => x.GetAsync(Dept)).ReturnsAsync((ESignProviderAccount)null);
+			_accounts.Setup(x => x.GetSourceAsync(Dept)).ReturnsAsync(ESignCredentialSources.None);
 			(await _service.CheckRemoteAsync(Dept, SignatureSubjectKinds.TimeReport)).Should().Be(SignatureRequestRefusals.ProviderUnavailable);
+		}
+
+		[Test]
+		public async Task The_shared_team_makes_remote_signing_available()
+		{
+			_accounts.Setup(x => x.GetSourceAsync(Dept)).ReturnsAsync(ESignCredentialSources.Platform);
+			(await _service.CheckRemoteAsync(Dept, SignatureSubjectKinds.TimeReport)).Should().Be(SignatureRequestRefusals.None);
 		}
 
 		[Test]
@@ -298,6 +306,41 @@ namespace Resgrid.Tests.Signatures
 			result.Signer.LinkTokenHash.Should().Be(SignatureTokens.Hash(result.LinkToken), "only the link token's hash is stored");
 			_mail.Single().Body.Should().Contain("https://resgrid.test/Sign/" + result.LinkToken);
 			_mail.Single().Body.Should().NotContain("recipient-secret-token", "the platform's token never goes in the message");
+		}
+
+		[Test]
+		public async Task A_request_from_before_the_shared_team_is_reconciled_with_its_departments_token()
+		{
+			_accounts.Setup(x => x.GetApiTokenForRequestAsync(It.Is<SignatureRequestRecord>(r => r.ESignProviderAccountId == 7))).ReturnsAsync("dept_token");
+
+			var result = await RemoteAsync();
+			// As M0438 left an envelope the department's own team created: later calls ask that team, not the shared one.
+			result.Request.ESignProviderAccountId = 7;
+			await _service.ReconcileAsync(Dept, result.Request.SignatureRequestId);
+
+			_provider.Verify(x => x.GetEnvelopeAsync("dept_token", "envelope_1", It.IsAny<CancellationToken>()), Times.Once());
+			_provider.Verify(x => x.GetEnvelopeAsync("api_token", It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never());
+		}
+
+		[Test]
+		public async Task A_request_made_with_the_shared_team_pins_nothing()
+		{
+			var result = await RemoteAsync();
+
+			result.Request.ESignProviderAccountId.Should().BeNull("null is the installation's shared platform token");
+			_provider.Verify(x => x.CreateEnvelopeAsync("api_token", It.IsAny<ESignEnvelopeRequest>(), It.IsAny<CancellationToken>()), Times.Once());
+		}
+
+		[Test]
+		public async Task Without_a_token_for_the_department_the_remote_request_is_voided()
+		{
+			_accounts.Setup(x => x.ResolveForNewRequestAsync(Dept)).ReturnsAsync((string)null);
+
+			var result = await RemoteAsync();
+
+			result.Refusal.Should().Be(SignatureRequestRefusals.ProviderFailed);
+			result.Request.Status.Should().Be((int)SignatureRequestStatuses.Voided);
+			_provider.Verify(x => x.CreateEnvelopeAsync(It.IsAny<string>(), It.IsAny<ESignEnvelopeRequest>(), It.IsAny<CancellationToken>()), Times.Never());
 		}
 
 		[Test]

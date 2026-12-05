@@ -31,6 +31,7 @@ namespace Resgrid.Tests.Web.User
 		private Mock<ICustomStateService> _customStates;
 		private Mock<IDepartmentsService> _departments;
 		private Mock<IUsersService> _users;
+		private Mock<IUslaStatisticsService> _usla;
 		private ProfileController _controller;
 		private IHttpContextAccessor _previousAccessor;
 
@@ -54,6 +55,7 @@ namespace Resgrid.Tests.Web.User
 			_customStates = new Mock<ICustomStateService>();
 			_departments = new Mock<IDepartmentsService>();
 			_users = new Mock<IUsersService>();
+			_usla = new Mock<IUslaStatisticsService>();
 			_controller = new ProfileController(
 				departmentsService: _departments.Object, usersService: _users.Object, authorizationService: _authorization.Object,
 				userProfileService: null, scheduledTasksService: _tasks.Object, certificationService: null,
@@ -63,7 +65,8 @@ namespace Resgrid.Tests.Web.User
 				externalIdentityLinkService: null, userSessionService: null, systemAuditsService: null,
 				departmentGroupsService: null, departmentSettingsService: null, passwordRecoveryService: null,
 				eventAggregator: null, protectedReadService: null, businessOperationsAccess: Mock.Of<IBusinessOperationsAccessService>(),
-				limitsService: null, profileLocalizer: null, mfaPolicyService: null, mfaEvidenceService: null, ssoBroker: null, ssoReturnTargets: null)
+				limitsService: null, profileLocalizer: null, mfaPolicyService: null, mfaEvidenceService: null, ssoBroker: null, ssoReturnTargets: null,
+				uslaStatistics: _usla.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = http }
 			};
@@ -328,6 +331,72 @@ namespace Resgrid.Tests.Web.User
 			saved.TaskType.Should().Be((int)TaskTypes.UserStaffingLevel);
 			saved.Time.Should().Be("08:00");
 			saved.Data.Should().Be("3");
+		}
+
+		private static readonly string Usla = ((int)ReportTypes.UslaAnnualStatistics).ToString();
+
+		private static string UslaUnavailable() => Resgrid.Services.Records.UslaStatisticsService.Localized("UslaScheduleUnavailable", null, System.Globalization.CultureInfo.CurrentUICulture);
+
+		[Test]
+		public async Task Usla_is_offered_in_the_picker_only_to_members_who_can_receive_it()
+		{
+			_usla.Setup(u => u.CanReceiveScheduledAsync(DepartmentId, UserId)).ReturnsAsync(false);
+			var hidden = (await _controller.AddNewScheduledReport()).Should().BeOfType<ViewResult>().Which.Model.Should().BeOfType<NewScheduledReportView>().Which;
+			hidden.ReportTypes.Select(i => i.Value).Should().NotContain(Usla, "a member who cannot run and export Record reports would never be sent it");
+
+			_usla.Setup(u => u.CanReceiveScheduledAsync(DepartmentId, UserId)).ReturnsAsync(true);
+			var offered = (await _controller.AddNewScheduledReport()).Should().BeOfType<ViewResult>().Which.Model.Should().BeOfType<NewScheduledReportView>().Which;
+			offered.ReportTypes.Select(i => i.Value).Should().Contain(Usla);
+		}
+
+		[Test]
+		public async Task Creating_a_usla_schedule_the_member_cannot_receive_explains_why_and_saves_nothing()
+		{
+			_usla.Setup(u => u.CanReceiveScheduledAsync(DepartmentId, UserId)).ReturnsAsync(false);
+			var model = new NewScheduledReportView { ReportType = ReportTypes.UslaAnnualStatistics, Time = "08:00", Monday = true };
+
+			(await _controller.AddNewScheduledReport(model, CancellationToken.None)).Should().BeOfType<ViewResult>().Which.Model.Should().BeSameAs(model);
+
+			model.ReportTypes.Should().Contain(i => i.Value == Usla && i.Selected);
+			_controller.ModelState[""].Errors.Select(e => e.ErrorMessage).Should().Equal(UslaUnavailable());
+			VerifyNoMutation();
+		}
+
+		[Test]
+		public async Task Editing_a_usla_schedule_the_member_cannot_receive_explains_why_and_keeps_the_selection()
+		{
+			_usla.Setup(u => u.CanReceiveScheduledAsync(DepartmentId, UserId)).ReturnsAsync(false);
+			var schedule = OwnedReport(); schedule.Data = Usla; schedule.ScheduleType = (int)ScheduleTypes.Weekly; schedule.Time = "07:00"; schedule.Monday = true;
+			_tasks.Setup(s => s.GetScheduledTaskByIdAsync(ScheduleId)).ReturnsAsync(schedule);
+
+			var form = (await _controller.EditScheduledReport(ScheduleId)).Should().BeOfType<ViewResult>().Which.Model.Should().BeOfType<EditScheduledReportView>().Which;
+			form.ReportType.Should().Be(ReportTypes.UslaAnnualStatistics, "the form must not swap the report type silently");
+			form.ReportTypes.Should().Contain(i => i.Value == Usla && i.Selected);
+			_controller.ModelState[""].Errors.Select(e => e.ErrorMessage).Should().Equal(UslaUnavailable());
+
+			_controller.ModelState.Clear();
+			var post = new EditScheduledReportView { ScheduleId = ScheduleId, ReportType = ReportTypes.UslaAnnualStatistics, Time = "08:00", Monday = true };
+			(await _controller.EditScheduledReport(post, CancellationToken.None)).Should().BeOfType<ViewResult>("a bare 404 would not say why")
+				.Which.Model.Should().BeSameAs(post);
+			post.ReportTypes.Should().Contain(i => i.Value == Usla && i.Selected);
+			_controller.ModelState[""].Errors.Select(e => e.ErrorMessage).Should().Equal(UslaUnavailable());
+			VerifyNoMutation();
+		}
+
+		[Test]
+		public async Task Reactivating_a_usla_schedule_needs_the_same_eligibility_as_creating_one()
+		{
+			var schedule = OwnedReport(); schedule.Data = Usla; schedule.Active = false;
+			_tasks.Setup(s => s.GetScheduledTaskByIdAsync(ScheduleId)).ReturnsAsync(schedule);
+			_usla.Setup(u => u.CanReceiveScheduledAsync(DepartmentId, UserId)).ReturnsAsync(false);
+
+			(await _controller.ActivateScheduledReport(ScheduleId, CancellationToken.None)).Should().BeOfType<NotFoundResult>();
+			VerifyNoMutation();
+
+			_usla.Setup(u => u.CanReceiveScheduledAsync(DepartmentId, UserId)).ReturnsAsync(true);
+			ExpectMutation(nameof(ProfileController.ActivateScheduledReport), schedule, CancellationToken.None);
+			(await _controller.ActivateScheduledReport(ScheduleId, CancellationToken.None)).Should().BeOfType<EmptyResult>();
+			_tasks.Verify(s => s.EnableScheduledTaskByIdAsync(ScheduleId, CancellationToken.None), Times.Once);
 		}
 
 		private const string EditStaffingGet = "EditStaffingSchedule(GET)";

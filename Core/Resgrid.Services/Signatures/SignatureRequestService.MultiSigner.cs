@@ -141,7 +141,8 @@ namespace Resgrid.Services.Signatures
 			{
 				try
 				{
-					var token = await _accounts.GetApiTokenAsync(input.DepartmentId);
+					// The installation's shared team (plan §22.3 as amended 2026-12-05); a new request pins no account.
+					var token = await _accounts.ResolveForNewRequestAsync(input.DepartmentId) ?? throw new InvalidOperationException("esign_account_not_configured");
 					var pdf = RenderSigningInput(info, request, input.Culture, out var signaturePage);
 					var remoteSigners = signers.Where(s => !s.IsMember).ToList();
 					var envelope = await _provider.CreateEnvelopeAsync(token, new ESignEnvelopeRequest
@@ -594,7 +595,7 @@ namespace Resgrid.Services.Signatures
 				{
 					try
 					{
-						var token = await _accounts.GetApiTokenAsync(request.DepartmentId);
+						var token = await _accounts.GetApiTokenForRequestAsync(request);
 						var envelope = string.IsNullOrWhiteSpace(token) ? null : await _provider.GetEnvelopeAsync(token, request.ProviderEnvelopeId, cancellationToken);
 						if (envelope?.Completed == true)
 							providerCompleted = await StoreProviderDocumentsAsync(request, token, envelope, cancellationToken);

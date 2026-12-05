@@ -2366,4 +2366,418 @@
     <value>Nessuna firma del partner</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="UslaTitle" xml:space="preserve">
+    <value>Statistiche annuali USLA</value>
+  </data>
+  <data name="UslaIntro" xml:space="preserve">
+    <value>Totali dei registri giornalieri di attività di torrette e spiagge finalizzati e datati nell'anno, nelle categorie delle statistiche nazionali di salvataggio della United States Lifesaving Association. Inseriteli nel sistema di rendicontazione della USLA o inviateli alla vostra sezione.</value>
+  </data>
+  <data name="UslaYear" xml:space="preserve">
+    <value>Anno</value>
+  </data>
+  <data name="UslaShow" xml:space="preserve">
+    <value>Mostra</value>
+  </data>
+  <data name="UslaYearToDate" xml:space="preserve">
+    <value>Da inizio anno, fino al {0}</value>
+  </data>
+  <data name="UslaFullYear" xml:space="preserve">
+    <value>Dal 1° gennaio al 31 dicembre {0}</value>
+  </data>
+  <data name="UslaLogsCounted" xml:space="preserve">
+    <value>{0} registri giornalieri conteggiati</value>
+  </data>
+  <data name="UslaCategory" xml:space="preserve">
+    <value>Categoria USLA</value>
+  </data>
+  <data name="UslaFieldLabel" xml:space="preserve">
+    <value>Campo</value>
+  </data>
+  <data name="UslaTotal" xml:space="preserve">
+    <value>Totale</value>
+  </data>
+  <data name="UslaFromReports" xml:space="preserve">
+    <value>Rapporti singoli</value>
+  </data>
+  <data name="UslaFromReportsHelp" xml:space="preserve">
+    <value>Conteggiati dai rapporti di salvataggio in acqua, soccorso sanitario, persone smarrite e ritrovate, soccorso a imbarcazioni e annegamenti dello stesso periodo. Servono come verifica e non vengono sommati ai totali; una differenza di solito indica che manca un rapporto o una voce del registro.</value>
+  </data>
+  <data name="UslaByBeach" xml:space="preserve">
+    <value>Per spiaggia / postazione</value>
+  </data>
+  <data name="UslaBeach" xml:space="preserve">
+    <value>Spiaggia / postazione</value>
+  </data>
+  <data name="UslaDailyLogs" xml:space="preserve">
+    <value>Registri giornalieri conteggiati</value>
+  </data>
+  <data name="UslaNoBeach" xml:space="preserve">
+    <value>(nessuna spiaggia)</value>
+  </data>
+  <data name="UslaNoDefinition" xml:space="preserve">
+    <value>Non è configurata alcuna definizione di registro giornaliero dal pacchetto Salvataggio e sicurezza in acqua. Createne una dal pacchetto nelle definizioni di Records per raccogliere i conteggi.</value>
+  </data>
+  <data name="UslaDraftsExcluded" xml:space="preserve">
+    <value>{0} registri giornalieri di questo periodo non sono finalizzati e non vengono conteggiati.</value>
+  </data>
+  <data name="UslaGroupScoped" xml:space="preserve">
+    <value>Vedete solo le postazioni coperte dal vostro ruolo, quindi questi totali potrebbero essere incompleti.</value>
+  </data>
+  <data name="UslaTruncated" xml:space="preserve">
+    <value>Il rapporto si è fermato dopo {0} record; alcuni record non sono conteggiati.</value>
+  </data>
+  <data name="UslaMissingField" xml:space="preserve">
+    <value>La definizione {0} non ha il campo {1}, quindi quella categoria non ne conteggia nulla.</value>
+  </data>
+  <data name="UslaMissingFieldVersions" xml:space="preserve">
+    <value>La definizione {0} non ha il campo {1} in queste versioni: {2}. I registri di queste versioni non conteggiano nulla per quella categoria.</value>
+  </data>
+  <data name="UslaMixedCurrencies" xml:space="preserve">
+    <value>{0} ha importi in più di una valuta ({1}). Ogni valuta è totalizzata separatamente; importi in valute diverse non vengono mai sommati.</value>
+  </data>
+  <data name="UslaNoCurrency" xml:space="preserve">
+    <value>senza valuta</value>
+  </data>
+  <data name="UslaNotes" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="UslaScheduleUnavailable" xml:space="preserve">
+    <value>Le statistiche annuali USLA non possono essere pianificate: Records è disattivato, il dipartimento non ha una definizione di registro giornaliero di salvataggio, oppure non potete eseguire ed esportare i rapporti di Records. Scegliete un altro rapporto, oppure tornate indietro e disattivate questa pianificazione.</value>
+  </data>
+  <data name="UslaFooter" xml:space="preserve">
+    <value>I totali sono i registri giornalieri di attività di torrette e spiagge finalizzati e datati nel periodo. I rapporti singoli sono conteggiati a parte come verifica e non vengono sommati ai totali. Resgrid non invia questi dati alla USLA: inseriteli nel sistema di rendicontazione della USLA o inviateli alla vostra sezione.</value>
+  </data>
+  <data name="UslaScheduleHint" xml:space="preserve">
+    <value>Per riceverle via e-mail, aggiungete le statistiche annuali USLA come rapporto pianificato nel vostro profilo; un invio a gennaio copre l'anno appena concluso.</value>
+  </data>
+  <data name="UslaBuiltInReports" xml:space="preserve">
+    <value>Rapporti integrati</value>
+  </data>
+  <data name="UslaIndexHint" xml:space="preserve">
+    <value>Le statistiche annuali nelle categorie USLA dai registri giornalieri dei vostri bagnini, verificate rispetto ai rapporti singoli.</value>
+  </data>
+  <data name="BeachMissingField" xml:space="preserve">
+    <value>La definizione {0} non ha il campo {1}, quindi questo rapporto non ne legge nulla.</value>
+  </data>
+  <data name="BeachCsvNotes" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="BeachPreviousTruncated" xml:space="preserve">
+    <value>Le stesse date di un anno prima si sono fermate dopo {0} record, quindi i dati dell'anno precedente sono incompleti e non viene mostrata alcuna variazione.</value>
+  </data>
+  <data name="BeachBeachesOmitted" xml:space="preserve">
+    <value>Altre {0} spiagge sono nei totali ma non nell'elenco per spiaggia, che mostra le prime {1}.</value>
+  </data>
+  <data name="BeachTrendDay" xml:space="preserve">
+    <value>Per giorno</value>
+  </data>
+  <data name="BeachTrendWeek" xml:space="preserve">
+    <value>Per settimana</value>
+  </data>
+  <data name="BeachTrendMonth" xml:space="preserve">
+    <value>Per mese</value>
+  </data>
+  <data name="BeachRescueCause" xml:space="preserve">
+    <value>Causa</value>
+  </data>
+  <data name="BeachRescueActivity" xml:space="preserve">
+    <value>Attività prima del salvataggio</value>
+  </data>
+  <data name="BeachRescueFlag" xml:space="preserve">
+    <value>Bandiera esposta</value>
+  </data>
+  <data name="BeachRescueAttendance" xml:space="preserve">
+    <value>Affluenza al momento</value>
+  </data>
+  <data name="BeachRescueRecognized" xml:space="preserve">
+    <value>Individuato tramite</value>
+  </data>
+  <data name="BeachRescueMethod" xml:space="preserve">
+    <value>Metodo di salvataggio</value>
+  </data>
+  <data name="BeachLogs" xml:space="preserve">
+    <value>Registri</value>
+  </data>
+  <data name="BeachDays" xml:space="preserve">
+    <value>Giorni</value>
+  </data>
+  <data name="BeachAttendance" xml:space="preserve">
+    <value>Presenze</value>
+  </data>
+  <data name="BeachRescues" xml:space="preserve">
+    <value>Salvataggi</value>
+  </data>
+  <data name="BeachPreventiveActions" xml:space="preserve">
+    <value>Interventi preventivi</value>
+  </data>
+  <data name="BeachMedicalAids" xml:space="preserve">
+    <value>Soccorsi sanitari</value>
+  </data>
+  <data name="BeachDrownings" xml:space="preserve">
+    <value>Annegamenti</value>
+  </data>
+  <data name="BeachRescuesPer100k" xml:space="preserve">
+    <value>Salvataggi ogni 100.000</value>
+  </data>
+  <data name="BeachPreventivePer100k" xml:space="preserve">
+    <value>Interventi preventivi ogni 100.000</value>
+  </data>
+  <data name="BeachTitle" xml:space="preserve">
+    <value>Presenze e attività in spiaggia</value>
+  </data>
+  <data name="BeachAllBeaches" xml:space="preserve">
+    <value>Tutte le spiagge</value>
+  </data>
+  <data name="BeachSummary" xml:space="preserve">
+    <value>Riepilogo</value>
+  </data>
+  <data name="BeachMeasure" xml:space="preserve">
+    <value>Misura</value>
+  </data>
+  <data name="BeachValue" xml:space="preserve">
+    <value>Valore</value>
+  </data>
+  <data name="BeachAveragePerDay" xml:space="preserve">
+    <value>Presenze medie al giorno</value>
+  </data>
+  <data name="BeachPeakDay" xml:space="preserve">
+    <value>Giorno più affollato</value>
+  </data>
+  <data name="BeachPeakHour" xml:space="preserve">
+    <value>Ora più affollata</value>
+  </data>
+  <data name="BeachLostFound" xml:space="preserve">
+    <value>Persone smarrite e ritrovate</value>
+  </data>
+  <data name="BeachEnforcement" xml:space="preserve">
+    <value>Interventi per il rispetto delle norme</value>
+  </data>
+  <data name="BeachMedicalPer100k" xml:space="preserve">
+    <value>Soccorsi sanitari ogni 100.000</value>
+  </data>
+  <data name="BeachPreventivePerRescue" xml:space="preserve">
+    <value>Interventi preventivi per salvataggio</value>
+  </data>
+  <data name="BeachRescueReports" xml:space="preserve">
+    <value>Rapporti di salvataggio in acqua</value>
+  </data>
+  <data name="BeachPersonsRescued" xml:space="preserve">
+    <value>Persone salvate (rapporti)</value>
+  </data>
+  <data name="BeachByBeach" xml:space="preserve">
+    <value>Per spiaggia</value>
+  </data>
+  <data name="BeachPeakAttendance" xml:space="preserve">
+    <value>Presenze nel giorno più affollato</value>
+  </data>
+  <data name="BeachPeriodStart" xml:space="preserve">
+    <value>Inizio periodo</value>
+  </data>
+  <data name="BeachPeriodEnd" xml:space="preserve">
+    <value>Fine periodo</value>
+  </data>
+  <data name="BeachByWeekday" xml:space="preserve">
+    <value>Per giorno della settimana</value>
+  </data>
+  <data name="BeachWeekday" xml:space="preserve">
+    <value>Giorno della settimana</value>
+  </data>
+  <data name="BeachByHour" xml:space="preserve">
+    <value>Per ora del giorno</value>
+  </data>
+  <data name="BeachHour" xml:space="preserve">
+    <value>Ora</value>
+  </data>
+  <data name="BeachCounts" xml:space="preserve">
+    <value>Conteggi delle presenze</value>
+  </data>
+  <data name="BeachAvgOnBeach" xml:space="preserve">
+    <value>Media in spiaggia</value>
+  </data>
+  <data name="BeachAvgInWater" xml:space="preserve">
+    <value>Media in acqua</value>
+  </data>
+  <data name="BeachByFlag" xml:space="preserve">
+    <value>Per bandiera esposta</value>
+  </data>
+  <data name="BeachFlag" xml:space="preserve">
+    <value>Bandiera</value>
+  </data>
+  <data name="BeachNotRecorded" xml:space="preserve">
+    <value>Non registrato</value>
+  </data>
+  <data name="BeachByHazard" xml:space="preserve">
+    <value>Per pericolo rilevato</value>
+  </data>
+  <data name="BeachHazard" xml:space="preserve">
+    <value>Pericolo</value>
+  </data>
+  <data name="BeachRescueBreakdown" xml:space="preserve">
+    <value>Rapporti di salvataggio in acqua</value>
+  </data>
+  <data name="BeachBreakdown" xml:space="preserve">
+    <value>Ripartizione</value>
+  </data>
+  <data name="BeachReports" xml:space="preserve">
+    <value>Rapporti</value>
+  </data>
+  <data name="BeachPersons" xml:space="preserve">
+    <value>Persone</value>
+  </data>
+  <data name="BeachShare" xml:space="preserve">
+    <value>Quota (%)</value>
+  </data>
+  <data name="BeachPer100k" xml:space="preserve">
+    <value>ogni 100.000 presenze</value>
+  </data>
+  <data name="BeachAverageDetail" xml:space="preserve">
+    <value>{0} al giorno in media</value>
+  </data>
+  <data name="BeachPeopleDetail" xml:space="preserve">
+    <value>{0} persone in media</value>
+  </data>
+  <data name="BeachPeriod" xml:space="preserve">
+    <value>Periodo</value>
+  </data>
+  <data name="BeachNoRescueReports" xml:space="preserve">
+    <value>Nessun rapporto di salvataggio in acqua finalizzato in questo periodo.</value>
+  </data>
+  <data name="BeachRescueReportsSummary" xml:space="preserve">
+    <value>{0} rapporti, {1} persone salvate.</value>
+  </data>
+  <data name="BeachFooter" xml:space="preserve">
+    <value>Presenze e attività provengono dai registri giornalieri di attività di torrette e spiagge finalizzati e datati nel periodo; i dati orari sono i conteggi delle presenze effettuati dai bagnini. Le ripartizioni dei salvataggi in acqua provengono dai rapporti di salvataggio in acqua finalizzati. Solo conteggi: nessun nome né descrizione.</value>
+  </data>
+  <data name="BeachDaysLogged" xml:space="preserve">
+    <value>Giorni registrati</value>
+  </data>
+  <data name="BeachFrom" xml:space="preserve">
+    <value>Dal</value>
+  </data>
+  <data name="BeachTo" xml:space="preserve">
+    <value>Al</value>
+  </data>
+  <data name="BeachShow" xml:space="preserve">
+    <value>Mostra</value>
+  </data>
+  <data name="BeachHeat" xml:space="preserve">
+    <value>Persone contate per giorno della settimana e ora (media)</value>
+  </data>
+  <data name="BeachIndexHint" xml:space="preserve">
+    <value>Presenze, salvataggi e interventi preventivi per spiaggia, nel tempo, per ora e in rapporto a bandiere e pericoli, dai registri giornalieri e dai rapporti di salvataggio in acqua dei vostri bagnini.</value>
+  </data>
+  <data name="BeachIntro" xml:space="preserve">
+    <value>Presenze, salvataggi, interventi preventivi e soccorsi sanitari dai registri giornalieri di attività di torrette e spiagge finalizzati, con i conteggi orari delle presenze, le bandiere e i pericoli rilevati e i rapporti di salvataggio in acqua ripartiti per causa, attività e condizioni. Le presenze sono quelle contate o stimate dai bagnini.</value>
+  </data>
+  <data name="BeachNoConditions" xml:space="preserve">
+    <value>Nessun registro di questo periodo lo riporta.</value>
+  </data>
+  <data name="BeachNoData" xml:space="preserve">
+    <value>Nessun registro giornaliero finalizzato in questo periodo.</value>
+  </data>
+  <data name="BeachNoHourly" xml:space="preserve">
+    <value>Nessun conteggio delle presenze né rapporto di salvataggio in acqua con orario in questo periodo.</value>
+  </data>
+  <data name="BeachPeakBeachDetail" xml:space="preserve">
+    <value>spiaggia più affollata: {0} il {1} ({2})</value>
+  </data>
+  <data name="BeachPerRescueDetail" xml:space="preserve">
+    <value>{0} per salvataggio</value>
+  </data>
+  <data name="BeachPeriodInvalid" xml:space="preserve">
+    <value>Scegliete un periodo di massimo {0} giorni che termini oggi o prima, con l'inizio precedente alla fine.</value>
+  </data>
+  <data name="BeachStationInvalid" xml:space="preserve">
+    <value>La spiaggia richiesta non è una delle stazioni del dipartimento. Scegli una spiaggia dall'elenco.</value>
+  </data>
+  <data name="BeachRatesHelp" xml:space="preserve">
+    <value>I tassi sono calcolati ogni 100.000 presenze, la misura che la USLA usa per confrontare le spiagge. Salvataggi, interventi preventivi, soccorsi sanitari e annegamenti sono qui i conteggi dei registri giornalieri.</value>
+  </data>
+  <data name="BeachRescueReportsHelp" xml:space="preserve">
+    <value>Queste ripartizioni contano i rapporti di salvataggio in acqua finalizzati, separatamente dai totali dei registri giornalieri riportati sopra.</value>
+  </data>
+  <data name="BeachDrowningsDetail" xml:space="preserve">
+    <value>{0} in zona sorvegliata · {1} in zona non sorvegliata</value>
+  </data>
+  <data name="BeachDrowningsGuarded" xml:space="preserve">
+    <value>Annegamenti in zona sorvegliata</value>
+  </data>
+  <data name="BeachDrowningsUnguarded" xml:space="preserve">
+    <value>Annegamenti in zona non sorvegliata</value>
+  </data>
+  <data name="BeachTimeToWater" xml:space="preserve">
+    <value>Tempo dalla chiamata all'ingresso in acqua</value>
+  </data>
+  <data name="BeachTimeMedian" xml:space="preserve">
+    <value>Tempo mediano di ingresso in acqua</value>
+  </data>
+  <data name="BeachTime90" xml:space="preserve">
+    <value>Tempo di ingresso in acqua, 90° percentile</value>
+  </data>
+  <data name="BeachTimeMedianShort" xml:space="preserve">
+    <value>Mediana</value>
+  </data>
+  <data name="BeachTime90Short" xml:space="preserve">
+    <value>90° percentile</value>
+  </data>
+  <data name="BeachTimeCalls" xml:space="preserve">
+    <value>Chiamate misurate</value>
+  </data>
+  <data name="BeachTimeMedianSeconds" xml:space="preserve">
+    <value>Tempo mediano di ingresso in acqua (secondi)</value>
+  </data>
+  <data name="BeachTime90Seconds" xml:space="preserve">
+    <value>Tempo di ingresso in acqua, 90° percentile (secondi)</value>
+  </data>
+  <data name="BeachTimeNone" xml:space="preserve">
+    <value>Nessun rapporto di salvataggio in acqua di questo periodo è collegato a una chiamata con uno stato In acqua o Sul posto, quindi non ci sono tempi.</value>
+  </data>
+  <data name="BeachTimeLeftOut" xml:space="preserve">
+    <value>Non misurati:</value>
+  </data>
+  <data name="BeachTimeHelp" xml:space="preserve">
+    <value>Dall'invio della chiamata (o dalla sua registrazione, se successiva) al primo stato In acqua o Sul posto di un'unità o di un bagnino sulla chiamata. Sono misurati solo i rapporti di salvataggio in acqua collegati a una chiamata; una chiamata con più rapporti è misurata una sola volta.</value>
+  </data>
+  <data name="BeachTimeNoCall" xml:space="preserve">
+    <value>Rapporti non collegati a una chiamata</value>
+  </data>
+  <data name="BeachTimeNoStatus" xml:space="preserve">
+    <value>Chiamate senza stato In acqua o Sul posto</value>
+  </data>
+  <data name="BeachTimeBeforeCall" xml:space="preserve">
+    <value>Chiamate in cui un bagnino era in acqua prima dell'inizio della chiamata</value>
+  </data>
+  <data name="BeachTimeOverLimit" xml:space="preserve">
+    <value>Chiamate con oltre due ore prima dell'ingresso in acqua</value>
+  </data>
+  <data name="BeachTimeNotRead" xml:space="preserve">
+    <value>Chiamate non lette (eliminate, non visibili a te o oltre il limite di 2.000)</value>
+  </data>
+  <data name="BeachYearOverYear" xml:space="preserve">
+    <value>Confronto con l'anno precedente</value>
+  </data>
+  <data name="BeachYearHelp" xml:space="preserve">
+    <value>Le stesse date un anno prima, lette allo stesso modo. Mostrato per periodi fino a 366 giorni.</value>
+  </data>
+  <data name="BeachYearTooLong" xml:space="preserve">
+    <value>Scegli un periodo fino a 366 giorni per confrontarlo con le stesse date di un anno prima.</value>
+  </data>
+  <data name="BeachYearNoData" xml:space="preserve">
+    <value>Nessuna registrazione per le stesse date di un anno prima.</value>
+  </data>
+  <data name="BeachThisPeriod" xml:space="preserve">
+    <value>Questo periodo</value>
+  </data>
+  <data name="BeachYearEarlier" xml:space="preserve">
+    <value>Un anno prima</value>
+  </data>
+  <data name="BeachChange" xml:space="preserve">
+    <value>Variazione</value>
+  </data>
+  <data name="BeachChangeNew" xml:space="preserve">
+    <value>nuovo</value>
+  </data>
+  <data name="BeachSeconds" xml:space="preserve">
+    <value>secondi</value>
+  </data>
 </root>

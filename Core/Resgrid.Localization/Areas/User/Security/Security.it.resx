@@ -3617,4 +3617,25 @@
   <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
     <value>Registro del turno revisionato</value>
   </data>
+  <data name="PermUpdatePublicConditionsLabel" xml:space="preserve">
+    <value>Aggiornare le condizioni pubbliche</value>
+  </data>
+  <data name="PermUpdatePublicConditionsNote" xml:space="preserve">
+    <value>Impostare il livello (bandiera), i pericoli e la nota pubblica di ogni località nella pagina delle condizioni pubbliche e pubblicarne gli avvisi. Se limitato al gruppo, gli amministratori del gruppo e i titolari di ruolo aggiornano solo la località della propria stazione. La configurazione della pagina resta di competenza degli amministratori del dipartimento.</value>
+  </data>
+  <data name="AuditLogTypePublicConditionsBoardChanged" xml:space="preserve">
+    <value>Pagina delle condizioni pubbliche modificata</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsWrite" xml:space="preserve">
+    <value>Inviare i conteggi delle persone</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsRead" xml:space="preserve">
+    <value>Leggere i conteggi delle persone</value>
+  </data>
+  <data name="PermRecordPeopleCountsLabel" xml:space="preserve">
+    <value>Registrare i conteggi delle persone</value>
+  </data>
+  <data name="PermRecordPeopleCountsNote" xml:space="preserve">
+    <value>Inserire i conteggi manuali (le persone presenti adesso in un'area) nella pagina Conteggio persone. Se limitato al gruppo, gli amministratori del gruppo e i titolari di ruolo contano solo le aree della propria stazione o sede. Aree, capienze e chiavi API restano di competenza degli amministratori del dipartimento.</value>
+  </data>
 </root>

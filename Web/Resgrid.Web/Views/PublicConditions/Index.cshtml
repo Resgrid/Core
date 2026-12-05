@@ -1,0 +1,208 @@
+@model Resgrid.Model.PublicConditionsPage
+@using System.Globalization
+@using Resgrid.Model
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.PublicConditions.PublicConditions> text
+@*
+    The public conditions page (lifeguard use case G1): the department's chosen locations with their level (flag), hazards, public note,
+    staffing answer and notices, plus page notices and the weather alerts the department publishes. Only PublicConditionsPage fields are
+    rendered (no member names, unit names or statuses, ids or call data). No scripts (the CSP forbids them); a meta refresh keeps it current.
+*@
+@{
+    Layout = null;
+    var embedded = ViewData["Embedded"] as bool? ?? false;
+    var culture = CultureInfo.CurrentUICulture;
+    var title = string.IsNullOrWhiteSpace(Model.Title) ? text["PublicPageTitle"].Value : Model.Title;
+    // Department-local times: today's show the time only, others the date and time.
+    string When(DateTime local) => local.Date == Model.GeneratedOnLocal.Date ? local.ToString("t", culture) : local.ToString("g", culture);
+    string Text(string key, string fallback) { var value = text[key].Value; return string.IsNullOrEmpty(value) || value == key ? fallback : value; }
+    string SeverityClass(int severity) => severity switch { 3 => "rgcond-closure", 2 => "rgcond-warning", 1 => "rgcond-advisory", _ => "rgcond-info" };
+    string WeatherClass(int severity) => severity switch { 0 => "rgcond-closure", 1 => "rgcond-warning", 2 => "rgcond-advisory", _ => "rgcond-info" };
+    string Staffing(PublicConditionsPageLocation location)
+    {
+        if (location.Staffed == null) return null;
+        var lifeguard = Model.StaffingWording == (int)PublicStaffingWordings.Lifeguard;
+        return location.Staffed == true
+            ? text[lifeguard ? "StaffingLifeguardOn" : "StaffingStaffedOn"].Value
+            : text[lifeguard ? "StaffingLifeguardOff" : "StaffingStaffedOff"].Value;
+    }
+}
+<!DOCTYPE html>
+<html lang="@culture.TwoLetterISOLanguageName" dir="@(culture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="refresh" content="@Resgrid.Web.Controllers.PublicConditionsPageController.RefreshSeconds" />
+    <title>@title</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/public-conditions.css" asp-append-version="true" />
+</head>
+<body class="rgcond @(embedded ? "rgcond-embedded" : null)">
+    <main class="rgcond-page">
+        <header class="rgcond-header">
+            @if (!string.IsNullOrWhiteSpace(Model.DepartmentName) && Model.DepartmentName != title)
+            {
+                <p class="rgcond-department">@Model.DepartmentName</p>
+            }
+            <h1>@title</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.Intro))
+            {
+                <p class="rgcond-intro">@Model.Intro</p>
+            }
+        </header>
+
+        @if (Model.Notices.Count > 0)
+        {
+            <section class="rgcond-notices" aria-label="@text["PublicNotices"]">
+                @foreach (var notice in Model.Notices)
+                {
+                    <div class="rgcond-notice @SeverityClass(notice.Severity)" role="status">
+                        <p class="rgcond-notice-kind">@Text("Severity." + ((PublicNoticeSeverities)notice.Severity), ((PublicNoticeSeverities)notice.Severity).ToString())</p>
+                        <h2>@notice.Title</h2>
+                        @if (!string.IsNullOrWhiteSpace(notice.Body))
+                        {
+                            <p class="rgcond-multiline">@notice.Body</p>
+                        }
+                        @if (notice.ExpiresOnLocal.HasValue)
+                        {
+                            <p class="rgcond-muted">@string.Format(culture, text["Until"].Value, When(notice.ExpiresOnLocal.Value))</p>
+                        }
+                    </div>
+                }
+            </section>
+        }
+
+        @if (Model.WeatherAlerts.Count > 0)
+        {
+            <section class="rgcond-weather" aria-label="@text["PublicWeatherAlerts"]">
+                <h2>@text["PublicWeatherAlerts"]</h2>
+                @foreach (var alert in Model.WeatherAlerts)
+                {
+                    <div class="rgcond-notice @WeatherClass(alert.Severity)">
+                        <p class="rgcond-notice-kind">@Text("WeatherSeverity." + ((WeatherAlertSeverity)alert.Severity), ((WeatherAlertSeverity)alert.Severity).ToString())</p>
+                        <h3>@alert.Event</h3>
+                        @if (!string.IsNullOrWhiteSpace(alert.Headline))
+                        {
+                            <p>@alert.Headline</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(alert.Instruction))
+                        {
+                            <p class="rgcond-multiline">@alert.Instruction</p>
+                        }
+                        @if (alert.ExpiresOnLocal.HasValue)
+                        {
+                            <p class="rgcond-muted">@string.Format(culture, text["Until"].Value, When(alert.ExpiresOnLocal.Value))</p>
+                        }
+                    </div>
+                }
+            </section>
+        }
+
+        @if (Model.Locations.Count == 0)
+        {
+            <div class="alert alert-info" role="status">@text["PublicNoLocations"]</div>
+        }
+        else
+        {
+            <section class="rgcond-locations">
+                @foreach (var location in Model.Locations)
+                {
+                    var staffing = Staffing(location);
+                    <article class="rgcond-location">
+                        <header class="rgcond-location-header">
+                            <h2>@location.Name</h2>
+                            @if (location.Level != null)
+                            {
+                                <p class="rgcond-level" style="background-color:@location.LevelColor;color:@location.LevelTextColor">@Text("Level." + Model.LevelSet + "." + location.Level, location.Level)</p>
+                            }
+                            else if (Model.LevelSet != PublicConditionCatalog.NoLevels)
+                            {
+                                <p class="rgcond-level rgcond-level-none">@text["PublicNotSet"]</p>
+                            }
+                        </header>
+                        @if (location.Level != null)
+                        {
+                            <p class="rgcond-meaning">@Text("LevelMeaning." + Model.LevelSet + "." + location.Level, string.Empty)</p>
+                        }
+                        @if (staffing != null)
+                        {
+                            <p class="rgcond-staffing @(location.Staffed == true ? "rgcond-on" : "rgcond-off")">
+                                @staffing
+                                @if (location.Posts > 1)
+                                {
+                                    <span class="rgcond-muted">· @string.Format(culture, text["StaffingCount"].Value, location.StaffedPosts, location.Posts)</span>
+                                }
+                            </p>
+                        }
+                        @if (location.Hazards.Count > 0)
+                        {
+                            <ul class="rgcond-hazards" aria-label="@text["Hazards"]">
+                                @foreach (var hazard in location.Hazards)
+                                {
+                                    <li>@Text("Hazard." + hazard, hazard)</li>
+                                }
+                            </ul>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(location.Note))
+                        {
+                            <p class="rgcond-multiline">@location.Note</p>
+                        }
+                        @if (location.Marine != null)
+                        {
+                            var marine = location.Marine;
+                            <dl class="rgcond-marine">
+                                @if (marine.RipCurrentRisk != null)
+                                {
+                                    <div class="rgcond-rip rgcond-rip-@marine.RipCurrentRisk"><dt>@text["MarineRipCurrentRisk"]</dt><dd>@text["MarineRisk." + marine.RipCurrentRisk]</dd></div>
+                                }
+                                @if (marine.WaterTemperatureC.HasValue)
+                                {
+                                    <div><dt>@text["MarineWaterTemperature"]</dt><dd>@string.Format(culture, "{0:0.#} °C ({1:0} °F)", marine.WaterTemperatureC.Value, MarineUnits.Fahrenheit(marine.WaterTemperatureC.Value))</dd></div>
+                                }
+                                @if (marine.SurfHeight != null)
+                                {
+                                    <div><dt>@text["MarineSurf"]</dt><dd>@marine.SurfHeight</dd></div>
+                                }
+                                @if (marine.WaveHeightM.HasValue)
+                                {
+                                    <div><dt>@text["MarineWaves"]</dt><dd>@string.Format(culture, "{0:0.#} m ({1:0.#} ft)", marine.WaveHeightM.Value, MarineUnits.Feet(marine.WaveHeightM.Value))@if (marine.WavePeriodS.HasValue) {<text> · @string.Format(culture, text["MarineWavePeriod"].Value, marine.WavePeriodS.Value)</text>}</dd></div>
+                                }
+                                @foreach (var tide in marine.NextTides)
+                                {
+                                    <div><dt>@(tide.High ? text["MarineHighTide"] : text["MarineLowTide"])</dt><dd>@When(tide.TimeLocal) · @string.Format(culture, "{0:0.0#} m ({1:0.0} ft)", tide.HeightM, MarineUnits.Feet(tide.HeightM))</dd></div>
+                                }
+                            </dl>
+                            <p class="rgcond-muted rgcond-marine-source">@text["MarineSource"]@if (marine.ObservedOnLocal.HasValue) {<text> · @string.Format(culture, text["MarineObserved"].Value, When(marine.ObservedOnLocal.Value))</text>}</p>
+                        }
+                        @foreach (var notice in location.Notices)
+                        {
+                            <div class="rgcond-notice rgcond-notice-small @SeverityClass(notice.Severity)">
+                                <p class="rgcond-notice-kind">@Text("Severity." + ((PublicNoticeSeverities)notice.Severity), ((PublicNoticeSeverities)notice.Severity).ToString())</p>
+                                <h3>@notice.Title</h3>
+                                @if (!string.IsNullOrWhiteSpace(notice.Body))
+                                {
+                                    <p class="rgcond-multiline">@notice.Body</p>
+                                }
+                                @if (notice.ExpiresOnLocal.HasValue)
+                                {
+                                    <p class="rgcond-muted">@string.Format(culture, text["Until"].Value, When(notice.ExpiresOnLocal.Value))</p>
+                                }
+                            </div>
+                        }
+                        @if (location.UpdatedOnLocal.HasValue)
+                        {
+                            <p class="rgcond-muted rgcond-updated">@string.Format(culture, text["PublicUpdated"].Value, When(location.UpdatedOnLocal.Value))</p>
+                        }
+                    </article>
+                }
+            </section>
+        }
+
+        <footer class="rgcond-footer">
+            <p>@text["PublicAutoRefresh"]</p>
+            <p>@string.Format(culture, text["PublicFooter"].Value, Model.DepartmentName)</p>
+        </footer>
+    </main>
+</body>
+</html>

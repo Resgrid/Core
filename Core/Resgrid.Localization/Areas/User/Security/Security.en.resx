@@ -2075,6 +2075,27 @@
   <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
     <value>Shift Log Reviewed</value>
   </data>
+  <data name="PermUpdatePublicConditionsLabel" xml:space="preserve">
+    <value>Update Public Conditions</value>
+  </data>
+  <data name="PermUpdatePublicConditionsNote" xml:space="preserve">
+    <value>Set each location's level (flag), hazards and public note on the public conditions page and publish its notices. When limited to the group, group admins and role holders update their own station's location only. Setting the page up stays with department admins.</value>
+  </data>
+  <data name="AuditLogTypePublicConditionsBoardChanged" xml:space="preserve">
+    <value>Public Conditions Page Changed</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsWrite" xml:space="preserve">
+    <value>Send people counts</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsRead" xml:space="preserve">
+    <value>Read people counts</value>
+  </data>
+  <data name="PermRecordPeopleCountsLabel" xml:space="preserve">
+    <value>Record People Counts</value>
+  </data>
+  <data name="PermRecordPeopleCountsNote" xml:space="preserve">
+    <value>Enter head counts (the people in an area now) on the People Counts page. When limited to the group, group admins and role holders count their own station's or venue's areas only. Areas, capacities and API keys stay with department admins.</value>
+  </data>
 </root>
 
 

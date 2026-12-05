@@ -109,6 +109,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IDepartmentTerminology _terms;
 		/// <summary>Workforce Pro SM10b: TaskReference cells render the live task through the Tasks gate.</summary>
 		private readonly IDepartmentTasksService _departmentTasks;
+		private readonly IMarineConditionsService _marineConditions;
 
 		public RecordsController(IRecordsService recordsService, IRecordsCutoverService cutoverService, IRecordsAuthorizationService recordsAuthorizationService,
 			IDepartmentsService departmentsService, IDepartmentGroupsService departmentGroupsService, IUnitsService unitsService, ICallsService callsService,
@@ -118,9 +119,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IDepartmentProfileMediaService branding, IRecordsPrintLayoutService printLayouts, IRecordsAccountabilityService accountability, IRecordsDashboardService dashboard, IRecordsUdfService udf,
 			IRecordsProtectionService protection, IProtectedGrantContext grantContext, IRecordsRevealService reveal, IRecordDefinitionsService definitions, IRecordTypedValuesService typedValues, IContactsService contacts,
 			IRecordsBulkPacketService bulk, IRecordsFieldRolloutService fieldRollout, IFeatureToggleService featureToggles, IRecordsNumberingService numbering,
-			IDocumentNumberingService documentNumbering, IDepartmentTerminology terms, IDepartmentTasksService departmentTasks = null)
+			IDocumentNumberingService documentNumbering, IDepartmentTerminology terms, IDepartmentTasksService departmentTasks = null,
+			IMarineConditionsService marineConditions = null)
 		{
 			_departmentTasks = departmentTasks;
+			_marineConditions = marineConditions;
 			_documentNumbering = documentNumbering;
 			_terms = terms;
 			_numbering = numbering;
@@ -1806,6 +1809,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		/// <summary>The definition-driven authoring form (RMS-1B): pinned schema, stored or posted values, rule evaluation, reference lists.</summary>
+		/// <summary>Whether the form offers "Fill from marine data" (G5): a water/air temperature or wind field, and a station with NOAA sources.</summary>
+		private async Task<bool> MarineFillAsync(RecordDefinitionSchema schema)
+		{
+			if (_marineConditions == null || !MarineFieldKeys.Applies(schema))
+				return false;
+			try
+			{
+				return (await _marineConditions.GetSourcesAsync(DepartmentId)).Count > 0;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Marine conditions sources could not be read for the record form.");
+				return false;
+			}
+		}
+
 		private async Task<RecordDefinitionFormView> BuildDefinitionFormAsync(RecordAggregate aggregate, RmsRecordDefinitionVersion version, int? callId, RecordEditView posted)
 		{
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
@@ -1823,6 +1842,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			};
 			form.ApplyProtection(aggregate?.Protection);
 			form.Evaluation = _typedValues.EvaluateRules(version.Schema, aggregate?.Values ?? new RecordValueSet());
+			form.MarineFill = await MarineFillAsync(version.Schema);
 			if (definition?.Definition.TemplateKey != null)
 			{
 				// The definition already names its template: resolve it even when its (unreviewed) pack is hidden from the gallery now.

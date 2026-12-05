@@ -1248,6 +1248,76 @@ var resgrid;
                 }
                 initPermRoles("#recordInventoryUsageRoles", 138);
                 ////////////////////////////////////////////////////////
+                // UpdatePublicConditions (lifeguard use case G1, 140)
+                ////////////////////////////////////////////////////////
+                $('#UpdatePublicConditions').change(function () {
+                    var val = this.value;
+                    savePermission({
+                        url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=140&perm=' + val + '&lockToGroup=' + $('#LockUpdatePublicConditionsToGroup').is(':checked'),
+                        type: 'POST',
+                        headers: { 'RequestVerificationToken': antiForgeryToken() }
+                    }).done(function (results) {
+                    }).fail(permissionNotSaved);
+                    if ($("#UpdatePublicConditions").val() === "2") {
+                        $('#updatePublicConditionsNoRolesSpan').hide();
+                        $('#updatePublicConditionsRolesDiv').show();
+                    } else {
+                        $('#updatePublicConditionsNoRolesSpan').show();
+                        $('#updatePublicConditionsRolesDiv').hide();
+                    }
+                });
+                if ($("#UpdatePublicConditions").val() === "2") {
+                    $('#updatePublicConditionsNoRolesSpan').hide();
+                    $('#updatePublicConditionsRolesDiv').show();
+                } else {
+                    $('#updatePublicConditionsNoRolesSpan').show();
+                    $('#updatePublicConditionsRolesDiv').hide();
+                }
+                initPermRoles("#updatePublicConditionsRoles", 140, function () { return $('#LockUpdatePublicConditionsToGroup').is(':checked'); });
+                $('#LockUpdatePublicConditionsToGroup').change(function () {
+                    savePermission({
+                        url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=140&perm=' + $('#UpdatePublicConditions').val() + '&lockToGroup=' + $('#LockUpdatePublicConditionsToGroup').is(':checked'),
+                        type: 'POST',
+                        headers: { 'RequestVerificationToken': antiForgeryToken() }
+                    }).done(function (results) {
+                    }).fail(permissionNotSaved);
+                });
+                ////////////////////////////////////////////////////////
+                // RecordPeopleCounts (People Counts, 141)
+                ////////////////////////////////////////////////////////
+                $('#RecordPeopleCounts').change(function () {
+                    var val = this.value;
+                    savePermission({
+                        url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=141&perm=' + val + '&lockToGroup=' + $('#LockRecordPeopleCountsToGroup').is(':checked'),
+                        type: 'POST',
+                        headers: { 'RequestVerificationToken': antiForgeryToken() }
+                    }).done(function (results) {
+                    }).fail(permissionNotSaved);
+                    if ($("#RecordPeopleCounts").val() === "2") {
+                        $('#recordPeopleCountsNoRolesSpan').hide();
+                        $('#recordPeopleCountsRolesDiv').show();
+                    } else {
+                        $('#recordPeopleCountsNoRolesSpan').show();
+                        $('#recordPeopleCountsRolesDiv').hide();
+                    }
+                });
+                if ($("#RecordPeopleCounts").val() === "2") {
+                    $('#recordPeopleCountsNoRolesSpan').hide();
+                    $('#recordPeopleCountsRolesDiv').show();
+                } else {
+                    $('#recordPeopleCountsNoRolesSpan').show();
+                    $('#recordPeopleCountsRolesDiv').hide();
+                }
+                initPermRoles("#recordPeopleCountsRoles", 141, function () { return $('#LockRecordPeopleCountsToGroup').is(':checked'); });
+                $('#LockRecordPeopleCountsToGroup').change(function () {
+                    savePermission({
+                        url: resgrid.absoluteBaseUrl + '/User/Security/SetPermission?type=141&perm=' + $('#RecordPeopleCounts').val() + '&lockToGroup=' + $('#LockRecordPeopleCountsToGroup').is(':checked'),
+                        type: 'POST',
+                        headers: { 'RequestVerificationToken': antiForgeryToken() }
+                    }).done(function (results) {
+                    }).fail(permissionNotSaved);
+                });
+                ////////////////////////////////////////////////////////
                 // View Command Boards
                 ////////////////////////////////////////////////////////
                 $('#ViewCommandBoards').change(function () {

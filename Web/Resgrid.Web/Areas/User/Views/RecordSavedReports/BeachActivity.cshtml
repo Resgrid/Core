@@ -1,0 +1,431 @@
+@using System.Globalization
+@using Resgrid.Model
+@using Resgrid.Services.Records
+@using Resgrid.Web.Areas.User.Models.Records
+@model RecordBeachActivityView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@*
+    Lifeguard use case G2a: beach attendance and activity from the lifeguard daily logs (attendance, USLA activity counts, flags, hazards,
+    hourly counts) and the water rescue reports (cause, activity, conditions). Counts only. Charts use Chart.js from the user layout.
+    G6 adds the time from call to water (rescue reports linked to a call) and the same dates a year earlier.
+*@
+@{
+	ViewBag.Title = "Resgrid | " + localizer["BeachTitle"];
+	var report = Model.Report;
+	var culture = CultureInfo.CurrentUICulture;
+	var t = report?.Totals ?? new BeachActivityTotals();
+	string A(decimal value) => BeachActivityService.Amount(value, culture);
+	string N(decimal? value) => BeachActivityService.Format(value, BeachActivityMeasureKind.Amount, culture);
+	string Avg(decimal? value) => value.HasValue ? BeachActivityService.Amount(Math.Round(value.Value), culture) : "—";
+	string R(decimal? value) => BeachActivityService.Rate(value, culture);
+	var per100k = localizer["BeachPer100k"].Value;
+	var days = Enumerable.Range(0, 7).Select(i => culture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((i + 1) % 7))).ToArray();
+	var heatMax = report == null || report.AttendanceHeat.Count == 0 ? 0 : (int)Math.Ceiling(report.AttendanceHeat.Max(c => c.AveragePeople ?? 0m));
+	var routeFrom = Model.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+	var routeTo = Model.To.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+	var times = report?.TimeToWater ?? new BeachActivityTimeToWater();
+	var notTimed = BeachActivityService.NotTimed(times, culture).ToList();
+}
+
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8">
+		<h2>@localizer["BeachTitle"]</h2>
+		<ol class="breadcrumb">
+			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+			<li><a asp-controller="Records" asp-action="Index" asp-route-area="User">@localizer["RecordsHeader"]</a></li>
+			<li><a asp-controller="RecordSavedReports" asp-action="Index" asp-route-area="User">@localizer["SavedReports"]</a></li>
+			<li class="active"><strong>@localizer["BeachTitle"]</strong></li>
+		</ol>
+	</div>
+	<div class="col-sm-4">
+		<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
+			@if (Model.CanExport && report?.Available == true)
+			{
+				<a class="btn btn-default" asp-controller="RecordSavedReports" asp-action="BeachActivityCsv" asp-route-area="User" asp-route-from="@routeFrom" asp-route-to="@routeTo" asp-route-stationGroupId="@Model.StationGroupId">CSV</a>
+				<a class="btn btn-default" asp-controller="RecordSavedReports" asp-action="BeachActivityPdf" asp-route-area="User" asp-route-from="@routeFrom" asp-route-to="@routeTo" asp-route-stationGroupId="@Model.StationGroupId">PDF</a>
+			}
+		</div>
+	</div>
+</div>
+
+<div class="wrapper wrapper-content">
+	<div class="ibox">
+		<div class="ibox-content">
+			<form method="get" asp-controller="RecordSavedReports" asp-action="BeachActivity" asp-route-area="User" class="form-inline">
+				<label for="from">@localizer["BeachFrom"]</label>
+				<input id="from" name="from" type="date" class="form-control input-sm" value="@routeFrom" max="@Model.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+				<label for="to" class="m-l-sm">@localizer["BeachTo"]</label>
+				<input id="to" name="to" type="date" class="form-control input-sm" value="@routeTo" max="@Model.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+				<label for="stationGroupId" class="m-l-sm">@localizer["UslaBeach"]</label>
+				<select id="stationGroupId" name="stationGroupId" class="form-control input-sm">
+					<option value="">@localizer["BeachAllBeaches"]</option>
+					@foreach (var beach in Model.Beaches)
+					{
+						<option value="@beach.Value" selected="@beach.Selected">@beach.Text</option>
+					}
+				</select>
+				<button type="submit" class="btn btn-sm btn-primary m-l-sm">@localizer["BeachShow"]</button>
+			</form>
+			<p class="text-muted m-t-sm m-b-none">@localizer["BeachIntro"]</p>
+		</div>
+	</div>
+
+	@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+	{
+		<div class="alert alert-danger">@Model.ErrorMessage</div>
+	}
+
+	@if (report != null && !report.Available)
+	{
+		<div class="alert alert-info">@localizer["UslaNoDefinition"]</div>
+	}
+	else if (report != null)
+	{
+		<p>
+			<strong>@report.From.ToString("d", culture) – @report.To.ToString("d", culture)</strong>
+			· @(report.StationName ?? localizer["BeachAllBeaches"].Value)
+			· @string.Format(culture, localizer["UslaLogsCounted"].Value, report.DailyLogs.ToString("N0", culture))
+		</p>
+		@foreach (var warning in Model.Warnings)
+		{
+			<div class="alert alert-warning">@warning</div>
+		}
+
+		@if (report.DailyLogs == 0)
+		{
+			<div class="alert alert-info">@localizer["BeachNoData"]</div>
+		}
+
+		<div class="ibox"><div class="ibox-content">
+			<div class="row">
+				<div class="col-md-3 col-sm-6 rms-kpi"><div class="value">@A(t.Attendance)</div><div class="label">@localizer["BeachAttendance"]</div><small class="text-muted">@string.Format(culture, localizer["BeachAverageDetail"].Value, Avg(t.AveragePerDay))</small></div>
+				<div class="col-md-3 col-sm-6 rms-kpi">
+					<div class="value">@(report.PeakDay == null ? "—" : report.PeakDay.Date.ToString("d", culture))</div><div class="label">@localizer["BeachPeakDay"]</div>
+					@if (report.PeakDay != null)
+					{
+						<small class="text-muted">@A(report.PeakDay.Attendance)@(report.PeakBeachDay?.BeachName == null ? null : " · " + string.Format(culture, localizer["BeachPeakBeachDetail"].Value, report.PeakBeachDay.BeachName, report.PeakBeachDay.Date.ToString("d", culture), A(report.PeakBeachDay.Attendance)))</small>
+					}
+				</div>
+				<div class="col-md-3 col-sm-6 rms-kpi">
+					<div class="value">@(report.PeakHour == null ? "—" : BeachActivityService.HourLabel(report.PeakHour.Hour, culture))</div><div class="label">@localizer["BeachPeakHour"]</div>
+					@if (report.PeakHour != null)
+					{
+						<small class="text-muted">@string.Format(culture, localizer["BeachPeopleDetail"].Value, Avg(report.PeakHour.AveragePeople))</small>
+					}
+				</div>
+				<div class="col-md-3 col-sm-6 rms-kpi"><div class="value">@t.Days.ToString("N0", culture)</div><div class="label">@localizer["BeachDaysLogged"]</div><small class="text-muted">@string.Format(culture, localizer["UslaLogsCounted"].Value, t.Logs.ToString("N0", culture))</small></div>
+			</div>
+			<div class="row">
+				<div class="col-md-3 col-sm-6 rms-kpi"><div class="value">@A(t.Rescues)</div><div class="label">@localizer["BeachRescues"]</div><small class="text-muted">@R(t.RescuesPer100k) @per100k</small></div>
+				<div class="col-md-3 col-sm-6 rms-kpi"><div class="value">@A(t.PreventiveActions)</div><div class="label">@localizer["BeachPreventiveActions"]</div><small class="text-muted">@R(t.PreventiveActionsPer100k) @per100k · @string.Format(culture, localizer["BeachPerRescueDetail"].Value, R(t.PreventiveActionsPerRescue))</small></div>
+				<div class="col-md-3 col-sm-6 rms-kpi"><div class="value">@A(t.MedicalAids)</div><div class="label">@localizer["BeachMedicalAids"]</div><small class="text-muted">@R(t.MedicalAidsPer100k) @per100k</small></div>
+				<div class="col-md-3 col-sm-6 rms-kpi"><div class="value">@A(t.Drownings)</div><div class="label">@localizer["BeachDrownings"]</div><small class="text-muted">@string.Format(culture, localizer["BeachDrowningsDetail"].Value, A(t.DrowningsGuarded), A(t.DrowningsUnguarded)) · @R(t.DrowningsPer100k) @per100k</small></div>
+			</div>
+			<p class="text-muted small m-b-none">@localizer["BeachRatesHelp"]</p>
+		</div></div>
+
+		<div class="ibox">
+			<div class="ibox-title"><h5>@BeachActivityService.TrendTitle(report.Granularity, culture)</h5></div>
+			<div class="ibox-content">
+				<div class="rms-chart m-b-sm"><canvas id="beachTrend"></canvas></div>
+				<div class="table-responsive" style="max-height:320px;overflow-y:auto">
+					<table class="table table-condensed table-striped m-b-none">
+						<thead><tr><th>@localizer["BeachPeriod"]</th><th class="text-right">@localizer["BeachDays"]</th><th class="text-right">@localizer["BeachAttendance"]</th><th class="text-right">@localizer["BeachRescues"]</th><th class="text-right">@localizer["BeachPreventiveActions"]</th><th class="text-right">@localizer["BeachMedicalAids"]</th></tr></thead>
+						<tbody>
+							@foreach (var bucket in report.Trend)
+							{
+								<tr><td>@BeachActivityService.BucketLabel(bucket, report.Granularity, culture)</td><td class="text-right">@bucket.Totals.Days</td><td class="text-right">@A(bucket.Totals.Attendance)</td><td class="text-right">@A(bucket.Totals.Rescues)</td><td class="text-right">@A(bucket.Totals.PreventiveActions)</td><td class="text-right">@A(bucket.Totals.MedicalAids)</td></tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		@if (report.Beaches.Count > 0)
+		{
+			<div class="ibox">
+				<div class="ibox-title"><h5>@localizer["BeachByBeach"]</h5></div>
+				<div class="ibox-content table-responsive">
+					<table class="table table-striped m-b-none">
+						<thead>
+							<tr>
+								<th>@localizer["UslaBeach"]</th><th class="text-right">@localizer["BeachDays"]</th><th class="text-right">@localizer["BeachAttendance"]</th><th class="text-right">@localizer["BeachAveragePerDay"]</th>
+								<th class="text-right">@localizer["BeachPeakDay"]</th><th class="text-right">@localizer["BeachRescues"]</th><th class="text-right">@localizer["BeachPreventiveActions"]</th>
+								<th class="text-right">@localizer["BeachMedicalAids"]</th><th class="text-right">@localizer["BeachDrownings"]</th>
+								<th class="text-right" title="@per100k">@localizer["BeachRescuesPer100k"]</th><th class="text-right" title="@per100k">@localizer["BeachPreventivePer100k"]</th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach (var beach in report.Beaches)
+							{
+								<tr>
+									<td>@(beach.Name ?? localizer["UslaNoBeach"].Value)</td><td class="text-right">@beach.Totals.Days</td><td class="text-right">@A(beach.Totals.Attendance)</td><td class="text-right">@Avg(beach.Totals.AveragePerDay)</td>
+									<td class="text-right">@(beach.Peak == null ? "—" : beach.Peak.Date.ToString("d", culture) + " (" + A(beach.Peak.Attendance) + ")")</td>
+									<td class="text-right">@A(beach.Totals.Rescues)</td><td class="text-right">@A(beach.Totals.PreventiveActions)</td><td class="text-right">@A(beach.Totals.MedicalAids)</td><td class="text-right">@A(beach.Totals.Drownings)</td>
+									<td class="text-right">@R(beach.Totals.RescuesPer100k)</td><td class="text-right">@R(beach.Totals.PreventiveActionsPer100k)</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		}
+
+		<div class="ibox" id="time-to-water">
+			<div class="ibox-title"><h5>@localizer["BeachTimeToWater"]</h5></div>
+			<div class="ibox-content">
+				@if (times.Overall.Count == 0)
+				{
+					<p class="text-muted">@localizer["BeachTimeNone"]</p>
+				}
+				else
+				{
+					<div class="row">
+						<div class="col-md-3 col-sm-6 rms-kpi"><div class="value">@BeachActivityService.Duration(times.Overall.MedianSeconds, culture)</div><div class="label">@localizer["BeachTimeMedian"]</div></div>
+						<div class="col-md-3 col-sm-6 rms-kpi"><div class="value">@BeachActivityService.Duration(times.Overall.Percentile90Seconds, culture)</div><div class="label">@localizer["BeachTime90"]</div></div>
+						<div class="col-md-3 col-sm-6 rms-kpi"><div class="value">@times.Overall.Count.ToString("N0", culture)</div><div class="label">@localizer["BeachTimeCalls"]</div></div>
+					</div>
+					<div class="row">
+						@foreach (var (title, groups, none) in new[] { (localizer["BeachByBeach"].Value, times.ByBeach, localizer["UslaNoBeach"].Value), (localizer["BeachRescueRecognized"].Value, times.ByRecognized, localizer["BeachNotRecorded"].Value) }.Where(g => g.Item2.Count > 0))
+						{
+							<div class="col-md-6">
+								<h4>@title</h4>
+								<table class="table table-condensed table-striped">
+									<thead><tr><th></th><th class="text-right">@localizer["BeachTimeCalls"]</th><th class="text-right">@localizer["BeachTimeMedianShort"]</th><th class="text-right">@localizer["BeachTime90Short"]</th></tr></thead>
+									<tbody>
+										@foreach (var group in groups)
+										{
+											<tr><td>@(group.Label ?? none)</td><td class="text-right">@group.Stats.Count.ToString("N0", culture)</td><td class="text-right">@BeachActivityService.Duration(group.Stats.MedianSeconds, culture)</td><td class="text-right">@BeachActivityService.Duration(group.Stats.Percentile90Seconds, culture)</td></tr>
+										}
+									</tbody>
+								</table>
+							</div>
+						}
+					</div>
+				}
+				@if (notTimed.Count > 0)
+				{
+					<p class="small"><strong>@localizer["BeachTimeLeftOut"]</strong> @string.Join(" · ", notTimed.Select(n => n.Label + " " + n.Count.ToString("N0", culture)))</p>
+				}
+				<p class="text-muted small m-b-none">@localizer["BeachTimeHelp"]</p>
+			</div>
+		</div>
+
+		@if (report.PreviousYear != null)
+		{
+			var previous = report.PreviousYear;
+			// Partial totals on either side would make a change look larger or smaller than it was; the warning above says why.
+			var comparable = BeachActivityService.ChangesComparable(report);
+			string Changed(decimal? current, decimal? earlier, BeachActivityMeasureKind kind) => comparable ? BeachActivityService.Change(current, earlier, kind, culture) : "—";
+			<div class="ibox" id="year-over-year">
+				<div class="ibox-title"><h5>@localizer["BeachYearOverYear"]</h5></div>
+				<div class="ibox-content table-responsive">
+					@if (previous.DailyLogs == 0 && previous.RescueReports == 0)
+					{
+						<div class="alert alert-info">@localizer["BeachYearNoData"]</div>
+					}
+					<table class="table table-condensed table-striped">
+						<thead><tr><th></th><th class="text-right">@report.From.ToString("d", culture) – @report.To.ToString("d", culture)</th><th class="text-right">@previous.From.ToString("d", culture) – @previous.To.ToString("d", culture)</th><th class="text-right">@localizer["BeachChange"]</th></tr></thead>
+						<tbody>
+							@foreach (var measure in BeachActivityService.YearSummary(report, culture))
+							{
+								<tr><td>@measure.Label</td><td class="text-right">@BeachActivityService.Format(measure.Current, measure.Kind, culture)</td><td class="text-right">@BeachActivityService.Format(measure.Previous, measure.Kind, culture)</td><td class="text-right">@Changed(measure.Current, measure.Previous, measure.Kind)</td></tr>
+							}
+						</tbody>
+					</table>
+					@if (report.YearOverYear.Count > 0)
+					{
+						<table class="table table-striped m-b-none">
+							<thead>
+								<tr>
+									<th rowspan="2">@localizer["UslaBeach"]</th><th colspan="3" class="text-center">@localizer["BeachAttendance"]</th><th colspan="3" class="text-center">@localizer["BeachRescues"]</th>
+									<th colspan="2" class="text-center" title="@per100k">@localizer["BeachRescuesPer100k"]</th><th colspan="2" class="text-center">@localizer["BeachTimeMedian"]</th>
+								</tr>
+								<tr>
+									<th class="text-right">@localizer["BeachThisPeriod"]</th><th class="text-right">@localizer["BeachYearEarlier"]</th><th class="text-right">@localizer["BeachChange"]</th>
+									<th class="text-right">@localizer["BeachThisPeriod"]</th><th class="text-right">@localizer["BeachYearEarlier"]</th><th class="text-right">@localizer["BeachChange"]</th>
+									<th class="text-right">@localizer["BeachThisPeriod"]</th><th class="text-right">@localizer["BeachYearEarlier"]</th>
+									<th class="text-right">@localizer["BeachThisPeriod"]</th><th class="text-right">@localizer["BeachYearEarlier"]</th>
+								</tr>
+							</thead>
+							<tbody>
+								@foreach (var row in report.YearOverYear)
+								{
+									// A beach past one period's list by beach is not known in that period: "—", not 0, and no change.
+									var attendanceNow = BeachActivityService.YearValue(row, true, b => b.Attendance);
+									var attendanceThen = BeachActivityService.YearValue(row, false, b => b.Attendance);
+									var rescuesNow = BeachActivityService.YearValue(row, true, b => b.Rescues);
+									var rescuesThen = BeachActivityService.YearValue(row, false, b => b.Rescues);
+									var rateNow = BeachActivityService.YearValue(row, true, b => b.RescuesPer100k);
+									var rateThen = BeachActivityService.YearValue(row, false, b => b.RescuesPer100k);
+									<tr>
+										<td>@(row.Name ?? localizer["UslaNoBeach"].Value)</td>
+										<td class="text-right">@N(attendanceNow)</td><td class="text-right">@N(attendanceThen)</td><td class="text-right">@Changed(attendanceNow, attendanceThen, BeachActivityMeasureKind.Amount)</td>
+										<td class="text-right">@N(rescuesNow)</td><td class="text-right">@N(rescuesThen)</td><td class="text-right">@Changed(rescuesNow, rescuesThen, BeachActivityMeasureKind.Amount)</td>
+										<td class="text-right">@R(rateNow)</td><td class="text-right">@R(rateThen)</td>
+										<td class="text-right">@BeachActivityService.Duration(row.CurrentMedianSeconds, culture)</td><td class="text-right">@BeachActivityService.Duration(row.PreviousMedianSeconds, culture)</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					}
+					<p class="text-muted small m-t-sm m-b-none">@localizer["BeachYearHelp"]</p>
+				</div>
+			</div>
+		}
+		else if (report.Available && (report.To - report.From).Days + 1 > BeachActivityReport.MaxComparisonDays)
+		{
+			<p class="text-muted small">@localizer["BeachYearTooLong"]</p>
+		}
+
+		<div class="row">
+			<div class="col-md-6">
+				<div class="ibox">
+					<div class="ibox-title"><h5>@localizer["BeachByHour"]</h5></div>
+					<div class="ibox-content">
+						@if (!report.ByHour.Any(h => h.Counts > 0 || h.Rescues > 0))
+						{
+							<p class="text-muted">@localizer["BeachNoHourly"]</p>
+						}
+						else
+						{
+							<div class="rms-chart m-b-sm"><canvas id="beachHours"></canvas></div>
+							<table class="table table-condensed table-striped m-b-none">
+								<thead><tr><th>@localizer["BeachHour"]</th><th class="text-right">@localizer["BeachAvgOnBeach"]</th><th class="text-right">@localizer["BeachAvgInWater"]</th><th class="text-right">@localizer["BeachRescueReports"]</th></tr></thead>
+								<tbody>
+									@foreach (var hour in report.ByHour.Where(h => h.Counts > 0 || h.Rescues > 0))
+									{
+										<tr><td>@BeachActivityService.HourLabel(hour.Hour, culture)</td><td class="text-right">@Avg(hour.AverageOnBeach)</td><td class="text-right">@Avg(hour.AverageInWater)</td><td class="text-right">@hour.Rescues</td></tr>
+									}
+								</tbody>
+							</table>
+						}
+					</div>
+				</div>
+			</div>
+			<div class="col-md-6">
+				<div class="ibox">
+					<div class="ibox-title"><h5>@localizer["BeachByWeekday"]</h5></div>
+					<div class="ibox-content">
+						<table class="table table-condensed table-striped m-b-none">
+							<thead><tr><th>@localizer["BeachWeekday"]</th><th class="text-right">@localizer["BeachDays"]</th><th class="text-right">@localizer["BeachAveragePerDay"]</th><th class="text-right">@localizer["BeachRescues"]</th><th class="text-right">@localizer["BeachPreventiveActions"]</th></tr></thead>
+							<tbody>
+								@foreach (var weekday in report.ByWeekday)
+								{
+									<tr><td>@culture.DateTimeFormat.GetDayName(weekday.Day)</td><td class="text-right">@weekday.Totals.Days</td><td class="text-right">@Avg(weekday.Totals.AveragePerDay)</td><td class="text-right">@A(weekday.Totals.Rescues)</td><td class="text-right">@A(weekday.Totals.PreventiveActions)</td></tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		@if (heatMax > 0)
+		{
+			<div class="ibox">
+				<div class="ibox-title"><h5>@localizer["BeachHeat"]</h5></div>
+				<div class="ibox-content">
+					<table class="rms-heat">
+						<thead><tr><th></th>@for (var h = 0; h < 24; h++) { <th>@h</th> }</tr></thead>
+						<tbody>
+							@for (var d = 0; d < 7; d++)
+							{
+								<tr><th>@days[d]</th>@for (var h = 0; h < 24; h++) { var cell = report.AttendanceHeat.FirstOrDefault(c => c.Weekday == d && c.Hour == h); var n = cell?.AveragePeople == null ? 0 : (int)Math.Round(cell.AveragePeople.Value); <td class="@RmsAnalyticsDisplay.Heat(n, heatMax)" title="@n">@(n == 0 ? "" : n.ToString("N0", culture))</td> }</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		}
+
+		<div class="row">
+			@foreach (var (title, rows, firstColumn) in new[] { (localizer["BeachByFlag"].Value, report.ByFlag, localizer["BeachFlag"].Value), (localizer["BeachByHazard"].Value, report.ByHazard, localizer["BeachHazard"].Value) })
+			{
+				<div class="col-md-6">
+					<div class="ibox">
+						<div class="ibox-title"><h5>@title</h5></div>
+						<div class="ibox-content">
+							@if (rows.Count == 0)
+							{
+								<p class="text-muted">@localizer["BeachNoConditions"]</p>
+							}
+							else
+							{
+								<table class="table table-condensed table-striped m-b-none">
+									<thead><tr><th>@firstColumn</th><th class="text-right">@localizer["BeachDays"]</th><th class="text-right">@localizer["BeachAveragePerDay"]</th><th class="text-right">@localizer["BeachRescues"]</th><th class="text-right" title="@per100k">@localizer["BeachRescuesPer100k"]</th></tr></thead>
+									<tbody>
+										@foreach (var row in rows)
+										{
+											<tr><td>@(row.Label ?? localizer["BeachNotRecorded"].Value)</td><td class="text-right">@row.Totals.Days</td><td class="text-right">@Avg(row.Totals.AveragePerDay)</td><td class="text-right">@A(row.Totals.Rescues)</td><td class="text-right">@R(row.Totals.RescuesPer100k)</td></tr>
+										}
+									</tbody>
+								</table>
+							}
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+
+		<div class="ibox">
+			<div class="ibox-title"><h5>@localizer["BeachRescueBreakdown"]</h5></div>
+			<div class="ibox-content">
+				@if (report.RescueReports == 0)
+				{
+					<p class="text-muted m-b-none">@localizer["BeachNoRescueReports"]</p>
+				}
+				else
+				{
+					<p>@string.Format(culture, localizer["BeachRescueReportsSummary"].Value, report.RescueReports.ToString("N0", culture), A(report.PersonsRescued)) <span class="text-muted">@localizer["BeachRescueReportsHelp"]</span></p>
+					<div class="row">
+						@foreach (var (title, rows) in BeachActivityService.RescueBreakdowns(report, culture))
+						{
+							<div class="col-md-4 col-sm-6">
+								<h4>@title</h4>
+								<table class="table table-condensed table-striped">
+									<thead><tr><th></th><th class="text-right">@localizer["BeachReports"]</th><th class="text-right">@localizer["BeachPersons"]</th><th class="text-right">%</th></tr></thead>
+									<tbody>
+										@foreach (var row in rows)
+										{
+											<tr><td>@(row.Label ?? localizer["BeachNotRecorded"].Value)</td><td class="text-right">@row.Reports</td><td class="text-right">@A(row.Persons)</td><td class="text-right">@row.Percent.ToString("N1", culture)</td></tr>
+										}
+									</tbody>
+								</table>
+							</div>
+						}
+					</div>
+				}
+			</div>
+		</div>
+
+		<p class="text-muted small">@localizer["BeachFooter"]</p>
+
+		<script>
+			document.addEventListener('DOMContentLoaded', function () {
+				if (!window.Chart) return;
+				function chart(id, labels, sets, stacked) {
+					var el = document.getElementById(id); if (!el) return;
+					new Chart(el, { data: { labels: labels, datasets: sets }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+						scales: { y: { beginAtZero: true, stacked: !!stacked, position: 'left' }, y2: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false } }, x: { stacked: !!stacked, ticks: { maxRotation: 45, autoSkip: true } } } } });
+				}
+				chart('beachTrend', @Html.ScriptJson(report.Trend.Select(b => BeachActivityService.BucketLabel(b, report.Granularity, culture))), [
+					{ type: 'bar', label: '@JsEncoder.Encode(localizer["BeachAttendance"])', data: @Html.ScriptJson(report.Trend.Select(b => b.Totals.Attendance)), backgroundColor: 'rgba(26,179,148,0.6)', yAxisID: 'y' },
+					{ type: 'line', label: '@JsEncoder.Encode(localizer["BeachRescues"])', data: @Html.ScriptJson(report.Trend.Select(b => b.Totals.Rescues)), borderColor: '#ed5565', backgroundColor: '#ed5565', tension: 0.3, yAxisID: 'y2' },
+					{ type: 'line', label: '@JsEncoder.Encode(localizer["BeachPreventiveActions"])', data: @Html.ScriptJson(report.Trend.Select(b => b.Totals.PreventiveActions)), borderColor: '#1c84c6', backgroundColor: '#1c84c6', tension: 0.3, yAxisID: 'y2' }
+				]);
+				chart('beachHours', @Html.ScriptJson(report.ByHour.Select(h => BeachActivityService.HourLabel(h.Hour, culture))), [
+					// An hour without a count is null (no bar), not zero: not counted is not the same as nobody there.
+					{ type: 'bar', label: '@JsEncoder.Encode(localizer["BeachAvgOnBeach"])', data: @Html.ScriptJson(report.ByHour.Select(h => h.AverageOnBeach.HasValue ? Math.Round(h.AverageOnBeach.Value) : (decimal?)null)), backgroundColor: 'rgba(248,172,89,0.7)', stack: 'people', yAxisID: 'y' },
+					{ type: 'bar', label: '@JsEncoder.Encode(localizer["BeachAvgInWater"])', data: @Html.ScriptJson(report.ByHour.Select(h => h.AverageInWater.HasValue ? Math.Round(h.AverageInWater.Value) : (decimal?)null)), backgroundColor: 'rgba(28,132,198,0.7)', stack: 'people', yAxisID: 'y' },
+					{ type: 'line', label: '@JsEncoder.Encode(localizer["BeachRescueReports"])', data: @Html.ScriptJson(report.ByHour.Select(h => h.Rescues)), borderColor: '#ed5565', backgroundColor: '#ed5565', tension: 0.3, yAxisID: 'y2' }
+				], true);
+			});
+		</script>
+	}
+</div>
+
+@section Styles {
+	<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+}

@@ -401,7 +401,7 @@ namespace Resgrid.Tests.Protocols
 		{
 			var sets = ProtocolTemplateLibrary.Sets;
 			sets.Select(s => s.Set.Key).Should().BeEquivalentTo("fire-sog-starter", "sar-starter", "industrial-hazard-starter", "business-continuity-starter", "ems-clinical-structure",
-				"law-enforcement-policy-starter", "security-post-orders-starter", "workplace-policies-starter");
+				"law-enforcement-policy-starter", "security-post-orders-starter", "workplace-policies-starter", "lifeguard-operations-starter");
 			foreach (var set in sets)
 			{
 				set.Version.Should().Be(2, set.Set.Key);

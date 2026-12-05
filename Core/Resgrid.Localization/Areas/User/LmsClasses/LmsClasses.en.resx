@@ -1270,4 +1270,10 @@
   <data name="lms_class_no_seat" xml:space="preserve">
     <value>You need an LMS seat to enrol or sign in yourself. Ask your administrator to enable LMS access for you, or ask the instructor to add you.</value>
   </data>
+  <data name="Starter.submerged-victim-search-drill" xml:space="preserve">
+    <value>Submerged victim search drill</value>
+  </data>
+  <data name="Starter.submerged-victim-search-drill.Help" xml:space="preserve">
+    <value>A beach or open-water drill with a manikin as the victim, safety swimmers and a rescue craft standing by.</value>
+  </data>
 </root>

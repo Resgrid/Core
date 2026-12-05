@@ -3617,4 +3617,25 @@
   <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
     <value>Schichtprotokoll geprüft</value>
   </data>
+  <data name="PermUpdatePublicConditionsLabel" xml:space="preserve">
+    <value>Öffentliche Lageinformation aktualisieren</value>
+  </data>
+  <data name="PermUpdatePublicConditionsNote" xml:space="preserve">
+    <value>Die Stufe (Flagge), die Gefahren und die öffentliche Anmerkung jedes Standorts auf der öffentlichen Lageinformation festlegen und deren Mitteilungen veröffentlichen. Bei Beschränkung auf die Gruppe aktualisieren Gruppenadministratoren und Rolleninhaber nur den Standort ihrer eigenen Station. Die Einrichtung der Seite bleibt den Abteilungsadministratoren vorbehalten.</value>
+  </data>
+  <data name="AuditLogTypePublicConditionsBoardChanged" xml:space="preserve">
+    <value>Öffentliche Lageinformation geändert</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsWrite" xml:space="preserve">
+    <value>Personenzählungen senden</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsRead" xml:space="preserve">
+    <value>Personenzählungen lesen</value>
+  </data>
+  <data name="PermRecordPeopleCountsLabel" xml:space="preserve">
+    <value>Personenzählungen erfassen</value>
+  </data>
+  <data name="PermRecordPeopleCountsNote" xml:space="preserve">
+    <value>Kopfzählungen (die Personen, die sich gerade in einem Bereich aufhalten) auf der Seite Personenzählung eingeben. Bei Beschränkung auf die Gruppe zählen Gruppenadministratoren und Rolleninhaber nur die Bereiche ihrer eigenen Station oder ihres eigenen Veranstaltungsorts. Bereiche, Kapazitäten und API-Schlüssel bleiben den Abteilungsadministratoren vorbehalten.</value>
+  </data>
 </root>

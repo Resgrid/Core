@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Meeresbedingungen</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Meeresbedingungen</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Startseite</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Quellen</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Aktuelle NOAA-Meeresdaten für jede Station: Wassertemperatur, Wellen und Wind von einer Boje, Gezeiten sowie die Brandungszonenvorhersage des Nationalen Wetterdienstes mit dem Rippströmungsrisiko. Nur für Gewässer der Vereinigten Staaten.</value>
+  </data>
+  <data name="NoSources" xml:space="preserve">
+    <value>Noch keine Station hat Meeresdatenquellen.</value>
+  </data>
+  <data name="SetUpSources" xml:space="preserve">
+    <value>Quellen einrichten</value>
+  </data>
+  <data name="RipCurrentRisk" xml:space="preserve">
+    <value>Rippströmungsrisiko</value>
+  </data>
+  <data name="Risk.low" xml:space="preserve">
+    <value>Gering</value>
+  </data>
+  <data name="Risk.moderate" xml:space="preserve">
+    <value>Mittel</value>
+  </data>
+  <data name="Risk.high" xml:space="preserve">
+    <value>Hoch</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Aktuell</value>
+  </data>
+  <data name="WaterTemperature" xml:space="preserve">
+    <value>Wassertemperatur</value>
+  </data>
+  <data name="FromBuoy" xml:space="preserve">
+    <value>(Boje)</value>
+  </data>
+  <data name="FromTideStation" xml:space="preserve">
+    <value>(Gezeitenstation)</value>
+  </data>
+  <data name="Waves" xml:space="preserve">
+    <value>Wellen (vor der Küste)</value>
+  </data>
+  <data name="PeriodSeconds" xml:space="preserve">
+    <value>Periode {0:0} s</value>
+  </data>
+  <data name="FromDirection" xml:space="preserve">
+    <value>aus {0}</value>
+  </data>
+  <data name="Wind" xml:space="preserve">
+    <value>Wind</value>
+  </data>
+  <data name="Gusts" xml:space="preserve">
+    <value>Böen {0:0} kn</value>
+  </data>
+  <data name="AirTemperature" xml:space="preserve">
+    <value>Lufttemperatur</value>
+  </data>
+  <data name="BuoyObserved" xml:space="preserve">
+    <value>Boje {0}, gemessen {1}.</value>
+  </data>
+  <data name="WaterObserved" xml:space="preserve">
+    <value>Gezeitenstation {0}, gemessen {1}.</value>
+  </data>
+  <data name="NoBuoy" xml:space="preserve">
+    <value>Für diese Station ist keine Boje festgelegt.</value>
+  </data>
+  <data name="Tides" xml:space="preserve">
+    <value>Gezeiten</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>Hochwasser</value>
+  </data>
+  <data name="Low" xml:space="preserve">
+    <value>Niedrigwasser</value>
+  </data>
+  <data name="TidesSource" xml:space="preserve">
+    <value>Vorhersagen für Station {0} (MLLW).</value>
+  </data>
+  <data name="NoTideStation" xml:space="preserve">
+    <value>Für diese Station ist keine Gezeitenstation festgelegt.</value>
+  </data>
+  <data name="SurfZoneForecast" xml:space="preserve">
+    <value>Brandungszonenvorhersage</value>
+  </data>
+  <data name="Issued" xml:space="preserve">
+    <value>ausgegeben vom NWS {0} {1}</value>
+  </data>
+  <data name="NoSurfZone" xml:space="preserve">
+    <value>Für diese Station ist keine Brandungszone festgelegt.</value>
+  </data>
+  <data name="Problem.not-found" xml:space="preserve">
+    <value>Die NOAA kennt diese Stations-ID nicht. Prüfen Sie sie unter Quellen.</value>
+  </data>
+  <data name="Problem.stale" xml:space="preserve">
+    <value>Die Daten sind veraltet.</value>
+  </data>
+  <data name="Problem.unavailable" xml:space="preserve">
+    <value>Die NOAA-Daten konnten gerade nicht geladen werden.</value>
+  </data>
+  <data name="Problem.none-issued" xml:space="preserve">
+    <value>Derzeit liegt keine Vorhersage vor.</value>
+  </data>
+  <data name="Problem.zone-not-in-forecast" xml:space="preserve">
+    <value>Die Vorhersage umfasst diese Zone nicht. Prüfen Sie sie unter Quellen.</value>
+  </data>
+  <data name="Problem.buoy.not-found" xml:space="preserve">
+    <value>Die NOAA kennt die ID der Bojenstation nicht. Prüfen Sie sie unter Quellen.</value>
+  </data>
+  <data name="Problem.buoy.stale" xml:space="preserve">
+    <value>Die Boje hat in den letzten sechs Stunden keine Daten gemeldet.</value>
+  </data>
+  <data name="Problem.buoy.unavailable" xml:space="preserve">
+    <value>Die Bojendaten konnten gerade nicht von der NOAA geladen werden.</value>
+  </data>
+  <data name="Problem.tides.not-found" xml:space="preserve">
+    <value>Für die Gezeitenstation gibt es keine Gezeitenvorhersagen. Prüfen Sie sie unter Quellen.</value>
+  </data>
+  <data name="Problem.tides.stale" xml:space="preserve">
+    <value>Die NOAA hat keine bevorstehenden Gezeitenvorhersagen geliefert.</value>
+  </data>
+  <data name="Problem.tides.unavailable" xml:space="preserve">
+    <value>Die Gezeitenvorhersagen konnten gerade nicht von der NOAA geladen werden.</value>
+  </data>
+  <data name="Problem.surf.none-issued" xml:space="preserve">
+    <value>Das Vorhersagebüro hat derzeit keine Brandungszonenvorhersage herausgegeben. Viele Büros geben sie nur in der Saison heraus.</value>
+  </data>
+  <data name="Problem.surf.zone-not-in-forecast" xml:space="preserve">
+    <value>Die aktuelle Brandungszonenvorhersage umfasst diese Zone nicht. Prüfen Sie sie unter Quellen.</value>
+  </data>
+  <data name="Problem.surf.unavailable" xml:space="preserve">
+    <value>Die Brandungszonenvorhersage konnte gerade nicht vom Nationalen Wetterdienst geladen werden.</value>
+  </data>
+  <data name="Attribution" xml:space="preserve">
+    <value>Daten: NOAA National Data Buoy Center, NOAA Tides and Currents (CO-OPS) und der Nationale Wetterdienst. Die Messwerte werden etwa alle 10 Minuten aktualisiert. Prüfen Sie die Bedingungen am Strand, bevor Sie danach handeln.</value>
+  </data>
+  <data name="SourcesTitle" xml:space="preserve">
+    <value>Meeresdatenquellen</value>
+  </data>
+  <data name="SourcesIntro" xml:space="preserve">
+    <value>Wählen Sie die NOAA-Quellen für jede Station. Lassen Sie die Zeile einer Station ohne Meeresdaten leer. Über Vorschlagen werden die NOAA-Stationen aufgelistet, die der Kartenposition der Station am nächsten liegen.</value>
+  </data>
+  <data name="SourcesHelpBuoy" xml:space="preserve">
+    <value>Bojenstation: eine NDBC-Boje oder Küstenstation (fünf Zeichen, zum Beispiel 46025) für Wassertemperatur, Wellen, Wind und Lufttemperatur.</value>
+  </data>
+  <data name="SourcesHelpTide" xml:space="preserve">
+    <value>Gezeitenstation: eine NOAA-CO-OPS-Station (sieben Buchstaben oder Ziffern, zum Beispiel 9410840) für Hoch- und Niedrigwasser sowie für die Wassertemperatur, wenn keine Boje vorhanden ist.</value>
+  </data>
+  <data name="SourcesHelpSurf" xml:space="preserve">
+    <value>Brandungszone: das Vorhersagebüro des Nationalen Wetterdienstes (drei Buchstaben, zum Beispiel LOX) und die Zone seiner Brandungszonenvorhersage (zum Beispiel CAZ364) für das Rippströmungsrisiko und die Brandungshöhe.</value>
+  </data>
+  <data name="NoStations" xml:space="preserve">
+    <value>Diese Abteilung hat noch keine Stationen. Fügen Sie zuerst unter Gruppen Stationen hinzu.</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Station</value>
+  </data>
+  <data name="BuoyStation" xml:space="preserve">
+    <value>Bojenstation</value>
+  </data>
+  <data name="TideStation" xml:space="preserve">
+    <value>Gezeitenstation</value>
+  </data>
+  <data name="ForecastOffice" xml:space="preserve">
+    <value>Vorhersagebüro</value>
+  </data>
+  <data name="SurfZone" xml:space="preserve">
+    <value>Brandungszone</value>
+  </data>
+  <data name="Suggest" xml:space="preserve">
+    <value>Vorschlagen</value>
+  </data>
+  <data name="NoCoordinates" xml:space="preserve">
+    <value>Legen Sie die Position der Station fest, um Vorschläge zu erhalten.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="SourcesSaved" xml:space="preserve">
+    <value>Meeresdatenquellen gespeichert.</value>
+  </data>
+  <data name="SuggestLoading" xml:space="preserve">
+    <value>NOAA-Stationen in der Nähe werden gesucht...</value>
+  </data>
+  <data name="SuggestFailed" xml:space="preserve">
+    <value>Die Vorschläge konnten nicht geladen werden.</value>
+  </data>
+  <data name="SuggestIncomplete" xml:space="preserve">
+    <value>Einige NOAA-Abfragen haben nicht geantwortet. Versuchen Sie es später erneut.</value>
+  </data>
+  <data name="NearestBuoys" xml:space="preserve">
+    <value>Nächstgelegene Bojen:</value>
+  </data>
+  <data name="NearestTideStations" xml:space="preserve">
+    <value>Nächstgelegene Gezeitenstationen:</value>
+  </data>
+  <data name="SurfZonesOf" xml:space="preserve">
+    <value>Brandungszonen des Vorhersagebüros {0}:</value>
+  </data>
+  <data name="NoSurfForecastOut" xml:space="preserve">
+    <value>Dieses Büro hat derzeit keine Brandungszonenvorhersage herausgegeben, daher können seine Zonen nicht aufgelistet werden. Geben Sie die Zone selbst ein oder versuchen Sie es in der Saison erneut.</value>
+  </data>
+  <data name="NoneNearby" xml:space="preserve">
+    <value>Keine im Umkreis von 150 km.</value>
+  </data>
+  <data name="Use" xml:space="preserve">
+    <value>Übernehmen</value>
+  </data>
+  <data name="Error.unknown-station" xml:space="preserve">
+    <value>Die Station gehört nicht zu den Stationen dieser Abteilung.</value>
+  </data>
+  <data name="Error.buoy" xml:space="preserve">
+    <value>Eine Bojenstations-ID besteht aus fünf Buchstaben oder Ziffern (zum Beispiel 46025).</value>
+  </data>
+  <data name="Error.tide" xml:space="preserve">
+    <value>Eine Gezeitenstations-ID besteht aus sieben Buchstaben oder Ziffern (zum Beispiel 9410840).</value>
+  </data>
+  <data name="Error.office" xml:space="preserve">
+    <value>Ein Vorhersagebüro wird mit drei Buchstaben angegeben (zum Beispiel LOX).</value>
+  </data>
+  <data name="Error.zone" xml:space="preserve">
+    <value>Eine Brandungszone wird mit zwei Buchstaben, Z und drei Ziffern angegeben (zum Beispiel CAZ364).</value>
+  </data>
+  <data name="Error.surf" xml:space="preserve">
+    <value>Für eine Brandungszonenvorhersage werden sowohl das Vorhersagebüro als auch die Zone benötigt.</value>
+  </data>
+  <data name="FillHint" xml:space="preserve">
+    <value>Dieses Formular kann mit den NOAA-Messwerten der Station vorausgefüllt werden: Wassertemperatur, Lufttemperatur und Wind.</value>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Aus Meeresdaten ausfüllen</value>
+  </data>
+  <data name="FillDone" xml:space="preserve">
+    <value>{0} leere Felder mit den Messwerten von {1} ({2}) ausgefüllt. Prüfen Sie sie vor dem Speichern.</value>
+  </data>
+  <data name="FillNothing" xml:space="preserve">
+    <value>Für diese Station gibt es keine aktuellen Messwerte, oder die Felder enthalten bereits Werte.</value>
+  </data>
+  <data name="FillNeedStation" xml:space="preserve">
+    <value>Wählen Sie zuerst den Strand oder die Station.</value>
+  </data>
+  <data name="FillFailed" xml:space="preserve">
+    <value>Die Meeresdaten konnten nicht geladen werden.</value>
+  </data>
+</root>

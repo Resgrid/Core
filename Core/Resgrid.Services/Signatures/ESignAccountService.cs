@@ -1,11 +1,9 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
 using Resgrid.Config;
 using Resgrid.Framework;
 using Resgrid.Model;
-using Resgrid.Model.Events;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
@@ -13,9 +11,10 @@ using Resgrid.Model.Services;
 namespace Resgrid.Services.Signatures
 {
 	/// <summary>
-	/// The department's Documenso team and its team-scoped API token (one team per department, one organisation per cluster,
-	/// plan §22.3). The token is encrypted with the department key (IEncryptionService.EncryptForDepartment, the connector-secret
-	/// pattern) and never shown again: only its last four characters are kept in clear.
+	/// The Documenso token departments sign with (plan §22.3 as amended 2026-12-05): one instance and one shared team per
+	/// installation, whose token is ESignConfig.PlatformApiToken. Departments no longer get their own team. Requests created while
+	/// they could stay pinned to that department's <see cref="ESignProviderAccount"/> (its token encrypted with the department key)
+	/// until they close, so those envelopes can still be reconciled.
 	/// </summary>
 	public class ESignAccountService : IESignAccountService
 	{
@@ -23,103 +22,75 @@ namespace Resgrid.Services.Signatures
 		private readonly IEncryptionService _encryption;
 		private readonly IDepartmentsService _departments;
 		private readonly IESignProvider _provider;
-		private readonly IEventAggregator _eventAggregator;
 
-		public ESignAccountService(IESignProviderAccountsRepository accounts, IEncryptionService encryption, IDepartmentsService departments, IESignProvider provider,
-			IEventAggregator eventAggregator)
+		public ESignAccountService(IESignProviderAccountsRepository accounts, IEncryptionService encryption, IDepartmentsService departments, IESignProvider provider)
 		{
 			_accounts = accounts;
 			_encryption = encryption;
 			_departments = departments;
 			_provider = provider;
-			_eventAggregator = eventAggregator;
 		}
 
 		public bool IsPlatformConfigured() => _provider != null && _provider.IsAvailable;
 
-		public async Task<ESignProviderAccount> GetAsync(int departmentId)
+		public bool HasPlatformToken() => !string.IsNullOrWhiteSpace(ESignConfig.PlatformApiToken);
+
+		private static string PlatformToken => string.IsNullOrWhiteSpace(ESignConfig.PlatformApiToken) ? null : ESignConfig.PlatformApiToken.Trim();
+
+		public Task<ESignCredentialSources> GetSourceAsync(int departmentId) =>
+			Task.FromResult(departmentId > 0 && IsPlatformConfigured() && HasPlatformToken() ? ESignCredentialSources.Platform : ESignCredentialSources.None);
+
+		public Task<string> ResolveForNewRequestAsync(int departmentId) => Task.FromResult(departmentId > 0 ? PlatformToken : null);
+
+		public async Task<string> GetApiTokenForRequestAsync(SignatureRequestRecord request)
 		{
-			if (departmentId <= 0)
+			if (request == null || request.DepartmentId <= 0)
 				return null;
-			var account = await _accounts.GetForDepartmentAsync(departmentId, (int)ESignProviderKinds.Documenso);
-			return account != null && account.DepartmentId == departmentId ? account : null;
-		}
+			if (!request.ESignProviderAccountId.HasValue)
+				return PlatformToken;
 
-		public async Task<ESignProviderAccount> SaveAsync(int departmentId, string teamId, string apiToken, bool isActive, string userId, CancellationToken cancellationToken = default)
-		{
-			if (departmentId <= 0 || string.IsNullOrWhiteSpace(userId))
+			// A request from before the shared team: its pinned account, active or not. Another department's row is never used.
+			var account = await _accounts.GetByIdAsync(request.ESignProviderAccountId.Value);
+			if (account == null || account.DepartmentId != request.DepartmentId || string.IsNullOrWhiteSpace(account.ApiTokenEncrypted))
+			{
+				Logging.LogError($"E-sign request {request.SignatureRequestId} (department {request.DepartmentId}) is pinned to e-sign account {request.ESignProviderAccountId.Value}, which no longer has a token; its envelope cannot be reconciled until the request expires.");
 				return null;
-
-			var now = DateTime.UtcNow;
-			var account = await GetAsync(departmentId) ?? new ESignProviderAccount
-			{
-				DepartmentId = departmentId,
-				ProviderKind = (int)ESignProviderKinds.Documenso,
-				CreatedByUserId = userId,
-				CreatedOn = now
-			};
-			var before = account.ESignProviderAccountId > 0 ? JsonConvert.SerializeObject(new { account.TeamId, account.TokenHint, account.IsActive }) : null;
-
-			account.TeamId = string.IsNullOrWhiteSpace(teamId) ? null : (teamId.Trim().Length > 128 ? teamId.Trim().Substring(0, 128) : teamId.Trim());
-			account.IsActive = isActive;
-			if (!string.IsNullOrWhiteSpace(apiToken))
-			{
-				var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
-				var token = apiToken.Trim();
-				account.ApiTokenEncrypted = _encryption.EncryptForDepartment(token, departmentId, department?.Code);
-				account.TokenHint = token.Length <= 4 ? "****" : token.Substring(token.Length - 4);
 			}
-			account.UpdatedByUserId = userId;
-			account.UpdatedOn = now;
-
-			var saved = account.ESignProviderAccountId > 0
-				? await _accounts.UpdateAsync(account, cancellationToken, true)
-				: await _accounts.InsertAsync(account, cancellationToken, true);
-
-			_eventAggregator?.SendMessage<AuditEvent>(new AuditEvent
-			{
-				DepartmentId = departmentId,
-				UserId = userId,
-				Type = AuditLogTypes.ESignAccountChanged,
-				Before = before,
-				// Never the token: its last four characters only.
-				After = JsonConvert.SerializeObject(new { saved.TeamId, saved.TokenHint, saved.IsActive }),
-				Successful = true,
-				ServerName = Environment.MachineName
-			});
-			return saved;
+			return await DecryptAsync(account);
 		}
 
-		public async Task<bool> RemoveAsync(int departmentId, string userId, CancellationToken cancellationToken = default)
+		public async Task<bool?> CheckPlatformTokenAsync(CancellationToken cancellationToken = default)
 		{
-			var account = await GetAsync(departmentId);
-			if (account == null)
-				return false;
-
-			var removed = await _accounts.DeleteAsync(account, cancellationToken);
-			_eventAggregator?.SendMessage<AuditEvent>(new AuditEvent
-			{
-				DepartmentId = departmentId,
-				UserId = userId,
-				Type = AuditLogTypes.ESignAccountChanged,
-				Before = JsonConvert.SerializeObject(new { account.TeamId, account.TokenHint, account.IsActive }),
-				After = null,
-				Successful = removed,
-				ServerName = Environment.MachineName
-			});
-			return removed;
-		}
-
-		public async Task<string> GetApiTokenAsync(int departmentId)
-		{
-			var account = await GetAsync(departmentId);
-			if (account == null || !account.IsActive || string.IsNullOrWhiteSpace(account.ApiTokenEncrypted))
+			var platform = PlatformToken;
+			if (platform == null || !IsPlatformConfigured())
 				return null;
 
+			bool? accepted;
 			try
 			{
-				var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
-				return _encryption.DecryptForDepartment(account.ApiTokenEncrypted, departmentId, department?.Code);
+				accepted = await _provider.CheckTokenAsync(platform, cancellationToken);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "The e-sign platform token check could not reach the platform.");
+				return null;
+			}
+
+			if (accepted == false)
+				Logging.LogError("The e-sign platform refused the shared API token (ESignConfig.PlatformApiToken): signing by link is down for every department. Create a new token on the shared Documenso team, update RESGRID__ESignConfig__PlatformApiToken and roll the pods.");
+			return accepted;
+		}
+
+		private async Task<string> DecryptAsync(ESignProviderAccount account)
+		{
+			try
+			{
+				var department = await _departments.GetDepartmentByIdAsync(account.DepartmentId, false);
+				return _encryption.DecryptForDepartment(account.ApiTokenEncrypted, account.DepartmentId, department?.Code);
 			}
 			catch (Exception ex)
 			{

@@ -162,7 +162,7 @@ namespace Resgrid.Model.Certifications
 			const CertificationCategories Fire = CertificationCategories.Fire, EMS = CertificationCategories.EMS, SAR = CertificationCategories.SAR,
 				Wild = CertificationCategories.Wildland, EM = CertificationCategories.EmergencyManagement, Ind = CertificationCategories.Industrial,
 				Sec = CertificationCategories.Security, Med = CertificationCategories.Medical, Drv = CertificationCategories.Driver, Veh = CertificationCategories.Vehicle,
-				LE = CertificationCategories.LawEnforcement, Other = CertificationCategories.Other;
+				LE = CertificationCategories.LawEnforcement, Aqua = CertificationCategories.Aquatic, Other = CertificationCategories.Other;
 
 			return new List<CertificationTypeTemplate>
 			{
@@ -277,6 +277,16 @@ namespace Resgrid.Model.Certifications
 				P("ON-SECURITY", "Ontario Security Guard Licence", Sec, "Ontario Private Security and Investigative Services", 24, "Ontario security guard licence.", "canada", "ontario", "licence"),
 				P("UK-SIA", "SIA Licence (UK)", Sec, "Security Industry Authority", 36, "UK Security Industry Authority front-line licence (door supervisor, security guard or CCTV).", "uk", "sia", "licence"),
 				P("SEC-LICENCE", "Security Officer Licence", Sec, "National or regional licensing body", 24, "A security officer licence or registration; set the renewal cycle and the hours your licensing body requires.", "licence", "registration", "guard").Credits(8m),
+
+				// ---- Lifeguard and aquatic safety (names only; the certifying agency sets the course and the cycle) ------------------
+				P("LG-OPEN-WATER", "Open Water Lifeguard", Aqua, "Recognized lifeguard training agency (e.g. USLA-certified agency academy)", 12, "Open-water or surf lifeguard certification; most agencies require annual requalification.", "lifeguard", "open water", "surf", "beach", "usla"),
+				P("LG-POOL", "Pool / Waterfront Lifeguard", Aqua, "Recognized lifeguard training agency (e.g. American Red Cross, Ellis, StarGuard)", 24, "Pool or waterfront lifeguard certification, including CPR/AED and first aid where the course bundles them.", "lifeguard", "pool", "waterfront"),
+				P("LG-SWIM-REQUAL", "Lifeguard Physical Requalification", Aqua, "Agency (timed swim and run-swim-run)", 12, "Annual timed swim and run-swim-run test set by the agency.", "lifeguard", "swim test", "requalification").Verified(),
+				P("LG-RWC", "Rescue Watercraft Operator", Aqua, "Agency / training provider", 24, "Operator qualification for rescue watercraft (personal watercraft with a rescue sled).", "lifeguard", "rwc", "pwc", "jet ski", "watercraft"),
+				P("LG-BOAT", "Rescue Boat Operator", Aqua, "Agency / boating authority", 24, "Operator qualification for rescue boats and inflatable rescue boats.", "lifeguard", "boat", "irb", "coxswain"),
+				P("LG-O2", "Emergency Oxygen Administration", Aqua, "Lifeguard or first aid training agency", 24, "Emergency oxygen administration for lifeguards.", "lifeguard", "oxygen", "o2"),
+				P("LG-SPINAL", "Spinal Injury Management (Aquatic)", Aqua, "Lifeguard training agency / medical director", 12, "In-water spinal stabilization and extraction skills check.", "lifeguard", "spinal", "backboard").Verified(),
+				P("LG-INSTRUCTOR", "Lifeguard Instructor", Aqua, "Recognized lifeguard training agency", 24, "Authorization to teach lifeguard courses.", "lifeguard", "instructor"),
 
 				// ---- Law enforcement (round 9C: names only; the licensing body or training standard sets the hours) ------------------
 				P("LE-CERT", "Peace Officer Certification", LE, "Licensing body or training standard (POST or equivalent)", null, "Basic peace officer or police officer certification.", "police", "peace officer", "post"),

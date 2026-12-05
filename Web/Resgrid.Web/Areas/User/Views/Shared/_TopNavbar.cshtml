@@ -7,6 +7,11 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> dedicatedNumberLocalizer
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.Department.IntakeChannels> intakeChannelsLocalizer
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.Academy.AcademyGuidance> academyGuidanceLocalizer
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.PublicConditions.PublicConditions> publicConditionsLocalizer
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.MarineConditions.MarineConditions> marineConditionsLocalizer
+@inject Resgrid.Model.Services.IMarineConditionsService marineConditionsService
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.PeopleCounts.PeopleCounts> peopleCountsLocalizer
+@inject Resgrid.Model.Services.IPeopleCountsService peopleCountsService
 @{
 	// Admin Assist opens on its setup tabs (Admin.Setup), or on its Admin AI tab once Admin.Assist and Ai.AdminAssist are on.
 	var adminAssistVisible = ClaimsAuthorizationHelper.IsUserDepartmentAdmin() &&
@@ -24,6 +29,17 @@
 	// Dedicated Number (Intake.DedicatedNumber): department administrators; Text Messaging Settings links to it whatever the flag.
 	var dedicatedNumberVisible = ClaimsAuthorizationHelper.IsUserDepartmentAdmin() &&
 		await featureToggleService.IsEnabledAsync(FeatureFlagKeys.IntakeDedicatedNumber, ClaimsAuthorizationHelper.GetDepartmentId());
+	// Public Conditions (Public.Conditions, lifeguard use case G1): every member sees the staff screen; updating needs Update Public Conditions.
+	var publicConditionsVisible = await featureToggleService.IsEnabledAsync(FeatureFlagKeys.PublicConditions, ClaimsAuthorizationHelper.GetDepartmentId());
+	// Marine Conditions (lifeguard use case G5): every member once a station has NOAA sources; department admins of a lifeguard department
+	// before that, to set them up. A failed lookup only hides the link.
+	var marineConditionsVisible = false;
+	try { marineConditionsVisible = await marineConditionsService.ShowInMenuAsync(ClaimsAuthorizationHelper.GetDepartmentId(), ClaimsAuthorizationHelper.IsUserDepartmentAdmin()); }
+	catch (Exception ex) { Resgrid.Framework.Logging.LogException(ex, "Marine conditions menu check failed."); }
+	// People Counts: every member once the department has an active area; department admins always, to set areas up.
+	var peopleCountsVisible = false;
+	try { peopleCountsVisible = await peopleCountsService.ShowInMenuAsync(ClaimsAuthorizationHelper.GetDepartmentId(), ClaimsAuthorizationHelper.IsUserDepartmentAdmin()); }
+	catch (Exception ex) { Resgrid.Framework.Logging.LogException(ex, "People counts menu check failed."); }
 	// Intake Channels (Intake.Channels): department administrators; Text Messaging Settings links to it whatever the flag.
 	var intakeChannelsVisible = ClaimsAuthorizationHelper.IsUserDepartmentAdmin() &&
 		await featureToggleService.IsEnabledAsync(FeatureFlagKeys.IntakeChannels, ClaimsAuthorizationHelper.GetDepartmentId());
@@ -120,6 +136,18 @@
                     <li class="@Html.IsSelected(controller: "Voice", action: "Index")"><a asp-controller="Voice" asp-action="Index" asp-route-area="User">@commonLocalizer["AudioPushToTalk"]</a></li>
                     @*<li class="@Html.IsSelected(controller: "Orders", action: "Index")"><a asp-controller="Orders" asp-action="Index" asp-route-area="User">@commonLocalizer["Orders"]</a></li>*@
                     <li class="@Html.IsSelected(controller: "Links", action: "Index")"><a asp-controller="Links" asp-action="Index" asp-route-area="User">@commonLocalizer["Links"]</a></li>
+                    @if (publicConditionsVisible)
+                    {
+                        <li class="@Html.IsSelected(controller: "PublicConditions")"><a asp-controller="PublicConditions" asp-action="Index" asp-route-area="User">@publicConditionsLocalizer["MenuLink"]</a></li>
+                    }
+                    @if (marineConditionsVisible)
+                    {
+                        <li class="@Html.IsSelected(controller: "MarineConditions")"><a asp-controller="MarineConditions" asp-action="Index" asp-route-area="User">@marineConditionsLocalizer["MenuLink"]</a></li>
+                    }
+                    @if (peopleCountsVisible)
+                    {
+                        <li class="@Html.IsSelected(controller: "PeopleCounts")"><a asp-controller="PeopleCounts" asp-action="Index" asp-route-area="User">@peopleCountsLocalizer["MenuLink"]</a></li>
+                    }
                     @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
                     {
                         @* Alert rules are department-admin only (NotificationsController). *@

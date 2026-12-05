@@ -1,0 +1,220 @@
+@using System.Globalization
+@using Resgrid.Model.PeopleCounts
+@using Resgrid.Services
+@model Resgrid.Web.Areas.User.Models.PeopleCounts.PeopleCountReportView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.PeopleCounts.PeopleCounts> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["ReportTitle"];
+	var culture = CultureInfo.CurrentUICulture;
+	var report = Model.Report;
+	string Amount(decimal? value) => PeopleCountsService.Amount(value, culture);
+	string Whole(int? value) => value.HasValue ? value.Value.ToString("N0", culture) : "—";
+	string HourAt(DateTime? value) => value.HasValue ? value.Value.ToString("d", culture) + " " + PeopleCountsService.HourLabel(value.Value.Hour, culture) : "—";
+	// One measure for every bar: entries when the period has any, otherwise the busiest hour. A bucket without that measure gets no bar,
+	// never a bar of the other measure on the same scale.
+	decimal? TrendValue(PeopleCountReportBucket bucket) => report.HasFlow ? bucket.Totals.Entries : bucket.Totals.BusiestHourOccupancy;
+	var maxTrend = report.Trend.Count == 0 ? 0m : report.Trend.Max(b => TrendValue(b) ?? 0m);
+	var maxHeat = report.Heat.Count == 0 ? 0m : report.Heat.Max(c => c.AverageOccupancy);
+	var routeValues = new Dictionary<string, string>
+	{
+		["from"] = report.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+		["to"] = report.To.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+		["stationGroupId"] = report.StationGroupId?.ToString(CultureInfo.InvariantCulture),
+		["areaId"] = report.AreaId?.ToString(CultureInfo.InvariantCulture)
+	};
+}
+
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-6">
+		<h2>@localizer["ReportTitle"]</h2>
+		<ol class="breadcrumb">
+			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@localizer["Home"]</a></li>
+			<li><a asp-controller="PeopleCounts" asp-action="Index" asp-route-area="User">@localizer["PageTitle"]</a></li>
+			<li class="active"><strong>@localizer["ReportTitle"]</strong></li>
+		</ol>
+	</div>
+	<div class="col-sm-6">
+		<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
+			<a class="btn btn-default" asp-controller="PeopleCounts" asp-action="ReportCsv" asp-route-area="User" asp-all-route-data="routeValues">@localizer["DownloadCsv"]</a>
+		</div>
+	</div>
+</div>
+
+<div class="wrapper wrapper-content animated fadeInRight">
+	<div class="ibox">
+		<div class="ibox-content">
+			<form asp-controller="PeopleCounts" asp-action="Report" asp-route-area="User" method="get" class="form-inline people-count-report-form">
+				<div class="form-group">
+					<label for="report-from">@localizer["From"]</label>
+					<input id="report-from" name="from" type="date" class="form-control" value="@report.From.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+				</div>
+				<div class="form-group">
+					<label for="report-to">@localizer["To"]</label>
+					<input id="report-to" name="to" type="date" class="form-control" value="@report.To.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+				</div>
+				<div class="form-group">
+					<label for="report-station">@localizer["Station"]</label>
+					<select id="report-station" name="stationGroupId" class="form-control" asp-items="Model.Stations">
+						<option value="">@localizer["AllStations"]</option>
+					</select>
+				</div>
+				<div class="form-group">
+					<label for="report-area">@localizer["Area"]</label>
+					<select id="report-area" name="areaId" class="form-control" asp-items="Model.Areas">
+						<option value="">@localizer["AllAreas"]</option>
+					</select>
+				</div>
+				<button type="submit" class="btn btn-primary">@localizer["Run"]</button>
+			</form>
+			@if (!string.IsNullOrEmpty(Model.Error))
+			{
+				<div class="alert alert-danger m-t-sm">@Model.Error</div>
+			}
+		</div>
+	</div>
+
+	@if (report.Areas.Count == 0)
+	{
+		<div class="ibox"><div class="ibox-content"><p>@localizer["NoAreas"]</p></div></div>
+	}
+	else
+	{
+		<div class="row">
+			<div class="col-sm-3"><div class="ibox"><div class="ibox-content"><small>@localizer["DaysWithCounts"]</small><h2>@report.Totals.DaysWithCounts.ToString("N0", culture)</h2></div></div></div>
+			<div class="col-sm-3"><div class="ibox"><div class="ibox-content"><small>@localizer["Entries"]</small><h2>@Whole(report.Totals.Entries)</h2><small class="text-muted">@localizer["Exits"]: @Whole(report.Totals.Exits)</small></div></div></div>
+			<div class="col-sm-3"><div class="ibox"><div class="ibox-content"><small>@localizer["BusiestHour"]</small><h2>@HourAt(report.Totals.BusiestHourAt)</h2></div></div></div>
+			<div class="col-sm-3"><div class="ibox"><div class="ibox-content"><small>@localizer["BusiestHourOccupancy"]</small><h2>@Amount(report.Totals.BusiestHourOccupancy)</h2></div></div></div>
+		</div>
+
+		<div class="ibox">
+			<div class="ibox-title"><h5>@localizer["ByArea"]</h5></div>
+			<div class="ibox-content table-responsive">
+				<table class="table table-striped people-count-report-areas">
+					<thead>
+						<tr>
+							<th>@localizer["Area"]</th>
+							<th>@localizer["Station"]</th>
+							<th class="text-right">@localizer["Capacity"]</th>
+							<th class="text-right">@localizer["DaysWithCounts"]</th>
+							<th class="text-right">@localizer["Peak"]</th>
+							<th>@localizer["PeakAt"]</th>
+							<th class="text-right">@localizer["AverageOccupancy"]</th>
+							<th class="text-right">@localizer["Entries"]</th>
+							<th class="text-right">@localizer["Exits"]</th>
+							<th class="text-right">@localizer["HoursAtCapacity"]</th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var area in report.Areas)
+						{
+							<tr>
+								<td>@area.Area.Name</td>
+								<td>@(area.StationName ?? "—")</td>
+								<td class="text-right">@Whole(area.Area.Capacity)</td>
+								<td class="text-right">@area.DaysWithCounts.ToString("N0", culture)</td>
+								<td class="text-right">@Whole(area.Peak)</td>
+								<td>@HourAt(area.PeakAt)</td>
+								<td class="text-right">@Amount(area.AverageOccupancy)</td>
+								<td class="text-right">@Whole(area.Entries)</td>
+								<td class="text-right">@Whole(area.Exits)</td>
+								<td class="text-right">@Whole(area.HoursAtCapacity)</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="ibox">
+			<div class="ibox-title"><h5>@localizer["Trend." + report.Granularity]</h5></div>
+			<div class="ibox-content table-responsive">
+				<table class="table table-condensed">
+					<thead>
+						<tr>
+							<th>@localizer["Period"]</th>
+							<th class="text-right">@localizer["Entries"]</th>
+							<th class="text-right">@localizer["Exits"]</th>
+							<th class="text-right">@localizer["BusiestHourOccupancy"]</th>
+							<th style="width:30%"></th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var bucket in report.Trend)
+						{
+							var value = TrendValue(bucket) ?? 0m;
+							var width = maxTrend > 0 ? (int)Math.Round(value * 100m / maxTrend) : 0;
+							<tr>
+								<td>@PeopleCountsService.BucketLabel(bucket, report.Granularity, culture)</td>
+								<td class="text-right">@Whole(bucket.Totals.Entries)</td>
+								<td class="text-right">@Whole(bucket.Totals.Exits)</td>
+								<td class="text-right">@Amount(bucket.Totals.BusiestHourOccupancy)</td>
+								<td><div class="progress progress-mini" style="margin:6px 0"><div class="progress-bar" style="width:@width.ToString(CultureInfo.InvariantCulture)%"></div></div></td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="ibox">
+			<div class="ibox-title"><h5>@localizer["ByHour"]</h5></div>
+			<div class="ibox-content table-responsive">
+				<table class="table table-condensed">
+					<thead>
+						<tr>
+							<th>@localizer["Hour"]</th>
+							<th class="text-right">@localizer["AverageOccupancy"]</th>
+							<th class="text-right">@localizer["AverageEntriesPerDay"]</th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var hour in report.ByHour.Where(h => h.Days > 0 || h.Entries.HasValue))
+						{
+							<tr>
+								<td>@PeopleCountsService.HourLabel(hour.Hour, culture)</td>
+								<td class="text-right">@Amount(hour.AverageOccupancy)</td>
+								<td class="text-right">@Amount(hour.AverageEntriesPerDay)</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		@if (report.Heat.Count > 0)
+		{
+			<div class="ibox">
+				<div class="ibox-title"><h5>@localizer["HeatMap"]</h5></div>
+				<div class="ibox-content table-responsive">
+					<table class="table table-bordered table-condensed people-count-heat" style="font-size:11px">
+						<thead>
+							<tr>
+								<th></th>
+								@for (var h = 0; h < 24; h++)
+								{
+									<th class="text-center">@h.ToString("00", CultureInfo.InvariantCulture)</th>
+								}
+							</tr>
+						</thead>
+						<tbody>
+							@for (var weekday = 0; weekday < 7; weekday++)
+							{
+								<tr>
+									<th>@culture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((weekday + 1) % 7))</th>
+									@for (var h = 0; h < 24; h++)
+									{
+										var cell = report.Heat.FirstOrDefault(c => c.Weekday == weekday && c.Hour == h);
+										var alpha = cell == null || maxHeat <= 0 ? 0m : Math.Round(0.1m + 0.8m * cell.AverageOccupancy / maxHeat, 2);
+										<td class="text-center" style="background:rgba(26,179,148,@alpha.ToString(CultureInfo.InvariantCulture))" title="@(cell == null ? "" : Amount(cell.AverageOccupancy))">@(cell == null ? "" : Amount(Math.Round(cell.AverageOccupancy)))</td>
+									}
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		}
+
+		<p class="text-muted small">@localizer["ReportFooter"]</p>
+	}
+</div>

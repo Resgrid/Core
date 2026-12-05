@@ -672,6 +672,8 @@ namespace Resgrid.Services
 					return "Shift Log Reopened";
 				case AuditLogTypes.ShiftLogReviewed:
 					return "Shift Log Reviewed";
+				case AuditLogTypes.PublicConditionsBoardChanged:
+					return "Public Conditions Page Changed";
 				case AuditLogTypes.AdminAssistReviewChanged:
 					return "Admin Assist Review Changed";
 				case AuditLogTypes.DepartmentSettingsChanged:

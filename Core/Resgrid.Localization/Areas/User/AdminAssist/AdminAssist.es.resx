@@ -8934,7 +8934,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Abra el documento y use Entregar el dispositivo al firmante o solicite una firma por enlace. Para los enlaces, un administrador añade el token del equipo de Documenso en Configuración de firma electrónica; los enlaces se incluyen en el complemento del documento.</value>
+    <value>Abra el documento y use Entregar el dispositivo al firmante o solicite una firma por enlace. Los enlaces se incluyen en el complemento del documento y usan el servicio de firma electrónica compartido de esta instalación; no hay nada que configurar por departamento.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9158,7 +9158,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.readiness-signatures" xml:space="preserve">
-    <value>Abra una orden de trabajo completada, o el Recibo de un artículo entregado, y solicite la firma. Los enlaces remotos requieren Readiness Pro y la configuración de firma electrónica del departamento.</value>
+    <value>Abra una orden de trabajo completada, o el Recibo de un artículo entregado, y solicite la firma. Los enlaces remotos requieren Readiness Pro y usan el servicio de firma electrónica compartido de la instalación.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.LmsProgramSettings" xml:space="preserve">
@@ -10762,5 +10762,86 @@
   </data>
   <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
     <value>Abra un registro de turno en curso para ver su resumen; finalícelo al terminar el turno.</value>
+  </data>
+  <data name="Pack.lifeguard" xml:space="preserve">
+    <value>Socorrismo y seguridad acuática</value>
+  </data>
+  <data name="PackPurpose.lifeguard" xml:space="preserve">
+    <value>Revisar la cobertura de torres y playas, las certificaciones y recalificaciones de los socorristas, las zonas meteorológicas, las revisiones de las embarcaciones de rescate y la revisión de los informes de incidentes.</value>
+  </data>
+  <data name="PackGap.lifeguard" xml:space="preserve">
+    <value>El paquete puede revisar la cobertura, las credenciales, la formación, las zonas meteorológicas, las listas de verificación y la configuración de revisión de informes. Estas comprobaciones no verifican las ordenanzas locales de playas, las normas de su entidad certificadora, los programas de calidad del agua ni su informe estadístico anual. Revíselos con el jefe de socorristas o el responsable de formación.</value>
+  </data>
+  <data name="Feature.usla-annual-statistics" xml:space="preserve">
+    <value>Estadísticas anuales de la USLA</value>
+  </data>
+  <data name="FeaturePurpose.usla-annual-statistics" xml:space="preserve">
+    <value>Las estadísticas anuales de un servicio de socorrismo en las categorías de la USLA, a partir de los registros diarios de los socorristas.</value>
+  </data>
+  <data name="FeatureValue.usla-annual-statistics" xml:space="preserve">
+    <value>Los totales del año por playa, comprobados con los informes individuales, listos para introducir en el sistema de informes de la USLA.</value>
+  </data>
+  <data name="FeatureSetup.usla-annual-statistics" xml:space="preserve">
+    <value>Cree el registro diario a partir del paquete de Socorrismo y seguridad acuática, abra después las estadísticas anuales de la USLA en Records, Informes guardados y prográmelas para enero.</value>
+  </data>
+  <data name="Feature.public-conditions" xml:space="preserve">
+    <value>Página de condiciones públicas</value>
+  </data>
+  <data name="FeaturePurpose.public-conditions" xml:space="preserve">
+    <value>Una página web pública con la condición actual, la dotación, los avisos y las alertas meteorológicas de cada ubicación.</value>
+  </data>
+  <data name="FeatureValue.public-conditions" xml:space="preserve">
+    <value>Los visitantes consultan las banderas, los peligros y los cierres antes de llegar, y la ciudad puede insertar la página en su sitio web.</value>
+  </data>
+  <data name="FeatureSetup.public-conditions" xml:space="preserve">
+    <value>Active la página en Condiciones públicas, Configuración, elija sus ubicaciones y conceda a los supervisores el permiso Actualizar condiciones públicas; después, establezca la condición de cada ubicación al comienzo del día.</value>
+  </data>
+  <data name="Permission.UpdatePublicConditions" xml:space="preserve">
+    <value>Actualizar condiciones públicas</value>
+  </data>
+  <data name="PermissionHelp.UpdatePublicConditions" xml:space="preserve">
+    <value>Establecer el nivel (bandera), los peligros y la nota pública de cada ubicación en la página de condiciones públicas y publicar sus avisos. Si se limita al grupo, los administradores del grupo y los titulares de roles solo actualizan la ubicación de su propia estación. La configuración de la página sigue a cargo de los administradores del departamento. Sin configuración, los administradores del departamento y de los grupos, cada uno solo para su propio grupo.</value>
+  </data>
+  <data name="Feature.beach-activity" xml:space="preserve">
+    <value>Afluencia y actividad en la playa</value>
+  </data>
+  <data name="FeaturePurpose.beach-activity" xml:space="preserve">
+    <value>Afluencia, rescates y acciones preventivas por playa, a lo largo del tiempo, por hora y frente a las banderas izadas, a partir de los registros diarios de los socorristas y de los informes de rescate acuático.</value>
+  </data>
+  <data name="FeatureValue.beach-activity" xml:space="preserve">
+    <value>Vea qué playas y horas son las más concurridas, compare rescates y acciones preventivas por cada 100.000 visitantes, conozca las causas y condiciones de los rescates acuáticos y la rapidez con que los socorristas llegan al agua tras una llamada, y compare el periodo con las mismas fechas un año antes.</value>
+  </data>
+  <data name="FeatureSetup.beach-activity" xml:space="preserve">
+    <value>Cree el registro diario y el informe de rescate acuático a partir del paquete de Socorrismo y seguridad acuática, pida a los socorristas que anoten los recuentos de afluencia durante el día y abra después el informe Afluencia y actividad en la playa en Records, Informes guardados.</value>
+  </data>
+  <data name="Feature.marine-conditions" xml:space="preserve">
+    <value>Condiciones marinas</value>
+  </data>
+  <data name="FeaturePurpose.marine-conditions" xml:space="preserve">
+    <value>Temperatura del agua, olas, viento, mareas y el pronóstico de la zona de rompiente para cada estación de playa o de costa, de la NOAA.</value>
+  </data>
+  <data name="FeatureValue.marine-conditions" xml:space="preserve">
+    <value>Los socorristas ven el riesgo de corrientes de resaca y las próximas mareas sin salir de Resgrid, y los registros diarios comienzan con la temperatura medida del agua y del aire.</value>
+  </data>
+  <data name="FeatureSetup.marine-conditions" xml:space="preserve">
+    <value>En Condiciones marinas, Fuentes, elija la boya de la NOAA, la estación de mareas y la zona de rompiente de cada estación (Sugerir muestra las más cercanas); después, muestre los datos en la página Condiciones públicas si la utiliza.</value>
+  </data>
+  <data name="Feature.people-counts" xml:space="preserve">
+    <value>Recuentos de personas</value>
+  </data>
+  <data name="FeaturePurpose.people-counts" xml:space="preserve">
+    <value>Cuántas personas hay en cada sector de playa, sala, entrada o campo, a partir de contadores de personas, sistemas de cámaras que cuentan en el propio dispositivo o recuentos manuales.</value>
+  </data>
+  <data name="FeatureValue.people-counts" xml:space="preserve">
+    <value>El personal ve cómo crece la afluencia frente al aforo, los flujos de trabajo avisan cuando una zona está casi completa o completa y el informe muestra los días y las horas de mayor afluencia para planificar la dotación.</value>
+  </data>
+  <data name="FeatureSetup.people-counts" xml:space="preserve">
+    <value>En Recuentos de personas, Zonas, agregue cada zona que se cuenta con un código y su aforo; cree una clave de API con el permiso Enviar recuentos de personas para el sistema de recuento, o deje que el personal introduzca recuentos manuales.</value>
+  </data>
+  <data name="Permission.RecordPeopleCounts" xml:space="preserve">
+    <value>Registrar recuentos de personas</value>
+  </data>
+  <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
+    <value>Quién puede introducir recuentos manuales en la página Recuentos de personas. Sin configuración, los administradores del departamento y de los grupos, cada uno solo para las zonas de su propia estación o recinto. Las zonas, los aforos y las claves de API siguen a cargo de los administradores del departamento.</value>
   </data>
 </root>

@@ -1842,5 +1842,14 @@
   <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
     <value>Relevo de turno confirmado</value>
   </data>
+  <data name="Trigger.PeopleCountNearlyFull" xml:space="preserve">
+    <value>Zona de recuento de personas casi completa</value>
+  </data>
+  <data name="Trigger.PeopleCountFull" xml:space="preserve">
+    <value>Zona de recuento de personas completa</value>
+  </data>
+  <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
+    <value>Zona de recuento de personas de vuelta a la normalidad</value>
+  </data>
 </root>
 

@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>عدّ الأشخاص</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>عدّ الأشخاص</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>الرئيسية</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>التقرير</value>
+  </data>
+  <data name="Areas" xml:space="preserve">
+    <value>المناطق</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>عدد الأشخاص الموجودين الآن في كل منطقة مقارنةً بسعتها، مع الداخلين والخارجين اليوم. تأتي الأعداد من عدّادات الأشخاص وأنظمة الكاميرات التي تُجري العدّ على الجهاز نفسه، أو من العدّ اليدوي المُدخل هنا. أعداد فقط: بلا صور، ولا شيء يحدد هوية شخص أو هاتف.</value>
+  </data>
+  <data name="NoAreas" xml:space="preserve">
+    <value>لم يتم إعداد أي مناطق بعد.</value>
+  </data>
+  <data name="SetUpAreas" xml:space="preserve">
+    <value>إعداد المناطق</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>مناطق أخرى</value>
+  </data>
+  <data name="StationNow" xml:space="preserve">
+    <value>عدد الأشخاص الآن: {0}</value>
+  </data>
+  <data name="Area" xml:space="preserve">
+    <value>المنطقة</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>الآن</value>
+  </data>
+  <data name="Capacity" xml:space="preserve">
+    <value>السعة</value>
+  </data>
+  <data name="EntriesToday" xml:space="preserve">
+    <value>الداخلون اليوم</value>
+  </data>
+  <data name="ExitsToday" xml:space="preserve">
+    <value>الخارجون اليوم</value>
+  </data>
+  <data name="PeakToday" xml:space="preserve">
+    <value>الأعلى اليوم</value>
+  </data>
+  <data name="HeadCount" xml:space="preserve">
+    <value>العدّ اليدوي</value>
+  </data>
+  <data name="OutOfDate" xml:space="preserve">
+    <value>غير محدَّث، {0}</value>
+  </data>
+  <data name="NoCountYet" xml:space="preserve">
+    <value>لا يوجد عدّ بعد</value>
+  </data>
+  <data name="CapacityOf" xml:space="preserve">
+    <value>من أصل {0}</value>
+  </data>
+  <data name="Level.Normal" xml:space="preserve">
+    <value>طبيعي</value>
+  </data>
+  <data name="Level.NearlyFull" xml:space="preserve">
+    <value>شبه ممتلئ</value>
+  </data>
+  <data name="Level.Full" xml:space="preserve">
+    <value>ممتلئ</value>
+  </data>
+  <data name="NoCapacity" xml:space="preserve">
+    <value>لم تُحدَّد سعة</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>تم التحديث {0}؛ تُحدَّث الصفحة كل دقيقة.</value>
+  </data>
+  <data name="CountsOnly" xml:space="preserve">
+    <value>يظهر العدّ الذي مضى عليه أكثر من 30 دقيقة على أنه غير محدَّث، ولا يعود يحدد المستوى.</value>
+  </data>
+  <data name="HeadCountSaved" xml:space="preserve">
+    <value>تم حفظ العدّ اليدوي.</value>
+  </data>
+  <data name="ErrorHeadCount" xml:space="preserve">
+    <value>أدخل عدد الأشخاص الموجودين في المنطقة الآن (0 أو أكثر).</value>
+  </data>
+  <data name="AreasTitle" xml:space="preserve">
+    <value>مناطق عدّ الأشخاص</value>
+  </data>
+  <data name="AreasIntro" xml:space="preserve">
+    <value>المنطقة مكان يُعدّ فيه الأشخاص: منطقة شاطئية، أو قاعة، أو مدخل، أو ملعب. امنح كل منطقة رمزاً ترسله أنظمة العدّ مع أعدادها، وسعةً لمعرفة مدى امتلائها ولتشغيل سير العمل عندما تكون شبه ممتلئة أو ممتلئة.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>الرمز</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>المحطة أو المنشأة</value>
+  </data>
+  <data name="NearlyFullAt" xml:space="preserve">
+    <value>شبه ممتلئ عند</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>نشطة</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>معطّلة</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>هل تريد حذف هذه المنطقة وجميع أعدادها؟ لا يمكن التراجع عن ذلك.</value>
+  </data>
+  <data name="SendingCounts" xml:space="preserve">
+    <value>إرسال الأعداد</value>
+  </data>
+  <data name="SendingCountsIntro" xml:space="preserve">
+    <value>ترسل أنظمة العدّ الأعداد إلى Resgrid API باستخدام مفتاح API خاص بالقسم يملك الصلاحية «إرسال أعداد الأشخاص». الإشغال هو عدد الأشخاص في المنطقة في ذلك الوقت؛ والداخلون والخارجون هم الأشخاص الذين دخلوا وخرجوا خلال الدقائق التي تبدأ من ذلك الوقت.</value>
+  </data>
+  <data name="SendingCountsRules" xml:space="preserve">
+    <value>حتى 1000 عدّ في الطلب الواحد، والأوقات بتوقيت UTC (Z أو فارق توقيت)، والأعداد التي لا يزيد عمرها على 30 يوماً. الدقائق للداخلين والخارجين: 1 أو 5 أو 10 أو 15 أو 20 أو 30 أو 60، تبدأ عند مضاعف لتلك القيمة بعد رأس الساعة. إرسال العدّ مرة أخرى يستبدله. يُتجاهل أي شيء آخر في الطلب ولا يُخزَّن أبداً.</value>
+  </data>
+  <data name="ApiKeysLink" xml:space="preserve">
+    <value>مفاتيح API</value>
+  </data>
+  <data name="EditArea" xml:space="preserve">
+    <value>تعديل المنطقة</value>
+  </data>
+  <data name="AddArea" xml:space="preserve">
+    <value>إضافة منطقة</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>أحرف وأرقام ونقاط وشرطات وشرطات سفلية؛ يُخزَّن بأحرف صغيرة ويكون فريداً في القسم، مثل hall-a أو north-beach.</value>
+  </data>
+  <data name="NoStationChoice" xml:space="preserve">
+    <value>(لا شيء)</value>
+  </data>
+  <data name="CapacityHelp" xml:space="preserve">
+    <value>أقصى عدد من الأشخاص يمكن أن تستوعبه المنطقة. اتركه فارغاً لعدم تحديد سعة.</value>
+  </data>
+  <data name="NearlyFullHelp" xml:space="preserve">
+    <value>النسبة المئوية من السعة التي تُعدّ عندها المنطقة شبه ممتلئة (من 50 إلى 100).</value>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>الترتيب</value>
+  </data>
+  <data name="ActiveHelp" xml:space="preserve">
+    <value>نشطة (تقبل الأعداد وتظهر في الصفحة المباشرة)</value>
+  </data>
+  <data name="AreaSaved" xml:space="preserve">
+    <value>تم حفظ المنطقة.</value>
+  </data>
+  <data name="AreaDeleted" xml:space="preserve">
+    <value>تم حذف المنطقة مع أعدادها.</value>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>لم يتم العثور على المنطقة.</value>
+  </data>
+  <data name="ErrorNameRequired" xml:space="preserve">
+    <value>أدخل اسماً.</value>
+  </data>
+  <data name="ErrorNameTooLong" xml:space="preserve">
+    <value>الاسم طويل جداً (100 حرف كحد أقصى).</value>
+  </data>
+  <data name="ErrorCode" xml:space="preserve">
+    <value>أدخل رمزاً من الأحرف أو الأرقام أو النقاط أو الشرطات أو الشرطات السفلية (50 حرفاً كحد أقصى)، يبدأ بحرف أو رقم.</value>
+  </data>
+  <data name="ErrorCodeTaken" xml:space="preserve">
+    <value>هناك منطقة أخرى تستخدم هذا الرمز بالفعل.</value>
+  </data>
+  <data name="ErrorCapacity" xml:space="preserve">
+    <value>يجب أن تكون السعة بين 1 و1,000,000.</value>
+  </data>
+  <data name="ErrorWarningPercent" xml:space="preserve">
+    <value>يجب أن تكون قيمة «شبه ممتلئ» بين 50 و100 بالمئة.</value>
+  </data>
+  <data name="ErrorGroup" xml:space="preserve">
+    <value>اختر إحدى مجموعات القسم.</value>
+  </data>
+  <data name="ErrorTooManyAreas" xml:space="preserve">
+    <value>يمكن أن يضم القسم 500 منطقة كحد أقصى.</value>
+  </data>
+  <data name="ErrorPeriod" xml:space="preserve">
+    <value>اختر فترة لا تزيد على {0} يوماً تنتهي اليوم أو قبله. تُعرض آخر 30 يوماً.</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>أعداد الأشخاص</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>تنزيل CSV</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>إلى</value>
+  </data>
+  <data name="AllStations" xml:space="preserve">
+    <value>جميع المحطات والمنشآت</value>
+  </data>
+  <data name="AllAreas" xml:space="preserve">
+    <value>جميع المناطق</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>الملخص</value>
+  </data>
+  <data name="Measure" xml:space="preserve">
+    <value>المؤشر</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>القيمة</value>
+  </data>
+  <data name="DaysWithCounts" xml:space="preserve">
+    <value>الأيام التي فيها أعداد</value>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>الداخلون</value>
+  </data>
+  <data name="Exits" xml:space="preserve">
+    <value>الخارجون</value>
+  </data>
+  <data name="BusiestHour" xml:space="preserve">
+    <value>الساعة الأكثر ازدحاماً</value>
+  </data>
+  <data name="BusiestHourOccupancy" xml:space="preserve">
+    <value>الإشغال في الساعة الأكثر ازدحاماً</value>
+  </data>
+  <data name="ByArea" xml:space="preserve">
+    <value>حسب المنطقة</value>
+  </data>
+  <data name="Peak" xml:space="preserve">
+    <value>أعلى عدد</value>
+  </data>
+  <data name="PeakAt" xml:space="preserve">
+    <value>وقت أعلى عدد</value>
+  </data>
+  <data name="AverageOccupancy" xml:space="preserve">
+    <value>متوسط الإشغال</value>
+  </data>
+  <data name="HoursAtCapacity" xml:space="preserve">
+    <value>ساعات الامتلاء</value>
+  </data>
+  <data name="ByDay" xml:space="preserve">
+    <value>حسب اليوم</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="ByHour" xml:space="preserve">
+    <value>حسب ساعة اليوم</value>
+  </data>
+  <data name="Hour" xml:space="preserve">
+    <value>الساعة</value>
+  </data>
+  <data name="DaysCounted" xml:space="preserve">
+    <value>الأيام المحتسبة</value>
+  </data>
+  <data name="AverageEntriesPerDay" xml:space="preserve">
+    <value>متوسط الداخلين يومياً</value>
+  </data>
+  <data name="HeatMap" xml:space="preserve">
+    <value>متوسط الإشغال حسب يوم الأسبوع والساعة</value>
+  </data>
+  <data name="Weekday" xml:space="preserve">
+    <value>يوم الأسبوع</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>الفترة</value>
+  </data>
+  <data name="Trend.Day" xml:space="preserve">
+    <value>حسب اليوم</value>
+  </data>
+  <data name="Trend.Week" xml:space="preserve">
+    <value>حسب الأسبوع</value>
+  </data>
+  <data name="Trend.Month" xml:space="preserve">
+    <value>حسب الشهر</value>
+  </data>
+  <data name="ReportFooter" xml:space="preserve">
+    <value>إشغال عدة مناطق معاً هو مجموع متوسطاتها لكل ساعة؛ وأعلى عدد لمنطقة هو أعلى عدّ منفرد لها. الساعات والأيام بالمنطقة الزمنية للقسم. أعداد فقط.</value>
+  </data>
+</root>

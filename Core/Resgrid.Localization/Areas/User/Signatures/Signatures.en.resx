@@ -301,12 +301,6 @@
   <data name="DrawSignatureRequired" xml:space="preserve">
     <value>Please sign in the box, or use the printed name as the signature.</value>
   </data>
-  <data name="ESignAccountHeading" xml:space="preserve">
-    <value>Documenso team for this department</value>
-  </data>
-  <data name="ESignActiveLabel" xml:space="preserve">
-    <value>Use this account for signing links</value>
-  </data>
   <data name="ESignClusterHeading" xml:space="preserve">
     <value>Signing services on this installation</value>
   </data>
@@ -314,31 +308,28 @@
     <value>These are set by the operator of this Resgrid installation. Without the e-sign platform, signing links are not available and in-person signing still works. Without sealing, documents are signed and wait as sealing pending until sealing is configured.</value>
   </data>
   <data name="ESignIntro" xml:space="preserve">
-    <value>The e-sign platform account that sends documents for signing by link, and the state of document sealing.</value>
+    <value>Whether documents can be sent for signing by link, and the state of document sealing.</value>
+  </data>
+  <data name="ESignLinkHeading" xml:space="preserve">
+    <value>Signing by link</value>
+  </data>
+  <data name="ESignLinkHelp" xml:space="preserve">
+    <value>The operator of this installation manages the e-sign account, so there is nothing to enter here. Sending a document by link also needs the add-on that owns that type of document.</value>
+  </data>
+  <data name="ESignLinkShared" xml:space="preserve">
+    <value>Available, through this installation's shared e-sign team.</value>
+  </data>
+  <data name="ESignLinkUnavailable" xml:space="preserve">
+    <value>Not available: signing by link is not set up on this installation.</value>
   </data>
   <data name="ESignPlatformConfigured" xml:space="preserve">
-    <value>E-sign platform (Documenso)</value>
-  </data>
-  <data name="ESignRemoveButton" xml:space="preserve">
-    <value>Remove token</value>
-  </data>
-  <data name="ESignSaved" xml:space="preserve">
-    <value>The e-sign settings were saved.</value>
+    <value>E-sign platform</value>
   </data>
   <data name="ESignTab" xml:space="preserve">
-    <value>E-sign settings</value>
-  </data>
-  <data name="ESignTeamIdLabel" xml:space="preserve">
-    <value>Team ID</value>
+    <value>E-sign status</value>
   </data>
   <data name="ESignTitle" xml:space="preserve">
-    <value>E-sign settings</value>
-  </data>
-  <data name="ESignTokenHelp" xml:space="preserve">
-    <value>A team-scoped API token. It is stored encrypted and only its last four characters are shown. Leave empty to keep the current token.</value>
-  </data>
-  <data name="ESignTokenLabel" xml:space="preserve">
-    <value>API token</value>
+    <value>E-sign status</value>
   </data>
   <data name="EmbedFrameTitle" xml:space="preserve">
     <value>Document signing</value>
@@ -470,7 +461,7 @@
     <value>Signing by link comes with the add-on that owns this document; in-person signing is free.</value>
   </data>
   <data name="RemoteUnavailableProviderUnavailable" xml:space="preserve">
-    <value>Signing by link is not set up (e-sign settings); in-person signing is available.</value>
+    <value>Signing by link is not available on this installation; in-person signing is available.</value>
   </data>
   <data name="RemoteUnavailableRevisionChanged" xml:space="preserve">
     <value>Signing by link is not available right now.</value>

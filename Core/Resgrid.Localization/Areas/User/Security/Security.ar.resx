@@ -2212,4 +2212,25 @@
   <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
     <value>تمت مراجعة سجل المناوبة</value>
   </data>
+  <data name="PermUpdatePublicConditionsLabel" xml:space="preserve">
+    <value>تحديث حالة المواقع للجمهور</value>
+  </data>
+  <data name="PermUpdatePublicConditionsNote" xml:space="preserve">
+    <value>تعيين مستوى كل موقع (العلم) ومخاطره وملاحظته العامة على صفحة حالة المواقع للجمهور، ونشر إشعاراتها. عند التقييد بالمجموعة، يحدّث مسؤولو المجموعات وأصحاب الأدوار موقع محطتهم فقط. يبقى إعداد الصفحة من صلاحيات مسؤولي القسم.</value>
+  </data>
+  <data name="AuditLogTypePublicConditionsBoardChanged" xml:space="preserve">
+    <value>تم تغيير صفحة حالة المواقع للجمهور</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsWrite" xml:space="preserve">
+    <value>إرسال أعداد الأشخاص</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsRead" xml:space="preserve">
+    <value>قراءة أعداد الأشخاص</value>
+  </data>
+  <data name="PermRecordPeopleCountsLabel" xml:space="preserve">
+    <value>تسجيل أعداد الأشخاص</value>
+  </data>
+  <data name="PermRecordPeopleCountsNote" xml:space="preserve">
+    <value>إدخال العدّ اليدوي (الأشخاص الموجودون في منطقة الآن) في صفحة عدّ الأشخاص. عند التقييد بالمجموعة، يعدّ مسؤولو المجموعات وأصحاب الأدوار مناطق محطتهم أو منشأتهم فقط. تبقى المناطق والسعات ومفاتيح API من صلاحيات مسؤولي القسم.</value>
+  </data>
 </root>

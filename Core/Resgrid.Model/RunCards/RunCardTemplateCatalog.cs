@@ -154,6 +154,9 @@ namespace Resgrid.Model.RunCards
 		private static RunCardTemplateTarget Watercraft => Cls(UnitTypeClasses.Watercraft, "Boat", "Rescue Boat");
 		private static RunCardTemplateTarget Aircraft => Cls(UnitTypeClasses.Aircraft, "Helicopter", "Aircraft");
 		private static RunCardTemplateTarget Patrol => Cls(UnitTypeClasses.Patrol, "Patrol", "Patrol Car", "Security Patrol");
+		private static RunCardTemplateTarget LifeguardPost => Named(UnitTypeClasses.Rescue, "Lifeguard Tower", "Tower", "Rescue Post");
+		private static RunCardTemplateTarget RescueWatercraft => Named(UnitTypeClasses.Watercraft, "Rescue Watercraft", "RWC", "Jet Ski");
+		private static RunCardTemplateTarget BeachPatrol => Named(UnitTypeClasses.Patrol, "Beach Patrol", "Lifeguard Truck", "UTV");
 		private static RunCardTemplateTarget OtherUnit(params string[] names) => Named(UnitTypeClasses.Other, names);
 		private static RunCardTemplateTarget Supervisor => Role("Supervisor", "Shift Supervisor", "Sergeant", "Officer");
 		private static RunCardTemplateTarget ChiefRole => Role("Chief", "Battalion Chief", "Duty Officer");
@@ -167,6 +170,7 @@ namespace Resgrid.Model.RunCards
 			const string Em = "Emergency Management";
 			const string Disaster = "Disaster Response";
 			const string Security = "Security Companies";
+			const string Lifeguard = "Lifeguard and Aquatic Safety";
 			const string Event = "Event Medical / Security";
 			const string Industrial = "Industrial Response";
 			const string Delivery = "Delivery Companies";
@@ -458,6 +462,39 @@ namespace Resgrid.Model.RunCards
 					new[] { "medical", "first aid", "injury" }, CallTypeClasses.Medical, CallPriority.High,
 					new[] { Pkg("fa", "Medical assist", First("First aider", Role("First Aid", "First Aider"))) },
 					new[] { Level(1, "Response", null, Outcome("fa", "First aid", "fa", "Call EMS and send someone to meet them at the entrance.", root: true)) }, mode: ClosestUnit),
+
+				// ── Lifeguard and Aquatic Safety ──
+				Template("lifeguard-water-rescue", Lifeguard, "Water rescue (guarded area)", "The closest tower or rescue post and a rescue watercraft; when no watercraft is free within 3 minutes, a second tower covers instead and a supervisor is advised.",
+					new[] { "lifeguard", "water", "rip current", "swimmer", "surf", "distress", "beach" }, CallTypeClasses.Rescue, CallPriority.Emergency,
+					new[]
+					{
+						Pkg("rescue", "Water rescue", Row("Tower / rescue post", 1, LifeguardPost), Row("Rescue watercraft", 1, RescueWatercraft)),
+						Pkg("towers", "Two towers", Row("Towers / rescue posts", 2, LifeguardPost), Row("Supervisor", 1, Supervisor))
+					},
+					new[] { Level(1, "Response", null,
+						Within("rwc", "Rescue watercraft within 3 minutes?", T(RescueWatercraft), 180, 1, "go", "towers", root: true),
+						Outcome("go", "Tower and rescue watercraft", "rescue"),
+						Outcome("towers", "Two towers and a supervisor", "towers", "No rescue watercraft is close: cover the first tower's zone before its lifeguard enters the water.")) }, mode: ClosestUnit),
+
+				Template("lifeguard-submerged-victim", Lifeguard, "Submerged victim / missing swimmer", "Every close tower, both rescue craft, a rescue boat, a supervisor and an ambulance; a second level asks for dive and mutual-aid resources.",
+					new[] { "lifeguard", "submerged", "missing swimmer", "drowning", "search", "dive" }, CallTypeClasses.Rescue, CallPriority.Emergency,
+					new[]
+					{
+						Pkg("search", "Submerged victim search", Row("Towers / rescue posts", 3, LifeguardPost), Row("Rescue watercraft", 2, RescueWatercraft), Row("Rescue boat", 1, Watercraft).Outstanding(),
+							Row("Supervisor", 1, Supervisor), Row("Ambulance", 1, Ambulance)),
+						Pkg("dive", "Dive and mutual aid", Row("Dive team", 1, Named(UnitTypeClasses.Rescue, "Dive Team", "Dive Rescue")), Row("Rescue boat", 1, Watercraft), Row("Aircraft", 1, Aircraft).Outstanding())
+					},
+					new[] { Level(1, "Response", "search"), Level(2, "Dive and mutual aid", "dive") }, mode: ClosestUnit),
+
+				Template("lifeguard-lost-child", Lifeguard, "Lost child", "Two beach patrol vehicles and a supervisor; towers keep watching the water and check it first.",
+					new[] { "lifeguard", "lost child", "missing person", "beach", "reunite" }, CallTypeClasses.Rescue, CallPriority.High,
+					new[] { Pkg("lost", "Lost child", Row("Beach patrol", 2, BeachPatrol), Row("Supervisor", 1, Supervisor)) },
+					new[] { Level(1, "Response", null, Outcome("lost", "Beach patrol search", "lost", "Broadcast the description to every tower, check the water first and tell the police if the child is not found quickly.", root: true)) }, mode: ClosestUnit),
+
+				Template("lifeguard-medical-aid", Lifeguard, "Medical aid on the beach", "The closest tower or beach patrol, with advice to call EMS for a major aid.",
+					new[] { "lifeguard", "medical aid", "first aid", "sting", "beach" }, CallTypeClasses.Medical, CallPriority.High,
+					new[] { Pkg("aid", "Medical aid", First("First lifeguard unit", LifeguardPost, BeachPatrol)) },
+					new[] { Level(1, "Response", null, Outcome("aid", "Lifeguard medical aid", "aid", "Call EMS for a major aid and send a unit to meet them at the beach access.", root: true)) }, mode: ClosestUnit),
 
 				// ── Event Medical / Security ──
 				Template("event-nearest-medical-team", Event, "Nearest medical team", "The medical cart when it arrives at least a minute before a foot team; otherwise the foot team.",

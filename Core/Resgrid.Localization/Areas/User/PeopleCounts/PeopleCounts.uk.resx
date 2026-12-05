@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Підрахунок людей</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Підрахунок людей</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Головна</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>Звіт</value>
+  </data>
+  <data name="Areas" xml:space="preserve">
+    <value>Зони</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Скільки людей зараз у кожній зоні порівняно з її місткістю, а також сьогоднішні входи й виходи. Дані надходять від лічильників людей і систем камер, що рахують на самому пристрої, або з ручних підрахунків, введених тут. Лише кількісні дані: жодних зображень і нічого, що ідентифікує людину чи телефон.</value>
+  </data>
+  <data name="NoAreas" xml:space="preserve">
+    <value>Зони ще не налаштовано.</value>
+  </data>
+  <data name="SetUpAreas" xml:space="preserve">
+    <value>Налаштувати зони</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Інші зони</value>
+  </data>
+  <data name="StationNow" xml:space="preserve">
+    <value>Зараз людей: {0}</value>
+  </data>
+  <data name="Area" xml:space="preserve">
+    <value>Зона</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Зараз</value>
+  </data>
+  <data name="Capacity" xml:space="preserve">
+    <value>Місткість</value>
+  </data>
+  <data name="EntriesToday" xml:space="preserve">
+    <value>Увійшло сьогодні</value>
+  </data>
+  <data name="ExitsToday" xml:space="preserve">
+    <value>Вийшло сьогодні</value>
+  </data>
+  <data name="PeakToday" xml:space="preserve">
+    <value>Максимум сьогодні</value>
+  </data>
+  <data name="HeadCount" xml:space="preserve">
+    <value>Ручний підрахунок</value>
+  </data>
+  <data name="OutOfDate" xml:space="preserve">
+    <value>застарілий, {0}</value>
+  </data>
+  <data name="NoCountYet" xml:space="preserve">
+    <value>Підрахунків ще немає</value>
+  </data>
+  <data name="CapacityOf" xml:space="preserve">
+    <value>з {0}</value>
+  </data>
+  <data name="Level.Normal" xml:space="preserve">
+    <value>Норма</value>
+  </data>
+  <data name="Level.NearlyFull" xml:space="preserve">
+    <value>Майже заповнено</value>
+  </data>
+  <data name="Level.Full" xml:space="preserve">
+    <value>Заповнено</value>
+  </data>
+  <data name="NoCapacity" xml:space="preserve">
+    <value>Місткість не задано</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>Оновлено {0}; сторінка оновлюється щохвилини.</value>
+  </data>
+  <data name="CountsOnly" xml:space="preserve">
+    <value>Підрахунок, старший за 30 хвилин, позначається як застарілий і більше не визначає рівень.</value>
+  </data>
+  <data name="HeadCountSaved" xml:space="preserve">
+    <value>Ручний підрахунок збережено.</value>
+  </data>
+  <data name="ErrorHeadCount" xml:space="preserve">
+    <value>Введіть кількість людей, які зараз у зоні (0 або більше).</value>
+  </data>
+  <data name="AreasTitle" xml:space="preserve">
+    <value>Зони підрахунку людей</value>
+  </data>
+  <data name="AreasIntro" xml:space="preserve">
+    <value>Зона — це місце, де рахують людей: пляжна зона, зал, вхід, поле. Задайте кожній код, який системи підрахунку надсилають разом зі своїми даними, і місткість, щоб бачити, наскільки вона заповнена, та запускати робочі процеси, коли вона майже заповнена або заповнена.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Код</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Станція або об’єкт</value>
+  </data>
+  <data name="NearlyFullAt" xml:space="preserve">
+    <value>Майже заповнено від</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Стан</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Активна</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Вимкнена</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Редагувати</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Видалити цю зону та всі її підрахунки? Цю дію неможливо скасувати.</value>
+  </data>
+  <data name="SendingCounts" xml:space="preserve">
+    <value>Надсилання підрахунків</value>
+  </data>
+  <data name="SendingCountsIntro" xml:space="preserve">
+    <value>Системи підрахунку надсилають дані до API Resgrid за допомогою API-ключа підрозділу з дозволом «Надсилання підрахунків людей». Наповненість — це кількість людей у зоні на вказаний час; входи й виходи — це люди, які увійшли та вийшли протягом хвилин, що починаються з цього часу.</value>
+  </data>
+  <data name="SendingCountsRules" xml:space="preserve">
+    <value>До 1000 підрахунків на запит, час в UTC (Z або зсув), підрахунки не старші за 30 днів. Хвилини для входів і виходів: 1, 5, 10, 15, 20, 30 або 60, з початком на хвилині години, кратній цьому значенню. Повторне надсилання підрахунку замінює його. Усе інше в запиті ігнорується й ніколи не зберігається.</value>
+  </data>
+  <data name="ApiKeysLink" xml:space="preserve">
+    <value>API-ключі</value>
+  </data>
+  <data name="EditArea" xml:space="preserve">
+    <value>Редагувати зону</value>
+  </data>
+  <data name="AddArea" xml:space="preserve">
+    <value>Додати зону</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Назва</value>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Літери, цифри, крапки, дефіси та підкреслення; зберігається малими літерами й має бути унікальним у підрозділі, наприклад hall-a або north-beach.</value>
+  </data>
+  <data name="NoStationChoice" xml:space="preserve">
+    <value>(немає)</value>
+  </data>
+  <data name="CapacityHelp" xml:space="preserve">
+    <value>Найбільша кількість людей, яку може вмістити зона. Залиште порожнім, щоб не задавати місткість.</value>
+  </data>
+  <data name="NearlyFullHelp" xml:space="preserve">
+    <value>Відсоток місткості, з якого зона вважається майже заповненою (від 50 до 100).</value>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>Порядок</value>
+  </data>
+  <data name="ActiveHelp" xml:space="preserve">
+    <value>Активна (приймає підрахунки й показується на сторінці з поточними даними)</value>
+  </data>
+  <data name="AreaSaved" xml:space="preserve">
+    <value>Зону збережено.</value>
+  </data>
+  <data name="AreaDeleted" xml:space="preserve">
+    <value>Зону видалено разом із її підрахунками.</value>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>Зону не знайдено.</value>
+  </data>
+  <data name="ErrorNameRequired" xml:space="preserve">
+    <value>Введіть назву.</value>
+  </data>
+  <data name="ErrorNameTooLong" xml:space="preserve">
+    <value>Назва задовга (не більше 100 символів).</value>
+  </data>
+  <data name="ErrorCode" xml:space="preserve">
+    <value>Введіть код із літер, цифр, крапок, дефісів або підкреслень (не більше 50 символів), що починається з літери або цифри.</value>
+  </data>
+  <data name="ErrorCodeTaken" xml:space="preserve">
+    <value>Інша зона вже має цей код.</value>
+  </data>
+  <data name="ErrorCapacity" xml:space="preserve">
+    <value>Місткість має бути від 1 до 1 000 000.</value>
+  </data>
+  <data name="ErrorWarningPercent" xml:space="preserve">
+    <value>Значення «Майже заповнено» має бути від 50 до 100 відсотків.</value>
+  </data>
+  <data name="ErrorGroup" xml:space="preserve">
+    <value>Виберіть одну з груп підрозділу.</value>
+  </data>
+  <data name="ErrorTooManyAreas" xml:space="preserve">
+    <value>Підрозділ може мати не більше 500 зон.</value>
+  </data>
+  <data name="ErrorPeriod" xml:space="preserve">
+    <value>Виберіть період не довший за {0} дн., що закінчується не пізніше сьогодні. Показано останні 30 днів.</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Підрахунки людей</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Завантажити CSV</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>З</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>По</value>
+  </data>
+  <data name="AllStations" xml:space="preserve">
+    <value>Усі станції та об’єкти</value>
+  </data>
+  <data name="AllAreas" xml:space="preserve">
+    <value>Усі зони</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Сформувати</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Підсумок</value>
+  </data>
+  <data name="Measure" xml:space="preserve">
+    <value>Показник</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Значення</value>
+  </data>
+  <data name="DaysWithCounts" xml:space="preserve">
+    <value>Дні з підрахунками</value>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>Увійшло</value>
+  </data>
+  <data name="Exits" xml:space="preserve">
+    <value>Вийшло</value>
+  </data>
+  <data name="BusiestHour" xml:space="preserve">
+    <value>Найлюдніша година</value>
+  </data>
+  <data name="BusiestHourOccupancy" xml:space="preserve">
+    <value>Наповненість у найлюднішу годину</value>
+  </data>
+  <data name="ByArea" xml:space="preserve">
+    <value>За зонами</value>
+  </data>
+  <data name="Peak" xml:space="preserve">
+    <value>Найбільша кількість</value>
+  </data>
+  <data name="PeakAt" xml:space="preserve">
+    <value>Час найбільшої кількості</value>
+  </data>
+  <data name="AverageOccupancy" xml:space="preserve">
+    <value>Середня наповненість</value>
+  </data>
+  <data name="HoursAtCapacity" xml:space="preserve">
+    <value>Години повної заповненості</value>
+  </data>
+  <data name="ByDay" xml:space="preserve">
+    <value>За днями</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Дата</value>
+  </data>
+  <data name="ByHour" xml:space="preserve">
+    <value>За годинами доби</value>
+  </data>
+  <data name="Hour" xml:space="preserve">
+    <value>Година</value>
+  </data>
+  <data name="DaysCounted" xml:space="preserve">
+    <value>Враховано днів</value>
+  </data>
+  <data name="AverageEntriesPerDay" xml:space="preserve">
+    <value>Увійшло в середньому за день</value>
+  </data>
+  <data name="HeatMap" xml:space="preserve">
+    <value>Середня наповненість за днями тижня та годинами</value>
+  </data>
+  <data name="Weekday" xml:space="preserve">
+    <value>День тижня</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Період</value>
+  </data>
+  <data name="Trend.Day" xml:space="preserve">
+    <value>За днями</value>
+  </data>
+  <data name="Trend.Week" xml:space="preserve">
+    <value>За тижнями</value>
+  </data>
+  <data name="Trend.Month" xml:space="preserve">
+    <value>За місяцями</value>
+  </data>
+  <data name="ReportFooter" xml:space="preserve">
+    <value>Наповненість кількох зон разом — це сума їхніх середніх погодинних значень; найбільша кількість у зоні — це її найбільший окремий підрахунок. Години й дні наведено в часовому поясі підрозділу. Лише кількісні дані.</value>
+  </data>
+</root>

@@ -474,6 +474,12 @@ namespace Resgrid.Repositories.DataRepository
 			// Protocols P5 (M0388-M0390): attribution, public pages, search misses, analytics reads and the community exchange
 			builder.RegisterType<ContentAttributionsRepository>().As<IContentAttributionsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ProtocolPublicLinksRepository>().As<IProtocolPublicLinksRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<PublicConditionBoardsRepository>().As<IPublicConditionBoardsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<PublicConditionLocationsRepository>().As<IPublicConditionLocationsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<PublicConditionNoticesRepository>().As<IPublicConditionNoticesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<PublicConditionChangesRepository>().As<IPublicConditionChangesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<MarineConditionSourcesRepository>().As<IMarineConditionSourcesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<PeopleCountsRepository>().As<IPeopleCountsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ProtocolSearchMissesRepository>().As<IProtocolSearchMissesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ProtocolAnalyticsRepository>().As<IProtocolAnalyticsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ExchangeListingsRepository>().As<IExchangeListingsRepository>().InstancePerLifetimeScope();

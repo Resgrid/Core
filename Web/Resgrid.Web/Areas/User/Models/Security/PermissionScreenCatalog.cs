@@ -105,6 +105,14 @@ namespace Resgrid.Web.Areas.User.Models.Security
 			new PermissionScreenEntry(PermissionTypes.ManageFireProtection, AdminsUpward, DepartmentAdmins),
 			// Industrial ERT G5 M4 (138, ERT-D8): record inventory usage (consumables). No row: everyone (InventoryAuthorizationService).
 			new PermissionScreenEntry(PermissionTypes.RecordInventoryUsage, EveryoneFirst, Everyone),
+			// Lifeguard use case G1 (140): update public conditions. No row: department and group admins, locked to group
+			// (PublicConditionsService.GetActorAsync: a group admin updates their own station's location).
+			new PermissionScreenEntry(PermissionTypes.UpdatePublicConditions, EveryoneFirst, (int)PermissionActions.DepartmentAndGroupAdmins,
+				lockToGroupOffered: true, noRowLockToGroup: true),
+			// People Counts (141): enter head counts. No row: department and group admins, locked to group
+			// (PeopleCountsService.GetRecordableAreaIdsAsync: a group admin counts their own station's or venue's areas).
+			new PermissionScreenEntry(PermissionTypes.RecordPeopleCounts, EveryoneFirst, (int)PermissionActions.DepartmentAndGroupAdmins,
+				lockToGroupOffered: true, noRowLockToGroup: true),
 			new PermissionScreenEntry(PermissionTypes.CreateDocument, EveryoneFirst, Everyone),
 			new PermissionScreenEntry(PermissionTypes.CreateCalendarEntry, EveryoneFirst, Everyone),
 			new PermissionScreenEntry(PermissionTypes.CreateNote, EveryoneFirst, Everyone),

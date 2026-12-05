@@ -211,6 +211,27 @@ namespace Resgrid.Model.UnitRoles
 					new[] { "executive protection", "vip", "dignitary", "protective detail", "advance" },
 					R("Detail Leader"), R("Close Protection"), R("Advance Agent"), R("Protective Driver"), R("Medical Support")),
 
+				// ---- Lifeguard and Aquatic Safety ----
+				T("lg-tower", "Lifeguard Tower", "Lifeguard and Aquatic Safety",
+					"A staffed lifeguard tower or rescue post: one lifeguard watches the water while the other makes the rescue.",
+					new[] { "lifeguard", "tower", "beach", "surf", "open water", "pool" },
+					R("Tower Lifeguard", "Open Water Lifeguard", required: true), R("Tower Lifeguard", "Open Water Lifeguard")),
+
+				T("lg-rescue-watercraft", "Rescue Watercraft", "Lifeguard and Aquatic Safety",
+					"A rescue watercraft with its operator and a rescuer on the sled.",
+					new[] { "lifeguard", "rescue watercraft", "rwc", "pwc", "jet ski", "sled" },
+					R("RWC Operator", "Rescue Watercraft Operator", required: true), R("Rescue Swimmer", "Open Water Lifeguard", required: true)),
+
+				T("lg-rescue-boat", "Lifeguard Rescue Boat", "Lifeguard and Aquatic Safety",
+					"A rescue boat or inflatable rescue boat with an operator, crew and a swimmer.",
+					new[] { "lifeguard", "rescue boat", "irb", "vessel", "boat" },
+					R("Boat Operator", "Rescue Boat Operator", required: true), R("Crew", "Open Water Lifeguard"), R("Rescue Swimmer", "Open Water Lifeguard")),
+
+				T("lg-beach-patrol", "Beach Patrol Vehicle", "Lifeguard and Aquatic Safety",
+					"A lifeguard truck, UTV or ATV with a supervisor or lifeguard who responds along the beach.",
+					new[] { "lifeguard", "beach patrol", "truck", "utv", "atv", "supervisor" },
+					R("Lifeguard Supervisor", "Open Water Lifeguard"), R("Lifeguard", "Open Water Lifeguard")),
+
 				// ---- Event Medical / Security ----
 				T("sec-event-team", "Event Security Team", "Event Medical / Security",
 					"A security detail for events and venues.",

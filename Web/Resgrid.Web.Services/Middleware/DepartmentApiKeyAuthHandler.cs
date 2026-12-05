@@ -150,6 +150,13 @@ namespace Resgrid.Web.Services.Middleware
 				case DepartmentApiKeyScopes.UnitsRead:
 					yield return (ResgridClaimTypes.Resources.Unit, ResgridClaimTypes.Actions.View);
 					break;
+				case DepartmentApiKeyScopes.PeopleCountsWrite:
+					// SubmitCounts sits behind Department_Update (department admins with a token); the scope policy keeps the key on that one action.
+					yield return (ResgridClaimTypes.Resources.Department, ResgridClaimTypes.Actions.Update);
+					break;
+				case DepartmentApiKeyScopes.PeopleCountsRead:
+					yield return (ResgridClaimTypes.Resources.Department, ResgridClaimTypes.Actions.View);
+					break;
 			}
 		}
 

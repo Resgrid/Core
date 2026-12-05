@@ -27,6 +27,21 @@
 <div class="wrapper wrapper-content">
 	@if (!string.IsNullOrEmpty(Model.Message)) { <div class="alert alert-success">@Model.Message</div> }
 	@if (!string.IsNullOrEmpty(Model.ErrorMessage)) { <div class="alert alert-danger">@Model.ErrorMessage</div> }
+	@if (Model.UslaAvailable)
+	{
+		<div class="ibox">
+			<div class="ibox-content">
+				<h4>@localizer["UslaBuiltInReports"]</h4>
+				<p class="text-muted">@localizer["UslaIndexHint"]</p>
+				<a class="btn btn-sm btn-primary" asp-controller="RecordSavedReports" asp-action="Usla" asp-route-area="User"><i class="fa fa-life-ring"></i> @localizer["UslaTitle"]</a>
+				@if (Model.BeachActivityAvailable)
+				{
+					<a class="btn btn-sm btn-primary m-l-xs" asp-controller="RecordSavedReports" asp-action="BeachActivity" asp-route-area="User"><i class="fa fa-line-chart"></i> @localizer["BeachTitle"]</a>
+					<p class="text-muted m-t-sm m-b-none">@localizer["BeachIndexHint"]</p>
+				}
+			</div>
+		</div>
+	}
 	<div class="ibox">
 		<div class="ibox-content">
 			<p class="text-muted">@localizer["SavedReportsIntro"]</p>

@@ -1844,5 +1844,14 @@
   <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
     <value>Η παράδοση βάρδιας επιβεβαιώθηκε</value>
   </data>
+  <data name="Trigger.PeopleCountNearlyFull" xml:space="preserve">
+    <value>Περιοχή καταμέτρησης ατόμων σχεδόν πλήρης</value>
+  </data>
+  <data name="Trigger.PeopleCountFull" xml:space="preserve">
+    <value>Περιοχή καταμέτρησης ατόμων πλήρης</value>
+  </data>
+  <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
+    <value>Περιοχή καταμέτρησης ατόμων ξανά σε κανονικό επίπεδο</value>
+  </data>
 </root>
 

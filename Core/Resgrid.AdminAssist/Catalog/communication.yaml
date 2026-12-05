@@ -1276,6 +1276,68 @@
       "RuleIds": [],
       "Prominence": "Detail",
       "DocsPath": "/web-app/chat/#assistant-settings"
+    },
+    {
+      "Id": "public-conditions",
+      "AreaId": "communication",
+      "LabelKey": "Feature.public-conditions",
+      "PurposeKey": "FeaturePurpose.public-conditions",
+      "ValueKey": "FeatureValue.public-conditions",
+      "ExampleKey": "AreaExample.communication",
+      "AdoptionKey": "FeatureSetup.public-conditions",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "PublicConditions",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Public.Conditions"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/public-conditions/"
+    },
+    {
+      "Id": "marine-conditions",
+      "AreaId": "communication",
+      "LabelKey": "Feature.marine-conditions",
+      "PurposeKey": "FeaturePurpose.marine-conditions",
+      "ValueKey": "FeatureValue.marine-conditions",
+      "ExampleKey": "AreaExample.communication",
+      "AdoptionKey": "FeatureSetup.marine-conditions",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "MarineConditions",
+        "Action": "Index"
+      },
+      "Requirements": [],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/marine-conditions/"
+    },
+    {
+      "Id": "people-counts",
+      "AreaId": "communication",
+      "LabelKey": "Feature.people-counts",
+      "PurposeKey": "FeaturePurpose.people-counts",
+      "ValueKey": "FeatureValue.people-counts",
+      "ExampleKey": "AreaExample.communication",
+      "AdoptionKey": "FeatureSetup.people-counts",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "PeopleCounts",
+        "Action": "Index"
+      },
+      "Requirements": [],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/people-counts/"
     }
   ],
   "Rules": [
@@ -1801,6 +1863,39 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-09-24T00:00:00Z"
+    },
+    {
+      "Id": "public-conditions",
+      "Locale": "en",
+      "TitleKey": "Feature.public-conditions",
+      "Body": "Public conditions page A public web page with each location's current condition, staffing, notices and weather alerts. Public Conditions lists the stations a department chooses (beaches, pools, parks) with the level staff set for each (beach warning flags, or open, caution, closed), hazards such as rip currents or dangerous marine life, a short public note, whether the location is staffed (from its units' current status, for example lifeguard towers on Guarded) and the notices staff publish for the whole page or one location. The department's weather alerts can be shown too, all or only severe ones, filtered by event. Department administrators set the page up and turn it on in Settings, choose its locations, allow embedding on the city's website and replace the link when needed; members with Update Public Conditions (by default group admins for their own station) set conditions and publish notices, and every change is kept in the location's condition history. The page has no member names, unit names or call data, updates every minute and is reached only by its unguessable link. Requires the Public.Conditions feature.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "public-conditions",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-02T00:00:00Z"
+    },
+    {
+      "Id": "marine-conditions",
+      "Locale": "en",
+      "TitleKey": "Feature.marine-conditions",
+      "Body": "Marine conditions Water temperature, waves, wind, tides and the surf zone forecast for each beach or waterfront station, from NOAA. Marine Conditions shows, for each station with sources, the latest reading of its NOAA National Data Buoy Center buoy (water temperature, offshore wave height, period and direction, wind and air temperature), the high and low tides predicted for its NOAA CO-OPS tide station (which also gives the water temperature when there is no buoy) and the National Weather Service surf zone forecast for its zone, with the rip current risk, surf height and the office's other lines for today and the next period. Department administrators set each station's buoy, tide station, forecast office and surf zone under Sources; Suggest lists the NOAA stations nearest the station's map location and the zones of its forecast office's current surf zone forecast. Readings older than six hours are not shown as current, and a source NOAA does not answer for is named on the page while the others still show. The public conditions page can show each location's water temperature, surf, offshore waves, next tides and rip current risk (Public Conditions, Settings, Show marine conditions). Records forms with water temperature, air temperature or wind fields, such as the lifeguard daily log, get a Fill from marine data button that fills blank fields only, and the field apps prefill the same fields. Surf height is never filled from a buoy, because offshore waves are not the surf on the beach. United States waters only. The menu link shows for every member once a station has sources, and for department administrators of a lifeguard department before that.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "marine-conditions",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-03T00:00:00Z"
+    },
+    {
+      "Id": "people-counts",
+      "Locale": "en",
+      "TitleKey": "Feature.people-counts",
+      "Body": "People counts. How many people are in each beach zone, hall, entrance or field, from people counters, camera systems that count on the device, or head counts. People Counts lists each active area with the newest count of people in it, its capacity and how full it is (normal, nearly full, full), and today's entries, exits and highest count. An area is any counted place: a beach zone, a convention hall, an arena entrance, a festival field; it may belong to a station or venue group. Department administrators add areas under Areas with a name, a code that counting systems send, an optional capacity and the percent of capacity at which the area is nearly full (85 by default). Counting systems send counts to the v4 API (PeopleCounts/SubmitCounts) with a department API key holding the scope Send people counts: occupancy (people in the area at a time) and entries and exits over 1 to 60 minutes; up to 1000 counts a request, up to 30 days late; a repeated count replaces the first. Displays and partner dashboards read the newest counts with the scope Read people counts. Members with the Record People Counts permission (department and group admins by default, each for their own group) enter head counts on the page. When a fresh occupancy count reaches the nearly-full threshold or the capacity, or falls back below nearly full, a workflow trigger fires once per crossing (People count area nearly full, full, back to normal), so a workflow can message the people who should act. The report shows a period's counts by area, day, hour and weekday with a heat map and a CSV. Counts only: the API has no field for an image, a device or a person, and individual counts are kept 35 days while the hourly figures stay for the report. The menu link shows for every member once the department has an active area, and for department administrators always.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "people-counts",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-03T00:00:00Z"
     }
   ]
 }

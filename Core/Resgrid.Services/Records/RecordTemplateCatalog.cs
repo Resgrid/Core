@@ -124,7 +124,8 @@ namespace Resgrid.Services.Records
 			IndustrialPack(),
 			ExercisePack(),
 			MutualAidPack(),
-			IncidentSupportPack()
+			IncidentSupportPack(),
+			LifeguardPack()
 		};
 
 		/// <summary>G8 CA2 (decision ERT-D10): jurisdiction packs written but not yet signed off by a reviewer (RecordTemplateCatalog.Jurisdictions.cs).</summary>

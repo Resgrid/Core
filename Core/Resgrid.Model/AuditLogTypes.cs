@@ -744,6 +744,9 @@ ChecklistReminderSettingsUpdated,
 		ShiftLogFinalized,
 		ShiftLogReopened,
 		// Workforce Pro SM12 + SM11 (§11.5, §11.6): a seated manager marked a finalized shift log reviewed (ids and window; never entry text).
-		ShiftLogReviewed
+		ShiftLogReviewed,
+		// Lifeguard use case G1: the public conditions page was set up or changed (on/off, title, level set, staffing, weather alerts,
+		// embedding, locations) or its link was replaced (settings only; never the token itself). Condition changes are PublicConditionChanges rows.
+		PublicConditionsBoardChanged
 	}
 }

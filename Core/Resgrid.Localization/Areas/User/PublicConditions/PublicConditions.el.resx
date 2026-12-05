@@ -1,0 +1,610 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Συνθήκες για το κοινό</value>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Συνθήκες για το κοινό</value>
+  </data>
+  <data name="StaffIntro" xml:space="preserve">
+    <value>Ορίστε την τρέχουσα κατάσταση κάθε τοποθεσίας και δημοσιεύστε ανακοινώσεις. Τα επίπεδα, οι κίνδυνοι, οι δημόσιες σημειώσεις και οι ανακοινώσεις εμφανίζονται σε όποιον έχει τον σύνδεσμο της σελίδας συνθηκών για το κοινό του τμήματος.</value>
+  </data>
+  <data name="OpenPublicPage" xml:space="preserve">
+    <value>Άνοιγμα δημόσιας σελίδας</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Ρυθμίσεις</value>
+  </data>
+  <data name="NotSetUp" xml:space="preserve">
+    <value>Η σελίδα συνθηκών για το κοινό δεν έχει ρυθμιστεί ακόμη.</value>
+  </data>
+  <data name="NotSetUpAdmin" xml:space="preserve">
+    <value>Ρυθμίστε τη στις Ρυθμίσεις: επιλέξτε τις τοποθεσίες της, το σύνολο επιπέδων και τι άλλο εμφανίζει η σελίδα.</value>
+  </data>
+  <data name="BoardOff" xml:space="preserve">
+    <value>Η δημόσια σελίδα είναι απενεργοποιημένη: ο σύνδεσμος δεν εμφανίζει τίποτα. Ένας διαχειριστής του τμήματος μπορεί να την ενεργοποιήσει στις Ρυθμίσεις. Οι συνθήκες που ορίζετε τώρα διατηρούνται.</value>
+  </data>
+  <data name="NoLocations" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη τοποθεσίες στη σελίδα. Ένας διαχειριστής του τμήματος τις επιλέγει στις Ρυθμίσεις.</value>
+  </data>
+  <data name="Hidden" xml:space="preserve">
+    <value>κρυφή</value>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Τελευταία ενημέρωση</value>
+  </data>
+  <data name="NeverUpdated" xml:space="preserve">
+    <value>Δεν έχει οριστεί ακόμη κατάσταση.</value>
+  </data>
+  <data name="By" xml:space="preserve">
+    <value>από {0}</value>
+  </data>
+  <data name="Level" xml:space="preserve">
+    <value>Επίπεδο</value>
+  </data>
+  <data name="NoLevel" xml:space="preserve">
+    <value>Δεν έχει οριστεί</value>
+  </data>
+  <data name="Hazards" xml:space="preserve">
+    <value>Κίνδυνοι</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Δημόσια σημείωση</value>
+  </data>
+  <data name="NoteHelp" xml:space="preserve">
+    <value>Εμφανίζεται στο κοινό. Μην συμπεριλαμβάνετε ποτέ ονόματα, στοιχεία ασθενών ή οτιδήποτε σχετικά με κάποια κλήση.</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Ενημέρωση</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>Ιστορικό</value>
+  </data>
+  <data name="Notices" xml:space="preserve">
+    <value>Ανακοινώσεις</value>
+  </data>
+  <data name="NoNotices" xml:space="preserve">
+    <value>Δεν υπάρχουν τρέχουσες ανακοινώσεις.</value>
+  </data>
+  <data name="PublishNotice" xml:space="preserve">
+    <value>Δημοσίευση ανακοίνωσης</value>
+  </data>
+  <data name="NoticeSeverity" xml:space="preserve">
+    <value>Σοβαρότητα</value>
+  </data>
+  <data name="NoticeTitle" xml:space="preserve">
+    <value>Τίτλος</value>
+  </data>
+  <data name="NoticeBody" xml:space="preserve">
+    <value>Λεπτομέρειες</value>
+  </data>
+  <data name="NoticeLocation" xml:space="preserve">
+    <value>Τοποθεσία</value>
+  </data>
+  <data name="NoticeWhen" xml:space="preserve">
+    <value>Εμφάνιση</value>
+  </data>
+  <data name="WholePage" xml:space="preserve">
+    <value>Ολόκληρη η σελίδα</value>
+  </data>
+  <data name="NoticeStarts" xml:space="preserve">
+    <value>Έναρξη</value>
+  </data>
+  <data name="NoticeStartsHelp" xml:space="preserve">
+    <value>Κενό: τώρα.</value>
+  </data>
+  <data name="NoticeExpires" xml:space="preserve">
+    <value>Λήξη</value>
+  </data>
+  <data name="NoticeExpiresHelp" xml:space="preserve">
+    <value>Κενό: μέχρι να αφαιρεθεί.</value>
+  </data>
+  <data name="NoExpiry" xml:space="preserve">
+    <value>μέχρι να αφαιρεθεί</value>
+  </data>
+  <data name="Scheduled" xml:space="preserve">
+    <value>προγραμματισμένη</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Αφαίρεση</value>
+  </data>
+  <data name="Until" xml:space="preserve">
+    <value>Έως {0}</value>
+  </data>
+  <data name="ConditionSaved" xml:space="preserve">
+    <value>Η κατάσταση ενημερώθηκε. Η δημόσια σελίδα θα την εμφανίσει μέσα σε ένα λεπτό.</value>
+  </data>
+  <data name="NoticePublished" xml:space="preserve">
+    <value>Η ανακοίνωση δημοσιεύτηκε.</value>
+  </data>
+  <data name="NoticeRemoved" xml:space="preserve">
+    <value>Η ανακοίνωση αφαιρέθηκε.</value>
+  </data>
+  <data name="StaffingLifeguardOn" xml:space="preserve">
+    <value>Ναυαγοσώστης σε υπηρεσία</value>
+  </data>
+  <data name="StaffingLifeguardOff" xml:space="preserve">
+    <value>Δεν υπάρχει ναυαγοσώστης σε υπηρεσία</value>
+  </data>
+  <data name="StaffingStaffedOn" xml:space="preserve">
+    <value>Με προσωπικό</value>
+  </data>
+  <data name="StaffingStaffedOff" xml:space="preserve">
+    <value>Χωρίς προσωπικό</value>
+  </data>
+  <data name="StaffingCount" xml:space="preserve">
+    <value>{0} από {1} θέσεις επανδρωμένες</value>
+  </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>Ιστορικό κατάστασης</value>
+  </data>
+  <data name="Changed" xml:space="preserve">
+    <value>Αλλαγή</value>
+  </data>
+  <data name="ChangedBy" xml:space="preserve">
+    <value>Από</value>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Δεν υπάρχουν αλλαγές ακόμη.</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Ρυθμίσεις συνθηκών για το κοινό</value>
+  </data>
+  <data name="PageSettings" xml:space="preserve">
+    <value>Δημόσια σελίδα</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Δημόσια σελίδα ενεργή</value>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>Ανενεργή: ο σύνδεσμος δεν εμφανίζει τίποτα (ένα απλό «δεν βρέθηκε»). Ενεργή: όποιος έχει τον σύνδεσμο βλέπει τις παρακάτω τοποθεσίες, τις συνθήκες τους και τις ανακοινώσεις.</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Τίτλος</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Εισαγωγή</value>
+  </data>
+  <data name="IntroHelp" xml:space="preserve">
+    <value>Ένα σύντομο κείμενο στην κορυφή της σελίδας, για παράδειγμα οι ώρες που οι ναυαγοσώστες είναι σε υπηρεσία.</value>
+  </data>
+  <data name="LevelSet" xml:space="preserve">
+    <value>Σύνολο επιπέδων</value>
+  </data>
+  <data name="LevelSetHelp" xml:space="preserve">
+    <value>Τα επίπεδα από τα οποία επιλέγει το προσωπικό για κάθε τοποθεσία. Η αλλαγή του συνόλου διαγράφει τα επίπεδα που δεν υπάρχουν στο νέο σύνολο.</value>
+  </data>
+  <data name="LevelSet.beach-flags" xml:space="preserve">
+    <value>Προειδοποιητικές σημαίες παραλίας (πράσινη, κίτρινη, κόκκινη, διπλή κόκκινη)</value>
+  </data>
+  <data name="LevelSet.open-caution-closed" xml:space="preserve">
+    <value>Ανοιχτό, προσοχή, κλειστό</value>
+  </data>
+  <data name="LevelSet.none" xml:space="preserve">
+    <value>Χωρίς επίπεδο (μόνο κίνδυνοι και σημειώσεις)</value>
+  </data>
+  <data name="Staffing" xml:space="preserve">
+    <value>Στελέχωση</value>
+  </data>
+  <data name="StaffingWording" xml:space="preserve">
+    <value>Εμφάνιση στελέχωσης ως</value>
+  </data>
+  <data name="StaffingWording.Hidden" xml:space="preserve">
+    <value>Να μην εμφανίζεται η στελέχωση</value>
+  </data>
+  <data name="StaffingWording.Lifeguard" xml:space="preserve">
+    <value>Ναυαγοσώστης σε υπηρεσία / Δεν υπάρχει ναυαγοσώστης σε υπηρεσία</value>
+  </data>
+  <data name="StaffingWording.Staffed" xml:space="preserve">
+    <value>Με προσωπικό / Χωρίς προσωπικό</value>
+  </data>
+  <data name="StaffingUnitTypes" xml:space="preserve">
+    <value>Τύποι μονάδων που μετρούν</value>
+  </data>
+  <data name="StaffingUnitTypesHelp" xml:space="preserve">
+    <value>Ένας ανά γραμμή. Κενό: μετρά κάθε μονάδα του σταθμού της τοποθεσίας. Μια μονάδα θεωρείται σε υπηρεσία όσο η τρέχουσα κατάστασή της σημαίνει διαθέσιμη ή δεσμευμένη (για πύργο: «Σε επιτήρηση», «Σε ανταπόκριση», «Στο νερό» ή «Απαγόρευση κολύμβησης»).</value>
+  </data>
+  <data name="UnitTypesInUse" xml:space="preserve">
+    <value>Τύποι μονάδων σε χρήση:</value>
+  </data>
+  <data name="StaffingMaxAge" xml:space="preserve">
+    <value>Ισχύς κατάστασης (ώρες)</value>
+  </data>
+  <data name="StaffingMaxAgeHelp" xml:space="preserve">
+    <value>Μια παλαιότερη κατάσταση θεωρείται εκτός υπηρεσίας, ώστε ένας πύργος που έμεινε σε «Σε επιτήρηση» όλη τη νύχτα να εμφανίζεται χωρίς προσωπικό.</value>
+  </data>
+  <data name="WeatherAlerts" xml:space="preserve">
+    <value>Καιρικές ειδοποιήσεις</value>
+  </data>
+  <data name="WeatherAlertMode" xml:space="preserve">
+    <value>Εμφάνιση των καιρικών ειδοποιήσεων του τμήματος</value>
+  </data>
+  <data name="WeatherAlertMode.Off" xml:space="preserve">
+    <value>Να μην εμφανίζονται</value>
+  </data>
+  <data name="WeatherAlertMode.SevereAndExtreme" xml:space="preserve">
+    <value>Μόνο σοβαρές και ακραίες</value>
+  </data>
+  <data name="WeatherAlertMode.All" xml:space="preserve">
+    <value>Όλα τα επίπεδα</value>
+  </data>
+  <data name="WeatherAlertEvents" xml:space="preserve">
+    <value>Συμβάντα ειδοποιήσεων προς εμφάνιση</value>
+  </data>
+  <data name="WeatherAlertEventsHelp" xml:space="preserve">
+    <value>Ένα ανά γραμμή, ακριβώς όπως εκδίδεται (για παράδειγμα Rip Current Statement). Κενό: όλα τα συμβάντα. Οι ειδοποιήσεις προέρχονται από τις πηγές καιρικών ειδοποιήσεων του τμήματος.</value>
+  </data>
+  <data name="Embedding" xml:space="preserve">
+    <value>Ενσωμάτωση</value>
+  </data>
+  <data name="EmbedEnabled" xml:space="preserve">
+    <value>Να επιτρέπεται η ενσωμάτωση σε άλλους ιστότοπους</value>
+  </data>
+  <data name="EmbedHelp" xml:space="preserve">
+    <value>Επιτρέπει στον ιστότοπο του τμήματος ή του δήμου να εμφανίζει τη σελίδα σε iframe.</value>
+  </data>
+  <data name="EmbedOrigins" xml:space="preserve">
+    <value>Ιστότοποι με άδεια ενσωμάτωσης</value>
+  </data>
+  <data name="EmbedOriginsHelp" xml:space="preserve">
+    <value>Προελεύσεις https, μία ανά γραμμή (για παράδειγμα https://www.city.gov), έως 10. Κενό: οποιοσδήποτε ιστότοπος https.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>Σύνδεσμος</value>
+  </data>
+  <data name="PublicLink" xml:space="preserve">
+    <value>Δημόσια σελίδα</value>
+  </data>
+  <data name="LinkOff" xml:space="preserve">
+    <value>Η σελίδα είναι απενεργοποιημένη, οπότε αυτός ο σύνδεσμος δεν εμφανίζει τίποτα ακόμη.</value>
+  </data>
+  <data name="LinkAfterSave" xml:space="preserve">
+    <value>Ο σύνδεσμος εμφανίζεται μόλις αποθηκευτούν οι ρυθμίσεις.</value>
+  </data>
+  <data name="EmbedCode" xml:space="preserve">
+    <value>Κώδικας ενσωμάτωσης</value>
+  </data>
+  <data name="Feed" xml:space="preserve">
+    <value>Ροή JSON</value>
+  </data>
+  <data name="FeedHelp" xml:space="preserve">
+    <value>Τα ίδια δεδομένα σε JSON για τον ιστότοπο ή τις εφαρμογές του τμήματος (ώρες σε UTC).</value>
+  </data>
+  <data name="ReplaceLink" xml:space="preserve">
+    <value>Αντικατάσταση συνδέσμου</value>
+  </data>
+  <data name="ReplaceLinkHelp" xml:space="preserve">
+    <value>Δίνει στη σελίδα νέα διεύθυνση. Η παλιά παύει να λειτουργεί μέσα σε ένα λεπτό· ενημερώστε κάθε ιστότοπο που παραπέμπει σε αυτήν ή την ενσωματώνει.</value>
+  </data>
+  <data name="Locations" xml:space="preserve">
+    <value>Τοποθεσίες</value>
+  </data>
+  <data name="LocationsAfterSave" xml:space="preserve">
+    <value>Επιλέξτε τοποθεσίες μόλις αποθηκευτούν οι ρυθμίσεις.</value>
+  </data>
+  <data name="NoStations" xml:space="preserve">
+    <value>Το τμήμα δεν έχει σταθμούς. Προσθέστε τους στην ενότητα Σταθμοί και ομάδες.</value>
+  </data>
+  <data name="LocationsHelp" xml:space="preserve">
+    <value>Επιλέξτε τους σταθμούς προς εμφάνιση, δώστε τους δημόσιο όνομα αν χρειάζεται και ορίστε τη σειρά. Ένας σταθμός που αφαιρείται διατηρεί το ιστορικό κατάστασής του.</value>
+  </data>
+  <data name="Include" xml:space="preserve">
+    <value>Εμφάνιση</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Σταθμός</value>
+  </data>
+  <data name="PublicName" xml:space="preserve">
+    <value>Δημόσιο όνομα</value>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Σειρά</value>
+  </data>
+  <data name="SaveLocations" xml:space="preserve">
+    <value>Αποθήκευση τοποθεσιών</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Οι ρυθμίσεις αποθηκεύτηκαν.</value>
+  </data>
+  <data name="LocationsSaved" xml:space="preserve">
+    <value>Οι τοποθεσίες αποθηκεύτηκαν.</value>
+  </data>
+  <data name="LinkReplaced" xml:space="preserve">
+    <value>Η σελίδα έχει νέο σύνδεσμο.</value>
+  </data>
+  <data name="NotAuthorized" xml:space="preserve">
+    <value>Δεν έχετε δικαίωμα να το κάνετε αυτό.</value>
+  </data>
+  <data name="NotAvailable" xml:space="preserve">
+    <value>Η σελίδα συνθηκών για το κοινό δεν είναι διαθέσιμη για αυτό το τμήμα.</value>
+  </data>
+  <data name="InvalidInput" xml:space="preserve">
+    <value>Ορισμένες τιμές δεν είναι έγκυρες.</value>
+  </data>
+  <data name="InvalidLevelSet" xml:space="preserve">
+    <value>Επιλέξτε ένα σύνολο επιπέδων.</value>
+  </data>
+  <data name="InvalidStaffingAge" xml:space="preserve">
+    <value>Επιλέξτε από 1 έως 72 ώρες.</value>
+  </data>
+  <data name="InvalidEmbedOrigins" xml:space="preserve">
+    <value>Κάθε ιστότοπος ενσωμάτωσης πρέπει να είναι προέλευση https, όπως https://www.example.org (έως 10).</value>
+  </data>
+  <data name="TooManyWeatherEvents" xml:space="preserve">
+    <value>Η λίστα συμβάντων ειδοποιήσεων είναι πολύ μεγάλη.</value>
+  </data>
+  <data name="TooManyUnitTypes" xml:space="preserve">
+    <value>Η λίστα τύπων μονάδων είναι πολύ μεγάλη.</value>
+  </data>
+  <data name="TooManyLocations" xml:space="preserve">
+    <value>Στη σελίδα μπορούν να υπάρχουν έως 100 τοποθεσίες.</value>
+  </data>
+  <data name="LocationNotFound" xml:space="preserve">
+    <value>Αυτή η τοποθεσία δεν βρίσκεται πλέον στη σελίδα.</value>
+  </data>
+  <data name="InvalidLevel" xml:space="preserve">
+    <value>Επιλέξτε ένα επίπεδο από τη λίστα.</value>
+  </data>
+  <data name="NoticeTitleRequired" xml:space="preserve">
+    <value>Μια ανακοίνωση χρειάζεται τίτλο.</value>
+  </data>
+  <data name="NoticeExpiresBeforeStart" xml:space="preserve">
+    <value>Μια ανακοίνωση πρέπει να λήγει μετά την έναρξή της.</value>
+  </data>
+  <data name="NoticeTooFar" xml:space="preserve">
+    <value>Μια ανακοίνωση μπορεί να διαρκεί έως ένα έτος.</value>
+  </data>
+  <data name="TooManyNotices" xml:space="preserve">
+    <value>Έως 50 ανακοινώσεις μπορούν να ισχύουν ταυτόχρονα.</value>
+  </data>
+  <data name="NoticeNotFound" xml:space="preserve">
+    <value>Αυτή η ανακοίνωση δεν βρίσκεται πλέον στη σελίδα.</value>
+  </data>
+  <data name="PublicPageTitle" xml:space="preserve">
+    <value>Συνθήκες</value>
+  </data>
+  <data name="PublicNotices" xml:space="preserve">
+    <value>Ανακοινώσεις</value>
+  </data>
+  <data name="PublicWeatherAlerts" xml:space="preserve">
+    <value>Καιρικές ειδοποιήσεις</value>
+  </data>
+  <data name="PublicNoLocations" xml:space="preserve">
+    <value>Δεν έχουν δημοσιευτεί ακόμη τοποθεσίες.</value>
+  </data>
+  <data name="PublicNotSet" xml:space="preserve">
+    <value>Δεν υπάρχει τρέχουσα ενημέρωση</value>
+  </data>
+  <data name="PublicUpdated" xml:space="preserve">
+    <value>Ενημερώθηκε {0}</value>
+  </data>
+  <data name="PublicAutoRefresh" xml:space="preserve">
+    <value>Η σελίδα ανανεώνεται αυτόματα κάθε λεπτό.</value>
+  </data>
+  <data name="PublicFooter" xml:space="preserve">
+    <value>Δημοσιεύεται από: {0}. Σε έκτακτη ανάγκη, καλέστε τον τοπικό αριθμό έκτακτης ανάγκης.</value>
+  </data>
+  <data name="Level.beach-flags.green" xml:space="preserve">
+    <value>Πράσινη σημαία</value>
+  </data>
+  <data name="LevelMeaning.beach-flags.green" xml:space="preserve">
+    <value>Χαμηλός κίνδυνος. Ήρεμες συνθήκες· κολυμπήστε με προσοχή.</value>
+  </data>
+  <data name="Level.beach-flags.yellow" xml:space="preserve">
+    <value>Κίτρινη σημαία</value>
+  </data>
+  <data name="LevelMeaning.beach-flags.yellow" xml:space="preserve">
+    <value>Μέτριος κίνδυνος. Μέτριος κυματισμός ή/και ρεύματα.</value>
+  </data>
+  <data name="Level.beach-flags.red" xml:space="preserve">
+    <value>Κόκκινη σημαία</value>
+  </data>
+  <data name="LevelMeaning.beach-flags.red" xml:space="preserve">
+    <value>Υψηλός κίνδυνος. Ισχυρός κυματισμός ή/και ισχυρά ρεύματα.</value>
+  </data>
+  <data name="Level.beach-flags.double-red" xml:space="preserve">
+    <value>Διπλή κόκκινη σημαία</value>
+  </data>
+  <data name="LevelMeaning.beach-flags.double-red" xml:space="preserve">
+    <value>Απαγορεύεται η είσοδος του κοινού στο νερό.</value>
+  </data>
+  <data name="Level.open-caution-closed.open" xml:space="preserve">
+    <value>Ανοιχτό</value>
+  </data>
+  <data name="LevelMeaning.open-caution-closed.open" xml:space="preserve">
+    <value>Ανοιχτό κανονικά.</value>
+  </data>
+  <data name="Level.open-caution-closed.caution" xml:space="preserve">
+    <value>Προσοχή</value>
+  </data>
+  <data name="LevelMeaning.open-caution-closed.caution" xml:space="preserve">
+    <value>Ανοιχτό με κινδύνους. Δείξτε ιδιαίτερη προσοχή.</value>
+  </data>
+  <data name="Level.open-caution-closed.closed" xml:space="preserve">
+    <value>Κλειστό</value>
+  </data>
+  <data name="LevelMeaning.open-caution-closed.closed" xml:space="preserve">
+    <value>Κλειστό για το κοινό.</value>
+  </data>
+  <data name="Hazard.rip-currents" xml:space="preserve">
+    <value>Ρεύματα επιστροφής</value>
+  </data>
+  <data name="Hazard.high-surf" xml:space="preserve">
+    <value>Υψηλά κύματα</value>
+  </data>
+  <data name="Hazard.shorebreak" xml:space="preserve">
+    <value>Κύματα που σπάνε στην ακτή</value>
+  </data>
+  <data name="Hazard.strong-winds" xml:space="preserve">
+    <value>Ισχυροί άνεμοι</value>
+  </data>
+  <data name="Hazard.lightning" xml:space="preserve">
+    <value>Κεραυνοί</value>
+  </data>
+  <data name="Hazard.dangerous-marine-life" xml:space="preserve">
+    <value>Επικίνδυνοι θαλάσσιοι οργανισμοί</value>
+  </data>
+  <data name="Hazard.shark-sighting" xml:space="preserve">
+    <value>Θέαση καρχαρία</value>
+  </data>
+  <data name="Hazard.water-quality" xml:space="preserve">
+    <value>Προειδοποίηση για την ποιότητα του νερού</value>
+  </data>
+  <data name="Hazard.cold-water" xml:space="preserve">
+    <value>Κρύο νερό</value>
+  </data>
+  <data name="Hazard.heat" xml:space="preserve">
+    <value>Ακραία ζέστη</value>
+  </data>
+  <data name="Hazard.poor-visibility" xml:space="preserve">
+    <value>Κακή ορατότητα</value>
+  </data>
+  <data name="Hazard.debris" xml:space="preserve">
+    <value>Συντρίμμια στο νερό</value>
+  </data>
+  <data name="Hazard.flooding" xml:space="preserve">
+    <value>Πλημμύρες</value>
+  </data>
+  <data name="Hazard.air-quality" xml:space="preserve">
+    <value>Κακή ποιότητα αέρα</value>
+  </data>
+  <data name="Hazard.ice" xml:space="preserve">
+    <value>Πάγος</value>
+  </data>
+  <data name="Severity.Information" xml:space="preserve">
+    <value>Πληροφορία</value>
+  </data>
+  <data name="Severity.Advisory" xml:space="preserve">
+    <value>Σύσταση</value>
+  </data>
+  <data name="Severity.Warning" xml:space="preserve">
+    <value>Προειδοποίηση</value>
+  </data>
+  <data name="Severity.Closure" xml:space="preserve">
+    <value>Κλείσιμο</value>
+  </data>
+  <data name="WeatherSeverity.Extreme" xml:space="preserve">
+    <value>Ακραία</value>
+  </data>
+  <data name="WeatherSeverity.Severe" xml:space="preserve">
+    <value>Σοβαρή</value>
+  </data>
+  <data name="WeatherSeverity.Moderate" xml:space="preserve">
+    <value>Μέτρια</value>
+  </data>
+  <data name="WeatherSeverity.Minor" xml:space="preserve">
+    <value>Ήπια</value>
+  </data>
+  <data name="WeatherSeverity.Unknown" xml:space="preserve">
+    <value>Ειδοποίηση</value>
+  </data>
+  <data name="MarineConditions" xml:space="preserve">
+    <value>Θαλάσσιες συνθήκες</value>
+  </data>
+  <data name="ShowMarineConditions" xml:space="preserve">
+    <value>Εμφάνιση θαλάσσιων συνθηκών για κάθε τοποθεσία</value>
+  </data>
+  <data name="ShowMarineConditionsHelp" xml:space="preserve">
+    <value>Θερμοκρασία νερού, κυματισμός, κύματα, οι επόμενες παλίρροιες και ο κίνδυνος ρευμάτων επιστροφής από τη NOAA, για τις τοποθεσίες των οποίων ο σταθμός έχει πηγές θαλάσσιων δεδομένων.</value>
+  </data>
+  <data name="MarineSourcesLink" xml:space="preserve">
+    <value>Ρύθμιση πηγών θαλάσσιων δεδομένων</value>
+  </data>
+  <data name="MarineRipCurrentRisk" xml:space="preserve">
+    <value>Κίνδυνος ρευμάτων επιστροφής</value>
+  </data>
+  <data name="MarineRisk.low" xml:space="preserve">
+    <value>Χαμηλός</value>
+  </data>
+  <data name="MarineRisk.moderate" xml:space="preserve">
+    <value>Μέτριος</value>
+  </data>
+  <data name="MarineRisk.high" xml:space="preserve">
+    <value>Υψηλός</value>
+  </data>
+  <data name="MarineWaterTemperature" xml:space="preserve">
+    <value>Θερμοκρασία νερού</value>
+  </data>
+  <data name="MarineSurf" xml:space="preserve">
+    <value>Κυματισμός</value>
+  </data>
+  <data name="MarineWaves" xml:space="preserve">
+    <value>Κύματα στα ανοιχτά</value>
+  </data>
+  <data name="MarineWavePeriod" xml:space="preserve">
+    <value>περίοδος {0:0} s</value>
+  </data>
+  <data name="MarineHighTide" xml:space="preserve">
+    <value>Πλημμυρίδα</value>
+  </data>
+  <data name="MarineLowTide" xml:space="preserve">
+    <value>Άμπωτη</value>
+  </data>
+  <data name="MarineSource" xml:space="preserve">
+    <value>Θαλάσσια δεδομένα: NOAA και Εθνική Μετεωρολογική Υπηρεσία των ΗΠΑ</value>
+  </data>
+  <data name="MarineObserved" xml:space="preserve">
+    <value>μέτρηση {0}</value>
+  </data>
+</root>

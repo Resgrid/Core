@@ -152,8 +152,9 @@ namespace Resgrid.Tests.Signatures
 					Recipients = e.Recipients.Select(r => new ESignRecipient { Reference = r.Reference, ProviderRecipientId = "r" + r.Reference, SigningOrder = r.SigningOrder, SigningToken = "tok" + r.Reference }).ToList()
 				});
 			var accounts = new Mock<IESignAccountService>();
-			accounts.Setup(x => x.GetAsync(Dept)).ReturnsAsync(new ESignProviderAccount { DepartmentId = Dept, IsActive = true, ApiTokenEncrypted = "enc" });
-			accounts.Setup(x => x.GetApiTokenAsync(Dept)).ReturnsAsync("api_token");
+			accounts.Setup(x => x.GetSourceAsync(Dept)).ReturnsAsync(ESignCredentialSources.Platform);
+			accounts.Setup(x => x.ResolveForNewRequestAsync(Dept)).ReturnsAsync("api_token");
+			accounts.Setup(x => x.GetApiTokenForRequestAsync(It.Is<SignatureRequestRecord>(r => r.DepartmentId == Dept))).ReturnsAsync("api_token");
 
 			_readiness = new Mock<IReadinessAccessService>();
 			_lms = new Mock<ILmsAccessService>();

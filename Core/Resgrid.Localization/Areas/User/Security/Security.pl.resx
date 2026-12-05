@@ -3617,4 +3617,25 @@
   <data name="AuditLogTypeShiftLogReviewed" xml:space="preserve">
     <value>Sprawdzono dziennik zmiany</value>
   </data>
+  <data name="PermUpdatePublicConditionsLabel" xml:space="preserve">
+    <value>Aktualizowanie warunków publicznych</value>
+  </data>
+  <data name="PermUpdatePublicConditionsNote" xml:space="preserve">
+    <value>Ustawianie poziomu (flagi), zagrożeń i notatki publicznej każdej lokalizacji na stronie warunków publicznych oraz publikowanie jej komunikatów. Przy ograniczeniu do grupy administratorzy grupy i posiadacze ról aktualizują tylko lokalizację własnej stacji. Konfiguracja strony pozostaje w gestii administratorów działu.</value>
+  </data>
+  <data name="AuditLogTypePublicConditionsBoardChanged" xml:space="preserve">
+    <value>Zmieniono stronę warunków publicznych</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsWrite" xml:space="preserve">
+    <value>Wysyłanie zliczeń osób</value>
+  </data>
+  <data name="ApiKeyScopePeopleCountsRead" xml:space="preserve">
+    <value>Odczyt zliczeń osób</value>
+  </data>
+  <data name="PermRecordPeopleCountsLabel" xml:space="preserve">
+    <value>Rejestrowanie zliczeń osób</value>
+  </data>
+  <data name="PermRecordPeopleCountsNote" xml:space="preserve">
+    <value>Wprowadzanie zliczeń ręcznych (liczby osób przebywających teraz w obszarze) na stronie Liczenie osób. Przy ograniczeniu do grupy administratorzy grupy i posiadacze ról liczą tylko obszary własnej stacji lub obiektu. Obszary, pojemności i klucze API pozostają w gestii administratorów działu.</value>
+  </data>
 </root>

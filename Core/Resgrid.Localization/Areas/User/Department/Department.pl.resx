@@ -2637,4 +2637,7 @@
     <value>Role związane z dobrostanem. Podaj liczbę mnogą i słowo oznaczające jedną osobę, np. Koordynatorzy BHP i Koordynator BHP, aby strony dobrostanu, pomoc Admin Assist i powiadomienia używały Twoich słów. Przydzielane role personelu zachowują nadane im nazwy.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="OrgType.lifeguard" xml:space="preserve">
+    <value>Ratownictwo wodne i bezpieczeństwo nad wodą</value>
+  </data>
 </root>

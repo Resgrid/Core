@@ -60,7 +60,8 @@ namespace Resgrid.Services.Onboarding
 			{
 				["sar"] = new Dictionary<string, string> { [DepartmentTerms.Calls] = "Preset.Term.sar.calls", [DepartmentTerms.Units] = "Preset.Term.sar.units" },
 				["security"] = new Dictionary<string, string> { [DepartmentTerms.Calls] = "Preset.Term.security.calls", [DepartmentTerms.Personnel] = "Preset.Term.security.personnel" },
-				["industrial"] = new Dictionary<string, string> { [DepartmentTerms.Calls] = "Preset.Term.industrial.calls" }
+				["industrial"] = new Dictionary<string, string> { [DepartmentTerms.Calls] = "Preset.Term.industrial.calls" },
+				["lifeguard"] = new Dictionary<string, string> { [DepartmentTerms.Calls] = "Preset.Term.lifeguard.calls", [DepartmentTerms.Personnel] = "Preset.Term.lifeguard.personnel" }
 			};
 
 		private readonly IImportWorkspacesRepository _workspaces;

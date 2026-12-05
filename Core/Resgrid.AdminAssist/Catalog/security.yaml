@@ -1668,6 +1668,70 @@
       "Availability": "available"
     },
     {
+      "Id": "permission.UpdatePublicConditions",
+      "AreaId": "security",
+      "LabelKey": "Permission.UpdatePublicConditions",
+      "HelpKey": "PermissionHelp.UpdatePublicConditions",
+      "Binding": "PermissionTypes.UpdatePublicConditions",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-02T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.UpdatePublicConditions",
+      "DefaultValue": "No permission row: department and group admins, locked to their own group",
+      "AllowedValues": "Actions 3, 0, 1, 2 and selected department role IDs for action 2; group lock offered (a group admin or role holder then updates only their own station's location and publishes notices for it only)",
+      "EvidenceSource": "PermissionScreenCatalog (no row: department and group admins with LockToGroup) read by PublicConditionsService.GetActorAsync / CanUpdate on the MVC Public Conditions page (UpdateCondition, PublishNotice, RemoveNotice). Settings, locations and the link stay with department admins; the whole feature also needs the Public.Conditions feature flag",
+      "Availability": "available"
+    },
+    {
+      "Id": "permission.RecordPeopleCounts",
+      "AreaId": "security",
+      "LabelKey": "Permission.RecordPeopleCounts",
+      "HelpKey": "PermissionHelp.RecordPeopleCounts",
+      "Binding": "PermissionTypes.RecordPeopleCounts",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-03T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.RecordPeopleCounts",
+      "DefaultValue": "No permission row: department and group admins, locked to their own group",
+      "AllowedValues": "Actions 3, 0, 1, 2 and selected department role IDs for action 2; group lock offered (a group admin or role holder then counts only their own station's or venue's areas)",
+      "EvidenceSource": "PermissionScreenCatalog (no row: department and group admins with LockToGroup) read by PeopleCountsService.GetRecordableAreaIdsAsync on the MVC People Counts page (Record). Areas, capacities and API keys stay with department admins; counting systems send counts with a department API key (scope peoplecounts.write)",
+      "Availability": "available"
+    },
+    {
       "Id": "permission.CreateDocument",
       "AreaId": "security",
       "LabelKey": "Permission.CreateDocument",
@@ -8564,6 +8628,28 @@
       "ReviewedOn": "2026-11-28T00:00:00Z"
     },
     {
+      "Id": "permission.UpdatePublicConditions",
+      "Locale": "en",
+      "TitleKey": "Permission.UpdatePublicConditions",
+      "Body": "Update Public Conditions. Allows setting each location's level (flag), hazards and public note on the public conditions page and publishing its notices. With no saved rule department and group admins may, each for their own station only (group lock on); without the group lock they update every location and publish notices for the whole page. Setting the page up, choosing its locations and replacing its link stay with department admins.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-updatepublicconditions",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-02T00:00:00Z"
+    },
+    {
+      "Id": "permission.RecordPeopleCounts",
+      "Locale": "en",
+      "TitleKey": "Permission.RecordPeopleCounts",
+      "Body": "Record People Counts. Allows entering head counts (the people in an area now) on the People Counts page. With no saved rule department and group admins may, each for their own station's or venue's areas only (group lock on); without the group lock they count every area. Adding areas, setting capacities and creating the API keys counting systems use stay with department admins.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-recordpeoplecounts",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-03T00:00:00Z"
+    },
+    {
       "Id": "permission.CreateDocument",
       "Locale": "en",
       "TitleKey": "Permission.CreateDocument",
@@ -10558,7 +10644,7 @@
       "Id": "external-signatures",
       "Locale": "en",
       "TitleKey": "Feature.external-signatures",
-      "Body": "External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. For links, an admin adds the department's Documenso team token under E-sign settings; links come with the add-on that owns the document.",
+      "Body": "External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. Links come with the add-on that owns the document and use this installation's shared e-sign service; nothing is set up per department.",
       "SourcePath": "docs/admin-assist/settings-reference.md",
       "Anchor": "external-signatures",
       "PackVersion": "2026.09.25.2",

@@ -311,4 +311,7 @@
   <data name="TemplateRegionGeneral" xml:space="preserve">
     <value>General</value>
   </data>
+  <data name="CategoryAquatic" xml:space="preserve">
+    <value>Lifeguard and aquatic</value>
+  </data>
 </root>

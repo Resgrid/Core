@@ -154,8 +154,9 @@ namespace Resgrid.Tests.Repositories
 			}
 
 			(await ScalarAsync($"SELECT COUNT(*) FROM {T("PlanAddons")} WHERE {T("PlanAddonId")} = @Id AND {T("AddonType")} = 8 AND {T("Cost")} = 119 " +
-				$"AND {T("ExternalId")} = '' AND {T("TestExternalId")} = ''", new { Id = WorkforceProAddonConfig.PlanAddonId }))
-				.Should().Be(1, "the owner sets the Stripe price ids later; until then checkout fails closed");
+				$"AND {T("ExternalId")} = @PriceId AND {T("TestExternalId")} = ''",
+				new { Id = WorkforceProAddonConfig.PlanAddonId, PriceId = M0432_SetWorkforceProAddonStripePrice.StripePriceId }))
+				.Should().Be(1, "M0432 sets the live Stripe price on the seeded row; the test-mode price stays empty until one exists");
 			(await ScalarAsync($"SELECT COUNT(*) FROM {T("FeatureFlags")} WHERE {T("FlagKey")} = 'Workforce.Pro' AND {T("IsEnabledGlobally")} = {(IsPostgres ? "false" : "0")}"))
 				.Should().Be(1, "general availability is the operator switching the flag on, not a migration");
 		}

@@ -194,6 +194,8 @@ namespace Resgrid.Providers.Bus
 			_eventAggregator.AddListener<ChecklistReviewWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 			// SM12 F14 shift_log_event (321-323), same rules.
 			_eventAggregator.AddListener<ShiftLogWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// People Counts capacity crossings (324-326). Produced with SendMessage after the count is stored; area/station ids, names and counts.
+			_eventAggregator.AddListener<PeopleCountWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 
 			// Records (RMS) lifecycle triggers 100-107 arrive through the DomainEventOutbox dispatcher (post-commit in
 			// the producing process, or worker command 40's sweep), never straight from the Records transaction

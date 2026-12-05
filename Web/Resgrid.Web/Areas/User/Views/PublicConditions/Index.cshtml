@@ -1,0 +1,269 @@
+@using System.Globalization
+@using Resgrid.Model
+@using Resgrid.Model.Helpers
+@model Resgrid.Web.Areas.User.Models.PublicConditions.PublicConditionsIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.PublicConditions.PublicConditions> localizer
+@*
+    Public Conditions (lifeguard use case G1), staff screen: each location's condition as the public sees it, with a form for members who may
+    update it (level, hazards, public note), the current notices and a form to publish one. Department admins also get Settings.
+*@
+@{
+	ViewBag.Title = "Resgrid | " + localizer["PageTitle"];
+	var staff = Model.Staff;
+	var board = staff.Board;
+	var department = staff.Department ?? new Department();
+	var culture = CultureInfo.CurrentUICulture;
+	var levels = board == null ? Array.Empty<PublicConditionLevel>() : PublicConditionCatalog.LevelsOf(board.LevelSet);
+	string Local(DateTime utc) => DateTime.SpecifyKind(utc, DateTimeKind.Utc).TimeConverter(department).ToString("g", culture);
+	string Text(string key, string fallback) { var value = localizer[key].Value; return string.IsNullOrEmpty(value) || value == key ? fallback : value; }
+	var updatable = staff.Locations.Where(l => l.CanUpdate).ToList();
+	var canPublish = staff.CanPublishPageNotices || updatable.Count > 0;
+	var lifeguard = board?.StaffingWording == (int)PublicStaffingWordings.Lifeguard;
+}
+
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8">
+		<h2>@localizer["PageTitle"]</h2>
+		<ol class="breadcrumb">
+			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+			<li class="active"><strong>@localizer["PageTitle"]</strong></li>
+		</ol>
+	</div>
+	<div class="col-sm-4">
+		<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
+			@if (!string.IsNullOrEmpty(Model.PublicUrl))
+			{
+				<a class="btn btn-default" href="@Model.PublicUrl" target="_blank" rel="noopener noreferrer">@localizer["OpenPublicPage"]</a>
+			}
+			@if (staff.CanConfigure)
+			{
+				<a class="btn btn-primary" asp-controller="PublicConditions" asp-action="Settings" asp-route-area="User">@localizer["Settings"]</a>
+			}
+		</div>
+	</div>
+</div>
+
+<div class="wrapper wrapper-content">
+	@if (!string.IsNullOrEmpty(Model.Message))
+	{
+		<div class="alert alert-success" role="status">@Model.Message</div>
+	}
+	@if (!string.IsNullOrEmpty(Model.Error))
+	{
+		<div class="alert alert-danger" role="alert">@Model.Error</div>
+	}
+
+	<p class="text-muted">@localizer["StaffIntro"]</p>
+
+	@if (board == null)
+	{
+		<div class="alert alert-info">@localizer["NotSetUp"] @(staff.CanConfigure ? localizer["NotSetUpAdmin"].Value : null)</div>
+	}
+	else
+	{
+		if (!board.IsEnabled)
+		{
+			<div class="alert alert-warning">@localizer["BoardOff"]</div>
+		}
+
+		@if (staff.Locations.Count == 0)
+		{
+			<div class="alert alert-info">@localizer["NoLocations"]</div>
+		}
+
+		<div class="row">
+			@foreach (var item in staff.Locations)
+			{
+				var location = item.Location;
+				var level = PublicConditionCatalog.Level(board.LevelSet, location.Level);
+				var hazards = PublicConditionCatalog.ParseHazards(location.Hazards);
+				<div class="col-lg-4 col-md-6">
+					<div class="ibox">
+						<div class="ibox-title">
+							<h5>@item.DisplayName @(location.IsVisible ? null : "(" + localizer["Hidden"].Value + ")")</h5>
+							@if (level != null)
+							{
+								<span class="label pull-right" style="background-color:@level.Color;color:@level.TextColor">@Text("Level." + board.LevelSet + "." + level.Key, level.Key)</span>
+							}
+						</div>
+						<div class="ibox-content">
+							@if (item.Staffed.HasValue)
+							{
+								<p class="@(item.Staffed == true ? "text-navy" : "text-danger")">
+									<strong>@localizer[item.Staffed == true ? (lifeguard ? "StaffingLifeguardOn" : "StaffingStaffedOn") : (lifeguard ? "StaffingLifeguardOff" : "StaffingStaffedOff")]</strong>
+									<span class="text-muted">· @string.Format(culture, localizer["StaffingCount"].Value, item.StaffedPosts, item.Posts)</span>
+								</p>
+							}
+							@if (hazards.Count > 0)
+							{
+								<p>@string.Join(", ", hazards.Select(h => Text("Hazard." + h, h)))</p>
+							}
+							@if (!string.IsNullOrWhiteSpace(location.Note))
+							{
+								<p style="white-space:pre-line">@location.Note</p>
+							}
+							<p class="text-muted small">
+								@if (location.ConditionUpdatedOn.HasValue)
+								{
+									<text>@localizer["LastUpdated"] @Local(location.ConditionUpdatedOn.Value)</text>
+									if (!string.IsNullOrEmpty(item.UpdatedByName))
+									{
+										<text> · @string.Format(culture, localizer["By"].Value, item.UpdatedByName)</text>
+									}
+								}
+								else
+								{
+									<text>@localizer["NeverUpdated"]</text>
+								}
+							</p>
+
+							@if (item.CanUpdate)
+							{
+								<form method="post" asp-controller="PublicConditions" asp-action="UpdateCondition" asp-route-area="User">
+									@Html.AntiForgeryToken()
+									<input type="hidden" name="locationId" value="@location.PublicConditionLocationId" />
+									@if (levels.Count > 0)
+									{
+										<div class="form-group">
+											<label for="level-@location.PublicConditionLocationId">@localizer["Level"]</label>
+											<select id="level-@location.PublicConditionLocationId" name="level" class="form-control">
+												<option value="" selected="@(level == null)">@localizer["NoLevel"]</option>
+												@foreach (var option in levels)
+												{
+													<option value="@option.Key" selected="@(level?.Key == option.Key)">@Text("Level." + board.LevelSet + "." + option.Key, option.Key)</option>
+												}
+											</select>
+										</div>
+									}
+									<fieldset class="form-group">
+										<legend style="font-size:inherit;font-weight:bold;border:0;margin-bottom:4px">@localizer["Hazards"]</legend>
+										@foreach (var hazard in PublicConditionCatalog.Hazards)
+										{
+											<label class="checkbox-inline" style="margin-left:0;margin-right:10px">
+												<input type="checkbox" name="hazards" value="@hazard" checked="@hazards.Contains(hazard)" /> @Text("Hazard." + hazard, hazard)
+											</label>
+										}
+									</fieldset>
+									<div class="form-group">
+										<label for="note-@location.PublicConditionLocationId">@localizer["Note"]</label>
+										<textarea id="note-@location.PublicConditionLocationId" name="note" class="form-control" rows="2" maxlength="@PublicConditionLocation.NoteMaxLength">@location.Note</textarea>
+										<span class="help-block small">@localizer["NoteHelp"]</span>
+									</div>
+									<button type="submit" class="btn btn-primary btn-sm">@localizer["Update"]</button>
+									<a class="btn btn-link btn-sm" asp-controller="PublicConditions" asp-action="History" asp-route-area="User" asp-route-id="@location.PublicConditionLocationId">@localizer["History"]</a>
+								</form>
+							}
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+
+		<div class="ibox">
+			<div class="ibox-title"><h5>@localizer["Notices"]</h5></div>
+			<div class="ibox-content">
+				@if (staff.Notices.Count == 0)
+				{
+					<p class="text-muted">@localizer["NoNotices"]</p>
+				}
+				else
+				{
+					<table class="table table-striped">
+						<thead>
+							<tr>
+								<th>@localizer["NoticeSeverity"]</th>
+								<th>@localizer["NoticeTitle"]</th>
+								<th>@localizer["NoticeLocation"]</th>
+								<th>@localizer["NoticeWhen"]</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach (var item in staff.Notices)
+							{
+								var notice = item.Notice;
+								<tr>
+									<td>@Text("Severity." + ((PublicNoticeSeverities)notice.Severity), ((PublicNoticeSeverities)notice.Severity).ToString())@(item.Scheduled ? " · " + localizer["Scheduled"].Value : null)</td>
+									<td><strong>@notice.Title</strong>@if (!string.IsNullOrWhiteSpace(notice.Body)) {<br /><span class="text-muted" style="white-space:pre-line">@notice.Body</span>}</td>
+									<td>@(item.LocationName ?? localizer["WholePage"].Value)</td>
+									<td class="small">
+										@Local(notice.StartsOn) –
+										@(notice.ExpiresOn.HasValue ? Local(notice.ExpiresOn.Value) : localizer["NoExpiry"].Value)
+										@if (!string.IsNullOrEmpty(item.CreatedByName))
+										{
+											<br /><span class="text-muted">@string.Format(culture, localizer["By"].Value, item.CreatedByName)</span>
+										}
+									</td>
+									<td>
+										@if (item.CanRemove)
+										{
+											<form method="post" asp-controller="PublicConditions" asp-action="RemoveNotice" asp-route-area="User">
+												@Html.AntiForgeryToken()
+												<input type="hidden" name="id" value="@notice.PublicConditionNoticeId" />
+												<button type="submit" class="btn btn-default btn-xs">@localizer["Remove"]</button>
+											</form>
+										}
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				}
+
+				@if (canPublish)
+				{
+					<h4>@localizer["PublishNotice"]</h4>
+					<form method="post" asp-controller="PublicConditions" asp-action="PublishNotice" asp-route-area="User">
+						@Html.AntiForgeryToken()
+						<div class="row">
+							<div class="col-md-4 form-group">
+								<label for="noticeLocation">@localizer["NoticeLocation"]</label>
+								<select id="noticeLocation" name="locationId" class="form-control">
+									@if (staff.CanPublishPageNotices)
+									{
+										<option value="">@localizer["WholePage"]</option>
+									}
+									@foreach (var item in updatable)
+									{
+										<option value="@item.Location.PublicConditionLocationId">@item.DisplayName</option>
+									}
+								</select>
+							</div>
+							<div class="col-md-4 form-group">
+								<label for="noticeSeverity">@localizer["NoticeSeverity"]</label>
+								<select id="noticeSeverity" name="severity" class="form-control">
+									@foreach (PublicNoticeSeverities severity in Enum.GetValues(typeof(PublicNoticeSeverities)))
+									{
+										<option value="@((int)severity)">@Text("Severity." + severity, severity.ToString())</option>
+									}
+								</select>
+							</div>
+						</div>
+						<div class="form-group">
+							<label class="required" for="noticeTitle">@localizer["NoticeTitle"]</label>
+							<input id="noticeTitle" name="title" class="form-control" maxlength="@PublicConditionNotice.TitleMaxLength" required />
+						</div>
+						<div class="form-group">
+							<label for="noticeBody">@localizer["NoticeBody"]</label>
+							<textarea id="noticeBody" name="body" class="form-control" rows="3" maxlength="@PublicConditionNotice.BodyMaxLength"></textarea>
+							<span class="help-block small">@localizer["NoteHelp"]</span>
+						</div>
+						<div class="row">
+							<div class="col-md-4 form-group">
+								<label for="noticeStarts">@localizer["NoticeStarts"]</label>
+								<input id="noticeStarts" name="startsOn" type="datetime-local" class="form-control" min="@Model.LocalNow.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)" />
+								<span class="help-block small">@localizer["NoticeStartsHelp"]</span>
+							</div>
+							<div class="col-md-4 form-group">
+								<label for="noticeExpires">@localizer["NoticeExpires"]</label>
+								<input id="noticeExpires" name="expiresOn" type="datetime-local" class="form-control" min="@Model.LocalNow.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)" />
+								<span class="help-block small">@localizer["NoticeExpiresHelp"]</span>
+							</div>
+						</div>
+						<button type="submit" class="btn btn-primary">@localizer["PublishNotice"]</button>
+					</form>
+				}
+			</div>
+		</div>
+	}
+</div>

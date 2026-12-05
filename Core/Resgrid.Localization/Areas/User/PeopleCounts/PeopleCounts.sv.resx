@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Personräkning</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Personräkning</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Hem</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>Rapport</value>
+  </data>
+  <data name="Areas" xml:space="preserve">
+    <value>Områden</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Hur många personer som finns i varje område just nu i förhållande till dess kapacitet, med dagens inpasseringar och utpasseringar. Räkningarna kommer från personräknare och kamerasystem som räknar i själva enheten, eller från manuella räkningar som anges här. Endast antal: inga bilder och inget som identifierar en person eller en telefon.</value>
+  </data>
+  <data name="NoAreas" xml:space="preserve">
+    <value>Inga områden har konfigurerats ännu.</value>
+  </data>
+  <data name="SetUpAreas" xml:space="preserve">
+    <value>Konfigurera områden</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Övriga områden</value>
+  </data>
+  <data name="StationNow" xml:space="preserve">
+    <value>{0} personer nu</value>
+  </data>
+  <data name="Area" xml:space="preserve">
+    <value>Område</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Nu</value>
+  </data>
+  <data name="Capacity" xml:space="preserve">
+    <value>Kapacitet</value>
+  </data>
+  <data name="EntriesToday" xml:space="preserve">
+    <value>Inpasseringar i dag</value>
+  </data>
+  <data name="ExitsToday" xml:space="preserve">
+    <value>Utpasseringar i dag</value>
+  </data>
+  <data name="PeakToday" xml:space="preserve">
+    <value>Högsta i dag</value>
+  </data>
+  <data name="HeadCount" xml:space="preserve">
+    <value>Manuell räkning</value>
+  </data>
+  <data name="OutOfDate" xml:space="preserve">
+    <value>inaktuell, {0}</value>
+  </data>
+  <data name="NoCountYet" xml:space="preserve">
+    <value>Ingen räkning ännu</value>
+  </data>
+  <data name="CapacityOf" xml:space="preserve">
+    <value>av {0}</value>
+  </data>
+  <data name="Level.Normal" xml:space="preserve">
+    <value>Normalt</value>
+  </data>
+  <data name="Level.NearlyFull" xml:space="preserve">
+    <value>Nästan fullt</value>
+  </data>
+  <data name="Level.Full" xml:space="preserve">
+    <value>Fullt</value>
+  </data>
+  <data name="NoCapacity" xml:space="preserve">
+    <value>Ingen kapacitet angiven</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Spara</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Avbryt</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>Uppdaterad {0}; sidan uppdateras varje minut.</value>
+  </data>
+  <data name="CountsOnly" xml:space="preserve">
+    <value>En räkning som är äldre än 30 minuter visas som inaktuell och styr inte längre nivån.</value>
+  </data>
+  <data name="HeadCountSaved" xml:space="preserve">
+    <value>Den manuella räkningen har sparats.</value>
+  </data>
+  <data name="ErrorHeadCount" xml:space="preserve">
+    <value>Ange antalet personer i området just nu (0 eller fler).</value>
+  </data>
+  <data name="AreasTitle" xml:space="preserve">
+    <value>Områden för personräkning</value>
+  </data>
+  <data name="AreasIntro" xml:space="preserve">
+    <value>Ett område är en plats där personer räknas: en strandzon, en hall, en entré, ett fält. Ge varje område en kod som räknesystemen skickar med sina räkningar, och en kapacitet för att se hur fullt det är och starta arbetsflöden när det är nästan fullt eller fullt.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Kod</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Station eller arena</value>
+  </data>
+  <data name="NearlyFullAt" xml:space="preserve">
+    <value>Nästan fullt vid</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Aktivt</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Avstängt</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Redigera</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Ta bort</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Ta bort det här området och alla dess räkningar? Det går inte att ångra.</value>
+  </data>
+  <data name="SendingCounts" xml:space="preserve">
+    <value>Skicka räkningar</value>
+  </data>
+  <data name="SendingCountsIntro" xml:space="preserve">
+    <value>Räknesystemen skickar räkningar till Resgrids API med en API-nyckel för avdelningen som tillåter Skicka personräkningar. Beläggning är antalet personer i området vid tidpunkten; inpasseringar och utpasseringar är de personer som kom in och gick ut under minuterna från och med tidpunkten.</value>
+  </data>
+  <data name="SendingCountsRules" xml:space="preserve">
+    <value>Högst 1000 räkningar per anrop, tider i UTC (Z eller en förskjutning), räkningar högst 30 dagar gamla. Minuter för inpasseringar och utpasseringar: 1, 5, 10, 15, 20, 30 eller 60, med start på en multipel av det värdet efter hel timme. Om en räkning skickas igen ersätts den. Allt annat i anropet ignoreras och lagras aldrig.</value>
+  </data>
+  <data name="ApiKeysLink" xml:space="preserve">
+    <value>API-nycklar</value>
+  </data>
+  <data name="EditArea" xml:space="preserve">
+    <value>Redigera område</value>
+  </data>
+  <data name="AddArea" xml:space="preserve">
+    <value>Lägg till ett område</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Namn</value>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Bokstäver, siffror, punkter, bindestreck och understreck; lagras med gemener och är unik inom avdelningen, till exempel hall-a eller north-beach.</value>
+  </data>
+  <data name="NoStationChoice" xml:space="preserve">
+    <value>(ingen)</value>
+  </data>
+  <data name="CapacityHelp" xml:space="preserve">
+    <value>Det högsta antal personer som området får rymma. Lämna tomt för ingen kapacitet.</value>
+  </data>
+  <data name="NearlyFullHelp" xml:space="preserve">
+    <value>Den procent av kapaciteten då området är nästan fullt (50 till 100).</value>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>Ordning</value>
+  </data>
+  <data name="ActiveHelp" xml:space="preserve">
+    <value>Aktivt (tar emot räkningar och visas på sidan med aktuella antal)</value>
+  </data>
+  <data name="AreaSaved" xml:space="preserve">
+    <value>Området har sparats.</value>
+  </data>
+  <data name="AreaDeleted" xml:space="preserve">
+    <value>Området har tagits bort med sina räkningar.</value>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>Området hittades inte.</value>
+  </data>
+  <data name="ErrorNameRequired" xml:space="preserve">
+    <value>Ange ett namn.</value>
+  </data>
+  <data name="ErrorNameTooLong" xml:space="preserve">
+    <value>Namnet är för långt (högst 100 tecken).</value>
+  </data>
+  <data name="ErrorCode" xml:space="preserve">
+    <value>Ange en kod med bokstäver, siffror, punkter, bindestreck eller understreck (högst 50 tecken) som börjar med en bokstav eller siffra.</value>
+  </data>
+  <data name="ErrorCodeTaken" xml:space="preserve">
+    <value>Ett annat område har redan den här koden.</value>
+  </data>
+  <data name="ErrorCapacity" xml:space="preserve">
+    <value>Kapaciteten måste vara mellan 1 och 1 000 000.</value>
+  </data>
+  <data name="ErrorWarningPercent" xml:space="preserve">
+    <value>Nästan fullt måste vara mellan 50 och 100 procent.</value>
+  </data>
+  <data name="ErrorGroup" xml:space="preserve">
+    <value>Välj en av avdelningens grupper.</value>
+  </data>
+  <data name="ErrorTooManyAreas" xml:space="preserve">
+    <value>En avdelning kan ha högst 500 områden.</value>
+  </data>
+  <data name="ErrorPeriod" xml:space="preserve">
+    <value>Välj en period på högst {0} dagar som slutar i dag eller tidigare. De senaste 30 dagarna visas.</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Personräkning</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Ladda ned CSV</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Från</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Till</value>
+  </data>
+  <data name="AllStations" xml:space="preserve">
+    <value>Alla stationer och arenor</value>
+  </data>
+  <data name="AllAreas" xml:space="preserve">
+    <value>Alla områden</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Kör</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Sammanfattning</value>
+  </data>
+  <data name="Measure" xml:space="preserve">
+    <value>Mått</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Värde</value>
+  </data>
+  <data name="DaysWithCounts" xml:space="preserve">
+    <value>Dagar med räkningar</value>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>Inpasseringar</value>
+  </data>
+  <data name="Exits" xml:space="preserve">
+    <value>Utpasseringar</value>
+  </data>
+  <data name="BusiestHour" xml:space="preserve">
+    <value>Mest besökta timme</value>
+  </data>
+  <data name="BusiestHourOccupancy" xml:space="preserve">
+    <value>Beläggning under den mest besökta timmen</value>
+  </data>
+  <data name="ByArea" xml:space="preserve">
+    <value>Per område</value>
+  </data>
+  <data name="Peak" xml:space="preserve">
+    <value>Högsta antal</value>
+  </data>
+  <data name="PeakAt" xml:space="preserve">
+    <value>Tidpunkt för högsta antal</value>
+  </data>
+  <data name="AverageOccupancy" xml:space="preserve">
+    <value>Genomsnittlig beläggning</value>
+  </data>
+  <data name="HoursAtCapacity" xml:space="preserve">
+    <value>Timmar med full beläggning</value>
+  </data>
+  <data name="ByDay" xml:space="preserve">
+    <value>Per dag</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="ByHour" xml:space="preserve">
+    <value>Per timme på dygnet</value>
+  </data>
+  <data name="Hour" xml:space="preserve">
+    <value>Timme</value>
+  </data>
+  <data name="DaysCounted" xml:space="preserve">
+    <value>Räknade dagar</value>
+  </data>
+  <data name="AverageEntriesPerDay" xml:space="preserve">
+    <value>Genomsnittligt antal inpasseringar per dag</value>
+  </data>
+  <data name="HeatMap" xml:space="preserve">
+    <value>Genomsnittlig beläggning per veckodag och timme</value>
+  </data>
+  <data name="Weekday" xml:space="preserve">
+    <value>Veckodag</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="Trend.Day" xml:space="preserve">
+    <value>Per dag</value>
+  </data>
+  <data name="Trend.Week" xml:space="preserve">
+    <value>Per vecka</value>
+  </data>
+  <data name="Trend.Month" xml:space="preserve">
+    <value>Per månad</value>
+  </data>
+  <data name="ReportFooter" xml:space="preserve">
+    <value>Beläggningen för flera områden tillsammans är summan av deras timgenomsnitt; ett områdes högsta antal är dess högsta enskilda räkning. Timmar och dagar anges i avdelningens tidszon. Endast antal.</value>
+  </data>
+</root>

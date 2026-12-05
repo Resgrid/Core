@@ -1821,4 +1821,13 @@
   <data name="Trigger.ShiftLogHandoverAcknowledged" xml:space="preserve">
     <value>Passaggio di consegne confermato</value>
   </data>
+  <data name="Trigger.PeopleCountNearlyFull" xml:space="preserve">
+    <value>Area di conteggio persone quasi al completo</value>
+  </data>
+  <data name="Trigger.PeopleCountFull" xml:space="preserve">
+    <value>Area di conteggio persone al completo</value>
+  </data>
+  <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
+    <value>Area di conteggio persone tornata alla normalità</value>
+  </data>
 </root>

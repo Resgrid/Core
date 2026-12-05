@@ -434,6 +434,18 @@ Manage Tasks. Allows creating tasks for others, reassigning, cancelling or reope
 
 Default: No permission row: department and group admins. Source: PermissionTypes.ManageTasks.
 
+<a id="permission-updatepublicconditions"></a>
+## Update Public Conditions
+
+Update Public Conditions. Allows setting each location's level (flag), hazards and public note on the public conditions page and publishing its notices. With no saved rule department and group admins may, each for their own station only (group lock on); without the group lock they update every location and publish notices for the whole page. Setting the page up, choosing its locations and replacing its link stay with department admins.
+
+Default: No permission row: department and group admins, locked to their own group. Source: PermissionTypes.UpdatePublicConditions.
+
+<a id="permission-recordpeoplecounts"></a>
+## Record People Counts
+
+Record People Counts. Allows entering head counts (the people in an area now) on the People Counts page. With no saved rule department and group admins may, each for their own station's or venue's areas only (group lock on); without the group lock they count every area. Adding areas, setting capacities and creating the API keys counting systems use stay with department admins.
+
 <a id="setting-contentsetsettings"></a>
 ## Set update time
 
@@ -2494,6 +2506,21 @@ New Message Send a message, poll or callback request to members. A dispatch only
 
 Chatbot and Assistant integration settings Connect the Resgrid Assistant to chat platforms and choose what it may do. Keep automated access and confirmations under administrator control. An administrator creates notification rules for new calls, builds an Officers distribution list and runs a communication test before going live. Make sure members have added a mobile number or email address and installed the Responder app.
 
+<a id="public-conditions"></a>
+## Public conditions page
+
+Public conditions page A public web page with each location's current condition, staffing, notices and weather alerts. Public Conditions lists the stations a department chooses (beaches, pools, parks) with the level staff set for each (beach warning flags, or open, caution, closed), hazards such as rip currents or dangerous marine life, a short public note, whether the location is staffed (from its units' current status, for example lifeguard towers on Guarded) and the notices staff publish for the whole page or one location. The department's weather alerts can be shown too, all or only severe ones, filtered by event. Department administrators set the page up and turn it on in Settings, choose its locations, allow embedding on the city's website and replace the link when needed; members with Update Public Conditions (by default group admins for their own station) set conditions and publish notices, and every change is kept in the location's condition history. The page has no member names, unit names or call data, updates every minute and is reached only by its unguessable link. Requires the Public.Conditions feature.
+
+<a id="marine-conditions"></a>
+## Marine conditions
+
+Marine conditions Water temperature, waves, wind, tides and the surf zone forecast for each beach or waterfront station, from NOAA. Marine Conditions shows, for each station with sources, the latest reading of its NOAA National Data Buoy Center buoy (water temperature, offshore wave height, period and direction, wind and air temperature), the high and low tides predicted for its NOAA CO-OPS tide station (which also gives the water temperature when there is no buoy) and the National Weather Service surf zone forecast for its zone, with the rip current risk, surf height and the office's other lines for today and the next period. Department administrators set each station's buoy, tide station, forecast office and surf zone under Sources; Suggest lists the NOAA stations nearest the station's map location and the zones of its forecast office's current surf zone forecast. Readings older than six hours are not shown as current, and a source NOAA does not answer for is named on the page while the others still show. The public conditions page can show each location's water temperature, surf, offshore waves, next tides and rip current risk (Public Conditions, Settings, Show marine conditions). Records forms with water temperature, air temperature or wind fields, such as the lifeguard daily log, get a Fill from marine data button that fills blank fields only, and the field apps prefill the same fields. Surf height is never filled from a buoy, because offshore waves are not the surf on the beach. United States waters only. The menu link shows for every member once a station has sources, and for department administrators of a lifeguard department before that.
+
+<a id="people-counts"></a>
+## People counts
+
+People counts. How many people are in each beach zone, hall, entrance or field, from people counters, camera systems that count on the device, or head counts. People Counts lists each active area with the newest count of people in it, its capacity and how full it is (normal, nearly full, full), and today's entries, exits and highest count. An area is any counted place: a beach zone, a convention hall, an arena entrance, a festival field; it may belong to a station or venue group. Department administrators add areas under Areas with a name, a code that counting systems send, an optional capacity and the percent of capacity at which the area is nearly full (85 by default). Counting systems send counts to the v4 API (PeopleCounts/SubmitCounts) with a department API key holding the scope Send people counts: occupancy (people in the area at a time) and entries and exits over 1 to 60 minutes; up to 1000 counts a request, up to 30 days late; a repeated count replaces the first. Displays and partner dashboards read the newest counts with the scope Read people counts. Members with the Record People Counts permission (department and group admins by default, each for their own group) enter head counts on the page. When a fresh occupancy count reaches the nearly-full threshold or the capacity, or falls back below nearly full, a workflow trigger fires once per crossing (People count area nearly full, full, back to normal), so a workflow can message the people who should act. The report shows a period's counts by area, day, hour and weekday with a heat map and a CSV. Counts only: the API has no field for an image, a device or a person, and individual counts are kept 35 days while the hourly figures stay for the report. The menu link shows for every member once the department has an active area, and for department administrators always.
+
 <a id="setting-bigboardmapzoomlevel"></a>
 ## Big Board Map Zoom Level
 
@@ -4021,6 +4048,16 @@ Records analytics Response, workload and readiness trends from your records. Use
 
 Saved record reports Saved record reports you can run again. Make repeatable administrative reviews easier. After each call, the officer completes an incident report from the call and a supervisor reviews it. Know which reports your department completes and who reviews them. Records may need to be enabled for your department.
 
+<a id="usla-annual-statistics"></a>
+## USLA annual statistics
+
+USLA annual statistics The annual statistics of a lifeguard agency in the categories of the United States Lifesaving Association, from the lifeguard daily logs. Records, Saved reports, USLA annual statistics sums the finalized Daily Tower / Beach Activity Logs of the Lifeguard and Aquatic Safety pack for a calendar year, breaks the totals down by beach or station, and counts the individual water rescue, medical aid, lost and found person, boat rescue and drowning reports of the same period as a check that is never added to the totals. The log's own date decides the year, drafts are not counted, and members whose role sees only some stations get those stations' totals with a note. CSV and PDF need Export records. Scheduled as report type USLA annual statistics under Profile, Reporting: a delivery in January covers the year just ended. Resgrid does not submit the figures to USLA. Requires Records and a daily log definition created from the Lifeguard and Aquatic Safety pack.
+
+<a id="beach-activity"></a>
+## Beach attendance and activity
+
+Beach attendance and activity Attendance, rescues and preventive actions per beach, over time, by hour and against the flags flown, from the lifeguard daily logs and water rescue reports. Records, Saved reports, Beach attendance and activity reads the finalized Daily Tower / Beach Activity Logs of the Lifeguard and Aquatic Safety pack for a period of up to two years (by default the current or most recent season from the department's operating profile, or the year to date when no season is set). It shows the attendance, rescues, preventive actions, medical aids and drownings in total, per beach, by day, week or month, and by day of the week; the busiest day, beach and hour; the rates per 100,000 attendance; the hourly attendance counts the lifeguards took, as a chart and a day-by-hour heat map; and the totals by the flag flown and the hazards noted. The finalized water rescue reports of the period are broken down by cause, activity before the rescue, flag, attendance level, how the person was recognized and the rescue method. Water rescue reports linked to a call also give the time from call to water: from the call's dispatch (or when it was logged, if later) to the first In Water or On Scene status of a unit or lifeguard on the call, as the median and 90th percentile overall, per beach and by how the person was recognized. A call with several reports is timed once, and the reports and calls that could not be timed are counted. For periods of up to 366 days the report compares the same dates a year earlier, in total and per beach, including the median time to water. Drownings are shown guarded and unguarded. Attendance is what lifeguards counted or estimated; there is no automatic people counting. The log's own date decides the period, drafts are not counted, restricted values are withheld, and members whose role sees only some stations get those stations with a note. CSV and PDF need Export records. Requires Records and a daily log definition created from the Lifeguard and Aquatic Safety pack.
+
 <a id="record-exports"></a>
 ## Record exports and templates
 
@@ -4950,7 +4987,7 @@ Sealed documents and Verify a document Certificates, transcripts, protocol PDFs 
 <a id="external-signatures"></a>
 ## External signatures
 
-External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. For links, an admin adds the department's Documenso team token under E-sign settings; links come with the add-on that owns the document.
+External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. Links come with the add-on that owns the document and use this installation's shared e-sign service; nothing is set up per department.
 
 <a id="ai-authoring-aids"></a>
 ## Drafting aids
@@ -5009,7 +5046,7 @@ Checklist witness signature A checklist can require its independent witness to s
 <a id="readiness-signatures"></a>
 ## Vendor acceptance and issue receipts
 
-Vendor acceptance and issue receipts Vendors accept completed work orders, and members or recipients sign receipts for issued equipment, in person or by a Resgrid link. Replace verbal hand-offs with signed acceptances and receipts that the other party can verify. The pump repair shop's technician signs the completed work order on the station tablet before driving away. Open a completed work order, or an issued item's Receipt, and request the signature. Remote links need Readiness Pro and the department's e-sign settings.
+Vendor acceptance and issue receipts Vendors accept completed work orders, and members or recipients sign receipts for issued equipment, in person or by a Resgrid link. Replace verbal hand-offs with signed acceptances and receipts that the other party can verify. The pump repair shop's technician signs the completed work order on the station tablet before driving away. Open a completed work order, or an issued item's Receipt, and request the signature. Remote links need Readiness Pro and use the installation's shared e-sign service.
 <a id="setting-lmsprogramsettings"></a>
 ## Training program settings
 

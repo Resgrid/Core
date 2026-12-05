@@ -577,6 +577,25 @@ namespace Resgrid.Model.Events
 					V("EnabledSeats", "int", "Seats changed: member seats in use afterwards (0 when not read)", 18),
 					V("UserId", "string", "The admin who changed the seats (empty otherwise)", null),
 					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			new ContentWorkflowFamily("people_count_event", typeof(PeopleCountWorkflowEvent), null,
+				"NearlyFull, Full or BackToNormal",
+				Map((WorkflowTriggerEventType.PeopleCountNearlyFull, "NearlyFull"), (WorkflowTriggerEventType.PeopleCountFull, "Full"),
+					(WorkflowTriggerEventType.PeopleCountBackToNormal, "BackToNormal")),
+				new[]
+				{
+					V("AreaId", "int", "Area ID", 7),
+					V("AreaName", "string", "The area's name", "Hall A"),
+					V("AreaCode", "string", "The area's code (what counting systems send)", "hall-a"),
+					V("StationGroupId", "int", "The area's station or venue group ID (0 when none)", 4),
+					V("StationName", "string", "The station or venue's name", "Convention Center"),
+					V("Occupancy", "int", "People in the area at the count", 1710),
+					V("Capacity", "int", "The area's capacity", 1800),
+					V("WarningPercent", "int", "Percent of capacity at which the area is nearly full", 85),
+					V("PercentOfCapacity", "decimal", "Occupancy as a percent of capacity", 95.0m),
+					V("CountedOn", "datetime", "When the count was taken (UTC)", SampleDay),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
 				})
 		};
 

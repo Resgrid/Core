@@ -1674,4 +1674,10 @@
     <value>Du behöver en LMS-plats för att anmäla dig eller checka in själv. Be din administratör att aktivera LMS åt dig, eller be instruktören att lägga till dig.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Starter.submerged-victim-search-drill" xml:space="preserve">
+    <value>Övning i sökning efter försvunnen person under vattnet</value>
+  </data>
+  <data name="Starter.submerged-victim-search-drill.Help" xml:space="preserve">
+    <value>En övning på stranden eller i öppet vatten med en docka som offer, säkerhetssimmare och en räddningsfarkost i beredskap.</value>
+  </data>
 </root>

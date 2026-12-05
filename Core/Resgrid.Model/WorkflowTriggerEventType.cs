@@ -486,7 +486,13 @@ RecordPermitExpiring = 163,
 		// Records lifecycle triggers (100-107). Payload ShiftLogWorkflowEvent: ids, kinds, counts and UTC times; never entry text.
 		ShiftLogOpened = 321,
 		ShiftLogHandoverSigned = 322,
-		ShiftLogHandoverAcknowledged = 323
+		ShiftLogHandoverAcknowledged = 323,
+
+		// People Counts (generic people-count ingest; lifeguard use case G2b): an area's occupancy count reached its nearly-full threshold,
+		// its capacity, or fell back below nearly full. Payload PeopleCountWorkflowEvent: area and station ids and names, counts and UTC times.
+		PeopleCountNearlyFull = 324,
+		PeopleCountFull = 325,
+		PeopleCountBackToNormal = 326
 	}
 
 	public static class WorkflowTriggerEventTypes

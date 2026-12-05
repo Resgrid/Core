@@ -225,6 +225,24 @@ namespace Resgrid.Model.Lms
 					PreBriefChecklist = { "Everyone checked for live equipment at the entry point", "Stop word agreed", "Role players briefed on their scenarios", "Evaluators briefed on the rating scale" },
 					Notes = "Debrief each scenario with the participant before the next one and record the ratings on the de-escalation skill sheet."
 				}
+			},
+			new LmsLessonPlanStarter
+			{
+				Key = "submerged-victim-search-drill",
+				Title = "Submerged victim search drill",
+				Content = new LmsLessonPlanContent
+				{
+					Objectives = { "Start a search from the last seen point without delay", "Run a swimmer line search and a rescue craft search together",
+						"Keep the rest of the beach guarded or close the water", "Hand a recovered victim to the medical team" },
+					Roles = { "Drill lead", "Incident commander", "Line search leader", "Rescue craft operators", "Safety swimmers", "Evaluators" },
+					Materials = { "Weighted manikin or marked target", "Rescue tubes and fins", "Rescue watercraft or boat", "Radios", "Evaluation sheets" },
+					Props = { "Buoys to mark the last seen point" },
+					StudentsPerInstructor = 6,
+					DurationMinutes = 90,
+					SafetyPlan = "Run the drill in water the agency has assessed for depth and conditions. Safety swimmers with rescue tubes watch every participant, and a rescue craft stays ready. Use a manikin, never a person, as the submerged victim. The safety officer may stop the drill for conditions, fatigue or the public.",
+					PreBriefChecklist = { "Water depth and conditions checked and recorded", "Safety swimmers and rescue craft in position", "Public kept clear of the drill area", "Radio check on the drill channel", "Stop signal agreed" },
+					Notes = "Record the time from the alarm to the first swimmer in the water and to the target found, and review zone cover on the rest of the beach."
+				}
 			}
 		};
 

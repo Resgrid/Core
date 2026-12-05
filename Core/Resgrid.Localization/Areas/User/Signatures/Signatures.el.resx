@@ -382,14 +382,6 @@
     <value>Υπογράψτε στο πλαίσιο ή χρησιμοποιήστε το όνομα ως υπογραφή.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="ESignAccountHeading" xml:space="preserve">
-    <value>Ομάδα Documenso αυτής της υπηρεσίας</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignActiveLabel" xml:space="preserve">
-    <value>Χρήση αυτού του λογαριασμού για συνδέσμους υπογραφής</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ESignClusterHeading" xml:space="preserve">
     <value>Υπηρεσίες υπογραφής αυτής της εγκατάστασης</value>
     <comment>machine-translated</comment>
@@ -399,39 +391,35 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ESignIntro" xml:space="preserve">
-    <value>Ο λογαριασμός της πλατφόρμας ηλεκτρονικής υπογραφής που στέλνει έγγραφα για υπογραφή μέσω συνδέσμου, και η κατάσταση σφράγισης εγγράφων.</value>
+    <value>Αν μπορούν να σταλούν έγγραφα για υπογραφή μέσω συνδέσμου, και η κατάσταση σφράγισης εγγράφων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHeading" xml:space="preserve">
+    <value>Υπογραφή μέσω συνδέσμου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkHelp" xml:space="preserve">
+    <value>Τον λογαριασμό ηλεκτρονικής υπογραφής τον διαχειρίζεται ο διαχειριστής αυτής της εγκατάστασης, οπότε δεν χρειάζεται να συμπληρώσετε τίποτα εδώ. Η αποστολή εγγράφου μέσω συνδέσμου χρειάζεται επίσης το πρόσθετο στο οποίο ανήκει αυτός ο τύπος εγγράφου.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkShared" xml:space="preserve">
+    <value>Διαθέσιμη, μέσω της κοινής ομάδας ηλεκτρονικής υπογραφής αυτής της εγκατάστασης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ESignLinkUnavailable" xml:space="preserve">
+    <value>Μη διαθέσιμη: η υπογραφή μέσω συνδέσμου δεν έχει ρυθμιστεί σε αυτή την εγκατάσταση.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ESignPlatformConfigured" xml:space="preserve">
-    <value>Πλατφόρμα ηλεκτρονικής υπογραφής (Documenso)</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignRemoveButton" xml:space="preserve">
-    <value>Αφαίρεση διακριτικού</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignSaved" xml:space="preserve">
-    <value>Οι ρυθμίσεις ηλεκτρονικής υπογραφής αποθηκεύτηκαν.</value>
+    <value>Πλατφόρμα ηλεκτρονικής υπογραφής</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ESignTab" xml:space="preserve">
-    <value>Ρυθμίσεις ηλεκτρονικής υπογραφής</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTeamIdLabel" xml:space="preserve">
-    <value>Αναγνωριστικό ομάδας</value>
+    <value>Κατάσταση ηλεκτρονικής υπογραφής</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ESignTitle" xml:space="preserve">
-    <value>Ρυθμίσεις ηλεκτρονικής υπογραφής</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTokenHelp" xml:space="preserve">
-    <value>Διακριτικό API της ομάδας. Αποθηκεύεται κρυπτογραφημένο και εμφανίζονται μόνο οι τέσσερις τελευταίοι χαρακτήρες. Αφήστε κενό για να διατηρήσετε το τρέχον.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="ESignTokenLabel" xml:space="preserve">
-    <value>Διακριτικό API</value>
+    <value>Κατάσταση ηλεκτρονικής υπογραφής</value>
     <comment>machine-translated</comment>
   </data>
   <data name="EmbedFrameTitle" xml:space="preserve">
@@ -607,7 +595,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="RemoteUnavailableProviderUnavailable" xml:space="preserve">
-    <value>Η υπογραφή μέσω συνδέσμου δεν έχει ρυθμιστεί (ρυθμίσεις ηλεκτρονικής υπογραφής)· η αυτοπρόσωπη υπογραφή είναι διαθέσιμη.</value>
+    <value>Η υπογραφή μέσω συνδέσμου δεν είναι διαθέσιμη σε αυτή την εγκατάσταση· η αυτοπρόσωπη υπογραφή είναι διαθέσιμη.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="RemoteUnavailableRevisionChanged" xml:space="preserve">

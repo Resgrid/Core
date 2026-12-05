@@ -8934,7 +8934,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Відкрийте документ і скористайтеся «Передати пристрій підписанту» або запитайте підпис за посиланням. Для посилань адміністратор додає токен команди Documenso в налаштуваннях е-підпису; посилання входять до доповнення, якому належить документ.</value>
+    <value>Відкрийте документ і скористайтеся «Передати пристрій підписанту» або запитайте підпис за посиланням. Посилання входять до доповнення, якому належить документ, і використовують спільну службу е-підпису цієї інсталяції; для підрозділу нічого налаштовувати не потрібно.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9158,7 +9158,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.readiness-signatures" xml:space="preserve">
-    <value>Відкрийте завершений наряд на роботи або розписку виданого предмета (кнопка «Розписка») і запитайте підпис. Віддалені посилання потребують Readiness Pro і налаштувань е-підпису підрозділу.</value>
+    <value>Відкрийте завершений наряд на роботи або розписку виданого предмета (кнопка «Розписка») і запитайте підпис. Віддалені посилання потребують Readiness Pro і використовують спільну службу е-підпису інсталяції.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.LmsProgramSettings" xml:space="preserve">
@@ -10762,5 +10762,86 @@
   </data>
   <data name="FeatureSetup.shift-log-digest" xml:space="preserve">
     <value>Відкрийте поточний журнал зміни, щоб побачити підсумок; завершіть його наприкінці зміни.</value>
+  </data>
+  <data name="Pack.lifeguard" xml:space="preserve">
+    <value>Рятування на воді та безпека на воді</value>
+  </data>
+  <data name="PackPurpose.lifeguard" xml:space="preserve">
+    <value>Перевірка покриття веж і пляжів, сертифікатів і повторної кваліфікації рятувальників, погодних зон, перевірок рятувальних плавзасобів і розгляду звітів про інциденти.</value>
+  </data>
+  <data name="PackGap.lifeguard" xml:space="preserve">
+    <value>Пакет може перевірити покриття, кваліфікації, навчання, погодні зони, контрольні списки та налаштування розгляду звітів. Місцеві правила пляжів, стандарти вашої сертифікаційної організації, програми якості води та ваш річний статистичний звіт цими перевірками не перевіряються. Перегляньте їх із керівником рятувальників або відповідальним за навчання.</value>
+  </data>
+  <data name="Feature.usla-annual-statistics" xml:space="preserve">
+    <value>Річна статистика USLA</value>
+  </data>
+  <data name="FeaturePurpose.usla-annual-statistics" xml:space="preserve">
+    <value>Річна статистика служби рятувальників у категоріях USLA зі щоденних журналів рятувальників.</value>
+  </data>
+  <data name="FeatureValue.usla-annual-statistics" xml:space="preserve">
+    <value>Підсумки року за пляжами, звірені з окремими звітами, готові до внесення в систему звітності USLA.</value>
+  </data>
+  <data name="FeatureSetup.usla-annual-statistics" xml:space="preserve">
+    <value>Створіть щоденний журнал з пакета «Рятування на воді та безпека на воді», потім відкрийте річну статистику USLA в Records, Збережені звіти й заплануйте її на січень.</value>
+  </data>
+  <data name="Feature.public-conditions" xml:space="preserve">
+    <value>Сторінка умов для відвідувачів</value>
+  </data>
+  <data name="FeaturePurpose.public-conditions" xml:space="preserve">
+    <value>Публічна вебсторінка з поточним станом кожної локації, наявністю персоналу, оголошеннями та попередженнями про погоду.</value>
+  </data>
+  <data name="FeatureValue.public-conditions" xml:space="preserve">
+    <value>Відвідувачі перевіряють прапори, небезпеки та закриття ще до прибуття, а місто може вбудувати сторінку на свій вебсайт.</value>
+  </data>
+  <data name="FeatureSetup.public-conditions" xml:space="preserve">
+    <value>Увімкніть сторінку в розділі «Умови для відвідувачів», «Налаштування», виберіть її локації та надайте керівникам дозвіл «Оновлення умов для відвідувачів»; потім на початку дня встановлюйте стан кожної локації.</value>
+  </data>
+  <data name="Permission.UpdatePublicConditions" xml:space="preserve">
+    <value>Оновлення умов для відвідувачів</value>
+  </data>
+  <data name="PermissionHelp.UpdatePublicConditions" xml:space="preserve">
+    <value>Установлення рівня (прапора), небезпек і публічної примітки кожної локації на сторінці умов для відвідувачів і публікація її оголошень. Якщо дозвіл обмежено групою, адміністратори груп і власники ролей оновлюють лише локацію своєї станції. Налаштування сторінки залишається за адміністраторами підрозділу. Без налаштування — адміністратори підрозділу та груп, кожен лише для своєї групи.</value>
+  </data>
+  <data name="Feature.beach-activity" xml:space="preserve">
+    <value>Відвідуваність і діяльність на пляжах</value>
+  </data>
+  <data name="FeaturePurpose.beach-activity" xml:space="preserve">
+    <value>Відвідуваність, рятування та профілактичні дії за пляжами, у часі, за годинами та залежно від піднятих прапорів — зі щоденних журналів рятувальників і звітів про рятування на воді.</value>
+  </data>
+  <data name="FeatureValue.beach-activity" xml:space="preserve">
+    <value>Дізнайтеся, які пляжі та години найлюдніші, порівняйте рятування й профілактичні дії на 100 000 відвідувачів, перегляньте причини та умови рятувань на воді й те, як швидко рятувальники входять у воду після виклику, і порівняйте період із тими самими датами роком раніше.</value>
+  </data>
+  <data name="FeatureSetup.beach-activity" xml:space="preserve">
+    <value>Створіть щоденний журнал і звіт про рятування на воді з пакета «Рятування на воді та безпека на воді», доручіть рятувальникам протягом дня фіксувати підрахунки відвідувачів, потім відкрийте «Відвідуваність і діяльність на пляжах» у розділі Записи, Збережені звіти.</value>
+  </data>
+  <data name="Feature.marine-conditions" xml:space="preserve">
+    <value>Морські умови</value>
+  </data>
+  <data name="FeaturePurpose.marine-conditions" xml:space="preserve">
+    <value>Температура води, хвилі, вітер, припливи й відпливи та прогноз для зони прибою від NOAA для кожної пляжної або прибережної станції.</value>
+  </data>
+  <data name="FeatureValue.marine-conditions" xml:space="preserve">
+    <value>Рятувальники бачать ризик розривних течій і найближчі припливи, не виходячи з Resgrid, а щоденні журнали починаються з виміряної температури води й повітря.</value>
+  </data>
+  <data name="FeatureSetup.marine-conditions" xml:space="preserve">
+    <value>У розділі «Морські умови», «Джерела» виберіть для кожної станції буй NOAA, станцію припливів і зону прибою («Запропонувати» показує найближчі); потім покажіть їх на сторінці умов для відвідувачів, якщо ви нею користуєтеся.</value>
+  </data>
+  <data name="Feature.people-counts" xml:space="preserve">
+    <value>Підрахунок людей</value>
+  </data>
+  <data name="FeaturePurpose.people-counts" xml:space="preserve">
+    <value>Скільки людей перебуває в кожній пляжній зоні, залі, на вході чи полі — за даними лічильників людей, систем камер, що рахують на самому пристрої, або ручних підрахунків.</value>
+  </data>
+  <data name="FeatureValue.people-counts" xml:space="preserve">
+    <value>Персонал бачить, як зростає скупченість порівняно з місткістю, робочі процеси сповіщають, коли зона майже заповнена або заповнена, а звіт показує найлюдніші дні й години для планування персоналу.</value>
+  </data>
+  <data name="FeatureSetup.people-counts" xml:space="preserve">
+    <value>У розділі «Підрахунок людей», «Зони» додайте кожну зону підрахунку з кодом і місткістю; створіть для системи підрахунку API-ключ із дозволом «Надсилання підрахунків людей» або дозвольте персоналу вводити ручні підрахунки.</value>
+  </data>
+  <data name="Permission.RecordPeopleCounts" xml:space="preserve">
+    <value>Реєстрація підрахунків людей</value>
+  </data>
+  <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
+    <value>Хто може вводити ручні підрахунки на сторінці «Підрахунок людей». Без налаштування — адміністратори підрозділу та груп, кожен лише для зон своєї станції чи об’єкта. Зони, місткість і API-ключі залишаються за адміністраторами підрозділу.</value>
   </data>
 </root>

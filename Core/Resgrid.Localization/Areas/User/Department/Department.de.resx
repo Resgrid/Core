@@ -2637,4 +2637,7 @@
     <value>Die Wellness-Rollen. Geben Sie die Mehrzahl und das Wort für eine Person an, etwa Sicherheitsbeauftragte und Sicherheitsbeauftragter, damit die Wellness-Seiten, die Hilfe von Admin Assist und die Benachrichtigungen Ihre Wörter verwenden. Die Personalrollen, die Sie zuweisen, behalten die Namen, die Sie ihnen gegeben haben.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="OrgType.lifeguard" xml:space="preserve">
+    <value>Rettungsschwimmer und Wassersicherheit</value>
+  </data>
 </root>

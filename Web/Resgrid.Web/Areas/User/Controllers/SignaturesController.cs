@@ -23,7 +23,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 	/// External signers (e-Signature S2): request a customer, occupant or outside party's signature on a module's document — by a
 	/// Resgrid signing link with a one-time code (where the owning add-on is active, decision 19) or in person on this device
 	/// (free everywhere) — and follow, resend or withdraw the request. Every action re-checks the member's right to act on the
-	/// subject in its own module; the e-sign platform account (Documenso team token) is a department-admin setting.
+	/// subject in its own module. The e-sign platform account is the installation operator's; departments see its status only
+	/// and have no e-sign setting to change.
 	/// </summary>
 	[Area("User")]
 	[Authorize]
@@ -258,41 +259,25 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		#endregion
 
-		#region E-sign platform account (department admin)
+		#region E-sign status (department admin)
 
+		/// <summary>
+		/// Read only: whether this department can send documents for signing by link, and the cluster's sealing state. The e-sign
+		/// account is the operator's (the installation's one shared team, used by every department), so there is nothing to enter
+		/// here and no token reaches a department admin (plan §22.3 as amended 2026-12-05).
+		/// </summary>
 		[HttpGet]
 		public async Task<IActionResult> ESign()
 		{
 			if (!IsAdmin)
 				return Unauthorized();
-			var account = await _accounts.GetAsync(DepartmentId);
 			return View(new ESignSettingsView
 			{
 				PlatformConfigured = _accounts.IsPlatformConfigured(),
 				Sealing = _sealing.GetAvailability(),
-				TeamId = account?.TeamId,
-				TokenHint = account?.TokenHint,
-				HasToken = !string.IsNullOrEmpty(account?.ApiTokenEncrypted),
-				IsActive = account?.IsActive ?? true,
-				Saved = TempData["SignatureSaved"] is bool saved && saved,
+				Source = await _accounts.GetSourceAsync(DepartmentId),
 				Message = TempData["SignatureMessage"] as string
 			});
-		}
-
-		[HttpPost, ValidateAntiForgeryToken]
-		[RequiresRecentTwoFactor]
-		public async Task<IActionResult> ESign(string teamId, string apiToken, bool isActive, bool remove, CancellationToken cancellationToken)
-		{
-			if (!IsAdmin)
-				return Unauthorized();
-
-			if (remove)
-				await _accounts.RemoveAsync(DepartmentId, UserId, cancellationToken);
-			else
-				await _accounts.SaveAsync(DepartmentId, teamId, apiToken, isActive, UserId, cancellationToken);
-
-			TempData["SignatureSaved"] = true;
-			return RedirectToAction("ESign");
 		}
 
 		#endregion

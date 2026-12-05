@@ -154,21 +154,34 @@ namespace Resgrid.Model.Services
 			string culture, CancellationToken cancellationToken = default);
 	}
 
-	/// <summary>The department's e-sign platform account (one Documenso team per department, token encrypted).</summary>
+	/// <summary>
+	/// The e-sign platform token: one Documenso instance and one shared team per installation (ESignConfig.PlatformApiToken), used
+	/// by every department (plan §22.3 as amended 2026-12-05; departments no longer get their own team). Requests created while
+	/// per-department teams existed stay pinned to theirs (<see cref="SignatureRequestRecord.ESignProviderAccountId"/>) until they close.
+	/// </summary>
 	public interface IESignAccountService
 	{
 		/// <summary>The platform base URL is configured for the cluster (Documenso is optional, decision 16b).</summary>
 		bool IsPlatformConfigured();
 
-		Task<ESignProviderAccount> GetAsync(int departmentId);
+		/// <summary>The installation's shared platform token is set.</summary>
+		bool HasPlatformToken();
 
-		/// <summary>Saves the team id and, when given, a new API token (encrypted with the department key).</summary>
-		Task<ESignProviderAccount> SaveAsync(int departmentId, string teamId, string apiToken, bool isActive, string userId, CancellationToken cancellationToken = default);
+		/// <summary>Whether the department's new link-signing envelopes have a token: Platform when the platform and the shared token
+		/// are configured, else None.</summary>
+		Task<ESignCredentialSources> GetSourceAsync(int departmentId);
 
-		Task<bool> RemoveAsync(int departmentId, string userId, CancellationToken cancellationToken = default);
+		/// <summary>The shared platform token for a new envelope; null when link signing has no token. New requests pin no account.
+		/// The token is never shown or logged.</summary>
+		Task<string> ResolveForNewRequestAsync(int departmentId);
 
-		/// <summary>The decrypted token for an API call (never shown or logged).</summary>
-		Task<string> GetApiTokenAsync(int departmentId);
+		/// <summary>The token the request's envelope was created with: the shared platform token, or, for a request created while its
+		/// department had its own team, that pinned account's token (active or not).</summary>
+		Task<string> GetApiTokenForRequestAsync(SignatureRequestRecord request);
+
+		/// <summary>Worker 90: whether the platform still accepts the shared token. Null when there is no shared token or the
+		/// platform did not give a clear answer; false is logged as an error.</summary>
+		Task<bool?> CheckPlatformTokenAsync(CancellationToken cancellationToken = default);
 	}
 
 	/// <summary>

@@ -27,6 +27,9 @@ namespace Resgrid.Model
 		ErtManagement = 17,
 		/// <summary>Workforce Pro SM10b (registry 18): task completion and overdue by owner or category for a date range, CSV and Excel from
 		/// the Tasks module's Reports tab. Operational fields only (no description, notes or comments).</summary>
-		DepartmentTaskCompletion = 18
+		DepartmentTaskCompletion = 18,
+		/// <summary>Lifeguard use case G4 (registry 19): the annual statistics in the USLA categories from the lifeguard daily logs, counts only.
+		/// A delivery in January covers the year just ended, any other month the current year to date.</summary>
+		UslaAnnualStatistics = 19
 	}
 }

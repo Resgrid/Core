@@ -50,7 +50,9 @@ namespace Resgrid.Repositories.DataRepository
 			"SignatureCaptures", "SignatureRequestSigners", "SignatureRequests", "SealedDocumentInputs", "SealedDocuments", "ESignProviderAccounts",
 			"ApprovalRequestSteps", "ApprovalRequests", "ApprovalChainSteps", "ApprovalChains", "ApprovalDelegates", "MutualAidAgreements",
 			"ProtocolAiSuggestions", "DispatchCaseReviews", "ProtocolPublicLinks", "ContentAttributions", "ProtocolSearchMisses",
-			"ExchangeRatings", "ExchangeComments", "ExchangeImports", "ExchangeListings", "ProtocolFlashcards", "CallProtocolStepNotes"
+			"ExchangeRatings", "ExchangeComments", "ExchangeImports", "ExchangeListings", "ProtocolFlashcards", "CallProtocolStepNotes",
+			"PublicConditionChanges", "PublicConditionNotices", "PublicConditionLocations", "PublicConditionBoards", "MarineConditionSources",
+			"PeopleCountReadings", "PeopleCountHours", "PeopleCountAreas"
 		};
 
 		public static async Task DeleteWithinTransactionAsync(DbConnection connection, DbTransaction transaction, int departmentId, DatabaseTypes type, CancellationToken ct = default)
@@ -127,6 +129,12 @@ namespace Resgrid.Repositories.DataRepository
 			// the department's own ratings, comments, imports and listings. Other departments' ratings, comments and imports stay theirs (an
 			// import is their own copy); once the listing is gone nothing shows them
 			await Delete("ProtocolPublicLinks", "ContentAttributions", "ProtocolSearchMisses", "ExchangeRatings", "ExchangeComments", "ExchangeImports", "ExchangeListings");
+			// Public conditions page (lifeguard use case G1, M0435): board, locations, notices and the condition log; no foreign keys
+			await Delete("PublicConditionChanges", "PublicConditionNotices", "PublicConditionLocations", "PublicConditionBoards");
+			// Marine data sources per station group (lifeguard use case G5, M0436); no foreign keys
+			await Delete("MarineConditionSources");
+			// People Counts areas, readings and hourly rows (M0437); no foreign keys
+			await Delete("PeopleCountReadings", "PeopleCountHours", "PeopleCountAreas");
 
 			// Intake channels and their message audit, voice intake sessions, AI destination advice and review requests, dedicated
 			// numbers and their billing accounts (M0323); no foreign keys. The department deletion flow reads the numbers still held at the

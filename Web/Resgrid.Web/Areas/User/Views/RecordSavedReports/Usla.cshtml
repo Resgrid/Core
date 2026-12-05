@@ -1,0 +1,123 @@
+@using System.Globalization
+@model Resgrid.Web.Areas.User.Models.Records.RecordUslaStatisticsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Records.Records> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["UslaTitle"];
+	var stats = Model.Statistics;
+	var culture = CultureInfo.CurrentUICulture;
+	string Amount(decimal value, string key) => key == "boat_vessel_value" ? value.ToString("N0", culture) : value.ToString(value == decimal.Truncate(value) ? "N0" : "N2", culture);
+	string[] beachKeys = { "beach_attendance", "rescues_rip_current", "rescues_surf", "rescues_other", "preventive_actions", "medical_aids_minor", "medical_aids_major" };
+}
+
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8">
+		<h2>@localizer["UslaTitle"] @Model.Year</h2>
+		<ol class="breadcrumb">
+			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+			<li><a asp-controller="Records" asp-action="Index" asp-route-area="User">@localizer["RecordsHeader"]</a></li>
+			<li><a asp-controller="RecordSavedReports" asp-action="Index" asp-route-area="User">@localizer["SavedReports"]</a></li>
+			<li class="active"><strong>@localizer["UslaTitle"]</strong></li>
+		</ol>
+	</div>
+	<div class="col-sm-4">
+		<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
+			@if (Model.CanExport && stats?.Available == true)
+			{
+				<a class="btn btn-default" asp-controller="RecordSavedReports" asp-action="UslaCsv" asp-route-area="User" asp-route-year="@Model.Year">CSV</a>
+				<a class="btn btn-default" asp-controller="RecordSavedReports" asp-action="UslaPdf" asp-route-area="User" asp-route-year="@Model.Year">PDF</a>
+			}
+		</div>
+	</div>
+</div>
+
+<div class="wrapper wrapper-content">
+	<div class="ibox">
+		<div class="ibox-content">
+			<form method="get" asp-controller="RecordSavedReports" asp-action="Usla" asp-route-area="User" class="form-inline m-b-sm">
+				<label for="year">@localizer["UslaYear"]</label>
+				<select id="year" name="year" class="form-control" onchange="this.form.submit()">
+					@foreach (var y in Model.Years)
+					{
+						<option value="@y" selected="@(y == Model.Year)">@y</option>
+					}
+				</select>
+				<noscript><button type="submit" class="btn btn-default">@localizer["UslaShow"]</button></noscript>
+			</form>
+
+			<p class="text-muted">@localizer["UslaIntro"]</p>
+
+			@if (stats == null || !stats.Available)
+			{
+				<div class="alert alert-info">@localizer["UslaNoDefinition"]</div>
+			}
+			else
+			{
+				<p>
+					<strong>@(stats.YearToDate ? string.Format(culture, localizer["UslaYearToDate"].Value, stats.ThroughDate.ToString("d", culture)) : string.Format(culture, localizer["UslaFullYear"].Value, stats.Year.ToString(CultureInfo.InvariantCulture)))</strong>
+					· @string.Format(culture, localizer["UslaLogsCounted"].Value, stats.DailyLogs.ToString("N0", culture))
+				</p>
+				@foreach (var warning in Model.Warnings)
+				{
+					<div class="alert alert-warning">@warning</div>
+				}
+
+				<table class="table table-striped">
+					<thead>
+						<tr>
+							<th>@localizer["UslaCategory"]</th>
+							<th>@localizer["UslaFieldLabel"]</th>
+							<th class="text-right">@localizer["UslaTotal"]</th>
+							<th class="text-right" title="@localizer["UslaFromReportsHelp"]">@localizer["UslaFromReports"] <i class="fa fa-info-circle text-muted"></i></th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var category in stats.Categories)
+						{
+							var differs = Resgrid.Services.Records.UslaStatisticsService.ReportsDiffer(category);
+							<tr>
+								<td>@category.UslaLabel</td>
+								<td class="text-muted">@category.FieldLabel</td>
+								<td class="text-right"><strong>@Resgrid.Services.Records.UslaStatisticsService.Amount(category, false, culture)</strong></td>
+								<td class="text-right @(differs ? "text-warning" : "text-muted")">@(category.FromReports.HasValue ? Resgrid.Services.Records.UslaStatisticsService.Amount(category, true, culture) : "—")</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+				<p class="text-muted small">@localizer["UslaFromReportsHelp"]</p>
+
+				@if (stats.Beaches.Count > 0)
+				{
+					<h3>@localizer["UslaByBeach"]</h3>
+					<div class="table-responsive">
+						<table class="table table-striped">
+							<thead>
+								<tr>
+									<th>@localizer["UslaBeach"]</th>
+									<th class="text-right">@localizer["UslaDailyLogs"]</th>
+									@foreach (var key in beachKeys)
+									{
+										<th class="text-right">@stats.Categories.First(c => c.Key == key).UslaLabel</th>
+									}
+								</tr>
+							</thead>
+							<tbody>
+								@foreach (var beach in stats.Beaches)
+								{
+									<tr>
+										<td>@(beach.Name ?? localizer["UslaNoBeach"].Value)</td>
+										<td class="text-right">@beach.DailyLogs.ToString("N0", culture)</td>
+										@foreach (var key in beachKeys)
+										{
+											<td class="text-right">@Amount(beach.Totals.TryGetValue(key, out var v) ? v : 0m, key)</td>
+										}
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				}
+				<p class="text-muted small">@localizer["UslaFooter"] @localizer["UslaScheduleHint"]</p>
+			}
+		</div>
+	</div>
+</div>

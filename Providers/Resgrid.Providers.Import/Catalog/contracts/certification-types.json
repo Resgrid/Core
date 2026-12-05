@@ -155,6 +155,22 @@
           "Code": "other",
           "LabelKey": "Choice.other",
           "Aliases": []
+        },
+        {
+          "Code": "law-enforcement",
+          "LabelKey": "Choice.law-enforcement",
+          "Aliases": [
+            "police"
+          ]
+        },
+        {
+          "Code": "aquatic",
+          "LabelKey": "Choice.aquatic",
+          "Aliases": [
+            "lifeguard",
+            "lifeguarding",
+            "water safety"
+          ]
         }
       ],
       "Aliases": [

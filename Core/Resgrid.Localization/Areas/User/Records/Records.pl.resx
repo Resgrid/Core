@@ -2366,4 +2366,418 @@
     <value>Brak podpisu partnera</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="UslaTitle" xml:space="preserve">
+    <value>Roczne statystyki USLA</value>
+  </data>
+  <data name="UslaIntro" xml:space="preserve">
+    <value>Sumy zatwierdzonych dziennych dzienników aktywności wież i plaż z danego roku, w kategoriach krajowych statystyk ratownictwa United States Lifesaving Association. Wprowadź je do systemu sprawozdawczego USLA lub wyślij do swojego oddziału.</value>
+  </data>
+  <data name="UslaYear" xml:space="preserve">
+    <value>Rok</value>
+  </data>
+  <data name="UslaShow" xml:space="preserve">
+    <value>Pokaż</value>
+  </data>
+  <data name="UslaYearToDate" xml:space="preserve">
+    <value>Od początku roku do {0}</value>
+  </data>
+  <data name="UslaFullYear" xml:space="preserve">
+    <value>Od 1 stycznia do 31 grudnia {0}</value>
+  </data>
+  <data name="UslaLogsCounted" xml:space="preserve">
+    <value>Policzono dzienników dziennych: {0}</value>
+  </data>
+  <data name="UslaCategory" xml:space="preserve">
+    <value>Kategoria USLA</value>
+  </data>
+  <data name="UslaFieldLabel" xml:space="preserve">
+    <value>Pole</value>
+  </data>
+  <data name="UslaTotal" xml:space="preserve">
+    <value>Suma</value>
+  </data>
+  <data name="UslaFromReports" xml:space="preserve">
+    <value>Raporty pojedyncze</value>
+  </data>
+  <data name="UslaFromReportsHelp" xml:space="preserve">
+    <value>Policzone z raportów z akcji ratowniczych na wodzie, pomocy medycznej, osób zaginionych i odnalezionych, ratowania łodzi i utonięć z tego samego okresu. Służą do kontroli i nie są doliczane do sum; różnica zwykle oznacza brak raportu lub wpisu w dzienniku.</value>
+  </data>
+  <data name="UslaByBeach" xml:space="preserve">
+    <value>Według plaży / posterunku</value>
+  </data>
+  <data name="UslaBeach" xml:space="preserve">
+    <value>Plaża / posterunek</value>
+  </data>
+  <data name="UslaDailyLogs" xml:space="preserve">
+    <value>Policzone dzienniki dzienne</value>
+  </data>
+  <data name="UslaNoBeach" xml:space="preserve">
+    <value>(bez plaży)</value>
+  </data>
+  <data name="UslaNoDefinition" xml:space="preserve">
+    <value>Nie skonfigurowano definicji dziennika dziennego z pakietu Ratownictwo wodne i bezpieczeństwo nad wodą. Utwórz ją z pakietu w definicjach Records, aby zbierać liczby.</value>
+  </data>
+  <data name="UslaDraftsExcluded" xml:space="preserve">
+    <value>Dzienniki dzienne z tego okresu, które nie są zatwierdzone i nie są liczone: {0}.</value>
+  </data>
+  <data name="UslaGroupScoped" xml:space="preserve">
+    <value>Widzisz tylko posterunki objęte Twoją rolą, więc te sumy mogą być niepełne.</value>
+  </data>
+  <data name="UslaTruncated" xml:space="preserve">
+    <value>Raport zatrzymał się po {0} rekordach; niektóre rekordy nie zostały policzone.</value>
+  </data>
+  <data name="UslaMissingField" xml:space="preserve">
+    <value>Definicja {0} nie ma pola {1}, więc ta kategoria nic z niej nie liczy.</value>
+  </data>
+  <data name="UslaMissingFieldVersions" xml:space="preserve">
+    <value>Definicja {0} nie ma pola {1} w tych wersjach: {2}. Dzienniki z tych wersji nic nie liczą dla tej kategorii.</value>
+  </data>
+  <data name="UslaMixedCurrencies" xml:space="preserve">
+    <value>{0} zawiera kwoty w więcej niż jednej walucie ({1}). Każda waluta jest sumowana osobno; kwoty w różnych walutach nigdy nie są dodawane.</value>
+  </data>
+  <data name="UslaNoCurrency" xml:space="preserve">
+    <value>bez waluty</value>
+  </data>
+  <data name="UslaNotes" xml:space="preserve">
+    <value>Uwagi</value>
+  </data>
+  <data name="UslaScheduleUnavailable" xml:space="preserve">
+    <value>Rocznych statystyk USLA nie można zaplanować: Records jest wyłączony, jednostka nie ma definicji dziennika ratowników, albo nie możesz uruchamiać i eksportować raportów Records. Wybierz inny raport albo wróć i dezaktywuj ten harmonogram.</value>
+  </data>
+  <data name="UslaFooter" xml:space="preserve">
+    <value>Sumy pochodzą z zatwierdzonych dziennych dzienników aktywności wież i plaż z danego okresu. Raporty pojedyncze są liczone osobno dla kontroli i nie są doliczane do sum. Resgrid nie przesyła tych danych do USLA: wprowadź je do systemu sprawozdawczego USLA lub wyślij do swojego oddziału.</value>
+  </data>
+  <data name="UslaScheduleHint" xml:space="preserve">
+    <value>Aby otrzymywać je e-mailem, dodaj roczne statystyki USLA jako zaplanowany raport w swoim profilu; wysyłka w styczniu obejmuje rok, który właśnie się zakończył.</value>
+  </data>
+  <data name="UslaBuiltInReports" xml:space="preserve">
+    <value>Raporty wbudowane</value>
+  </data>
+  <data name="UslaIndexHint" xml:space="preserve">
+    <value>Roczne statystyki w kategoriach USLA z dziennych dzienników ratowników, sprawdzone względem raportów pojedynczych.</value>
+  </data>
+  <data name="BeachMissingField" xml:space="preserve">
+    <value>Definicja {0} nie ma pola {1}, więc ten raport nic z niej nie odczytuje.</value>
+  </data>
+  <data name="BeachCsvNotes" xml:space="preserve">
+    <value>Uwagi</value>
+  </data>
+  <data name="BeachPreviousTruncated" xml:space="preserve">
+    <value>Te same daty rok wcześniej zatrzymały się po {0} rekordach, więc dane z poprzedniego roku są niepełne i nie pokazano zmiany.</value>
+  </data>
+  <data name="BeachBeachesOmitted" xml:space="preserve">
+    <value>{0} kolejnych plaż jest uwzględnionych w sumach, ale nie na liście według plaży, która pokazuje pierwsze {1}.</value>
+  </data>
+  <data name="BeachTrendDay" xml:space="preserve">
+    <value>Według dnia</value>
+  </data>
+  <data name="BeachTrendWeek" xml:space="preserve">
+    <value>Według tygodnia</value>
+  </data>
+  <data name="BeachTrendMonth" xml:space="preserve">
+    <value>Według miesiąca</value>
+  </data>
+  <data name="BeachRescueCause" xml:space="preserve">
+    <value>Przyczyna</value>
+  </data>
+  <data name="BeachRescueActivity" xml:space="preserve">
+    <value>Aktywność przed akcją ratowniczą</value>
+  </data>
+  <data name="BeachRescueFlag" xml:space="preserve">
+    <value>Wywieszona flaga</value>
+  </data>
+  <data name="BeachRescueAttendance" xml:space="preserve">
+    <value>Frekwencja w chwili zdarzenia</value>
+  </data>
+  <data name="BeachRescueRecognized" xml:space="preserve">
+    <value>Sposób zauważenia</value>
+  </data>
+  <data name="BeachRescueMethod" xml:space="preserve">
+    <value>Metoda ratowania</value>
+  </data>
+  <data name="BeachLogs" xml:space="preserve">
+    <value>Dzienniki</value>
+  </data>
+  <data name="BeachDays" xml:space="preserve">
+    <value>Dni</value>
+  </data>
+  <data name="BeachAttendance" xml:space="preserve">
+    <value>Frekwencja</value>
+  </data>
+  <data name="BeachRescues" xml:space="preserve">
+    <value>Akcje ratownicze</value>
+  </data>
+  <data name="BeachPreventiveActions" xml:space="preserve">
+    <value>Działania prewencyjne</value>
+  </data>
+  <data name="BeachMedicalAids" xml:space="preserve">
+    <value>Pomoc medyczna</value>
+  </data>
+  <data name="BeachDrownings" xml:space="preserve">
+    <value>Utonięcia</value>
+  </data>
+  <data name="BeachRescuesPer100k" xml:space="preserve">
+    <value>Akcje ratownicze na 100 000</value>
+  </data>
+  <data name="BeachPreventivePer100k" xml:space="preserve">
+    <value>Działania prewencyjne na 100 000</value>
+  </data>
+  <data name="BeachTitle" xml:space="preserve">
+    <value>Frekwencja i aktywność na plaży</value>
+  </data>
+  <data name="BeachAllBeaches" xml:space="preserve">
+    <value>Wszystkie plaże</value>
+  </data>
+  <data name="BeachSummary" xml:space="preserve">
+    <value>Podsumowanie</value>
+  </data>
+  <data name="BeachMeasure" xml:space="preserve">
+    <value>Miara</value>
+  </data>
+  <data name="BeachValue" xml:space="preserve">
+    <value>Wartość</value>
+  </data>
+  <data name="BeachAveragePerDay" xml:space="preserve">
+    <value>Średnia frekwencja dziennie</value>
+  </data>
+  <data name="BeachPeakDay" xml:space="preserve">
+    <value>Najbardziej oblegany dzień</value>
+  </data>
+  <data name="BeachPeakHour" xml:space="preserve">
+    <value>Najbardziej oblegana godzina</value>
+  </data>
+  <data name="BeachLostFound" xml:space="preserve">
+    <value>Osoby zaginione i odnalezione</value>
+  </data>
+  <data name="BeachEnforcement" xml:space="preserve">
+    <value>Interwencje porządkowe</value>
+  </data>
+  <data name="BeachMedicalPer100k" xml:space="preserve">
+    <value>Pomoc medyczna na 100 000</value>
+  </data>
+  <data name="BeachPreventivePerRescue" xml:space="preserve">
+    <value>Działania prewencyjne na akcję ratowniczą</value>
+  </data>
+  <data name="BeachRescueReports" xml:space="preserve">
+    <value>Raporty z akcji ratowniczych na wodzie</value>
+  </data>
+  <data name="BeachPersonsRescued" xml:space="preserve">
+    <value>Uratowane osoby (raporty)</value>
+  </data>
+  <data name="BeachByBeach" xml:space="preserve">
+    <value>Według plaży</value>
+  </data>
+  <data name="BeachPeakAttendance" xml:space="preserve">
+    <value>Frekwencja w najbardziej oblegany dzień</value>
+  </data>
+  <data name="BeachPeriodStart" xml:space="preserve">
+    <value>Początek okresu</value>
+  </data>
+  <data name="BeachPeriodEnd" xml:space="preserve">
+    <value>Koniec okresu</value>
+  </data>
+  <data name="BeachByWeekday" xml:space="preserve">
+    <value>Według dnia tygodnia</value>
+  </data>
+  <data name="BeachWeekday" xml:space="preserve">
+    <value>Dzień tygodnia</value>
+  </data>
+  <data name="BeachByHour" xml:space="preserve">
+    <value>Według godziny dnia</value>
+  </data>
+  <data name="BeachHour" xml:space="preserve">
+    <value>Godzina</value>
+  </data>
+  <data name="BeachCounts" xml:space="preserve">
+    <value>Zliczenia frekwencji</value>
+  </data>
+  <data name="BeachAvgOnBeach" xml:space="preserve">
+    <value>Średnio na plaży</value>
+  </data>
+  <data name="BeachAvgInWater" xml:space="preserve">
+    <value>Średnio w wodzie</value>
+  </data>
+  <data name="BeachByFlag" xml:space="preserve">
+    <value>Według wywieszonej flagi</value>
+  </data>
+  <data name="BeachFlag" xml:space="preserve">
+    <value>Flaga</value>
+  </data>
+  <data name="BeachNotRecorded" xml:space="preserve">
+    <value>Nie odnotowano</value>
+  </data>
+  <data name="BeachByHazard" xml:space="preserve">
+    <value>Według odnotowanego zagrożenia</value>
+  </data>
+  <data name="BeachHazard" xml:space="preserve">
+    <value>Zagrożenie</value>
+  </data>
+  <data name="BeachRescueBreakdown" xml:space="preserve">
+    <value>Raporty z akcji ratowniczych na wodzie</value>
+  </data>
+  <data name="BeachBreakdown" xml:space="preserve">
+    <value>Podział</value>
+  </data>
+  <data name="BeachReports" xml:space="preserve">
+    <value>Raporty</value>
+  </data>
+  <data name="BeachPersons" xml:space="preserve">
+    <value>Osoby</value>
+  </data>
+  <data name="BeachShare" xml:space="preserve">
+    <value>Udział (%)</value>
+  </data>
+  <data name="BeachPer100k" xml:space="preserve">
+    <value>na 100 000 odwiedzających</value>
+  </data>
+  <data name="BeachAverageDetail" xml:space="preserve">
+    <value>Średnio {0} dziennie</value>
+  </data>
+  <data name="BeachPeopleDetail" xml:space="preserve">
+    <value>Średnio osób: {0}</value>
+  </data>
+  <data name="BeachPeriod" xml:space="preserve">
+    <value>Okres</value>
+  </data>
+  <data name="BeachNoRescueReports" xml:space="preserve">
+    <value>Brak zatwierdzonych raportów z akcji ratowniczych na wodzie w tym okresie.</value>
+  </data>
+  <data name="BeachRescueReportsSummary" xml:space="preserve">
+    <value>Raporty: {0}, uratowane osoby: {1}.</value>
+  </data>
+  <data name="BeachFooter" xml:space="preserve">
+    <value>Frekwencja i aktywność pochodzą z zatwierdzonych dziennych dzienników aktywności wież i plaż z danego okresu; dane godzinowe to zliczenia frekwencji wykonane przez ratowników. Podziały akcji ratowniczych na wodzie pochodzą z zatwierdzonych raportów z akcji ratowniczych na wodzie. Tylko liczby: bez nazwisk i opisów.</value>
+  </data>
+  <data name="BeachDaysLogged" xml:space="preserve">
+    <value>Dni z dziennikami</value>
+  </data>
+  <data name="BeachFrom" xml:space="preserve">
+    <value>Od</value>
+  </data>
+  <data name="BeachTo" xml:space="preserve">
+    <value>Do</value>
+  </data>
+  <data name="BeachShow" xml:space="preserve">
+    <value>Pokaż</value>
+  </data>
+  <data name="BeachHeat" xml:space="preserve">
+    <value>Policzone osoby według dnia tygodnia i godziny (średnio)</value>
+  </data>
+  <data name="BeachIndexHint" xml:space="preserve">
+    <value>Frekwencja, akcje ratownicze i działania prewencyjne według plaży, w czasie, według godziny oraz w zestawieniu z flagami i zagrożeniami, z dziennych dzienników ratowników i raportów z akcji ratowniczych na wodzie.</value>
+  </data>
+  <data name="BeachIntro" xml:space="preserve">
+    <value>Frekwencja, akcje ratownicze, działania prewencyjne i pomoc medyczna z zatwierdzonych dziennych dzienników aktywności wież i plaż, wraz z godzinowymi zliczeniami frekwencji, odnotowanymi flagami i zagrożeniami oraz raportami z akcji ratowniczych na wodzie w podziale na przyczynę, aktywność i warunki. Frekwencja to liczba osób policzona lub oszacowana przez ratowników.</value>
+  </data>
+  <data name="BeachNoConditions" xml:space="preserve">
+    <value>Żaden dziennik z tego okresu tego nie odnotowuje.</value>
+  </data>
+  <data name="BeachNoData" xml:space="preserve">
+    <value>Brak zatwierdzonych dzienników dziennych w tym okresie.</value>
+  </data>
+  <data name="BeachNoHourly" xml:space="preserve">
+    <value>Brak zliczeń frekwencji i raportów z akcji ratowniczych na wodzie z podaną godziną w tym okresie.</value>
+  </data>
+  <data name="BeachPeakBeachDetail" xml:space="preserve">
+    <value>najbardziej oblegana plaża: {0} w dniu {1} ({2})</value>
+  </data>
+  <data name="BeachPerRescueDetail" xml:space="preserve">
+    <value>{0} na akcję ratowniczą</value>
+  </data>
+  <data name="BeachPeriodInvalid" xml:space="preserve">
+    <value>Wybierz okres trwający najwyżej {0} dni, kończący się dzisiaj lub wcześniej, z początkiem przed końcem.</value>
+  </data>
+  <data name="BeachStationInvalid" xml:space="preserve">
+    <value>Wskazana plaża nie jest stacją jednostki. Wybierz plażę z listy.</value>
+  </data>
+  <data name="BeachRatesHelp" xml:space="preserve">
+    <value>Wskaźniki podano na 100 000 odwiedzających (frekwencja), czyli według miary, której USLA używa do porównywania plaż. Akcje ratownicze, działania prewencyjne, pomoc medyczna i utonięcia to tutaj liczby z dzienników dziennych.</value>
+  </data>
+  <data name="BeachRescueReportsHelp" xml:space="preserve">
+    <value>Te podziały liczą zatwierdzone raporty z akcji ratowniczych na wodzie, niezależnie od powyższych sum z dzienników dziennych.</value>
+  </data>
+  <data name="BeachDrowningsDetail" xml:space="preserve">
+    <value>{0} w obszarze strzeżonym · {1} w niestrzeżonym</value>
+  </data>
+  <data name="BeachDrowningsGuarded" xml:space="preserve">
+    <value>Utonięcia, obszar strzeżony</value>
+  </data>
+  <data name="BeachDrowningsUnguarded" xml:space="preserve">
+    <value>Utonięcia, obszar niestrzeżony</value>
+  </data>
+  <data name="BeachTimeToWater" xml:space="preserve">
+    <value>Czas od zgłoszenia do wejścia do wody</value>
+  </data>
+  <data name="BeachTimeMedian" xml:space="preserve">
+    <value>Mediana czasu do wejścia do wody</value>
+  </data>
+  <data name="BeachTime90" xml:space="preserve">
+    <value>Czas do wejścia do wody, 90. percentyl</value>
+  </data>
+  <data name="BeachTimeMedianShort" xml:space="preserve">
+    <value>Mediana</value>
+  </data>
+  <data name="BeachTime90Short" xml:space="preserve">
+    <value>90. percentyl</value>
+  </data>
+  <data name="BeachTimeCalls" xml:space="preserve">
+    <value>Zmierzone zgłoszenia</value>
+  </data>
+  <data name="BeachTimeMedianSeconds" xml:space="preserve">
+    <value>Mediana czasu do wejścia do wody (sekundy)</value>
+  </data>
+  <data name="BeachTime90Seconds" xml:space="preserve">
+    <value>Czas do wejścia do wody, 90. percentyl (sekundy)</value>
+  </data>
+  <data name="BeachTimeNone" xml:space="preserve">
+    <value>Żaden raport z akcji ratowniczej na wodzie z tego okresu nie jest powiązany ze zgłoszeniem ze statusem W wodzie lub Na miejscu, więc nie ma czasów.</value>
+  </data>
+  <data name="BeachTimeLeftOut" xml:space="preserve">
+    <value>Niezmierzone:</value>
+  </data>
+  <data name="BeachTimeHelp" xml:space="preserve">
+    <value>Od zadysponowania zgłoszenia (lub jego zarejestrowania, jeśli nastąpiło później) do pierwszego statusu W wodzie lub Na miejscu jednostki lub ratownika w zgłoszeniu. Mierzone są tylko raporty z akcji ratowniczych na wodzie powiązane ze zgłoszeniem; zgłoszenie z kilkoma raportami jest mierzone raz.</value>
+  </data>
+  <data name="BeachTimeNoCall" xml:space="preserve">
+    <value>Raporty niepowiązane ze zgłoszeniem</value>
+  </data>
+  <data name="BeachTimeNoStatus" xml:space="preserve">
+    <value>Zgłoszenia bez statusu W wodzie ani Na miejscu</value>
+  </data>
+  <data name="BeachTimeBeforeCall" xml:space="preserve">
+    <value>Zgłoszenia, w których ratownik był w wodzie przed rozpoczęciem zgłoszenia</value>
+  </data>
+  <data name="BeachTimeOverLimit" xml:space="preserve">
+    <value>Zgłoszenia z czasem do wejścia do wody powyżej dwóch godzin</value>
+  </data>
+  <data name="BeachTimeNotRead" xml:space="preserve">
+    <value>Nieodczytane zgłoszenia (usunięte, niewidoczne dla Ciebie lub ponad limit 2000)</value>
+  </data>
+  <data name="BeachYearOverYear" xml:space="preserve">
+    <value>Porównanie z poprzednim rokiem</value>
+  </data>
+  <data name="BeachYearHelp" xml:space="preserve">
+    <value>Te same daty rok wcześniej, odczytane w ten sam sposób. Pokazywane dla okresów do 366 dni.</value>
+  </data>
+  <data name="BeachYearTooLong" xml:space="preserve">
+    <value>Wybierz okres do 366 dni, aby porównać go z tymi samymi datami rok wcześniej.</value>
+  </data>
+  <data name="BeachYearNoData" xml:space="preserve">
+    <value>W tych samych datach rok wcześniej nic nie odnotowano.</value>
+  </data>
+  <data name="BeachThisPeriod" xml:space="preserve">
+    <value>Ten okres</value>
+  </data>
+  <data name="BeachYearEarlier" xml:space="preserve">
+    <value>Rok wcześniej</value>
+  </data>
+  <data name="BeachChange" xml:space="preserve">
+    <value>Zmiana</value>
+  </data>
+  <data name="BeachChangeNew" xml:space="preserve">
+    <value>nowe</value>
+  </data>
+  <data name="BeachSeconds" xml:space="preserve">
+    <value>sekundy</value>
+  </data>
 </root>

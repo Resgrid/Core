@@ -42,7 +42,10 @@ namespace Resgrid.Web.Broker
 				.SetBasePath(env.ContentRootPath)
 				.AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
 				.AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true)
-				.AddEnvironmentVariables();
+				.AddEnvironmentVariables()
+				// ConfigureServices loads the static configuration again from this; without the command line, a config file value
+				// would replace one given on the command line in Program's first pass.
+				.AddCommandLine(Program.CommandLineArgs);
 
 			Configuration = builder.Build();
 		}

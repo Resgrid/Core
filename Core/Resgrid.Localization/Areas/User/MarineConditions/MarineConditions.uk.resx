@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Морські умови</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Морські умови</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Головна</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Джерела</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Поточні морські дані NOAA для кожної станції: температура води, хвилі й вітер із буя, припливи й відпливи, а також прогноз Національної метеорологічної служби США для зони прибою з ризиком розривних течій. Лише для вод США.</value>
+  </data>
+  <data name="NoSources" xml:space="preserve">
+    <value>Для жодної станції ще не налаштовано джерела морських даних.</value>
+  </data>
+  <data name="SetUpSources" xml:space="preserve">
+    <value>Налаштувати джерела</value>
+  </data>
+  <data name="RipCurrentRisk" xml:space="preserve">
+    <value>Ризик розривних течій</value>
+  </data>
+  <data name="Risk.low" xml:space="preserve">
+    <value>Низький</value>
+  </data>
+  <data name="Risk.moderate" xml:space="preserve">
+    <value>Помірний</value>
+  </data>
+  <data name="Risk.high" xml:space="preserve">
+    <value>Високий</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Зараз</value>
+  </data>
+  <data name="WaterTemperature" xml:space="preserve">
+    <value>Температура води</value>
+  </data>
+  <data name="FromBuoy" xml:space="preserve">
+    <value>(буй)</value>
+  </data>
+  <data name="FromTideStation" xml:space="preserve">
+    <value>(станція припливів)</value>
+  </data>
+  <data name="Waves" xml:space="preserve">
+    <value>Хвилі (у відкритому морі)</value>
+  </data>
+  <data name="PeriodSeconds" xml:space="preserve">
+    <value>період {0:0} s</value>
+  </data>
+  <data name="FromDirection" xml:space="preserve">
+    <value>з {0}</value>
+  </data>
+  <data name="Wind" xml:space="preserve">
+    <value>Вітер</value>
+  </data>
+  <data name="Gusts" xml:space="preserve">
+    <value>пориви {0:0} kn</value>
+  </data>
+  <data name="AirTemperature" xml:space="preserve">
+    <value>Температура повітря</value>
+  </data>
+  <data name="BuoyObserved" xml:space="preserve">
+    <value>Буй {0}, виміряно {1}.</value>
+  </data>
+  <data name="WaterObserved" xml:space="preserve">
+    <value>Станція припливів {0}, виміряно {1}.</value>
+  </data>
+  <data name="NoBuoy" xml:space="preserve">
+    <value>Для цієї станції не вибрано буй.</value>
+  </data>
+  <data name="Tides" xml:space="preserve">
+    <value>Припливи й відпливи</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>Приплив</value>
+  </data>
+  <data name="Low" xml:space="preserve">
+    <value>Відплив</value>
+  </data>
+  <data name="TidesSource" xml:space="preserve">
+    <value>Прогнози для станції {0} (MLLW).</value>
+  </data>
+  <data name="NoTideStation" xml:space="preserve">
+    <value>Для цієї станції не вибрано станцію припливів.</value>
+  </data>
+  <data name="SurfZoneForecast" xml:space="preserve">
+    <value>Прогноз для зони прибою</value>
+  </data>
+  <data name="Issued" xml:space="preserve">
+    <value>видано NWS {0} {1}</value>
+  </data>
+  <data name="NoSurfZone" xml:space="preserve">
+    <value>Для цієї станції не вибрано зону прибою.</value>
+  </data>
+  <data name="Problem.not-found" xml:space="preserve">
+    <value>NOAA не знає такого ідентифікатора станції. Перевірте його в розділі «Джерела».</value>
+  </data>
+  <data name="Problem.stale" xml:space="preserve">
+    <value>Дані застаріли.</value>
+  </data>
+  <data name="Problem.unavailable" xml:space="preserve">
+    <value>Зараз не вдалося завантажити дані NOAA.</value>
+  </data>
+  <data name="Problem.none-issued" xml:space="preserve">
+    <value>Зараз немає чинного прогнозу.</value>
+  </data>
+  <data name="Problem.zone-not-in-forecast" xml:space="preserve">
+    <value>Прогноз не охоплює цю зону. Перевірте її в розділі «Джерела».</value>
+  </data>
+  <data name="Problem.buoy.not-found" xml:space="preserve">
+    <value>NOAA не знає такого ідентифікатора станції буя. Перевірте його в розділі «Джерела».</value>
+  </data>
+  <data name="Problem.buoy.stale" xml:space="preserve">
+    <value>Буй не передавав даних протягом останніх шести годин.</value>
+  </data>
+  <data name="Problem.buoy.unavailable" xml:space="preserve">
+    <value>Зараз не вдалося завантажити дані буя з NOAA.</value>
+  </data>
+  <data name="Problem.tides.not-found" xml:space="preserve">
+    <value>Для цієї станції припливів немає прогнозів припливів. Перевірте її в розділі «Джерела».</value>
+  </data>
+  <data name="Problem.tides.stale" xml:space="preserve">
+    <value>NOAA не надало прогнозів найближчих припливів.</value>
+  </data>
+  <data name="Problem.tides.unavailable" xml:space="preserve">
+    <value>Зараз не вдалося завантажити прогнози припливів з NOAA.</value>
+  </data>
+  <data name="Problem.surf.none-issued" xml:space="preserve">
+    <value>Бюро прогнозів зараз не має чинного прогнозу для зони прибою. Багато бюро випускають його лише в купальний сезон.</value>
+  </data>
+  <data name="Problem.surf.zone-not-in-forecast" xml:space="preserve">
+    <value>Чинний прогноз для зони прибою не охоплює цю зону. Перевірте її в розділі «Джерела».</value>
+  </data>
+  <data name="Problem.surf.unavailable" xml:space="preserve">
+    <value>Зараз не вдалося завантажити прогноз для зони прибою з Національної метеорологічної служби США.</value>
+  </data>
+  <data name="Attribution" xml:space="preserve">
+    <value>Дані: Національний центр даних буїв NOAA, NOAA Tides and Currents (CO-OPS) та Національна метеорологічна служба США. Показники оновлюються приблизно кожні 10 хвилин. Перш ніж діяти, перевірте умови на пляжі.</value>
+  </data>
+  <data name="SourcesTitle" xml:space="preserve">
+    <value>Джерела морських даних</value>
+  </data>
+  <data name="SourcesIntro" xml:space="preserve">
+    <value>Виберіть джерела NOAA для кожної станції. Для станції без морських даних залиште рядок порожнім. «Запропонувати» показує станції NOAA, найближчі до розташування станції на карті.</value>
+  </data>
+  <data name="SourcesHelpBuoy" xml:space="preserve">
+    <value>Станція буя: буй NDBC або прибережна станція (п’ять символів, наприклад 46025) для температури води, хвиль, вітру й температури повітря.</value>
+  </data>
+  <data name="SourcesHelpTide" xml:space="preserve">
+    <value>Станція припливів: станція NOAA CO-OPS (сім літер або цифр, наприклад 9410840) для припливів і відпливів, а також для температури води, якщо буя немає.</value>
+  </data>
+  <data name="SourcesHelpSurf" xml:space="preserve">
+    <value>Зона прибою: бюро прогнозів Національної метеорологічної служби США (три літери, наприклад LOX) і зона з його прогнозу для зони прибою (наприклад, CAZ364) для ризику розривних течій і висоти прибою.</value>
+  </data>
+  <data name="NoStations" xml:space="preserve">
+    <value>У цьому підрозділі ще немає станцій. Спочатку додайте станції в розділі «Групи».</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Станція</value>
+  </data>
+  <data name="BuoyStation" xml:space="preserve">
+    <value>Станція буя</value>
+  </data>
+  <data name="TideStation" xml:space="preserve">
+    <value>Станція припливів</value>
+  </data>
+  <data name="ForecastOffice" xml:space="preserve">
+    <value>Бюро прогнозів</value>
+  </data>
+  <data name="SurfZone" xml:space="preserve">
+    <value>Зона прибою</value>
+  </data>
+  <data name="Suggest" xml:space="preserve">
+    <value>Запропонувати</value>
+  </data>
+  <data name="NoCoordinates" xml:space="preserve">
+    <value>Задайте розташування станції, щоб отримати пропозиції.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="SourcesSaved" xml:space="preserve">
+    <value>Джерела морських даних збережено.</value>
+  </data>
+  <data name="SuggestLoading" xml:space="preserve">
+    <value>Пошук найближчих станцій NOAA...</value>
+  </data>
+  <data name="SuggestFailed" xml:space="preserve">
+    <value>Не вдалося завантажити пропозиції.</value>
+  </data>
+  <data name="SuggestIncomplete" xml:space="preserve">
+    <value>Деякі запити до NOAA залишилися без відповіді. Спробуйте пізніше.</value>
+  </data>
+  <data name="NearestBuoys" xml:space="preserve">
+    <value>Найближчі буї:</value>
+  </data>
+  <data name="NearestTideStations" xml:space="preserve">
+    <value>Найближчі станції припливів:</value>
+  </data>
+  <data name="SurfZonesOf" xml:space="preserve">
+    <value>Зони прибою бюро прогнозів {0}:</value>
+  </data>
+  <data name="NoSurfForecastOut" xml:space="preserve">
+    <value>Це бюро зараз не має чинного прогнозу для зони прибою, тому його зони неможливо показати. Введіть зону самостійно або спробуйте ще раз у купальний сезон.</value>
+  </data>
+  <data name="NoneNearby" xml:space="preserve">
+    <value>Немає в радіусі 150 km.</value>
+  </data>
+  <data name="Use" xml:space="preserve">
+    <value>Використати</value>
+  </data>
+  <data name="Error.unknown-station" xml:space="preserve">
+    <value>Ця станція не належить до станцій цього підрозділу.</value>
+  </data>
+  <data name="Error.buoy" xml:space="preserve">
+    <value>Ідентифікатор станції буя складається з п’яти літер або цифр (наприклад, 46025).</value>
+  </data>
+  <data name="Error.tide" xml:space="preserve">
+    <value>Ідентифікатор станції припливів складається із семи літер або цифр (наприклад, 9410840).</value>
+  </data>
+  <data name="Error.office" xml:space="preserve">
+    <value>Бюро прогнозів позначається трьома літерами (наприклад, LOX).</value>
+  </data>
+  <data name="Error.zone" xml:space="preserve">
+    <value>Зона прибою складається з двох літер, літери Z і трьох цифр (наприклад, CAZ364).</value>
+  </data>
+  <data name="Error.surf" xml:space="preserve">
+    <value>Для прогнозу зони прибою потрібні і бюро прогнозів, і зона.</value>
+  </data>
+  <data name="FillHint" xml:space="preserve">
+    <value>Цю форму можна почати з показників NOAA для станції: температури води, температури повітря й вітру.</value>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Заповнити з морських даних</value>
+  </data>
+  <data name="FillDone" xml:space="preserve">
+    <value>Заповнено порожніх полів: {0}, за показниками станом на {1} ({2}). Перевірте їх перед збереженням.</value>
+  </data>
+  <data name="FillNothing" xml:space="preserve">
+    <value>Для цієї станції немає актуальних показників, або поля вже заповнено.</value>
+  </data>
+  <data name="FillNeedStation" xml:space="preserve">
+    <value>Спочатку виберіть пляж або станцію.</value>
+  </data>
+  <data name="FillFailed" xml:space="preserve">
+    <value>Не вдалося завантажити морські дані.</value>
+  </data>
+</root>

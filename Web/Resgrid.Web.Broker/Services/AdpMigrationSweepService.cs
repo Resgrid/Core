@@ -22,10 +22,12 @@ namespace Resgrid.Web.Broker.Services
 	public class AdpMigrationSweepService : BackgroundService
 	{
 		private readonly ILifetimeScope _rootScope;
+		private readonly IHostApplicationLifetime _lifetime;
 
-		public AdpMigrationSweepService(ILifetimeScope rootScope)
+		public AdpMigrationSweepService(ILifetimeScope rootScope, IHostApplicationLifetime lifetime)
 		{
 			_rootScope = rootScope;
+			_lifetime = lifetime;
 		}
 
 		protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -35,6 +37,13 @@ namespace Resgrid.Web.Broker.Services
 				Logging.LogInfo("ADP migration sweep is disabled on this broker (DataProtectionConfig.BrokerRunsMigrations=false).");
 				return;
 			}
+
+			// Hosted services registered in Startup.ConfigureServices start before Startup.Configure runs, and
+			// Configure is what sets ServiceLocator. The repositories' QueryList builds every query through
+			// ServiceLocator.Current, so a sweep that resolves them earlier gets a QueryList missing every query
+			// with constructor dependencies ("Query ...SelectAllQuery not found."). Wait until the host has started.
+			if (!await WaitForApplicationStartedAsync(_lifetime, stoppingToken))
+				return;
 
 			var interval = TimeSpan.FromSeconds(Math.Max(60, Config.DataProtectionConfig.BrokerMigrationSweepSeconds));
 
@@ -77,6 +86,30 @@ namespace Resgrid.Web.Broker.Services
 				{
 					break;
 				}
+			}
+		}
+
+		/// <summary>
+		/// Completes once the host reports ApplicationStarted (after every hosted service, including the web host that
+		/// runs Startup.Configure, has started). False when the host stops first, for example because Configure threw.
+		/// </summary>
+		internal static async Task<bool> WaitForApplicationStartedAsync(IHostApplicationLifetime lifetime, CancellationToken stoppingToken)
+		{
+			if (lifetime.ApplicationStarted.IsCancellationRequested)
+				return true;
+
+			var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			using var onStarted = lifetime.ApplicationStarted.Register(() => started.TrySetResult());
+			using var onStopping = stoppingToken.Register(() => started.TrySetCanceled(stoppingToken));
+
+			try
+			{
+				await started.Task;
+				return true;
+			}
+			catch (OperationCanceledException)
+			{
+				return false;
 			}
 		}
 	}

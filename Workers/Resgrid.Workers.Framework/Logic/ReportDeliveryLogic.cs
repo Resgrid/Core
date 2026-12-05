@@ -125,6 +125,35 @@ namespace Resgrid.Workers.Framework.Logic
 				}
 				catch (Exception ex) { Logging.LogError($"Task report delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "Task report delivery failed."); }
 			}
+			// Lifeguard use case G4 (19): the USLA annual statistics, counts only, as a PDF. A department without Records or a lifeguard daily log
+			// definition, or a subscriber who can no longer run Record reports or export Records (the mailed PDF is an export), is skipped and the
+			// occurrence logged so it is not retried.
+			if (item?.ScheduledTask?.Data == ((int)ReportTypes.UslaAnnualStatistics).ToString())
+			{
+				try
+				{
+					if (item.Department?.DepartmentId != item.ScheduledTask.DepartmentId || !ConfigHelper.CanTransmit(item.ScheduledTask.DepartmentId)) return Tuple.Create(false, "USLA statistics delivery is unavailable.");
+					using var scope = Bootstrapper.GetKernel().BeginLifetimeScope();
+					var reports = scope.Resolve<IUslaStatisticsService>();
+					var notification = await reports.BuildScheduledAsync(item.ScheduledTask);
+					// A refused send (no attachment, provider rejection) is a failed run, retried; only a delivered report logs the occurrence.
+					if (!await _emailService.SendReportDeliveryAsync(notification, item.ScheduledTask.DepartmentId, $"{SystemBehaviorConfig.ResgridBaseUrl}/User/RecordSavedReports/Usla", notification.Subject))
+						return Tuple.Create(false, "USLA statistics delivery failed.");
+					await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask);
+					return Tuple.Create(true, "");
+				}
+				catch (Exception ex) when (ex is UnauthorizedAccessException or UslaStatisticsUnavailableException)
+				{
+					try { await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask); }
+					catch (Exception logEx)
+					{
+						Logging.LogException(logEx, $"USLA statistics skip could not be logged for scheduled task {item.ScheduledTask.ScheduledTaskId} in department {item.ScheduledTask.DepartmentId}.");
+						return Tuple.Create(false, "USLA statistics skip could not be logged.");
+					}
+					return Tuple.Create(true, "USLA statistics skipped: " + ex.GetType().Name);
+				}
+				catch (Exception ex) { Logging.LogError($"USLA statistics delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "USLA statistics delivery failed."); }
+			}
 			// Only a static PDF notice and authenticated link leave the system. No checklist data is emailed.
 			if (item?.ScheduledTask?.Data is "4" or "5")
 			{

@@ -36,7 +36,10 @@ namespace Resgrid.Model
 			["standby"] = ActionBaseTypes.Standby, ["onpatrol"] = ActionBaseTypes.OnPatrol, ["patrol"] = ActionBaseTypes.OnPatrol,
 			["completed"] = ActionBaseTypes.Completed, ["complete"] = ActionBaseTypes.Completed, ["done"] = ActionBaseTypes.Completed,
 			["searching"] = ActionBaseTypes.Searching, ["investigating"] = ActionBaseTypes.Investigating, ["madecontact"] = ActionBaseTypes.MadeContact,
-			["loading"] = ActionBaseTypes.Loading, ["delivering"] = ActionBaseTypes.Delivering
+			["loading"] = ActionBaseTypes.Loading, ["delivering"] = ActionBaseTypes.Delivering,
+			// Lifeguard towers and lifeguards (lifeguard use case).
+			["ontower"] = ActionBaseTypes.Available, ["guarded"] = ActionBaseTypes.Available, ["unguarded"] = ActionBaseTypes.Unavailable,
+			["inwater"] = ActionBaseTypes.OnScene, ["inthewater"] = ActionBaseTypes.OnScene
 		};
 
 		private static readonly (string Fragment, ActionBaseTypes BaseType)[] StatusContains =
@@ -74,10 +77,13 @@ namespace Resgrid.Model
 			("mutualaid", CallTypeClasses.MutualAid), ("hazmat", CallTypeClasses.HazardousMaterials), ("gasleak", CallTypeClasses.HazardousMaterials), ("odor", CallTypeClasses.HazardousMaterials),
 			("alarm", CallTypeClasses.Alarm), ("mva", CallTypeClasses.TrafficCollision), ("mvc", CallTypeClasses.TrafficCollision), ("collision", CallTypeClasses.TrafficCollision),
 			("accident", CallTypeClasses.TrafficCollision), ("crash", CallTypeClasses.TrafficCollision), ("vehicleaccident", CallTypeClasses.TrafficCollision),
-			("rescue", CallTypeClasses.Rescue), ("search", CallTypeClasses.Rescue), ("water", CallTypeClasses.Rescue), ("extrication", CallTypeClasses.Rescue), ("entrapment", CallTypeClasses.Rescue),
+			("clearthewater", CallTypeClasses.DisasterWeather), // before "water": lifeguards clearing the water for lightning or a storm
+			("rescue", CallTypeClasses.Rescue), ("search", CallTypeClasses.Rescue), ("water", CallTypeClasses.Rescue), ("drown", CallTypeClasses.Rescue), ("swimmer", CallTypeClasses.Rescue),
+			("ripcurrent", CallTypeClasses.Rescue), ("submerged", CallTypeClasses.Rescue), ("lostchild", CallTypeClasses.Rescue), ("lostperson", CallTypeClasses.Rescue), ("extrication", CallTypeClasses.Rescue), ("entrapment", CallTypeClasses.Rescue),
 			("fire", CallTypeClasses.Fire), ("smoke", CallTypeClasses.Fire), ("brush", CallTypeClasses.Fire), ("burn", CallTypeClasses.Fire),
 			("medical", CallTypeClasses.Medical), ("ems", CallTypeClasses.Medical), ("ambulance", CallTypeClasses.Medical), ("cardiac", CallTypeClasses.Medical),
 			("injury", CallTypeClasses.Medical), ("sick", CallTypeClasses.Medical), ("fall", CallTypeClasses.Medical), ("overdose", CallTypeClasses.Medical),
+			("lifesting", CallTypeClasses.Medical), ("jellyfish", CallTypeClasses.Medical), ("ordinance", CallTypeClasses.LawEnforcement), ("firstaid", CallTypeClasses.Medical), ("lightning", CallTypeClasses.DisasterWeather),
 			("storm", CallTypeClasses.DisasterWeather), ("flood", CallTypeClasses.DisasterWeather), ("weather", CallTypeClasses.DisasterWeather), ("disaster", CallTypeClasses.DisasterWeather),
 			("earthquake", CallTypeClasses.DisasterWeather), ("police", CallTypeClasses.LawEnforcement), ("security", CallTypeClasses.LawEnforcement), ("crime", CallTypeClasses.LawEnforcement),
 			("training", CallTypeClasses.NonEmergencyActivity), ("drill", CallTypeClasses.NonEmergencyActivity), ("standby", CallTypeClasses.NonEmergencyActivity), ("event", CallTypeClasses.NonEmergencyActivity),
@@ -88,6 +94,9 @@ namespace Resgrid.Model
 		private static readonly (string Fragment, UnitTypeClasses Class)[] UnitTypeContains =
 		{
 			("hazmat", UnitTypeClasses.HazardousMaterials), ("crashtender", UnitTypeClasses.Engine),
+			// Lifeguard units: a lifeguard tower is a rescue post, not an aerial; rescue watercraft are watercraft, not rescue trucks.
+			("lifeguard", UnitTypeClasses.Rescue), ("guardtower", UnitTypeClasses.Rescue), ("watercraft", UnitTypeClasses.Watercraft), ("jetski", UnitTypeClasses.Watercraft),
+			("pwc", UnitTypeClasses.Watercraft), ("rescueboat", UnitTypeClasses.Watercraft), ("inflatable", UnitTypeClasses.Watercraft),
 			("medical", UnitTypeClasses.MedicalResponse), ("qrv", UnitTypeClasses.MedicalResponse), ("firstresponse", UnitTypeClasses.MedicalResponse),
 			("ambulance", UnitTypeClasses.Ambulance), ("medic", UnitTypeClasses.Ambulance), ("als", UnitTypeClasses.Ambulance), ("bls", UnitTypeClasses.Ambulance),
 			("ladder", UnitTypeClasses.Aerial), ("aerial", UnitTypeClasses.Aerial), ("quint", UnitTypeClasses.Aerial), ("tower", UnitTypeClasses.Aerial), ("platform", UnitTypeClasses.Aerial), ("truck", UnitTypeClasses.Aerial),

@@ -4718,4 +4718,13 @@
     <value>Protokoll</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Preset.Term.lifeguard.calls" xml:space="preserve">
+    <value>Händelser</value>
+  </data>
+  <data name="Preset.Term.lifeguard.personnel" xml:space="preserve">
+    <value>Livräddare</value>
+  </data>
+  <data name="Choice.aquatic" xml:space="preserve">
+    <value>Livräddning och vatten</value>
+  </data>
 </root>

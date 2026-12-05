@@ -2688,4 +2688,7 @@
   <data name="TerminologyRolesHelp" xml:space="preserve">
     <value>The wellness roles. Give the plural and the word for one person, such as Safety officers and Safety officer, so the wellness pages, Admin Assist's help and the notices use your words. The personnel roles you assign keep the names you gave them.</value>
   </data>
+  <data name="OrgType.lifeguard" xml:space="preserve">
+    <value>Lifeguard and Aquatic Safety</value>
+  </data>
 </root>

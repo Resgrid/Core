@@ -34,12 +34,14 @@ namespace Resgrid.Services.Records
 		private readonly IRecordsFieldRolloutService _rollout;
 		private readonly ICallSourceDataService _callSources;
 		private readonly IDepartmentSettingsService _settings;
+		private readonly IMarineConditionsService _marine;
 
 		public FieldRecordsService(IRecordsCutoverService cutover, IRecordsAuthorizationService authorization, IFeatureToggleService flags, IRecordDefinitionsService definitions,
 			IDepartmentDataProtectionService protection, IRecordsService records, IRecordWorkAssignmentsService assignments, IUnitsService units, IDepartmentGroupsService groups,
 			ICallsService calls, IIncidentCommandService command, IRecordsFieldRolloutService rollout, ICallSourceDataService callSources,
-			IDepartmentSettingsService settings)
+			IDepartmentSettingsService settings, IMarineConditionsService marine)
 		{
+			_marine = marine;
 			_settings = settings;
 			_callSources = callSources;
 			_rollout = rollout;
@@ -486,7 +488,39 @@ namespace Resgrid.Services.Records
 				}
 			}
 
+			await AddMarinePrefillAsync(prefill, departmentId, group, schema, now);
 			return prefill;
+		}
+
+		/// <summary>
+		/// Marine readings for a definition with the lifeguard daily log's condition fields (water and air temperature, wind), from the
+		/// station group's NOAA sources (G5). Blank-only like every prefill value; never fails the prefill.
+		/// </summary>
+		private async Task AddMarinePrefillAsync(FieldRecordPrefill prefill, int departmentId, DepartmentGroup group, RecordDefinitionSchema schema, DateTime now)
+		{
+			if (group == null || group.DepartmentId != departmentId || !MarineFieldKeys.Applies(schema))
+				return;
+			MarineConditionsPrefill marine;
+			try
+			{
+				marine = await _marine.GetPrefillAsync(departmentId, group.DepartmentGroupId);
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, $"Marine conditions could not be read for the field prefill of station group {group.DepartmentGroupId}.");
+				return;
+			}
+			if (marine == null || marine.IsEmpty)
+				return;
+
+			foreach (var value in MarineFieldKeys.Values(schema, marine))
+			{
+				if (prefill.Values.Any(v => v.SectionKey == value.SectionKey && v.FieldKey == value.FieldKey && string.IsNullOrEmpty(v.RowKey)))
+					continue;
+				prefill.Values.Add(new RecordValueInput { SectionKey = value.SectionKey, FieldKey = value.FieldKey, Value = value.Value, UnitCode = value.UnitCode });
+				// Each value carries its own source's time: a tide-station water temperature is not dated by the buoy's row.
+				prefill.Provenance.Add(new FieldRecordPrefillProvenance { FieldKey = value.FieldKey, Source = value.Source, SourceId = value.SourceId, CapturedOn = value.ObservedOnUtc ?? marine.ObservedOnUtc ?? now });
+			}
 		}
 
 		/// <summary>The Run/Callback fixed fields from the call's sources (see <see cref="FieldRecordLockedPrefill"/>). Never fails the prefill.</summary>

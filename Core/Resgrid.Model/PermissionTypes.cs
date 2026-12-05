@@ -398,7 +398,21 @@ ViewChecklistResults = 113,
 		/// member creates tasks for themselves (D35) and claims, starts and completes tasks given to them without it. No-row default:
 		/// department and group admins (lock to group meaningful).
 		/// </summary>
-		ManageTasks = 139
+		ManageTasks = 139,
+
+		/// <summary>
+		/// Lifeguard use case G1: update public conditions: set a location's level (flag), hazards and public note on the public conditions page
+		/// and publish or remove its notices. Setting up the page (on/off, locations, link, embedding) stays with department admins. No-row
+		/// default: department and group admins, locked to group (a group admin updates their own station's location).
+		/// </summary>
+		UpdatePublicConditions = 140,
+
+		/// <summary>
+		/// People Counts: enter head counts (people in an area now) on the People Counts page. Areas, capacities and API keys stay with
+		/// department admins; counting systems send counts with a department API key. No-row default: department and group admins, locked
+		/// to group (a group admin counts their own station's or venue's areas).
+		/// </summary>
+		RecordPeopleCounts = 141
 	}
 
 }

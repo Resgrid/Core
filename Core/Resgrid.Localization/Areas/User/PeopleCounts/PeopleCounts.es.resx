@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Recuentos de personas</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Recuentos de personas</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>Informe</value>
+  </data>
+  <data name="Areas" xml:space="preserve">
+    <value>Zonas</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Cuántas personas hay ahora en cada zona, frente a su aforo, con las entradas y salidas de hoy. Los recuentos proceden de contadores de personas y de sistemas de cámaras que cuentan en el propio dispositivo, o de recuentos manuales introducidos aquí. Solo recuentos: sin imágenes y sin nada que identifique a una persona o un teléfono.</value>
+  </data>
+  <data name="NoAreas" xml:space="preserve">
+    <value>Todavía no hay zonas configuradas.</value>
+  </data>
+  <data name="SetUpAreas" xml:space="preserve">
+    <value>Configurar zonas</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Otras zonas</value>
+  </data>
+  <data name="StationNow" xml:space="preserve">
+    <value>{0} personas ahora</value>
+  </data>
+  <data name="Area" xml:space="preserve">
+    <value>Zona</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Ahora</value>
+  </data>
+  <data name="Capacity" xml:space="preserve">
+    <value>Aforo</value>
+  </data>
+  <data name="EntriesToday" xml:space="preserve">
+    <value>Entradas hoy</value>
+  </data>
+  <data name="ExitsToday" xml:space="preserve">
+    <value>Salidas hoy</value>
+  </data>
+  <data name="PeakToday" xml:space="preserve">
+    <value>Máximo de hoy</value>
+  </data>
+  <data name="HeadCount" xml:space="preserve">
+    <value>Recuento manual</value>
+  </data>
+  <data name="OutOfDate" xml:space="preserve">
+    <value>desactualizado, {0}</value>
+  </data>
+  <data name="NoCountYet" xml:space="preserve">
+    <value>Aún sin recuento</value>
+  </data>
+  <data name="CapacityOf" xml:space="preserve">
+    <value>de {0}</value>
+  </data>
+  <data name="Level.Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Level.NearlyFull" xml:space="preserve">
+    <value>Casi completo</value>
+  </data>
+  <data name="Level.Full" xml:space="preserve">
+    <value>Completo</value>
+  </data>
+  <data name="NoCapacity" xml:space="preserve">
+    <value>Sin aforo definido</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>Actualizado {0}; la página se actualiza cada minuto.</value>
+  </data>
+  <data name="CountsOnly" xml:space="preserve">
+    <value>Un recuento de más de 30 minutos se muestra como desactualizado y deja de determinar el nivel.</value>
+  </data>
+  <data name="HeadCountSaved" xml:space="preserve">
+    <value>Recuento manual guardado.</value>
+  </data>
+  <data name="ErrorHeadCount" xml:space="preserve">
+    <value>Introduzca el número de personas que hay ahora en la zona (0 o más).</value>
+  </data>
+  <data name="AreasTitle" xml:space="preserve">
+    <value>Zonas de recuento de personas</value>
+  </data>
+  <data name="AreasIntro" xml:space="preserve">
+    <value>Una zona es un lugar donde se cuentan las personas: un sector de playa, una sala, una entrada, un campo. Asigne a cada una un código que los sistemas de recuento envían con sus recuentos y un aforo para ver lo llena que está y para iniciar flujos de trabajo cuando el aforo esté casi completo o completo.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Código</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Estación o recinto</value>
+  </data>
+  <data name="NearlyFullAt" xml:space="preserve">
+    <value>Casi completo a partir de</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Activa</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Desactivada</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>¿Eliminar esta zona y todos sus recuentos? Esta acción no se puede deshacer.</value>
+  </data>
+  <data name="SendingCounts" xml:space="preserve">
+    <value>Envío de recuentos</value>
+  </data>
+  <data name="SendingCountsIntro" xml:space="preserve">
+    <value>Los sistemas de recuento envían los recuentos a la API de Resgrid con una clave de API del departamento que tenga el permiso Enviar recuentos de personas. La ocupación es el número de personas que hay en la zona en el momento indicado; las entradas y salidas son las personas que entraron y salieron durante los minutos que comienzan en ese momento.</value>
+  </data>
+  <data name="SendingCountsRules" xml:space="preserve">
+    <value>Hasta 1000 recuentos por solicitud, horas en UTC (Z o un desfase horario), recuentos de hasta 30 días de antigüedad. Minutos para entradas y salidas: 1, 5, 10, 15, 20, 30 o 60, empezando en un múltiplo de ese valor a partir de la hora en punto. Volver a enviar un recuento lo reemplaza. Todo lo demás de la solicitud se ignora y nunca se almacena.</value>
+  </data>
+  <data name="ApiKeysLink" xml:space="preserve">
+    <value>Claves de API</value>
+  </data>
+  <data name="EditArea" xml:space="preserve">
+    <value>Editar zona</value>
+  </data>
+  <data name="AddArea" xml:space="preserve">
+    <value>Agregar una zona</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Letras, dígitos, puntos, guiones y guiones bajos; se guarda en minúsculas y es único en el departamento, por ejemplo hall-a o north-beach.</value>
+  </data>
+  <data name="NoStationChoice" xml:space="preserve">
+    <value>(ninguno)</value>
+  </data>
+  <data name="CapacityHelp" xml:space="preserve">
+    <value>El número máximo de personas que puede albergar la zona. Déjelo en blanco para no definir aforo.</value>
+  </data>
+  <data name="NearlyFullHelp" xml:space="preserve">
+    <value>Porcentaje del aforo a partir del cual la zona está casi completa (50 a 100).</value>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>Orden</value>
+  </data>
+  <data name="ActiveHelp" xml:space="preserve">
+    <value>Activa (acepta recuentos y aparece en la página en directo)</value>
+  </data>
+  <data name="AreaSaved" xml:space="preserve">
+    <value>Zona guardada.</value>
+  </data>
+  <data name="AreaDeleted" xml:space="preserve">
+    <value>Zona eliminada junto con sus recuentos.</value>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>No se encontró la zona.</value>
+  </data>
+  <data name="ErrorNameRequired" xml:space="preserve">
+    <value>Introduzca un nombre.</value>
+  </data>
+  <data name="ErrorNameTooLong" xml:space="preserve">
+    <value>El nombre es demasiado largo (100 caracteres como máximo).</value>
+  </data>
+  <data name="ErrorCode" xml:space="preserve">
+    <value>Introduzca un código de letras, dígitos, puntos, guiones o guiones bajos (50 caracteres como máximo) que empiece por una letra o un dígito.</value>
+  </data>
+  <data name="ErrorCodeTaken" xml:space="preserve">
+    <value>Otra zona ya tiene este código.</value>
+  </data>
+  <data name="ErrorCapacity" xml:space="preserve">
+    <value>El aforo debe estar entre 1 y 1.000.000.</value>
+  </data>
+  <data name="ErrorWarningPercent" xml:space="preserve">
+    <value>«Casi completo» debe estar entre el 50 y el 100 por ciento.</value>
+  </data>
+  <data name="ErrorGroup" xml:space="preserve">
+    <value>Elija uno de los grupos del departamento.</value>
+  </data>
+  <data name="ErrorTooManyAreas" xml:space="preserve">
+    <value>Un departamento puede tener como máximo 500 zonas.</value>
+  </data>
+  <data name="ErrorPeriod" xml:space="preserve">
+    <value>Elija un período de {0} días como máximo que termine hoy o antes. Se muestran los últimos 30 días.</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Recuentos de personas</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Descargar CSV</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Desde</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Hasta</value>
+  </data>
+  <data name="AllStations" xml:space="preserve">
+    <value>Todas las estaciones y recintos</value>
+  </data>
+  <data name="AllAreas" xml:space="preserve">
+    <value>Todas las zonas</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Ejecutar</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Resumen</value>
+  </data>
+  <data name="Measure" xml:space="preserve">
+    <value>Indicador</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="DaysWithCounts" xml:space="preserve">
+    <value>Días con recuentos</value>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>Entradas</value>
+  </data>
+  <data name="Exits" xml:space="preserve">
+    <value>Salidas</value>
+  </data>
+  <data name="BusiestHour" xml:space="preserve">
+    <value>Hora de mayor afluencia</value>
+  </data>
+  <data name="BusiestHourOccupancy" xml:space="preserve">
+    <value>Ocupación en la hora de mayor afluencia</value>
+  </data>
+  <data name="ByArea" xml:space="preserve">
+    <value>Por zona</value>
+  </data>
+  <data name="Peak" xml:space="preserve">
+    <value>Recuento máximo</value>
+  </data>
+  <data name="PeakAt" xml:space="preserve">
+    <value>Momento del recuento máximo</value>
+  </data>
+  <data name="AverageOccupancy" xml:space="preserve">
+    <value>Ocupación media</value>
+  </data>
+  <data name="HoursAtCapacity" xml:space="preserve">
+    <value>Horas con aforo completo</value>
+  </data>
+  <data name="ByDay" xml:space="preserve">
+    <value>Por día</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Fecha</value>
+  </data>
+  <data name="ByHour" xml:space="preserve">
+    <value>Por hora del día</value>
+  </data>
+  <data name="Hour" xml:space="preserve">
+    <value>Hora</value>
+  </data>
+  <data name="DaysCounted" xml:space="preserve">
+    <value>Días contados</value>
+  </data>
+  <data name="AverageEntriesPerDay" xml:space="preserve">
+    <value>Media de entradas por día</value>
+  </data>
+  <data name="HeatMap" xml:space="preserve">
+    <value>Ocupación media por día de la semana y hora</value>
+  </data>
+  <data name="Weekday" xml:space="preserve">
+    <value>Día de la semana</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Período</value>
+  </data>
+  <data name="Trend.Day" xml:space="preserve">
+    <value>Por día</value>
+  </data>
+  <data name="Trend.Week" xml:space="preserve">
+    <value>Por semana</value>
+  </data>
+  <data name="Trend.Month" xml:space="preserve">
+    <value>Por mes</value>
+  </data>
+  <data name="ReportFooter" xml:space="preserve">
+    <value>La ocupación de varias zonas en conjunto es la suma de sus medias por hora; el recuento máximo de una zona es su recuento individual más alto. Las horas y los días están en la zona horaria del departamento. Solo recuentos.</value>
+  </data>
+</root>

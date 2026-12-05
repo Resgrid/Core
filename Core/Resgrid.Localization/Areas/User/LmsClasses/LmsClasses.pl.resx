@@ -1674,4 +1674,10 @@
     <value>Aby samodzielnie się zapisać lub zarejestrować obecność, potrzebne jest miejsce LMS. Poproś administratora o włączenie Ci dostępu do LMS albo instruktora o dodanie Cię.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Starter.submerged-victim-search-drill" xml:space="preserve">
+    <value>Ćwiczenie poszukiwania zanurzonej ofiary</value>
+  </data>
+  <data name="Starter.submerged-victim-search-drill.Help" xml:space="preserve">
+    <value>Ćwiczenie na plaży lub na wodach otwartych z manekinem jako ofiarą, pływakami asekuracyjnymi i jednostką ratowniczą w gotowości.</value>
+  </data>
 </root>

@@ -133,6 +133,60 @@ namespace Resgrid.Tests.Security.Audit20261005
 			Policies(typeof(V4Controllers.RecordSavedReportsController), "RunCsv").Should().Contain(ResgridResources.Record_Export);
 		}
 
+		[Test]
+		public async Task Mvc_usla_statistics_files_need_ExportRecords_and_the_page_needs_a_lifeguard_daily_log()
+		{
+			var usla = new Mock<IUslaStatisticsService>();
+			usla.Setup(u => u.IsAvailableAsync(Dept)).ReturnsAsync(true);
+			usla.Setup(u => u.BuildAsync(Dept, Member, 2025, It.IsAny<CancellationToken>())).ReturnsAsync(new UslaAnnualStatistics { Year = 2025, Available = true });
+			usla.Setup(u => u.ToCsv(It.IsAny<UslaAnnualStatistics>(), It.IsAny<System.Globalization.CultureInfo>())).Returns("a,b");
+
+			var refused = await Build<MvcControllers.RecordSavedReportsController>(_reports.Object, _authorization.Object, usla.Object).UslaCsv(2025, CancellationToken.None);
+			refused.Should().BeOfType<ForbidResult>();
+			usla.Verify(u => u.BuildAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+			(await Build<MvcControllers.RecordSavedReportsController>(_reports.Object, _authorization.Object, usla.Object).UslaPdf(2025, CancellationToken.None)).Should().BeOfType<ForbidResult>();
+
+			_authorization.Setup(a => a.HasPermissionAsync(Member, Dept, PermissionTypes.ExportRecords)).ReturnsAsync(true);
+			var csv = await Build<MvcControllers.RecordSavedReportsController>(_reports.Object, _authorization.Object, usla.Object).UslaCsv(2025, CancellationToken.None);
+			csv.Should().BeOfType<FileContentResult>().Which.FileDownloadName.Should().Be("usla-statistics-2025.csv");
+
+			usla.Setup(u => u.IsAvailableAsync(Dept)).ReturnsAsync(false);
+			(await Build<MvcControllers.RecordSavedReportsController>(_reports.Object, _authorization.Object, usla.Object).Usla(2025, CancellationToken.None)).Should().BeOfType<NotFoundResult>();
+			(await Build<MvcControllers.RecordSavedReportsController>(_reports.Object, _authorization.Object, usla.Object).UslaCsv(2025, CancellationToken.None)).Should().BeOfType<NotFoundResult>();
+
+			Policies(typeof(MvcControllers.RecordSavedReportsController), "UslaCsv").Should().Contain(ResgridResources.Record_Export);
+			Policies(typeof(MvcControllers.RecordSavedReportsController), "UslaPdf").Should().Contain(ResgridResources.Record_Export);
+		}
+
+		[Test]
+		public async Task Mvc_beach_activity_files_need_ExportRecords_and_a_valid_period()
+		{
+			var from = new DateTime(2026, 7, 1);
+			var to = new DateTime(2026, 7, 31);
+			var beach = new Mock<IBeachActivityService>();
+			beach.Setup(b => b.IsAvailableAsync(Dept)).ReturnsAsync(true);
+			beach.Setup(b => b.BuildAsync(Dept, Member, from, to, null, It.IsAny<CancellationToken>())).ReturnsAsync(new BeachActivityReport { From = from, To = to, Available = true });
+			beach.Setup(b => b.BuildAsync(Dept, Member, to, from, null, It.IsAny<CancellationToken>())).ThrowsAsync(new ArgumentOutOfRangeException("to"));
+			beach.Setup(b => b.ToCsv(It.IsAny<BeachActivityReport>(), It.IsAny<System.Globalization.CultureInfo>())).Returns("a,b");
+			MvcControllers.RecordSavedReportsController Controller() => Build<MvcControllers.RecordSavedReportsController>(_reports.Object, _authorization.Object, beach.Object);
+
+			(await Controller().BeachActivityCsv(from, to, null, CancellationToken.None)).Should().BeOfType<ForbidResult>();
+			(await Controller().BeachActivityPdf(from, to, null, CancellationToken.None)).Should().BeOfType<ForbidResult>();
+			beach.Verify(b => b.BuildAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()), Times.Never);
+
+			_authorization.Setup(a => a.HasPermissionAsync(Member, Dept, PermissionTypes.ExportRecords)).ReturnsAsync(true);
+			(await Controller().BeachActivityCsv(from, to, null, CancellationToken.None)).Should().BeOfType<FileContentResult>()
+				.Which.FileDownloadName.Should().Be("beach-activity-20260701-20260731.csv");
+			(await Controller().BeachActivityCsv(to, from, null, CancellationToken.None)).Should().BeOfType<BadRequestResult>();
+
+			beach.Setup(b => b.IsAvailableAsync(Dept)).ReturnsAsync(false);
+			(await Controller().BeachActivity(from, to, null, CancellationToken.None)).Should().BeOfType<NotFoundResult>();
+			(await Controller().BeachActivityCsv(from, to, null, CancellationToken.None)).Should().BeOfType<NotFoundResult>();
+
+			Policies(typeof(MvcControllers.RecordSavedReportsController), "BeachActivityCsv").Should().Contain(ResgridResources.Record_Export);
+			Policies(typeof(MvcControllers.RecordSavedReportsController), "BeachActivityPdf").Should().Contain(ResgridResources.Record_Export);
+		}
+
 		private static IEnumerable<string> Policies(Type controller, string action)
 			=> controller.GetMethod(action).GetCustomAttributes<AuthorizeAttribute>().Select(a => a.Policy);
 

@@ -1,0 +1,68 @@
+{
+  "key": "lifeguard-inservice-refresher",
+  "revision": 1,
+  "kind": "course",
+  "title": "Lifeguard in-service refresher",
+  "code": "RG-LG",
+  "summary": "A pre-season and in-service refresher for lifeguards: surveillance and preventive actions, water rescue, the daily log and reports, and hazardous conditions. It complements, and never replaces, certification by a recognized lifeguard training agency and your agency's physical requalification.",
+  "tags": "lifeguard, aquatic, rescue, starter",
+  "hours": 1,
+  "license": "resgrid-starter",
+  "overview": "<p>A starter course written by Resgrid in plain language. Your certifying agency's standards and your medical director come first; add your agency's procedures, beach maps and flag rules before you publish the course.</p>",
+  "modules": [
+    {
+      "title": "Watching the water",
+      "lessons": [
+        {
+          "title": "Surveillance and preventive actions",
+          "html": "<p>Most drownings are prevented before a rescue is needed.</p><ul><li>Scan your whole zone continuously and overlap the towers on either side.</li><li>Move swimmers away from rip currents, structures and hazards early, and count each preventive action in the daily log.</li><li>Never leave your zone unwatched: call for cover before you go.</li></ul>"
+        },
+        {
+          "title": "Conditions and flags",
+          "html": "<p>Record the water and weather conditions when you open the tower and whenever they change, and fly the flag that matches them. Clear the water for lightning, and keep it clear until a supervisor reopens it.</p>"
+        }
+      ]
+    },
+    {
+      "title": "Rescues and reports",
+      "lessons": [
+        {
+          "title": "Making the rescue",
+          "html": "<p>Signal, call for cover, take your rescue tube or can and keep the victim in sight. Bring them in, assess them and call EMS for anyone who was unconscious, struggled to breathe or may have a spinal injury.</p><p><em>Add your agency's rescue procedures and equipment.</em></p>"
+        },
+        {
+          "title": "The daily log and reports",
+          "html": "<p>Every rescue, medical aid, lost person and preventive action counts toward your agency's annual statistics. Write the report before the end of your shift and add the day's counts to the tower log.</p>"
+        }
+      ]
+    }
+  ],
+  "check": {
+    "module": "Check your understanding",
+    "title": "Refresher check",
+    "passMark": 80,
+    "questions": [
+      {
+        "text": "What do you do before you enter the water for a rescue?",
+        "kind": "single",
+        "options": [ "Signal the rescue and call for cover", "Finish the daily log", "Wait for a supervisor to arrive" ],
+        "correct": 0,
+        "explanation": "Signal the rescue and call for cover so your zone is never left unwatched."
+      },
+      {
+        "text": "A preventive action is counted only when it ends in a rescue.",
+        "kind": "truefalse",
+        "options": [ "True", "False" ],
+        "correct": 1,
+        "explanation": "A preventive action moves someone out of danger before a rescue is needed, and each one is counted."
+      },
+      {
+        "text": "When do you clear the water for lightning?",
+        "kind": "single",
+        "options": [ "When lightning is seen or thunder is heard", "Only when the storm is overhead", "Only when the police ask you to" ],
+        "correct": 0,
+        "explanation": "Clear the water as soon as lightning is seen or thunder is heard."
+      }
+    ]
+  }
+}

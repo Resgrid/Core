@@ -2637,4 +2637,7 @@
     <value>Les rôles liés au bien-être. Indiquez le pluriel et le mot pour une personne, par exemple Responsables sécurité et Responsable sécurité, afin que les pages bien-être, l'aide d'Admin Assist et les notifications utilisent vos mots. Les rôles du personnel que vous attribuez gardent les noms que vous leur avez donnés.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="OrgType.lifeguard" xml:space="preserve">
+    <value>Surveillance aquatique et sauvetage</value>
+  </data>
 </root>

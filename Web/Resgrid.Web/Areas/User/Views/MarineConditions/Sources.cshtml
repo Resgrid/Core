@@ -1,0 +1,149 @@
+@using Resgrid.Model
+@model Resgrid.Web.Areas.User.Models.MarineConditions.MarineSourcesView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.MarineConditions.MarineConditions> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["SourcesTitle"];
+}
+
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8">
+		<h2>@localizer["SourcesTitle"]</h2>
+		<ol class="breadcrumb">
+			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@localizer["Home"]</a></li>
+			<li><a asp-controller="MarineConditions" asp-action="Index" asp-route-area="User">@localizer["PageTitle"]</a></li>
+			<li class="active"><strong>@localizer["SourcesTitle"]</strong></li>
+		</ol>
+	</div>
+</div>
+
+<div class="wrapper wrapper-content animated fadeInRight">
+	@if (!string.IsNullOrWhiteSpace(Model.Message))
+	{
+		<div class="alert alert-success">@Model.Message</div>
+	}
+	@if (!string.IsNullOrWhiteSpace(Model.Error))
+	{
+		<div class="alert alert-danger">@Model.Error</div>
+	}
+
+	<div class="ibox">
+		<div class="ibox-content">
+			<p>@localizer["SourcesIntro"]</p>
+			<ul class="small text-muted">
+				<li>@localizer["SourcesHelpBuoy"]</li>
+				<li>@localizer["SourcesHelpTide"]</li>
+				<li>@localizer["SourcesHelpSurf"]</li>
+			</ul>
+
+			@if (Model.Rows.Count == 0)
+			{
+				<p>@localizer["NoStations"]</p>
+			}
+			else
+			{
+				<form asp-controller="MarineConditions" asp-action="Sources" asp-route-area="User" method="post">
+					@Html.AntiForgeryToken()
+					<table class="table table-striped" id="marineSources">
+						<thead>
+							<tr>
+								<th>@localizer["Station"]</th>
+								<th>@localizer["BuoyStation"]</th>
+								<th>@localizer["TideStation"]</th>
+								<th>@localizer["ForecastOffice"]</th>
+								<th>@localizer["SurfZone"]</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
+							@for (var i = 0; i < Model.Rows.Count; i++)
+							{
+								var row = Model.Rows[i];
+								<tr class="marine-source-row" data-group-id="@row.DepartmentGroupId">
+									<td>
+										@row.Name
+										<input type="hidden" name="rows[@i].DepartmentGroupId" value="@row.DepartmentGroupId" />
+										<div class="marine-suggestions small"></div>
+									</td>
+									<td><input type="text" class="form-control input-sm marine-buoy" name="rows[@i].BuoyStationId" value="@row.Source?.BuoyStationId" maxlength="@MarineSourceFormat.BuoyMaxLength" placeholder="46025" autocomplete="off" /></td>
+									<td><input type="text" class="form-control input-sm marine-tide" name="rows[@i].TideStationId" value="@row.Source?.TideStationId" maxlength="@MarineSourceFormat.TideStationLength" placeholder="9410840" autocomplete="off" /></td>
+									<td><input type="text" class="form-control input-sm marine-office" name="rows[@i].SurfForecastOffice" value="@row.Source?.SurfForecastOffice" maxlength="@MarineSourceFormat.OfficeLength" placeholder="LOX" autocomplete="off" /></td>
+									<td><input type="text" class="form-control input-sm marine-zone" name="rows[@i].SurfZoneId" value="@row.Source?.SurfZoneId" maxlength="@MarineSourceFormat.ZoneLength" placeholder="CAZ364" autocomplete="off" /></td>
+									<td>
+										@if (row.HasLocation)
+										{
+											<button type="button" class="btn btn-xs btn-default marine-suggest">@localizer["Suggest"]</button>
+										}
+										else
+										{
+											<span class="small text-muted">@localizer["NoCoordinates"]</span>
+										}
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+					<button type="submit" class="btn btn-primary">@localizer["Save"]</button>
+				</form>
+			}
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<script>
+		(function () {
+			var text = {
+				loading: '@JsEncoder.Encode(localizer["SuggestLoading"])',
+				failed: '@JsEncoder.Encode(localizer["SuggestFailed"])',
+				incomplete: '@JsEncoder.Encode(localizer["SuggestIncomplete"])',
+				buoys: '@JsEncoder.Encode(localizer["NearestBuoys"])',
+				tides: '@JsEncoder.Encode(localizer["NearestTideStations"])',
+				zones: '@JsEncoder.Encode(localizer["SurfZonesOf"])',
+				noSurf: '@JsEncoder.Encode(localizer["NoSurfForecastOut"])',
+				none: '@JsEncoder.Encode(localizer["NoneNearby"])',
+				use: '@JsEncoder.Encode(localizer["Use"])'
+			};
+			var suggestUrl = '@JsEncoder.Encode(Url.Action("Suggest", "MarineConditions", new { area = "User" }))';
+
+			function option(row, target, value, label, extra) {
+				var link = $('<a href="#" class="marine-use"></a>').text(text.use + ' ' + value);
+				link.attr('data-target', target).attr('data-value', value);
+				if (extra) { link.attr('data-office', extra); }
+				return $('<li></li>').append(link).append($('<span class="text-muted"></span>').text(' ' + label));
+			}
+
+			$('#marineSources').on('click', '.marine-suggest', function () {
+				var row = $(this).closest('tr');
+				var box = row.find('.marine-suggestions').empty().text(text.loading);
+				$.getJSON(suggestUrl, { groupId: row.data('group-id') }).done(function (data) {
+					box.empty();
+					var list;
+					box.append($('<div></div>').text(text.buoys));
+					list = $('<ul class="list-unstyled"></ul>').appendTo(box);
+					if (!data.buoys.length) { list.append($('<li class="text-muted"></li>').text(text.none)); }
+					data.buoys.forEach(function (s) { list.append(option(row, 'buoy', s.id, s.name + ' (' + s.km + ' km)')); });
+					box.append($('<div></div>').text(text.tides));
+					list = $('<ul class="list-unstyled"></ul>').appendTo(box);
+					if (!data.tideStations.length) { list.append($('<li class="text-muted"></li>').text(text.none)); }
+					data.tideStations.forEach(function (s) { list.append(option(row, 'tide', s.id, s.name + ' (' + s.km + ' km)')); });
+					if (data.office) {
+						box.append($('<div></div>').text(text.zones.replace('{0}', data.office)));
+						list = $('<ul class="list-unstyled"></ul>').appendTo(box);
+						if (!data.surfForecastFound) { list.append($('<li class="text-muted"></li>').text(text.noSurf)); }
+						data.surfZones.forEach(function (z) { list.append(option(row, 'zone', z.zone, z.area || '', data.office)); });
+					}
+					if (data.incomplete) { box.append($('<div class="text-warning"></div>').text(text.incomplete)); }
+				}).fail(function () {
+					box.empty().append($('<span class="text-danger"></span>').text(text.failed));
+				});
+			});
+
+			$('#marineSources').on('click', '.marine-use', function (e) {
+				e.preventDefault();
+				var link = $(this), row = link.closest('tr'), target = link.attr('data-target');
+				row.find('.marine-' + target).val(link.attr('data-value'));
+				if (target === 'zone' && link.attr('data-office')) { row.find('.marine-office').val(link.attr('data-office')); }
+			});
+		})();
+	</script>
+}

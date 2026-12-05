@@ -62,9 +62,10 @@ namespace Resgrid.Config
 	}
 
 	/// <summary>
-	/// L4 external signers (e-Signature S2, plan §22.3): Documenso Community Edition, headless, one per cluster (decision 16), and
-	/// the webhook hint allowlist. Documenso is optional (decision 16b): a blank base URL turns external-link signing off while
-	/// in-person signing keeps working. Environment keys follow RESGRID__ESignConfig__{Field}.
+	/// L4 external signers (e-Signature S2, plan §22.3): Documenso Community Edition, headless, one per cluster (decision 16), one
+	/// shared team per cluster whose token is <see cref="PlatformApiToken"/>, and the webhook hint allowlist. Documenso is optional
+	/// (decision 16b): a blank base URL turns external-link signing off while in-person signing keeps working. Environment keys
+	/// follow RESGRID__ESignConfig__{Field}.
 	/// </summary>
 	public static class ESignConfig
 	{
@@ -73,6 +74,15 @@ namespace Resgrid.Config
 
 		/// <summary>The public origin the signing page embeds (https://sign.resgrid.com). Blank = same as DocumensoBaseUrl.</summary>
 		public static string DocumensoPublicUrl = "";
+
+		/// <summary>
+		/// The API token of the installation's shared Documenso team (one team per cluster, plan §22.3 as amended 2026-12-05). Every
+		/// department uses it; departments do not get their own team. A secret: set it from the hand-made Secret
+		/// (RESGRID__ESignConfig__PlatformApiToken), never in a ConfigMap. Blank = no department can sign by link (in-person signing
+		/// keeps working). Rotate by creating a second token on the same team, updating the Secret, rolling the pods, then deleting
+		/// the old token; a token of a different team strands the envelopes that are open.
+		/// </summary>
+		public static string PlatformApiToken = "";
 
 		public static int DocumensoTimeoutSeconds = 60;
 

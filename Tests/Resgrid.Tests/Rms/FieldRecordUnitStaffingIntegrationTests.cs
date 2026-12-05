@@ -79,7 +79,7 @@ namespace Resgrid.Tests.Rms
 			_field = new FieldRecordsService(cutover.Object, _authorization.Object, flags.Object, definitions.Object,
 				Mock.Of<IDepartmentDataProtectionService>(), Mock.Of<IRecordsService>(), Mock.Of<IRecordWorkAssignmentsService>(),
 				_units, Mock.Of<IDepartmentGroupsService>(), _calls.Object, Mock.Of<IIncidentCommandService>(),
-				Mock.Of<IRecordsFieldRolloutService>(), Mock.Of<ICallSourceDataService>(), Mock.Of<IDepartmentSettingsService>());
+				Mock.Of<IRecordsFieldRolloutService>(), Mock.Of<ICallSourceDataService>(), Mock.Of<IDepartmentSettingsService>(), Mock.Of<IMarineConditionsService>());
 			_assignments = new RecordWorkAssignmentsService(Mock.Of<IRmsRecordWorkAssignmentsRepository>(), Mock.Of<IRmsOperationalRecordsRepository>(),
 				_authorization.Object, Mock.Of<IRmsAccessAuditsRepository>(), _units, Mock.Of<IDepartmentGroupsService>(), Mock.Of<IIncidentCommandService>());
 		}

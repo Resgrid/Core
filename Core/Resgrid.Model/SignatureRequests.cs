@@ -41,6 +41,16 @@ namespace Resgrid.Model
 		Documenso = 1
 	}
 
+	/// <summary>Where a department's new link-signing envelopes get their platform API token. Not persisted.</summary>
+	public enum ESignCredentialSources
+	{
+		/// <summary>No e-sign platform, or no shared token: link signing is unavailable.</summary>
+		None = 0,
+
+		/// <summary>The installation's shared team (ESignConfig.PlatformApiToken).</summary>
+		Platform = 1
+	}
+
 	/// <summary>The external signer's role (SignatureRequestSigners.Role). Persisted: append only.</summary>
 	public enum SignatureSignerRoles
 	{
@@ -154,6 +164,13 @@ namespace Resgrid.Model
 
 		[MaxLength(128)]
 		public string ProviderEnvelopeId { get; set; }
+
+		/// <summary>
+		/// The <see cref="ESignProviderAccount"/> whose token created the envelope (M0438); null = the installation's shared platform
+		/// token. New requests always use the shared team and leave this null; a value only remains on requests created while their
+		/// department had its own team, and every later call for that envelope (reconcile, completion, withdraw) keeps using its token.
+		/// </summary>
+		public int? ESignProviderAccountId { get; set; }
 
 		public string StatementVersion { get; set; }
 
@@ -452,8 +469,10 @@ namespace Resgrid.Model
 	}
 
 	/// <summary>
-	/// A department's account on the e-sign platform (M0359): one Documenso team per department, its team-scoped API token
-	/// encrypted with the department key (IEncryptionService.EncryptForDepartment). Department users never get platform logins.
+	/// A department's own account on the e-sign platform (M0359), from before every department moved to the installation's shared
+	/// team (ESignConfig.PlatformApiToken, 2026-12-05). Nothing creates rows any more and new requests never use one: a row is read
+	/// only for requests still pinned to it (<see cref="SignatureRequestRecord.ESignProviderAccountId"/>), with its token encrypted
+	/// with the department key (IEncryptionService.EncryptForDepartment). Department users never see tokens or get platform logins.
 	/// </summary>
 	[Table("ESignProviderAccounts")]
 	public class ESignProviderAccount : IEntity

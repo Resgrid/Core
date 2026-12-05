@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Conditions marines</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Conditions marines</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Accueil</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Données marines actuelles de la NOAA pour chaque station : température de l'eau, vagues et vent mesurés par une bouée, marées et prévision pour la zone de déferlement du Service météorologique national avec son risque de courants d'arrachement. Eaux des États-Unis uniquement.</value>
+  </data>
+  <data name="NoSources" xml:space="preserve">
+    <value>Aucune station n'a encore de sources de données marines.</value>
+  </data>
+  <data name="SetUpSources" xml:space="preserve">
+    <value>Configurer les sources</value>
+  </data>
+  <data name="RipCurrentRisk" xml:space="preserve">
+    <value>Risque de courants d'arrachement</value>
+  </data>
+  <data name="Risk.low" xml:space="preserve">
+    <value>Faible</value>
+  </data>
+  <data name="Risk.moderate" xml:space="preserve">
+    <value>Modéré</value>
+  </data>
+  <data name="Risk.high" xml:space="preserve">
+    <value>Élevé</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Maintenant</value>
+  </data>
+  <data name="WaterTemperature" xml:space="preserve">
+    <value>Température de l'eau</value>
+  </data>
+  <data name="FromBuoy" xml:space="preserve">
+    <value>(bouée)</value>
+  </data>
+  <data name="FromTideStation" xml:space="preserve">
+    <value>(station marégraphique)</value>
+  </data>
+  <data name="Waves" xml:space="preserve">
+    <value>Vagues (au large)</value>
+  </data>
+  <data name="PeriodSeconds" xml:space="preserve">
+    <value>période de {0:0} s</value>
+  </data>
+  <data name="FromDirection" xml:space="preserve">
+    <value>du {0}</value>
+  </data>
+  <data name="Wind" xml:space="preserve">
+    <value>Vent</value>
+  </data>
+  <data name="Gusts" xml:space="preserve">
+    <value>rafales à {0:0} kn</value>
+  </data>
+  <data name="AirTemperature" xml:space="preserve">
+    <value>Température de l'air</value>
+  </data>
+  <data name="BuoyObserved" xml:space="preserve">
+    <value>Bouée {0}, observation : {1}.</value>
+  </data>
+  <data name="WaterObserved" xml:space="preserve">
+    <value>Station marégraphique {0}, observation : {1}.</value>
+  </data>
+  <data name="NoBuoy" xml:space="preserve">
+    <value>Aucune bouée n'est définie pour cette station.</value>
+  </data>
+  <data name="Tides" xml:space="preserve">
+    <value>Marées</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>Marée haute</value>
+  </data>
+  <data name="Low" xml:space="preserve">
+    <value>Marée basse</value>
+  </data>
+  <data name="TidesSource" xml:space="preserve">
+    <value>Prédictions pour la station {0} (MLLW).</value>
+  </data>
+  <data name="NoTideStation" xml:space="preserve">
+    <value>Aucune station marégraphique n'est définie pour cette station.</value>
+  </data>
+  <data name="SurfZoneForecast" xml:space="preserve">
+    <value>Prévision pour la zone de déferlement</value>
+  </data>
+  <data name="Issued" xml:space="preserve">
+    <value>émise par le NWS {0} {1}</value>
+  </data>
+  <data name="NoSurfZone" xml:space="preserve">
+    <value>Aucune zone de déferlement n'est définie pour cette station.</value>
+  </data>
+  <data name="Problem.not-found" xml:space="preserve">
+    <value>La NOAA ne connaît pas cet identifiant de station. Vérifiez-le dans Sources.</value>
+  </data>
+  <data name="Problem.stale" xml:space="preserve">
+    <value>Les données ne sont pas à jour.</value>
+  </data>
+  <data name="Problem.unavailable" xml:space="preserve">
+    <value>Les données de la NOAA n'ont pas pu être chargées pour le moment.</value>
+  </data>
+  <data name="Problem.none-issued" xml:space="preserve">
+    <value>Aucune prévision n'est en vigueur pour le moment.</value>
+  </data>
+  <data name="Problem.zone-not-in-forecast" xml:space="preserve">
+    <value>La prévision ne couvre pas cette zone. Vérifiez-la dans Sources.</value>
+  </data>
+  <data name="Problem.buoy.not-found" xml:space="preserve">
+    <value>La NOAA ne connaît pas l'identifiant de la station de bouée. Vérifiez-le dans Sources.</value>
+  </data>
+  <data name="Problem.buoy.stale" xml:space="preserve">
+    <value>La bouée n'a transmis aucune donnée au cours des six dernières heures.</value>
+  </data>
+  <data name="Problem.buoy.unavailable" xml:space="preserve">
+    <value>Les données de la bouée n'ont pas pu être chargées depuis la NOAA pour le moment.</value>
+  </data>
+  <data name="Problem.tides.not-found" xml:space="preserve">
+    <value>La station marégraphique n'a aucune prédiction de marée. Vérifiez-la dans Sources.</value>
+  </data>
+  <data name="Problem.tides.stale" xml:space="preserve">
+    <value>La NOAA n'a renvoyé aucune prédiction de marée à venir.</value>
+  </data>
+  <data name="Problem.tides.unavailable" xml:space="preserve">
+    <value>Les prédictions de marée n'ont pas pu être chargées depuis la NOAA pour le moment.</value>
+  </data>
+  <data name="Problem.surf.none-issued" xml:space="preserve">
+    <value>Le bureau de prévision n'a aucune prévision pour la zone de déferlement en vigueur pour le moment. De nombreux bureaux ne l'émettent qu'en saison.</value>
+  </data>
+  <data name="Problem.surf.zone-not-in-forecast" xml:space="preserve">
+    <value>La prévision actuelle pour la zone de déferlement ne couvre pas cette zone. Vérifiez-la dans Sources.</value>
+  </data>
+  <data name="Problem.surf.unavailable" xml:space="preserve">
+    <value>La prévision pour la zone de déferlement n'a pas pu être chargée depuis le Service météorologique national pour le moment.</value>
+  </data>
+  <data name="Attribution" xml:space="preserve">
+    <value>Données : NOAA National Data Buoy Center, NOAA Tides and Currents (CO-OPS) et le Service météorologique national. Les relevés sont actualisés environ toutes les 10 minutes. Vérifiez les conditions sur la plage avant d'agir en conséquence.</value>
+  </data>
+  <data name="SourcesTitle" xml:space="preserve">
+    <value>Sources de données marines</value>
+  </data>
+  <data name="SourcesIntro" xml:space="preserve">
+    <value>Choisissez les sources NOAA de chaque station. Laissez la ligne vide pour une station sans données marines. Suggérer liste les stations NOAA les plus proches de la position de la station sur la carte.</value>
+  </data>
+  <data name="SourcesHelpBuoy" xml:space="preserve">
+    <value>Station de bouée : une bouée ou station côtière du NDBC (cinq caractères, par exemple 46025) pour la température de l'eau, les vagues, le vent et la température de l'air.</value>
+  </data>
+  <data name="SourcesHelpTide" xml:space="preserve">
+    <value>Station marégraphique : une station CO-OPS de la NOAA (sept lettres ou chiffres, par exemple 9410840) pour les marées hautes et basses, et pour la température de l'eau en l'absence de bouée.</value>
+  </data>
+  <data name="SourcesHelpSurf" xml:space="preserve">
+    <value>Zone de déferlement : le bureau de prévision du Service météorologique national (trois lettres, par exemple LOX) et la zone de sa prévision pour la zone de déferlement (par exemple CAZ364) pour le risque de courants d'arrachement et la hauteur des vagues au bord.</value>
+  </data>
+  <data name="NoStations" xml:space="preserve">
+    <value>Ce département n'a encore aucune station. Ajoutez d'abord des stations dans Groupes.</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Station</value>
+  </data>
+  <data name="BuoyStation" xml:space="preserve">
+    <value>Station de bouée</value>
+  </data>
+  <data name="TideStation" xml:space="preserve">
+    <value>Station marégraphique</value>
+  </data>
+  <data name="ForecastOffice" xml:space="preserve">
+    <value>Bureau de prévision</value>
+  </data>
+  <data name="SurfZone" xml:space="preserve">
+    <value>Zone de déferlement</value>
+  </data>
+  <data name="Suggest" xml:space="preserve">
+    <value>Suggérer</value>
+  </data>
+  <data name="NoCoordinates" xml:space="preserve">
+    <value>Définissez l'emplacement de la station pour obtenir des suggestions.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="SourcesSaved" xml:space="preserve">
+    <value>Sources de données marines enregistrées.</value>
+  </data>
+  <data name="SuggestLoading" xml:space="preserve">
+    <value>Recherche des stations NOAA à proximité...</value>
+  </data>
+  <data name="SuggestFailed" xml:space="preserve">
+    <value>Les suggestions n'ont pas pu être chargées.</value>
+  </data>
+  <data name="SuggestIncomplete" xml:space="preserve">
+    <value>Certaines requêtes NOAA n'ont pas répondu. Réessayez plus tard.</value>
+  </data>
+  <data name="NearestBuoys" xml:space="preserve">
+    <value>Bouées les plus proches :</value>
+  </data>
+  <data name="NearestTideStations" xml:space="preserve">
+    <value>Stations marégraphiques les plus proches :</value>
+  </data>
+  <data name="SurfZonesOf" xml:space="preserve">
+    <value>Zones de déferlement du bureau de prévision {0} :</value>
+  </data>
+  <data name="NoSurfForecastOut" xml:space="preserve">
+    <value>Ce bureau n'a aucune prévision pour la zone de déferlement en vigueur pour le moment, ses zones ne peuvent donc pas être listées. Saisissez la zone vous-même ou réessayez en saison.</value>
+  </data>
+  <data name="NoneNearby" xml:space="preserve">
+    <value>Aucune dans un rayon de 150 km.</value>
+  </data>
+  <data name="Use" xml:space="preserve">
+    <value>Utiliser</value>
+  </data>
+  <data name="Error.unknown-station" xml:space="preserve">
+    <value>Cette station ne fait pas partie des stations de ce département.</value>
+  </data>
+  <data name="Error.buoy" xml:space="preserve">
+    <value>L'identifiant d'une station de bouée comporte cinq lettres ou chiffres (par exemple 46025).</value>
+  </data>
+  <data name="Error.tide" xml:space="preserve">
+    <value>L'identifiant d'une station marégraphique comporte sept lettres ou chiffres (par exemple 9410840).</value>
+  </data>
+  <data name="Error.office" xml:space="preserve">
+    <value>Un bureau de prévision s'indique par trois lettres (par exemple LOX).</value>
+  </data>
+  <data name="Error.zone" xml:space="preserve">
+    <value>Une zone de déferlement s'indique par deux lettres, Z et trois chiffres (par exemple CAZ364).</value>
+  </data>
+  <data name="Error.surf" xml:space="preserve">
+    <value>Une prévision pour la zone de déferlement nécessite à la fois le bureau de prévision et la zone.</value>
+  </data>
+  <data name="FillHint" xml:space="preserve">
+    <value>Ce formulaire peut être prérempli avec les relevés NOAA de la station : température de l'eau, température de l'air et vent.</value>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Remplir avec les données marines</value>
+  </data>
+  <data name="FillDone" xml:space="preserve">
+    <value>{0} champs vides remplis avec les relevés de {1} ({2}). Vérifiez-les avant d'enregistrer.</value>
+  </data>
+  <data name="FillNothing" xml:space="preserve">
+    <value>Il n'y a aucun relevé actuel pour cette station, ou les champs ont déjà des valeurs.</value>
+  </data>
+  <data name="FillNeedStation" xml:space="preserve">
+    <value>Choisissez d'abord la plage ou la station.</value>
+  </data>
+  <data name="FillFailed" xml:space="preserve">
+    <value>Les données marines n'ont pas pu être chargées.</value>
+  </data>
+</root>

@@ -35,6 +35,8 @@ namespace Resgrid.Providers.PdfProvider.ESign
 			public static string GetEnvelope(string id) => "api/v2/envelope/" + Uri.EscapeDataString(id);
 			public static string DownloadItem(string itemId) => "api/v2/envelope/item/" + Uri.EscapeDataString(itemId) + "/download?version=signed";
 			public static string AuditLog(string id) => "api/v2/envelope/" + Uri.EscapeDataString(id) + "/audit-log";
+			/// <summary>The cheapest token-scoped read (one envelope of the token's team), used as the token health probe.</summary>
+			public const string FindOneEnvelope = "api/v2/envelope?perPage=1";
 			public static string EmbedSign(string token) => "embed/sign/" + Uri.EscapeDataString(token);
 		}
 
@@ -203,6 +205,33 @@ namespace Resgrid.Providers.PdfProvider.ESign
 			catch (InvalidOperationException)
 			{
 				return false;
+			}
+		}
+
+		public async Task<bool?> CheckTokenAsync(string apiToken, CancellationToken cancellationToken = default)
+		{
+			if (!IsAvailable || string.IsNullOrWhiteSpace(apiToken))
+				return null;
+
+			using var request = Request(HttpMethod.Get, Paths.FindOneEnvelope, apiToken);
+			using var timeout = Deadline(cancellationToken);
+			try
+			{
+				using var response = await _http.SendAsync(request, timeout.Token);
+				if (response.IsSuccessStatusCode)
+					return true;
+				if (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden)
+					return false;
+				return null;
+			}
+			catch (HttpRequestException)
+			{
+				return null;
+			}
+			catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+			{
+				// The per-call deadline, not the caller: the platform did not answer in time.
+				return null;
 			}
 		}
 

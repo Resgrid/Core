@@ -2366,4 +2366,418 @@
     <value>Καμία υπογραφή συνεργάτη</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="UslaTitle" xml:space="preserve">
+    <value>Ετήσια στατιστικά USLA</value>
+  </data>
+  <data name="UslaIntro" xml:space="preserve">
+    <value>Σύνολα των οριστικοποιημένων ημερήσιων αρχείων δραστηριότητας πύργων και ακτών του έτους, στις κατηγορίες των εθνικών στατιστικών διάσωσης της United States Lifesaving Association. Καταχωρίστε τα στο σύστημα αναφορών της USLA ή στείλτε τα στο παράρτημά σας.</value>
+  </data>
+  <data name="UslaYear" xml:space="preserve">
+    <value>Έτος</value>
+  </data>
+  <data name="UslaShow" xml:space="preserve">
+    <value>Εμφάνιση</value>
+  </data>
+  <data name="UslaYearToDate" xml:space="preserve">
+    <value>Από την αρχή του έτους έως {0}</value>
+  </data>
+  <data name="UslaFullYear" xml:space="preserve">
+    <value>1 Ιανουαρίου έως 31 Δεκεμβρίου {0}</value>
+  </data>
+  <data name="UslaLogsCounted" xml:space="preserve">
+    <value>Καταμετρήθηκαν {0} ημερήσια αρχεία</value>
+  </data>
+  <data name="UslaCategory" xml:space="preserve">
+    <value>Κατηγορία USLA</value>
+  </data>
+  <data name="UslaFieldLabel" xml:space="preserve">
+    <value>Πεδίο</value>
+  </data>
+  <data name="UslaTotal" xml:space="preserve">
+    <value>Σύνολο</value>
+  </data>
+  <data name="UslaFromReports" xml:space="preserve">
+    <value>Μεμονωμένες αναφορές</value>
+  </data>
+  <data name="UslaFromReportsHelp" xml:space="preserve">
+    <value>Καταμετρώνται από τις αναφορές διάσωσης στο νερό, ιατρικής βοήθειας, αγνοουμένων και ευρεθέντων προσώπων, διάσωσης σκαφών και πνιγμών της ίδιας περιόδου. Χρησιμεύουν ως έλεγχος και δεν προστίθενται στα σύνολα· μια διαφορά συνήθως σημαίνει ότι λείπει μια αναφορά ή μια εγγραφή στο αρχείο.</value>
+  </data>
+  <data name="UslaByBeach" xml:space="preserve">
+    <value>Ανά ακτή / σταθμό</value>
+  </data>
+  <data name="UslaBeach" xml:space="preserve">
+    <value>Ακτή / σταθμός</value>
+  </data>
+  <data name="UslaDailyLogs" xml:space="preserve">
+    <value>Ημερήσια αρχεία που καταμετρήθηκαν</value>
+  </data>
+  <data name="UslaNoBeach" xml:space="preserve">
+    <value>(χωρίς ακτή)</value>
+  </data>
+  <data name="UslaNoDefinition" xml:space="preserve">
+    <value>Δεν έχει οριστεί ορισμός ημερήσιου αρχείου από το πακέτο Ναυαγοσωστικής κάλυψης και ασφάλειας στο νερό. Δημιουργήστε έναν από το πακέτο στους ορισμούς Records για να συλλέγετε τους αριθμούς.</value>
+  </data>
+  <data name="UslaDraftsExcluded" xml:space="preserve">
+    <value>{0} ημερήσια αρχεία αυτής της περιόδου δεν έχουν οριστικοποιηθεί και δεν καταμετρώνται.</value>
+  </data>
+  <data name="UslaGroupScoped" xml:space="preserve">
+    <value>Βλέπετε μόνο τους σταθμούς που καλύπτει ο ρόλος σας, οπότε τα σύνολα μπορεί να είναι ελλιπή.</value>
+  </data>
+  <data name="UslaTruncated" xml:space="preserve">
+    <value>Η αναφορά σταμάτησε μετά από {0} εγγραφές· ορισμένες εγγραφές δεν καταμετρήθηκαν.</value>
+  </data>
+  <data name="UslaMissingField" xml:space="preserve">
+    <value>Ο ορισμός {0} δεν έχει το πεδίο {1}, οπότε αυτή η κατηγορία δεν καταμετρά τίποτα από αυτόν.</value>
+  </data>
+  <data name="UslaMissingFieldVersions" xml:space="preserve">
+    <value>Ο ορισμός {0} δεν έχει το πεδίο {1} σε αυτές τις εκδόσεις: {2}. Τα αρχεία αυτών των εκδόσεων δεν καταμετρούν τίποτα για αυτή την κατηγορία.</value>
+  </data>
+  <data name="UslaMixedCurrencies" xml:space="preserve">
+    <value>Το {0} έχει ποσά σε περισσότερα από ένα νομίσματα ({1}). Κάθε νόμισμα αθροίζεται χωριστά· ποσά σε διαφορετικά νομίσματα δεν προστίθενται ποτέ.</value>
+  </data>
+  <data name="UslaNoCurrency" xml:space="preserve">
+    <value>χωρίς νόμισμα</value>
+  </data>
+  <data name="UslaNotes" xml:space="preserve">
+    <value>Σημειώσεις</value>
+  </data>
+  <data name="UslaScheduleUnavailable" xml:space="preserve">
+    <value>Τα ετήσια στατιστικά USLA δεν μπορούν να προγραμματιστούν: το Records είναι απενεργοποιημένο, η υπηρεσία δεν έχει ορισμό ημερήσιου αρχείου ναυαγοσωστών, ή δεν μπορείτε να εκτελείτε και να εξάγετε αναφορές Records. Επιλέξτε άλλη αναφορά ή επιστρέψτε και απενεργοποιήστε αυτόν τον προγραμματισμό.</value>
+  </data>
+  <data name="UslaFooter" xml:space="preserve">
+    <value>Τα σύνολα προέρχονται από τα οριστικοποιημένα ημερήσια αρχεία δραστηριότητας πύργων και ακτών της περιόδου. Οι μεμονωμένες αναφορές καταμετρώνται χωριστά ως έλεγχος και δεν προστίθενται στα σύνολα. Το Resgrid δεν υποβάλλει αυτά τα στοιχεία στην USLA: καταχωρίστε τα στο σύστημα αναφορών της USLA ή στείλτε τα στο παράρτημά σας.</value>
+  </data>
+  <data name="UslaScheduleHint" xml:space="preserve">
+    <value>Για να τα λαμβάνετε με e-mail, προσθέστε τα ετήσια στατιστικά USLA ως προγραμματισμένη αναφορά στο προφίλ σας· μια αποστολή τον Ιανουάριο καλύπτει το έτος που μόλις έληξε.</value>
+  </data>
+  <data name="UslaBuiltInReports" xml:space="preserve">
+    <value>Ενσωματωμένες αναφορές</value>
+  </data>
+  <data name="UslaIndexHint" xml:space="preserve">
+    <value>Τα ετήσια στατιστικά στις κατηγορίες της USLA από τα ημερήσια αρχεία των ναυαγοσωστών σας, με έλεγχο έναντι των μεμονωμένων αναφορών.</value>
+  </data>
+  <data name="BeachMissingField" xml:space="preserve">
+    <value>Ο ορισμός {0} δεν έχει το πεδίο {1}, οπότε αυτή η αναφορά δεν διαβάζει τίποτα από αυτόν.</value>
+  </data>
+  <data name="BeachCsvNotes" xml:space="preserve">
+    <value>Σημειώσεις</value>
+  </data>
+  <data name="BeachPreviousTruncated" xml:space="preserve">
+    <value>Οι ίδιες ημερομηνίες ένα χρόνο νωρίτερα σταμάτησαν μετά από {0} εγγραφές, οπότε τα στοιχεία του προηγούμενου έτους είναι ελλιπή και δεν εμφανίζεται μεταβολή.</value>
+  </data>
+  <data name="BeachBeachesOmitted" xml:space="preserve">
+    <value>{0} ακόμη παραλίες περιλαμβάνονται στα σύνολα αλλά όχι στη λίστα ανά παραλία, η οποία δείχνει τις πρώτες {1}.</value>
+  </data>
+  <data name="BeachTrendDay" xml:space="preserve">
+    <value>Ανά ημέρα</value>
+  </data>
+  <data name="BeachTrendWeek" xml:space="preserve">
+    <value>Ανά εβδομάδα</value>
+  </data>
+  <data name="BeachTrendMonth" xml:space="preserve">
+    <value>Ανά μήνα</value>
+  </data>
+  <data name="BeachRescueCause" xml:space="preserve">
+    <value>Αιτία</value>
+  </data>
+  <data name="BeachRescueActivity" xml:space="preserve">
+    <value>Δραστηριότητα πριν από τη διάσωση</value>
+  </data>
+  <data name="BeachRescueFlag" xml:space="preserve">
+    <value>Υψωμένη σημαία</value>
+  </data>
+  <data name="BeachRescueAttendance" xml:space="preserve">
+    <value>Προσέλευση εκείνη την ώρα</value>
+  </data>
+  <data name="BeachRescueRecognized" xml:space="preserve">
+    <value>Τρόπος εντοπισμού</value>
+  </data>
+  <data name="BeachRescueMethod" xml:space="preserve">
+    <value>Μέθοδος διάσωσης</value>
+  </data>
+  <data name="BeachLogs" xml:space="preserve">
+    <value>Αρχεία</value>
+  </data>
+  <data name="BeachDays" xml:space="preserve">
+    <value>Ημέρες</value>
+  </data>
+  <data name="BeachAttendance" xml:space="preserve">
+    <value>Προσέλευση</value>
+  </data>
+  <data name="BeachRescues" xml:space="preserve">
+    <value>Διασώσεις</value>
+  </data>
+  <data name="BeachPreventiveActions" xml:space="preserve">
+    <value>Προληπτικές ενέργειες</value>
+  </data>
+  <data name="BeachMedicalAids" xml:space="preserve">
+    <value>Ιατρική βοήθεια</value>
+  </data>
+  <data name="BeachDrownings" xml:space="preserve">
+    <value>Πνιγμοί</value>
+  </data>
+  <data name="BeachRescuesPer100k" xml:space="preserve">
+    <value>Διασώσεις ανά 100.000</value>
+  </data>
+  <data name="BeachPreventivePer100k" xml:space="preserve">
+    <value>Προληπτικές ενέργειες ανά 100.000</value>
+  </data>
+  <data name="BeachTitle" xml:space="preserve">
+    <value>Προσέλευση και δραστηριότητα στις ακτές</value>
+  </data>
+  <data name="BeachAllBeaches" xml:space="preserve">
+    <value>Όλες οι ακτές</value>
+  </data>
+  <data name="BeachSummary" xml:space="preserve">
+    <value>Σύνοψη</value>
+  </data>
+  <data name="BeachMeasure" xml:space="preserve">
+    <value>Δείκτης</value>
+  </data>
+  <data name="BeachValue" xml:space="preserve">
+    <value>Τιμή</value>
+  </data>
+  <data name="BeachAveragePerDay" xml:space="preserve">
+    <value>Μέση προσέλευση ανά ημέρα</value>
+  </data>
+  <data name="BeachPeakDay" xml:space="preserve">
+    <value>Πιο πολυσύχναστη ημέρα</value>
+  </data>
+  <data name="BeachPeakHour" xml:space="preserve">
+    <value>Πιο πολυσύχναστη ώρα</value>
+  </data>
+  <data name="BeachLostFound" xml:space="preserve">
+    <value>Αγνοούμενα και ευρεθέντα πρόσωπα</value>
+  </data>
+  <data name="BeachEnforcement" xml:space="preserve">
+    <value>Ενέργειες επιβολής κανονισμών</value>
+  </data>
+  <data name="BeachMedicalPer100k" xml:space="preserve">
+    <value>Ιατρική βοήθεια ανά 100.000</value>
+  </data>
+  <data name="BeachPreventivePerRescue" xml:space="preserve">
+    <value>Προληπτικές ενέργειες ανά διάσωση</value>
+  </data>
+  <data name="BeachRescueReports" xml:space="preserve">
+    <value>Αναφορές διάσωσης στο νερό</value>
+  </data>
+  <data name="BeachPersonsRescued" xml:space="preserve">
+    <value>Άτομα που διασώθηκαν (αναφορές)</value>
+  </data>
+  <data name="BeachByBeach" xml:space="preserve">
+    <value>Ανά ακτή</value>
+  </data>
+  <data name="BeachPeakAttendance" xml:space="preserve">
+    <value>Προσέλευση την πιο πολυσύχναστη ημέρα</value>
+  </data>
+  <data name="BeachPeriodStart" xml:space="preserve">
+    <value>Αρχή περιόδου</value>
+  </data>
+  <data name="BeachPeriodEnd" xml:space="preserve">
+    <value>Τέλος περιόδου</value>
+  </data>
+  <data name="BeachByWeekday" xml:space="preserve">
+    <value>Ανά ημέρα της εβδομάδας</value>
+  </data>
+  <data name="BeachWeekday" xml:space="preserve">
+    <value>Ημέρα της εβδομάδας</value>
+  </data>
+  <data name="BeachByHour" xml:space="preserve">
+    <value>Ανά ώρα της ημέρας</value>
+  </data>
+  <data name="BeachHour" xml:space="preserve">
+    <value>Ώρα</value>
+  </data>
+  <data name="BeachCounts" xml:space="preserve">
+    <value>Καταμετρήσεις λουομένων</value>
+  </data>
+  <data name="BeachAvgOnBeach" xml:space="preserve">
+    <value>Μέσος αριθμός στην ακτή</value>
+  </data>
+  <data name="BeachAvgInWater" xml:space="preserve">
+    <value>Μέσος αριθμός στο νερό</value>
+  </data>
+  <data name="BeachByFlag" xml:space="preserve">
+    <value>Ανά υψωμένη σημαία</value>
+  </data>
+  <data name="BeachFlag" xml:space="preserve">
+    <value>Σημαία</value>
+  </data>
+  <data name="BeachNotRecorded" xml:space="preserve">
+    <value>Δεν καταγράφηκε</value>
+  </data>
+  <data name="BeachByHazard" xml:space="preserve">
+    <value>Ανά καταγεγραμμένο κίνδυνο</value>
+  </data>
+  <data name="BeachHazard" xml:space="preserve">
+    <value>Κίνδυνος</value>
+  </data>
+  <data name="BeachRescueBreakdown" xml:space="preserve">
+    <value>Αναφορές διάσωσης στο νερό</value>
+  </data>
+  <data name="BeachBreakdown" xml:space="preserve">
+    <value>Ανάλυση</value>
+  </data>
+  <data name="BeachReports" xml:space="preserve">
+    <value>Αναφορές</value>
+  </data>
+  <data name="BeachPersons" xml:space="preserve">
+    <value>Άτομα</value>
+  </data>
+  <data name="BeachShare" xml:space="preserve">
+    <value>Ποσοστό (%)</value>
+  </data>
+  <data name="BeachPer100k" xml:space="preserve">
+    <value>ανά 100.000 λουόμενους</value>
+  </data>
+  <data name="BeachAverageDetail" xml:space="preserve">
+    <value>κατά μέσο όρο {0} την ημέρα</value>
+  </data>
+  <data name="BeachPeopleDetail" xml:space="preserve">
+    <value>κατά μέσο όρο {0} άτομα</value>
+  </data>
+  <data name="BeachPeriod" xml:space="preserve">
+    <value>Περίοδος</value>
+  </data>
+  <data name="BeachNoRescueReports" xml:space="preserve">
+    <value>Δεν υπάρχουν οριστικοποιημένες αναφορές διάσωσης στο νερό σε αυτή την περίοδο.</value>
+  </data>
+  <data name="BeachRescueReportsSummary" xml:space="preserve">
+    <value>Αναφορές: {0}, άτομα που διασώθηκαν: {1}.</value>
+  </data>
+  <data name="BeachFooter" xml:space="preserve">
+    <value>Η προσέλευση και η δραστηριότητα προέρχονται από τα οριστικοποιημένα ημερήσια αρχεία δραστηριότητας πύργων και ακτών της περιόδου· τα ωριαία στοιχεία είναι οι καταμετρήσεις λουομένων που έκαναν οι ναυαγοσώστες. Οι αναλύσεις των διασώσεων στο νερό προέρχονται από τις οριστικοποιημένες αναφορές διάσωσης στο νερό. Μόνο αριθμοί: χωρίς ονόματα ή αφηγήσεις.</value>
+  </data>
+  <data name="BeachDaysLogged" xml:space="preserve">
+    <value>Καταγεγραμμένες ημέρες</value>
+  </data>
+  <data name="BeachFrom" xml:space="preserve">
+    <value>Από</value>
+  </data>
+  <data name="BeachTo" xml:space="preserve">
+    <value>Έως</value>
+  </data>
+  <data name="BeachShow" xml:space="preserve">
+    <value>Εμφάνιση</value>
+  </data>
+  <data name="BeachHeat" xml:space="preserve">
+    <value>Άτομα που καταμετρήθηκαν ανά ημέρα της εβδομάδας και ώρα (μέσος όρος)</value>
+  </data>
+  <data name="BeachIndexHint" xml:space="preserve">
+    <value>Προσέλευση, διασώσεις και προληπτικές ενέργειες ανά ακτή, στον χρόνο, ανά ώρα και σε σχέση με σημαίες και κινδύνους, από τα ημερήσια αρχεία των ναυαγοσωστών σας και τις αναφορές διάσωσης στο νερό.</value>
+  </data>
+  <data name="BeachIntro" xml:space="preserve">
+    <value>Προσέλευση, διασώσεις, προληπτικές ενέργειες και ιατρική βοήθεια από τα οριστικοποιημένα ημερήσια αρχεία δραστηριότητας πύργων και ακτών, με τις ωριαίες καταμετρήσεις λουομένων, τις σημαίες και τους κινδύνους που καταγράφηκαν, και τις αναφορές διάσωσης στο νερό αναλυμένες ανά αιτία, δραστηριότητα και συνθήκες. Η προσέλευση είναι όσα άτομα μέτρησαν ή εκτίμησαν οι ναυαγοσώστες.</value>
+  </data>
+  <data name="BeachNoConditions" xml:space="preserve">
+    <value>Κανένα αρχείο αυτής της περιόδου δεν το καταγράφει.</value>
+  </data>
+  <data name="BeachNoData" xml:space="preserve">
+    <value>Δεν υπάρχουν οριστικοποιημένα ημερήσια αρχεία σε αυτή την περίοδο.</value>
+  </data>
+  <data name="BeachNoHourly" xml:space="preserve">
+    <value>Δεν υπάρχουν καταμετρήσεις λουομένων ή αναφορές διάσωσης στο νερό με ώρα σε αυτή την περίοδο.</value>
+  </data>
+  <data name="BeachPeakBeachDetail" xml:space="preserve">
+    <value>πιο πολυσύχναστη ακτή: {0} στις {1} ({2})</value>
+  </data>
+  <data name="BeachPerRescueDetail" xml:space="preserve">
+    <value>{0} ανά διάσωση</value>
+  </data>
+  <data name="BeachPeriodInvalid" xml:space="preserve">
+    <value>Επιλέξτε περίοδο έως {0} ημερών που λήγει σήμερα ή νωρίτερα, με την αρχή πριν από το τέλος.</value>
+  </data>
+  <data name="BeachStationInvalid" xml:space="preserve">
+    <value>Η παραλία που ζητήθηκε δεν είναι σταθμός του τμήματος. Επιλέξτε μια παραλία από τη λίστα.</value>
+  </data>
+  <data name="BeachRatesHelp" xml:space="preserve">
+    <value>Οι δείκτες είναι ανά 100.000 λουόμενους, το μέτρο που χρησιμοποιεί η USLA για να συγκρίνει τις ακτές. Οι διασώσεις, οι προληπτικές ενέργειες, η ιατρική βοήθεια και οι πνιγμοί εδώ είναι οι καταμετρήσεις των ημερήσιων αρχείων.</value>
+  </data>
+  <data name="BeachRescueReportsHelp" xml:space="preserve">
+    <value>Αυτές οι αναλύσεις καταμετρούν τις οριστικοποιημένες αναφορές διάσωσης στο νερό, χωριστά από τα σύνολα των ημερήσιων αρχείων παραπάνω.</value>
+  </data>
+  <data name="BeachDrowningsDetail" xml:space="preserve">
+    <value>{0} σε φυλασσόμενη ζώνη · {1} σε αφύλακτη</value>
+  </data>
+  <data name="BeachDrowningsGuarded" xml:space="preserve">
+    <value>Πνιγμοί σε φυλασσόμενη ζώνη</value>
+  </data>
+  <data name="BeachDrowningsUnguarded" xml:space="preserve">
+    <value>Πνιγμοί σε αφύλακτη ζώνη</value>
+  </data>
+  <data name="BeachTimeToWater" xml:space="preserve">
+    <value>Χρόνος από την κλήση έως το νερό</value>
+  </data>
+  <data name="BeachTimeMedian" xml:space="preserve">
+    <value>Διάμεσος χρόνος έως το νερό</value>
+  </data>
+  <data name="BeachTime90" xml:space="preserve">
+    <value>Χρόνος έως το νερό, 90ό εκατοστημόριο</value>
+  </data>
+  <data name="BeachTimeMedianShort" xml:space="preserve">
+    <value>Διάμεσος</value>
+  </data>
+  <data name="BeachTime90Short" xml:space="preserve">
+    <value>90ό εκατοστημόριο</value>
+  </data>
+  <data name="BeachTimeCalls" xml:space="preserve">
+    <value>Κλήσεις με μέτρηση χρόνου</value>
+  </data>
+  <data name="BeachTimeMedianSeconds" xml:space="preserve">
+    <value>Διάμεσος χρόνος έως το νερό (δευτερόλεπτα)</value>
+  </data>
+  <data name="BeachTime90Seconds" xml:space="preserve">
+    <value>Χρόνος έως το νερό, 90ό εκατοστημόριο (δευτερόλεπτα)</value>
+  </data>
+  <data name="BeachTimeNone" xml:space="preserve">
+    <value>Καμία αναφορά διάσωσης στο νερό αυτής της περιόδου δεν συνδέεται με κλήση με κατάσταση «Στο νερό» ή «Επί τόπου», επομένως δεν υπάρχουν χρόνοι.</value>
+  </data>
+  <data name="BeachTimeLeftOut" xml:space="preserve">
+    <value>Χωρίς μέτρηση:</value>
+  </data>
+  <data name="BeachTimeHelp" xml:space="preserve">
+    <value>Από τη διασπορά της κλήσης (ή την καταχώρισή της, αν έγινε αργότερα) έως την πρώτη κατάσταση «Στο νερό» ή «Επί τόπου» μιας μονάδας ή ναυαγοσώστη στην κλήση. Μετρώνται μόνο οι αναφορές διάσωσης στο νερό που συνδέονται με κλήση· μια κλήση με πολλές αναφορές μετράται μία φορά.</value>
+  </data>
+  <data name="BeachTimeNoCall" xml:space="preserve">
+    <value>Αναφορές χωρίς συνδεδεμένη κλήση</value>
+  </data>
+  <data name="BeachTimeNoStatus" xml:space="preserve">
+    <value>Κλήσεις χωρίς κατάσταση «Στο νερό» ή «Επί τόπου»</value>
+  </data>
+  <data name="BeachTimeBeforeCall" xml:space="preserve">
+    <value>Κλήσεις όπου ένας ναυαγοσώστης ήταν στο νερό πριν από την έναρξη της κλήσης</value>
+  </data>
+  <data name="BeachTimeOverLimit" xml:space="preserve">
+    <value>Κλήσεις με πάνω από δύο ώρες έως το νερό</value>
+  </data>
+  <data name="BeachTimeNotRead" xml:space="preserve">
+    <value>Κλήσεις που δεν διαβάστηκαν (διαγραμμένες, μη ορατές σε εσάς ή πέρα από το όριο των 2.000)</value>
+  </data>
+  <data name="BeachYearOverYear" xml:space="preserve">
+    <value>Σύγκριση με ένα έτος νωρίτερα</value>
+  </data>
+  <data name="BeachYearHelp" xml:space="preserve">
+    <value>Οι ίδιες ημερομηνίες ένα έτος νωρίτερα, με τον ίδιο τρόπο ανάγνωσης. Εμφανίζεται για περιόδους έως 366 ημερών.</value>
+  </data>
+  <data name="BeachYearTooLong" xml:space="preserve">
+    <value>Επιλέξτε περίοδο έως 366 ημερών για να τη συγκρίνετε με τις ίδιες ημερομηνίες ένα έτος νωρίτερα.</value>
+  </data>
+  <data name="BeachYearNoData" xml:space="preserve">
+    <value>Δεν καταγράφηκε τίποτα για τις ίδιες ημερομηνίες ένα έτος νωρίτερα.</value>
+  </data>
+  <data name="BeachThisPeriod" xml:space="preserve">
+    <value>Αυτή η περίοδος</value>
+  </data>
+  <data name="BeachYearEarlier" xml:space="preserve">
+    <value>Ένα έτος νωρίτερα</value>
+  </data>
+  <data name="BeachChange" xml:space="preserve">
+    <value>Μεταβολή</value>
+  </data>
+  <data name="BeachChangeNew" xml:space="preserve">
+    <value>νέο</value>
+  </data>
+  <data name="BeachSeconds" xml:space="preserve">
+    <value>δευτερόλεπτα</value>
+  </data>
 </root>

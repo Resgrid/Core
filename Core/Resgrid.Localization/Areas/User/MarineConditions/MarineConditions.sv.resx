@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Marina förhållanden</value>
+  </data>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Marina förhållanden</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Hem</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Källor</value>
+  </data>
+  <data name="IndexIntro" xml:space="preserve">
+    <value>Aktuella marina data från NOAA för varje station: vattentemperatur, vågor och vind från en boj, tidvatten samt National Weather Services prognos för bränningszonen med risken för ripströmmar. Endast vatten i USA.</value>
+  </data>
+  <data name="NoSources" xml:space="preserve">
+    <value>Ingen station har källor för marina data ännu.</value>
+  </data>
+  <data name="SetUpSources" xml:space="preserve">
+    <value>Konfigurera källor</value>
+  </data>
+  <data name="RipCurrentRisk" xml:space="preserve">
+    <value>Risk för ripströmmar</value>
+  </data>
+  <data name="Risk.low" xml:space="preserve">
+    <value>Låg</value>
+  </data>
+  <data name="Risk.moderate" xml:space="preserve">
+    <value>Måttlig</value>
+  </data>
+  <data name="Risk.high" xml:space="preserve">
+    <value>Hög</value>
+  </data>
+  <data name="Now" xml:space="preserve">
+    <value>Nu</value>
+  </data>
+  <data name="WaterTemperature" xml:space="preserve">
+    <value>Vattentemperatur</value>
+  </data>
+  <data name="FromBuoy" xml:space="preserve">
+    <value>(boj)</value>
+  </data>
+  <data name="FromTideStation" xml:space="preserve">
+    <value>(tidvattenstation)</value>
+  </data>
+  <data name="Waves" xml:space="preserve">
+    <value>Vågor (till havs)</value>
+  </data>
+  <data name="PeriodSeconds" xml:space="preserve">
+    <value>period {0:0} s</value>
+  </data>
+  <data name="FromDirection" xml:space="preserve">
+    <value>från {0}</value>
+  </data>
+  <data name="Wind" xml:space="preserve">
+    <value>Vind</value>
+  </data>
+  <data name="Gusts" xml:space="preserve">
+    <value>byar {0:0} kn</value>
+  </data>
+  <data name="AirTemperature" xml:space="preserve">
+    <value>Lufttemperatur</value>
+  </data>
+  <data name="BuoyObserved" xml:space="preserve">
+    <value>Boj {0}, observerad {1}.</value>
+  </data>
+  <data name="WaterObserved" xml:space="preserve">
+    <value>Tidvattenstation {0}, observerad {1}.</value>
+  </data>
+  <data name="NoBuoy" xml:space="preserve">
+    <value>Ingen boj är angiven för den här stationen.</value>
+  </data>
+  <data name="Tides" xml:space="preserve">
+    <value>Tidvatten</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>Högvatten</value>
+  </data>
+  <data name="Low" xml:space="preserve">
+    <value>Lågvatten</value>
+  </data>
+  <data name="TidesSource" xml:space="preserve">
+    <value>Prognoser för station {0} (MLLW).</value>
+  </data>
+  <data name="NoTideStation" xml:space="preserve">
+    <value>Ingen tidvattenstation är angiven för den här stationen.</value>
+  </data>
+  <data name="SurfZoneForecast" xml:space="preserve">
+    <value>Prognos för bränningszonen</value>
+  </data>
+  <data name="Issued" xml:space="preserve">
+    <value>utfärdad av NWS {0} {1}</value>
+  </data>
+  <data name="NoSurfZone" xml:space="preserve">
+    <value>Ingen bränningszon är angiven för den här stationen.</value>
+  </data>
+  <data name="Problem.not-found" xml:space="preserve">
+    <value>NOAA känner inte till det här stations-ID:t. Kontrollera det under Källor.</value>
+  </data>
+  <data name="Problem.stale" xml:space="preserve">
+    <value>Uppgifterna är inte aktuella.</value>
+  </data>
+  <data name="Problem.unavailable" xml:space="preserve">
+    <value>NOAA-data kunde inte läsas in just nu.</value>
+  </data>
+  <data name="Problem.none-issued" xml:space="preserve">
+    <value>Ingen prognos är utfärdad just nu.</value>
+  </data>
+  <data name="Problem.zone-not-in-forecast" xml:space="preserve">
+    <value>Prognosen täcker inte den här zonen. Kontrollera den under Källor.</value>
+  </data>
+  <data name="Problem.buoy.not-found" xml:space="preserve">
+    <value>NOAA känner inte till bojstationens ID. Kontrollera det under Källor.</value>
+  </data>
+  <data name="Problem.buoy.stale" xml:space="preserve">
+    <value>Bojen har inte rapporterat under de senaste sex timmarna.</value>
+  </data>
+  <data name="Problem.buoy.unavailable" xml:space="preserve">
+    <value>Bojdata kunde inte läsas in från NOAA just nu.</value>
+  </data>
+  <data name="Problem.tides.not-found" xml:space="preserve">
+    <value>Tidvattenstationen har inga tidvattenprognoser. Kontrollera den under Källor.</value>
+  </data>
+  <data name="Problem.tides.stale" xml:space="preserve">
+    <value>NOAA returnerade inga prognoser för kommande tidvatten.</value>
+  </data>
+  <data name="Problem.tides.unavailable" xml:space="preserve">
+    <value>Tidvattenprognoser kunde inte läsas in från NOAA just nu.</value>
+  </data>
+  <data name="Problem.surf.none-issued" xml:space="preserve">
+    <value>Prognoskontoret har ingen prognos för bränningszonen utfärdad just nu. Många kontor utfärdar den bara under säsongen.</value>
+  </data>
+  <data name="Problem.surf.zone-not-in-forecast" xml:space="preserve">
+    <value>Den aktuella prognosen för bränningszonen täcker inte den här zonen. Kontrollera den under Källor.</value>
+  </data>
+  <data name="Problem.surf.unavailable" xml:space="preserve">
+    <value>Prognosen för bränningszonen kunde inte läsas in från National Weather Service just nu.</value>
+  </data>
+  <data name="Attribution" xml:space="preserve">
+    <value>Data: NOAA National Data Buoy Center, NOAA Tides and Currents (CO-OPS) och National Weather Service. Mätningarna uppdateras ungefär var 10:e minut. Kontrollera förhållandena på stranden innan du agerar utifrån dem.</value>
+  </data>
+  <data name="SourcesTitle" xml:space="preserve">
+    <value>Källor för marina data</value>
+  </data>
+  <data name="SourcesIntro" xml:space="preserve">
+    <value>Välj NOAA-källor för varje station. Lämna raden tom för en station utan marina data. Föreslå listar de NOAA-stationer som ligger närmast stationens position på kartan.</value>
+  </data>
+  <data name="SourcesHelpBuoy" xml:space="preserve">
+    <value>Bojstation: en NDBC-boj eller kuststation (fem tecken, till exempel 46025) för vattentemperatur, vågor, vind och lufttemperatur.</value>
+  </data>
+  <data name="SourcesHelpTide" xml:space="preserve">
+    <value>Tidvattenstation: en NOAA CO-OPS-station (sju bokstäver eller siffror, till exempel 9410840) för hög- och lågvatten, och för vattentemperatur när det inte finns någon boj.</value>
+  </data>
+  <data name="SourcesHelpSurf" xml:space="preserve">
+    <value>Bränningszon: National Weather Services prognoskontor (tre bokstäver, till exempel LOX) och zonen i dess prognos för bränningszonen (till exempel CAZ364) för risk för ripströmmar och bränningens höjd.</value>
+  </data>
+  <data name="NoStations" xml:space="preserve">
+    <value>Avdelningen har inga stationer ännu. Lägg först till stationer under Grupper.</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Station</value>
+  </data>
+  <data name="BuoyStation" xml:space="preserve">
+    <value>Bojstation</value>
+  </data>
+  <data name="TideStation" xml:space="preserve">
+    <value>Tidvattenstation</value>
+  </data>
+  <data name="ForecastOffice" xml:space="preserve">
+    <value>Prognoskontor</value>
+  </data>
+  <data name="SurfZone" xml:space="preserve">
+    <value>Bränningszon</value>
+  </data>
+  <data name="Suggest" xml:space="preserve">
+    <value>Föreslå</value>
+  </data>
+  <data name="NoCoordinates" xml:space="preserve">
+    <value>Ange stationens position för att få förslag.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Spara</value>
+  </data>
+  <data name="SourcesSaved" xml:space="preserve">
+    <value>Källorna för marina data har sparats.</value>
+  </data>
+  <data name="SuggestLoading" xml:space="preserve">
+    <value>Söker efter närliggande NOAA-stationer...</value>
+  </data>
+  <data name="SuggestFailed" xml:space="preserve">
+    <value>Förslagen kunde inte läsas in.</value>
+  </data>
+  <data name="SuggestIncomplete" xml:space="preserve">
+    <value>Vissa NOAA-sökningar svarade inte. Försök igen senare.</value>
+  </data>
+  <data name="NearestBuoys" xml:space="preserve">
+    <value>Närmaste bojar:</value>
+  </data>
+  <data name="NearestTideStations" xml:space="preserve">
+    <value>Närmaste tidvattenstationer:</value>
+  </data>
+  <data name="SurfZonesOf" xml:space="preserve">
+    <value>Bränningszoner för prognoskontoret {0}:</value>
+  </data>
+  <data name="NoSurfForecastOut" xml:space="preserve">
+    <value>Kontoret har ingen prognos för bränningszonen utfärdad just nu, så dess zoner kan inte listas. Ange zonen själv eller försök igen under säsongen.</value>
+  </data>
+  <data name="NoneNearby" xml:space="preserve">
+    <value>Inga inom 150 km.</value>
+  </data>
+  <data name="Use" xml:space="preserve">
+    <value>Använd</value>
+  </data>
+  <data name="Error.unknown-station" xml:space="preserve">
+    <value>Stationen är inte en av avdelningens stationer.</value>
+  </data>
+  <data name="Error.buoy" xml:space="preserve">
+    <value>Ett bojstations-ID består av fem bokstäver eller siffror (till exempel 46025).</value>
+  </data>
+  <data name="Error.tide" xml:space="preserve">
+    <value>Ett tidvattenstations-ID består av sju bokstäver eller siffror (till exempel 9410840).</value>
+  </data>
+  <data name="Error.office" xml:space="preserve">
+    <value>Ett prognoskontor anges med tre bokstäver (till exempel LOX).</value>
+  </data>
+  <data name="Error.zone" xml:space="preserve">
+    <value>En bränningszon består av två bokstäver, Z och tre siffror (till exempel CAZ364).</value>
+  </data>
+  <data name="Error.surf" xml:space="preserve">
+    <value>En prognos för bränningszonen kräver både prognoskontor och zon.</value>
+  </data>
+  <data name="FillHint" xml:space="preserve">
+    <value>Formuläret kan förifyllas med stationens NOAA-mätningar: vattentemperatur, lufttemperatur och vind.</value>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Fyll i från marina data</value>
+  </data>
+  <data name="FillDone" xml:space="preserve">
+    <value>Fyllde i {0} tomma fält med mätningar från {1} ({2}). Kontrollera dem innan du sparar.</value>
+  </data>
+  <data name="FillNothing" xml:space="preserve">
+    <value>Det finns inga aktuella mätningar för den här stationen, eller så har fälten redan värden.</value>
+  </data>
+  <data name="FillNeedStation" xml:space="preserve">
+    <value>Välj stranden eller stationen först.</value>
+  </data>
+  <data name="FillFailed" xml:space="preserve">
+    <value>Marina data kunde inte läsas in.</value>
+  </data>
+</root>

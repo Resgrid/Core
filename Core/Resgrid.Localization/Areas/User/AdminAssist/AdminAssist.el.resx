@@ -8934,7 +8934,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Ανοίξτε το έγγραφο και επιλέξτε Παράδοση συσκευής στον υπογράφοντα ή ζητήστε υπογραφή μέσω συνδέσμου. Για συνδέσμους, ένας διαχειριστής προσθέτει το διακριτικό της ομάδας Documenso στις Ρυθμίσεις ηλεκτρονικής υπογραφής· οι σύνδεσμοι περιλαμβάνονται στο πρόσθετο του εγγράφου.</value>
+    <value>Ανοίξτε το έγγραφο και επιλέξτε Παράδοση συσκευής στον υπογράφοντα ή ζητήστε υπογραφή μέσω συνδέσμου. Οι σύνδεσμοι περιλαμβάνονται στο πρόσθετο του εγγράφου και χρησιμοποιούν την κοινή υπηρεσία ηλεκτρονικής υπογραφής της εγκατάστασης· δεν χρειάζεται ρύθμιση ανά τμήμα.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9158,7 +9158,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.readiness-signatures" xml:space="preserve">
-    <value>Ανοίξτε μια ολοκληρωμένη εντολή εργασίας ή την Απόδειξη ενός χορηγημένου είδους και ζητήστε την υπογραφή. Οι απομακρυσμένοι σύνδεσμοι απαιτούν το Readiness Pro και τις ρυθμίσεις ηλεκτρονικής υπογραφής του τμήματος.</value>
+    <value>Ανοίξτε μια ολοκληρωμένη εντολή εργασίας ή την Απόδειξη ενός χορηγημένου είδους και ζητήστε την υπογραφή. Οι απομακρυσμένοι σύνδεσμοι απαιτούν το Readiness Pro και χρησιμοποιούν την κοινή υπηρεσία ηλεκτρονικής υπογραφής της εγκατάστασης.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.LmsProgramSettings" xml:space="preserve">

@@ -8934,7 +8934,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Otwórz dokument i użyj opcji Przekaż urządzenie podpisującemu albo poproś o podpis przez link. Dla linków administrator dodaje token zespołu Documenso w ustawieniach e-podpisu; linki są częścią dodatku, do którego należy dokument.</value>
+    <value>Otwórz dokument i użyj opcji Przekaż urządzenie podpisującemu albo poproś o podpis przez link. Linki są częścią dodatku, do którego należy dokument, i korzystają ze wspólnej usługi e-podpisu tej instalacji; dla jednostki nie trzeba niczego konfigurować.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9158,7 +9158,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.readiness-signatures" xml:space="preserve">
-    <value>Otwórz ukończone zlecenie serwisowe lub Potwierdzenie wydanego elementu i poproś o podpis. Linki zdalne wymagają Readiness Pro i ustawień e-podpisu działu.</value>
+    <value>Otwórz ukończone zlecenie serwisowe lub Potwierdzenie wydanego elementu i poproś o podpis. Linki zdalne wymagają Readiness Pro i korzystają ze wspólnej usługi e-podpisu instalacji.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.LmsProgramSettings" xml:space="preserve">

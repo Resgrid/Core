@@ -8767,7 +8767,7 @@
     <value>A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident.</value>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Open the document and use Hand device to signer, or request a signature by link. For links, an admin adds the department's Documenso team token under E-sign settings; links come with the add-on that owns the document.</value>
+    <value>Open the document and use Hand device to signer, or request a signature by link. Links come with the add-on that owns the document and use this installation's shared e-sign service; nothing is set up per department.</value>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
     <value>My Acknowledgments</value>
@@ -8935,7 +8935,7 @@
     <value>The pump repair shop's technician signs the completed work order on the station tablet before driving away.</value>
   </data>
   <data name="FeatureSetup.readiness-signatures" xml:space="preserve">
-    <value>Open a completed work order, or an issued item's Receipt, and request the signature. Remote links need Readiness Pro and the department's e-sign settings.</value>
+    <value>Open a completed work order, or an issued item's Receipt, and request the signature. Remote links need Readiness Pro and use the installation's shared e-sign service.</value>
   </data>
   <data name="Setting.LmsProgramSettings" xml:space="preserve">
     <value>Training program settings</value>

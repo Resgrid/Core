@@ -4987,7 +4987,7 @@ Sealed documents and Verify a document Certificates, transcripts, protocol PDFs 
 <a id="external-signatures"></a>
 ## External signatures
 
-External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. For links, an admin adds the department's Documenso team token under E-sign settings; links come with the add-on that owns the document.
+External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. Links come with the add-on that owns the document and use this installation's shared e-sign service; nothing is set up per department.
 
 <a id="ai-authoring-aids"></a>
 ## Drafting aids
@@ -5046,7 +5046,7 @@ Checklist witness signature A checklist can require its independent witness to s
 <a id="readiness-signatures"></a>
 ## Vendor acceptance and issue receipts
 
-Vendor acceptance and issue receipts Vendors accept completed work orders, and members or recipients sign receipts for issued equipment, in person or by a Resgrid link. Replace verbal hand-offs with signed acceptances and receipts that the other party can verify. The pump repair shop's technician signs the completed work order on the station tablet before driving away. Open a completed work order, or an issued item's Receipt, and request the signature. Remote links need Readiness Pro and the department's e-sign settings.
+Vendor acceptance and issue receipts Vendors accept completed work orders, and members or recipients sign receipts for issued equipment, in person or by a Resgrid link. Replace verbal hand-offs with signed acceptances and receipts that the other party can verify. The pump repair shop's technician signs the completed work order on the station tablet before driving away. Open a completed work order, or an issued item's Receipt, and request the signature. Remote links need Readiness Pro and use the installation's shared e-sign service.
 <a id="setting-lmsprogramsettings"></a>
 ## Training program settings
 

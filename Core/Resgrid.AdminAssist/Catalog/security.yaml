@@ -10644,7 +10644,7 @@
       "Id": "external-signatures",
       "Locale": "en",
       "TitleKey": "Feature.external-signatures",
-      "Body": "External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. For links, an admin adds the department's Documenso team token under E-sign settings; links come with the add-on that owns the document.",
+      "Body": "External signatures Customers, occupants and outside parties sign time reports, bids, contracts, inspections and custody transfers in person on a member's device, or by a Resgrid link with a one-time code. Replace typed names with signatures the other party can verify, sealed with an audit page. A crew boss hands the tablet to the customer's representative to sign the daily shift ticket before leaving the incident. Open the document and use Hand device to signer, or request a signature by link. Links come with the add-on that owns the document and use this installation's shared e-sign service; nothing is set up per department.",
       "SourcePath": "docs/admin-assist/settings-reference.md",
       "Anchor": "external-signatures",
       "PackVersion": "2026.09.25.2",

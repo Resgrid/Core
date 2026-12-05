@@ -320,16 +320,16 @@
     <value>Available, through this installation's shared e-sign team.</value>
   </data>
   <data name="ESignLinkUnavailable" xml:space="preserve">
-    <value>Not available: this installation has no e-sign account for your department.</value>
+    <value>Not available: signing by link is not set up on this installation.</value>
   </data>
   <data name="ESignPlatformConfigured" xml:space="preserve">
-    <value>E-sign platform (Documenso)</value>
+    <value>E-sign platform</value>
   </data>
   <data name="ESignTab" xml:space="preserve">
-    <value>E-sign settings</value>
+    <value>E-sign status</value>
   </data>
   <data name="ESignTitle" xml:space="preserve">
-    <value>E-sign settings</value>
+    <value>E-sign status</value>
   </data>
   <data name="EmbedFrameTitle" xml:space="preserve">
     <value>Document signing</value>
@@ -461,7 +461,7 @@
     <value>Signing by link comes with the add-on that owns this document; in-person signing is free.</value>
   </data>
   <data name="RemoteUnavailableProviderUnavailable" xml:space="preserve">
-    <value>Signing by link is not set up (e-sign settings); in-person signing is available.</value>
+    <value>Signing by link is not available on this installation; in-person signing is available.</value>
   </data>
   <data name="RemoteUnavailableRevisionChanged" xml:space="preserve">
     <value>Signing by link is not available right now.</value>

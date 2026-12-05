@@ -8934,7 +8934,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.external-signatures" xml:space="preserve">
-    <value>Abra el documento y use Entregar el dispositivo al firmante o solicite una firma por enlace. Para los enlaces, un administrador añade el token del equipo de Documenso en Configuración de firma electrónica; los enlaces se incluyen en el complemento del documento.</value>
+    <value>Abra el documento y use Entregar el dispositivo al firmante o solicite una firma por enlace. Los enlaces se incluyen en el complemento del documento y usan el servicio de firma electrónica compartido de esta instalación; no hay nada que configurar por departamento.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.protocol-acknowledgments" xml:space="preserve">
@@ -9158,7 +9158,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.readiness-signatures" xml:space="preserve">
-    <value>Abra una orden de trabajo completada, o el Recibo de un artículo entregado, y solicite la firma. Los enlaces remotos requieren Readiness Pro y la configuración de firma electrónica del departamento.</value>
+    <value>Abra una orden de trabajo completada, o el Recibo de un artículo entregado, y solicite la firma. Los enlaces remotos requieren Readiness Pro y usan el servicio de firma electrónica compartido de la instalación.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.LmsProgramSettings" xml:space="preserve">

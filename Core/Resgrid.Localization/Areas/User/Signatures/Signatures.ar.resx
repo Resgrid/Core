@@ -407,19 +407,19 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ESignLinkUnavailable" xml:space="preserve">
-    <value>غير متاح: لا يوجد في هذا التثبيت حساب توقيع إلكتروني لقسمك.</value>
+    <value>غير متاح: التوقيع عبر رابط غير مُعدّ في هذا التثبيت.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ESignPlatformConfigured" xml:space="preserve">
-    <value>منصة التوقيع الإلكتروني (Documenso)</value>
+    <value>منصة التوقيع الإلكتروني</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ESignTab" xml:space="preserve">
-    <value>إعدادات التوقيع الإلكتروني</value>
+    <value>حالة التوقيع الإلكتروني</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ESignTitle" xml:space="preserve">
-    <value>إعدادات التوقيع الإلكتروني</value>
+    <value>حالة التوقيع الإلكتروني</value>
     <comment>machine-translated</comment>
   </data>
   <data name="EmbedFrameTitle" xml:space="preserve">
@@ -595,7 +595,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="RemoteUnavailableProviderUnavailable" xml:space="preserve">
-    <value>لم يتم إعداد التوقيع عبر رابط (إعدادات التوقيع الإلكتروني)؛ التوقيع الحضوري متاح.</value>
+    <value>التوقيع عبر رابط غير متاح في هذا التثبيت؛ التوقيع الحضوري متاح.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="RemoteUnavailableRevisionChanged" xml:space="preserve">

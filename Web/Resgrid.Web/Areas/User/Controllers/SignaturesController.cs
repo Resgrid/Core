@@ -23,7 +23,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 	/// External signers (e-Signature S2): request a customer, occupant or outside party's signature on a module's document — by a
 	/// Resgrid signing link with a one-time code (where the owning add-on is active, decision 19) or in person on this device
 	/// (free everywhere) — and follow, resend or withdraw the request. Every action re-checks the member's right to act on the
-	/// subject in its own module; the e-sign platform account (Documenso team token) is a department-admin setting.
+	/// subject in its own module. The e-sign platform account is the installation operator's; departments see its status only
+	/// and have no e-sign setting to change.
 	/// </summary>
 	[Area("User")]
 	[Authorize]

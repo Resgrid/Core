@@ -58,7 +58,7 @@ namespace Resgrid.Web.Areas.User.Models.Signatures
 		public string Message { get; set; }
 	}
 
-	/// <summary>The department's e-sign status: whether it can sign by link, through which team, and the cluster's sealing state.</summary>
+	/// <summary>The department's e-sign status, read only: whether it can sign by link and the cluster's sealing state.</summary>
 	public class ESignSettingsView
 	{
 		public bool PlatformConfigured { get; set; }

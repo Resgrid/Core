@@ -49,8 +49,14 @@ namespace Resgrid.Services
 
 			EnsureLoaded();
 
-			Task<IpLocationResult> resolve() => Task.FromResult(
-				_rules.FirstOrDefault(rule => rule.Contains(address))?.Location ?? new IpLocationResult());
+			// "No rule matched" (or a rule with no location text) resolves to null, which the cache provider does not
+			// store: a blank IpLocationResult serializes to an empty payload, which it reads back as a miss and deletes,
+			// logging a warning each time. The lookup is an in-memory scan, so not caching misses costs little.
+			Task<IpLocationResult> resolve()
+			{
+				var location = _rules.FirstOrDefault(rule => rule.Contains(address))?.Location;
+				return Task.FromResult(location != null && location.IsKnown ? location : null);
+			}
 
 			IpLocationResult result;
 			if (SystemBehaviorConfig.CacheEnabled)
@@ -63,8 +69,7 @@ namespace Resgrid.Services
 				result = await resolve();
 			}
 
-			// A cached "no rule matched" entry and an empty payload both deserialize to a blank
-			// instance, and here they mean the same thing, so IsKnown covers both.
+			// IsKnown also rejects a blank instance, should one ever be read back from the cache.
 			return result != null && result.IsKnown ? result : null;
 		}
 

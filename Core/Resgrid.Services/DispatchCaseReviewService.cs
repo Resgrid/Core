@@ -812,7 +812,10 @@ namespace Resgrid.Services
 			_profiles = profiles;
 		}
 
-		public static string EventCode(int reviewId) => "PQ:" + reviewId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+		/// <summary>The push event code prefix of a case review notice ("PQ:{reviewId}").</summary>
+		public const string EventCodePrefix = "PQ:";
+
+		public static string EventCode(int reviewId) => EventCodePrefix + reviewId.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
 		public static string ReviewLink(int reviewId) =>
 			(Config.SystemBehaviorConfig.ResgridBaseUrl ?? string.Empty).TrimEnd('/') + "/User/DispatchCaseReviews/Review/" + reviewId.ToString(System.Globalization.CultureInfo.InvariantCulture);

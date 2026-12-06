@@ -76,7 +76,8 @@ namespace Resgrid.Tests.Services
 				new Mock<IPushLogsService>().Object,
 				new Mock<IUserProfileService>().Object,
 				_novuProvider.Object,
-				new Mock<IUnitsService>().Object);
+				new Mock<IUnitsService>().Object,
+				Mock.Of<ICacheProvider>());
 		}
 
 		[TearDown]

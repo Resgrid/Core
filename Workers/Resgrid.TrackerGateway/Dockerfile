@@ -2,7 +2,25 @@
 
 ARG BUILD_VERSION=3.5.0
 
-FROM dhi.io/aspnetcore:9.0.16-debian13@sha256:961647e80202ce33fc06472dda4e7ae2d2bc56d819aee6742602f70047b13dc7 AS base
+## docker-compose-wait is a static binary published per architecture. Each wait-<arch> stage
+## pins that asset's checksum and "FROM wait-${TARGETARCH}" selects the one for the image being
+## built (amd64 or arm64); BuildKit only fetches the stage that is actually used.
+FROM scratch AS wait-amd64
+ADD --checksum=sha256:2241be671073520e028b2f12df1e9ef0419014cffb5670b7a80b2080804be17d https://github.com/ufoscout/docker-compose-wait/releases/download/2.12.1/wait /wait
+FROM scratch AS wait-arm64
+ADD --checksum=sha256:507ad24ae0b653202c742fae4e6efd361e80d28aab374ad0cb801c454af7edf9 https://github.com/ufoscout/docker-compose-wait/releases/download/2.12.1/wait_aarch64 /wait
+FROM wait-${TARGETARCH} AS wait
+
+# LocalXpose CLI (https://localxpose.io) used to expose the TCP/UDP ingest ports; selected per TARGETARCH
+# like the wait binary. The download URLs are unversioned, so each checksum tracks the current artifact.
+FROM scratch AS loclx-amd64
+ADD --checksum=sha256:b13e6914288e6c7d66744578e68b4eeacab5d629cd8fe3fb13863665d0a1ac95 https://api.localxpose.io/api/downloads/loclx-linux-amd64.zip /loclx.zip
+FROM scratch AS loclx-arm64
+ADD --checksum=sha256:ee99d71745598152583a8d0431dc85c6a6ec4252273b2751440a99249722a181 https://api.localxpose.io/api/downloads/loclx-linux-arm64.zip /loclx.zip
+FROM loclx-${TARGETARCH} AS loclx
+
+## Pinned to the multi-arch index digest (linux/amd64 + linux/arm64) of the tag.
+FROM dhi.io/aspnetcore:9.0.16-debian13@sha256:0a6e8b0922f074cfadd25a53975e9e34f2a499487e3eb06e9343ae035d4ea77f AS base
 ARG BUILD_VERSION
 WORKDIR /app
 EXPOSE 8080/tcp
@@ -10,7 +28,10 @@ EXPOSE 5004/tcp 5004/udp
 EXPOSE 5023/tcp 5023/udp
 EXPOSE 5027/tcp 5027/udp
 
-FROM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a3acd51de0af79878e26292b3053aab513c6ca4476ddb2f9f11adb9c04aa7c89 AS build
+## The SDK stages run on the build host's platform (BUILDPLATFORM) even for an arm64 image, so
+## restore and publish never run under QEMU. The publish output is portable IL (no RID, no
+## apphost) that runs on either architecture; only dash (below) is taken from the target platform.
+FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS build
 ARG BUILD_VERSION
 WORKDIR /src
 ## Root MSBuild files must be present for the restore layer, otherwise the
@@ -49,24 +70,32 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get update \
     && test -f /usr/share/zoneinfo/America/New_York \
     && test -f /usr/share/zoneinfo/Asia/Kolkata \
     && rm -rf /var/lib/apt/lists/*
-RUN dotnet publish "Resgrid.TrackerGateway.csproj" -c Release -o /app/publish -p:Version=${BUILD_VERSION}
-ADD --checksum=sha256:2241be671073520e028b2f12df1e9ef0419014cffb5670b7a80b2080804be17d https://github.com/ufoscout/docker-compose-wait/releases/download/2.12.1/wait /app/publish/wait
-# LocalXpose CLI (https://localxpose.io) used to expose the TCP/UDP ingest ports; checksum tracks the current linux/amd64 artifact.
-ADD --checksum=sha256:b13e6914288e6c7d66744578e68b4eeacab5d629cd8fe3fb13863665d0a1ac95 https://api.localxpose.io/api/downloads/loclx-linux-amd64.zip /tmp/loclx.zip
+## UseAppHost=false: the native launcher would be built for the build host's architecture, and the
+## image starts the app with "dotnet Resgrid.TrackerGateway.dll" anyway.
+RUN dotnet publish "Resgrid.TrackerGateway.csproj" -c Release -o /app/publish -p:Version=${BUILD_VERSION} -p:UseAppHost=false
+COPY --from=wait /wait /app/publish/wait
+COPY --from=loclx /loclx.zip /tmp/loclx.zip
 RUN DEBIAN_FRONTEND=noninteractive apt-get update \
-    && apt-get install -y --reinstall --no-install-recommends dash unzip \
-    && test -f /usr/bin/dash \
+    && apt-get install -y --reinstall --no-install-recommends unzip \
     && unzip /tmp/loclx.zip -d /app/publish \
     && rm -f /tmp/loclx.zip \
     && rm -rf /var/lib/apt/lists/* \
     && cp /src/Workers/Resgrid.TrackerGateway/localxpose-entrypoint.sh /app/publish/localxpose-entrypoint.sh \
     && chmod +x /app/publish/wait /app/publish/loclx /app/publish/localxpose-entrypoint.sh
 
+## dash runs the entrypoint script in the final image, so it must be the TARGET platform's binary:
+## install it from the same SDK image on the target platform (under QEMU when cross-building).
+FROM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS dash
+RUN DEBIAN_FRONTEND=noninteractive apt-get update \
+    && apt-get install -y --reinstall --no-install-recommends dash \
+    && test -f /usr/bin/dash \
+    && rm -rf /var/lib/apt/lists/*
+
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /usr/share/zoneinfo /usr/share/zoneinfo
 # Hardened runtime has no shell; copy dash for the entrypoint and the CA bundle for loclx TLS.
-COPY --from=publish /usr/bin/dash /usr/bin/dash
+COPY --from=dash /usr/bin/dash /usr/bin/dash
 COPY --from=publish /etc/ssl/certs /etc/ssl/certs
 ENV TZ=Etc/UTC
 # Writable home for loclx state when tunnels are enabled (hardened runtime user has none).

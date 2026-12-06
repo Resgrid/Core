@@ -1,3 +1,5 @@
+using ProtoBuf;
+
 namespace Resgrid.Model
 {
 	public sealed class UnitTrackingGeneratedCredential
@@ -17,9 +19,14 @@ namespace Resgrid.Model
 		public string BasicUsername { get; set; }
 	}
 
+	/// <remarks>Cached through ICacheProvider (UnitTrackingCacheKeys.Credential), so it must be a protobuf contract.</remarks>
+	[ProtoContract]
 	public sealed class UnitTrackingAuthenticationResult
 	{
+		[ProtoMember(1)]
 		public UnitTrackingDevice Device { get; set; }
+
+		[ProtoMember(2)]
 		public UnitTrackingCredential Credential { get; set; }
 	}
 

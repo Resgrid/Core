@@ -215,7 +215,7 @@ namespace Resgrid.Services
 				?.Where(f => f.IsEnabled).ToList() ?? new List<UdfField>();
 
 			// Validate all values first (against the raw input so callers see all errors)
-			var errors = UdfValidationHelper.ValidateAllFieldValues(fields, values);
+			var errors = ValidateVisibleFieldValues(fields, values, isDepartmentAdmin, isGroupAdmin);
 			if (errors.Count > 0)
 				return errors;
 
@@ -259,29 +259,40 @@ namespace Resgrid.Services
 			foreach (var value in normalizedValues)
 				value.Value = UdfValidationHelper.NormalizeFieldValue(fieldsById[value.UdfFieldId], value.Value);
 
+			// The values stored now, read before the delete below while they still exist. Queried against THIS
+			// definition rather than through the by-department accessor, which re-resolves whatever is active now.
+			// An administrator publishing a new definition mid-save would otherwise return values keyed by the new
+			// definition's field ids: no id would match, and the delete-then-reinsert below would drop the real
+			// values on the floor.
+			var storedValues = (await _valueRepository.GetFieldValuesByEntityAsync(entityType, entityId,
+					definition.UdfDefinitionId))
+				?.Where(v => !string.IsNullOrEmpty(v.UdfFieldId))
+				.ToList() ?? new List<UdfFieldValue>();
+
+			// Values for fields the caller could not have submitted (hidden from their role, or disabled) stay as
+			// stored. This save is delete-then-reinsert, so without carrying them over a member saving the fields
+			// they see would erase what only administrators can see.
+			var keptValues = storedValues
+				.Where(v => !visibleFieldIds.Contains(v.UdfFieldId))
+				.GroupBy(v => v.UdfFieldId, StringComparer.Ordinal)
+				.Select(g => g.Last())
+				.ToList();
+
 			// REDACTED-sentinel restoration (ADP plan 5.2). udffieldvalues.value is cataloged, and
 			// the edit surfaces render it through SafeDisplay — so an editor without a grant sees
 			// the placeholder and posts it straight back. This save is delete-then-reinsert, so
 			// without the swap below the real value is deleted and the literal placeholder is
 			// inserted in its place: the member's protected UDF value is gone, and no reveal can
-			// bring it back. Done before the delete, while the stored values still exist.
+			// bring it back.
 			var submittedSentinels = normalizedValues
 				.Where(v => v.Value == ProtectedDataEnvelope.RedactionValue)
 				.ToList();
 
 			if (submittedSentinels.Count > 0)
 			{
-				// Queried against THIS definition rather than through the by-department accessor, which
-				// re-resolves whatever is active now. An administrator publishing a new definition
-				// mid-save would otherwise return values keyed by the new definition's field ids: no
-				// id would match, every sentinel would fall through to null, and the delete-then-
-				// reinsert below would drop the real values on the floor.
-				var stored = (await _valueRepository.GetFieldValuesByEntityAsync(entityType, entityId,
-						definition.UdfDefinitionId))
-					?.Where(v => !string.IsNullOrEmpty(v.UdfFieldId))
+				var stored = storedValues
 					.GroupBy(v => v.UdfFieldId, StringComparer.Ordinal)
-					.ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.Ordinal)
-					?? new Dictionary<string, string>(StringComparer.Ordinal);
+					.ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.Ordinal);
 
 				foreach (var value in submittedSentinels)
 				{
@@ -318,6 +329,13 @@ namespace Resgrid.Services
 					await _valueRepository.SaveOrUpdateAsync(value, cancellationToken);
 				}
 
+				// Written back exactly as stored, who saved them and when included; only the row is new.
+				foreach (var kept in keptValues)
+				{
+					kept.UdfFieldValueId = null;
+					await _valueRepository.SaveOrUpdateAsync(kept, cancellationToken);
+				}
+
 				if (!joinsCallerTransaction)
 					_unitOfWork.CommitChanges();
 			}
@@ -333,6 +351,22 @@ namespace Resgrid.Services
 				await _searchProjections.Value.RefreshAsync(departmentId, family, entityId, cancellationToken);
 
 			return new Dictionary<string, List<string>>();
+		}
+
+		public async Task<Dictionary<string, List<string>>> ValidateFieldValuesForEntityAsync(int departmentId, int entityType,
+			List<UdfFieldValue> values, bool isDepartmentAdmin = false, bool isGroupAdmin = false)
+		{
+			var fields = await GetFieldsForActiveDefinitionAsync(departmentId, entityType);
+
+			return ValidateVisibleFieldValues(fields, values, isDepartmentAdmin, isGroupAdmin);
+		}
+
+		// Holds the caller to the enabled fields they can see. A required field shown only to administrators cannot be
+		// filled in by anyone else, so it must not refuse their save (or, after the entity is saved, drop every value).
+		private static Dictionary<string, List<string>> ValidateVisibleFieldValues(List<UdfField> fields, List<UdfFieldValue> values,
+			bool isDepartmentAdmin, bool isGroupAdmin)
+		{
+			return UdfValidationHelper.ValidateAllFieldValues(fields.Where(f => IsFieldVisibleToRole(f, isDepartmentAdmin, isGroupAdmin)), values);
 		}
 
 		private static string SearchFamily(int entityType)

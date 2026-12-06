@@ -76,6 +76,16 @@ namespace Resgrid.Model.Services
 			Onboarding.ImportEffectPolicy effects, CancellationToken cancellationToken);
 
 		/// <summary>
+		/// Validates field values for an entity against the active definition by the same rules
+		/// <see cref="SaveFieldValuesForEntityAsync(int, int, string, List{UdfFieldValue}, string, bool, bool, CancellationToken)"/>
+		/// applies, without saving anything, so a caller can refuse an incomplete entity (a call missing a required
+		/// field) before saving the entity itself. Only fields visible to the caller are checked: a required field the
+		/// caller cannot see cannot be filled in by them. Returns fieldId → error list; empty means the save will accept them.
+		/// </summary>
+		Task<Dictionary<string, List<string>>> ValidateFieldValuesForEntityAsync(int departmentId, int entityType,
+			List<UdfFieldValue> values, bool isDepartmentAdmin = false, bool isGroupAdmin = false);
+
+		/// <summary>
 		/// Creates a new definition version without the specified field, preserving history.
 		/// </summary>
 		Task<UdfDefinition> DeleteFieldFromDefinitionAsync(string fieldId, int departmentId,

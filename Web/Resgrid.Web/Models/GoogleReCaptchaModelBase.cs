@@ -13,5 +13,12 @@ namespace Resgrid.WebCore.Models
 		[GoogleReCaptchaValidation]
 		[JsonProperty("g-recaptcha-response")]
 		public String GoogleReCaptchaResponse { get; set; }
+
+		/// <summary>
+		/// Whether the view renders the reCAPTCHA widget and Google's script. False only when the deployment opted out with
+		/// <see cref="Resgrid.Config.WebConfig.RecaptchaDisabled"/> (self-hosted/offline installs); blank keys leave it true.
+		/// </summary>
+		[JsonIgnore]
+		public bool ReCaptchaEnabled => GoogleReCaptchaValidationAttribute.IsEnabled;
 	}
 }

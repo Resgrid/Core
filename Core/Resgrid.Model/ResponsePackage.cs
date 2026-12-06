@@ -100,9 +100,11 @@ namespace Resgrid.Model
 
 		/// <summary>A <see cref="RequirementFillModes"/> value.</summary>
 		[ProtoMember(4)]
+		[System.ComponentModel.DefaultValue((int)RequirementFillModes.Count)] // matches the initializer, or a cached 0 reads back as Count
 		public int FillMode { get; set; } = (int)RequirementFillModes.Count;
 
 		[ProtoMember(5)]
+		[System.ComponentModel.DefaultValue(1)] // matches the initializer, or a cached 0 reads back as 1
 		public int RequiredCount { get; set; } = 1;
 
 		/// <summary>A <see cref="RunCardStatusFilters"/> value, applied to unit targets.</summary>

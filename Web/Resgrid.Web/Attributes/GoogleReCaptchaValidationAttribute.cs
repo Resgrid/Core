@@ -19,8 +19,18 @@ namespace Resgrid.WebCore.Attributes
 			Timeout = TimeSpan.FromSeconds(10)
 		};
 
+		/// <summary>
+		/// reCAPTCHA is checked unless the deployment opted out with <see cref="WebConfig.RecaptchaDisabled"/> (self-hosted and
+		/// offline installs, which cannot reach www.google.com). Blank keys alone do not turn it off: the answer is still refused.
+		/// When off, the views render no widget or Google script and the answer is not checked.
+		/// </summary>
+		public static bool IsEnabled => !WebConfig.RecaptchaDisabled;
+
 		protected override ValidationResult IsValid(object value, ValidationContext validationContext)
 		{
+			if (!IsEnabled)
+				return ValidationResult.Success;
+
 			Lazy<ValidationResult> errorResult = new Lazy<ValidationResult>(() => new ValidationResult("Please complete the \"I'm not a robot\" check, then send the form again. If you already did, the check expired: tick it again.", new String[] { validationContext.MemberName }));
 
 			if (value == null || String.IsNullOrWhiteSpace(value.ToString()))

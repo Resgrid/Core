@@ -430,7 +430,7 @@ namespace Resgrid.Web.Controllers
 		public IActionResult Register(string returnUrl = null, string partnerCode = null, string accountCode = null, string affiliateCode = null,
 			string aid = null, string discountCode = null, string discount = null)
 		{
-			if (String.IsNullOrWhiteSpace(SystemBehaviorConfig.BillingApiBaseUrl) || String.IsNullOrWhiteSpace(ApiConfig.BackendInternalApikey))
+			if (!SignupAvailability.IsAvailable)
 				return RedirectToAction("LogOn", "Account");
 
 			RegisterViewModel model = new RegisterViewModel();
@@ -475,7 +475,7 @@ namespace Resgrid.Web.Controllers
 		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> Register(RegisterViewModel model, CancellationToken cancellationToken, string returnUrl = null)
 		{
-			if (String.IsNullOrWhiteSpace(SystemBehaviorConfig.BillingApiBaseUrl) || String.IsNullOrWhiteSpace(ApiConfig.BackendInternalApikey))
+			if (!SignupAvailability.IsAvailable)
 				return RedirectToAction("LogOn", "Account");
 
 			model.SiteKey = WebConfig.RecaptchaPublicKey;

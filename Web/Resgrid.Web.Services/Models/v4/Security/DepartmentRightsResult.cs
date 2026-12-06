@@ -34,9 +34,9 @@ namespace Resgrid.Web.Services.Models.v4.Security
 		public string DepartmentCode { get; set; }
 
 		/// <summary>
-		/// Novu subscriberHash for the user's own inbox subscriber ({DepartmentCode}_User_{userId}, Responder and
-		/// Dispatch apps). Pass it with the subscriber id when opening the inbox; required once the Novu
-		/// environment enforces HMAC. Null when Novu is not configured.
+		/// Novu subscriberHash for the user's Responder app inbox subscriber ({DepartmentCode}_User_{userId}). Pass it
+		/// with the subscriber id when opening the inbox; required once the Novu environment enforces HMAC. Null when
+		/// Novu is not configured.
 		/// </summary>
 		public string NovuSubscriberHash { get; set; }
 
@@ -45,6 +45,12 @@ namespace Resgrid.Web.Services.Models.v4.Security
 		/// Null when Novu is not configured.
 		/// </summary>
 		public string NovuICSubscriberHash { get; set; }
+
+		/// <summary>
+		/// Novu subscriberHash for the user's Dispatch app inbox subscriber ({DepartmentCode}_Dispatch_User_{userId}).
+		/// Null when Novu is not configured.
+		/// </summary>
+		public string NovuDispatchSubscriberHash { get; set; }
 
 		/// <summary>
 		/// Users full name

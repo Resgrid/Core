@@ -112,6 +112,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 			InboundEmailPendingSteps.CallAddedEvent | InboundEmailPendingSteps.DispatchStatuses | InboundEmailPendingSteps.CallBroadcast |
 			InboundEmailPendingSteps.CustomFieldValues;
 
+		/// <summary>
+		/// What SaveArchivedCall owes a saved archived call; each is cleared from the receipt as it completes. Nobody is paged for an
+		/// archived call, so there is no broadcast, dispatch status or run card step.
+		/// </summary>
+		private const InboundEmailPendingSteps SaveArchivedCallSteps = InboundEmailPendingSteps.CallAddedEvent | InboundEmailPendingSteps.CustomFieldValues;
+
 		public CallsController(
 			ICallsService callsService,
 			IDepartmentsService departmentsService,
@@ -1260,6 +1266,18 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (subjectIdentifierErrors.Count > 0)
 				return BadRequest(string.Join("; ", subjectIdentifierErrors));
 
+			// Custom field values are checked before anything is saved, so a call missing one the department requires is
+			// refused rather than created with all its values dropped afterwards. A client that sends none (older builds,
+			// the field apps, integrations) has no custom fields to fill in and is not held to them, as with the policy.
+			var callUdfValues = ToCallUdfValues(newCallInput.UdfValues);
+			if (newCallInput.UdfValues != null)
+			{
+				var customFieldProblem = await ValidateCallCustomFieldsAsync(effectiveDepartmentId, callUdfValues,
+					IsSystemApiKeyRequest || ClaimsAuthorizationHelper.IsUserDepartmentAdmin());
+				if (customFieldProblem != null)
+					return BadRequest(customFieldProblem);
+			}
+
 			var call = new Call
 			{
 				DepartmentId = effectiveDepartmentId,
@@ -1632,20 +1650,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 					await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.CallBroadcast);
 				}
 
-				// Save UDF field values if supplied
-				if (Pending(InboundEmailPendingSteps.CustomFieldValues) && newCallInput.UdfValues != null && newCallInput.UdfValues.Any())
+				// Save UDF field values if supplied (checked above, before the call was saved)
+				if (Pending(InboundEmailPendingSteps.CustomFieldValues) && callUdfValues.Any())
 				{
 					bool isDeptAdmin = IsSystemApiKeyRequest || ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
-					bool isGroupAdmin = HttpContext.User.Claims
-						.Any(c => c.Type.StartsWith(ResgridClaimTypes.Resources.Group + "/", StringComparison.Ordinal)
-							&& c.Value == ResgridClaimTypes.Actions.Update);
-
-					var udfValues = newCallInput.UdfValues.Select(v => new UdfFieldValue
-					{
-						UdfFieldId = v.UdfFieldId,
-						Value = v.Value
-					}).ToList();
-					await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(effectiveDepartmentId, (int)UdfEntityType.Call, savedCall.CallId.ToString(), udfValues, UserId, isDeptAdmin, isGroupAdmin, cancellationToken);
+					await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(effectiveDepartmentId, (int)UdfEntityType.Call, savedCall.CallId.ToString(),
+						callUdfValues, UserId, isDeptAdmin, IsCallerGroupAdmin(), cancellationToken);
 				}
 
 				await _inboundEmailReceiptsService.MarkCompletedAsync(receipt);
@@ -1713,6 +1723,406 @@ namespace Resgrid.Web.Services.Controllers.v4
 				cqi.Profiles = await _userProfileService.GetSelectedUserProfilesAsync(profiles);
 
 			await _queueService.EnqueueCallBroadcastAsync(cqi, cancellationToken);
+		}
+
+		/// <summary>
+		/// Adds an archived call: one that already happened and was closed, entered after the fact (for example from a paper
+		/// log), as the web app's Add Archived Call does. The call is saved closed with the times given. Its dispatch list is
+		/// recorded on the call only: nobody is notified, no dispatch statuses are set and no run card is activated. Send an
+		/// <c>Idempotency-Key</c> header (or the body's IdempotencyKey) and a retried request returns the first call instead of
+		/// adding a second one.
+		/// </summary>
+		/// <param name="input">The archived call</param>
+		/// <param name="cancellationToken">The cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+		/// <returns>OK with the new call's id; Bad Request when the call is not valid; Conflict while the same request is still being handled</returns>
+		[HttpPost("SaveArchivedCall")]
+		[Consumes(MediaTypeNames.Application.Json)]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status409Conflict)]
+		[Authorize(Policy = ResgridResources.Call_Create)]
+		[DepartmentApiKeyScope(DepartmentApiKeyScopes.CallsCreate)]
+		public async Task<ActionResult<SaveCallResult>> SaveArchivedCall([FromBody] NewArchivedCallInput input, CancellationToken cancellationToken)
+		{
+			var result = new SaveCallResult();
+			var departmentId = DepartmentId;
+
+			if (!IsSystemApiKeyRequest)
+			{
+				var canDoOperation = await _authorizationService.CanUserCreateCallAsync(UserId, departmentId);
+				if (!canDoOperation)
+					return Unauthorized();
+			}
+
+			if (input == null || !ModelState.IsValid)
+				return BadRequest();
+
+			// Only a closing state: an archived call is over, so 0 (Active) would put it in front of the crews and 8 (Pending)
+			// in the dispatch queue.
+			if (input.State < (int)CallStates.Closed || input.State > (int)CallStates.FalseAlarm)
+				return BadRequest("State must be a closed call state (1-7).");
+
+			// The times are the point of an archived call. A missing LoggedOnUtc binds to DateTime.MinValue, below the SQL
+			// Server datetime floor; a little clock skew between the client and the server is allowed for "now".
+			var sqlMinDate = new DateTime(1753, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+			var latestAllowed = DateTime.UtcNow.AddMinutes(5);
+			var loggedOnUtc = AsUtc(input.LoggedOnUtc);
+
+			if (loggedOnUtc < sqlMinDate)
+				return BadRequest("LoggedOnUtc is required and must be a valid date (on or after 1753-01-01).");
+
+			if (loggedOnUtc > latestAllowed)
+				return BadRequest("LoggedOnUtc cannot be in the future.");
+
+			DateTime closedOnUtc;
+			if (input.ClosedOnUtc.HasValue)
+			{
+				closedOnUtc = AsUtc(input.ClosedOnUtc.Value);
+
+				if (closedOnUtc < loggedOnUtc)
+					return BadRequest("ClosedOnUtc cannot be before LoggedOnUtc.");
+
+				if (closedOnUtc > latestAllowed)
+					return BadRequest("ClosedOnUtc cannot be in the future.");
+			}
+			else
+			{
+				// Closed now, as the web form does (never before a LoggedOnUtc inside the clock skew allowance).
+				var now = DateTime.UtcNow;
+				closedOnUtc = loggedOnUtc > now ? loggedOnUtc : now;
+			}
+
+			var destinationPoi = await GetValidatedDestinationPoiAsync(input.DestinationPoiId, departmentId);
+
+			if (input.DestinationPoiId.HasValue && input.DestinationPoiId.Value > 0 && destinationPoi == null)
+				return BadRequest("DestinationPoiId is not a destination in this department.");
+
+			// As on SaveCall (M0322): a location POI of another department is refused, like an unknown destination POI.
+			Poi locationPoi = null;
+			if (input.LocationPoiId.HasValue && input.LocationPoiId.Value > 0)
+			{
+				locationPoi = await _callRoutesService.GetLocationPoiAsync(departmentId, input.LocationPoiId.Value);
+				if (locationPoi == null)
+					return BadRequest("LocationPoiId is not a POI in this department.");
+			}
+
+			var freeDestinationGeolocation = destinationPoi == null ? CallLocations.NormalizePoint(input.DestinationGeolocation) : null;
+			var freeDestinationAddress = destinationPoi == null && !string.IsNullOrWhiteSpace(input.DestinationAddress) ? input.DestinationAddress.Trim() : null;
+
+			// Resolved before the policy check, so an id from another department cannot satisfy a linked-call requirement.
+			Call linkedCall = null;
+			if (!string.IsNullOrWhiteSpace(input.LinkedCallId))
+			{
+				if (!int.TryParse(input.LinkedCallId, NumberStyles.Integer, CultureInfo.InvariantCulture, out int linkedCallId))
+					return BadRequest("LinkedCallId is not a call id.");
+
+				linkedCall = await _callsService.GetCallByIdAsync(linkedCallId);
+
+				if (linkedCall == null || linkedCall.DepartmentId != departmentId)
+					return BadRequest("LinkedCallId is not a call in this department.");
+			}
+
+			// The server decides which of the sent protocols go on the call, as on SaveCall and the web form: this department's,
+			// enabled, matched against the archived call's own type, priority and logged time. Ids it refuses are dropped.
+			var protocolRequests = ProtocolRequests(input.ProtocolIds, null);
+			var protocolsWillAttach = protocolRequests.Count > 0 && ((await _protocolsService.PrepareCallProtocolsAsync(departmentId,
+				new Call { DepartmentId = departmentId, Priority = input.Priority, Type = input.Type, LoggedOn = loggedOnUtc },
+				protocolRequests, UserId, null, false))?.Attached?.Count ?? 0) > 0;
+
+			// The department's new-call field policy covers archived calls too, as on the web form. One has already happened,
+			// so it has no dispatch time to require, and this endpoint takes no indoor location or map page. As on SaveCall, a
+			// client that never sends the primary contact, the protocols or the linked call has no picker for them.
+			var fieldPolicy = await _departmentSettingsService.GetNewCallFieldPolicyAsync(departmentId);
+			var fieldValues = new NewCallFieldValues
+			{
+				Note = input.Note,
+				Address = input.Address,
+				Geolocation = input.Geolocation,
+				What3Words = input.What3Words,
+				ContactName = input.ContactName,
+				ContactInfo = input.ContactInfo,
+				ExternalId = input.ExternalId,
+				IncidentId = input.IncidentId,
+				ReferenceId = input.ReferenceId,
+				PrimaryContactId = input.ContactId,
+				DestinationPoiId = input.DestinationPoiId,
+				DestinationAddress = freeDestinationAddress,
+				DestinationGeolocation = freeDestinationGeolocation,
+				DestinationW3W = destinationPoi == null ? input.DestinationWhat3Words : null,
+				HasProtocols = protocolsWillAttach,
+				HasLinkedCall = linkedCall != null,
+				HasDispatchList = DispatchListHelper.HasEntries(input.DispatchList),
+				IsPending = false
+			}.Unsupported(NewCallFieldKeys.DispatchOn, NewCallFieldKeys.IndoorLocation, NewCallFieldKeys.MapPage);
+
+			if (input.ContactId == null)
+				fieldValues.Unsupported(NewCallFieldKeys.PrimaryContact);
+
+			if (input.ProtocolIds == null)
+				fieldValues.Unsupported(NewCallFieldKeys.Protocols);
+
+			if (input.LinkedCallId == null)
+				fieldValues.Unsupported(NewCallFieldKeys.LinkedCall);
+
+			var fieldViolations = NewCallFieldPolicyValidator.Validate(fieldPolicy, fieldValues);
+
+			if (fieldViolations.Count > 0)
+				return BadRequest(NewCallFieldPolicyValidator.DescribeViolations(fieldViolations));
+
+			var subjectIdentifierErrors = CallSubjectIdentifiers.Validate(input.SubjectIdentifiers);
+			if (subjectIdentifierErrors.Count > 0)
+				return BadRequest(string.Join("; ", subjectIdentifierErrors));
+
+			// As on SaveCall: custom field values are checked before anything is saved, and only when the client sends them.
+			var callUdfValues = ToCallUdfValues(input.UdfValues);
+			if (input.UdfValues != null)
+			{
+				var customFieldProblem = await ValidateCallCustomFieldsAsync(departmentId, callUdfValues,
+					IsSystemApiKeyRequest || ClaimsAuthorizationHelper.IsUserDepartmentAdmin());
+				if (customFieldProblem != null)
+					return BadRequest(customFieldProblem);
+			}
+
+			var call = new Call
+			{
+				DepartmentId = departmentId,
+				ReportingUserId = UserId,
+				Priority = input.Priority,
+				Name = input.Name,
+				NatureOfCall = input.Nature,
+				CallSource = (int)CallSources.User,
+				LoggedOn = loggedOnUtc,
+				State = input.State,
+				ClosedByUserId = UserId,
+				ClosedOn = closedOnUtc
+			};
+
+			// Plaintext here; the protected-write pass below envelopes these with the call's other cataloged fields.
+			if (!string.IsNullOrWhiteSpace(input.ClosedNotes))
+				call.CompletedNotes = input.ClosedNotes;
+
+			call.SubjectIdentifiers = CallSubjectIdentifiers.Serialize(input.SubjectIdentifiers);
+			call.Part2ConsentOnFile = input.Part2ConsentOnFile ?? false;
+
+			if (!string.IsNullOrWhiteSpace(input.ContactName))
+				call.ContactName = input.ContactName;
+
+			if (!string.IsNullOrWhiteSpace(input.ContactInfo))
+				call.ContactNumber = input.ContactInfo;
+
+			if (!string.IsNullOrWhiteSpace(input.ExternalId))
+				call.ExternalIdentifier = input.ExternalId;
+
+			if (!string.IsNullOrWhiteSpace(input.IncidentId))
+				call.IncidentNumber = input.IncidentId;
+
+			if (!string.IsNullOrWhiteSpace(input.ReferenceId))
+				call.ReferenceNumber = input.ReferenceId;
+
+			if (!string.IsNullOrWhiteSpace(input.Address))
+				call.Address = input.Address;
+
+			call.DestinationPoiId = destinationPoi?.PoiId;
+			call.LocationPoiId = locationPoi?.PoiId;
+
+			if (destinationPoi == null)
+			{
+				call.DestinationAddress = freeDestinationAddress;
+				call.DestinationGeoLocationData = freeDestinationGeolocation;
+				call.DestinationW3W = string.IsNullOrWhiteSpace(input.DestinationWhat3Words) ? null : input.DestinationWhat3Words.Trim();
+			}
+
+			if (!string.IsNullOrWhiteSpace(input.What3Words))
+				call.W3W = input.What3Words;
+
+			if (linkedCall != null)
+				call.References = new List<CallReference> { new CallReference { TargetCallId = linkedCall.CallId, AddedOn = DateTime.UtcNow, AddedByUserId = UserId } };
+
+			if (!string.IsNullOrWhiteSpace(input.Note))
+				call.Notes = input.Note;
+
+			// Located as SaveCall does: a usable pin, else the address, else the What3Words. Clients with no position send
+			// "," (or 0,0), which is not a pin.
+			if (GeoMath.ParseLatLonString(input.Geolocation) != null)
+				call.GeoLocationData = input.Geolocation;
+
+			if (GeoMath.ParseLatLonString(call.GeoLocationData) == null && !string.IsNullOrWhiteSpace(call.Address))
+				call.GeoLocationData = await _geoLocationProvider.GetLatLonFromAddress(call.Address);
+
+			if (GeoMath.ParseLatLonString(call.GeoLocationData) == null && !string.IsNullOrWhiteSpace(call.W3W))
+			{
+				var coords = await _geoLocationProvider.GetCoordinatesFromW3WAsync(call.W3W);
+
+				if (coords != null)
+				{
+					call.GeoLocationData = $"{coords.Latitude},{coords.Longitude}";
+				}
+			}
+
+			// A pin with no address gets the place's approximate address, as on the web form.
+			var location = GeoMath.ParseLatLonString(call.GeoLocationData);
+			if (location != null && string.IsNullOrWhiteSpace(call.Address))
+			{
+				try
+				{
+					call.Address = await _geoLocationProvider.GetAproxAddressFromLatLong(location.Value.Latitude, location.Value.Longitude);
+				}
+				catch { /* If No addy, no addy */ }
+			}
+
+			if (!String.IsNullOrWhiteSpace(input.Type) && input.Type != "No Type")
+			{
+				var callTypes = await _callsService.GetCallTypesForDepartmentAsync(departmentId);
+				var type = callTypes?.FirstOrDefault(x => x.Type == input.Type);
+
+				if (type != null)
+				{
+					call.Type = type.Type;
+				}
+			}
+
+			// Once the call's type, priority and logged time are set: the triggers are matched against them.
+			if (protocolRequests.Count > 0)
+				call.Protocols = (await _protocolsService.PrepareCallProtocolsAsync(departmentId, call, protocolRequests, UserId, null, true, cancellationToken))?.Attached;
+
+			// Record only: who was sent is kept on the call, but an archived call is over, so nobody is paged, no dispatch
+			// statuses are set and no run card is activated. "0" records everyone; empty records nobody, as on the web form.
+			call.Dispatches = new Collection<CallDispatch>();
+			call.GroupDispatches = new List<CallDispatchGroup>();
+			call.RoleDispatches = new List<CallDispatchRole>();
+			call.UnitDispatches = new List<CallDispatchUnit>();
+
+			if (DispatchListHelper.HasEntries(input.DispatchList))
+				await ReplaceDispatchListAsync(call, input.DispatchList);
+
+			// ADP write preflight (plan 3.3): refuse BEFORE inserting — attended callers need a
+			// current grant; system-key/workload callers pass (broker encrypt-only lane).
+			var writePreflight = await _protectedWriteService.PreflightWriteAsync(departmentId,
+				ProtectedGrantToken, UserId, IsUnattendedWriter, cancellationToken);
+			if (!writePreflight.Success)
+				return ProtectedWriteProblem(writePreflight);
+
+			var contactLinks = await BuildCallContactLinksAsync(departmentId, input.ContactId, input.AdditionalContactIds);
+			if (contactLinks == null)
+				return BadRequest("One or more contacts do not belong to this department.");
+			if (contactLinks.Any())
+				call.Contacts = contactLinks;
+
+			// As on SaveCall: claimed only now, once the request is known to be valid, so a rejected request leaves nothing for
+			// its retry to trip on. A repeat returns the first call instead of adding a second one.
+			var receipt = await _inboundEmailReceiptsService.ClaimApiRequestAsync(InboundEmailKinds.ApiArchivedCall, departmentId,
+				ResolveIdempotencyKey(Request, input.IdempotencyKey), cancellationToken);
+
+			if (receipt.Outcome == InboundEmailClaimOutcomes.InProgress)
+				return StatusCode(StatusCodes.Status409Conflict);
+
+			if (receipt.Outcome == InboundEmailClaimOutcomes.AlreadyProcessed)
+				return receipt.EntityId.HasValue ? SavedArchivedCallResult(result, receipt.EntityId.Value) : StatusCode(StatusCodes.Status409Conflict);
+
+			// A retry of a request whose call was saved before a later step failed finishes that call: only the steps the
+			// receipt still lists run again, so nobody gets a second Call Added event.
+			var resuming = receipt.Outcome == InboundEmailClaimOutcomes.Resume;
+			bool Pending(InboundEmailPendingSteps step) => !resuming || receipt.Has(step);
+
+			Call savedCall;
+			if (resuming)
+			{
+				savedCall = await _callsService.GetCallByIdAsync(receipt.EntityId.Value);
+
+				// Gone since: there is nothing left to announce.
+				if (savedCall == null || savedCall.DepartmentId != departmentId || savedCall.IsDeleted)
+				{
+					await _inboundEmailReceiptsService.MarkCompletedAsync(receipt);
+					return SavedArchivedCallResult(result, receipt.EntityId.Value);
+				}
+
+				savedCall = await _callsService.PopulateCallData(savedCall, true, false, false, true, true, true, false, false, false);
+			}
+			else
+			{
+				try
+				{
+					savedCall = await _callsService.SaveCallAsync(call, cancellationToken);
+				}
+				catch
+				{
+					// The call row commits before its dispatch rows: keep an id a failure left behind so the retry finishes it.
+					if (call.CallId > 0)
+						await _inboundEmailReceiptsService.MarkSavedAsync(receipt, call.CallId, SaveArchivedCallSteps);
+
+					await _inboundEmailReceiptsService.ReleaseAsync(receipt);
+					throw;
+				}
+
+				await _inboundEmailReceiptsService.MarkSavedAsync(receipt, savedCall.CallId, SaveArchivedCallSteps);
+			}
+
+			try
+			{
+				// ADP two-phase write (plan 19.2), as on SaveCall: the identity pk is an AAD component, so the cataloged fields
+				// (the closing notes among them) are enveloped after the insert assigned it, then the enveloped row is persisted.
+				// Already-enveloped fields are skipped, so a retry finishing the call runs it again safely.
+				var protectedWrite = await _protectedWriteService.PrepareCallWriteAsync(departmentId, savedCall,
+					null, ProtectedGrantToken, UserId, IsUnattendedWriter, cancellationToken);
+				if (!protectedWrite.Success)
+				{
+					Logging.LogError($"ADP protected write failed AFTER insert for archived call {savedCall.CallId} in department {departmentId} ({protectedWrite.Reason}); transient plaintext row pending re-encryption.");
+					await _inboundEmailReceiptsService.ReleaseAsync(receipt);
+					return ProtectedWriteProblem(protectedWrite);
+				}
+				if (protectedWrite.IsProtected)
+					savedCall = await _callsService.SaveCallAsync(savedCall, cancellationToken);
+
+				// Call Added still goes out, as on the web form.
+				if (Pending(InboundEmailPendingSteps.CallAddedEvent))
+				{
+					_eventAggregator.SendMessage<CallAddedEvent>(new CallAddedEvent() { DepartmentId = departmentId, Call = savedCall });
+					await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.CallAddedEvent);
+				}
+
+				// Save UDF field values if supplied (checked above, before the call was saved)
+				if (Pending(InboundEmailPendingSteps.CustomFieldValues) && callUdfValues.Any())
+				{
+					bool isDeptAdmin = IsSystemApiKeyRequest || ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
+					await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(departmentId, (int)UdfEntityType.Call, savedCall.CallId.ToString(),
+						callUdfValues, UserId, isDeptAdmin, IsCallerGroupAdmin(), cancellationToken);
+					await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.CustomFieldValues);
+				}
+
+				// The numbering year the archived call falls in, which is a fiscal year when the department numbers by one.
+				// Renumbering is repeatable, so a retry finishing the call runs it again safely.
+				if (input.RecalculateCallNumbers)
+					await _callsService.RegenerateCallNumbersAsync(departmentId, savedCall.LoggedOn, cancellationToken);
+
+				await _inboundEmailReceiptsService.MarkCompletedAsync(receipt);
+			}
+			catch
+			{
+				await _inboundEmailReceiptsService.ReleaseAsync(receipt);
+				throw;
+			}
+
+			return SavedArchivedCallResult(result, savedCall.CallId);
+		}
+
+		private ActionResult<SaveCallResult> SavedArchivedCallResult(SaveCallResult result, int callId)
+		{
+			result.Id = callId.ToString();
+			result.PageSize = 0;
+			result.Status = ResponseHelper.Success;
+
+			ResponseHelper.PopulateV4ResponseData(result);
+
+			return Ok(result);
+		}
+
+		/// <summary>
+		/// A request time documented as UTC: a zone-less value is taken as UTC, and one the JSON reader turned into server
+		/// local time (it carried an offset) is converted back.
+		/// </summary>
+		private static DateTime AsUtc(DateTime value)
+		{
+			return value.Kind == DateTimeKind.Local ? value.ToUniversalTime() : DateTime.SpecifyKind(value, DateTimeKind.Utc);
 		}
 
 		/// <summary>
@@ -2205,6 +2615,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (fieldViolations.Count > 0)
 				return BadRequest(NewCallFieldPolicyValidator.DescribeViolations(fieldViolations));
 
+			// As on SaveCall: checked before the call is saved, and only when the client sends custom field values. The
+			// values sent replace the stored ones, so they are checked as the call's full set.
+			var callUdfValues = ToCallUdfValues(editCallInput.UdfValues);
+			if (editCallInput.UdfValues != null)
+			{
+				var customFieldProblem = await ValidateCallCustomFieldsAsync(DepartmentId, callUdfValues,
+					ClaimsAuthorizationHelper.IsUserDepartmentAdmin());
+				if (customFieldProblem != null)
+					return BadRequest(customFieldProblem);
+			}
+
 			// Call is in the past or is now, were dispatching now (at the end of this func)
 			if (call.DispatchOn.HasValue && call.DispatchOn.Value <= DateTime.UtcNow)
 				call.HasBeenDispatched = true;
@@ -2398,20 +2819,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			_eventAggregator.SendMessage<CallUpdatedEvent>(new CallUpdatedEvent() { DepartmentId = DepartmentId, Call = call });
 
-			// Save UDF field values if supplied
-			if (editCallInput.UdfValues != null && editCallInput.UdfValues.Any())
+			// Save UDF field values if supplied (checked above, before the call was saved)
+			if (callUdfValues.Any())
 			{
 				bool isDeptAdmin = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
-				bool isGroupAdmin = HttpContext.User.Claims
-					.Any(c => c.Type.StartsWith(ResgridClaimTypes.Resources.Group + "/", StringComparison.Ordinal)
-						&& c.Value == ResgridClaimTypes.Actions.Update);
-
-				var udfValues = editCallInput.UdfValues.Select(v => new UdfFieldValue
-				{
-					UdfFieldId = v.UdfFieldId,
-					Value = v.Value
-				}).ToList();
-				await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, call.CallId.ToString(), udfValues, UserId, isDeptAdmin, isGroupAdmin, cancellationToken);
+				await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, call.CallId.ToString(),
+					callUdfValues, UserId, isDeptAdmin, IsCallerGroupAdmin(), cancellationToken);
 			}
 
 			result.Id = call.CallId.ToString();
@@ -3648,6 +4061,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			{
 				callResult.ClosedOnUtc = call.ClosedOn.Value;
 				callResult.ClosedOn = call.ClosedOn.Value.TimeConverter(displayDepartment);
+				callResult.ClosedByUserId = call.ClosedByUserId;
 			}
 
 			callResult.What3Words = call.W3W;
@@ -3681,6 +4095,48 @@ namespace Resgrid.Web.Services.Controllers.v4
 			callResult.TypeMapIcon = TypeIcons.BuiltInIconName(callType);
 
 			return callResult;
+		}
+
+		/// <summary>
+		/// A call save's custom field values as the service takes them. Entries with no field id name no field and are dropped:
+		/// left in, they would fail the check (and the save after the call was written) with a 500 instead of being ignored.
+		/// Empty when none were sent.
+		/// </summary>
+		private static List<UdfFieldValue> ToCallUdfValues(IEnumerable<UdfFieldValueInput> udfValues)
+		{
+			return udfValues?
+				.Where(v => v != null && !string.IsNullOrEmpty(v.UdfFieldId))
+				.Select(v => new UdfFieldValue
+				{
+					UdfFieldId = v.UdfFieldId,
+					Value = v.Value
+				})
+				.ToList() ?? new List<UdfFieldValue>();
+		}
+
+		/// <summary>True when the caller administers a group (custom fields shown to group administrators are visible to them).</summary>
+		private bool IsCallerGroupAdmin()
+		{
+			return HttpContext?.User?.Claims
+				.Any(c => c.Type.StartsWith(ResgridClaimTypes.Resources.Group + "/", StringComparison.Ordinal)
+					&& c.Value == ResgridClaimTypes.Actions.Update) ?? false;
+		}
+
+		/// <summary>
+		/// Checks a call save's custom field values by the rules the save of those values applies, before the call is
+		/// saved. Only the fields visible to the caller are checked. Null when they are acceptable; otherwise the message for
+		/// the 400, naming the required fields left blank in the call field policy's wording ("Required call fields are
+		/// missing: ...").
+		/// </summary>
+		private async Task<string> ValidateCallCustomFieldsAsync(int departmentId, List<UdfFieldValue> values, bool isDepartmentAdmin)
+		{
+			var errors = await _userDefinedFieldsService.ValidateFieldValuesForEntityAsync(departmentId, (int)UdfEntityType.Call, values,
+				isDepartmentAdmin, IsCallerGroupAdmin());
+			if (errors == null || errors.Count == 0)
+				return null;
+
+			var fields = await _userDefinedFieldsService.GetFieldsForActiveDefinitionAsync(departmentId, (int)UdfEntityType.Call);
+			return UdfValidationHelper.DescribeFieldErrors(fields, values, errors, "Required call fields are missing: ");
 		}
 
 		/// <summary>

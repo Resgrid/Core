@@ -70,6 +70,7 @@ namespace Resgrid.Model
 
 		/// <summary>AvailableWithin: how many resources must make it (default 1).</summary>
 		[ProtoMember(13)]
+		[System.ComponentModel.DefaultValue(1)] // matches the initializer, or a cached 0 reads back as 1
 		public int RequiredCount { get; set; } = 1;
 
 		/// <summary>Kind-specific parameters that fit no typed column (extension condition kinds).</summary>

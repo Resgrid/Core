@@ -1,0 +1,6 @@
+# Vendored front-end libraries are served byte-for-byte as committed. Pages pin some of them with
+# Subresource Integrity hashes (jquery.min.js, bootstrap.min.js in _ScriptsPartial, the layouts and
+# LogOn), and a browser refuses a script whose bytes differ from the hash. With core.autocrlf=true
+# a checkout would rewrite LF to CRLF and break those hashes (AccountPageScriptsTests catches it),
+# so line endings under wwwroot/lib are never converted.
+Web/Resgrid.Web/wwwroot/lib/** -text

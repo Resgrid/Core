@@ -429,13 +429,17 @@ namespace Resgrid.Providers.Messaging
 
 		public async Task<NovuInboxDeleteResult> DeleteUserInboxMessage(string userId, string code, string messageId)
 		{
-			// The Responder and Dispatch apps share the user subscriber and the IC app has its own. The request
-			// doesn't say which app sent it, so the IC inbox is only tried when the message isn't in the user's.
-			var result = await DeleteInboxMessage($"{code}_User_{userId}", messageId);
-			if (result != NovuInboxDeleteResult.NotFound)
-				return result;
+			// The Responder app reads the user subscriber, the IC and Dispatch apps their own. The request doesn't say
+			// which app sent it, so each of the user's own inboxes is tried in turn until one holds the message. Each is
+			// this user's, so no other user's message can be reached.
+			foreach (var subscriberId in new[] { $"{code}_User_{userId}", $"{code}_IC_User_{userId}", NovuSubscriberIds.DispatchUser(code, userId) })
+			{
+				var result = await DeleteInboxMessage(subscriberId, messageId);
+				if (result != NovuInboxDeleteResult.NotFound)
+					return result;
+			}
 
-			return await DeleteInboxMessage($"{code}_IC_User_{userId}", messageId);
+			return NovuInboxDeleteResult.NotFound;
 		}
 
 		public Task<NovuInboxDeleteResult> DeleteUnitInboxMessage(int unitId, string code, string messageId)
@@ -1107,34 +1111,42 @@ namespace Resgrid.Providers.Messaging
 			return await CreateSubscriber(NovuSubscriberIds.DispatchUser(code, userId), departmentId, email, firstName, lastName, null);
 		}
 
-		// The Dispatch app registers on the user subscriber with the Responder integrations (only the IC app has its own), so its
-		// desk subscriber uses the same ones: the same app credentials accept the same device tokens.
+		// The Dispatch app is its own app (bundle com.resgrid.dispatch, its own Firebase app), so its tokens go on its own
+		// integrations: on the Responder ones APNs refuses every iOS token (DeviceTokenNotForTopic).
 
 		public async Task<bool> UpdateDispatchUserSubscriberFcm(string userId, string code, string token)
 		{
-			return await UpdateSubscriberFcm(NovuSubscriberIds.DispatchUser(code, userId), token, ChatConfig.NovuResponderFcmProviderId);
+			return await UpdateSubscriberFcm(NovuSubscriberIds.DispatchUser(code, userId), token, DispatchIntegrations.Fcm);
 		}
 
 		public async Task<bool> UpdateDispatchUserSubscriberApns(string userId, string code, string token)
 		{
-			return await UpdateSubscriberApns(NovuSubscriberIds.DispatchUser(code, userId), token, ChatConfig.NovuResponderApnsProviderId, null);
+			return await UpdateSubscriberApns(NovuSubscriberIds.DispatchUser(code, userId), token, DispatchIntegrations.Apns, null);
 		}
 
 		public async Task<bool> AddDispatchUserSubscriberWebPushToken(string userId, string code, string token)
 		{
-			return await ChangeChannelTokens(NovuSubscriberIds.DispatchUser(code, userId), "fcm", ChatConfig.NovuResponderWebFcmProviderId, token, true, "web push");
+			return await ChangeChannelTokens(NovuSubscriberIds.DispatchUser(code, userId), "fcm", DispatchIntegrations.WebFcm, token, true, "web push");
 		}
 
 		public async Task<bool> RemoveDispatchUserSubscriberWebPushToken(string userId, string code, string token)
 		{
-			return await ChangeChannelTokens(NovuSubscriberIds.DispatchUser(code, userId), "fcm", ChatConfig.NovuResponderWebFcmProviderId, token, false, "web push");
+			return await ChangeChannelTokens(NovuSubscriberIds.DispatchUser(code, userId), "fcm", DispatchIntegrations.WebFcm, token, false, "web push");
 		}
 
 		public async Task<bool> RemoveDispatchUserSubscriberNativeToken(string userId, string code, string token)
 		{
+			var integrations = DispatchIntegrations;
 			return await RemoveNativeToken(NovuSubscriberIds.DispatchUser(code, userId), token,
-				("fcm", ChatConfig.NovuResponderFcmProviderId), ("apns", ChatConfig.NovuResponderApnsProviderId));
+				("fcm", integrations.Fcm), ("apns", integrations.Apns));
 		}
+
+		public string? GetDispatchUserSubscriberHash(string userId, string code)
+		{
+			return SubscriberHashIfConfigured(NovuSubscriberIds.DispatchUser(code, userId));
+		}
+
+		private static NovuPushIntegrations DispatchIntegrations => NovuSubscriberIntegrations.For(NovuSubscriberKind.DispatchUser);
 
 		public async Task<bool> DeleteDispatchUserSubscriber(string userId, string code)
 		{
@@ -1145,6 +1157,59 @@ namespace Resgrid.Providers.Messaging
 		{
 			return await SendNotification(title, body, NovuSubscriberIds.DispatchUser(depCode, userId), eventCode, type, false, 0, null,
 				ChatConfig.EffectiveDispatcherDeskWorkflowId(), GetSoundFileNameFromType(type), GetDeskChannelName(type));
+		}
+
+		public async Task<bool> SendDispatchUserMessage(string title, string body, string userId, string depCode, string eventCode, string type)
+		{
+			return await SendNotification(title, body, NovuSubscriberIds.DispatchUser(depCode, userId), eventCode, type, false, 0, null, ChatConfig.NovuMessageUserWorkflowId, GetSoundFileNameFromType(type));
+		}
+
+		public async Task<bool> SendDispatchUserNotification(string title, string body, string userId, string depCode, string eventCode, string type)
+		{
+			return await SendNotification(title, body, NovuSubscriberIds.DispatchUser(depCode, userId), eventCode, type, false, 0, null, ChatConfig.NovuNotificationUserWorkflowId, GetSoundFileNameFromType(type));
+		}
+
+		public async Task<bool> SendDispatchUserChatMessage(string title, string body, string userId, string depCode, string eventCode, string type, int count)
+		{
+			return await SendNotification(title, body, NovuSubscriberIds.DispatchUser(depCode, userId), eventCode, type, false, count, null, ChatConfig.NovuChatWorkflowId, GetSoundFileNameFromType(type));
+		}
+
+		public async Task<bool?> DispatchUserSubscriberExists(string userId, string code)
+		{
+			var subscriberId = NovuSubscriberIds.DispatchUser(code, userId);
+
+			try
+			{
+				using (var client = new HttpClient())
+				{
+					var lookup = await SendWithRetryAsync(() =>
+						{
+							var request = new HttpRequestMessage(HttpMethod.Get, $"{ChatConfig.NovuBackendUrl}/v1/subscribers/{Uri.EscapeDataString(subscriberId)}");
+							request.Headers.Add("Authorization", $"ApiKey {ChatConfig.NovuSecretKey}");
+							return client.SendAsync(request);
+						},
+						$"subscriber read for '{subscriberId}'");
+
+					using (var response = lookup.Response)
+					{
+						if (response.StatusCode == HttpStatusCode.NotFound)
+							return false;
+
+						if (response.IsSuccessStatusCode)
+							return true;
+
+						var error = await response.Content.ReadAsStringAsync();
+						Logging.LogError($"Novu subscriber read failed ({(int)response.StatusCode} {response.StatusCode}) after {lookup.Attempts} attempt(s) subscriber '{subscriberId}': {DescribeErrorBody(error)}");
+
+						return null;
+					}
+				}
+			}
+			catch (Exception e)
+			{
+				Logging.LogException(e, $"Failed to read novu subscriber '{subscriberId}'");
+				return null;
+			}
 		}
 
 		/// <summary>

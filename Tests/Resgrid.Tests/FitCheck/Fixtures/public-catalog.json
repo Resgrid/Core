@@ -1,0 +1,611 @@
+{
+  "version": 1,
+  "capabilities": [
+    {
+      "id": "dispatch-cad",
+      "name": "Dispatching & CAD",
+      "category": "Dispatch & incidents",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Full call lifecycle computer aided dispatch: create, dispatch, update, close, re-open and archive calls with a complete audit trail.",
+      "note": null
+    },
+    {
+      "id": "dispatcher-desk",
+      "name": "Dispatcher desk (Dispatcher On-The-Go)",
+      "category": "Dispatch & incidents",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Dispatchers on Assigned or Signup shifts sign in to a dispatcher desk in the Resgrid Dispatch app on a phone, tablet or computer, and pending and scheduled calls, texts, phone calls, email and chat are offered to one free dispatcher at a time.",
+      "note": "Overflow to Enhanced AI needs the Enhanced AI add-on, and a public number of your own needs the Private Inbound Dispatch Number add-on. Text and phone-call channels need a paid plan."
+    },
+    {
+      "id": "run-cards",
+      "name": "Run cards & automatic dispatch",
+      "category": "Dispatch & incidents",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Pre-planned response packages matched to every new call by priority and call type.",
+      "note": null
+    },
+    {
+      "id": "call-import",
+      "name": "Call import from your dispatch center",
+      "category": "Dispatch & incidents",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Creates and dispatches calls automatically from the dispatch emails your county or regional center, CAD, paging service or alerting platform already sends.",
+      "note": "Importing calls from inbound text messages needs a paid plan."
+    },
+    {
+      "id": "private-inbound-dispatch-number",
+      "name": "Private Inbound Dispatch Number",
+      "category": "Dispatch & incidents",
+      "availability": "paid-plan",
+      "availabilityText": "Needs a paid plan",
+      "summary": "A phone number of your department's own that the public can text or call: each text becomes a pending call and a text conversation a dispatcher can answer, and calls can be taken by Enhanced AI voice intake.",
+      "note": "A paid add-on not included in this estimate: US$15 a month for a US or Canadian number, or €20 a month on EU Central. Needs an active paid plan; monthly fair-use limits apply."
+    },
+    {
+      "id": "relay",
+      "name": "Resgrid Relay (radio & tone dispatch)",
+      "category": "Dispatch & incidents",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "A free Windows app that listens to a scanner or radio audio feed, detects your dispatch tones, records the audio and dispatches personnel through Resgrid.",
+      "note": null
+    },
+    {
+      "id": "checkin-timers",
+      "name": "Personnel accountability (PAR) check-in timers",
+      "category": "Dispatch & incidents",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Accountability timers on an active call that escalate green, warning and critical when personnel, units or roles have not checked in.",
+      "note": null
+    },
+    {
+      "id": "protocols",
+      "name": "Protocols & SOG library",
+      "category": "Dispatch & incidents",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "A library of dispatch protocols, SOPs and SOGs, policies, clinical guidelines and procedures with versions, signed approvals, review cycles and audiences, included in every plan.",
+      "note": "Medication blocks show doses exactly as written; Resgrid never calculates a dose."
+    },
+    {
+      "id": "call-config",
+      "name": "Call types, priorities, templates & custom forms",
+      "category": "Dispatch & incidents",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Department-defined call types and priorities, call templates, custom forms and user-defined fields.",
+      "note": null
+    },
+    {
+      "id": "incident-command",
+      "name": "Incident command (IC app & command boards)",
+      "category": "Dispatch & incidents",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "The IC app and command definitions give incident commanders a live command board for assignments, accountability and ICS structure.",
+      "note": null
+    },
+    {
+      "id": "resource-orders",
+      "name": "Resource orders (mutual aid requests)",
+      "category": "Dispatch & incidents",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Cross-department resource requesting and fulfillment for personnel and equipment.",
+      "note": null
+    },
+    {
+      "id": "reports-analytics",
+      "name": "Reports & analytics",
+      "category": "Dispatch & incidents",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Built-in call, unit and personnel reporting and an analytics dashboard, plus PDF/HTML call exports.",
+      "note": null
+    },
+    {
+      "id": "notifications",
+      "name": "Notifications & distribution lists",
+      "category": "Alerting & communication",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Notification rules and distribution lists that deliver alerts by push and email on every plan.",
+      "note": null
+    },
+    {
+      "id": "sms-voice-alerting",
+      "name": "SMS, inbound SMS & telephone call alerting",
+      "category": "Alerting & communication",
+      "availability": "paid-plan",
+      "availabilityText": "Needs a paid plan",
+      "summary": "Text message and automated voice (telephone) call delivery for calls and messages, plus two-way inbound SMS.",
+      "note": "Not available on the free plan, which is push and email only."
+    },
+    {
+      "id": "messaging-chat",
+      "name": "Messages, chat & RSVP",
+      "category": "Alerting & communication",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Internal messages to people, roles or groups with read and RSVP tracking, plus real-time one-on-one and group chat.",
+      "note": null
+    },
+    {
+      "id": "communication-tests",
+      "name": "Communication tests",
+      "category": "Alerting & communication",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Scheduled or on-demand tests of SMS, email, voice and push delivery to every member.",
+      "note": "Testing SMS and voice delivery needs a paid plan; the free plan sends push and email only."
+    },
+    {
+      "id": "chatbot",
+      "name": "Chatbot on messaging platforms",
+      "category": "Alerting & communication",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Built-in natural-language commands for Resgrid over SMS, WhatsApp, Discord, Slack, Telegram, Microsoft Teams, Signal and web chat.",
+      "note": "Using it over SMS needs a paid plan; the free plan has no SMS."
+    },
+    {
+      "id": "push-to-talk",
+      "name": "Push-To-Talk voice channels",
+      "category": "Alerting & communication",
+      "availability": "addon:ptt",
+      "availabilityText": "Needs the Push-To-Talk add-on",
+      "summary": "Turns phones, tablets and computers into radios with up to 50 named voice channels and worldwide reach.",
+      "note": null
+    },
+    {
+      "id": "public-conditions",
+      "name": "Public conditions page",
+      "category": "Alerting & communication",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "A free public web page, website embed and JSON feed showing each location's flag or level, hazards, whether it is staffed, a short public note, published notices and chosen weather alerts, refreshed every minute.",
+      "note": "Enabled per department by Resgrid support. It informs people who visit the page; it does not send alerts to the public."
+    },
+    {
+      "id": "units-avl",
+      "name": "Units, AVL & unit status",
+      "category": "Units & AVL",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Vehicles, apparatus, teams and equipment as Units with types, stations, custom status sets, staffing roles and live GPS location.",
+      "note": null
+    },
+    {
+      "id": "hardware-gps",
+      "name": "Hardware GPS trackers",
+      "category": "Units & AVL",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Bind vehicle GPS trackers directly to Units with no phone or app in the vehicle: native Teltonika, Queclink and Jimi/Concox support, Digital Matter, an HTTPS JSON contract and a Traccar path for other devices.",
+      "note": null
+    },
+    {
+      "id": "custom-statuses",
+      "name": "Custom statuses & availability",
+      "category": "Units & AVL",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Department-defined personnel and unit status sets with colors and destinations that match your SOPs.",
+      "note": null
+    },
+    {
+      "id": "mapping",
+      "name": "Live operations map",
+      "category": "Mapping & location",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "A real-time map of stations, calls, unit and personnel positions, points of interest, custom GeoJSON layers, geofences and routing.",
+      "note": null
+    },
+    {
+      "id": "custom-indoor-maps",
+      "name": "Custom & indoor maps",
+      "category": "Mapping & location",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Floor plans and site maps with named zones (rooms, wings, hazard zones, assembly points, staging areas, search grids) used directly in dispatch.",
+      "note": null
+    },
+    {
+      "id": "routes",
+      "name": "Routes",
+      "category": "Mapping & location",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Multi-stop route plans with recurring schedules, real-time execution tracking by units and deviation detection.",
+      "note": null
+    },
+    {
+      "id": "weather-alerts",
+      "name": "Weather alerts",
+      "category": "Mapping & location",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Automatic ingestion of severe weather alerts from government meteorological agencies, with member notification and attachment to calls.",
+      "note": null
+    },
+    {
+      "id": "marine-conditions",
+      "name": "Marine conditions (NOAA)",
+      "category": "Mapping & location",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Current NOAA marine data per station: water temperature, waves and wind from a buoy, the next high and low tides, and the National Weather Service surf zone forecast with rip current risk.",
+      "note": "United States waters only (NOAA data). Resgrid does not read your own sensors or cameras."
+    },
+    {
+      "id": "personnel",
+      "name": "Personnel roster, groups & roles",
+      "category": "People, shifts & training",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "A complete roster with profiles, stations and groups, roles and fine-grained visibility controls.",
+      "note": null
+    },
+    {
+      "id": "shifts",
+      "name": "Shift scheduling",
+      "category": "People, shifts & training",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Shifts with role requirements, self-service signup, a full trade workflow, a shift calendar and staffing reports.",
+      "note": null
+    },
+    {
+      "id": "calendar",
+      "name": "Calendar, events & RSVP",
+      "category": "People, shifts & training",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "A department calendar with recurring events, RSVP and an iCal feed for Google, Outlook and Apple calendars.",
+      "note": null
+    },
+    {
+      "id": "training",
+      "name": "Training, transcripts & CE/CPD hours",
+      "category": "People, shifts & training",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Trainings with attachments, video links and quizzes, assignment that follows groups, roles and shifts, one transcript per member and CE/CPD hours submitted with evidence for review, included in every plan.",
+      "note": null
+    },
+    {
+      "id": "lms",
+      "name": "LMS: courses, requirements & formal reports",
+      "category": "People, shifts & training",
+      "availability": "addon:lms",
+      "availabilityText": "Needs the LMS add-on",
+      "summary": "Multi-lesson courses with question banks and hosted video, learning paths and requirements with a compliance matrix, classes with QR sign-in, skill sheets and task books, ISO FSRS and NREMT NCCP reports, CE/CPD exports, verifiable certificates, external learners and SCORM, cmi5, xAPI and LTI 1.3.",
+      "note": "Sold in 25-member packs, billed monthly; only members trained through LMS features need a seat. Needs a paid plan; no trial."
+    },
+    {
+      "id": "workforce-pro-tasks",
+      "name": "Tasks & supervisor review (Workforce Pro)",
+      "category": "People, shifts & training",
+      "availability": "addon:workforcePro",
+      "availabilityText": "Needs the Workforce Pro add-on",
+      "summary": "Tasks for people, roles, groups and units with categories, verification, completion notes, photos and signatures, escalation and recurring tasks (daily to yearly or every shift), opened by hand or from failed checklist items, calls, inspection violations and Records corrective-action rows; plus supervisor review of checklist runs and one My reviews inbox.",
+      "note": "Sold in 25-member packs, billed monthly; a seat is needed to manage (assign to others, verify, review) and any member can complete the work given to them. Needs a paid plan."
+    },
+    {
+      "id": "workforce-pro-shift-logs",
+      "name": "Shift logs & handover (Workforce Pro)",
+      "category": "People, shifts & training",
+      "availability": "addon:workforcePro",
+      "availabilityText": "Needs the Workforce Pro add-on",
+      "summary": "A log per crew per shift that opens on its own, with an activity summary of calls, unit status, checks and tasks frozen at finalize, timestamped entries, handover sign-off and acknowledgement, and a manager's review, stored as Records records.",
+      "note": "Part of Workforce Pro (25-member packs). Finalizing and reviewing a log need a seat; crew members add entries and sign the handover without one."
+    },
+    {
+      "id": "member-wellness",
+      "name": "Member wellness & exposure tracking (Workforce Pro)",
+      "category": "People, shifts & training",
+      "availability": "addon:workforcePro",
+      "availabilityText": "Needs the Workforce Pro add-on",
+      "summary": "Each member's exposure log for carcinogens, bloodborne pathogens, hazardous substances and critical incidents, exposure cases with a designated officer, injuries with duty status and return to duty, medical clearance and the OSHA 300 and 301 log.",
+      "note": "Part of Workforce Pro, not Training or the LMS. Records are added or changed only for members who hold a seat; department admins see none of it unless they hold a wellness role."
+    },
+    {
+      "id": "certifications",
+      "name": "Certifications & qualifications",
+      "category": "People, shifts & training",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "A typed certification catalog with expiry tracking, notifications and role or Unit requirements, included in every plan.",
+      "note": null
+    },
+    {
+      "id": "e-sign",
+      "name": "e-Sign: approvals, read-and-sign & sealed documents",
+      "category": "Security, privacy & hosting",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "One signing layer: signed-in and identity re-checked signatures bound to the exact content, approval chains, external signers in person or by link, and sealed PDFs anyone can verify.",
+      "note": "Member signatures, in-person signing and sealing come with the module that uses them; signing by link comes with the add-on that owns the document: Business Ops for bids, service contracts and customer time reports, Readiness Pro for work orders and equipment receipts, the LMS for training records."
+    },
+    {
+      "id": "checklists",
+      "name": "Checklists",
+      "category": "Readiness, checks & inventory",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Versioned, scheduled checklists for rigs, stations, crews and equipment, completed in the Unit and Responder apps, included in every plan.",
+      "note": null
+    },
+    {
+      "id": "maintenance-work-orders",
+      "name": "Maintenance & work orders (Readiness Pro)",
+      "category": "Readiness, checks & inventory",
+      "availability": "addon:readinessPro",
+      "availabilityText": "Needs the Readiness Pro add-on",
+      "summary": "Turns failed checks and field requests into prioritized, assigned and costed work orders, with preventive maintenance by date, mileage or engine hours.",
+      "note": null
+    },
+    {
+      "id": "fire-protection",
+      "name": "Fire protection impairments & fire watches",
+      "category": "Readiness, checks & inventory",
+      "availability": "addon:readinessPro",
+      "availabilityText": "Needs the Readiness Pro add-on",
+      "summary": "An impairment register with a rolling 24-hour out-of-service clock and timed-round fire watches with QR checkpoints and missed-round escalation.",
+      "note": null
+    },
+    {
+      "id": "equipment-service",
+      "name": "Equipment service & routes",
+      "category": "Readiness, checks & inventory",
+      "availability": "addon:readinessPro",
+      "availabilityText": "Needs the Readiness Pro add-on",
+      "summary": "Monthly, annual, 6-year and hydrostatic service per extinguisher and site equipment, with inspection routes and the contractor's service list imported.",
+      "note": null
+    },
+    {
+      "id": "inventory",
+      "name": "Inventory & assets",
+      "category": "Readiness, checks & inventory",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Stock balances backed by a transaction ledger, locations that match your stations and Units, consumables, lots, serialized assets and issuance, included in every plan.",
+      "note": null
+    },
+    {
+      "id": "records-rms",
+      "name": "Records Management (RMS)",
+      "category": "Records & knowledge",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "A controlled record lifecycle for incident reports with NERIS-first fire reporting, inspections, permits, investigations, occupancies, hydrants, community risk reduction, quality review and legal holds, included in every plan.",
+      "note": "Covers operational records and NERIS fire reporting, not electronic patient care reports (ePCR)."
+    },
+    {
+      "id": "lifeguard-records-usla",
+      "name": "Lifeguard logs, USLA statistics & beach reports",
+      "category": "Records & knowledge",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "A lifeguard records pack (daily tower log, water rescue, medical aid, lost and found person, boat rescue and drowning reports) with one-click USLA annual statistics and a beach attendance and activity report.",
+      "note": "Resgrid compiles the USLA statistics; submitting them to USLA is still done by the agency in USLA's own system."
+    },
+    {
+      "id": "contacts-preplans",
+      "name": "Contacts, pre-plans & site files",
+      "category": "Records & knowledge",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Contacts and organizations with pre-plans, hazards and site files, included in every plan.",
+      "note": null
+    },
+    {
+      "id": "documents-notes",
+      "name": "Documents, notes & reference library",
+      "category": "Records & knowledge",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Shared documents, notes and department links that members can reach from the web and apps.",
+      "note": null
+    },
+    {
+      "id": "deployments",
+      "name": "Deployments & time capture",
+      "category": "Deployments, finance & large incidents",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "The deployment core, included in every plan: roster and seat wizard, daily time reports, expenses, mileage, manifests and equipment issuance.",
+      "note": null
+    },
+    {
+      "id": "business-ops",
+      "name": "Invoicing, contracts & cost recovery (Business Ops)",
+      "category": "Deployments, finance & large incidents",
+      "availability": "addon:businessOps",
+      "availabilityText": "Needs the Business Ops add-on",
+      "summary": "Customer invoices from dispatched calls with rate cards, online payment into your own Stripe account, contract rate schedules and bids, contractor deployment billing, Cal OES MARS cost recovery and loaded labor and equipment costing.",
+      "note": "Online payment collection is available in US-West; not yet in EU Central."
+    },
+    {
+      "id": "pay-data-reporting",
+      "name": "California Pay Data Reporting (Business Ops with Advanced Data Protection)",
+      "category": "Deployments, finance & large incidents",
+      "availability": "addon:businessOps",
+      "availabilityText": "Needs the Business Ops add-on",
+      "summary": "California Pay Data Reporting from the Labor & Costing records you keep in Resgrid, part of Business Ops; compensation and demographic facts are only stored under Advanced Data Protection.",
+      "note": "Needs both Business Ops and Advanced Data Protection; pay data is never stored unencrypted."
+    },
+    {
+      "id": "incident-back-office",
+      "name": "Large-incident logistics, finance & EOC (Incident Back Office)",
+      "category": "Deployments, finance & large incidents",
+      "availability": "addon:incidentBackOffice",
+      "availabilityText": "Needs the Incident Back Office add-on",
+      "summary": "The back of the house for large incidents, planned events and EOC activations: ICS positions and check-in, resource requests and demobilization, lodging, feeding and water, vendors and procurement, time, cost and claims, IAP assembly and EOC boards.",
+      "note": null
+    },
+    {
+      "id": "people-counts",
+      "name": "People Counts (occupancy & foot traffic)",
+      "category": "Deployments, finance & large incidents",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Live counts of people in each area (beach zone, pool deck, hall, entrance, festival field or gate) against its capacity, with the day's entries and exits and capacity alerts.",
+      "note": "Counts only: Resgrid stores no images, video or device identifiers. Counting hardware is not supplied by Resgrid."
+    },
+    {
+      "id": "workflows",
+      "name": "Workflow automation",
+      "category": "Automation & integration",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Event-triggered automations that transform Resgrid data with templates and send email or SMS, call external APIs, upload files and more.",
+      "note": null
+    },
+    {
+      "id": "api-mcp",
+      "name": "Public API & MCP server",
+      "category": "Automation & integration",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "A public REST API to extend Resgrid and move data, and an MCP server that lets compatible AI assistants work with your department.",
+      "note": null
+    },
+    {
+      "id": "import-migration",
+      "name": "Data import & migration",
+      "category": "Automation & integration",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Guided spreadsheet import for people, units, stations and groups, statuses, roles and certifications, call types and points of interest, with checks, review and rollback.",
+      "note": null
+    },
+    {
+      "id": "security-sso",
+      "name": "Permissions, MFA, SSO & SCIM",
+      "category": "Security, privacy & hosting",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Granular role-based permissions and visibility controls, account security, enterprise single sign-on (SAML/OIDC), SCIM 2.0 provisioning and security policies.",
+      "note": null
+    },
+    {
+      "id": "advanced-data-protection",
+      "name": "Advanced Data Protection (HIPAA BAA)",
+      "category": "Security, privacy & hosting",
+      "availability": "addon:adp",
+      "availabilityText": "Needs the Advanced Data Protection add-on",
+      "summary": "Field-level encryption of PHI and PII with per-department keys held apart from the database, step-up MFA to reveal data, redacted workflows and notifications, and Protected Workflows to one pinned destination such as an EHR (FHIR R4 or HL7 v2).",
+      "note": "The add-on provides technical safeguards; HIPAA compliance also depends on your own policies and practices."
+    },
+    {
+      "id": "hosting-regions",
+      "name": "Hosting regions, GDPR & self-hosting",
+      "category": "Security, privacy & hosting",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Hosted in US-West (worldwide) or EU Central with GDPR-compliant EU data storage, or self-host the open-source platform on your own servers.",
+      "note": "EU Central has no free plan and is priced in euros."
+    },
+    {
+      "id": "ai-included",
+      "name": "Built-in AI tools (free)",
+      "category": "AI",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Free AI-assisted tools in every department: the setup wizard and setup report, Admin Assist health checks, a trial of Admin Assist AI questions, text-to-speech and on-device voice-to-text.",
+      "note": null
+    },
+    {
+      "id": "enhanced-ai",
+      "name": "Enhanced AI (private AI answers & drafts)",
+      "category": "AI",
+      "availability": "addon:enhancedAi",
+      "availabilityText": "Needs the Enhanced AI add-on",
+      "summary": "Private AI grounded in your department's data: unlimited Admin Assist AI, assistant and incident board questions, incident report narrative and briefing drafts, call briefs, catch-up summaries and cited answers from your documents.",
+      "note": "Requires a paid plan; includes a monthly AI budget with no overage charges."
+    },
+    {
+      "id": "mobile-apps",
+      "name": "Responder, Unit, Dispatch & IC apps",
+      "category": "Apps & devices",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "Free apps for every role: Responder for members, Unit for apparatus tablets, Dispatch for dispatchers and IC for incident commanders, on iOS, Android, web and desktop.",
+      "note": null
+    },
+    {
+      "id": "bigboard",
+      "name": "BigBoard station display",
+      "category": "Apps & devices",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "A wall-screen display of active calls, personnel and unit status, map and weather for stations and dispatch rooms.",
+      "note": null
+    },
+    {
+      "id": "setup-wizard",
+      "name": "Guided setup",
+      "category": "Apps & devices",
+      "availability": "core",
+      "availabilityText": "Included in every plan",
+      "summary": "A nine-step setup wizard and setup report that take a new department from sign-up to ready to dispatch.",
+      "note": null
+    },
+    {
+      "id": "support-basic",
+      "name": "Basic Support subscription",
+      "category": "Support & onboarding",
+      "availability": "support:basic",
+      "availabilityText": "Support subscription",
+      "summary": "A private support portal with priority over the general queue, guaranteed critical response times and self-hosted installation support.",
+      "note": null
+    },
+    {
+      "id": "support-standard",
+      "name": "Standard Support subscription",
+      "category": "Support & onboarding",
+      "availability": "support:standard",
+      "availabilityText": "Support subscription",
+      "summary": "Priority support plus a live training session each year and hosted onboarding and data import assistance.",
+      "note": null
+    },
+    {
+      "id": "support-premium",
+      "name": "Premium Support subscription",
+      "category": "Support & onboarding",
+      "availability": "support:premium",
+      "availabilityText": "Support subscription",
+      "summary": "Four live training sessions a year and 10 hours of hands-on support; Hosted departments also get a named support contact and an annual configuration review.",
+      "note": null
+    },
+    {
+      "id": "support-premium-sla",
+      "name": "Premium + SLA Support subscription",
+      "category": "Support & onboarding",
+      "availability": "support:premiumSla",
+      "availabilityText": "Support subscription",
+      "summary": "Everything in Premium plus a 1-hour, 24/7 response to system-down events, an after-hours emergency line and a 99.9% monthly uptime commitment with service credits (Hosted only).",
+      "note": null
+    }
+  ],
+  "gaps": [
+    {
+      "id": "epcr",
+      "name": "Electronic patient care reporting (ePCR)",
+      "note": "ePCR is not part of the standard plans or Records/RMS, which covers operational records and NERIS fire reporting. Ask us about the Resgrid ePCR package, which includes Advanced Data Protection; or keep your current ePCR and send selected call data to it with an Advanced Data Protection Protected Workflow (FHIR R4 or HL7 v2)."
+    },
+    {
+      "id": "public-alerting",
+      "name": "Alerts to the public (opt-in public notification)",
+      "note": "Resgrid alerts your own members, not the general public. The free public conditions page and its feed show flags, hazards and notices to anyone who opens them, but residents cannot subscribe to texts or push alerts, and Resgrid does not send IPAWS or Wireless Emergency Alerts."
+    }
+  ]
+}

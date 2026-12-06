@@ -52,8 +52,8 @@ namespace Resgrid.Model
 		public int DepartmentId { get; set; }
 
 		/// <summary>
-		/// Source app of the registration (e.g. "IC" for the Incident Command app). Routes the Novu push
-		/// credential update to the app-specific subscriber; null/empty means the default Responder app.
+		/// Source app of the registration ("IC" for the Incident Command app, "Dispatch" for the Dispatch app). Routes
+		/// the Novu push credential update to the app-specific subscriber; null/empty means the Responder app.
 		/// </summary>
 		[NotMapped]
 		[ProtoMember(10)]

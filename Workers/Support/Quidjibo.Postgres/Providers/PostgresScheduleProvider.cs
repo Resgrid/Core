@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -42,15 +43,18 @@ namespace Quidjibo.Postgres.Providers
                     _receiveSql = _receiveSql.Replace("@Queue1",
                         string.Join(",", _queues.Select((x, i) => $"@Queue{i}")));
                 }
-
-				_receiveSql = _receiveSql.Replace("@ReceiveOn", $"'{receiveOn.ToString()}'");
-				_receiveSql = _receiveSql.Replace("@VisibleOn", $"'{receiveOn.ToString()}'");
 			}
+
+			// The receive time is written into the SQL as a literal (the timestamp columns have no time zone), so it
+			// must be substituted on every poll. Substituting it once into the cached script froze it at the first
+			// poll: schedules whose next run came after that moment were never received again.
+			var receiveOnLiteral = $"'{receiveOn.ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)}'";
+			var receiveSql = _receiveSql.Replace("@ReceiveOn", receiveOnLiteral).Replace("@VisibleOn", receiveOnLiteral);
 
             var items = new List<ScheduleItem>(100);
             await ExecuteAsync(async cmd =>
             {
-                cmd.CommandText = _receiveSql;
+                cmd.CommandText = receiveSql;
                 cmd.AddParameter("@Take", 100);
                 //cmd.AddParameter("@ReceiveOn", receiveOn);
                 //cmd.AddParameter("@VisibleOn", receiveOn);

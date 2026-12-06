@@ -93,13 +93,26 @@ jobs:
           # e-Signature L3 sealing sidecar: upstream EU DSS (dss-demonstrations) at a pinned commit on Docker
           # Hardened Images. It copies nothing from the repo, so its context is its own folder. extra_tag is the
           # DSS version Fleet pins (resgrid-sealing.yaml); keep it equal to DSS_VERSION in the Dockerfile.
+          # amd64 only: its Maven build has no BUILDPLATFORM split, so an arm64 image would run the whole
+          # build under QEMU (its pinned DHI bases are multi-arch; the arm64 build is just untested).
           - image: resgridllc/resgridsealing
             dockerfile: Docker/sealing/Dockerfile
             context: Docker/sealing
             extra_tag: '6.5.1'
+            platforms: linux/amd64
 
     steps:
     - uses: actions/checkout@v4
+
+    # Images are published for linux/amd64 and linux/arm64 (e.g. Raspberry Pi 5) unless the matrix
+    # entry sets platforms. The .NET restore/publish stages run natively on the runner
+    # (FROM --platform=$BUILDPLATFORM); QEMU is only needed for the target-platform steps (apt
+    # installs of the native tools wkhtmltopdf, piper/espeak and dash, the ffmpeg checks, and their
+    # ldd/--version checks).
+    - name: Set up QEMU
+      uses: docker/setup-qemu-action@v3
+      with:
+        platforms: arm64
 
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
@@ -132,6 +145,7 @@ jobs:
       with:
         context: ${{ matrix.context || '.' }}
         file: ${{ matrix.dockerfile }}
+        platforms: ${{ matrix.platforms || 'linux/amd64,linux/arm64' }}
         push: true
         build-args: BUILD_VERSION=${{ steps.version.outputs.version }}
         tags: ${{ steps.meta.outputs.tags }}

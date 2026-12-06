@@ -366,7 +366,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (tasks != null && tasks.Count > 0)
 			{
 				model.EnableStaffingReset = true;
-				model.TimeToResetStaffing = tasks[0].Time;
+				model.TimeToResetStaffing = ScheduledTask.NormalizeTime(tasks[0].Time);
 				model.ResetStaffingTo = tasks[0].Data;
 			}
 			else
@@ -382,7 +382,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (statusTask != null && statusTask.Count > 0)
 			{
 				model.EnableStatusReset = true;
-				model.TimeToResetStatus = statusTask[0].Time;
+				model.TimeToResetStatus = ScheduledTask.NormalizeTime(statusTask[0].Time);
 				model.ResetStatusTo = statusTask[0].Data;
 			}
 			else
@@ -670,7 +670,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					task.TaskType = (int)TaskTypes.DepartmentStaffingReset;
 					task.Data = model.ResetStaffingTo;
 					task.AddedOn = DateTime.UtcNow;
-					task.Time = model.TimeToResetStaffing;
+					task.Time = ScheduledTask.NormalizeTime(model.TimeToResetStaffing);
 					task.Monday = true;
 					task.Tuesday = true;
 					task.Wednesday = true;
@@ -699,7 +699,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					task.TaskType = (int)TaskTypes.DepartmentStatusReset;
 					task.Data = model.ResetStatusTo;
 					task.AddedOn = DateTime.UtcNow;
-					task.Time = model.TimeToResetStatus;
+					task.Time = ScheduledTask.NormalizeTime(model.TimeToResetStatus);
 					task.Monday = true;
 					task.Tuesday = true;
 					task.Wednesday = true;

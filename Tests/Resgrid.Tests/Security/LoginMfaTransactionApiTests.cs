@@ -78,6 +78,13 @@ namespace Resgrid.Tests.Security
 		private Dictionary<string, string> _identityTokens;
 		private string _activeKey;
 		private bool _twoFactor;
+		private bool _lockedOut;
+		private int _lockoutFailures;
+		private bool _requireSso;
+		private bool _localLoginAllowed;
+		private List<string> _throttleFailures;
+		/// <summary>Identity's default lockout threshold, which the password check below simulates.</summary>
+		private const int MaxFailedAccessAttempts = 5;
 		internal const string NewAuthenticatorKey = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
 		private RelyingPartyRegistry _registry;
 		private IServiceProvider _services;
@@ -120,6 +127,11 @@ namespace Resgrid.Tests.Security
 			_identityTokens = new Dictionary<string, string>();
 			_activeKey = "OLDKEYOLDKEYOLDKEYOLDKEYOLDKEY22";
 			_twoFactor = true;
+			_lockedOut = false;
+			_lockoutFailures = 0;
+			_requireSso = false;
+			_localLoginAllowed = true;
+			_throttleFailures = new List<string>();
 			_registry = new RelyingPartyRegistry(PasskeyProviderTests.Layout);
 			_issued = new List<SessionIssueContext>();
 
@@ -241,16 +253,33 @@ namespace Resgrid.Tests.Security
 			sso.Setup(s => s.FindLinkedUserIdAsync(DepartmentId, It.IsAny<ClaimsPrincipal>(), It.IsAny<DepartmentSsoConfig>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync((int _, ClaimsPrincipal principal, DepartmentSsoConfig _, CancellationToken _) =>
 					principal.FindFirst(ClaimTypes.NameIdentifier)?.Value == "external-user" ? UserId : null);
+			// A department whose policy requires SSO, or an account linked as SSO-only there: no password sign-in either way.
+			sso.Setup(s => s.IsRequireSsoPolicyActiveAsync(DepartmentId, It.IsAny<CancellationToken>())).ReturnsAsync(() => _requireSso);
+			sso.Setup(s => s.IsSsoEnabledForDepartmentAsync(DepartmentId, It.IsAny<CancellationToken>())).ReturnsAsync(() => _requireSso);
 			var links = new Mock<IExternalIdentityLinkService>();
 			links.Setup(l => l.IsLocalLoginAllowedAsync(UserId, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-			links.Setup(l => l.IsLocalLoginAllowedAsync(UserId, DepartmentId, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+			links.Setup(l => l.IsLocalLoginAllowedAsync(UserId, DepartmentId, It.IsAny<CancellationToken>())).ReturnsAsync(() => _localLoginAllowed);
 			var identity = new Mock<IIdentityUserRepository>();
 			identity.Setup(r => r.GetByIdAsync(UserId)).ReturnsAsync(() => _user);
 
 			var signIn = new Mock<SignInManager<IdentityUser>>(_users.Object, Mock.Of<IHttpContextAccessor>(),
 				Mock.Of<IUserClaimsPrincipalFactory<IdentityUser>>(), null, null, null, null);
-			signIn.Setup(s => s.CheckPasswordSignInAsync(It.IsAny<IdentityUser>(), It.IsAny<string>(), true))
-				.ReturnsAsync((IdentityUser _, string password, bool _) => password == Password ? SignInResult.Success : SignInResult.Failed);
+			// As Identity's check does: a lockout is reported before the password is looked at, and a wrong password counts
+			// toward the lockout only when the caller asks it to (lockoutOnFailure), locking the account at the threshold.
+			signIn.Setup(s => s.CheckPasswordSignInAsync(It.IsAny<IdentityUser>(), It.IsAny<string>(), It.IsAny<bool>()))
+				.ReturnsAsync((IdentityUser _, string password, bool lockoutOnFailure) =>
+				{
+					if (_lockedOut)
+						return SignInResult.LockedOut;
+					if (password == Password)
+						return SignInResult.Success;
+					if (lockoutOnFailure && ++_lockoutFailures >= MaxFailedAccessAttempts)
+					{
+						_lockedOut = true;
+						return SignInResult.LockedOut;
+					}
+					return SignInResult.Failed;
+				});
 			signIn.Setup(s => s.CanSignInAsync(It.IsAny<IdentityUser>())).ReturnsAsync(true);
 			signIn.Setup(s => s.ValidateSecurityStampAsync(It.IsAny<ClaimsPrincipal>())).ReturnsAsync(() => _user);
 			signIn.Setup(s => s.CreateUserPrincipalAsync(It.IsAny<IdentityUser>())).ReturnsAsync((IdentityUser user) =>
@@ -293,7 +322,8 @@ namespace Resgrid.Tests.Security
 			encryption.Setup(e => e.Decrypt(It.IsAny<string>())).Returns((string value) => value.StartsWith("enc:") ? value[4..] : throw new CryptographicException());
 			builder.Services.AddSingleton(encryption.Object);
 			builder.Services.AddSingleton(Mock.Of<ICacheProvider>());
-			builder.Services.AddSingleton<ILoginThrottleService>(new LoginThrottleService(new Resgrid.Tests.Security.Live.InMemoryCacheProvider()));
+			builder.Services.AddSingleton<ILoginThrottleService>(new RecordingLoginThrottle(
+				new LoginThrottleService(new Resgrid.Tests.Security.Live.InMemoryCacheProvider()), _throttleFailures));
 			builder.Services.AddSingleton(_sessions.Object);
 			builder.Services.AddSingleton(links.Object);
 			builder.Services.AddSingleton<IMfaPolicyService>(policy);
@@ -585,6 +615,186 @@ namespace Resgrid.Tests.Security
 				_issued.Last().AuthenticationMethod.Should().Be(UserSessionAuthenticationMethod.OidcSso);
 				_issued.Last().ExpiresOn.Should().BeCloseTo(DateTime.UtcNow.Add(AppLifetime), Slack);
 			}, clientStore: true);
+		}
+
+		// ---- Refused password sign-ins (login_error) ------------------------------------------------------------------
+		// Every refusal keeps the 400 invalid_grant older app builds and OAuth clients act on; the reason rides beside it.
+
+		private static Task<HttpResponseMessage> PasswordGrantAs(HttpClient client, string username, string password) =>
+			client.PostAsync(TokenRoute, new FormUrlEncodedContent(new Dictionary<string, string>
+			{
+				["grant_type"] = "password", ["username"] = username, ["password"] = password, ["scope"] = "openid offline_access", ["mfa_flow"] = "transaction"
+			}));
+
+		private static void ShouldBeRefusedAs(HttpStatusCode status, JObject body, string loginError, string description = null)
+		{
+			status.Should().Be(HttpStatusCode.BadRequest, body.ToString());
+			body.Value<string>("error").Should().Be("invalid_grant", "older app builds and OAuth clients act on the standard error");
+			body.Value<string>("login_error").Should().Be(loginError);
+			if (description != null)
+				body.Value<string>("error_description").Should().Be(description);
+		}
+
+		[Test]
+		public async Task A_wrong_password_or_unknown_user_keeps_the_original_refusal()
+		{
+			await WithServer(async client =>
+			{
+				var (status, body) = await Send(await PasswordGrantAs(client, "user1", "wrong"));
+				ShouldBeRefusedAs(status, body, LoginErrors.InvalidCredentials, "The username or password is invalid.");
+				body.ContainsKey(LoginErrors.LockoutMinutesParameter).Should().BeFalse();
+
+				var (unknownStatus, unknown) = await Send(await PasswordGrantAs(client, "nobody", Password));
+				ShouldBeRefusedAs(unknownStatus, unknown, LoginErrors.InvalidCredentials, "The username or password is invalid.");
+				_issued.Should().BeEmpty();
+				_throttleFailures.Should().Equal(new[] { "user1", "nobody" }, "both are guesses the address throttle counts");
+			});
+		}
+
+		[Test]
+		public async Task A_disabled_member_learns_why_only_with_the_right_password()
+		{
+			_membership.IsDisabled = true;
+			await WithServer(async client =>
+			{
+				var (wrongStatus, wrong) = await Send(await PasswordGrantAs(client, "user1", "wrong"));
+				ShouldBeRefusedAs(wrongStatus, wrong, LoginErrors.InvalidCredentials, "The username or password is invalid.");
+
+				var (status, body) = await Send(await PasswordGrantAs(client, "user1", Password));
+				ShouldBeRefusedAs(status, body, LoginErrors.AccountDisabled, LoginErrors.Describe(LoginErrors.AccountDisabled));
+				body.ContainsKey("mfa_transaction").Should().BeFalse("membership is checked before any second factor starts");
+				_issued.Should().BeEmpty();
+				_transactions.Rows.Should().BeEmpty();
+				_throttleFailures.Should().ContainSingle("a refusal after the right password is not a guess");
+			});
+		}
+
+		[Test]
+		public async Task A_locked_out_account_says_how_long_to_wait()
+		{
+			_lockedOut = true;
+			_users.Setup(m => m.GetLockoutEndDateAsync(It.IsAny<IdentityUser>())).ReturnsAsync(DateTimeOffset.UtcNow.AddMinutes(9).AddSeconds(30));
+			await WithServer(async client =>
+			{
+				var (status, body) = await Send(await PasswordGrantAs(client, "user1", Password));
+				ShouldBeRefusedAs(status, body, LoginErrors.AccountLockedOut);
+				body.Value<long>(LoginErrors.LockoutMinutesParameter).Should().Be(10);
+				body.Value<string>("error_description").Should().Contain("10 minutes");
+
+				// A lockout an administrator set has no wait to report.
+				_users.Setup(m => m.GetLockoutEndDateAsync(It.IsAny<IdentityUser>())).ReturnsAsync(DateTimeOffset.MaxValue);
+				var (adminStatus, admin) = await Send(await PasswordGrantAs(client, "user1", Password));
+				ShouldBeRefusedAs(adminStatus, admin, LoginErrors.AccountLockedOut, LoginErrors.LockedOutDescription(null));
+				admin.ContainsKey(LoginErrors.LockoutMinutesParameter).Should().BeFalse();
+				_issued.Should().BeEmpty();
+			});
+		}
+
+		[Test]
+		public async Task Session_refusals_keep_their_original_descriptions()
+		{
+			_twoFactor = false;
+			_sessions.Setup(s => s.CreateSessionAsync(It.IsAny<SessionIssueContext>(), It.IsAny<CancellationToken>()))
+				.ThrowsAsync(new SessionCreationDeniedException("maximum_sessions"));
+			await WithServer(async client =>
+			{
+				var (status, body) = await Send(await PasswordGrantAs(client, "user1", Password));
+				ShouldBeRefusedAs(status, body, LoginErrors.MaximumSessions, "The department's maximum number of active sessions has been reached.");
+				_throttleFailures.Should().BeEmpty();
+			});
+		}
+
+		private void RequireSso(string why)
+		{
+			if (why == "policy")
+				_requireSso = true;
+			else
+				_localLoginAllowed = false;
+		}
+
+		[TestCase("policy")]
+		[TestCase("link")]
+		public async Task An_sso_required_member_learns_it_only_with_the_right_password(string why)
+		{
+			RequireSso(why);
+			await WithServer(async client =>
+			{
+				var (wrongStatus, wrong) = await Send(await PasswordGrantAs(client, "user1", "wrong"));
+				ShouldBeRefusedAs(wrongStatus, wrong, LoginErrors.InvalidCredentials, "The username or password is invalid.");
+
+				var (status, body) = await Send(await PasswordGrantAs(client, "user1", Password));
+				ShouldBeRefusedAs(status, body, LoginErrors.SsoRequired, LoginErrors.Describe(LoginErrors.SsoRequired));
+				_issued.Should().BeEmpty();
+				_transactions.Rows.Should().BeEmpty();
+				_throttleFailures.Should().ContainSingle("only the wrong password is a guess");
+			});
+		}
+
+		[TestCase("policy")]
+		[TestCase("link")]
+		public async Task Wrong_passwords_never_count_toward_the_lockout_of_an_sso_required_member(string why)
+		{
+			// SSO sign-in refuses a locked-out account too, so guesses at a password the member cannot use must not lock
+			// them out of the SSO sign-in they are required to use.
+			RequireSso(why);
+			await WithServer(async client =>
+			{
+				for (var attempt = 0; attempt < MaxFailedAccessAttempts * 2; attempt++)
+				{
+					var (status, body) = await Send(await PasswordGrantAs(client, "user1", "wrong"));
+					ShouldBeRefusedAs(status, body, LoginErrors.InvalidCredentials, "The username or password is invalid.");
+				}
+
+				_lockoutFailures.Should().Be(0);
+				_lockedOut.Should().BeFalse();
+
+				var (rightStatus, right) = await Send(await PasswordGrantAs(client, "user1", Password));
+				ShouldBeRefusedAs(rightStatus, right, LoginErrors.SsoRequired);
+			});
+		}
+
+		[Test]
+		public async Task A_password_members_wrong_passwords_still_count_toward_the_lockout()
+		{
+			_users.Setup(m => m.GetLockoutEndDateAsync(It.IsAny<IdentityUser>())).ReturnsAsync(() => DateTimeOffset.UtcNow.AddMinutes(15));
+			await WithServer(async client =>
+			{
+				for (var attempt = 1; attempt < MaxFailedAccessAttempts; attempt++)
+				{
+					var (status, body) = await Send(await PasswordGrantAs(client, "user1", "wrong"));
+					ShouldBeRefusedAs(status, body, LoginErrors.InvalidCredentials);
+				}
+
+				var (lockedStatus, locked) = await Send(await PasswordGrantAs(client, "user1", "wrong"));
+				ShouldBeRefusedAs(lockedStatus, locked, LoginErrors.AccountLockedOut);
+				locked.Value<long>(LoginErrors.LockoutMinutesParameter).Should().Be(15);
+				_lockoutFailures.Should().Be(MaxFailedAccessAttempts);
+			});
+		}
+
+		/// <summary>The real address throttle, noting the username of each failure it is asked to count.</summary>
+		private sealed class RecordingLoginThrottle : ILoginThrottleService
+		{
+			private readonly ILoginThrottleService _inner;
+			private readonly List<string> _failures;
+
+			public RecordingLoginThrottle(ILoginThrottleService inner, List<string> failures)
+			{
+				_inner = inner;
+				_failures = failures;
+			}
+
+			public TimeSpan Window => _inner.Window;
+
+			public Task<bool> IsThrottledAsync(string ipAddress, CancellationToken cancellationToken = default) =>
+				_inner.IsThrottledAsync(ipAddress, cancellationToken);
+
+			public Task RecordFailureAsync(string ipAddress, string username, CancellationToken cancellationToken = default)
+			{
+				lock (_failures)
+					_failures.Add(username);
+				return _inner.RecordFailureAsync(ipAddress, username, cancellationToken);
+			}
 		}
 
 		// ---- The legacy SSO exchange (plan section 7.7.4) -------------------------------------------------------------

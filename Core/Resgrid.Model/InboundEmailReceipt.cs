@@ -80,7 +80,8 @@ namespace Resgrid.Model
 	/// 6 are v4 requests carrying an <c>Idempotency-Key</c> (the SMTP relay sends the email's Message-Id), keyed per department;
 	/// 7 to 9 are v4 status writes replayed from an app's offline outbox with the same <c>EventId</c>
 	/// (<c>StatusWriteReplayKeys</c>), keyed per department; 10 is a v4 call note sent with an idempotency key (header or body
-	/// <c>IdempotencyKey</c>), keyed per department. Persisted: never renumber.
+	/// <c>IdempotencyKey</c>), keyed per department; 11 is a v4 archived call (SaveArchivedCall) sent with an idempotency key, kept
+	/// apart from 5 so a key reused across the two never answers one with the other's call. Persisted: never renumber.
 	/// </summary>
 	public enum InboundEmailKinds
 	{
@@ -93,7 +94,8 @@ namespace Resgrid.Model
 		ApiUnitStatus = 7,
 		ApiPersonStatus = 8,
 		ApiPersonStaffing = 9,
-		ApiCallNote = 10
+		ApiCallNote = 10,
+		ApiArchivedCall = 11
 	}
 
 	public enum InboundEmailReceiptStates

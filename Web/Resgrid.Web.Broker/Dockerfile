@@ -3,12 +3,25 @@
 # the broker's OpenBao client certificate is a mounted secret, never baked into this image.
 ARG BUILD_VERSION=3.5.0
 
-FROM dhi.io/aspnetcore:9.0.16-debian13@sha256:961647e80202ce33fc06472dda4e7ae2d2bc56d819aee6742602f70047b13dc7 AS base
+## docker-compose-wait is a static binary published per architecture. Each wait-<arch> stage
+## pins that asset's checksum and "FROM wait-${TARGETARCH}" selects the one for the image being
+## built (amd64 or arm64); BuildKit only fetches the stage that is actually used.
+FROM scratch AS wait-amd64
+ADD --checksum=sha256:2241be671073520e028b2f12df1e9ef0419014cffb5670b7a80b2080804be17d https://github.com/ufoscout/docker-compose-wait/releases/download/2.12.1/wait /wait
+FROM scratch AS wait-arm64
+ADD --checksum=sha256:507ad24ae0b653202c742fae4e6efd361e80d28aab374ad0cb801c454af7edf9 https://github.com/ufoscout/docker-compose-wait/releases/download/2.12.1/wait_aarch64 /wait
+FROM wait-${TARGETARCH} AS wait
+
+## Pinned to the multi-arch index digest (linux/amd64 + linux/arm64) of the tag.
+FROM dhi.io/aspnetcore:9.0.16-debian13@sha256:0a6e8b0922f074cfadd25a53975e9e34f2a499487e3eb06e9343ae035d4ea77f AS base
 ARG BUILD_VERSION
 WORKDIR /app
 EXPOSE 80
 
-FROM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a3acd51de0af79878e26292b3053aab513c6ca4476ddb2f9f11adb9c04aa7c89 AS build
+## The SDK stages run on the build host's platform (BUILDPLATFORM) even for an arm64 image, so
+## restore and publish never run under QEMU. The publish output is portable IL (no RID, no
+## apphost) and the zoneinfo files are architecture-independent, so it runs on either architecture.
+FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS build
 ARG BUILD_VERSION
 WORKDIR /src
 ## Root MSBuild files must be present for the restore layer, otherwise the
@@ -60,8 +73,10 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get update \
     && test -f /usr/share/zoneinfo/America/New_York \
     && test -f /usr/share/zoneinfo/Asia/Kolkata \
     && rm -rf /var/lib/apt/lists/*
-RUN dotnet publish "Resgrid.Web.Broker.csproj" -c Release -o /app/publish -p:Version=${BUILD_VERSION}
-ADD --checksum=sha256:2241be671073520e028b2f12df1e9ef0419014cffb5670b7a80b2080804be17d https://github.com/ufoscout/docker-compose-wait/releases/download/2.12.1/wait /app/publish/wait
+## UseAppHost=false: the native launcher would be built for the build host's architecture, and the
+## image starts the app with "dotnet Resgrid.Web.Broker.dll" anyway.
+RUN dotnet publish "Resgrid.Web.Broker.csproj" -c Release -o /app/publish -p:Version=${BUILD_VERSION} -p:UseAppHost=false
+COPY --from=wait /wait /app/publish/wait
 RUN chmod +x /app/publish/wait
 
 FROM base AS final

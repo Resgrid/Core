@@ -65,6 +65,10 @@ namespace Resgrid.Tests.Mocks
 
 		public Task<UdfFieldValue> SaveOrUpdateAsync(UdfFieldValue entity, CancellationToken cancellationToken, bool firstLevelOnly = false)
 		{
+			// As RepositoryBase does: a row without an id is new and gets a GUID, rather than replacing another new row.
+			if (string.IsNullOrWhiteSpace(entity.UdfFieldValueId))
+				entity.UdfFieldValueId = System.Guid.NewGuid().ToString();
+
 			var existing = _values.FirstOrDefault(v => v.UdfFieldValueId == entity.UdfFieldValueId);
 			if (existing != null) _values.Remove(existing);
 			_values.Add(entity);

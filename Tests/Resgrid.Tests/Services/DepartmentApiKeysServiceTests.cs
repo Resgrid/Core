@@ -196,6 +196,7 @@ namespace Resgrid.Tests.Services
 				["Calls.GetCallYears"] = DepartmentApiKeyScopes.CallsRead,
 				["Calls.GetArchivedCalls"] = DepartmentApiKeyScopes.CallsRead,
 				["Calls.SaveCall"] = DepartmentApiKeyScopes.CallsCreate,
+				["Calls.SaveArchivedCall"] = DepartmentApiKeyScopes.CallsCreate,
 				["Calls.EditCall"] = DepartmentApiKeyScopes.CallsUpdate,
 				["Calls.UpdateScheduledDispatchTime"] = DepartmentApiKeyScopes.CallsUpdate,
 				["Calls.DispatchCallNow"] = DepartmentApiKeyScopes.CallsUpdate,

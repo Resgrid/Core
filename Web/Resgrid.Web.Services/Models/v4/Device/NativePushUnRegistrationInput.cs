@@ -18,7 +18,8 @@ namespace Resgrid.Web.Services.Models.v4.Device
 		public string Prefix { get; set; }
 
 		/// <summary>
-		/// Source app of the registration ("IC" for the Incident Command app); null/empty means the user's default subscriber
+		/// Source app of the registration ("IC" for the Incident Command app, "Dispatch" for the Dispatch app); null/empty
+		/// means the Responder app's subscriber
 		/// </summary>
 		public string Source { get; set; }
 

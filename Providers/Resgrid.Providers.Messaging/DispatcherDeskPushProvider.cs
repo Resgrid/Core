@@ -6,10 +6,11 @@ using Resgrid.Model.Services;
 namespace Resgrid.Providers.Messaging
 {
 	/// <summary>
-	/// Desk pushes to the Dispatch app only (M0324, plan D6), through the user's Dispatch subscriber
-	/// <c>{code}_Dispatch_User_{userId}</c>. The Dispatch app registers its device there (as well as on the user subscriber
-	/// it shares with the Responder app, which still carries every other push), with the same Novu integrations its tokens
-	/// use on the user subscriber. Best-effort: every failure is logged and answered with false, never thrown.
+	/// Desk pushes to the Dispatch app only (M0324, plan D6), through the user's Dispatch app subscriber
+	/// <c>{code}_Dispatch_User_{userId}</c>, on the Dispatch app's own Novu integrations. The Dispatch app registers its
+	/// devices there through Devices/RegisterDevice with Source "Dispatch" (Omni's Dispatch app; PushService), never on the Responder app's
+	/// <c>{code}_User_{userId}</c>; <see cref="RegisterDeviceAsync"/> serves the older DispatcherDesk/RegisterDevice endpoint.
+	/// Best-effort: every failure is logged and answered with false, never thrown.
 	/// </summary>
 	public class DispatcherDeskPushProvider : IDispatcherDeskPushProvider
 	{

@@ -398,6 +398,69 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		/// <summary>
+		/// The custom field values a call form posts. Keys named "udf_&lt;id&gt;" carry the submitted value; keys named
+		/// "udf_&lt;id&gt;_exists" are hidden sentinels posted for every rendered field that may post nothing (an unticked
+		/// checkbox). A sentinel without its value key still yields an empty entry, so a stored value is cleared and a
+		/// required field left blank is caught.
+		/// </summary>
+		private static List<UdfFieldValue> ReadPostedUdfValues(IFormCollection collection)
+		{
+			if (collection == null)
+				return new List<UdfFieldValue>();
+
+			var udfValues = collection.Keys
+				.Where(k => k.StartsWith("udf_") && !k.EndsWith("_exists"))
+				.Select(k => new UdfFieldValue
+				{
+					UdfFieldId = k.Substring(4),
+					Value = collection[k]
+				})
+				.ToList();
+
+			// For every sentinel whose "udf_<id>" key was NOT posted, add a clearing entry.
+			var submittedIds = new HashSet<string>(udfValues.Select(v => v.UdfFieldId));
+			var clearingValues = collection.Keys
+				.Where(k => k.StartsWith("udf_") && k.EndsWith("_exists"))
+				.Select(k => k.Substring(4, k.Length - 4 - "_exists".Length))
+				.Where(id => !submittedIds.Contains(id))
+				.Select(id => new UdfFieldValue
+				{
+					UdfFieldId = id,
+					Value = string.Empty
+				});
+			udfValues.AddRange(clearingValues);
+
+			return udfValues;
+		}
+
+		/// <summary>
+		/// Adds a model error for every custom field the call form breaks the department's rules on (a required one left
+		/// blank), checked before anything is saved by the rules the save of the values applies. Only the fields the
+		/// user can see are checked. Returns the custom fields drawn again with what was posted when the form is being
+		/// refused (for this or any earlier reason), so nothing has to be entered twice; null when it is not.
+		/// </summary>
+		private async Task<string> ApplyCallCustomFieldRulesAsync(List<UdfFieldValue> udfValues)
+		{
+			var udfDefinition = await _userDefinedFieldsService.GetActiveDefinitionAsync(DepartmentId, (int)UdfEntityType.Call);
+			if (udfDefinition == null)
+				return null;
+
+			bool isDeptAdmin = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
+			bool isGroupAdmin = await _departmentGroupsService.IsUserAGroupAdminAsync(UserId, DepartmentId);
+			var udfFields = await _userDefinedFieldsService.GetVisibleFieldsForActiveDefinitionAsync(DepartmentId, (int)UdfEntityType.Call, isDeptAdmin, isGroupAdmin)
+				?? new List<UdfField>();
+
+			var errors = _userDefinedFieldsService.ValidateFieldValues(udfFields, udfValues) ?? new Dictionary<string, List<string>>();
+			foreach (var fieldErrors in errors)
+			{
+				foreach (var message in fieldErrors.Value)
+					ModelState.AddModelError("udf_" + fieldErrors.Key, message);
+			}
+
+			return ModelState.IsValid ? null : _udfRenderingService.GenerateHtmlFormFields(udfDefinition, udfFields, udfValues);
+		}
+
+		/// <summary>
 		/// Adds a model error for every field the department's new-call policy requires but the new (or archived) call
 		/// form left blank. <paramref name="unsupportedKeys"/> are fields that form has no way to collect.
 		/// </summary>
@@ -491,6 +554,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// incident to the field until the information the crews need is on it. Departments with no
 			// policy configured are unaffected.
 			await ApplyNewCallFieldPolicyAsync(model, collection);
+
+			// Custom fields the department requires are held to the same standard, before the call is saved rather than
+			// after it (when a missing one only dropped every value). A refused form keeps what was posted in them.
+			var udfValues = ReadPostedUdfValues(collection);
+			var postedUdfFormHtml = await ApplyCallCustomFieldRulesAsync(udfValues);
+			if (postedUdfFormHtml != null)
+				model.UdfFormHtml = postedUdfFormHtml;
 
 			if (ModelState.IsValid)
 			{
@@ -777,34 +847,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				// Attach weather alerts as call notes if enabled
 				await _weatherAlertService.AttachWeatherAlertsToCallAsync(call, cancellationToken);
 
-				// Save UDF field values for the new call.
-				// Keys named "udf_<id>" carry the submitted value; keys named "udf_<id>_exists"
-				// are hidden sentinels posted for every rendered UDF field regardless of whether
-				// the user filled it in. When only the sentinel is present (no "udf_<id>" key),
-				// we must still emit an entry with Value = empty so the service clears any
-				// previously stored value.
-				var udfValues = collection.Keys
-					.Where(k => k.StartsWith("udf_") && !k.EndsWith("_exists"))
-					.Select(k => new UdfFieldValue
-					{
-						UdfFieldId = k.Substring(4),
-						Value = collection[k]
-					})
-					.ToList();
-
-				// For every sentinel whose "udf_<id>" key was NOT posted, add a clearing entry.
-				var submittedIds = new HashSet<string>(udfValues.Select(v => v.UdfFieldId));
-				var clearingValues = collection.Keys
-					.Where(k => k.StartsWith("udf_") && k.EndsWith("_exists"))
-					.Select(k => k.Substring(4, k.Length - 4 - "_exists".Length))
-					.Where(id => !submittedIds.Contains(id))
-					.Select(id => new UdfFieldValue
-					{
-						UdfFieldId = id,
-						Value = string.Empty
-					});
-				udfValues.AddRange(clearingValues);
-
+				// Save UDF field values for the new call (read and checked above, before the call was saved).
 				if (udfValues.Any())
 				{
 					bool isDeptAdmin = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
@@ -1395,6 +1438,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				AddFieldPolicyErrors(policy, fieldValues);
 
+				// The custom fields the edit leaves the call with must still have every value the department requires.
+				// A refused form keeps what was posted in them rather than going back to the stored values.
+				var udfValues = ReadPostedUdfValues(collection);
+				var postedUdfFormHtml = await ApplyCallCustomFieldRulesAsync(udfValues);
+				if (postedUdfFormHtml != null)
+					model.UdfFormHtml = postedUdfFormHtml;
+
 				if (!ModelState.IsValid)
 					return View("UpdateCall", model);
 
@@ -1821,34 +1871,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				// Attach weather alerts as call notes if enabled (deduplication handled inside)
 				await _weatherAlertService.AttachWeatherAlertsToCallAsync(call, cancellationToken);
 
-				// Save UDF field values for the updated call.
-				// Keys named "udf_<id>" carry the submitted value; keys named "udf_<id>_exists"
-				// are hidden sentinels posted for every rendered UDF field regardless of whether
-				// the user filled it in. When only the sentinel is present (no "udf_<id>" key),
-				// we must still emit an entry with Value = empty so the service clears any
-				// previously stored value.
-				var udfValues = collection.Keys
-					.Where(k => k.StartsWith("udf_") && !k.EndsWith("_exists"))
-					.Select(k => new UdfFieldValue
-					{
-						UdfFieldId = k.Substring(4),
-						Value = collection[k]
-					})
-					.ToList();
-
-				// For every sentinel whose "udf_<id>" key was NOT posted, add a clearing entry.
-				var submittedIds = new HashSet<string>(udfValues.Select(v => v.UdfFieldId));
-				var clearingValues = collection.Keys
-					.Where(k => k.StartsWith("udf_") && k.EndsWith("_exists"))
-					.Select(k => k.Substring(4, k.Length - 4 - "_exists".Length))
-					.Where(id => !submittedIds.Contains(id))
-					.Select(id => new UdfFieldValue
-					{
-						UdfFieldId = id,
-						Value = string.Empty
-					});
-				udfValues.AddRange(clearingValues);
-
+				// Save UDF field values for the updated call (read and checked above, before the call was saved).
 				if (udfValues.Any())
 				{
 					bool isDeptAdmin = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
@@ -2425,6 +2448,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// time to require.
 			await ApplyNewCallFieldPolicyAsync(model, collection, NewCallFieldKeys.DispatchOn);
 
+			// As on NewCall: the custom fields the department requires are checked before the call is saved, and a refused
+			// form keeps what was posted in them.
+			var udfValues = ReadPostedUdfValues(collection);
+			var postedUdfFormHtml = await ApplyCallCustomFieldRulesAsync(udfValues);
+			if (postedUdfFormHtml != null)
+				model.UdfFormHtml = postedUdfFormHtml;
+
 			if (ModelState.IsValid)
 			{
 				model.Call.ReportingUserId = UserId;
@@ -2612,34 +2642,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				}
 				var call = await _callsService.SaveCallAsync(model.Call, cancellationToken);
 
-				// Save UDF field values for the archived call.
-				// Keys named "udf_<id>" carry the submitted value; keys named "udf_<id>_exists"
-				// are hidden sentinels posted for every rendered UDF field regardless of whether
-				// the user filled it in. When only the sentinel is present (no "udf_<id>" key),
-				// we must still emit an entry with Value = empty so the service clears any
-				// previously stored value.
-				var udfValues = collection.Keys
-					.Where(k => k.StartsWith("udf_") && !k.EndsWith("_exists"))
-					.Select(k => new UdfFieldValue
-					{
-						UdfFieldId = k.Substring(4),
-						Value = collection[k]
-					})
-					.ToList();
-
-				// For every sentinel whose "udf_<id>" key was NOT posted, add a clearing entry.
-				var submittedIds = new HashSet<string>(udfValues.Select(v => v.UdfFieldId));
-				var clearingValues = collection.Keys
-					.Where(k => k.StartsWith("udf_") && k.EndsWith("_exists"))
-					.Select(k => k.Substring(4, k.Length - 4 - "_exists".Length))
-					.Where(id => !submittedIds.Contains(id))
-					.Select(id => new UdfFieldValue
-					{
-						UdfFieldId = id,
-						Value = string.Empty
-					});
-				udfValues.AddRange(clearingValues);
-
+				// Save UDF field values for the archived call (read and checked above, before the call was saved).
 				if (udfValues.Any())
 				{
 					bool isDeptAdmin = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();

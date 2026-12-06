@@ -854,6 +854,9 @@ namespace Resgrid.Web.ServicesCore
 			builder.RegisterType<UnitTrackingHttpAuthenticationService>().AsSelf().InstancePerLifetimeScope();
 			builder.RegisterType<UnitTrackingJsonPayloadParser>().AsSelf().InstancePerLifetimeScope();
 			builder.RegisterType<UnitTrackingRateLimiter>().AsSelf().SingleInstance();
+			builder.RegisterType<Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckCatalogProvider>().AsSelf().SingleInstance();
+			builder.RegisterType<Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter>().AsSelf().SingleInstance();
+			builder.RegisterType<Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckService>().AsSelf().InstancePerLifetimeScope();
 
 			builder.RegisterType<UserValidator<Model.Identity.IdentityUser>>().As<IUserValidator<Model.Identity.IdentityUser>>().InstancePerLifetimeScope();
 			builder.RegisterType<PasswordValidator<Model.Identity.IdentityUser>>().As<IPasswordValidator<Model.Identity.IdentityUser>>().InstancePerLifetimeScope();

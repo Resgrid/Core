@@ -197,6 +197,158 @@ namespace Resgrid.Tests.Services
 			}
 		}
 
+		// ── Checking values before the entity is saved ───────────────────────────
+
+		[TestFixture]
+		public class when_checking_values_before_saving : with_the_udf_service
+		{
+			private string _referralId;
+			private string _adminNotesId;
+
+			// A required field everyone sees and a required one only department administrators see.
+			private async Task SaveDefinitionAsync()
+			{
+				var fields = new List<UdfField>
+				{
+					new UdfField { Name = "referral", Label = "Referral Source", FieldDataType = (int)UdfFieldDataType.Text, IsRequired = true, IsEnabled = true, IsVisibleOnMobile = true, IsVisibleOnReports = true },
+					new UdfField { Name = "adminNotes", Label = "Admin Notes", FieldDataType = (int)UdfFieldDataType.Text, IsRequired = true, IsEnabled = true, IsVisibleOnMobile = true, IsVisibleOnReports = true, Visibility = (int)UdfFieldVisibility.DepartmentAdminsOnly }
+				};
+
+				await _udfService.SaveDefinitionAsync(410, (int)UdfEntityType.Call, fields, "user1");
+				var saved = await _udfService.GetFieldsForActiveDefinitionAsync(410, (int)UdfEntityType.Call);
+				_referralId = saved.Single(f => f.Name == "referral").UdfFieldId;
+				_adminNotesId = saved.Single(f => f.Name == "adminNotes").UdfFieldId;
+			}
+
+			[Test]
+			public async Task should_report_a_required_field_left_blank()
+			{
+				await SaveDefinitionAsync();
+
+				var errors = await _udfService.ValidateFieldValuesForEntityAsync(410, (int)UdfEntityType.Call,
+					new List<UdfFieldValue> { new UdfFieldValue { UdfFieldId = _referralId, Value = " " } });
+
+				errors.Should().ContainKey(_referralId);
+			}
+
+			[Test]
+			public async Task should_report_a_required_field_not_sent_at_all()
+			{
+				await SaveDefinitionAsync();
+
+				var errors = await _udfService.ValidateFieldValuesForEntityAsync(410, (int)UdfEntityType.Call, new List<UdfFieldValue>());
+
+				errors.Should().ContainKey(_referralId);
+			}
+
+			[Test]
+			public async Task should_not_hold_a_member_to_a_required_field_only_administrators_see()
+			{
+				await SaveDefinitionAsync();
+
+				var errors = await _udfService.ValidateFieldValuesForEntityAsync(410, (int)UdfEntityType.Call,
+					new List<UdfFieldValue> { new UdfFieldValue { UdfFieldId = _referralId, Value = "988" } });
+
+				errors.Should().BeEmpty();
+			}
+
+			[Test]
+			public async Task should_hold_an_administrator_to_it()
+			{
+				await SaveDefinitionAsync();
+
+				var errors = await _udfService.ValidateFieldValuesForEntityAsync(410, (int)UdfEntityType.Call,
+					new List<UdfFieldValue> { new UdfFieldValue { UdfFieldId = _referralId, Value = "988" } }, isDepartmentAdmin: true);
+
+				errors.Should().ContainKey(_adminNotesId);
+				errors.Should().NotContainKey(_referralId);
+			}
+
+			[Test]
+			public async Task should_accept_what_the_check_accepted_when_saving()
+			{
+				await SaveDefinitionAsync();
+
+				var values = new List<UdfFieldValue> { new UdfFieldValue { UdfFieldId = _referralId, Value = "988" } };
+
+				(await _udfService.ValidateFieldValuesForEntityAsync(410, (int)UdfEntityType.Call, values)).Should().BeEmpty();
+
+				var errors = await _udfService.SaveFieldValuesForEntityAsync(410, (int)UdfEntityType.Call, "call-410", values, "user1");
+				errors.Should().BeEmpty();
+				(await _udfService.GetFieldValuesForEntityAsync(410, (int)UdfEntityType.Call, "call-410"))
+					.Should().Contain(v => v.UdfFieldId == _referralId && v.Value == "988");
+			}
+		}
+
+		// ── Fields hidden from the caller ────────────────────────────────────────
+
+		[TestFixture]
+		public class when_a_member_saves_values_beside_admin_only_fields : with_the_udf_service
+		{
+			[Test]
+			public async Task should_keep_the_admin_only_values_as_stored()
+			{
+				var fields = new List<UdfField>
+				{
+					new UdfField { Name = "outcome", Label = "Outcome", FieldDataType = (int)UdfFieldDataType.Text, IsEnabled = true, IsVisibleOnMobile = true, IsVisibleOnReports = true },
+					new UdfField { Name = "billing", Label = "Billing Code", FieldDataType = (int)UdfFieldDataType.Text, IsEnabled = true, IsVisibleOnMobile = true, IsVisibleOnReports = true, Visibility = (int)UdfFieldVisibility.DepartmentAdminsOnly }
+				};
+
+				await _udfService.SaveDefinitionAsync(411, (int)UdfEntityType.Call, fields, "user1");
+				var saved = await _udfService.GetFieldsForActiveDefinitionAsync(411, (int)UdfEntityType.Call);
+				var outcomeId = saved.Single(f => f.Name == "outcome").UdfFieldId;
+				var billingId = saved.Single(f => f.Name == "billing").UdfFieldId;
+
+				(await _udfService.SaveFieldValuesForEntityAsync(411, (int)UdfEntityType.Call, "call-411", new List<UdfFieldValue>
+				{
+					new UdfFieldValue { UdfFieldId = outcomeId, Value = "Transported" },
+					new UdfFieldValue { UdfFieldId = billingId, Value = "B-77" }
+				}, "admin1", isDepartmentAdmin: true)).Should().BeEmpty();
+
+				// A member sees and saves only the outcome.
+				(await _udfService.SaveFieldValuesForEntityAsync(411, (int)UdfEntityType.Call, "call-411", new List<UdfFieldValue>
+				{
+					new UdfFieldValue { UdfFieldId = outcomeId, Value = "Refused care" }
+				}, "member1")).Should().BeEmpty();
+
+				var stored = await _udfService.GetFieldValuesForEntityAsync(411, (int)UdfEntityType.Call, "call-411");
+				stored.Should().ContainSingle(v => v.UdfFieldId == outcomeId).Which.Value.Should().Be("Refused care");
+				var billing = stored.Should().ContainSingle(v => v.UdfFieldId == billingId).Which;
+				billing.Value.Should().Be("B-77");
+				billing.CreatedBy.Should().Be("admin1");
+			}
+
+			[Test]
+			public async Task should_still_let_the_member_clear_a_field_they_see()
+			{
+				var fields = new List<UdfField>
+				{
+					new UdfField { Name = "outcome", Label = "Outcome", FieldDataType = (int)UdfFieldDataType.Text, IsEnabled = true, IsVisibleOnMobile = true, IsVisibleOnReports = true },
+					new UdfField { Name = "billing", Label = "Billing Code", FieldDataType = (int)UdfFieldDataType.Text, IsEnabled = true, IsVisibleOnMobile = true, IsVisibleOnReports = true, Visibility = (int)UdfFieldVisibility.DepartmentAdminsOnly }
+				};
+
+				await _udfService.SaveDefinitionAsync(412, (int)UdfEntityType.Call, fields, "user1");
+				var saved = await _udfService.GetFieldsForActiveDefinitionAsync(412, (int)UdfEntityType.Call);
+				var outcomeId = saved.Single(f => f.Name == "outcome").UdfFieldId;
+				var billingId = saved.Single(f => f.Name == "billing").UdfFieldId;
+
+				await _udfService.SaveFieldValuesForEntityAsync(412, (int)UdfEntityType.Call, "call-412", new List<UdfFieldValue>
+				{
+					new UdfFieldValue { UdfFieldId = outcomeId, Value = "Transported" },
+					new UdfFieldValue { UdfFieldId = billingId, Value = "B-78" }
+				}, "admin1", isDepartmentAdmin: true);
+
+				await _udfService.SaveFieldValuesForEntityAsync(412, (int)UdfEntityType.Call, "call-412", new List<UdfFieldValue>
+				{
+					new UdfFieldValue { UdfFieldId = outcomeId, Value = "" }
+				}, "member1");
+
+				var stored = await _udfService.GetFieldValuesForEntityAsync(412, (int)UdfEntityType.Call, "call-412");
+				stored.Where(v => v.UdfFieldId == outcomeId).Select(v => v.Value ?? string.Empty).Should().OnlyContain(v => v == string.Empty);
+				stored.Should().ContainSingle(v => v.UdfFieldId == billingId).Which.Value.Should().Be("B-78");
+			}
+		}
+
 		// ── Option lists ─────────────────────────────────────────────────────────
 
 		[TestFixture]

@@ -32,13 +32,19 @@ namespace Resgrid.Services
 			_eventAggregator = eventAggregator;
 			_lifetimeScope = lifetimeScope;
 
-			_eventAggregator.AddAsyncListener<CallAddedEvent>(OnCallAddedAsync);
-			_eventAggregator.AddAsyncListener<CallUpdatedEvent>(OnCallUpdatedAsync);
-			_eventAggregator.AddAsyncListener<CallClosedEvent>(OnCallClosedAsync);
-			_eventAggregator.AddAsyncListener<CommandEstablishedEvent>(OnCommandEstablishedAsync);
-			_eventAggregator.AddAsyncListener<IncidentClosedEvent>(OnIncidentClosedAsync);
-			_eventAggregator.AddAsyncListener<LaneLeadChangedEvent>(OnLaneLeadChangedAsync);
-			_eventAggregator.AddAsyncListener<IncidentReopenedEvent>(OnIncidentReopenedAsync);
+			// Every producer raises these with the synchronous SendMessage, and EventAggregator keeps its two rails
+			// apart (SendMessage reaches only AddListener subscribers, SendMessageAsync only AddAsyncListener ones),
+			// so these are synchronous listeners that hand off: fire and forget into RunAsync, which opens its own
+			// child scope and logs every failure. The publisher (a call save, a command action) is never held up and
+			// a chat failure never reaches it. EventAggregatorRailParityTests fails if a listener and its producers
+			// end up on different rails again.
+			_eventAggregator.AddListener<CallAddedEvent>(message => _ = OnCallAddedAsync(message));
+			_eventAggregator.AddListener<CallUpdatedEvent>(message => _ = OnCallUpdatedAsync(message));
+			_eventAggregator.AddListener<CallClosedEvent>(message => _ = OnCallClosedAsync(message));
+			_eventAggregator.AddListener<CommandEstablishedEvent>(message => _ = OnCommandEstablishedAsync(message));
+			_eventAggregator.AddListener<IncidentClosedEvent>(message => _ = OnIncidentClosedAsync(message));
+			_eventAggregator.AddListener<LaneLeadChangedEvent>(message => _ = OnLaneLeadChangedAsync(message));
+			_eventAggregator.AddListener<IncidentReopenedEvent>(message => _ = OnIncidentReopenedAsync(message));
 			// Security refresh is published through SendMessage (the synchronous event path), so register
 			// a synchronous bridge and wait for the fail-safe RunAsync handler to finish.
 			_eventAggregator.AddListener<SecurityRefreshEvent>(message => OnDepartmentSecurityChangedAsync(message).GetAwaiter().GetResult());
@@ -206,6 +212,11 @@ namespace Resgrid.Services
 		/// services (and their own unit-of-work/DB connection), disposed when the action completes.
 		/// Best-effort: failures are swallowed and logged so chat never affects call/command flow.
 		/// </summary>
+		/// <remarks>
+		/// Nothing awaits the hand-off, so this catch is the only place a failure is seen. The action runs
+		/// synchronously up to its first await, so the call values a handler passes in are read at publish time,
+		/// before the publisher can go on to change the call.
+		/// </remarks>
 		private async Task RunAsync(Func<ILifetimeScope, Task> action)
 		{
 			try
@@ -215,7 +226,7 @@ namespace Resgrid.Services
 			}
 			catch (Exception ex)
 			{
-				Logging.LogException(ex);
+				Logging.LogException(ex, "Chat channel provisioning failed for a domain event.");
 			}
 		}
 	}

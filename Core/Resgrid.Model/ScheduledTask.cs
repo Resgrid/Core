@@ -309,5 +309,15 @@ namespace Resgrid.Model
 
 			return false;
 		}
+
+		/// <summary>
+		/// A weekly task's time as the 24-hour "HH:mm" the time pickers use (<c>H:i</c>), so a 12-hour value saved by the old picker
+		/// ("7:30 PM", "12:00 AM") shows, and saves back, as the same time. A value <see cref="TryParseTimeOfDay"/> can't read comes back
+		/// unchanged (null stays null).
+		/// </summary>
+		public static string NormalizeTime(string time)
+		{
+			return TryParseTimeOfDay(time, out var timeOfDay) ? timeOfDay.ToString(@"hh\:mm", CultureInfo.InvariantCulture) : time;
+		}
 	}
 }

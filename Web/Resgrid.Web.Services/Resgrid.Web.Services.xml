@@ -4,6 +4,156 @@
         <name>Resgrid.Web.Services</name>
     </assembly>
     <members>
+        <member name="T:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckCatalogProvider">
+            <summary>
+            Loads the capability catalog resgrid.com publishes for the fit check (<see cref="F:Resgrid.Config.FitCheckConfig.CatalogUrl"/>) and keeps it
+            in memory. A failed load is remembered for a minute so an outage of the site does not turn every visitor into a fetch.
+            </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckCatalogProvider.MaxCatalogBytes">
+            <summary>The largest catalog body read, counted as it streams in.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckCatalogProvider.#ctor(Microsoft.Extensions.Caching.Memory.IMemoryCache,System.Net.Http.IHttpClientFactory)">
+            <summary>Creates the provider over the process memory cache.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckCatalogProvider.GetAsync(System.Threading.CancellationToken)">
+            <summary>The catalog, or null when it cannot be loaded right now.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckCatalogProvider.CatalogUri(System.String)">
+            <summary>
+            The catalog URL when it is usable: absolute https, or http only to a loopback host (localhost, 127.0.0.0/8, ::1) for
+            development. Anything else could let a network attacker rewrite the capabilities the AI may cite.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckCatalogProvider.TooLargeMessage(Resgrid.Ai.FitCheck.FitCheckCatalog,System.Int32)">
+            <summary>The error logged when a catalog leaves too little of the prompt for the visitor's description.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckCatalogProvider.ReadBoundedAsync(System.Net.Http.HttpContent,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Reads the body as UTF-8, or null once it passes <paramref name="maxBytes"/>. The declared length is checked first, and
+            the count is kept while streaming, so a chunked or mis-declared body is never buffered past the limit.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckLimit">
+            <summary>Which fit check limit refused a request.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckLimit.Address">
+            <summary>The caller's network (an IPv4 address or an IPv6 /64) used its hourly allowance.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckLimit.Concurrency">
+            <summary>This instance already has as many fit checks waiting on the model as it allows.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckLimit.Burst">
+            <summary>All visitors together reached the per-minute cap.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckLimit.Daily">
+            <summary>All visitors together reached the daily cap.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimitDecision">
+            <summary>
+            The result of asking for a fit check. When allowed it holds one of this instance's model slots until disposed, so dispose
+            it (a using block) once the model call has finished.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimitDecision.Allowed">
+            <summary>Whether the fit check may run.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimitDecision.Limit">
+            <summary>The limit that refused it, when refused.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimitDecision.RetryAfterSeconds">
+            <summary>Seconds until the refusing limit's window resets, for the Retry-After header.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimitDecision.Allow(System.Threading.SemaphoreSlim)">
+            <summary>An allowed decision, holding a model slot when the concurrency cap is on.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimitDecision.Refuse(Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckLimit,System.Int32)">
+            <summary>A refused decision.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimitDecision.Dispose">
+            <summary>Gives the model slot back; safe to call more than once.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter">
+            <summary>
+            Rate limits for the anonymous public fit check, which spends a call on the operator model that departments' own AI features
+            share. In order: a cap on fit checks waiting on the model from this instance, an hourly allowance per caller network, and
+            per-minute and per-day caps across every visitor. The address and global counters live in the shared cache so every instance
+            counts together. Unlike the account-form limits, these never fail open: when the shared cache is disabled, down or erroring
+            (the Redis provider answers 0 rather than throwing), counting continues in this instance's memory, so each instance still
+            enforces every cap on its own.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter.#ctor(Resgrid.Model.Providers.ICacheProvider,Microsoft.Extensions.Caching.Memory.IMemoryCache)">
+            <summary>Creates the limiter; the model slot count is read from <see cref="F:Resgrid.Config.FitCheckConfig.MaxConcurrentRequests"/> once.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter.TryAcquireAsync(System.String,System.DateTime)">
+            <summary>
+            Counts one fit check from <paramref name="ipAddress"/> against every limit and decides whether it may run. A caller whose
+            address cannot be determined is refused.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter.AddressBucket(System.String)">
+            <summary>
+            The unit an hourly allowance belongs to: the IPv4 address, or the /64 network of an IPv6 address (one host or customer
+            usually holds a whole /64, so per-address IPv6 limits are trivial to rotate around). Null when there is no usable address.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter.CountAsync(System.String,System.TimeSpan)">
+            <summary>Counts one use in the shared cache, or in this instance's memory when the shared cache cannot count.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter.AddressKey(System.String)">
+            <summary>
+            The shared-cache key part for an address bucket: an HMAC keyed by a secret derived from
+            <see cref="F:Resgrid.Config.SecurityConfig.EncryptionKey"/>, so a copy of the cache cannot be reversed into addresses by hashing the
+            small IPv4 space (a plain SHA-256 could). Derived like the department API key pepper, with its own label.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckOutcome">
+            <summary>How a fit check ended.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckOutcome.Answered">
+            <summary>The model answered and the answer passed validation.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckOutcome.Unavailable">
+            <summary>The catalog or the model could not answer; the site falls back to its in-browser analysis.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckOutcome.DescriptionTooLong">
+            <summary>
+            The description does not fit the prompt next to the catalog (non-Latin text estimates at more tokens per character). It
+            is never trimmed, so the visitor is told it is too long instead.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckServiceResult">
+            <summary>The outcome of one fit check and, when answered, the validated answer.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckServiceResult.Outcome">
+            <summary>How the check ended.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckServiceResult.Answer">
+            <summary>The validated answer when <see cref="P:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckServiceResult.Outcome"/> is answered.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckService">
+            <summary>
+            Runs one public fit check against the operator model. There is no department here, so nothing is metered against a
+            department's AI budget; spend is bounded by the per-address and daily caps the controller applies. The visitor's
+            description is never logged or stored.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckService.#ctor(Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckCatalogProvider,System.Lazy{Resgrid.Llm.ILlmClient})">
+            <summary>Creates the service; the model client is resolved lazily so an unconfigured AI endpoint does not break construction.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckService.IsAvailable">
+            <summary>The endpoint is live only when turned on and the reviewed, pinned operator model is configured.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckService.PrecheckAsync(Resgrid.Ai.FitCheck.FitCheckRequest,System.Threading.CancellationToken)">
+            <summary>
+            Checks, without calling the model, whether the request can run: null when it can, otherwise the outcome to answer with
+            (no catalog, or a description that does not fit). The controller asks before counting the request against any limit.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckService.AnalyzeAsync(Resgrid.Ai.FitCheck.FitCheckRequest,System.Threading.CancellationToken)">
+            <summary>Asks the operator model which catalog capabilities fit the request; never throws for model or catalog failures.</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Attributes.DepartmentApiKeyScopeAttribute">
             <summary>
             Opens a v4 action to department API keys holding <see cref="P:Resgrid.Web.Services.Attributes.DepartmentApiKeyScopeAttribute.Scope"/>. It adds the key scheme to the action's
@@ -1169,6 +1319,12 @@
         <member name="F:Resgrid.Web.Services.Controllers.v4.CallsController.SaveCallSteps">
             <summary>Everything SaveCall does after the call row is written; each is cleared from the receipt as it completes.</summary>
         </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.CallsController.SaveArchivedCallSteps">
+            <summary>
+            What SaveArchivedCall owes a saved archived call; each is cleared from the receipt as it completes. Nobody is paged for an
+            archived call, so there is no broadcast, dispatch status or run card step.
+            </summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Controllers.v4.CallsController.IsBigBoardSession">
             <summary>
             True when the caller authenticated as the BigBoard client application (numeric
@@ -1273,6 +1429,24 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.QueueSavedCallBroadcastAsync(Resgrid.Model.Call,Resgrid.Model.Call,System.Threading.CancellationToken)">
             <summary>Queues the new call's broadcast to everyone it was dispatched to.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.SaveArchivedCall(Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput,System.Threading.CancellationToken)">
+            <summary>
+            Adds an archived call: one that already happened and was closed, entered after the fact (for example from a paper
+            log), as the web app's Add Archived Call does. The call is saved closed with the times given. Its dispatch list is
+            recorded on the call only: nobody is notified, no dispatch statuses are set and no run card is activated. Send an
+            <c>Idempotency-Key</c> header (or the body's IdempotencyKey) and a retried request returns the first call instead of
+            adding a second one.
+            </summary>
+            <param name="input">The archived call</param>
+            <param name="cancellationToken">The cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
+            <returns>OK with the new call's id; Bad Request when the call is not valid; Conflict while the same request is still being handled</returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.AsUtc(System.DateTime)">
+            <summary>
+            A request time documented as UTC: a zone-less value is taken as UTC, and one the JSON reader turned into server
+            local time (it carried an offset) is converted back.
+            </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.EditCall(Resgrid.Web.Services.Models.v4.Calls.EditCallInput,System.Threading.CancellationToken)">
             <summary>
@@ -1411,6 +1585,24 @@
             The call's protocol rows the call reads (GetCall, GetCallExtraData) list: one per protocol, in the call's order. The row
             still on the call wins; for a protocol that was only taken off, the latest removal. Removed rows are listed, not hidden:
             the store apps read these payloads unchanged, and a protocol the call cited stays part of its record.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.ToCallUdfValues(System.Collections.Generic.IEnumerable{Resgrid.Web.Services.Models.v4.UserDefinedFields.UdfFieldValueInput})">
+            <summary>
+            A call save's custom field values as the service takes them. Entries with no field id name no field and are dropped:
+            left in, they would fail the check (and the save after the call was written) with a 500 instead of being ignored.
+            Empty when none were sent.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.IsCallerGroupAdmin">
+            <summary>True when the caller administers a group (custom fields shown to group administrators are visible to them).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.ValidateCallCustomFieldsAsync(System.Int32,System.Collections.Generic.List{Resgrid.Model.UdfFieldValue},System.Boolean)">
+            <summary>
+            Checks a call save's custom field values by the rules the save of those values applies, before the call is
+            saved. Only the fields visible to the caller are checked. Null when they are acceptable; otherwise the message for
+            the 400, naming the required fields left blank in the call field policy's wording ("Required call fields are
+            missing: ...").
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.KeepStoredContactLinks(Resgrid.Model.Call,System.Collections.Generic.List{Resgrid.Model.CallContact},System.Boolean,System.Boolean)">
@@ -2438,6 +2630,18 @@
             system-encrypted department token, the department id, and whether brokered SSO can run for this department.
             </summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ConnectController.LoginRefused(System.String,System.String,System.Nullable{System.Int32})">
+            <summary>
+            A refused password sign-in: the standard invalid_grant, plus the <see cref="T:Resgrid.Model.Security.LoginErrors"/> reason the Resgrid apps
+            turn into what to do next.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ConnectController.LockedOutAsync(Resgrid.Model.Identity.IdentityUser)">
+            <summary>
+            The refusal for a locked-out account, with the whole minutes left when the lockout is a temporary one from failed
+            sign-ins (none for one an administrator set). Reveals that the account exists; see the password grant.
+            </summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ConnectController.GetSsoConfig(System.String,System.String,System.Threading.CancellationToken)">
             <summary>
             Returns the SSO configuration for a department so the mobile app can determine
@@ -3262,15 +3466,16 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherDeskController.RegisterDevice(Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeviceInput,System.Threading.CancellationToken)">
             <summary>
-            Puts this device's push token on the caller's Dispatch-only desk subscriber (offers, queue alerts, break reminders). Only
-            the Dispatch app calls it; its ordinary Devices/RegisterDevice registration stays as it is.
+            Puts this device's push token on the caller's Dispatch app subscriber (offers, queue alerts, break reminders).
+            Devices/RegisterDevice with Source "Dispatch" (Omni's Dispatch app) writes the same subscriber and integrations and
+            also takes the token off the Responder subscriber, so this one is redundant for Omni, which still calls it.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherDeskController.UnregisterDevice(Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeviceInput,System.Threading.CancellationToken)">
             <summary>
-            Takes this device's push token off the desk subscriber (signing out of the Dispatch app). Open to a caller who may no
-            longer dispatch too: it only ever removes the caller's own token, and a revoked dispatcher's device must be able to stop
-            desk pushes.
+            Takes this device's push token off the Dispatch app subscriber. Open to a caller who may no longer dispatch too: it
+            only ever removes the caller's own token, and a revoked dispatcher's device must be able to stop desk pushes.
+            Superseded by Devices/UnRegisterNativePush and Devices/UnRegisterWebPush from the Dispatch app.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherDeskController.AcceptItem(Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherItemInput,System.Threading.CancellationToken)">
@@ -3563,6 +3768,27 @@
             department's code reads as not found.
             </summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.FitCheckController">
+            <summary>
+            The public "Is Resgrid right for my department?" fit check behind resgrid.com/fit-check. Anonymous and called from the
+            browser, so it takes only the visitor's description and counts; the prompt and the capability catalog stay on the server.
+            Off (404) unless <see cref="F:Resgrid.Config.FitCheckConfig.Enabled"/> and the operator AI model are configured; the site then uses its
+            in-browser analysis.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.FitCheckController.#ctor(Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckService,Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter)">
+            <summary>Creates the controller.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.FitCheckController.Analyze(Resgrid.Web.Services.Models.v4.FitCheck.FitCheckInput)">
+            <summary>
+            Matches a prospective customer's description of their needs to Resgrid capabilities.
+            </summary>
+            <param name="input">The description, site language and optional counts</param>
+            <returns>Matched capability ids with how each meets the need, gaps and follow-up questions</returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.FitCheckController.Refused(Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckOutcome)">
+            <summary>413 for a description that does not fit the prompt (it is never trimmed), otherwise 503 so the site falls back.</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.FormsController">
             <summary>
             User generated forms that are displayed to get custom information for New Calls, Unit Checks, etc
@@ -3723,7 +3949,7 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.InboxController.DeleteMessage(System.String,System.Nullable{System.Int32})">
             <summary>
             Deletes a message from the caller's own inbox by its ID. Without a unit the message must be in the
-            caller's own inbox (Responder/Dispatch, or the IC app's); with one, in that unit's inbox (Unit app), and
+            caller's own inbox (the Responder, IC or Dispatch app's); with one, in that unit's inbox (Unit app), and
             the unit must be in the caller's department. A message anywhere else is reported as not found.
             </summary>
             <param name="messageId">The Novu message (inbox notification) id</param>
@@ -12055,6 +12281,9 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Calls.CallResultData.ClosedOnUtc">
             <summary>When the call was closed in UTC, or null if no closure time was recorded.</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.CallResultData.ClosedByUserId">
+            <summary>Id of the user who closed the call; null when the call has not been closed.</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Calls.CallResultData.Latitude">
             <summary>
             Geolocation (Latitude)
@@ -12639,6 +12868,188 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Calls.LocationHistoryNoteData.TimestampUtc">
             <summary>When the note was added (UTC)</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput">
+            <summary>
+            Data needed to add an archived call: one that already happened and was closed, entered after the fact (for example
+            from a paper log). Nobody is notified; the dispatch list only records who was sent.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.Name">
+            <summary>
+            Name of the call
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.Nature">
+            <summary>
+            Nature of the call
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.Note">
+            <summary>
+            Dispatch note
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.Address">
+            <summary>
+            Address. When no Geolocation is given the address is located on save; when only a Geolocation is given its
+            approximate address is looked up.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.Geolocation">
+            <summary>
+            Geolocation data "lat,lon" in decimal format
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.Priority">
+            <summary>
+            Priority of the call
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.Type">
+            <summary>
+            Type of the call (one of the department's call types; "No Type" or blank for none)
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.What3Words">
+            <summary>
+            What 3 Words location
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.ContactName">
+            <summary>
+            Contact Name
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.ContactInfo">
+            <summary>
+            Contact Info (phone number, email, etc)
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.ContactId">
+            <summary>
+            Id of the primary Contact (the premises/customer record) to link to the call. Optional; the contact must belong
+            to the department. Leave it out (null) when the client has no contact picker: the department's primary contact
+            requirement is then not enforced.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.AdditionalContactIds">
+            <summary>
+            Ids of additional Contacts to link to the call. Optional; each must belong to the department.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.ExternalId">
+            <summary>
+            External Call Id
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.IncidentId">
+            <summary>
+            Incident Id
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.ReferenceId">
+            <summary>
+            Reference Id
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.SubjectIdentifiers">
+            <summary>
+            External subject and record identifiers, for example { "ehr_client_id": "123456" }. Keys match ^[a-z0-9_]{1,64}$,
+            values are at most 256 characters, at most 20 keys. Protected: encrypted at rest in an Advanced Data Protection
+            department.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.Part2ConsentOnFile">
+            <summary>
+            The department has 42 CFR Part 2 consent (or another Part 2 basis) on file for this call.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.DestinationPoiId">
+            <summary>
+            Optional destination POI id for transfers, transports, and relocations.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.LocationPoiId">
+            <summary>
+            The POI (any type) the call location was picked from. A blank Address / Geolocation is filled from it.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.DestinationAddress">
+            <summary>
+            Free destination address, for a destination that is not a POI. Ignored when DestinationPoiId is set.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.DestinationGeolocation">
+            <summary>
+            Free destination point "lat,lon" in decimal format. Ignored when DestinationPoiId is set.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.DestinationWhat3Words">
+            <summary>
+            Free destination what3words address. Ignored when DestinationPoiId is set.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.LinkedCallId">
+            <summary>
+            Optional. Id of an existing call in the department to link this call to. Leave it out (null) when the client has
+            no way to pick one: the department's linked-call requirement is then not enforced; sent blank, it is.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.ProtocolIds">
+            <summary>
+            Optional. Ids of the department's dispatch protocols to attach to the call. Leave it out (null) when the client
+            has no protocol picker: the department's protocols requirement is then not enforced; sent empty, it is.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.DispatchList">
+            <summary>
+            Who was dispatched, recorded on the call only: nobody is notified. Pipe separated users, units, roles and groups,
+            prefixed "P:", "U:", "R:" and "G:" (e.g. P:c0a0f71a-0758-434c-868b-c77d245db78a|U:1995012|G:991031|R:893139), or "0"
+            for everyone. Leave it empty to record nobody.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.UdfValues">
+            <summary>
+            User Defined Field values for this call. Leave it out (null) when the client shows no custom fields: the
+            department's required custom fields are then not enforced; sent (even empty), every required one the caller can
+            see must have a value.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.LoggedOnUtc">
+            <summary>
+            When the call happened, in UTC (ISO 8601, e.g. "2026-03-14T18:05:00Z"). Must not be in the future.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.ClosedOnUtc">
+            <summary>
+            Optional. When the call was closed, in UTC. Leave it out (null) to close it now. Must not be before LoggedOnUtc or
+            in the future.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.State">
+            <summary>
+            The state the call was closed with (Closed = 1, Cancelled = 2, Unfounded = 3, Founded = 4, Minor = 5,
+            Transferred = 6, False Alarm = 7). Active (0) and Pending (8) are refused.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.ClosedNotes">
+            <summary>
+            Closing notes for the call
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.RecalculateCallNumbers">
+            <summary>
+            Renumber the department's calls in the archived call's numbering year after saving it, so the call numbers run in
+            logged order again.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Calls.NewArchivedCallInput.IdempotencyKey">
+            <summary>
+            Optional idempotency key for a request that may be sent again (an app's offline outbox sends its event id). The same
+            key in the same department returns the first archived call instead of adding a second one. The
+            <c>Idempotency-Key</c> header, when sent, takes precedence over this field.
+            </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Calls.NewCallFieldPolicyResult">
             <summary>
@@ -16579,7 +16990,8 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Device.NativePushUnRegistrationInput.Source">
             <summary>
-            Source app of the registration ("IC" for the Incident Command app); null/empty means the user's default subscriber
+            Source app of the registration ("IC" for the Incident Command app, "Dispatch" for the Dispatch app); null/empty
+            means the Responder app's subscriber
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Device.NativePushUnRegistrationInput.UnitId">
@@ -16619,7 +17031,9 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Device.PushRegistrationInput.Source">
             <summary>
-            Source app of the registration (e.g. "IC" for the Incident Command app). Null/empty means the default Responder app.
+            Source app of the registration: "IC" for the Incident Command app, "Dispatch" for the Dispatch app, each
+            registered on its own Novu subscriber. Null/empty means the Responder app (and the legacy Dispatch app, which sends
+            none and stays there).
             </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Device.PushRegistrationResult">
@@ -16661,7 +17075,8 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Device.WebPushUnRegistrationInput.Source">
             <summary>
-            Source app of the registration ("IC" for the Incident Command app); null/empty means the user's default subscriber
+            Source app of the registration ("IC" for the Incident Command app, "Dispatch" for the Dispatch app); null/empty
+            means the Responder app's subscriber
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Device.WebPushUnRegistrationInput.UnitId">
@@ -17161,6 +17576,88 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.FeatureToggles.FeatureTogglesResult.StateHash">
             <summary>Stable hash of the full resolved state (also returned as the ETag header).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckInput">
+            <summary>
+            A prospective customer's description from resgrid.com/fit-check.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckInput.Text">
+            <summary>The organization and its needs in the visitor's own words (about a paragraph or more).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckInput.Language">
+            <summary>Site language code (en, es, sv, de, fr, it, pl, uk, ar, el); the answer is written in it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckInput.Region">
+            <summary>Hosting region the visitor picked: northAmerica or europe; null to infer it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckInput.Personnel">
+            <summary>People who need a login, when the visitor entered it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckInput.Units">
+            <summary>Vehicles, apparatus or teams, when the visitor entered it.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckResult">
+            <summary>
+            Result of a fit check
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckResult.Data">
+            <summary>
+            Response Data
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckResult.#ctor">
+            <summary>
+            Default constructor
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckResultData">
+            <summary>
+            Which catalog capabilities meet the visitor's needs. Prices are not included: the site derives plan, add-on and support
+            costs from the matched ids.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckResultData.Summary">
+            <summary>Overall fit in a few sentences.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckResultData.Matches">
+            <summary>Matched catalog capabilities, most important first.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckResultData.Gaps">
+            <summary>Needs Resgrid does not or only partly covers.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckResultData.FollowUps">
+            <summary>Questions worth answering with Resgrid before deciding.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckResultData.Personnel">
+            <summary>People needing a login, when the description stated it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckResultData.Units">
+            <summary>Vehicles, apparatus or teams, when the description stated it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckResultData.Region">
+            <summary>northAmerica or europe, when the description made it clear.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckMatchData">
+            <summary>
+            A catalog capability that meets one of the visitor's needs. How it meets it is the site's own catalog text, not model output.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckMatchData.Id">
+            <summary>Capability id from the site's catalog.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckMatchData.Need">
+            <summary>The visitor's need this capability answers.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckGapData">
+            <summary>A need Resgrid does not or only partly covers.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckGapData.Need">
+            <summary>The visitor's need.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.FitCheck.FitCheckGapData.Note">
+            <summary>What Resgrid can and cannot do about it.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Forms.FormResult">
             <summary>
@@ -22005,14 +22502,20 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData.NovuSubscriberHash">
             <summary>
-            Novu subscriberHash for the user's own inbox subscriber ({DepartmentCode}_User_{userId}, Responder and
-            Dispatch apps). Pass it with the subscriber id when opening the inbox; required once the Novu
-            environment enforces HMAC. Null when Novu is not configured.
+            Novu subscriberHash for the user's Responder app inbox subscriber ({DepartmentCode}_User_{userId}). Pass it
+            with the subscriber id when opening the inbox; required once the Novu environment enforces HMAC. Null when
+            Novu is not configured.
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData.NovuICSubscriberHash">
             <summary>
             Novu subscriberHash for the user's IC app inbox subscriber ({DepartmentCode}_IC_User_{userId}).
+            Null when Novu is not configured.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData.NovuDispatchSubscriberHash">
+            <summary>
+            Novu subscriberHash for the user's Dispatch app inbox subscriber ({DepartmentCode}_Dispatch_User_{userId}).
             Null when Novu is not configured.
             </summary>
         </member>

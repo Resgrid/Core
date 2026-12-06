@@ -49,6 +49,13 @@ namespace Resgrid.Tests.Providers
 		}
 
 		[Test]
+		public void GetDispatchUserSubscriberHash_should_match_novus_hash_of_the_dispatch_subscriber_id()
+		{
+			_provider.GetDispatchUserSubscriberHash(UserId, "ABCD")
+				.Should().Be("259ec8c18b4ee6b3ee40a57092da2928ea3e1f6c12d4d07d0fb47eab7a6e7e34");
+		}
+
+		[Test]
 		public void GetUnitSubscriberHash_should_match_novus_hash_of_the_unit_subscriber_id()
 		{
 			_provider.GetUnitSubscriberHash(15, "ABCD")
@@ -62,6 +69,7 @@ namespace Resgrid.Tests.Providers
 
 			_provider.GetUserSubscriberHash(UserId, "ABCD").Should().BeNull();
 			_provider.GetICUserSubscriberHash(UserId, "ABCD").Should().BeNull();
+			_provider.GetDispatchUserSubscriberHash(UserId, "ABCD").Should().BeNull();
 			_provider.GetUnitSubscriberHash(15, "ABCD").Should().BeNull();
 		}
 	}

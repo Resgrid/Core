@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ProtoBuf;
 
 namespace Resgrid.Model.Security
 {
@@ -73,11 +74,19 @@ namespace Resgrid.Model.Security
 		public string ApplicationVersion { get; set; }
 	}
 
+	/// <remarks>Cached through ICacheProvider (LocalIpLocationProvider), so it must be a protobuf contract.</remarks>
+	[ProtoContract]
 	public class IpLocationResult
 	{
+		[ProtoMember(1)]
 		public string Country { get; set; }
+
+		[ProtoMember(2)]
 		public string Region { get; set; }
+
+		[ProtoMember(3)]
 		public string City { get; set; }
+
 		public bool IsKnown => !string.IsNullOrWhiteSpace(Country) || !string.IsNullOrWhiteSpace(Region) ||
 			!string.IsNullOrWhiteSpace(City);
 	}

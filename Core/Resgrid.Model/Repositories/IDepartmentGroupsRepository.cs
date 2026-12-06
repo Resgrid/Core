@@ -51,5 +51,15 @@ namespace Resgrid.Model.Repositories
 		/// <param name="departmentGroupId">The department group identifier.</param>
 		/// <returns>Task&lt;DepartmentGroup&gt;.</returns>
 		Task<DepartmentGroup> GetGroupByGroupIdAsync(int departmentGroupId);
+
+		/// <summary>
+		/// Nulls every optional foreign-keyed reference to the group (shift people, sign-ups and staffing, notification
+		/// alerts) so the group row can be deleted. The rows themselves are history and stay.
+		/// </summary>
+		/// <param name="departmentGroupId">The group about to be deleted.</param>
+		/// <param name="departmentId">The department that owns the group.</param>
+		/// <param name="cancellationToken">The cancellation token.</param>
+		/// <returns>The number of rows that no longer name the group.</returns>
+		Task<int> ClearOptionalGroupReferencesAsync(int departmentGroupId, int departmentId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken));
 	}
 }

@@ -376,5 +376,48 @@ namespace Resgrid.Repositories.DataRepository
 				return dictionaryGroup;
 			});
 		}
+
+		/// <summary>
+		/// Nullable, non-cascading foreign keys to DepartmentGroups that only tag a row with the group. A shift person, a sign-up,
+		/// a staffing entry and a notification alert outlive the group, so the tag is cleared rather than the row deleted. Every
+		/// other foreign key to the group is handled by DeleteService.DeleteGroupAsync (dispatches, logs, units, shift groups,
+		/// inventories, members), by the inventory holder retention check, or by the child-group check on the delete page.
+		/// Leaving one behind fails the group delete outright (FK_dbo.ShiftPersons_dbo.DepartmentGroups_GroupId on
+		/// POST User/Groups/DeleteGroup, 2026-12).
+		/// </summary>
+		public static readonly IReadOnlyList<(string Table, string Column)> OptionalGroupReferences = new[]
+		{
+			("ShiftPersons", "GroupId"),
+			("ShiftSignups", "DepartmentGroupId"),
+			("ShiftStaffingPersons", "GroupId"),
+			("NotificationAlerts", "DepartmentGroupId")
+		};
+
+		public async Task<int> ClearOptionalGroupReferencesAsync(int departmentGroupId, int departmentId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken))
+		{
+			if (!HasConfigurationJournal) return await ClearOptionalGroupReferencesCoreAsync(departmentGroupId, cancellationToken);
+			var owner = await ScalarAsync<int>($"SELECT {Col("DepartmentId")} FROM {Tbl("DepartmentGroups")} WHERE {Col("DepartmentGroupId")}={P}Id", new { Id = departmentGroupId }, cancellationToken);
+			if (owner == 0) return 0;
+			if (owner != departmentId) throw new UnauthorizedAccessException();
+			async Task<Resgrid.Model.AdminAssist.ConfigurationChangeStamp> Read()
+			{
+				var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
+				foreach (var (table, column) in OptionalGroupReferences)
+					counts[table] = await ScalarAsync<int>($"SELECT COUNT(*) FROM {Tbl(table)} WHERE {Col(column)}={P}Id", new { Id = departmentGroupId }, cancellationToken);
+				var value = Newtonsoft.Json.JsonConvert.SerializeObject(counts);
+				return new(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(value))), value);
+			}
+			return await ExecuteConfigurationMutationAsync(departmentId, "DepartmentGroups.References", Read,
+				() => ClearOptionalGroupReferencesCoreAsync(departmentGroupId, cancellationToken), cancellationToken);
+		}
+
+		private async Task<int> ClearOptionalGroupReferencesCoreAsync(int departmentGroupId, System.Threading.CancellationToken cancellationToken)
+		{
+			var cleared = 0;
+			foreach (var (table, column) in OptionalGroupReferences)
+				cleared += await ExecuteAsync($"UPDATE {Tbl(table)} SET {Col(column)} = NULL WHERE {Col(column)} = {P}Id", new { Id = departmentGroupId }, cancellationToken);
+
+			return cleared;
+		}
 	}
 }

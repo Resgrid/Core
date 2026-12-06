@@ -35,7 +35,8 @@ namespace Resgrid.Services.CallEmailTemplates
 			c.CallSource = (int)CallSources.EmailImport;
 			c.SourceIdentifier = email.MessageId;
 
-			if (data != null && data.Length > 0)
+			// Name and address are the third and fourth segments; without them the subject and body above stand.
+			if (data != null && data.Length > 3)
 			{
 				c.Name = data[2];
 				c.Address = data[3];

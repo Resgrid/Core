@@ -55,6 +55,11 @@ namespace Resgrid.Services.CallEmailTemplates
 				c.Notes = email.Body;
 
 			string[] data = body.Split(char.Parse(":"));
+
+			// Incident, address, type and nature follow the first four colons: fewer isn't this format.
+			if (data.Length < 5)
+				return null;
+
 			c.IncidentNumber = data[1].Replace(" L", "").Trim();
 			c.Type = data[3].Replace(" X", "").Trim().Replace("/", "");
 			c.Address = data[2].Replace(" T", "").Trim().Replace("/", "");

@@ -496,6 +496,92 @@ namespace Resgrid.Tests.Services
 			}
 		}
 
+		// Foreign keys to DepartmentGroups that the group delete handles somewhere other than
+		// DepartmentGroupsRepository.OptionalGroupReferences, keyed Table.Column, with the step that owns each one.
+		private static readonly Dictionary<string, string> GroupReferencesHandledElsewhere = new(StringComparer.OrdinalIgnoreCase)
+		{
+			["CallDispatchGroups.DepartmentGroupId"] = "CallsService.ClearGroupForDispatchesAsync deletes the group's call dispatches",
+			["Logs.StationGroupId"] = "WorkLogsService.ClearGroupForLogsAsync clears the log's station",
+			["Units.StationGroupId"] = "UnitsService.ClearGroupForUnitsAsync clears the station of every unit, deleted ones included",
+			["ShiftGroups.DepartmentGroupId"] = "ShiftsService.DeleteShiftGroupsByGroupIdAsync; the delete page refuses a group with shifts",
+			["Inventories.GroupId"] = "InventoryService.DeleteInventoriesByGroupIdAsync",
+			["DepartmentGroupMembers.DepartmentGroupId"] = "DepartmentGroupsService.DeleteGroupMembersByGroupIdAsync and DeleteGroupByIdAsync",
+			["DepartmentGroups.ParentDepartmentGroupId"] = "the delete page refuses a group that is the parent of other groups",
+			["InventoryLocations.GroupId"] = "InventoryHolderRetention refuses to delete a group that holds an inventory location",
+		};
+
+		/// <summary>
+		/// Every foreign key to DepartmentGroups needs an owner in the group delete, or the delete fails outright
+		/// (FK_dbo.ShiftPersons_dbo.DepartmentGroups_GroupId on POST User/Groups/DeleteGroup, 2026-12). The references are
+		/// discovered from the schema, so a new table pointing at groups fails here until it is cleared by the repository or
+		/// named in GroupReferencesHandledElsewhere. The optional references are then cleared for real, in one transaction.
+		/// </summary>
+		[Test]
+		public async Task DeletingADepartmentGroupClearsEveryForeignKeyedReferenceAndLeavesOtherGroupsIntact()
+		{
+			await using var db = new SqlConnection(_connection);
+			await db.OpenAsync();
+			await LoadSchemaAsync(db);
+
+			// The group column of each reference; the tenant holder keys pair it with DepartmentId.
+			string GroupColumn(ForeignKeyInfo fk) => fk.Columns.Count == 1 ? fk.Columns[0].Child
+				: fk.Columns.Single(c => !string.Equals(c.Child, "DepartmentId", StringComparison.OrdinalIgnoreCase)).Child;
+			var references = _foreignKeysByChild.Values.SelectMany(f => f)
+				.Where(fk => string.Equals(fk.Parent, "DepartmentGroups", StringComparison.OrdinalIgnoreCase) && !fk.IsTrivialSelfReference)
+				.Select(fk => fk.Child + "." + GroupColumn(fk)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+			references.Should().NotBeEmpty();
+
+			var cleared = DepartmentGroupsRepository.OptionalGroupReferences.Select(r => r.Table + "." + r.Column).ToList();
+			references.Where(r => !cleared.Contains(r, StringComparer.OrdinalIgnoreCase) && !GroupReferencesHandledElsewhere.ContainsKey(r)).Should()
+				.BeEmpty("every foreign key to DepartmentGroups must be cleared by DepartmentGroupsRepository.OptionalGroupReferences or owned by a named step of the group delete");
+			cleared.Concat(GroupReferencesHandledElsewhere.Keys).Except(references, StringComparer.OrdinalIgnoreCase).Should()
+				.BeEmpty("only real foreign keys to DepartmentGroups are listed");
+			foreach (var (table, column) in DepartmentGroupsRepository.OptionalGroupReferences)
+				Column(table, column).Nullable.Should().BeTrue(table + "." + column + " is cleared to null, so it must be nullable");
+
+			var failures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			var deleted = await SeedDepartmentAsync(db, failures);
+			var kept = await SeedDepartmentAsync(db, failures);
+			deleted.Rows.Should().ContainKey("DepartmentGroups");
+			int GroupOf(SeededDepartment department) => Convert.ToInt32(department.Rows["DepartmentGroups"]["DepartmentGroupId"]);
+			Task<int> Count(string table, string column, int groupId) =>
+				db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM [dbo].[{table}] WHERE [{column}] = @groupId", new { groupId });
+
+			var unseeded = new List<string>();
+			foreach (var (table, column) in DepartmentGroupsRepository.OptionalGroupReferences)
+				if (await Count(table, column, GroupOf(deleted)) == 0 || await Count(table, column, GroupOf(kept)) == 0)
+					unseeded.Add(table + "." + column + ": " + (failures.TryGetValue(table, out var f) ? f : "seeded without the group key"));
+			unseeded.Should().BeEmpty("every optional reference must be seeded against both departments' groups");
+
+			var provider = new Mock<IConnectionProvider>();
+			provider.Setup(p => p.Create()).Returns(() => new SqlConnection(_connection));
+			var configuration = new SqlServerConfiguration();
+			var list = new Mock<IQueryList>();
+			list.Setup(l => l.RetrieveQueryList()).Returns(new ConcurrentDictionary<Type, IQuery>());
+			using var unit = new UnitOfWork(provider.Object);
+			var groups = new DepartmentGroupsRepository(provider.Object, configuration, unit, new QueryFactory(list.Object));
+
+			unit.CreateOrGetConnection();
+			try
+			{
+				(await groups.ClearOptionalGroupReferencesAsync(GroupOf(deleted), deleted.DepartmentId)).Should()
+					.Be(DepartmentGroupsRepository.OptionalGroupReferences.Count, "one seeded row per optional reference");
+				unit.CommitChanges();
+			}
+			catch
+			{
+				unit.DiscardChanges();
+				throw;
+			}
+
+			foreach (var (table, column) in DepartmentGroupsRepository.OptionalGroupReferences)
+			{
+				(await Count(table, column, GroupOf(deleted))).Should().Be(0, table + " must not reference the deleted group");
+				(await Count(table, column, GroupOf(kept))).Should().BeGreaterThan(0, table + " belongs to another department's group");
+				(await RowExistsAsync(db, table, deleted.Rows[table])).Should().BeTrue(table + " only named the group optionally; the row is history");
+			}
+		}
+
 		/// <summary>Tables with an int DepartmentId column but no foreign-key path to Departments or AspNetUsers.</summary>
 		private List<string> DepartmentTablesWithoutForeignKey() => _columnsByTable
 			.Where(t => !_scope.Contains(t.Key) && t.Value.Any(c => string.Equals(c.Name, "DepartmentId", StringComparison.OrdinalIgnoreCase) && c.Type == "int"))

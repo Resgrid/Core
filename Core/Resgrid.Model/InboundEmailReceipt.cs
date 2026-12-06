@@ -140,6 +140,11 @@ namespace Resgrid.Model
 		/// What a status save does after its row is protected and that the failed save never reached: the staffing event, or a unit
 		/// state's call close-out, outstanding-requirement fill and navigation end. Run once by the resumed request.
 		/// </summary>
-		StatusFollowUp = 2048
+		StatusFollowUp = 2048,
+		/// <summary>
+		/// The call's dispatch record rows: the call row committed and a dispatch row after it did not (the repository writes the call's
+		/// child rows after the call). A resumed request adds the ones its dispatch list names that the call is still missing.
+		/// </summary>
+		DispatchRecords = 4096
 	}
 }

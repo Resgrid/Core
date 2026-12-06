@@ -270,6 +270,53 @@ namespace Resgrid.Tests.Security.Audit20261005
 		}
 
 		[Test]
+		public async Task Types_NewCallPriority_stores_the_built_in_values_for_the_flags_the_form_does_not_show()
+		{
+			Authorization.Setup(x => x.CanUserAddCallPriorityAsync(UserId)).ReturnsAsync(true);
+			M<ICallsService>().Setup(x => x.GetActiveCallPrioritiesForDepartmentAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new List<DepartmentCallPriority>());
+			DepartmentCallPriority saved = null;
+			M<ICallsService>().Setup(x => x.SaveCallPriorityAsync(It.IsAny<DepartmentCallPriority>(), It.IsAny<CancellationToken>()))
+				.Callback((DepartmentCallPriority p, CancellationToken _) => saved = p).ReturnsAsync((DepartmentCallPriority p, CancellationToken _) => p);
+
+			// A hand-built post can still carry the fields; no dispatch code reads them, so the form's values never reach the row.
+			await Build<TypesController>(DepartmentAdmin).NewCallPriority(new NewCallPriorityView
+			{
+				CallPriority = new DepartmentCallPriority { Name = "Hot", DispatchPersonnel = false, DispatchUnits = false, ForceNotifyAllPersonnel = true }
+			}, null, null, null, CancellationToken.None);
+
+			saved.DispatchPersonnel.Should().BeTrue();
+			saved.DispatchUnits.Should().BeTrue();
+			saved.ForceNotifyAllPersonnel.Should().BeFalse();
+		}
+
+		[Test]
+		public async Task Types_EditCallPriority_keeps_the_stored_flags_the_form_does_not_show()
+		{
+			var stored = new DepartmentCallPriority
+			{
+				DepartmentCallPriorityId = 7, DepartmentId = DepartmentId, Name = "Old", DispatchPersonnel = true, DispatchUnits = false, ForceNotifyAllPersonnel = true
+			};
+			Authorization.Setup(x => x.CanUserEditCallPriorityAsync(UserId, 7)).ReturnsAsync(true);
+			M<ICallsService>().Setup(x => x.GetActiveCallPrioritiesForDepartmentAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new List<DepartmentCallPriority> { stored });
+			M<ICallsService>().Setup(x => x.GetCallPrioritiesByIdAsync(DepartmentId, 7, It.IsAny<bool>())).ReturnsAsync(stored);
+			DepartmentCallPriority saved = null;
+			M<ICallsService>().Setup(x => x.SaveCallPriorityAsync(It.IsAny<DepartmentCallPriority>(), It.IsAny<CancellationToken>()))
+				.Callback((DepartmentCallPriority p, CancellationToken _) => saved = p).ReturnsAsync((DepartmentCallPriority p, CancellationToken _) => p);
+
+			// The form no longer posts the three flags, so they bind as false: an edit used to clear them on every save.
+			await Build<TypesController>(DepartmentAdmin).EditCallPriority(new Resgrid.WebCore.Areas.User.Models.Types.EditCallPriorityView
+			{
+				CallPriority = new DepartmentCallPriority { DepartmentCallPriorityId = 7, Name = "New" }
+			}, null, null, null, CancellationToken.None);
+
+			saved.Should().NotBeNull();
+			saved.Name.Should().Be("New");
+			saved.DispatchPersonnel.Should().BeTrue();
+			saved.DispatchUnits.Should().BeFalse();
+			saved.ForceNotifyAllPersonnel.Should().BeTrue();
+		}
+
+		[Test]
 		public async Task Notifications_New_saves_a_new_row_whatever_id_is_posted()
 		{
 			DepartmentNotification saved = null;

@@ -20,6 +20,7 @@ using Resgrid.Services;
 using Resgrid.Tests.Mocks;
 using Resgrid.Web.Services.Controllers.v4;
 using Resgrid.Web.Services.Models.v4.Calls;
+using Resgrid.Web.Services.Models.v4.UserDefinedFields;
 using Resgrid.Web.ServicesCore.Helpers;
 
 namespace Resgrid.Tests.Web.Services
@@ -41,6 +42,9 @@ namespace Resgrid.Tests.Web.Services
 		private Mock<IQueueService> _queue;
 		private Mock<IEventAggregator> _events;
 		private Mock<IWeatherAlertService> _weather;
+		private Mock<IDepartmentSettingsService> _departmentSettings;
+		private Mock<IUserDefinedFieldsService> _customFields;
+		private List<IdentityUser> _users;
 		private MockInboundEmailReceiptsRepository _receipts;
 		private List<Call> _saved;
 		private int _broadcastFailures;
@@ -89,6 +93,9 @@ namespace Resgrid.Tests.Web.Services
 
 			_events = new Mock<IEventAggregator>();
 			_weather = new Mock<IWeatherAlertService>();
+			_departmentSettings = new Mock<IDepartmentSettingsService>();
+			_customFields = new Mock<IUserDefinedFieldsService>();
+			_users = new List<IdentityUser> { new IdentityUser { Id = "responder-1" } };
 			_activity = new Activity(nameof(CallsControllerSaveCallIdempotencyTests)).Start();
 		}
 
@@ -121,7 +128,7 @@ namespace Resgrid.Tests.Web.Services
 				.ReturnsAsync(new Department { DepartmentId = DepartmentId, TimeZone = "Eastern Standard Time" });
 			departments.Setup(x => x.GetAllMembersForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<DepartmentMember>());
 			departments.Setup(x => x.GetAllUsersForDepartmentAsync(DepartmentId, It.IsAny<bool>(), It.IsAny<bool>()))
-				.ReturnsAsync(new List<IdentityUser> { new IdentityUser { Id = "responder-1" } });
+				.ReturnsAsync(() => _users.ToList());
 
 			var groups = new Mock<IDepartmentGroupsService>();
 			groups.Setup(x => x.GetAllGroupsForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<DepartmentGroup>());
@@ -141,8 +148,8 @@ namespace Resgrid.Tests.Web.Services
 
 			return new CallsController(_callsService.Object, departments.Object, profiles.Object, Mock.Of<IGeoLocationProvider>(), authorization.Object,
 				_queue.Object, Mock.Of<IUsersService>(), units.Object, Mock.Of<IActionLogsService>(), groups.Object, roles.Object, Mock.Of<IProtocolsService>(),
-				_events.Object, Mock.Of<ICustomStateService>(), Mock.Of<IDepartmentSettingsService>(), Mock.Of<IShiftsService>(), Mock.Of<IMappingService>(),
-				Mock.Of<IUserDefinedFieldsService>(), Mock.Of<ICommunicationService>(), _weather.Object, Mock.Of<ICallDispatchStatusService>(),
+				_events.Object, Mock.Of<ICustomStateService>(), _departmentSettings.Object, Mock.Of<IShiftsService>(), Mock.Of<IMappingService>(),
+				_customFields.Object, Mock.Of<ICommunicationService>(), _weather.Object, Mock.Of<ICallDispatchStatusService>(),
 				Mock.Of<IDispatchRecommendationService>(), Mock.Of<IFeatureToggleService>(), Mock.Of<IDepartmentDataProtectionService>(),
 				Mock.Of<IProtectedReadService>(), protectedWrite.Object, Mock.Of<IContactsService>(), Mock.Of<IDispatchScopeService>(),
 				Mock.Of<ICallLocationHistoryService>(), Mock.Of<IPendingCallsService>(), Mock.Of<ICallClosureService>(),
@@ -293,6 +300,222 @@ namespace Resgrid.Tests.Web.Services
 
 			_saved.Should().HaveCount(2);
 			_receipts.Receipts.Should().BeEmpty();
+		}
+
+		// PR #598: the retry fixes SaveArchivedCall got, on the live call path.
+
+		[Test]
+		public async Task A_retry_of_a_finished_call_returns_it_even_when_the_department_now_requires_more()
+		{
+			var first = await Controller("msg-1@cad.example").SaveCall(Input(), CancellationToken.None);
+
+			// An administrator makes the note required after the first save: the retry is not a new call, so it is not refused (the
+			// relay would otherwise give up on an email whose call is already out).
+			_departmentSettings.Setup(x => x.GetNewCallFieldPolicyAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new NewCallFieldPolicy
+				{
+					Rules = new List<NewCallFieldRule> { new NewCallFieldRule { Key = NewCallFieldKeys.Note, Visible = true, Required = true } }
+				});
+
+			var again = await Controller("msg-1@cad.example").SaveCall(Input(), CancellationToken.None);
+
+			Id(first).Should().Be("700");
+			Id(again).Should().Be("700");
+			_saved.Should().ContainSingle();
+			_broadcasts.Should().Be(1);
+			CallAddedEvents().Should().Be(1);
+
+			var fresh = await Controller("msg-2@cad.example").SaveCall(Input(), CancellationToken.None);
+			fresh.Result.Should().BeOfType<BadRequestObjectResult>("a new request is still held to the department's rules");
+		}
+
+		[Test]
+		public async Task A_keyed_call_is_still_saved_and_paged_while_the_receipt_store_cannot_be_read()
+		{
+			// Unlike SaveArchivedCall (503): a live call's page is not held up by the receipt store; it is saved untracked.
+			_receipts.FailInserts = 1;
+
+			var response = await Controller("msg-1@cad.example").SaveCall(Input(), CancellationToken.None);
+
+			Id(response).Should().Be("700");
+			_saved.Should().ContainSingle();
+			_broadcasts.Should().Be(1);
+			CallAddedEvents().Should().Be(1);
+			_receipts.Receipts.Should().BeEmpty("the call was saved untracked");
+		}
+
+		[Test]
+		public async Task A_retry_after_a_dispatch_row_failed_adds_the_missing_rows_before_paging_once()
+		{
+			_users.Add(new IdentityUser { Id = "responder-2" });
+			var failDispatchRows = true;
+			Call stored = null;
+			_callsService.Setup(x => x.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((Call call, CancellationToken _) =>
+				{
+					if (call.CallId <= 0)
+					{
+						call.CallId = 700 + _saved.Count;
+						if (failDispatchRows)
+						{
+							// The call row and its first dispatch row committed; the second did not.
+							failDispatchRows = false;
+							stored = new Call
+							{
+								CallId = call.CallId, DepartmentId = call.DepartmentId, State = call.State,
+								Dispatches = call.Dispatches.Take(1).ToList(), GroupDispatches = new List<CallDispatchGroup>(),
+								RoleDispatches = new List<CallDispatchRole>(), UnitDispatches = new List<CallDispatchUnit>()
+							};
+							_saved.Add(stored);
+							throw new TimeoutException("A dispatch row could not be written.");
+						}
+
+						_saved.Add(call);
+					}
+
+					return call;
+				});
+
+			await Controller("msg-1@cad.example").Awaiting(c => c.SaveCall(Input(), CancellationToken.None)).Should().ThrowAsync<TimeoutException>();
+
+			var receipt = _receipts.Receipts.Should().ContainSingle().Subject;
+			receipt.State.Should().Be((int)InboundEmailReceiptStates.Saved);
+			((InboundEmailPendingSteps)receipt.PendingSteps).Should().HaveFlag(InboundEmailPendingSteps.DispatchRecords);
+			_broadcasts.Should().Be(0);
+
+			var retry = await Controller("msg-1@cad.example").SaveCall(Input(), CancellationToken.None);
+
+			Id(retry).Should().Be("700");
+			_saved.Should().ContainSingle("the retry finished the call the first attempt saved");
+			stored.Dispatches.Select(x => x.UserId).Should().Equal("responder-1", "responder-2");
+			_callsService.Verify(x => x.SaveCallAsync(stored, It.IsAny<CancellationToken>()), Times.Once, "the missing row is written with the call");
+			_broadcasts.Should().Be(1);
+			CallAddedEvents().Should().Be(1);
+			_receipts.Receipts[0].State.Should().Be((int)InboundEmailReceiptStates.Completed);
+		}
+
+		[Test]
+		public async Task Refused_custom_fields_name_the_saved_call_and_the_retry_finishes_only_them()
+		{
+			var refusals = 1;
+			_customFields.Setup(x => x.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, It.IsAny<string>(), It.IsAny<List<UdfFieldValue>>(),
+					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(() => refusals-- > 0
+					? new Dictionary<string, List<string>> { ["field-1"] = new List<string> { "Field is not visible to the current caller." } }
+					: new Dictionary<string, List<string>>());
+
+			var input = Input();
+			input.UdfValues = new List<UdfFieldValueInput> { new UdfFieldValueInput { UdfFieldId = "field-1", Value = "P-1234" } };
+
+			var response = await Controller("msg-1@cad.example").SaveCall(input, CancellationToken.None);
+
+			var problem = response.Result.Should().BeOfType<ObjectResult>().Subject;
+			problem.StatusCode.Should().Be(StatusCodes.Status409Conflict);
+			var details = problem.Value.Should().BeOfType<ProblemDetails>().Subject;
+			details.Extensions["callId"].Should().Be(700);
+			details.Detail.Should().Contain("Call 700 was saved");
+			_broadcasts.Should().Be(1, "the call is live: it was paged before its custom fields were written");
+
+			var receipt = _receipts.Receipts.Should().ContainSingle().Subject;
+			receipt.State.Should().Be((int)InboundEmailReceiptStates.Saved);
+			((InboundEmailPendingSteps)receipt.PendingSteps).Should().HaveFlag(InboundEmailPendingSteps.CustomFieldValues);
+			((InboundEmailPendingSteps)receipt.PendingSteps).Should().NotHaveFlag(InboundEmailPendingSteps.CallBroadcast);
+			((InboundEmailPendingSteps)receipt.PendingSteps).Should().NotHaveFlag(InboundEmailPendingSteps.CallAddedEvent);
+
+			var retry = await Controller("msg-1@cad.example").SaveCall(input, CancellationToken.None);
+
+			Id(retry).Should().Be("700");
+			_saved.Should().ContainSingle();
+			_broadcasts.Should().Be(1);
+			CallAddedEvents().Should().Be(1);
+			_customFields.Verify(x => x.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, "700", It.IsAny<List<UdfFieldValue>>(),
+				It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+			_receipts.Receipts.Should().ContainSingle().Which.State.Should().Be((int)InboundEmailReceiptStates.Completed);
+		}
+
+		[Test]
+		public async Task Call_added_and_the_page_still_go_out_when_the_receipt_cannot_record_them()
+		{
+			// Unlike SaveArchivedCall (503 before Call Added): a live call is sent and paged, then its steps are checked off.
+			_receipts.FailCompleteSteps = 10;
+
+			var response = await Controller("msg-1@cad.example").SaveCall(Input(), CancellationToken.None);
+
+			Id(response).Should().Be("700");
+			CallAddedEvents().Should().Be(1);
+			_broadcasts.Should().Be(1);
+		}
+
+		// The resume revalidation gap: a request whose call is saved is finished, not checked against settings changed since.
+
+		[Test]
+		public async Task A_resumed_call_is_paged_even_when_the_department_now_requires_more()
+		{
+			_broadcastFailures = 1;
+			await Controller("msg-1@cad.example").Awaiting(c => c.SaveCall(Input(), CancellationToken.None)).Should().ThrowAsync<InvalidOperationException>();
+
+			// An administrator makes the note required before the relay retries: the call is already out, so a 400 would only make
+			// the relay give up on it with its page still unsent.
+			_departmentSettings.Setup(x => x.GetNewCallFieldPolicyAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new NewCallFieldPolicy
+				{
+					Rules = new List<NewCallFieldRule> { new NewCallFieldRule { Key = NewCallFieldKeys.Note, Visible = true, Required = true } }
+				});
+
+			var retry = await Controller("msg-1@cad.example").SaveCall(Input(), CancellationToken.None);
+
+			Id(retry).Should().Be("700");
+			_saved.Should().ContainSingle();
+			_broadcasts.Should().Be(1);
+			CallAddedEvents().Should().Be(1);
+			_receipts.Receipts.Should().ContainSingle().Which.State.Should().Be((int)InboundEmailReceiptStates.Completed);
+
+			var fresh = await Controller("msg-2@cad.example").SaveCall(Input(), CancellationToken.None);
+			fresh.Result.Should().BeOfType<BadRequestObjectResult>("a new request is still held to the department's rules");
+		}
+
+		[Test]
+		public async Task A_resumed_call_is_not_refused_up_front_for_custom_fields_changed_since_its_save()
+		{
+			_broadcastFailures = 1;
+			var input = Input();
+			input.UdfValues = new List<UdfFieldValueInput> { new UdfFieldValueInput { UdfFieldId = "field-1", Value = "P-1234" } };
+
+			await Controller("msg-1@cad.example").Awaiting(c => c.SaveCall(input, CancellationToken.None)).Should().ThrowAsync<InvalidOperationException>();
+			((InboundEmailPendingSteps)_receipts.Receipts[0].PendingSteps).Should().HaveFlag(InboundEmailPendingSteps.CustomFieldValues);
+
+			// A field the request does not fill in becomes required: a new request is refused before saving, a resumed one is not.
+			_customFields.Setup(x => x.ValidateFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, It.IsAny<List<UdfFieldValue>>(), It.IsAny<bool>(), It.IsAny<bool>()))
+				.ReturnsAsync(new Dictionary<string, List<string>> { ["field-2"] = new List<string> { "Field is required." } });
+
+			var retry = await Controller("msg-1@cad.example").SaveCall(input, CancellationToken.None);
+
+			Id(retry).Should().Be("700");
+			_broadcasts.Should().Be(1);
+			_customFields.Verify(x => x.ValidateFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, It.IsAny<List<UdfFieldValue>>(),
+				It.IsAny<bool>(), It.IsAny<bool>()), Times.Once, "only the first attempt checked them up front; the save step checks the resumed ones");
+			_customFields.Verify(x => x.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, "700", It.IsAny<List<UdfFieldValue>>(),
+				It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+			_receipts.Receipts.Should().ContainSingle().Which.State.Should().Be((int)InboundEmailReceiptStates.Completed);
+		}
+
+		[Test]
+		public async Task A_resume_whose_receipt_is_purged_before_the_claim_is_asked_to_come_back_and_saves_nothing()
+		{
+			_broadcastFailures = 1;
+			await Controller("msg-1@cad.example").Awaiting(c => c.SaveCall(Input(), CancellationToken.None)).Should().ThrowAsync<InvalidOperationException>();
+
+			// Read as a resume (settings checks skipped), then the receipt is gone when the claim runs: not saved as a new call unchecked.
+			_receipts.PurgeAfterNextLookup = true;
+
+			var retry = await Controller("msg-1@cad.example").SaveCall(Input(), CancellationToken.None);
+
+			retry.Result.Should().BeOfType<StatusCodeResult>().Which.StatusCode.Should().Be(StatusCodes.Status409Conflict);
+			_saved.Should().ContainSingle();
+			_broadcasts.Should().Be(0);
+			var receipt = _receipts.Receipts.Should().ContainSingle("the claim's new receipt").Subject;
+			receipt.State.Should().Be((int)InboundEmailReceiptStates.Processing);
+			receipt.ClaimedOn.Should().BeNull("the claim was given back for the retry");
 		}
 	}
 }

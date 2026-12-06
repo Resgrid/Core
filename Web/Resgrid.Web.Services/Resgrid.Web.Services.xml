@@ -92,6 +92,12 @@
             address cannot be determined is refused.
             </summary>
         </member>
+        <member name="T:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter.Counted">
+            <summary>One count taken for a request: the key, its window, the count it reached, and whether the shared cache took it.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter.Counted.#ctor(System.String,System.TimeSpan,System.Int64,System.Boolean)">
+            <summary>One count taken for a request: the key, its window, the count it reached, and whether the shared cache took it.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter.AddressBucket(System.String)">
             <summary>
             The unit an hourly allowance belongs to: the IPv4 address, or the /64 network of an IPv6 address (one host or customer
@@ -99,7 +105,14 @@
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter.CountAsync(System.String,System.TimeSpan)">
-            <summary>Counts one use in the shared cache, or in this instance's memory when the shared cache cannot count.</summary>
+            <summary>
+            Counts one use in the shared cache and in this instance's memory, and answers the higher of the two. The local count is kept
+            on every attempt, not only once the shared cache fails, so a shared cache that stops counting mid-window (or comes back
+            empty) cannot hand this instance a fresh allowance: the local count still holds what this instance already let through.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter.GiveBackAsync(System.Collections.Generic.List{Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter.Counted})">
+            <summary>Takes back the counts a refused request made, from the shared cache where it took them and from memory.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter.AddressKey(System.String)">
             <summary>
@@ -413,11 +426,12 @@
             exactly as a failure after the save does (the retry resumes the saved call without the update engine).
             </summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.EmailController.ResumeCallAsync(Resgrid.Model.InboundEmailReceiptClaim,System.Boolean,System.Int32,PostmarkDotNet.PostmarkInboundMessage,System.Threading.CancellationToken)">
+        <member name="M:Resgrid.Web.Services.Controllers.EmailController.ResumeCallAsync(Resgrid.Model.InboundEmailReceiptClaim,System.Boolean,System.Int32,PostmarkDotNet.PostmarkInboundMessage,System.Threading.CancellationToken,System.Nullable{System.Int32})">
             <summary>
             Finishes a call an earlier delivery of the same email saved and then failed on: queues the broadcast (and AI enrichment)
             that never went out, once, instead of creating a second call. A call someone has since closed or deleted is not paged.
             </summary>
+            <param name="unitScopeGroupId">The group dispatch address's group, so units the email setting adds stay in that group; null for the department address.</param>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.EmailController.AiEnrichmentOwedAsync(Resgrid.Model.InboundEmailReceiptClaim,Resgrid.Model.InboundEmailPendingSteps,System.Boolean)">
             <summary>
@@ -442,12 +456,16 @@
         <member name="M:Resgrid.Web.Services.Controllers.EmailController.ResumeMessageAsync(Resgrid.Model.InboundEmailReceiptClaim,System.Int32,System.Threading.CancellationToken)">
             <summary>Sends a group message an earlier delivery of the same email saved and then failed to send.</summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.EmailController.QueueCallBroadcastAsync(Resgrid.Model.Call,System.Threading.CancellationToken,System.Boolean)">
+        <member name="M:Resgrid.Web.Services.Controllers.EmailController.QueueCallBroadcastAsync(Resgrid.Model.Call,System.Threading.CancellationToken,System.Boolean,System.Nullable{System.Int32})">
             <param name="allowRunCardEnrichment">
             False for calls raised through a group's dispatch address. That path deliberately
             builds its dispatch list from one group's units and members, and the recommendation
             engine scores against the whole department, so enriching there would pull in other
             stations and break the scoping the caller asked for by emailing that address.
+            </param>
+            <param name="unitScopeGroupId">
+            The group dispatch address's group: units the department's email setting adds (setting 154) come only from that group and
+            its child groups. Null for the department address, where they come from the whole department.
             </param>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.EmailController.QueueAiDispatchEnrichmentAsync(Resgrid.Model.Call,System.Int32,System.String,System.Threading.CancellationToken,System.Boolean)">
@@ -1361,6 +1379,21 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.ProtectedWriteProblem(Resgrid.Model.ProtectedWriteResult)">
             <summary>Maps a blocked protected write to its value-free problem response (plan 3.3/19.2).</summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.ProtectedWriteAfterSaveProblem(Resgrid.Model.ProtectedWriteResult,System.Int32)">
+            <summary>
+            A protected write that failed AFTER the call row was inserted. The call exists, so the answer must not say nothing was saved (a
+            caller would send it again as a second call): it names the saved call, and a retry with the same Idempotency-Key finishes it.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.SavedCallUnfinishedProblem(System.Int32,System.String,System.String,System.Int32,System.String)">
+            <summary>
+            The call was saved but a step after its insert did not finish. Names the saved call (detail and a <c>callId</c> extension) so
+            nobody sends it again as a new call: the same request with the same Idempotency-Key resumes it and runs only what is left.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.SetRetryAfter">
+            <summary>A few seconds: long enough for a receipt store or broker blip to pass, short enough that a waiting client is not held up.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.GetLocatablePersonIdsAsync(System.Collections.Generic.IEnumerable{System.String})">
             <summary>
             The people, of those given, whose position the caller may see (Security &gt; See Personnel Locations, the
@@ -1441,6 +1474,13 @@
             <param name="input">The archived call</param>
             <param name="cancellationToken">The cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
             <returns>OK with the new call's id; Bad Request when the call is not valid; Conflict while the same request is still being handled</returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.AddMissingDispatchRecords(Resgrid.Model.Call,Resgrid.Model.Call)">
+            <summary>
+            Adds to <paramref name="saved"/> (its dispatch collections loaded) the dispatch record rows of <paramref name="requested"/> it
+            does not have yet, matched by person, group, role and unit; the rows it has are left as they are. The new rows are unsaved (id
+            0), so saving the call inserts them. True when any was added.
+            </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.AsUtc(System.DateTime)">
             <summary>
@@ -3784,7 +3824,11 @@
             Matches a prospective customer's description of their needs to Resgrid capabilities.
             </summary>
             <param name="input">The description, site language and optional counts</param>
-            <returns>Matched capability ids with how each meets the need, gaps and follow-up questions</returns>
+            <returns>
+            Matched capability ids, each with the visitor's need it matches (Id and Need only: how the capability meets the need is
+            the site's to show from its own catalog entry for that id), gaps, follow-up questions, and the personnel, units and region
+            used (the visitor's own values when sent, otherwise as read from the description)
+            </returns>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.FitCheckController.Refused(Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckOutcome)">
             <summary>413 for a description that does not fit the prompt (it is never trimmed), otherwise 503 so the site falls back.</summary>
@@ -12731,7 +12775,8 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Calls.EditCallInput.UdfValues">
             <summary>
-            User Defined Field values for this call
+            User Defined Field values for this call: they replace the values of the fields the caller can see. Leave it out (null) to keep
+            the stored values; send an empty list to clear them. Fields hidden from the caller keep their values either way.
             </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Calls.EscalateCallResult">

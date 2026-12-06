@@ -37,6 +37,7 @@ namespace Resgrid.Tests.Web.Services
 		private Mock<IGeoLocationProvider> _geo;
 		private EmailController _controller;
 		private FakeCallEmailUpdatesRepository _ledger;
+		private Mock<IEmailCallUnitDispatchService> _unitDispatch;
 
 		private const string Active911Body = @"CALL: Medical Unknown Problems
 ADDR1: 555 MAIN ST
@@ -90,6 +91,9 @@ NARR: 55 YOM";
 			_queue.Setup(q => q.EnqueueCallBroadcastAsync(It.IsAny<CallQueueItem>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 			_geo = new Mock<IGeoLocationProvider>();
 			_geo.Setup(g => g.GetLatLonFromAddress("555 MAIN ST")).ReturnsAsync("41.513334,-76.025467");
+			_unitDispatch = new Mock<IEmailCallUnitDispatchService>();
+			_unitDispatch.Setup(u => u.FillAsync(It.IsAny<Call>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((Call call, int? groupId, CancellationToken ct) => call);
 
 			_controller = new EmailController(Mock.Of<IDepartmentSettingsService>(), Mock.Of<INumbersService>(), Mock.Of<ILimitsService>(), calls.Object, _queue.Object,
 				departments.Object, profiles.Object, Mock.Of<ITextCommandService>(), Mock.Of<IActionLogsService>(), Mock.Of<IUserStateService>(),
@@ -98,7 +102,7 @@ NARR: 55 YOM";
 				Mock.Of<IDispatchRecommendationService>(), Mock.Of<IFeatureToggleService>(), Mock.Of<Resgrid.Model.AiDispatch.IAiDispatchAdminService>(),
 				Mock.Of<IInboundEmailReceiptsService>(s => s.ClaimAsync(It.IsAny<string>(), It.IsAny<InboundEmailKinds>(), It.IsAny<CancellationToken>()) == Task.FromResult(InboundEmailReceiptClaim.Untracked)),
 				Mock.Of<IIntakeService>(), Mock.Of<Resgrid.Model.Providers.IEmailSender>(), Mock.Of<IDispatcherEmailCallService>(),
-				EmailCallUpdateServices.Create(calls.Object, _ledger, departments: departments.Object, geo: _geo.Object));
+				EmailCallUpdateServices.Create(calls.Object, _ledger, departments: departments.Object, geo: _geo.Object), _unitDispatch.Object);
 		}
 
 		private static PostmarkInboundMessage GroupEmail(string subject, string textBody, string htmlBody = null)
@@ -131,6 +135,15 @@ NARR: 55 YOM";
 		}
 
 		[Test]
+		public async Task Units_the_email_setting_adds_come_only_from_the_addressed_group()
+		{
+			await _controller.Receive(GroupEmail("ACTIVE 9-1-1", Active911Body), CancellationToken.None);
+
+			_unitDispatch.Verify(u => u.FillAsync(It.Is<Call>(c => c.CallId == _saved[0].CallId), _group.DepartmentGroupId, It.IsAny<CancellationToken>()), Times.Once,
+				"a group's dispatch address never pages another station's unit");
+		}
+
+		[Test]
 		public async Task A_follow_up_page_updates_the_open_call_without_alerting_again()
 		{
 			_activeCalls.Add(new Call { CallId = 42, DepartmentId = DepartmentId, IncidentNumber = "2026-000153-MED", Name = "Medical Unknown Problems", DispatchCount = 1 });
@@ -139,6 +152,8 @@ NARR: 55 YOM";
 
 			_saved.Should().ContainSingle().Which.CallId.Should().Be(42);
 			_queue.Verify(q => q.EnqueueCallBroadcastAsync(It.IsAny<CallQueueItem>(), It.IsAny<CancellationToken>()), Times.Never);
+			_unitDispatch.Verify(u => u.FillAsync(It.IsAny<Call>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()), Times.Never,
+				"a CAD update email follows the update engine's rules, not the new-call setting");
 		}
 	}
 }

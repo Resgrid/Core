@@ -22,6 +22,14 @@ namespace Resgrid.Web.Areas.User.Models.Departments.CallSettings
 		public string DepartmentTextToCallSourceNumbers { get; set; }
 		public string InternalDispatchEmail { get; set; }
 
+		// Email calls page units (setting 154, email-call-unit-dispatch-plan.md).
+		/// <summary>An <see cref="EmailCallUnitDispatchModes"/> value.</summary>
+		public int EmailCallUnitDispatchMode { get; set; }
+		/// <summary>The chosen units, for <see cref="EmailCallUnitDispatchModes.SelectedUnits"/>.</summary>
+		public List<int> EmailCallUnitDispatchUnitIds { get; set; } = new List<int>();
+		/// <summary>The department's units, for the unit picker.</summary>
+		public List<Unit> Units { get; set; } = new List<Unit>();
+
 		// Call numbering (setting 115). The next-number row is the sequence a call logged now falls in.
 		public string CallNumberPattern { get; set; }
 		public int CallNumberSequenceWidth { get; set; }

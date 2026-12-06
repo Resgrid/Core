@@ -10844,4 +10844,10 @@
   <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
     <value>Vem som får ange manuella räkningar på sidan Personräkning. Utan inställning avdelningens och gruppernas administratörer, var och en bara för områdena vid sin egen station eller arena. Områden, kapaciteter och API-nycklar ligger kvar hos avdelningsadministratörerna.</value>
   </data>
+  <data name="Setting.EmailCallUnitDispatch" xml:space="preserve">
+    <value>Larma enheter vid e-postlarm</value>
+  </data>
+  <data name="SettingHelp.EmailCallUnitDispatch" xml:space="preserve">
+    <value>När ett ärende som skapats från ett larmmejl saknar enheter larmas även alla eller de valda enheterna, så att Unit-appen larmar. Enheter ur tjänst eller på ett annat ärende hoppas över; en grupps larmadress lägger bara till gruppens enheter.</value>
+  </data>
 </root>

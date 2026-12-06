@@ -251,6 +251,28 @@ namespace Resgrid.Tests.FitCheck
 			sent.Personnel.Should().Be(30);
 			sent.Units.Should().BeNull();
 		}
+
+		// PR #598: the model only fills in what the visitor left out; it never replaces a region or count they chose.
+		[TestCase("europe", 30, 5, "europe", 30, 5, TestName = "Visitor's values win over the model's")]
+		[TestCase(null, null, null, "northAmerica", null, 12, TestName = "Model fills what the visitor left out")]
+		public async Task Keeps_the_visitors_selections_and_infers_only_the_missing_ones(string region, int? personnel, int? units,
+			string expectedRegion, int? expectedPersonnel, int? expectedUnits)
+		{
+			_service.Setup(s => s.AnalyzeAsync(It.IsAny<FitCheckRequest>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new FitCheckServiceResult
+				{
+					Outcome = FitCheckOutcome.Answered,
+					Answer = new FitCheckAnswer("Good fit.", new[] { new FitCheckMatch("push-to-talk", "radios") },
+						Array.Empty<FitCheckGap>(), Array.Empty<string>(), null, 12, "northAmerica")
+				});
+
+			var result = await _controller.Analyze(new FitCheckInput { Text = Description, Language = "en", Region = region, Personnel = personnel, Units = units });
+
+			var body = result.Result.Should().BeOfType<OkObjectResult>().Subject.Value.Should().BeOfType<FitCheckResult>().Subject;
+			body.Data.Region.Should().Be(expectedRegion);
+			body.Data.Personnel.Should().Be(expectedPersonnel);
+			body.Data.Units.Should().Be(expectedUnits);
+		}
 	}
 
 	[TestFixture]

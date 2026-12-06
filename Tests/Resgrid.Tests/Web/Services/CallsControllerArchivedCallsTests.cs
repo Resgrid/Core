@@ -503,6 +503,246 @@ namespace Resgrid.Tests.Web.Services
 				Times.Never);
 		}
 
+		[Test]
+		public async Task SaveArchivedCall_RetryOfAFinishedSave_ReturnsTheCall_EvenWhenTheDepartmentNowRequiresMore()
+		{
+			var first = await Controller("archive-key-1").SaveArchivedCall(Input(), CancellationToken.None);
+
+			// An administrator makes the note required after the first save: the retry is not a new call, so it is not refused.
+			_departmentSettings.Setup(x => x.GetNewCallFieldPolicyAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new NewCallFieldPolicy
+				{
+					Rules = new List<NewCallFieldRule> { new NewCallFieldRule { Key = NewCallFieldKeys.Note, Visible = true, Required = true } }
+				});
+
+			var again = await Controller("archive-key-1").SaveArchivedCall(Input(), CancellationToken.None);
+
+			Id(first).Should().Be("900");
+			Id(again).Should().Be("900");
+			_saved.Should().ContainSingle();
+			CallAddedEvents().Should().Be(1);
+
+			var fresh = await Controller("archive-key-2").SaveArchivedCall(Input(), CancellationToken.None);
+			fresh.Result.Should().BeOfType<BadRequestObjectResult>("a new request is still held to the department's rules");
+		}
+
+		[Test]
+		public async Task SaveArchivedCall_WithAKey_SavesNothing_WhenTheReceiptStoreCannotBeRead()
+		{
+			_receipts.FailInserts = 1;
+			var controller = Controller("archive-key-3");
+
+			var response = await controller.SaveArchivedCall(Input(), CancellationToken.None);
+
+			var problem = response.Result.Should().BeOfType<ObjectResult>().Subject;
+			problem.StatusCode.Should().Be(StatusCodes.Status503ServiceUnavailable);
+			controller.HttpContext.Response.Headers["Retry-After"].ToString().Should().NotBeEmpty();
+			_saved.Should().BeEmpty("it may be the retry of a call already saved");
+			CallAddedEvents().Should().Be(0);
+
+			var retry = await Controller("archive-key-3").SaveArchivedCall(Input(), CancellationToken.None);
+
+			Id(retry).Should().Be("900");
+			_saved.Should().ContainSingle();
+		}
+
+		[Test]
+		public async Task SaveArchivedCall_RetriedAfterADispatchRowFailed_AddsTheMissingRecords_WithoutPagingOrDuplicating()
+		{
+			var failDispatchRows = true;
+			Call stored = null;
+			_callsService.Setup(x => x.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((Call call, CancellationToken _) =>
+				{
+					if (call.CallId <= 0)
+					{
+						call.CallId = 900 + _saved.Count;
+						if (failDispatchRows)
+						{
+							// The call row and its person, group and role rows committed; the unit row did not.
+							failDispatchRows = false;
+							stored = new Call
+							{
+								CallId = call.CallId, DepartmentId = call.DepartmentId, State = call.State, LoggedOn = call.LoggedOn,
+								Dispatches = call.Dispatches.ToList(), GroupDispatches = call.GroupDispatches.ToList(),
+								RoleDispatches = call.RoleDispatches.ToList(), UnitDispatches = new List<CallDispatchUnit>()
+							};
+							_saved.Add(stored);
+							throw new TimeoutException("The unit dispatch row could not be written.");
+						}
+
+						_saved.Add(call);
+					}
+
+					return call;
+				});
+
+			var input = Input();
+			input.IdempotencyKey = "archive-key-4";
+			input.DispatchList = "P:responder-1|G:5|R:7|U:3";
+
+			await Controller().Awaiting(c => c.SaveArchivedCall(input, CancellationToken.None)).Should().ThrowAsync<TimeoutException>();
+
+			var receipt = _receipts.Receipts.Should().ContainSingle().Subject;
+			receipt.State.Should().Be((int)InboundEmailReceiptStates.Saved);
+			((InboundEmailPendingSteps)receipt.PendingSteps).HasFlag(InboundEmailPendingSteps.DispatchRecords).Should().BeTrue();
+
+			var retry = await Controller().SaveArchivedCall(input, CancellationToken.None);
+
+			Id(retry).Should().Be("900");
+			_saved.Should().ContainSingle("the retry finished the call the first attempt saved");
+			stored.UnitDispatches.Select(x => x.UnitId).Should().Equal(3);
+			stored.Dispatches.Select(x => x.UserId).Should().Equal("responder-1");
+			stored.GroupDispatches.Select(x => x.DepartmentGroupId).Should().Equal(5);
+			stored.RoleDispatches.Select(x => x.RoleId).Should().Equal(7);
+			_callsService.Verify(x => x.SaveCallAsync(stored, It.IsAny<CancellationToken>()), Times.Once, "the missing row is written with the call");
+			_queueService.VerifyNoOtherCalls();
+			_dispatchStatuses.VerifyNoOtherCalls();
+			CallAddedEvents().Should().Be(1);
+			_receipts.Receipts.Should().ContainSingle().Which.State.Should().Be((int)InboundEmailReceiptStates.Completed);
+		}
+
+		[Test]
+		public async Task SaveArchivedCall_RefusedCustomFields_NameTheSavedCall_AndTheRetryFinishesThem()
+		{
+			_customFields.Setup(x => x.ValidateFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, It.IsAny<List<UdfFieldValue>>(), It.IsAny<bool>(), It.IsAny<bool>()))
+				.ReturnsAsync(new Dictionary<string, List<string>>());
+			var refusals = 1;
+			_customFields.Setup(x => x.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, It.IsAny<string>(), It.IsAny<List<UdfFieldValue>>(),
+					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(() => refusals-- > 0
+					? new Dictionary<string, List<string>> { ["field-1"] = new List<string> { "Field is not visible to the current caller." } }
+					: new Dictionary<string, List<string>>());
+
+			var input = Input();
+			input.IdempotencyKey = "archive-key-5";
+			input.RecalculateCallNumbers = true;
+			input.UdfValues = new List<UdfFieldValueInput> { new UdfFieldValueInput { UdfFieldId = "field-1", Value = "P-1234" } };
+
+			var response = await Controller().SaveArchivedCall(input, CancellationToken.None);
+
+			var problem = response.Result.Should().BeOfType<ObjectResult>().Subject;
+			problem.StatusCode.Should().Be(StatusCodes.Status409Conflict);
+			var details = problem.Value.Should().BeOfType<ProblemDetails>().Subject;
+			details.Extensions["callId"].Should().Be(900);
+			details.Detail.Should().Contain("Call 900 was saved");
+			_saved.Should().ContainSingle();
+			_callsService.Verify(x => x.RegenerateCallNumbersAsync(DepartmentId, input.LoggedOnUtc, It.IsAny<CancellationToken>()), Times.Once,
+				"the call's other steps still finish");
+
+			var receipt = _receipts.Receipts.Should().ContainSingle().Subject;
+			receipt.State.Should().Be((int)InboundEmailReceiptStates.Saved);
+			((InboundEmailPendingSteps)receipt.PendingSteps).Should().Be(InboundEmailPendingSteps.CustomFieldValues);
+
+			var retry = await Controller().SaveArchivedCall(input, CancellationToken.None);
+
+			Id(retry).Should().Be("900");
+			_saved.Should().ContainSingle();
+			CallAddedEvents().Should().Be(1);
+			_customFields.Verify(x => x.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, "900", It.IsAny<List<UdfFieldValue>>(),
+				It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+			_receipts.Receipts.Should().ContainSingle().Which.State.Should().Be((int)InboundEmailReceiptStates.Completed);
+		}
+
+		[Test]
+		public async Task SaveArchivedCall_ResumedSave_IsNotRefused_WhenTheDepartmentNowRequiresMore()
+		{
+			_customFields.Setup(x => x.ValidateFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, It.IsAny<List<UdfFieldValue>>(), It.IsAny<bool>(), It.IsAny<bool>()))
+				.ReturnsAsync(new Dictionary<string, List<string>>());
+			var refusals = 1;
+			_customFields.Setup(x => x.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, It.IsAny<string>(), It.IsAny<List<UdfFieldValue>>(),
+					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(() => refusals-- > 0
+					? new Dictionary<string, List<string>> { ["field-1"] = new List<string> { "Field is not visible to the current caller." } }
+					: new Dictionary<string, List<string>>());
+
+			var input = Input();
+			input.IdempotencyKey = "archive-key-6";
+			input.UdfValues = new List<UdfFieldValueInput> { new UdfFieldValueInput { UdfFieldId = "field-1", Value = "P-1234" } };
+
+			var response = await Controller().SaveArchivedCall(input, CancellationToken.None);
+			response.Result.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(StatusCodes.Status409Conflict);
+
+			// Before the retry the note becomes required and another custom field too: the call is saved, so neither refuses it.
+			_departmentSettings.Setup(x => x.GetNewCallFieldPolicyAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new NewCallFieldPolicy
+				{
+					Rules = new List<NewCallFieldRule> { new NewCallFieldRule { Key = NewCallFieldKeys.Note, Visible = true, Required = true } }
+				});
+			_customFields.Setup(x => x.ValidateFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, It.IsAny<List<UdfFieldValue>>(), It.IsAny<bool>(), It.IsAny<bool>()))
+				.ReturnsAsync(new Dictionary<string, List<string>> { ["field-2"] = new List<string> { "Field is required." } });
+
+			var retry = await Controller().SaveArchivedCall(input, CancellationToken.None);
+
+			Id(retry).Should().Be("900");
+			_saved.Should().ContainSingle();
+			CallAddedEvents().Should().Be(1);
+			_receipts.Receipts.Should().ContainSingle().Which.State.Should().Be((int)InboundEmailReceiptStates.Completed);
+
+			var fresh = Input();
+			fresh.IdempotencyKey = "archive-key-7";
+			(await Controller().SaveArchivedCall(fresh, CancellationToken.None)).Result.Should().BeOfType<BadRequestObjectResult>(
+				"a new request is still held to the department's rules");
+		}
+
+		[Test]
+		public async Task SaveArchivedCall_ProtectedStorageFailingAfterTheInsert_NamesTheSavedCall_AndTheRetryFinishesIt()
+		{
+			var brokerDown = true;
+			_protectedWriteService.Setup(x => x.PrepareCallWriteAsync(It.IsAny<int>(), It.IsAny<Call>(), It.IsAny<Call>(), It.IsAny<string>(), It.IsAny<string>(),
+					It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(() => brokerDown
+					? new ProtectedWriteResult { Success = false, Reason = "broker_unavailable" }
+					: new ProtectedWriteResult { Success = true });
+
+			var response = await Controller("archive-key-6").SaveArchivedCall(Input(), CancellationToken.None);
+
+			var problem = response.Result.Should().BeOfType<ObjectResult>().Subject;
+			problem.StatusCode.Should().Be(StatusCodes.Status503ServiceUnavailable);
+			var details = problem.Value.Should().BeOfType<ProblemDetails>().Subject;
+			details.Title.Should().NotContain("not saved", "the call row exists");
+			details.Extensions["callId"].Should().Be(900);
+			CallAddedEvents().Should().Be(0);
+
+			brokerDown = false;
+			var retry = await Controller("archive-key-6").SaveArchivedCall(Input(), CancellationToken.None);
+
+			Id(retry).Should().Be("900");
+			_saved.Should().ContainSingle();
+			CallAddedEvents().Should().Be(1);
+		}
+
+		[Test]
+		public async Task SaveArchivedCall_SendsCallAddedOnce_WhenTheReceiptCannotRecordTheStep()
+		{
+			_receipts.FailCompleteSteps = 1;
+
+			var response = await Controller("archive-key-7").SaveArchivedCall(Input(), CancellationToken.None);
+
+			var problem = response.Result.Should().BeOfType<ObjectResult>().Subject;
+			problem.StatusCode.Should().Be(StatusCodes.Status503ServiceUnavailable);
+			problem.Value.Should().BeOfType<ProblemDetails>().Which.Extensions["callId"].Should().Be(900);
+			CallAddedEvents().Should().Be(0, "an event the receipt could not check off would be sent again by the retry");
+
+			var retry = await Controller("archive-key-7").SaveArchivedCall(Input(), CancellationToken.None);
+			var again = await Controller("archive-key-7").SaveArchivedCall(Input(), CancellationToken.None);
+
+			Id(retry).Should().Be("900");
+			Id(again).Should().Be("900");
+			_saved.Should().ContainSingle();
+			CallAddedEvents().Should().Be(1);
+		}
+
+		[Test]
+		public async Task SaveArchivedCall_WithoutAKey_SendsCallAdded_AsBefore()
+		{
+			var response = await Controller().SaveArchivedCall(Input(), CancellationToken.None);
+
+			Id(response).Should().Be("900");
+			CallAddedEvents().Should().Be(1);
+			_receipts.Receipts.Should().BeEmpty();
+		}
+
 		#endregion SaveArchivedCall
 
 		#region ConvertCall

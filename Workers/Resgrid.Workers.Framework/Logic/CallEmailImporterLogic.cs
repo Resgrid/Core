@@ -155,6 +155,24 @@ namespace Resgrid.Workers.Framework.Logic
 							Logging.LogException(recEx);
 						}
 
+						// A call with no unit after its format and run cards pages the units the department's email setting names
+						// (setting 154), as on the dispatch address. Never throws.
+						savedCall = await scope.Resolve<IEmailCallUnitDispatchService>().FillAsync(savedCall, null) ?? savedCall;
+
+						// As on the dispatch and group addresses: the units and groups on the call get the department's dispatch
+						// statuses (email-call-unit-dispatch-plan.md O4). A status failure never holds up the page.
+						if ((savedCall.GroupDispatches != null && savedCall.GroupDispatches.Any()) || (savedCall.UnitDispatches != null && savedCall.UnitDispatches.Any()))
+						{
+							try
+							{
+								await scope.Resolve<ICallDispatchStatusService>().ApplyDispatchStatusesAsync(savedCall);
+							}
+							catch (Exception statusEx)
+							{
+								Logging.LogException(statusEx, $"Imported email call {savedCall.CallId}: dispatch statuses could not be applied; the call is paged anyway.");
+							}
+						}
+
 						var cqi = new CallQueueItem();
 						cqi.Call = savedCall;
 

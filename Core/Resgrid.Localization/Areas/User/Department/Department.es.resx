@@ -2698,4 +2698,28 @@
   <data name="OrgType.lifeguard" xml:space="preserve">
     <value>Socorrismo y seguridad acuática</value>
   </data>
+  <data name="EmailCallUnitDispatch" xml:space="preserve">
+    <value>Despachar unidades en llamadas por correo</value>
+  </data>
+  <data name="EmailCallUnitDispatchHelp" xml:space="preserve">
+    <value>Cuando una llamada creada a partir de un correo de despacho no tiene unidades (el correo no nombra ninguna y ninguna tarjeta de despacho eligió alguna), también se despachan unidades para que la aplicación Unit dé la alerta. Se omiten las unidades fuera de servicio o en otra llamada, y cada unidad recibe el estado de despacho del departamento. La dirección de despacho de un grupo solo añade las unidades de ese grupo. Las llamadas retenidas como pendientes para un despachador no cambian.</value>
+  </data>
+  <data name="EmailCallUnitDispatchOff" xml:space="preserve">
+    <value>Desactivado (solo las unidades que nombra el correo)</value>
+  </data>
+  <data name="EmailCallUnitDispatchAll" xml:space="preserve">
+    <value>Todas las unidades</value>
+  </data>
+  <data name="EmailCallUnitDispatchSelected" xml:space="preserve">
+    <value>Unidades seleccionadas</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnits" xml:space="preserve">
+    <value>Unidades a despachar</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnitsHelp" xml:space="preserve">
+    <value>Solo se añaden estas unidades, por ejemplo los vehículos que llevan un dispositivo con la aplicación Unit.</value>
+  </data>
+  <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
+    <value>Elija al menos una unidad, u otra opción para «Despachar unidades en llamadas por correo».</value>
+  </data>
 </root>

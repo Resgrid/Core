@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Autofac;
 using Resgrid.Framework;
@@ -52,11 +54,15 @@ namespace Resgrid.Services
 
 		private Task OnCallAddedAsync(CallAddedEvent message)
 		{
-			if (message?.Call == null)
+			if (message?.Call == null || message.Call.CallId <= 0)
 				return Task.CompletedTask;
 
-			return RunAsync(scope => scope.Resolve<IChatChannelService>()
-				.EnsureIncidentChannelAsync(message.Call.DepartmentId, message.Call.CallId, message.Call.GetDisplayName()));
+			// An archived call (saved closed, after the fact) is over: like OnCallUpdatedAsync, it gets no live channel, and no
+			// CallClosedEvent follows to archive one.
+			if (IsCallOver(message.Call))
+				return Task.CompletedTask;
+
+			return EnsureCallChannelAsync(message.Call);
 		}
 
 		/// <summary>
@@ -74,38 +80,79 @@ namespace Resgrid.Services
 			if (message.Call.IsDeleted || message.Call.State != (int)CallStates.Active)
 				return Task.CompletedTask;
 
-			return RunAsync(scope => scope.Resolve<IChatChannelService>()
-				.EnsureIncidentChannelAsync(message.Call.DepartmentId, message.Call.CallId, message.Call.GetDisplayName()));
+			return EnsureCallChannelAsync(message.Call);
+		}
+
+		/// <summary>
+		/// Ensures the call's incident channel, then reads the call again: a close that landed while the channel was being
+		/// created archived only the rows that existed then, so a call found closed (or deleted) now has its channels archived
+		/// here instead of keeping a live one.
+		/// </summary>
+		private Task EnsureCallChannelAsync(Call call)
+		{
+			// Read now: the publisher keeps using (and may change) the call after the hand-off, and the lock below can delay the action.
+			var departmentId = call.DepartmentId;
+			var callId = call.CallId;
+			var name = call.GetDisplayName();
+
+			return RunAsync(CallKey(callId), async scope =>
+			{
+				var chatChannelService = scope.Resolve<IChatChannelService>();
+				await chatChannelService.EnsureIncidentChannelAsync(departmentId, callId, name);
+
+				var current = await scope.Resolve<ICallsService>().GetCallByIdAsync(callId);
+				if (current != null && IsCallOver(current))
+					await chatChannelService.SetIncidentChannelsArchivedAsync(callId, true);
+			});
 		}
 
 		private Task OnCallClosedAsync(CallClosedEvent message)
 		{
-			if (message?.Call == null)
+			if (message?.Call == null || message.Call.CallId <= 0)
 				return Task.CompletedTask;
 
-			return RunAsync(scope => scope.Resolve<IChatChannelService>()
-				.SetIncidentChannelsArchivedAsync(message.Call.CallId, true));
+			var callId = message.Call.CallId;
+
+			return RunAsync(CallKey(callId), async scope =>
+			{
+				// Archive for the call as it is now, not as the event saw it: a call reopened since (its own update handler may already
+				// have run) keeps its channel. A call that cannot be read is archived, as the event says it closed.
+				var current = await scope.Resolve<ICallsService>().GetCallByIdAsync(callId);
+				if (current != null && !IsCallOver(current))
+					return;
+
+				await scope.Resolve<IChatChannelService>().SetIncidentChannelsArchivedAsync(callId, true);
+			});
 		}
 
 		private Task OnCommandEstablishedAsync(CommandEstablishedEvent message)
 		{
-			if (message == null)
+			if (message == null || string.IsNullOrWhiteSpace(message.IncidentCommandId))
 				return Task.CompletedTask;
 
-			return RunAsync(async scope =>
+			var incidentCommandId = message.IncidentCommandId;
+			var departmentId = message.DepartmentId;
+			var callId = message.CallId;
+
+			return RunAsync(CommandKey(incidentCommandId), async scope =>
 			{
 				var chatChannelService = scope.Resolve<IChatChannelService>();
 				var incidentCommandService = scope.Resolve<IIncidentCommandService>();
 
-				var command = await incidentCommandService.GetCommandByIdAsync(message.IncidentCommandId);
+				var command = await incidentCommandService.GetCommandByIdAsync(incidentCommandId);
 				if (command == null)
 					return;
 
 				// Same entry point the read-path backfill uses, so establish and heal-on-read can never
 				// drift apart. One existing-channel read, then only the missing rows are inserted.
 				// Template-seeded lanes are covered here; later ad-hoc lanes come via SaveNodeAsync.
-				var nodes = await incidentCommandService.GetNodesForCallAsync(message.DepartmentId, message.CallId);
+				var nodes = await incidentCommandService.GetNodesForCallAsync(departmentId, callId);
 				await chatChannelService.EnsureIncidentChannelsAsync(command, nodes);
+
+				// A close that landed while these were created archived only the rows that existed then.
+				var current = await incidentCommandService.GetCommandByIdAsync(incidentCommandId);
+				if (current != null && current.Status == (int)IncidentCommandStatus.Closed)
+					await chatChannelService.SetCommandChannelsArchivedAsync(incidentCommandId, true);
 			});
 		}
 
@@ -148,8 +195,18 @@ namespace Resgrid.Services
 			if (message == null || string.IsNullOrWhiteSpace(message.IncidentCommandId))
 				return Task.CompletedTask;
 
-			return RunAsync(scope => scope.Resolve<IChatChannelService>()
-				.SetCommandChannelsArchivedAsync(message.IncidentCommandId, true));
+			var incidentCommandId = message.IncidentCommandId;
+
+			return RunAsync(CommandKey(incidentCommandId), async scope =>
+			{
+				// For the command as it is now: a close handled after the reopen that followed it must not freeze the reopened
+				// command's channels. A command that cannot be read is archived, as the event says it closed.
+				var command = await scope.Resolve<IIncidentCommandService>().GetCommandByIdAsync(incidentCommandId);
+				if (command != null && command.Status != (int)IncidentCommandStatus.Closed)
+					return;
+
+				await scope.Resolve<IChatChannelService>().SetCommandChannelsArchivedAsync(incidentCommandId, true);
+			});
 		}
 
 		private Task OnIncidentReopenedAsync(IncidentReopenedEvent message)
@@ -157,21 +214,35 @@ namespace Resgrid.Services
 			if (message == null)
 				return Task.CompletedTask;
 
-			return RunAsync(async scope =>
-			{
-				var chatChannelService = scope.Resolve<IChatChannelService>();
+			var incidentCommandId = message.IncidentCommandId;
+			var callId = message.CallId;
 
-				// Thaw the reopened command's own channels first — this is the part that must happen even
-				// when the underlying call is closed.
-				if (!string.IsNullOrWhiteSpace(message.IncidentCommandId))
-					await chatChannelService.SetCommandChannelsArchivedAsync(message.IncidentCommandId, false);
+			// Two separate hand-offs, each under its own key, so no handler ever holds two keys at once.
+			var commandPart = string.IsNullOrWhiteSpace(incidentCommandId)
+				? Task.CompletedTask
+				: RunAsync(CommandKey(incidentCommandId), async scope =>
+				{
+					// Thaw the reopened command's own channels — this is the part that must happen even when the underlying call is
+					// closed. Skipped when the command is closed again by now (its close handler then archives them).
+					var command = await scope.Resolve<IIncidentCommandService>().GetCommandByIdAsync(incidentCommandId);
+					if (command != null && command.Status == (int)IncidentCommandStatus.Closed)
+						return;
 
-				// The call's incident channel only comes back when the call itself is open again; reopening
-				// command on a closed call must not resurrect the call-wide conversation.
-				var call = await scope.Resolve<ICallsService>().GetCallByIdAsync(message.CallId);
-				if (call != null && !call.ClosedOn.HasValue)
-					await chatChannelService.SetIncidentChannelsArchivedAsync(message.CallId, false);
-			});
+					await scope.Resolve<IChatChannelService>().SetCommandChannelsArchivedAsync(incidentCommandId, false);
+				});
+
+			var callPart = callId <= 0
+				? Task.CompletedTask
+				: RunAsync(CallKey(callId), async scope =>
+				{
+					// The call's incident channel only comes back when the call itself is open again; reopening
+					// command on a closed call must not resurrect the call-wide conversation.
+					var call = await scope.Resolve<ICallsService>().GetCallByIdAsync(callId);
+					if (call != null && !call.ClosedOn.HasValue && !IsCallOver(call))
+						await scope.Resolve<IChatChannelService>().SetIncidentChannelsArchivedAsync(callId, false);
+				});
+
+			return Task.WhenAll(commandPart, callPart);
 		}
 
 		private Task OnDepartmentSecurityChangedAsync(SecurityRefreshEvent message)
@@ -227,6 +298,122 @@ namespace Resgrid.Services
 			catch (Exception ex)
 			{
 				Logging.LogException(ex, "Chat channel provisioning failed for a domain event.");
+			}
+		}
+
+		/// <summary>
+		/// <see cref="RunAsync(Func{ILifetimeScope, Task})"/>, one action at a time per key (a call or a command). The handlers are
+		/// fire-and-forget, so a close and the reopen (or add) that follows it can otherwise run at once and finish in either order;
+		/// under the key each handler reads the call or command as it is now and writes the archive state that matches, so whichever
+		/// runs last leaves the right state. The publisher is still never held up: a busy key only delays the hand-off's own task.
+		/// </summary>
+		/// <remarks>
+		/// The serialization is per process. Events for the same call or command raised on two hosts can still interleave their read
+		/// and write; each handler's re-read narrows that to the moment between its read and its write.
+		/// </remarks>
+		private async Task RunAsync(string key, Func<ILifetimeScope, Task> action)
+		{
+			try
+			{
+				using var gate = await _gates.EnterAsync(key);
+				using var scope = _lifetimeScope.BeginLifetimeScope();
+				await action(scope);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Chat channel provisioning failed for a domain event.");
+			}
+		}
+
+		private static string CallKey(int callId) => "call:" + callId;
+
+		private static string CommandKey(string incidentCommandId) => "command:" + incidentCommandId;
+
+		/// <summary>Deleted, or in a closing state (Closed through FalseAlarm): a call that must not have a live incident channel.</summary>
+		private static bool IsCallOver(Call call) =>
+			call.IsDeleted || (call.State >= (int)CallStates.Closed && call.State <= (int)CallStates.FalseAlarm);
+
+		private readonly KeyedGates _gates = new KeyedGates();
+
+		/// <summary>
+		/// One <see cref="SemaphoreSlim"/> per key that has a handler running or waiting, removed when the last one leaves, so the map
+		/// holds only keys in use and never grows with the number of calls or commands seen. Public for its tests.
+		/// </summary>
+		public sealed class KeyedGates
+		{
+			private readonly Dictionary<string, Gate> _gates = new Dictionary<string, Gate>(StringComparer.Ordinal);
+
+			/// <summary>Keys with a holder or a waiter right now.</summary>
+			public int Count
+			{
+				get
+				{
+					lock (_gates)
+						return _gates.Count;
+				}
+			}
+
+			/// <summary>Waits for the key, then holds it until the returned handle is disposed.</summary>
+			public async Task<IDisposable> EnterAsync(string key)
+			{
+				Gate gate;
+				lock (_gates)
+				{
+					if (!_gates.TryGetValue(key, out gate))
+					{
+						gate = new Gate();
+						_gates[key] = gate;
+					}
+
+					gate.Users++;
+				}
+
+				try
+				{
+					await gate.Semaphore.WaitAsync();
+				}
+				catch
+				{
+					Leave(key, gate, entered: false);
+					throw;
+				}
+
+				return new Release(this, key, gate);
+			}
+
+			private void Leave(string key, Gate gate, bool entered)
+			{
+				if (entered)
+					gate.Semaphore.Release();
+
+				lock (_gates)
+				{
+					gate.Users--;
+					if (gate.Users == 0)
+						_gates.Remove(key);
+				}
+			}
+
+			private sealed class Gate
+			{
+				public readonly SemaphoreSlim Semaphore = new SemaphoreSlim(1, 1);
+				public int Users;
+			}
+
+			private sealed class Release : IDisposable
+			{
+				private KeyedGates _owner;
+				private readonly string _key;
+				private readonly Gate _gate;
+
+				public Release(KeyedGates owner, string key, Gate gate)
+				{
+					_owner = owner;
+					_key = key;
+					_gate = gate;
+				}
+
+				public void Dispose() => Interlocked.Exchange(ref _owner, null)?.Leave(_key, _gate, entered: true);
 			}
 		}
 	}

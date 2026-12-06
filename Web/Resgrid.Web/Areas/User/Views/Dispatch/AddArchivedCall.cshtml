@@ -556,6 +556,8 @@
         var newCallFormData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.NewCallFormData ?? string.Empty, new Newtonsoft.Json.JsonSerializerSettings { StringEscapeHandling = Newtonsoft.Json.StringEscapeHandling.EscapeHtml }));
         var osmTileUrl = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(mapConfig.TileUrl, new Newtonsoft.Json.JsonSerializerSettings { StringEscapeHandling = Newtonsoft.Json.StringEscapeHandling.EscapeHtml }));
         var osmTileAttribution = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(mapConfig.Attribution, new Newtonsoft.Json.JsonSerializerSettings { StringEscapeHandling = Newtonsoft.Json.StringEscapeHandling.EscapeHtml }));
+        // A refused post comes back with what it had checked; the grids check it again as they load.
+        var postedDispatchSelection = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.PostedDispatchSelection ?? new Resgrid.Web.Areas.User.Models.Calls.PostedDispatchSelection(), new Newtonsoft.Json.JsonSerializerSettings { StringEscapeHandling = Newtonsoft.Json.StringEscapeHandling.EscapeHtml }));
     </script>
 
     @if (Model.CenterCoordinates != null && Model.CenterCoordinates.Latitude.HasValue && Model.CenterCoordinates.Longitude.HasValue)
@@ -570,7 +572,7 @@
     <partial name="_MapKitConfig" />
     <script src="~/js/app/internal/dispatch/resgrid.dispatch.destinations.js"></script>
     <script src="~/js/app/internal/dispatch/resgrid.dispatch.protocolpanel.js" asp-append-version="true"></script>
-    <script src="~/js/app/internal/dispatch/resgrid.dispatch.addArchivedCall.js"></script>
+    <script src="~/js/app/internal/dispatch/resgrid.dispatch.addArchivedCall.js" asp-append-version="true"></script>
     <partial name="_CallLocationsScript" model="Model" />
 
     <script type="text/javascript">

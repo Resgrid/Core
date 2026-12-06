@@ -245,9 +245,11 @@ namespace Resgrid.Model
 		}
 
 		private static readonly Regex MeridiemSuffix = new Regex(@"^(?<time>.*?)\s*(?<meridiem>[ap])\s*\.?\s*m\s*\.?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-		private static readonly Regex HourAndMinute = new Regex(@"^(?<hour>\d{1,2})\s*[:.h]\s*(?<minute>\d{2})(?:\s*:\s*(?<second>\d{2}))?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-		private static readonly Regex HourOnly = new Regex(@"^(?<hour>\d{1,2})$", RegexOptions.CultureInvariant);
-		private static readonly Regex CompactHourMinute = new Regex(@"^(?<hour>\d{1,2})(?<minute>\d{2})$", RegexOptions.CultureInvariant);
+		// [0-9], not \d: .NET's \d also matches other scripts' digits ("١:00"), which Int32.Parse then refuses with a
+		// FormatException, so a stored time in them would throw on every page that shows it instead of reading as unreadable.
+		private static readonly Regex HourAndMinute = new Regex(@"^(?<hour>[0-9]{1,2})\s*[:.h]\s*(?<minute>[0-9]{2})(?:\s*:\s*(?<second>[0-9]{2}))?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+		private static readonly Regex HourOnly = new Regex(@"^(?<hour>[0-9]{1,2})$", RegexOptions.CultureInvariant);
+		private static readonly Regex CompactHourMinute = new Regex(@"^(?<hour>[0-9]{1,2})(?<minute>[0-9]{2})$", RegexOptions.CultureInvariant);
 
 		/// <summary>
 		/// Reads a stored schedule time as a time of day. 24-hour ("14:00", "9:30", "00:15", "1430", "17") and 12-hour ("7:30 PM", "07:30pm",

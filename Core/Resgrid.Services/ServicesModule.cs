@@ -198,6 +198,7 @@ namespace Resgrid.Services
 			builder.RegisterType<ChatProvisioningEventService>().As<IChatProvisioningEventService>().SingleInstance().AutoActivate();
 			builder.RegisterType<DispatcherDeskCallEventService>().AsSelf().SingleInstance().AutoActivate();
 			builder.RegisterType<DispatcherEmailCallService>().As<IDispatcherEmailCallService>().InstancePerLifetimeScope();
+			builder.RegisterType<EmailCallUnitDispatchService>().As<IEmailCallUnitDispatchService>().InstancePerLifetimeScope();
 			builder.RegisterType<IncidentCommandNotificationService>().As<IIncidentCommandNotificationService>().InstancePerLifetimeScope();
 			builder.RegisterType<IncidentVoiceService>().As<IIncidentVoiceService>().InstancePerLifetimeScope();
 			builder.RegisterType<MutualAidService>().As<IMutualAidService>().InstancePerLifetimeScope();

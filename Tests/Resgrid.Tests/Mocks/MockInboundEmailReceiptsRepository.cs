@@ -26,8 +26,20 @@ namespace Resgrid.Tests.Mocks
 		/// <summary>How many of the next finished-step writes throw (the receipt store failing between a step and its checkpoint).</summary>
 		public int FailCompleteSteps { get; set; }
 
+		/// <summary>How many of the next claim inserts throw (the receipt store down when a request arrives).</summary>
+		public int FailInserts { get; set; }
+
+		/// <summary>The next lookup that finds a receipt deletes it after reading it (the receipt purged between a read and the claim).</summary>
+		public bool PurgeAfterNextLookup { get; set; }
+
 		public Task<bool> TryInsertAsync(InboundEmailReceipt receipt, CancellationToken cancellationToken = default)
 		{
+			if (FailInserts > 0)
+			{
+				FailInserts--;
+				throw new TimeoutException("The receipt store is unavailable.");
+			}
+
 			if (Find(receipt.ProviderMessageId) != null)
 				return Task.FromResult(false);
 
@@ -38,6 +50,12 @@ namespace Resgrid.Tests.Mocks
 		public Task<InboundEmailReceipt> GetByProviderMessageIdAsync(string providerMessageId, CancellationToken cancellationToken = default)
 		{
 			var receipt = Find(providerMessageId);
+			if (receipt != null && PurgeAfterNextLookup)
+			{
+				PurgeAfterNextLookup = false;
+				_receipts.Remove(receipt);
+			}
+
 			return Task.FromResult(receipt == null ? null : Copy(receipt));
 		}
 

@@ -10844,4 +10844,10 @@
   <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
     <value>Qui peut saisir des comptages manuels sur la page Comptages de personnes. Sans paramètre, les administrateurs du département et des groupes, chacun uniquement pour les zones de sa propre station ou de son propre site. Les zones, les capacités et les clés d'API restent réservées aux administrateurs du département.</value>
   </data>
+  <data name="Setting.EmailCallUnitDispatch" xml:space="preserve">
+    <value>Engager les unités sur les appels par e-mail</value>
+  </data>
+  <data name="SettingHelp.EmailCallUnitDispatch" xml:space="preserve">
+    <value>Lorsqu'un appel créé à partir d'un e-mail de répartition n'a aucune unité, toutes les unités ou les unités sélectionnées sont aussi engagées pour que l'application Unit donne l'alerte. Les unités hors service ou sur un autre appel sont ignorées ; l'adresse de répartition d'un groupe n'ajoute que ses unités.</value>
+  </data>
 </root>

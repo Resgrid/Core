@@ -2640,4 +2640,28 @@
   <data name="OrgType.lifeguard" xml:space="preserve">
     <value>Рятування на воді та безпека на воді</value>
   </data>
+  <data name="EmailCallUnitDispatch" xml:space="preserve">
+    <value>Направляти підрозділи на виклики з e-mail</value>
+  </data>
+  <data name="EmailCallUnitDispatchHelp" xml:space="preserve">
+    <value>Коли виклик, створений з диспетчерського листа, не має підрозділів (лист не називає жодного, і жодна картка реагування їх не вибрала), також направляються підрозділи, щоб застосунок Unit подав сигнал. Підрозділи поза службою або на іншому виклику пропускаються, і кожен підрозділ отримує статус направлення організації. Диспетчерська адреса групи додає лише підрозділи цієї групи. Виклики, утримані як очікувані для диспетчера, не змінюються.</value>
+  </data>
+  <data name="EmailCallUnitDispatchOff" xml:space="preserve">
+    <value>Вимкнено (лише підрозділи, названі в листі)</value>
+  </data>
+  <data name="EmailCallUnitDispatchAll" xml:space="preserve">
+    <value>Усі підрозділи</value>
+  </data>
+  <data name="EmailCallUnitDispatchSelected" xml:space="preserve">
+    <value>Вибрані підрозділи</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnits" xml:space="preserve">
+    <value>Підрозділи для направлення</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnitsHelp" xml:space="preserve">
+    <value>Додаються лише ці підрозділи, наприклад техніка з пристроєм, на якому встановлено застосунок Unit.</value>
+  </data>
+  <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
+    <value>Виберіть хоча б один підрозділ або інший варіант для «Направляти підрозділи на виклики з e-mail».</value>
+  </data>
 </root>

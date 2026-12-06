@@ -43,7 +43,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 		/// Matches a prospective customer's description of their needs to Resgrid capabilities.
 		/// </summary>
 		/// <param name="input">The description, site language and optional counts</param>
-		/// <returns>Matched capability ids with how each meets the need, gaps and follow-up questions</returns>
+		/// <returns>
+		/// Matched capability ids, each with the visitor's need it matches (Id and Need only: how the capability meets the need is
+		/// the site's to show from its own catalog entry for that id), gaps, follow-up questions, and the personnel, units and region
+		/// used (the visitor's own values when sent, otherwise as read from the description)
+		/// </returns>
 		[HttpPost("Analyze"), RequestSizeLimit(32768)]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -89,9 +93,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			result.Data.Matches = answer.Matches.Select(m => new FitCheckMatchData { Id = m.Id, Need = m.Need }).ToList();
 			result.Data.Gaps = answer.Gaps.Select(g => new FitCheckGapData { Need = g.Need, Note = g.Note }).ToList();
 			result.Data.FollowUps = answer.FollowUps.ToList();
-			result.Data.Personnel = answer.Personnel;
-			result.Data.Units = answer.Units;
-			result.Data.Region = answer.Region;
+			// What the visitor chose wins; the model's reading only fills what they left out (null means "infer it").
+			result.Data.Personnel = request.Personnel ?? answer.Personnel;
+			result.Data.Units = request.Units ?? answer.Units;
+			result.Data.Region = request.Region ?? answer.Region;
 			result.PageSize = 1;
 			result.Status = ResponseHelper.Success;
 			ResponseHelper.PopulateV4ResponseData(result);

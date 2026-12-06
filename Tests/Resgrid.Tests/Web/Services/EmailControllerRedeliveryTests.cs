@@ -176,7 +176,7 @@ NARR: SMOKE SHOWING";
 				messages.Object, Mock.Of<IFileService>(), units.Object, Mock.Of<IGeoLocationProvider>(), Mock.Of<ICallDispatchStatusService>(),
 				Mock.Of<IDispatchRecommendationService>(), Mock.Of<IFeatureToggleService>(), Mock.Of<Resgrid.Model.AiDispatch.IAiDispatchAdminService>(),
 				new InboundEmailReceiptsService(_receipts, TimeProvider.System), Mock.Of<IIntakeService>(), Mock.Of<Resgrid.Model.Providers.IEmailSender>(), Mock.Of<IDispatcherEmailCallService>(),
-				new UnreadableAwareEmailCallUpdates(EmailCallUpdateServices.Create(calls.Object, _ledger, () => _storedCad, departments: departments.Object), () => _unreadable));
+				new UnreadableAwareEmailCallUpdates(EmailCallUpdateServices.Create(calls.Object, _ledger, () => _storedCad, departments: departments.Object), () => _unreadable), Mock.Of<IEmailCallUnitDispatchService>());
 		}
 
 		/// <summary>The engine, except that it finds no call while the test marks the email unreadable (the format cannot read it).</summary>

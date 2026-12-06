@@ -59,6 +59,8 @@ namespace Resgrid.Tests.Services
 			_cache = new Mock<ICacheProvider>();
 			_cache.Setup(x => x.TryGetStringAsync(It.IsAny<string>())).ReturnsAsync((true, (string)null));
 			_cache.Setup(x => x.SetStringAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<TimeSpan>())).ReturnsAsync(true);
+			_cache.Setup(x => x.GetOrAddStringAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<TimeSpan>()))
+				.ReturnsAsync((string key, string valueIfAbsent, TimeSpan length) => valueIfAbsent);
 
 			_pushService = new PushService(Mock.Of<IPushLogsService>(), profiles.Object, _novu.Object, Mock.Of<IUnitsService>(), _cache.Object);
 		}
@@ -131,7 +133,32 @@ namespace Resgrid.Tests.Services
 			await _pushService.PushMessage(Message(), UserId);
 
 			_novu.Verify(x => x.SendDispatchUserMessage(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
-			_cache.Verify(x => x.SetStringAsync(MarkerKey, "0", PushService.NoDispatchAppMarkerLength), Times.Once);
+			_cache.Verify(x => x.GetOrAddStringAsync(MarkerKey, "0", PushService.NoDispatchAppMarkerLength), Times.Once);
+			_cache.Verify(x => x.SetStringAsync(MarkerKey, "0", It.IsAny<TimeSpan>()), Times.Never);
+		}
+
+		[Test]
+		public async Task PushMessage_should_keep_a_marker_a_registration_wrote_while_novu_was_being_asked()
+		{
+			// Novu answered "no Dispatch subscriber" from before the registration; the registration's "1" is already stored.
+			_novu.Setup(x => x.DispatchUserSubscriberExists(UserId, Code)).ReturnsAsync(false);
+			_cache.Setup(x => x.GetOrAddStringAsync(MarkerKey, "0", PushService.NoDispatchAppMarkerLength)).ReturnsAsync("1");
+
+			await _pushService.PushMessage(Message(), UserId);
+
+			_novu.Verify(x => x.SendDispatchUserMessage("Title", "Body", UserId, Code, "M42", It.IsAny<string>()), Times.Once);
+			_cache.Verify(x => x.SetStringAsync(MarkerKey, It.IsAny<string>(), It.IsAny<TimeSpan>()), Times.Never);
+		}
+
+		[Test]
+		public async Task PushMessage_should_take_novus_no_when_the_cache_cannot_store_it()
+		{
+			_novu.Setup(x => x.DispatchUserSubscriberExists(UserId, Code)).ReturnsAsync(false);
+			_cache.Setup(x => x.GetOrAddStringAsync(MarkerKey, "0", PushService.NoDispatchAppMarkerLength)).ReturnsAsync((string)null);
+
+			await _pushService.PushMessage(Message(), UserId);
+
+			_novu.Verify(x => x.SendDispatchUserMessage(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
 		}
 
 		[Test]
@@ -225,9 +252,56 @@ namespace Resgrid.Tests.Services
 
 			var delivered = await _pushService.PushNotification(Notice(eventCode), UserId);
 
-			delivered.Should().BeFalse("the result is still the Responder send's, which the mock leaves undelivered");
+			delivered.Should().BeFalse("neither the Responder nor the Dispatch send was accepted by the mock");
 			_novu.Verify(x => x.SendUserNotification("Title", "Body", UserId, Code, eventCode, It.IsAny<string>()), Times.Once);
 			_novu.Verify(x => x.SendDispatchUserNotification("Title", "Body", UserId, Code, eventCode, It.IsAny<string>()), Times.Once);
+		}
+
+		[TestCase("RCA:15")]
+		[TestCase("PQ:9")]
+		public async Task PushNotification_should_report_a_dispatcher_notice_delivered_when_only_the_dispatch_app_accepted_it(string eventCode)
+		{
+			// A recurring-call alert gives its claim back on false, so a later pass would send the Dispatch app the same notice again.
+			GivenMarker("1");
+			_profile.SendNotificationPush = true;
+			_novu.Setup(x => x.SendUserNotification("Title", "Body", UserId, Code, eventCode, It.IsAny<string>())).ReturnsAsync(false);
+			_novu.Setup(x => x.SendDispatchUserNotification("Title", "Body", UserId, Code, eventCode, It.IsAny<string>())).ReturnsAsync(true);
+
+			(await _pushService.PushNotification(Notice(eventCode), UserId)).Should().BeTrue();
+		}
+
+		[Test]
+		public async Task PushNotification_should_report_a_dispatcher_notice_delivered_when_only_the_responder_app_accepted_it()
+		{
+			GivenMarker("0");
+			_profile.SendNotificationPush = true;
+			_novu.Setup(x => x.SendUserNotification("Title", "Body", UserId, Code, "RCA:15", It.IsAny<string>())).ReturnsAsync(true);
+
+			(await _pushService.PushNotification(Notice("RCA:15"), UserId)).Should().BeTrue();
+		}
+
+		[Test]
+		public async Task PushNotification_should_report_a_dispatcher_notice_undelivered_when_the_dispatch_send_throws_and_the_responder_send_failed()
+		{
+			GivenMarker("1");
+			_profile.SendNotificationPush = true;
+			_novu.Setup(x => x.SendUserNotification("Title", "Body", UserId, Code, "RCA:15", It.IsAny<string>())).ReturnsAsync(false);
+			_novu.Setup(x => x.SendDispatchUserNotification("Title", "Body", UserId, Code, "RCA:15", It.IsAny<string>()))
+				.ThrowsAsync(new InvalidOperationException("Novu unavailable"));
+
+			(await _pushService.PushNotification(Notice("RCA:15"), UserId)).Should().BeFalse();
+		}
+
+		[Test]
+		public async Task PushNotification_should_keep_an_ordinary_notification_to_the_responder_result()
+		{
+			GivenMarker("1");
+			_profile.SendNotificationPush = true;
+			_novu.Setup(x => x.SendUserNotification("Title", "Body", UserId, Code, "CT:token", It.IsAny<string>())).ReturnsAsync(false);
+			_novu.Setup(x => x.SendDispatchUserNotification(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+				.ReturnsAsync(true);
+
+			(await _pushService.PushNotification(Notice("CT:token"), UserId)).Should().BeFalse();
 		}
 
 		[Test]

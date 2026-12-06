@@ -10844,4 +10844,10 @@
   <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
     <value>من يمكنه إدخال العدّ اليدوي في صفحة عدّ الأشخاص. دون إعداد: مسؤولو القسم والمجموعات، كلٌّ لمناطق محطته أو منشأته فقط. تبقى المناطق والسعات ومفاتيح API من صلاحيات مسؤولي القسم.</value>
   </data>
+  <data name="Setting.EmailCallUnitDispatch" xml:space="preserve">
+    <value>إرسال الوحدات في البلاغات الواردة بالبريد</value>
+  </data>
+  <data name="SettingHelp.EmailCallUnitDispatch" xml:space="preserve">
+    <value>عندما لا يحتوي بلاغ أُنشئ من بريد إرسال على أي وحدة، تُرسل أيضًا كل الوحدات أو الوحدات المحددة حتى ينبّه تطبيق Unit. تُتخطى الوحدات الخارجة عن الخدمة أو المشغولة ببلاغ آخر؛ وعنوان الإرسال الخاص بمجموعة يضيف وحداتها فقط.</value>
+  </data>
 </root>

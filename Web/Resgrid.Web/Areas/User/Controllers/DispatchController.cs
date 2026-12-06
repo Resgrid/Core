@@ -2425,6 +2425,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.CallStates = model.CallState.ToSelectList();
 			model.Call.ReportingUserId = UserId;
 
+			// A refused form reloads its grids unchecked; the page checks these again, so a resubmit keeps who was sent.
+			model.PostedDispatchSelection = PostedDispatchSelection.FromForm(collection);
+
 			// The timestamp is the point of an archived call: it is entered in the department's time. Only a form that
 			// posted none falls back to now (this used to overwrite every entered time with now).
 			if (model.Call.LoggedOn == default(DateTime))

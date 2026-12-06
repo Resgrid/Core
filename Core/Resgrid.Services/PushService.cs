@@ -18,10 +18,10 @@ namespace Resgrid.Services
 		private readonly ICacheProvider _cacheProvider;
 
 		/// <summary>How long a Dispatch app registration counts as "this person has the Dispatch app"; every registration renews it.</summary>
-		public static readonly TimeSpan DispatchAppMarkerLength = TimeSpan.FromDays(30);
+		public static readonly TimeSpan DispatchAppMarkerLength = DispatchAppUserMarker.PresentLength;
 
 		/// <summary>How long "no Dispatch app subscriber" is remembered before Novu is asked again.</summary>
-		public static readonly TimeSpan NoDispatchAppMarkerLength = TimeSpan.FromHours(1);
+		public static readonly TimeSpan NoDispatchAppMarkerLength = DispatchAppUserMarker.AbsentLength;
 
 		public PushService(IPushLogsService pushLogsService, IUserProfileService userProfileService,
 			INovuProvider novuProvider, IUnitsService unitsService, ICacheProvider cacheProvider)
@@ -34,7 +34,7 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>The cache key marking that a user runs the Dispatch app in a department ("1") or has no Dispatch subscriber ("0").</summary>
-		public static string DispatchAppCacheKey(string code, string userId) => $"DispatchAppUser_{code}_{userId}";
+		public static string DispatchAppCacheKey(string code, string userId) => DispatchAppUserMarker.CacheKey(code, userId);
 
 		/// <summary>The app a user registration (or removal) comes from, read from <see cref="PushUri.Source"/>.</summary>
 		public enum UserPushApp
@@ -393,20 +393,23 @@ namespace Resgrid.Services
 		/// Sends to the user's Dispatch app subscriber when they run the Dispatch app. Best-effort: never throws, and a failure
 		/// here never affects the Responder send it accompanies.
 		/// </summary>
-		private async Task SendToDispatchAppAsync(string userId, string code, Func<Task<bool>> send)
+		/// <returns>True when Novu accepted the Dispatch send; false when it was skipped (no Dispatch app), refused or failed.</returns>
+		private async Task<bool> SendToDispatchAppAsync(string userId, string code, Func<Task<bool>> send)
 		{
 			if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(code))
-				return;
+				return false;
 
 			try
 			{
 				if (await HasDispatchAppAsync(code, userId))
-					await send();
+					return await send();
 			}
 			catch (Exception ex)
 			{
 				Framework.Logging.LogException(ex);
 			}
+
+			return false;
 		}
 
 		/// <summary>
@@ -419,23 +422,33 @@ namespace Resgrid.Services
 			var key = DispatchAppCacheKey(code, userId);
 			var cached = await _cacheProvider.TryGetStringAsync(key);
 			if (cached.Succeeded && cached.Value != null)
-				return cached.Value == "1";
+				return cached.Value == DispatchAppUserMarker.Present;
 
 			var exists = await _novuProvider.DispatchUserSubscriberExists(userId, code);
 			if (exists == null)
 				return false;
 
-			if (cached.Succeeded)
-				await _cacheProvider.SetStringAsync(key, exists.Value ? "1" : "0", exists.Value ? DispatchAppMarkerLength : NoDispatchAppMarkerLength);
+			if (!cached.Succeeded)
+				return exists.Value;
 
-			return exists.Value;
+			if (exists.Value)
+			{
+				await _cacheProvider.SetStringAsync(key, DispatchAppUserMarker.Present, DispatchAppMarkerLength);
+				return true;
+			}
+
+			// A registration can mark the user while Novu is being asked, and that marker must win: "no Dispatch app" is only stored
+			// where nothing is stored yet (set-if-absent), never written over the registration's "1". Null means the cache could not
+			// answer, and Novu's answer stands.
+			var stored = await _cacheProvider.GetOrAddStringAsync(key, DispatchAppUserMarker.Absent, NoDispatchAppMarkerLength);
+			return stored == DispatchAppUserMarker.Present;
 		}
 
 		private async Task MarkDispatchAppUserAsync(string code, string userId)
 		{
 			try
 			{
-				await _cacheProvider.SetStringAsync(DispatchAppCacheKey(code, userId), "1", DispatchAppMarkerLength);
+				await _cacheProvider.SetStringAsync(DispatchAppCacheKey(code, userId), DispatchAppUserMarker.Present, DispatchAppMarkerLength);
 			}
 			catch (Exception ex)
 			{
@@ -480,11 +493,17 @@ namespace Resgrid.Services
 				Framework.Logging.LogException(ex);
 			}
 
-			// Dispatcher notices also reach the Dispatch app; every other notification stays with the Responder app. The
-			// result is still the Responder send's, the one callers such as the communication test report on.
+			// Dispatcher notices also reach the Dispatch app; every other notification stays with the Responder app, and its result
+			// is the Responder send's (the one the communication test reports on). A dispatcher notice counts as delivered when
+			// either app's send was accepted: a caller that gives its claim back on false (a recurring-call alert) would otherwise
+			// send the Dispatch app the same notice again on its next pass.
 			if (IsDispatcherNotice(message, eventCode))
-				await SendToDispatchAppAsync(userId, message.DepartmentCode,
+			{
+				var dispatchAccepted = await SendToDispatchAppAsync(userId, message.DepartmentCode,
 					() => _novuProvider.SendDispatchUserNotification(message.Title, message.SubTitle, userId, message.DepartmentCode, eventCode, soundType));
+
+				delivered = delivered || dispatchAccepted;
+			}
 
 			return delivered;
 		}

@@ -55,6 +55,7 @@ namespace Resgrid.Web.Services.Controllers
 		private readonly IEmailSender _emailSender;
 		private readonly IDispatcherEmailCallService _dispatcherEmailCallService;
 		private readonly IEmailCallUpdateService _emailCallUpdateService;
+		private readonly IEmailCallUnitDispatchService _emailCallUnitDispatchService;
 
 		public EmailController(IDepartmentSettingsService departmentSettingsService, INumbersService numbersService,
 			ILimitsService limitsService, ICallsService callsService, IQueueService queueService, IDepartmentsService departmentsService,
@@ -65,9 +66,10 @@ namespace Resgrid.Web.Services.Controllers
 			IDispatchRecommendationService dispatchRecommendationService, IFeatureToggleService featureToggleService,
 			Resgrid.Model.AiDispatch.IAiDispatchAdminService aiDispatchAdminService, IInboundEmailReceiptsService inboundEmailReceiptsService,
 			IIntakeService intakeService, IEmailSender emailSender, IDispatcherEmailCallService dispatcherEmailCallService,
-			IEmailCallUpdateService emailCallUpdateService)
+			IEmailCallUpdateService emailCallUpdateService, IEmailCallUnitDispatchService emailCallUnitDispatchService)
 		{
 			_emailCallUpdateService = emailCallUpdateService;
+			_emailCallUnitDispatchService = emailCallUnitDispatchService;
 			_intakeService = intakeService;
 			_emailSender = emailSender;
 			_dispatcherEmailCallService = dispatcherEmailCallService;
@@ -609,7 +611,7 @@ namespace Resgrid.Web.Services.Controllers
 							try
 							{
 								if (receipt.Outcome == InboundEmailClaimOutcomes.Resume)
-									return await ResumeCallAsync(receipt, false, 2, message, cancellationToken);
+									return await ResumeCallAsync(receipt, false, 2, message, cancellationToken, departmentGroup.DepartmentGroupId);
 
 								var users = await _departmentsService.GetAllUsersForDepartmentAsync(departmentGroup.DepartmentId);
 								var emailSettings = await _departmentsService.GetDepartmentEmailSettingsAsync(departmentGroup.DepartmentId);
@@ -720,8 +722,9 @@ namespace Resgrid.Web.Services.Controllers
 										saveRecorded = true;
 
 										// Group-scoped: the units and members above were narrowed to this
-										// group, so run card enrichment stays out of it.
-										await QueueCallBroadcastAsync(savedCall, cancellationToken, false);
+										// group, so run card enrichment stays out of it, and units the
+										// department's email setting adds come only from this group.
+										await QueueCallBroadcastAsync(savedCall, cancellationToken, false, departmentGroup.DepartmentGroupId);
 
 										if (pendingSteps.HasFlag(InboundEmailPendingSteps.AiEnrichment) &&
 											!await QueueAiDispatchEnrichmentAsync(savedCall, 2, message.FromFull?.Email, cancellationToken))
@@ -976,8 +979,9 @@ namespace Resgrid.Web.Services.Controllers
 		/// Finishes a call an earlier delivery of the same email saved and then failed on: queues the broadcast (and AI enrichment)
 		/// that never went out, once, instead of creating a second call. A call someone has since closed or deleted is not paged.
 		/// </summary>
+		/// <param name="unitScopeGroupId">The group dispatch address's group, so units the email setting adds stay in that group; null for the department address.</param>
 		private async Task<ActionResult> ResumeCallAsync(InboundEmailReceiptClaim receipt, bool allowRunCardEnrichment, int aiChannel,
-			PostmarkInboundMessage message, CancellationToken cancellationToken)
+			PostmarkInboundMessage message, CancellationToken cancellationToken, int? unitScopeGroupId = null)
 		{
 			var call = receipt.EntityId.HasValue ? await _callsService.GetCallByIdAsync(receipt.EntityId.Value) : null;
 
@@ -997,7 +1001,7 @@ namespace Resgrid.Web.Services.Controllers
 			}
 			else if (receipt.Has(InboundEmailPendingSteps.CallBroadcast))
 			{
-				await QueueCallBroadcastAsync(call, cancellationToken, allowRunCardEnrichment);
+				await QueueCallBroadcastAsync(call, cancellationToken, allowRunCardEnrichment, unitScopeGroupId);
 				paged = true;
 			}
 
@@ -1086,7 +1090,11 @@ namespace Resgrid.Web.Services.Controllers
 		/// engine scores against the whole department, so enriching there would pull in other
 		/// stations and break the scoping the caller asked for by emailing that address.
 		/// </param>
-		private async Task QueueCallBroadcastAsync(Call savedCall, CancellationToken cancellationToken, bool allowRunCardEnrichment = true)
+		/// <param name="unitScopeGroupId">
+		/// The group dispatch address's group: units the department's email setting adds (setting 154) come only from that group and
+		/// its child groups. Null for the department address, where they come from the whole department.
+		/// </param>
+		private async Task QueueCallBroadcastAsync(Call savedCall, CancellationToken cancellationToken, bool allowRunCardEnrichment = true, int? unitScopeGroupId = null)
 		{
 			var call = await _callsService.PopulateCallData(savedCall, true, false, false, true, true, true, false, false, false);
 
@@ -1110,6 +1118,10 @@ namespace Resgrid.Web.Services.Controllers
 				// A recommendation failure must never block the email-originated dispatch itself.
 				Logging.LogException(ex);
 			}
+
+			// A call with no unit after its format and run cards pages the units the department's email setting names (setting 154),
+			// before the profiles and dispatch statuses below are worked out, so both include them. Never throws.
+			call = await _emailCallUnitDispatchService.FillAsync(call, unitScopeGroupId, cancellationToken) ?? call;
 
 			var cqi = new CallQueueItem();
 			cqi.Call = call;

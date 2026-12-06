@@ -35,6 +35,14 @@ namespace Resgrid.Web.Areas.User.Models.Calls
 		public int CallTemplateId { get; set; }
 		public string NewCallFormData { get; set; }
 		public string ClosedCallNotes { get; set; }
+
+		/// <summary>
+		/// On a refused Add Archived Call post, the dispatch boxes it had checked, so the redisplayed grids check them again.
+		/// Set by the controller from the posted checkboxes; never bound from the form.
+		/// </summary>
+		[Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+		public PostedDispatchSelection PostedDispatchSelection { get; set; }
+
 		public ClosedOnlyCallStates CallState { get; set; }
 		public SelectList CallStates { get; set; }
 		public List<Contact> Contacts { get; set; }

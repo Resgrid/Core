@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
 using Resgrid.Config;
 using Resgrid.Model.Services;
+using Resgrid.Web.Helpers;
 
 namespace Resgrid.Web.Filters
 {
@@ -31,8 +32,10 @@ namespace Resgrid.Web.Filters
 
 		public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
 		{
-			// Feature is off — skip entirely
-			if (!SystemBehaviorConfig.RequirePlanSelectionDuringSignup)
+			// Feature is off — skip entirely. Without a Billing API (a self-hosted install that allows signup) there is no paid
+			// plan to select, and the payment lookup answers null, so enforcing it would lock every department out; such a
+			// registration provisions the free plan instead (AccountController.Register).
+			if (!SystemBehaviorConfig.RequirePlanSelectionDuringSignup || !SignupAvailability.IsBillingConfigured)
 			{
 				await next();
 				return;

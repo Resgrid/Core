@@ -2640,4 +2640,28 @@
   <data name="OrgType.lifeguard" xml:space="preserve">
     <value>Salvataggio e sicurezza in acqua</value>
   </data>
+  <data name="EmailCallUnitDispatch" xml:space="preserve">
+    <value>Inviare le unità sulle chiamate via e-mail</value>
+  </data>
+  <data name="EmailCallUnitDispatchHelp" xml:space="preserve">
+    <value>Quando una chiamata creata da un'e-mail di invio non ha unità (l'e-mail non ne nomina e nessuna scheda di intervento ne ha scelte), vengono inviate anche delle unità perché l'app Unit dia l'allarme. Le unità fuori servizio o impegnate in un'altra chiamata vengono saltate, e ogni unità riceve lo stato di invio del dipartimento. L'indirizzo di invio di un gruppo aggiunge solo le unità di quel gruppo. Le chiamate trattenute in attesa per un operatore non vengono modificate.</value>
+  </data>
+  <data name="EmailCallUnitDispatchOff" xml:space="preserve">
+    <value>Disattivato (solo le unità nominate nell'e-mail)</value>
+  </data>
+  <data name="EmailCallUnitDispatchAll" xml:space="preserve">
+    <value>Tutte le unità</value>
+  </data>
+  <data name="EmailCallUnitDispatchSelected" xml:space="preserve">
+    <value>Unità selezionate</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnits" xml:space="preserve">
+    <value>Unità da inviare</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnitsHelp" xml:space="preserve">
+    <value>Vengono aggiunte solo queste unità, ad esempio i mezzi dotati di un dispositivo con l'app Unit.</value>
+  </data>
+  <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
+    <value>Scegli almeno un'unità, oppure un'altra opzione per «Inviare le unità sulle chiamate via e-mail».</value>
+  </data>
 </root>

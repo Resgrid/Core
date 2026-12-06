@@ -10844,4 +10844,10 @@
   <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
     <value>Quién puede introducir recuentos manuales en la página Recuentos de personas. Sin configuración, los administradores del departamento y de los grupos, cada uno solo para las zonas de su propia estación o recinto. Las zonas, los aforos y las claves de API siguen a cargo de los administradores del departamento.</value>
   </data>
+  <data name="Setting.EmailCallUnitDispatch" xml:space="preserve">
+    <value>Despachar unidades en llamadas por correo</value>
+  </data>
+  <data name="SettingHelp.EmailCallUnitDispatch" xml:space="preserve">
+    <value>Cuando una llamada creada a partir de un correo de despacho no tiene unidades, también se despachan todas las unidades o las seleccionadas para que la aplicación Unit dé la alerta. Se omiten las unidades fuera de servicio o en otra llamada; la dirección de despacho de un grupo solo añade sus unidades.</value>
+  </data>
 </root>

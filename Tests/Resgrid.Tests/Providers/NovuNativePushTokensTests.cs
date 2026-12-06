@@ -39,6 +39,9 @@ namespace Resgrid.Tests.Providers
 		private string _responderFcm;
 		private string _responderApns;
 		private string _unitFcm;
+		private string _dispatchFcm;
+		private string _responderWeb;
+		private string _dispatchWeb;
 
 		[SetUp]
 		public void SetUp()
@@ -50,17 +53,27 @@ namespace Resgrid.Tests.Providers
 			Save(nameof(ChatConfig.NovuUnitFcmProviderId), ChatConfig.NovuUnitFcmProviderId);
 			Save(nameof(ChatConfig.NovuUnitApnsProviderId), ChatConfig.NovuUnitApnsProviderId);
 			Save(nameof(ChatConfig.NovuNativeMaxTokensPerSubscriber), ChatConfig.NovuNativeMaxTokensPerSubscriber);
+			Save(nameof(ChatConfig.NovuDispatchFcmProviderId), ChatConfig.NovuDispatchFcmProviderId);
+			Save(nameof(ChatConfig.NovuDispatchApnsProviderId), ChatConfig.NovuDispatchApnsProviderId);
+			Save(nameof(ChatConfig.NovuResponderWebFcmProviderId), ChatConfig.NovuResponderWebFcmProviderId);
+			Save(nameof(ChatConfig.NovuDispatchWebFcmProviderId), ChatConfig.NovuDispatchWebFcmProviderId);
 
 			var suffix = Guid.NewGuid().ToString("N");
 			_responderFcm = $"respond-fcm-{suffix}";
 			_responderApns = $"respond-apns-{suffix}";
 			_unitFcm = $"unit-fcm-{suffix}";
+			_dispatchFcm = $"dispatch-fcm-{suffix}";
+			_responderWeb = $"respond-web-{suffix}";
+			_dispatchWeb = $"dispatch-web-{suffix}";
 
 			_novu = new FakeNovu(new Dictionary<string, string>
 			{
 				[_responderFcm] = "int-responder-fcm",
 				[_responderApns] = "int-responder-apns",
 				[_unitFcm] = "int-unit-fcm",
+				[_dispatchFcm] = "int-dispatch-fcm",
+				[_responderWeb] = "int-responder-web",
+				[_dispatchWeb] = "int-dispatch-web",
 			});
 
 			ChatConfig.NovuBackendUrl = _novu.BaseUrl;
@@ -70,6 +83,10 @@ namespace Resgrid.Tests.Providers
 			ChatConfig.NovuUnitFcmProviderId = _unitFcm;
 			ChatConfig.NovuUnitApnsProviderId = "";
 			ChatConfig.NovuNativeMaxTokensPerSubscriber = 5;
+			ChatConfig.NovuDispatchFcmProviderId = _dispatchFcm;
+			ChatConfig.NovuDispatchApnsProviderId = "";
+			ChatConfig.NovuResponderWebFcmProviderId = _responderWeb;
+			ChatConfig.NovuDispatchWebFcmProviderId = _dispatchWeb;
 
 			_provider = new NovuProvider();
 		}
@@ -85,12 +102,17 @@ namespace Resgrid.Tests.Providers
 			ChatConfig.NovuUnitFcmProviderId = (string)_savedConfig[nameof(ChatConfig.NovuUnitFcmProviderId)];
 			ChatConfig.NovuUnitApnsProviderId = (string)_savedConfig[nameof(ChatConfig.NovuUnitApnsProviderId)];
 			ChatConfig.NovuNativeMaxTokensPerSubscriber = (int)_savedConfig[nameof(ChatConfig.NovuNativeMaxTokensPerSubscriber)];
+			ChatConfig.NovuDispatchFcmProviderId = (string)_savedConfig[nameof(ChatConfig.NovuDispatchFcmProviderId)];
+			ChatConfig.NovuDispatchApnsProviderId = (string)_savedConfig[nameof(ChatConfig.NovuDispatchApnsProviderId)];
+			ChatConfig.NovuResponderWebFcmProviderId = (string)_savedConfig[nameof(ChatConfig.NovuResponderWebFcmProviderId)];
+			ChatConfig.NovuDispatchWebFcmProviderId = (string)_savedConfig[nameof(ChatConfig.NovuDispatchWebFcmProviderId)];
 		}
 
 		private void Save(string name, object value) => _savedConfig[name] = value;
 
 		private string User => $"{Code}_User_{UserId}";
 		private string Unit => $"{Code}_Unit_{UnitId}";
+		private string DispatchUser => NovuSubscriberIds.DispatchUser(Code, UserId);
 
 		[Test]
 		public async Task A_second_android_device_is_added_beside_the_first()
@@ -179,6 +201,66 @@ namespace Resgrid.Tests.Providers
 
 			_novu.FailSubscriberReads = false;
 			_novu.Tokens(User, "int-responder-fcm").Should().Equal("phone");
+		}
+
+		[Test]
+		public async Task Signing_a_dispatch_device_out_also_clears_a_token_left_on_the_responder_integration()
+		{
+			// Before the Dispatch app had its own integrations its tokens went on the Dispatch subscriber's Responder channel.
+			ChatConfig.NovuDispatchFcmProviderId = _responderFcm;
+			await _provider.UpdateDispatchUserSubscriberFcm(UserId, Code, "legacy-phone");
+			await _provider.UpdateDispatchUserSubscriberFcm(UserId, Code, "legacy-tablet");
+			ChatConfig.NovuDispatchFcmProviderId = _dispatchFcm;
+			await _provider.UpdateDispatchUserSubscriberFcm(UserId, Code, "new-phone");
+
+			(await _provider.RemoveDispatchUserSubscriberNativeToken(UserId, Code, "legacy-phone")).Should().BeTrue();
+			(await _provider.RemoveDispatchUserSubscriberNativeToken(UserId, Code, "new-phone")).Should().BeTrue();
+
+			_novu.Tokens(DispatchUser, "int-responder-fcm").Should().Equal(new[] { "legacy-tablet" });
+			_novu.Tokens(DispatchUser, "int-dispatch-fcm").Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task Signing_a_dispatch_browser_out_also_clears_a_token_left_on_the_responder_web_integration()
+		{
+			ChatConfig.NovuDispatchWebFcmProviderId = _responderWeb;
+			await _provider.AddDispatchUserSubscriberWebPushToken(UserId, Code, "legacy-browser");
+			await _provider.AddDispatchUserSubscriberWebPushToken(UserId, Code, "other-browser");
+			ChatConfig.NovuDispatchWebFcmProviderId = _dispatchWeb;
+			await _provider.AddDispatchUserSubscriberWebPushToken(UserId, Code, "new-browser");
+
+			(await _provider.RemoveDispatchUserSubscriberWebPushToken(UserId, Code, "legacy-browser")).Should().BeTrue();
+			(await _provider.RemoveDispatchUserSubscriberWebPushToken(UserId, Code, "new-browser")).Should().BeTrue();
+
+			_novu.Tokens(DispatchUser, "int-responder-web").Should().Equal(new[] { "other-browser" });
+			_novu.Tokens(DispatchUser, "int-dispatch-web").Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task A_dispatch_web_token_on_a_shared_integration_is_removed_with_one_write()
+		{
+			ChatConfig.NovuDispatchWebFcmProviderId = _responderWeb;
+			await _provider.AddDispatchUserSubscriberWebPushToken(UserId, Code, "browser");
+			var writes = _novu.CredentialWrites;
+
+			(await _provider.RemoveDispatchUserSubscriberWebPushToken(UserId, Code, "browser")).Should().BeTrue();
+
+			_novu.CredentialWrites.Should().Be(writes + 1);
+			_novu.Tokens(DispatchUser, "int-responder-web").Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task A_dispatch_removal_fails_when_the_responder_channel_cannot_be_read()
+		{
+			ChatConfig.NovuDispatchFcmProviderId = _responderFcm;
+			await _provider.UpdateDispatchUserSubscriberFcm(UserId, Code, "legacy-phone");
+			ChatConfig.NovuDispatchFcmProviderId = _dispatchFcm;
+			_novu.FailSubscriberReads = true;
+
+			(await _provider.RemoveDispatchUserSubscriberNativeToken(UserId, Code, "legacy-phone")).Should().BeFalse();
+
+			_novu.FailSubscriberReads = false;
+			_novu.Tokens(DispatchUser, "int-responder-fcm").Should().Equal(new[] { "legacy-phone" });
 		}
 
 		/// <summary>

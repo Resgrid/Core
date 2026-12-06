@@ -72,5 +72,21 @@ namespace Resgrid.Tests.Providers
 			NovuSubscriberIntegrations.For(NovuSubscriberKind.Unit).Should().Be(new NovuPushIntegrations(
 				ChatConfig.NovuUnitFcmProviderId, ChatConfig.NovuUnitApnsProviderId, ChatConfig.NovuUnitWebFcmProviderId));
 		}
+
+		[Test]
+		public void Dispatch_removal_should_cover_each_configured_channel_once()
+		{
+			var channels = NovuProvider.DispatchRemovalChannels(("fcm", "dispatch-fcm"), ("apns", "dispatch-apns"),
+				("fcm", "responder-fcm"), ("apns", ""), ("fcm", "dispatch-fcm"), ("apns", null), ("apns", "  "));
+
+			channels.Should().Equal(new[] { ("fcm", "dispatch-fcm"), ("apns", "dispatch-apns"), ("fcm", "responder-fcm") });
+		}
+
+		[Test]
+		public void Dispatch_removal_should_keep_one_channel_when_dispatch_and_responder_share_an_integration()
+		{
+			NovuProvider.DispatchRemovalChannels(("fcm", "resgrid-web-fcm"), ("fcm", "resgrid-web-fcm"))
+				.Should().Equal(new[] { ("fcm", "resgrid-web-fcm") });
+		}
 	}
 }

@@ -86,6 +86,39 @@
       "Availability": "available"
     },
     {
+      "Id": "setting.EmailCallUnitDispatch",
+      "AreaId": "calls",
+      "LabelKey": "Setting.EmailCallUnitDispatch",
+      "HelpKey": "SettingHelp.EmailCallUnitDispatch",
+      "Binding": "DepartmentSettingTypes.EmailCallUnitDispatch",
+      "ValueType": "protobuf",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Department",
+        "Action": "CallSettings",
+        "Field": "EmailCallUnitDispatchMode"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.calls",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "setting.EmailCallUnitDispatch",
+      "DefaultValue": "off (an email call pages only the units the email names or a run card picks)",
+      "AllowedValues": "Off, All units or Selected units; validated by the owning editor and service; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "DepartmentSettings",
+      "Availability": "available"
+    },
+    {
       "Id": "setting.RssFeedKeyForActiveCalls",
       "AreaId": "calls",
       "LabelKey": "Setting.RssFeedKeyForActiveCalls",

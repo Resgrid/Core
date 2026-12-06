@@ -1129,16 +1129,43 @@ namespace Resgrid.Providers.Messaging
 			return await ChangeChannelTokens(NovuSubscriberIds.DispatchUser(code, userId), "fcm", DispatchIntegrations.WebFcm, token, true, "web push");
 		}
 
+		// Removal also cleans the Responder integrations: before the Dispatch app had its own, its tokens were written to the
+		// Dispatch subscriber on the Responder ones, and a device registered then must still be signed out.
+
 		public async Task<bool> RemoveDispatchUserSubscriberWebPushToken(string userId, string code, string token)
 		{
-			return await ChangeChannelTokens(NovuSubscriberIds.DispatchUser(code, userId), "fcm", DispatchIntegrations.WebFcm, token, false, "web push");
+			var subscriberId = NovuSubscriberIds.DispatchUser(code, userId);
+			var identifiers = DispatchRemovalChannels(("fcm", DispatchIntegrations.WebFcm), ("fcm", ChatConfig.NovuResponderWebFcmProviderId));
+
+			// Nothing configured: as before, ChangeChannelTokens logs it and answers false.
+			if (identifiers.Length == 0)
+				return await ChangeChannelTokens(subscriberId, "fcm", DispatchIntegrations.WebFcm, token, false, "web push");
+
+			var removed = true;
+			foreach (var (providerId, identifier) in identifiers)
+				removed &= await ChangeChannelTokens(subscriberId, providerId, identifier, token, false, "web push");
+
+			return removed;
 		}
 
 		public async Task<bool> RemoveDispatchUserSubscriberNativeToken(string userId, string code, string token)
 		{
 			var integrations = DispatchIntegrations;
 			return await RemoveNativeToken(NovuSubscriberIds.DispatchUser(code, userId), token,
-				("fcm", integrations.Fcm), ("apns", integrations.Apns));
+				DispatchRemovalChannels(("fcm", integrations.Fcm), ("apns", integrations.Apns),
+					("fcm", ChatConfig.NovuResponderFcmProviderId), ("apns", ChatConfig.NovuResponderApnsProviderId)));
+		}
+
+		/// <summary>
+		/// The channels a Dispatch token is taken off: the configured ones (blank identifiers dropped), each once, since the
+		/// Dispatch and Responder integrations are often the same identifier.
+		/// </summary>
+		public static (string ProviderId, string Identifier)[] DispatchRemovalChannels(params (string ProviderId, string Identifier)[] channels)
+		{
+			return channels
+				.Where(c => !string.IsNullOrWhiteSpace(c.Identifier))
+				.Distinct()
+				.ToArray();
 		}
 
 		public string? GetDispatchUserSubscriberHash(string userId, string code)

@@ -2640,4 +2640,28 @@
   <data name="OrgType.lifeguard" xml:space="preserve">
     <value>Rettungsschwimmer und Wassersicherheit</value>
   </data>
+  <data name="EmailCallUnitDispatch" xml:space="preserve">
+    <value>Einheiten bei E-Mail-Einsätzen alarmieren</value>
+  </data>
+  <data name="EmailCallUnitDispatchHelp" xml:space="preserve">
+    <value>Hat ein aus einer Alarmierungs-E-Mail erstellter Einsatz keine Einheiten (die E-Mail nennt keine und keine Ausrückeordnung hat welche gewählt), werden zusätzlich Einheiten alarmiert, damit die Unit-App alarmiert. Einheiten, die außer Dienst oder in einem anderen Einsatz sind, werden übersprungen, und jede Einheit erhält den Alarmierungsstatus der Organisation. Die Alarmierungsadresse einer Gruppe fügt nur die Einheiten dieser Gruppe hinzu. Einsätze, die für einen Disponenten als ausstehend zurückgehalten werden, bleiben unverändert.</value>
+  </data>
+  <data name="EmailCallUnitDispatchOff" xml:space="preserve">
+    <value>Aus (nur die in der E-Mail genannten Einheiten)</value>
+  </data>
+  <data name="EmailCallUnitDispatchAll" xml:space="preserve">
+    <value>Alle Einheiten</value>
+  </data>
+  <data name="EmailCallUnitDispatchSelected" xml:space="preserve">
+    <value>Ausgewählte Einheiten</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnits" xml:space="preserve">
+    <value>Zu alarmierende Einheiten</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnitsHelp" xml:space="preserve">
+    <value>Nur diese Einheiten werden hinzugefügt, zum Beispiel die Fahrzeuge mit einem Gerät, auf dem die Unit-App läuft.</value>
+  </data>
+  <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
+    <value>Wählen Sie mindestens eine Einheit oder eine andere Option für „Einheiten bei E-Mail-Einsätzen alarmieren“.</value>
+  </data>
 </root>

@@ -88,14 +88,18 @@ WHERE c.poicapabilityid <> c.winnerid"))
 				NonQuery(connection, transaction, "DELETE FROM poicapabilities WHERE poicapabilityid = @loser::citext", ("loser", merge.Loser));
 		}
 
-		/// <summary>The department's rows of one table whose lists name a merged id, rewritten by <see cref="RewriteIdLists"/>.</summary>
+		/// <summary>
+		/// The department's rows of one table whose lists name a merged id, rewritten by <see cref="RewriteIdLists"/>. The rows are
+		/// read FOR UPDATE, locked to the migration's commit, so a rule or availability saved while the migration runs waits for it
+		/// instead of being overwritten by the list values read here.
+		/// </summary>
 		private static void RewriteDepartmentIdLists(IDbConnection connection, IDbTransaction transaction, string table, string key, string cast,
 			string[] columns, int departmentId, IReadOnlyDictionary<string, string> winners)
 		{
 			var rows = new List<(string Id, string[] Lists)>();
 			using (var command = Command(connection, transaction,
 				$"SELECT {key}::text, {string.Join(", ", columns.Select(c => c + "::text"))} FROM {table} " +
-				$"WHERE departmentid = @departmentid AND ({string.Join(" OR ", columns.Select(c => c + " IS NOT NULL"))})",
+				$"WHERE departmentid = @departmentid AND ({string.Join(" OR ", columns.Select(c => c + " IS NOT NULL"))}) FOR UPDATE",
 				("departmentid", departmentId)))
 			using (var reader = command.ExecuteReader())
 			{

@@ -2640,4 +2640,28 @@
   <data name="OrgType.lifeguard" xml:space="preserve">
     <value>Livräddning och vattensäkerhet</value>
   </data>
+  <data name="EmailCallUnitDispatch" xml:space="preserve">
+    <value>Larma enheter vid e-postlarm</value>
+  </data>
+  <data name="EmailCallUnitDispatchHelp" xml:space="preserve">
+    <value>När ett ärende som skapats från ett larmmejl saknar enheter (mejlet nämner inga och inget insatskort valde några) larmas även enheter, så att Unit-appen larmar. Enheter som är ur tjänst eller på ett annat ärende hoppas över, och varje enhet får organisationens larmstatus. En grupps larmadress lägger bara till den gruppens enheter. Ärenden som hålls som väntande för en larmoperatör ändras inte.</value>
+  </data>
+  <data name="EmailCallUnitDispatchOff" xml:space="preserve">
+    <value>Av (bara enheterna som mejlet nämner)</value>
+  </data>
+  <data name="EmailCallUnitDispatchAll" xml:space="preserve">
+    <value>Alla enheter</value>
+  </data>
+  <data name="EmailCallUnitDispatchSelected" xml:space="preserve">
+    <value>Valda enheter</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnits" xml:space="preserve">
+    <value>Enheter att larma</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnitsHelp" xml:space="preserve">
+    <value>Bara dessa enheter läggs till, till exempel fordonen som har en surfplatta eller telefon med Unit-appen.</value>
+  </data>
+  <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
+    <value>Välj minst en enhet, eller ett annat alternativ för ”Larma enheter vid e-postlarm”.</value>
+  </data>
 </root>

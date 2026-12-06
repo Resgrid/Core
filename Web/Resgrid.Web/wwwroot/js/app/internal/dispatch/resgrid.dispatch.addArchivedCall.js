@@ -45,6 +45,22 @@
                 }
                 return label.prop('outerHTML');
             }
+            // What a refused post had checked (postedDispatchSelection, written by the page): the grids reload from the server
+            // unchecked, so each box is checked again as its row is drawn, and a resubmit keeps who was sent.
+            function postedIds(key) {
+                var posted = (typeof postedDispatchSelection !== 'undefined' && postedDispatchSelection) ? postedDispatchSelection : {};
+                var camel = key.charAt(0).toLowerCase() + key.slice(1);
+                var ids = posted[key] || posted[camel] || [];
+                var set = {};
+                for (var i = 0; i < ids.length; i++) { set[String(ids[i])] = true; }
+                return set;
+            }
+            var postedUsers = postedIds('UserIds'), postedGroups = postedIds('GroupIds'),
+                postedRoles = postedIds('RoleIds'), postedUnits = postedIds('UnitIds');
+            function dispatchCheckbox(prefix, posted, data) {
+                var name = resgrid.escapeHtml(prefix + data);
+                return '<input type="checkbox" id="' + name + '" name="' + name + '"' + (posted[String(data)] ? ' checked="checked"' : '') + ' />';
+            }
             // The suggested destinations (resgrid.dispatch.destinations.js, suggest only here) follow the incident location,
             // type and priority. Pin, lookup and template changes set the fields without a change event, so they ask here.
             function scheduleDestinations() {
@@ -277,7 +293,7 @@
                     ajax: { url: resgrid.absoluteBaseUrl + '/User/Personnel/GetPersonnelForCallGrid?callLat=' + $("#Latitude").val() + '&callLong=' + $("#Longitude").val(), dataSrc: '' },
                     paging: false,
                     columns: [
-                        { data: 'UserId', title: '', orderable: false, searchable: false, render: function(data) { return '<input type="checkbox" id="dispatchUser_'+data+'" name="dispatchUser_'+data+'" />'; } },
+                        { data: 'UserId', title: '', orderable: false, searchable: false, render: function(data) { return dispatchCheckbox('dispatchUser_', postedUsers, data); } },
                         { data: 'Name', title: getText('name', 'Name'), render: resgrid.textCell },
                         { data: 'Eta', title: getText('eta', 'ETA') },
                         { data: null, title: getText('status', 'Status'), orderable: false, render: function(d,t,row) { return '<span style="color:'+resgrid.escapeHtml(row.StatusColor)+'">'+resgrid.escapeHtml(row.Status)+'</span>'; } },
@@ -294,7 +310,7 @@
                     ajax: { url: resgrid.absoluteBaseUrl + '/User/Groups/GetGroupsForCallGrid', dataSrc: '' },
                     paging: false,
                     columns: [
-                        { data: 'GroupId', title: '', orderable: false, searchable: false, render: function(data) { return '<input type="checkbox" id="dispatchGroup_'+data+'" name="dispatchGroup_'+data+'" />'; } },
+                        { data: 'GroupId', title: '', orderable: false, searchable: false, render: function(data) { return dispatchCheckbox('dispatchGroup_', postedGroups, data); } },
                         { data: 'Name', title: getText('name', 'Name'), render: resgrid.textCell },
                         { data: 'Count', title: getText('personnelCount', 'Personnel Count') }
                     ]
@@ -307,7 +323,7 @@
                     ajax: { url: resgrid.absoluteBaseUrl + '/User/Units/GetUnitsForCallGrid?callLat=' + $("#Latitude").val() + '&callLong=' + $("#Longitude").val(), dataSrc: '' },
                     paging: false,
                     columns: [
-                        { data: 'UnitId', title: '', orderable: false, searchable: false, render: function(data) { return '<input type="checkbox" id="dispatchUnit_'+data+'" name="dispatchUnit_'+data+'" />'; } },
+                        { data: 'UnitId', title: '', orderable: false, searchable: false, render: function(data) { return dispatchCheckbox('dispatchUnit_', postedUnits, data); } },
                         { data: 'Name', title: getText('name', 'Name'), render: typeIconNameCell },
                         { data: 'Eta', title: getText('eta', 'ETA') },
                         { data: 'Type', title: getText('type', 'Type'), render: resgrid.textCell },
@@ -322,7 +338,7 @@
                     ajax: { url: resgrid.absoluteBaseUrl + '/User/Personnel/GetRolesForCallGrid', dataSrc: '' },
                     paging: false,
                     columns: [
-                        { data: 'RoleId', title: '', orderable: false, searchable: false, render: function(data) { return '<input type="checkbox" id="dispatchRole_'+data+'" name="dispatchRole_'+data+'" />'; } },
+                        { data: 'RoleId', title: '', orderable: false, searchable: false, render: function(data) { return dispatchCheckbox('dispatchRole_', postedRoles, data); } },
                         { data: 'Name', title: getText('name', 'Name'), render: resgrid.textCell },
                         { data: 'Count', title: getText('personnelCount', 'Personnel Count') }
                     ]

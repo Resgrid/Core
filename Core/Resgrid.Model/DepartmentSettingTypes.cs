@@ -363,5 +363,13 @@
 		/// through <c>IStepUpPolicyService.GetRulesAsync</c>; never cached, so a tightening applies at once.
 		/// </summary>
 		StepUpPolicy = 153,
+
+		/// <summary>
+		/// ProtoBuf <see cref="EmailCallUnitDispatchConfig"/>, Department → Call Settings (email-call-unit-dispatch-plan.md): whether a call
+		/// created from a dispatch email (department address, group address, mailbox importer) that has no unit after its format and run
+		/// cards also pages units — all the address covers, or chosen ones — skipping units out of service or on another call. Missing or
+		/// unreadable = Off (today). Read through <c>IDepartmentSettingsService.GetEmailCallUnitDispatchConfigAsync</c>.
+		/// </summary>
+		EmailCallUnitDispatch = 154,
 	}
 }

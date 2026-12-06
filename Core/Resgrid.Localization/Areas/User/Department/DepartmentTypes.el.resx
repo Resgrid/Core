@@ -252,17 +252,11 @@
   <data name="PriorityNameText" xml:space="preserve">
     <value>Όνομα της Προτεραιότητας</value>
   </data>
-  <data name="PriorityPersonnelLabel" xml:space="preserve">
-    <value>Αποστολή σε Προσωπικό</value>
-  </data>
   <data name="PrioritySortLabel" xml:space="preserve">
     <value>Σειρά Ταξινόμησης</value>
   </data>
   <data name="PrioritySoundLabel" xml:space="preserve">
     <value>Ήχος Ειδοποίησης</value>
-  </data>
-  <data name="PriorityUnitsLabel" xml:space="preserve">
-    <value>Αποστολή σε Μονάδες</value>
   </data>
   <data name="UnitTypeActionsLabel" xml:space="preserve">
     <value>Ενέργειες (Προσαρμοσμένες Καταστάσεις Μονάδας)</value>

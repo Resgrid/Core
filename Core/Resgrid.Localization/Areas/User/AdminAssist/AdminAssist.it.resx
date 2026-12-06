@@ -10844,4 +10844,10 @@
   <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
     <value>Chi può inserire i conteggi manuali nella pagina Conteggio persone. Senza impostazione, gli amministratori del dipartimento e dei gruppi, ciascuno solo per le aree della propria stazione o sede. Aree, capienze e chiavi API restano di competenza degli amministratori del dipartimento.</value>
   </data>
+  <data name="Setting.EmailCallUnitDispatch" xml:space="preserve">
+    <value>Inviare le unità sulle chiamate via e-mail</value>
+  </data>
+  <data name="SettingHelp.EmailCallUnitDispatch" xml:space="preserve">
+    <value>Quando una chiamata creata da un'e-mail di invio non ha unità, vengono inviate anche tutte le unità o quelle selezionate perché l'app Unit dia l'allarme. Le unità fuori servizio o impegnate in un'altra chiamata vengono saltate; l'indirizzo di invio di un gruppo aggiunge solo le sue unità.</value>
+  </data>
 </root>

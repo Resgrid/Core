@@ -2698,4 +2698,28 @@
   <data name="OrgType.lifeguard" xml:space="preserve">
     <value>Ναυαγοσωστική κάλυψη και ασφάλεια στο νερό</value>
   </data>
+  <data name="EmailCallUnitDispatch" xml:space="preserve">
+    <value>Αποστολή μονάδων σε κλήσεις από email</value>
+  </data>
+  <data name="EmailCallUnitDispatchHelp" xml:space="preserve">
+    <value>Όταν μια κλήση που δημιουργήθηκε από email αποστολής δεν έχει μονάδες (το email δεν αναφέρει καμία και καμία κάρτα επέμβασης δεν επέλεξε), αποστέλλονται επίσης μονάδες ώστε η εφαρμογή Unit να ειδοποιήσει. Οι μονάδες εκτός υπηρεσίας ή σε άλλη κλήση παραλείπονται, και κάθε μονάδα παίρνει την κατάσταση αποστολής του οργανισμού. Η διεύθυνση αποστολής μιας ομάδας προσθέτει μόνο τις μονάδες αυτής της ομάδας. Οι κλήσεις που κρατούνται σε αναμονή για συντονιστή δεν αλλάζουν.</value>
+  </data>
+  <data name="EmailCallUnitDispatchOff" xml:space="preserve">
+    <value>Ανενεργό (μόνο οι μονάδες που αναφέρει το email)</value>
+  </data>
+  <data name="EmailCallUnitDispatchAll" xml:space="preserve">
+    <value>Όλες οι μονάδες</value>
+  </data>
+  <data name="EmailCallUnitDispatchSelected" xml:space="preserve">
+    <value>Επιλεγμένες μονάδες</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnits" xml:space="preserve">
+    <value>Μονάδες για αποστολή</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnitsHelp" xml:space="preserve">
+    <value>Προστίθενται μόνο αυτές οι μονάδες, για παράδειγμα τα οχήματα με συσκευή που έχει την εφαρμογή Unit.</value>
+  </data>
+  <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
+    <value>Επιλέξτε τουλάχιστον μία μονάδα ή άλλη επιλογή για «Αποστολή μονάδων σε κλήσεις από email».</value>
+  </data>
 </root>

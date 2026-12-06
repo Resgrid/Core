@@ -89,6 +89,38 @@
                                 </p>
                             </div>
                         </div>
+                        @* Setting 154 (email-call-unit-dispatch-plan.md): email calls with no unit also page units, so the Unit app alerts. *@
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label" for="EmailCallUnitDispatchMode">@localizer["EmailCallUnitDispatch"]</label>
+                            <div class="col-sm-10">
+                                <select class="form-control" style="max-width: 360px;" asp-for="EmailCallUnitDispatchMode">
+                                    <option value="@((int)EmailCallUnitDispatchModes.Off)">@localizer["EmailCallUnitDispatchOff"]</option>
+                                    <option value="@((int)EmailCallUnitDispatchModes.AllUnits)">@localizer["EmailCallUnitDispatchAll"]</option>
+                                    <option value="@((int)EmailCallUnitDispatchModes.SelectedUnits)">@localizer["EmailCallUnitDispatchSelected"]</option>
+                                </select>
+                                <span class="help-block m-b-none">@localizer["EmailCallUnitDispatchHelp"]</span>
+                            </div>
+                        </div>
+                        <div class="form-group" id="email-call-unit-dispatch-units" style="@(Model.EmailCallUnitDispatchMode == (int)EmailCallUnitDispatchModes.SelectedUnits ? "" : "display: none;")">
+                            <label class="col-sm-2 control-label" for="EmailCallUnitDispatchUnitIds">@localizer["EmailCallUnitDispatchUnits"]</label>
+                            <div class="col-sm-10">
+                                <select id="EmailCallUnitDispatchUnitIds" name="EmailCallUnitDispatchUnitIds" multiple class="form-control" style="width: 100%;" data-placeholder="@localizer["EmailCallUnitDispatchUnits"]">
+                                    @foreach (var unit in Model.Units)
+                                    {
+                                        if (Model.EmailCallUnitDispatchUnitIds.Contains(unit.UnitId))
+                                        {
+                                            <option value="@unit.UnitId" selected="selected">@unit.Name</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@unit.UnitId">@unit.Name</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="EmailCallUnitDispatchUnitIds" class="text-danger"></span>
+                                <span class="help-block m-b-none">@localizer["EmailCallUnitDispatchUnitsHelp"]</span>
+                            </div>
+                        </div>
 
                         <div class="hr-line-dashed"></div>
                         <h3>@localizer["CallNumberingHeader"]</h3>

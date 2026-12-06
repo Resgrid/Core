@@ -27,6 +27,7 @@ namespace Resgrid.Tests.Providers
 		private Mock<INovuProvider> _novu;
 		private Mock<IDepartmentsService> _departments;
 		private Mock<IUserProfileService> _profiles;
+		private Mock<ICacheProvider> _cache;
 		private DispatcherDeskPushProvider _provider;
 
 		[SetUp]
@@ -49,7 +50,10 @@ namespace Resgrid.Tests.Providers
 			_profiles.Setup(p => p.GetProfileByUserIdAsync(UserId, It.IsAny<bool>()))
 				.ReturnsAsync(new UserProfile { UserId = UserId, FirstName = "Dana", LastName = "Desk", MembershipEmail = "dana@example.com" });
 
-			_provider = new DispatcherDeskPushProvider(_novu.Object, _departments.Object, _profiles.Object);
+			_cache = new Mock<ICacheProvider>();
+			_cache.Setup(c => c.SetStringAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<TimeSpan>())).ReturnsAsync(true);
+
+			_provider = new DispatcherDeskPushProvider(_novu.Object, _departments.Object, _profiles.Object, _cache.Object);
 		}
 
 		[Test]
@@ -102,6 +106,35 @@ namespace Resgrid.Tests.Providers
 			_novu.Setup(n => n.UpdateDispatchUserSubscriberFcm(UserId, Code, Token)).ReturnsAsync(false);
 
 			(await _provider.RegisterDeviceAsync(DepartmentId, UserId, (int)Platforms.Android, Token)).Should().BeFalse();
+			_cache.Verify(c => c.SetStringAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<TimeSpan>()), Times.Never);
+		}
+
+		// Messages, chat and dispatcher notices reach the Dispatch app only for a marked user; a "no Dispatch app" marker cached
+		// before this registration would otherwise keep them from the device for up to an hour.
+		[TestCase(Platforms.iOS)]
+		[TestCase(Platforms.Android)]
+		[TestCase(Platforms.Web)]
+		public async Task A_registration_marks_the_user_as_running_the_dispatch_app(Platforms platform)
+		{
+			(await _provider.RegisterDeviceAsync(DepartmentId, UserId, (int)platform, Token)).Should().BeTrue();
+
+			_cache.Verify(c => c.SetStringAsync(DispatchAppUserMarker.CacheKey(Code, UserId), DispatchAppUserMarker.Present,
+				DispatchAppUserMarker.PresentLength), Times.Once);
+		}
+
+		[Test]
+		public void The_registration_marker_is_the_one_push_service_reads()
+		{
+			DispatchAppUserMarker.CacheKey(Code, UserId).Should().Be(Resgrid.Services.PushService.DispatchAppCacheKey(Code, UserId));
+			DispatchAppUserMarker.PresentLength.Should().Be(Resgrid.Services.PushService.DispatchAppMarkerLength);
+		}
+
+		[Test]
+		public async Task A_registration_stands_when_the_marker_cannot_be_written()
+		{
+			_cache.Setup(c => c.SetStringAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<TimeSpan>())).ThrowsAsync(new InvalidOperationException("cache down"));
+
+			(await _provider.RegisterDeviceAsync(DepartmentId, UserId, (int)Platforms.Android, Token)).Should().BeTrue();
 		}
 
 		[TestCase(0)]

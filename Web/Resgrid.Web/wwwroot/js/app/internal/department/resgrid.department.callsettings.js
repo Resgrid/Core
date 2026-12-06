@@ -30,6 +30,15 @@ var resgrid;
                     // Highlight currently selected
                     $list.find('input[type=radio]:checked').closest('.list-group-item').addClass('active');
                 });
+
+                // Email calls page units (setting 154): the unit picker only matters for "Selected units" (mode 2).
+                var $unitPicker = $('#EmailCallUnitDispatchUnitIds');
+                if ($unitPicker.length && $.fn.select2) {
+                    $unitPicker.select2({ width: '100%' });
+                }
+                $('#EmailCallUnitDispatchMode').on('change', function () {
+                    $('#email-call-unit-dispatch-units').toggle($(this).val() === '2');
+                });
             });
         })(callsettings = department.callsettings || (department.callsettings = {}));
     })(department = resgrid.department || (resgrid.department = {}));

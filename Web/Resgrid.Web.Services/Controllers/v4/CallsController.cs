@@ -309,6 +309,43 @@ namespace Resgrid.Web.Services.Controllers.v4
 				statusCode: write.Reason == "broker_unavailable" ? StatusCodes.Status503ServiceUnavailable : StatusCodes.Status403Forbidden);
 
 		/// <summary>
+		/// A protected write that failed AFTER the call row was inserted. The call exists, so the answer must not say nothing was saved (a
+		/// caller would send it again as a second call): it names the saved call, and a retry with the same Idempotency-Key finishes it.
+		/// </summary>
+		private ObjectResult ProtectedWriteAfterSaveProblem(ProtectedWriteResult write, int callId) =>
+			SavedCallUnfinishedProblem(callId, write.Reason,
+				write.Reason == "broker_unavailable"
+					? "Protected storage is temporarily unavailable; the call was saved but could not be finished."
+					: "Recent multi-factor verification is required to finish protecting the saved call.",
+				write.Reason == "broker_unavailable" ? StatusCodes.Status503ServiceUnavailable : StatusCodes.Status403Forbidden);
+
+		/// <summary>
+		/// The call was saved but a step after its insert did not finish. Names the saved call (detail and a <c>callId</c> extension) so
+		/// nobody sends it again as a new call: the same request with the same Idempotency-Key resumes it and runs only what is left.
+		/// </summary>
+		private ObjectResult SavedCallUnfinishedProblem(int callId, string type, string title, int statusCode, string reason = null)
+		{
+			var problem = Problem(type: type, title: title, statusCode: statusCode,
+				detail: (string.IsNullOrWhiteSpace(reason) ? "" : reason.TrimEnd('.') + ". ") +
+					$"Call {callId.ToString(CultureInfo.InvariantCulture)} was saved. Send the same request again with the same Idempotency-Key to finish it; do not send it as a new call.");
+
+			if (problem.Value is ProblemDetails details)
+				details.Extensions["callId"] = callId;
+
+			if (statusCode == StatusCodes.Status503ServiceUnavailable)
+				SetRetryAfter();
+
+			return problem;
+		}
+
+		/// <summary>A few seconds: long enough for a receipt store or broker blip to pass, short enough that a waiting client is not held up.</summary>
+		private void SetRetryAfter()
+		{
+			if (HttpContext?.Response != null)
+				HttpContext.Response.Headers["Retry-After"] = "5";
+		}
+
+		/// <summary>
 		/// The people, of those given, whose position the caller may see (Security &gt; See Personnel Locations, the
 		/// location matrix the map uses). A department system key sees all of them.
 		/// </summary>
@@ -1149,6 +1186,21 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (!ModelState.IsValid)
 				return BadRequest();
 
+			// A retry of a request that already saved and finished its call gets that call back before anything is checked again: the
+			// department's field policy, custom fields or contacts may have changed since, and refusing the retry would not undo the
+			// save (the client would then send it as a new call).
+			var idempotencyKey = ResolveIdempotencyKey(Request, newCallInput.IdempotencyKey);
+			var earlier = await _inboundEmailReceiptsService.FindSavedApiRequestAsync(InboundEmailKinds.ApiCall, effectiveDepartmentId,
+				idempotencyKey, cancellationToken);
+			if (earlier?.State == (int)InboundEmailReceiptStates.Completed)
+				return SavedCallResult(result, earlier.EntityId.Value);
+
+			// One that saved its call and stopped part way is resumed after the claim below. Its call exists, so the department's
+			// settings are not held against it again: a field policy, custom field, POI, linked call or contact changed since the
+			// save does not refuse it (a 400 tells the relay to give up on an email whose call is already out). The input is still
+			// read for the steps it owes; the custom-field step checks its values against the definition active when it runs.
+			var resumable = earlier?.State == (int)InboundEmailReceiptStates.Saved;
+
 			var department = await _departmentsService.GetDepartmentByIdAsync(effectiveDepartmentId);
 
 			if (department == null)
@@ -1160,7 +1212,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var units = await _unitsService.GetUnitsForDepartmentAsync(effectiveDepartmentId);
 			var destinationPoi = await GetValidatedDestinationPoiAsync(newCallInput.DestinationPoiId, effectiveDepartmentId);
 
-			if (newCallInput.DestinationPoiId.HasValue && newCallInput.DestinationPoiId.Value > 0 && destinationPoi == null)
+			if (!resumable && newCallInput.DestinationPoiId.HasValue && newCallInput.DestinationPoiId.Value > 0 && destinationPoi == null)
 				return BadRequest();
 
 			// Call start/destination locations and route (M0322): a location POI of another department or a route the call cannot
@@ -1169,7 +1221,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (newCallInput.LocationPoiId.HasValue && newCallInput.LocationPoiId.Value > 0)
 			{
 				locationPoi = await _callRoutesService.GetLocationPoiAsync(effectiveDepartmentId, newCallInput.LocationPoiId.Value);
-				if (locationPoi == null)
+				if (!resumable && locationPoi == null)
 					return BadRequest("LocationPoiId is not a POI in this department.");
 			}
 
@@ -1195,12 +1247,22 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (!string.IsNullOrWhiteSpace(newCallInput.LinkedCallId))
 			{
 				if (!int.TryParse(newCallInput.LinkedCallId, NumberStyles.Integer, CultureInfo.InvariantCulture, out int linkedCallId))
-					return BadRequest("LinkedCallId is not a call id.");
+				{
+					if (!resumable)
+						return BadRequest("LinkedCallId is not a call id.");
+				}
+				else
+				{
+					linkedCall = await _callsService.GetCallByIdAsync(linkedCallId);
 
-				linkedCall = await _callsService.GetCallByIdAsync(linkedCallId);
+					if (linkedCall == null || linkedCall.DepartmentId != effectiveDepartmentId)
+					{
+						if (!resumable)
+							return BadRequest("LinkedCallId is not a call in this department.");
 
-				if (linkedCall == null || linkedCall.DepartmentId != effectiveDepartmentId)
-					return BadRequest("LinkedCallId is not a call in this department.");
+						linkedCall = null;
+					}
+				}
 			}
 
 			// The server decides which of the sent protocols go on the call (D15, D19): this department's, enabled, matched by a
@@ -1259,7 +1321,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var fieldViolations = NewCallFieldPolicyValidator.Validate(fieldPolicy, fieldValues);
 
-			if (fieldViolations.Count > 0)
+			if (!resumable && fieldViolations.Count > 0)
 				return BadRequest(NewCallFieldPolicyValidator.DescribeViolations(fieldViolations));
 
 			var subjectIdentifierErrors = CallSubjectIdentifiers.Validate(newCallInput.SubjectIdentifiers);
@@ -1269,8 +1331,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			// Custom field values are checked before anything is saved, so a call missing one the department requires is
 			// refused rather than created with all its values dropped afterwards. A client that sends none (older builds,
 			// the field apps, integrations) has no custom fields to fill in and is not held to them, as with the policy.
+			// A resumed request is not refused here: its call is saved, and the custom-field step answers for its values.
 			var callUdfValues = ToCallUdfValues(newCallInput.UdfValues);
-			if (newCallInput.UdfValues != null)
+			if (!resumable && newCallInput.UdfValues != null)
 			{
 				var customFieldProblem = await ValidateCallCustomFieldsAsync(effectiveDepartmentId, callUdfValues,
 					IsSystemApiKeyRequest || ClaimsAuthorizationHelper.IsUserDepartmentAdmin());
@@ -1521,20 +1584,33 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			// Contacts plan Phase A (A5): API-created calls can link department contacts.
 			var contactLinks = await BuildCallContactLinksAsync(effectiveDepartmentId, newCallInput.ContactId, newCallInput.AdditionalContactIds);
-			if (contactLinks == null)
+			if (contactLinks == null && !resumable)
 				return BadRequest("One or more contacts do not belong to this department.");
-			if (contactLinks.Any())
+			if (contactLinks != null && contactLinks.Any())
 				call.Contacts = contactLinks;
 
 			// Claimed only now, once the request is known to be valid, so a rejected request leaves nothing for its retry to trip on.
 			var receipt = await _inboundEmailReceiptsService.ClaimApiRequestAsync(InboundEmailKinds.ApiCall, effectiveDepartmentId,
-				ResolveIdempotencyKey(Request, newCallInput.IdempotencyKey), cancellationToken);
+				idempotencyKey, cancellationToken);
 
+			// A receipt store that cannot be read (receipt.StoreFailed) is NOT refused here, unlike SaveArchivedCall: this is a live call,
+			// and holding its page until the caller retries (the relay's mail server may wait minutes) is worse than the second call a
+			// retry during the outage could create (owner decision 2026-12-06, PR #598; the M0271 rule: a duplicate page is tolerable, a
+			// blocked dispatch is not). The call is saved untracked, as before receipts existed.
 			if (receipt.Outcome == InboundEmailClaimOutcomes.InProgress)
 				return StatusCode(StatusCodes.Status409Conflict);
 
 			if (receipt.Outcome == InboundEmailClaimOutcomes.AlreadyProcessed)
 				return receipt.EntityId.HasValue ? SavedCallResult(result, receipt.EntityId.Value) : StatusCode(StatusCodes.Status409Conflict);
+
+			// Read as a resume, but the receipt became a new request before the claim (purged in between): the settings checks above
+			// were skipped, so it is not saved as a new call. The retry is checked from the start. A receipt store failing at the claim
+			// is saved untracked as any other (fail open, above).
+			if (resumable && receipt.Outcome == InboundEmailClaimOutcomes.Process)
+			{
+				await _inboundEmailReceiptsService.ReleaseAsync(receipt);
+				return StatusCode(StatusCodes.Status409Conflict);
+			}
 
 			// A retry of a request whose call was saved before a later step failed finishes that call: only the steps the
 			// receipt still lists run again, so nobody gets a second Call Added event or page.
@@ -1571,9 +1647,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 				}
 				catch
 				{
-					// The call row commits before its dispatch rows: keep an id a failure left behind so the retry finishes it.
+					// The call row commits before its dispatch rows: keep an id a failure left behind so the retry finishes it, adding
+					// the dispatch rows the failure never wrote before anyone is paged.
 					if (call.CallId > 0)
-						await _inboundEmailReceiptsService.MarkSavedAsync(receipt, call.CallId, SaveCallSteps);
+						await _inboundEmailReceiptsService.MarkSavedAsync(receipt, call.CallId, SaveCallSteps | InboundEmailPendingSteps.DispatchRecords);
 
 					await _inboundEmailReceiptsService.ReleaseAsync(receipt);
 					throw;
@@ -1584,6 +1661,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			try
 			{
+				// The first attempt's call row committed and some of its dispatch rows did not: add the ones this request lists that the
+				// call is still missing (matched by person, group, role and unit) before the statuses and the page below, so the call
+				// records everyone it pages. The rows it has are left as they are.
+				if (resuming && receipt.Has(InboundEmailPendingSteps.DispatchRecords))
+				{
+					if (AddMissingDispatchRecords(savedCall, call))
+						savedCall = await _callsService.SaveCallAsync(savedCall, cancellationToken);
+
+					await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.DispatchRecords);
+				}
+
 				// One step for both records, so a retry of a finished request writes neither again.
 				if (Pending(InboundEmailPendingSteps.RunCardActivation) && recommendationResult != null)
 				{
@@ -1615,7 +1703,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				{
 					Logging.LogError($"ADP protected write failed AFTER insert for call {savedCall.CallId} in department {effectiveDepartmentId} ({protectedWrite.Reason}); transient plaintext row pending re-encryption.");
 					await _inboundEmailReceiptsService.ReleaseAsync(receipt);
-					return ProtectedWriteProblem(protectedWrite);
+					return ProtectedWriteAfterSaveProblem(protectedWrite, savedCall.CallId);
 				}
 				if (protectedWrite.IsProtected)
 					savedCall = await _callsService.SaveCallAsync(savedCall, cancellationToken);
@@ -1624,6 +1712,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				//OutboundEventProvider..Handle(new CallAddedEvent() { DepartmentId = DepartmentId, Call = savedCall });
 				// A pending call is not live yet: "added" (incident chat channel, Call Added workflows, the field apps'
 				// lists) waits until it is dispatched. The update still refreshes dispatcher screens.
+				// Sent, THEN checked off (SaveArchivedCall checks off first): on a live call a lost Call Added (workflows, incident chat
+				// channel) is worse than a second one, so a receipt that cannot record the step does not hold the call or its page up. A
+				// retry after a later failure may then send it again (owner decision 2026-12-06, PR #598).
 				if (Pending(InboundEmailPendingSteps.CallAddedEvent))
 				{
 					if (isPending)
@@ -1650,12 +1741,26 @@ namespace Resgrid.Web.Services.Controllers.v4
 					await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.CallBroadcast);
 				}
 
-				// Save UDF field values if supplied (checked above, before the call was saved)
+				// Save UDF field values if supplied (checked above, before the call was saved). The save checks them again against the
+				// definition active now: one an administrator published in between can refuse them, and then nothing was written. Refused
+				// values leave their step pending: the claim goes back and the answer names the saved call, so a retry with the same key
+				// and corrected values finishes it instead of adding a second call. The call itself is saved and paged by then.
 				if (Pending(InboundEmailPendingSteps.CustomFieldValues) && callUdfValues.Any())
 				{
 					bool isDeptAdmin = IsSystemApiKeyRequest || ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
-					await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(effectiveDepartmentId, (int)UdfEntityType.Call, savedCall.CallId.ToString(),
-						callUdfValues, UserId, isDeptAdmin, IsCallerGroupAdmin(), cancellationToken);
+					var customFieldErrors = await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(effectiveDepartmentId, (int)UdfEntityType.Call,
+						savedCall.CallId.ToString(), callUdfValues, UserId, isDeptAdmin, IsCallerGroupAdmin(), cancellationToken);
+
+					if (customFieldErrors != null && customFieldErrors.Count > 0)
+					{
+						await _inboundEmailReceiptsService.ReleaseAsync(receipt);
+						return SavedCallUnfinishedProblem(savedCall.CallId, "custom_fields_refused",
+							"The call was saved, but its custom field values were refused.", StatusCodes.Status409Conflict,
+							"The department's custom fields changed while the call was saved: " +
+								string.Join(" ", customFieldErrors.SelectMany(x => x.Value ?? new List<string>()).Where(x => !string.IsNullOrWhiteSpace(x))));
+					}
+
+					await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.CustomFieldValues);
 				}
 
 				await _inboundEmailReceiptsService.MarkCompletedAsync(receipt);
@@ -1757,6 +1862,19 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (input == null || !ModelState.IsValid)
 				return BadRequest();
 
+			// A retry of a request that already saved its archived call gets that call back before anything is checked again: the
+			// department's field policy or custom fields may have changed since, and refusing the retry would not undo the save.
+			var idempotencyKey = ResolveIdempotencyKey(Request, input.IdempotencyKey);
+			var earlier = await _inboundEmailReceiptsService.FindSavedApiRequestAsync(InboundEmailKinds.ApiArchivedCall, departmentId,
+				idempotencyKey, cancellationToken);
+			if (earlier?.State == (int)InboundEmailReceiptStates.Completed)
+				return SavedArchivedCallResult(result, earlier.EntityId.Value);
+
+			// One that saved its call and stopped part way is resumed after the claim below, as on SaveCall: the department's
+			// settings (field policy, custom fields, POIs, linked call, contacts) are not held against it again. The request's own
+			// shape (state, times, subject identifiers) still is: it has not changed since the save.
+			var resumable = earlier?.State == (int)InboundEmailReceiptStates.Saved;
+
 			// Only a closing state: an archived call is over, so 0 (Active) would put it in front of the crews and 8 (Pending)
 			// in the dispatch queue.
 			if (input.State < (int)CallStates.Closed || input.State > (int)CallStates.FalseAlarm)
@@ -1794,7 +1912,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var destinationPoi = await GetValidatedDestinationPoiAsync(input.DestinationPoiId, departmentId);
 
-			if (input.DestinationPoiId.HasValue && input.DestinationPoiId.Value > 0 && destinationPoi == null)
+			if (!resumable && input.DestinationPoiId.HasValue && input.DestinationPoiId.Value > 0 && destinationPoi == null)
 				return BadRequest("DestinationPoiId is not a destination in this department.");
 
 			// As on SaveCall (M0322): a location POI of another department is refused, like an unknown destination POI.
@@ -1802,7 +1920,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (input.LocationPoiId.HasValue && input.LocationPoiId.Value > 0)
 			{
 				locationPoi = await _callRoutesService.GetLocationPoiAsync(departmentId, input.LocationPoiId.Value);
-				if (locationPoi == null)
+				if (!resumable && locationPoi == null)
 					return BadRequest("LocationPoiId is not a POI in this department.");
 			}
 
@@ -1814,12 +1932,22 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (!string.IsNullOrWhiteSpace(input.LinkedCallId))
 			{
 				if (!int.TryParse(input.LinkedCallId, NumberStyles.Integer, CultureInfo.InvariantCulture, out int linkedCallId))
-					return BadRequest("LinkedCallId is not a call id.");
+				{
+					if (!resumable)
+						return BadRequest("LinkedCallId is not a call id.");
+				}
+				else
+				{
+					linkedCall = await _callsService.GetCallByIdAsync(linkedCallId);
 
-				linkedCall = await _callsService.GetCallByIdAsync(linkedCallId);
+					if (linkedCall == null || linkedCall.DepartmentId != departmentId)
+					{
+						if (!resumable)
+							return BadRequest("LinkedCallId is not a call in this department.");
 
-				if (linkedCall == null || linkedCall.DepartmentId != departmentId)
-					return BadRequest("LinkedCallId is not a call in this department.");
+						linkedCall = null;
+					}
+				}
 			}
 
 			// The server decides which of the sent protocols go on the call, as on SaveCall and the web form: this department's,
@@ -1866,16 +1994,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var fieldViolations = NewCallFieldPolicyValidator.Validate(fieldPolicy, fieldValues);
 
-			if (fieldViolations.Count > 0)
+			if (!resumable && fieldViolations.Count > 0)
 				return BadRequest(NewCallFieldPolicyValidator.DescribeViolations(fieldViolations));
 
 			var subjectIdentifierErrors = CallSubjectIdentifiers.Validate(input.SubjectIdentifiers);
 			if (subjectIdentifierErrors.Count > 0)
 				return BadRequest(string.Join("; ", subjectIdentifierErrors));
 
-			// As on SaveCall: custom field values are checked before anything is saved, and only when the client sends them.
+			// As on SaveCall: custom field values are checked before anything is saved, and only when the client sends them
+			// (and not on a resume, whose custom-field step answers for its values).
 			var callUdfValues = ToCallUdfValues(input.UdfValues);
-			if (input.UdfValues != null)
+			if (!resumable && input.UdfValues != null)
 			{
 				var customFieldProblem = await ValidateCallCustomFieldsAsync(departmentId, callUdfValues,
 					IsSystemApiKeyRequest || ClaimsAuthorizationHelper.IsUserDepartmentAdmin());
@@ -2003,15 +2132,24 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return ProtectedWriteProblem(writePreflight);
 
 			var contactLinks = await BuildCallContactLinksAsync(departmentId, input.ContactId, input.AdditionalContactIds);
-			if (contactLinks == null)
+			if (contactLinks == null && !resumable)
 				return BadRequest("One or more contacts do not belong to this department.");
-			if (contactLinks.Any())
+			if (contactLinks != null && contactLinks.Any())
 				call.Contacts = contactLinks;
 
 			// As on SaveCall: claimed only now, once the request is known to be valid, so a rejected request leaves nothing for
 			// its retry to trip on. A repeat returns the first call instead of adding a second one.
 			var receipt = await _inboundEmailReceiptsService.ClaimApiRequestAsync(InboundEmailKinds.ApiArchivedCall, departmentId,
-				ResolveIdempotencyKey(Request, input.IdempotencyKey), cancellationToken);
+				idempotencyKey, cancellationToken);
+
+			// A key was sent but the receipt store could not be read: this may be the retry of a call already saved, so nothing is
+			// saved now and the caller is asked to send it again (the email intake fails open here; an archived call is not urgent).
+			if (receipt.StoreFailed)
+			{
+				SetRetryAfter();
+				return Problem(type: "receipt_store_unavailable", statusCode: StatusCodes.Status503ServiceUnavailable,
+					title: "The request could not be checked against earlier attempts; nothing was saved. Send it again shortly with the same Idempotency-Key.");
+			}
 
 			if (receipt.Outcome == InboundEmailClaimOutcomes.InProgress)
 				return StatusCode(StatusCodes.Status409Conflict);
@@ -2019,10 +2157,21 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (receipt.Outcome == InboundEmailClaimOutcomes.AlreadyProcessed)
 				return receipt.EntityId.HasValue ? SavedArchivedCallResult(result, receipt.EntityId.Value) : StatusCode(StatusCodes.Status409Conflict);
 
+			// Read as a resume, but the receipt is no longer one (purged in between): the settings checks above were skipped, so it
+			// is not saved as a new call. The retry is checked from the start.
+			if (resumable && receipt.Outcome != InboundEmailClaimOutcomes.Resume)
+			{
+				await _inboundEmailReceiptsService.ReleaseAsync(receipt);
+				return StatusCode(StatusCodes.Status409Conflict);
+			}
+
 			// A retry of a request whose call was saved before a later step failed finishes that call: only the steps the
 			// receipt still lists run again, so nobody gets a second Call Added event.
 			var resuming = receipt.Outcome == InboundEmailClaimOutcomes.Resume;
 			bool Pending(InboundEmailPendingSteps step) => !resuming || receipt.Has(step);
+
+			// Whether a retry can resume this call: a resumed receipt is saved already; a new one is once MarkSavedAsync records it.
+			var receiptSaved = resuming;
 
 			Call savedCall;
 			if (resuming)
@@ -2046,19 +2195,30 @@ namespace Resgrid.Web.Services.Controllers.v4
 				}
 				catch
 				{
-					// The call row commits before its dispatch rows: keep an id a failure left behind so the retry finishes it.
+					// The call row commits before its dispatch rows: keep an id a failure left behind so the retry finishes it, adding
+					// the dispatch record rows the failure never wrote.
 					if (call.CallId > 0)
-						await _inboundEmailReceiptsService.MarkSavedAsync(receipt, call.CallId, SaveArchivedCallSteps);
+						await _inboundEmailReceiptsService.MarkSavedAsync(receipt, call.CallId, SaveArchivedCallSteps | InboundEmailPendingSteps.DispatchRecords);
 
 					await _inboundEmailReceiptsService.ReleaseAsync(receipt);
 					throw;
 				}
 
-				await _inboundEmailReceiptsService.MarkSavedAsync(receipt, savedCall.CallId, SaveArchivedCallSteps);
+				receiptSaved = await _inboundEmailReceiptsService.MarkSavedAsync(receipt, savedCall.CallId, SaveArchivedCallSteps);
 			}
 
 			try
 			{
+				// The first attempt's call row committed and some of its dispatch record rows did not: add the ones this request lists
+				// that the call is still missing (matched by person, group, role and unit), as a record only. Nobody is paged.
+				if (resuming && receipt.Has(InboundEmailPendingSteps.DispatchRecords))
+				{
+					if (AddMissingDispatchRecords(savedCall, call))
+						savedCall = await _callsService.SaveCallAsync(savedCall, cancellationToken);
+
+					await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.DispatchRecords);
+				}
+
 				// ADP two-phase write (plan 19.2), as on SaveCall: the identity pk is an AAD component, so the cataloged fields
 				// (the closing notes among them) are enveloped after the insert assigned it, then the enveloped row is persisted.
 				// Already-enveloped fields are skipped, so a retry finishing the call runs it again safely.
@@ -2068,31 +2228,55 @@ namespace Resgrid.Web.Services.Controllers.v4
 				{
 					Logging.LogError($"ADP protected write failed AFTER insert for archived call {savedCall.CallId} in department {departmentId} ({protectedWrite.Reason}); transient plaintext row pending re-encryption.");
 					await _inboundEmailReceiptsService.ReleaseAsync(receipt);
-					return ProtectedWriteProblem(protectedWrite);
+					return ProtectedWriteAfterSaveProblem(protectedWrite, savedCall.CallId);
 				}
 				if (protectedWrite.IsProtected)
 					savedCall = await _callsService.SaveCallAsync(savedCall, cancellationToken);
 
-				// Call Added still goes out, as on the web form.
+				// Call Added still goes out, as on the web form. Checked off BEFORE it is sent: once it has gone, no retry may send it
+				// again, and a step already recorded cannot be. A saved receipt that cannot record it (the store failing) gives the claim
+				// back and asks for the retry, which resumes and sends it once. A request with no key, or whose receipt never reached
+				// Saved, has nothing a retry could resume, so it sends at once.
 				if (Pending(InboundEmailPendingSteps.CallAddedEvent))
 				{
+					if (receiptSaved && !await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.CallAddedEvent))
+					{
+						await _inboundEmailReceiptsService.ReleaseAsync(receipt);
+						return SavedCallUnfinishedProblem(savedCall.CallId, "receipt_store_unavailable",
+							"The call was saved but could not be finished.", StatusCodes.Status503ServiceUnavailable);
+					}
+
 					_eventAggregator.SendMessage<CallAddedEvent>(new CallAddedEvent() { DepartmentId = departmentId, Call = savedCall });
-					await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.CallAddedEvent);
 				}
 
-				// Save UDF field values if supplied (checked above, before the call was saved)
+				// Save UDF field values if supplied (checked above, before the call was saved). The save checks them again against the
+				// definition active now: one an administrator published in between can refuse them, and then nothing was written.
+				Dictionary<string, List<string>> customFieldErrors = null;
 				if (Pending(InboundEmailPendingSteps.CustomFieldValues) && callUdfValues.Any())
 				{
 					bool isDeptAdmin = IsSystemApiKeyRequest || ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
-					await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(departmentId, (int)UdfEntityType.Call, savedCall.CallId.ToString(),
+					customFieldErrors = await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(departmentId, (int)UdfEntityType.Call, savedCall.CallId.ToString(),
 						callUdfValues, UserId, isDeptAdmin, IsCallerGroupAdmin(), cancellationToken);
-					await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.CustomFieldValues);
+
+					if (customFieldErrors == null || customFieldErrors.Count == 0)
+						await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.CustomFieldValues);
 				}
 
 				// The numbering year the archived call falls in, which is a fiscal year when the department numbers by one.
 				// Renumbering is repeatable, so a retry finishing the call runs it again safely.
 				if (input.RecalculateCallNumbers)
 					await _callsService.RegenerateCallNumbersAsync(departmentId, savedCall.LoggedOn, cancellationToken);
+
+				// Refused custom fields leave their step pending: the claim goes back and the answer names the saved call, so a retry with
+				// the same key and corrected values finishes it instead of adding a second call.
+				if (customFieldErrors != null && customFieldErrors.Count > 0)
+				{
+					await _inboundEmailReceiptsService.ReleaseAsync(receipt);
+					return SavedCallUnfinishedProblem(savedCall.CallId, "custom_fields_refused",
+						"The call was saved, but its custom field values were refused.", StatusCodes.Status409Conflict,
+						"The department's custom fields changed while the call was saved: " +
+							string.Join(" ", customFieldErrors.SelectMany(x => x.Value ?? new List<string>()).Where(x => !string.IsNullOrWhiteSpace(x))));
+				}
 
 				await _inboundEmailReceiptsService.MarkCompletedAsync(receipt);
 			}
@@ -2114,6 +2298,58 @@ namespace Resgrid.Web.Services.Controllers.v4
 			ResponseHelper.PopulateV4ResponseData(result);
 
 			return Ok(result);
+		}
+
+		/// <summary>
+		/// Adds to <paramref name="saved"/> (its dispatch collections loaded) the dispatch record rows of <paramref name="requested"/> it
+		/// does not have yet, matched by person, group, role and unit; the rows it has are left as they are. The new rows are unsaved (id
+		/// 0), so saving the call inserts them. True when any was added.
+		/// </summary>
+		internal static bool AddMissingDispatchRecords(Call saved, Call requested)
+		{
+			var added = false;
+
+			saved.Dispatches ??= new List<CallDispatch>();
+			foreach (var dispatch in requested.Dispatches ?? Enumerable.Empty<CallDispatch>())
+			{
+				if (!saved.Dispatches.Any(x => string.Equals(x.UserId, dispatch.UserId, StringComparison.OrdinalIgnoreCase)))
+				{
+					saved.Dispatches.Add(dispatch);
+					added = true;
+				}
+			}
+
+			saved.GroupDispatches ??= new List<CallDispatchGroup>();
+			foreach (var dispatch in requested.GroupDispatches ?? Enumerable.Empty<CallDispatchGroup>())
+			{
+				if (!saved.GroupDispatches.Any(x => x.DepartmentGroupId == dispatch.DepartmentGroupId))
+				{
+					saved.GroupDispatches.Add(dispatch);
+					added = true;
+				}
+			}
+
+			saved.RoleDispatches ??= new List<CallDispatchRole>();
+			foreach (var dispatch in requested.RoleDispatches ?? Enumerable.Empty<CallDispatchRole>())
+			{
+				if (!saved.RoleDispatches.Any(x => x.RoleId == dispatch.RoleId))
+				{
+					saved.RoleDispatches.Add(dispatch);
+					added = true;
+				}
+			}
+
+			saved.UnitDispatches ??= new List<CallDispatchUnit>();
+			foreach (var dispatch in requested.UnitDispatches ?? Enumerable.Empty<CallDispatchUnit>())
+			{
+				if (!saved.UnitDispatches.Any(x => x.UnitId == dispatch.UnitId))
+				{
+					saved.UnitDispatches.Add(dispatch);
+					added = true;
+				}
+			}
+
+			return added;
 		}
 
 		/// <summary>
@@ -2819,8 +3055,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			_eventAggregator.SendMessage<CallUpdatedEvent>(new CallUpdatedEvent() { DepartmentId = DepartmentId, Call = call });
 
-			// Save UDF field values if supplied (checked above, before the call was saved)
-			if (callUdfValues.Any())
+			// Save UDF field values when the client sent the collection (checked above, before the call was saved). The collection is
+			// the full replacement of what the caller can see, so an empty one clears those values; leaving it out keeps them.
+			if (editCallInput.UdfValues != null)
 			{
 				bool isDeptAdmin = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
 				await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, call.CallId.ToString(),

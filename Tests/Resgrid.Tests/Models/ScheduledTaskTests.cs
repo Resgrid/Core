@@ -189,6 +189,28 @@ namespace Resgrid.Tests.Models
 			timeOfDay.Should().Be(TimeSpan.Zero);
 		}
 
+		// Digits of other scripts match .NET's \d but not Int32.Parse: these must read as unreadable, never throw (PR #598).
+		[TestCase("١:00")]
+		[TestCase("١٤:٣٠")]
+		[TestCase("１４:00")]
+		[TestCase("१०")]
+		[TestCase("١٤٣٠")]
+		[TestCase("٥ PM")]
+		public void TryParseTimeOfDay_rejects_non_ascii_digits_without_throwing(string value)
+		{
+			Action parse = () => ScheduledTask.TryParseTimeOfDay(value, out _);
+			parse.Should().NotThrow();
+
+			ScheduledTask.TryParseTimeOfDay(value, out var timeOfDay).Should().BeFalse();
+			timeOfDay.Should().Be(TimeSpan.Zero);
+		}
+
+		[Test]
+		public void NormalizeTime_keeps_a_non_ascii_digit_time_as_stored()
+		{
+			ScheduledTask.NormalizeTime("١:00").Should().Be("١:00");
+		}
+
 		private static ScheduledTask EveryDay(string time) => new ScheduledTask
 		{
 			ScheduledTaskId = 1, ScheduleType = (int)ScheduleTypes.Weekly, Time = time, Active = true,

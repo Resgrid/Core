@@ -84,7 +84,7 @@ namespace Resgrid.Services
 			catch (Exception ex)
 			{
 				Logging.LogException(ex, $"Inbound email receipt claim failed for provider message {messageId}; processing it unguarded.");
-				return InboundEmailReceiptClaim.Untracked;
+				return InboundEmailReceiptClaim.StoreUnavailable;
 			}
 		}
 
@@ -111,18 +111,49 @@ namespace Resgrid.Services
 			return scope + "sha256:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(idempotencyKey)));
 		}
 
-		public async Task MarkSavedAsync(InboundEmailReceiptClaim claim, int entityId, InboundEmailPendingSteps pendingSteps)
+		public async Task<InboundEmailReceipt> FindSavedApiRequestAsync(InboundEmailKinds kind, int departmentId, string idempotencyKey, CancellationToken cancellationToken = default)
 		{
-			if (claim == null || !claim.IsTracked || entityId <= 0)
-				return;
+			var key = idempotencyKey?.Trim();
+			if (string.IsNullOrEmpty(key) || departmentId <= 0)
+				return null;
 
 			try
 			{
-				await _inboundEmailReceiptsRepository.MarkSavedAsync(claim.ReceiptId, entityId, (int)pendingSteps, Now(), CancellationToken.None);
+				var receipt = await _inboundEmailReceiptsRepository.GetByProviderMessageIdAsync(ApiRequestKey(kind, departmentId, key), cancellationToken);
+				if (receipt == null || receipt.Kind != (int)kind || !receipt.EntityId.HasValue)
+					return null;
+
+				// Processing (no entity yet, or one in flight) is left to the claim.
+				if (receipt.State != (int)InboundEmailReceiptStates.Completed && receipt.State != (int)InboundEmailReceiptStates.Saved)
+					return null;
+
+				return receipt;
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				// The claim that follows reads the store again and decides; nothing is answered from a failed read.
+				Logging.LogException(ex, $"Inbound email receipt lookup failed for a {kind} request in department {departmentId}.");
+				return null;
+			}
+		}
+
+		public async Task<bool> MarkSavedAsync(InboundEmailReceiptClaim claim, int entityId, InboundEmailPendingSteps pendingSteps)
+		{
+			if (claim == null || !claim.IsTracked || entityId <= 0)
+				return false;
+
+			try
+			{
+				return await _inboundEmailReceiptsRepository.MarkSavedAsync(claim.ReceiptId, entityId, (int)pendingSteps, Now(), CancellationToken.None);
 			}
 			catch (Exception ex)
 			{
 				Logging.LogException(ex, $"Inbound email receipt {claim.ReceiptId} could not record saved entity {entityId}.");
+				return false;
 			}
 		}
 

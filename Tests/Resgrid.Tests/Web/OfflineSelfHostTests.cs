@@ -106,6 +106,63 @@ namespace Resgrid.Tests.Web
 			Controller().Register().Should().BeOfType<ViewResult>().Which.Model.Should().BeOfType<RegisterViewModel>();
 		}
 
+		// PR #598: with plan selection required and no Billing API, a self-hosted signup could never reach a paid plan, so the
+		// filter sent every User-area page to the plan picker for good. Without billing the filter stands aside (and Register
+		// provisions the free plan); with billing it still enforces the choice.
+		[TestCase("", false, TestName = "Plan selection required, no Billing API: the department is let through")]
+		[TestCase("https://billing.local", true, TestName = "Plan selection required, Billing API configured: no plan goes to the picker")]
+		public void Required_plan_selection_is_only_enforced_when_billing_can_take_the_payment(string billingApiBaseUrl, bool redirected)
+		{
+			var requirePlanSelection = SystemBehaviorConfig.RequirePlanSelectionDuringSignup;
+			try
+			{
+				SystemBehaviorConfig.RequirePlanSelectionDuringSignup = true;
+				SystemBehaviorConfig.AllowSignupWithoutBilling = true;
+				SystemBehaviorConfig.BillingApiBaseUrl = billingApiBaseUrl;
+				ApiConfig.BackendInternalApikey = "internal-key";
+
+				var subscriptions = new Moq.Mock<Resgrid.Model.Services.ISubscriptionsService>();
+				subscriptions.Setup(x => x.GetCurrentPaymentForDepartmentAsync(7, Moq.It.IsAny<bool>()))
+					.Returns(System.Threading.Tasks.Task.FromResult((Resgrid.Model.Payment)null));
+
+				var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+				Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(services, subscriptions.Object);
+
+				var httpContext = new DefaultHttpContext
+				{
+					User = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(
+						new[] { new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.PrimaryGroupSid, "7") }, "test")),
+					RequestServices = Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions.BuildServiceProvider(services)
+				};
+
+				var routeData = new Microsoft.AspNetCore.Routing.RouteData();
+				routeData.Values["area"] = "User";
+				routeData.Values["controller"] = "Home";
+				routeData.Values["action"] = "Dashboard";
+
+				var actionContext = new ActionContext(httpContext, routeData, new Microsoft.AspNetCore.Mvc.Abstractions.ActionDescriptor());
+				var filters = new List<Microsoft.AspNetCore.Mvc.Filters.IFilterMetadata>();
+				var executing = new Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext(actionContext, filters, new Dictionary<string, object>(), null);
+
+				var reachedAction = false;
+				new Resgrid.Web.Filters.RequireActivePlanFilter().OnActionExecutionAsync(executing, () =>
+				{
+					reachedAction = true;
+					return System.Threading.Tasks.Task.FromResult(new Microsoft.AspNetCore.Mvc.Filters.ActionExecutedContext(actionContext, filters, null));
+				}).GetAwaiter().GetResult();
+
+				reachedAction.Should().Be(!redirected);
+				if (redirected)
+					executing.Result.Should().BeOfType<RedirectToRouteResult>().Which.RouteValues["action"].Should().Be("SelectRegistrationPlan");
+				else
+					executing.Result.Should().BeNull();
+			}
+			finally
+			{
+				SystemBehaviorConfig.RequirePlanSelectionDuringSignup = requirePlanSelection;
+			}
+		}
+
 		[TestCase("https://app.resgrid.com", true)]
 		[TestCase("https://APP.resgrid.com/", true)]
 		[TestCase("https://app-eu-central.resgrid.com", true)]

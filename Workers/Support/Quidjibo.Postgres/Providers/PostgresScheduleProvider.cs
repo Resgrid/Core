@@ -21,6 +21,9 @@ namespace Quidjibo.Postgres.Providers
 
         private string _receiveSql;
 
+        /// <summary>How long a received schedule stays hidden from other polls (SqlScheduleProvider uses the same 60 seconds).</summary>
+        public static readonly TimeSpan ClaimLease = TimeSpan.FromSeconds(60);
+
         public PostgresScheduleProvider(
             ILogger logger,
             string connectionString,
@@ -48,8 +51,12 @@ namespace Quidjibo.Postgres.Providers
 			// The receive time is written into the SQL as a literal (the timestamp columns have no time zone), so it
 			// must be substituted on every poll. Substituting it once into the cached script froze it at the first
 			// poll: schedules whose next run came after that moment were never received again.
+			// A received schedule is hidden for ClaimLease, as the SQL Server provider does: until CompleteAsync moves its
+			// next run forward, an overlapping poll (another worker, or the next poll here) must not enqueue it again. A
+			// claim whose worker died comes back once the lease runs out.
 			var receiveOnLiteral = $"'{receiveOn.ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)}'";
-			var receiveSql = _receiveSql.Replace("@ReceiveOn", receiveOnLiteral).Replace("@VisibleOn", receiveOnLiteral);
+			var visibleOnLiteral = $"'{receiveOn.Add(ClaimLease).ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)}'";
+			var receiveSql = _receiveSql.Replace("@ReceiveOn", receiveOnLiteral).Replace("@VisibleOn", visibleOnLiteral);
 
             var items = new List<ScheduleItem>(100);
             await ExecuteAsync(async cmd =>

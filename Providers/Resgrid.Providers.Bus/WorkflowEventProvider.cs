@@ -70,7 +70,11 @@ namespace Resgrid.Providers.Bus
 
 		private void RegisterListeners()
 		{
-			_eventAggregator.AddListener<CallAddedEvent>(e => HandleEvent(e.DepartmentId, WorkflowTriggerEventType.CallAdded, e));
+			_eventAggregator.AddListener<CallAddedEvent>(e =>
+			{
+				if (IsLiveCallAdded(e))
+					HandleEvent(e.DepartmentId, WorkflowTriggerEventType.CallAdded, e);
+			});
 			_eventAggregator.AddListener<CallUpdatedEvent>(e => HandleEvent(e.DepartmentId, WorkflowTriggerEventType.CallUpdated, e));
 			_eventAggregator.AddListener<CallClosedEvent>(e => HandleEvent(e.DepartmentId, WorkflowTriggerEventType.CallClosed, e));
 			_eventAggregator.AddListener<UnitStatusEvent>(e => HandleEvent(e.DepartmentId, WorkflowTriggerEventType.UnitStatusChanged, e));
@@ -248,6 +252,15 @@ namespace Resgrid.Providers.Bus
 		/// run exists per (WorkflowId, EventId), and a rate- or daily-limited event is persisted as a Skipped run
 		/// with its reason rather than dropped. Legacy in-process events keep today's behaviour.
 		/// </summary>
+		/// <summary>
+		/// Whether a Call Added event is for a live call. An archived call (Add Archived Call on the web, v4 SaveArchivedCall) is
+		/// saved already closed (states 1-7) and still raises CallAddedEvent for the realtime and search consumers, but a Call Added
+		/// workflow means "a new call came in": its emails, texts and webhooks must not go out for a call entered after the fact
+		/// (owner decision 2026-12-06, PR #598).
+		/// </summary>
+		public static bool IsLiveCallAdded(CallAddedEvent e) =>
+			e?.Call == null || e.Call.State < (int)CallStates.Closed || e.Call.State > (int)CallStates.FalseAlarm;
+
 		private static async void HandleEvent(int departmentId, WorkflowTriggerEventType eventType, object eventObj, DomainEventDispatchedEvent envelope = null)
 		{
 			await HandleEventAsync(departmentId, eventType, eventObj, envelope);

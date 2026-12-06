@@ -38,6 +38,8 @@ namespace Resgrid.Tests.FitCheck
 			_cache = new Mock<ICacheProvider>();
 			_cache.Setup(c => c.IncrementAsync(It.IsAny<string>(), It.IsAny<TimeSpan>()))
 				.ReturnsAsync((string key, TimeSpan _) => _shared.AddOrUpdate(key, 1, (_, v) => v + 1));
+			_cache.Setup(c => c.IncrementByAsync(It.IsAny<string>(), It.IsAny<long>(), It.IsAny<TimeSpan>()))
+				.ReturnsAsync((string key, long amount, TimeSpan _) => _shared.AddOrUpdate(key, amount, (_, v) => v + amount));
 		}
 
 		[TearDown]
@@ -144,6 +146,54 @@ namespace Resgrid.Tests.FitCheck
 
 			refused.Limit.Should().Be(FitCheckLimit.Daily);
 			refused.RetryAfterSeconds.Should().Be((int)Math.Ceiling((Now.Date.AddDays(1) - Now.AddMinutes(5)).TotalSeconds));
+		}
+
+		// PR #598: a request refused by a global cap never reaches the model, so it gives back the caller's hourly count.
+		[Test]
+		public async Task A_burst_refusal_gives_the_callers_hourly_allowance_back()
+		{
+			FitCheckConfig.IpRequestsPerHour = 2;
+			FitCheckConfig.GlobalRequestsPerMinute = 1;
+			var limiter = Limiter();
+
+			(await limiter.TryAcquireAsync("203.0.113.7", Now)).Allowed.Should().BeTrue();
+			(await limiter.TryAcquireAsync("203.0.113.7", Now)).Limit.Should().Be(FitCheckLimit.Burst);
+
+			// Only the first request counts against the hour, so the caller still has its second one.
+			(await limiter.TryAcquireAsync("203.0.113.7", Now.AddMinutes(1))).Allowed.Should().BeTrue();
+			(await limiter.TryAcquireAsync("203.0.113.7", Now.AddMinutes(2))).Limit.Should().Be(FitCheckLimit.Address);
+		}
+
+		[Test]
+		public async Task A_daily_refusal_gives_back_the_hourly_and_minute_counts()
+		{
+			FitCheckConfig.DailyRequestLimit = 1;
+			var limiter = Limiter();
+
+			(await limiter.TryAcquireAsync("203.0.113.7", Now)).Allowed.Should().BeTrue();
+			(await limiter.TryAcquireAsync("203.0.113.7", Now)).Limit.Should().Be(FitCheckLimit.Daily);
+
+			var minute = Now.ToString("yyyyMMddHHmm", System.Globalization.CultureInfo.InvariantCulture);
+			_shared.Single(x => x.Key.Contains(":ip:")).Value.Should().Be(1);
+			_shared[$"fitcheck:limit:min:{minute}"].Should().Be(1);
+			_shared.Single(x => x.Key.Contains(":day:")).Value.Should().Be(2, "the refusing limit keeps its own count");
+		}
+
+		// PR #598: the local count runs alongside the shared one, so a shared cache that stops counting mid-hour cannot hand this
+		// instance a fresh allowance.
+		[Test]
+		public async Task A_shared_cache_that_stops_counting_mid_window_does_not_reset_the_allowance()
+		{
+			FitCheckConfig.IpRequestsPerHour = 2;
+			var limiter = Limiter();
+
+			(await Run(limiter, "203.0.113.7", 2)).Should().OnlyContain(d => d.Allowed);
+
+			_cache.Setup(c => c.IncrementAsync(It.IsAny<string>(), It.IsAny<TimeSpan>())).ReturnsAsync(0);
+
+			var third = await limiter.TryAcquireAsync("203.0.113.7", Now);
+			third.Allowed.Should().BeFalse();
+			third.Limit.Should().Be(FitCheckLimit.Address);
 		}
 
 		[Test]

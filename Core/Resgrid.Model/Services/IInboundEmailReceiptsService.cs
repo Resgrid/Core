@@ -20,8 +20,20 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		Task<InboundEmailReceiptClaim> ClaimApiRequestAsync(InboundEmailKinds kind, int departmentId, string idempotencyKey, CancellationToken cancellationToken = default);
 
-		/// <summary>Records the call or message the delivery saved and the steps it still owes, before those steps run.</summary>
-		Task MarkSavedAsync(InboundEmailReceiptClaim claim, int entityId, InboundEmailPendingSteps pendingSteps);
+		/// <summary>
+		/// The receipt of an earlier request with this <c>Idempotency-Key</c> that saved its call or message, read without claiming
+		/// anything: <see cref="InboundEmailReceiptStates.Completed"/> (finished) or <see cref="InboundEmailReceiptStates.Saved"/> (saved,
+		/// then stopped part way), always with its <c>EntityId</c>. Lets a retry be told apart before it is checked against settings that
+		/// may have changed since the save: a finished one is answered with its entity, a saved one is resumed rather than refused. Null
+		/// when no key is sent, no such receipt exists, or the receipt store cannot be read (logged); the claim decides then.
+		/// </summary>
+		Task<InboundEmailReceipt> FindSavedApiRequestAsync(InboundEmailKinds kind, int departmentId, string idempotencyKey, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Records the call or message the delivery saved and the steps it still owes, before those steps run. True when the receipt
+		/// now records it (a retry resumes the saved entity); false when the write failed (logged) or the delivery is untracked.
+		/// </summary>
+		Task<bool> MarkSavedAsync(InboundEmailReceiptClaim claim, int entityId, InboundEmailPendingSteps pendingSteps);
 
 		/// <summary>
 		/// Records that a pending step finished, so a retry does not repeat it. True when the receipt now records it; false when the

@@ -2640,4 +2640,28 @@
   <data name="OrgType.lifeguard" xml:space="preserve">
     <value>Surveillance aquatique et sauvetage</value>
   </data>
+  <data name="EmailCallUnitDispatch" xml:space="preserve">
+    <value>Engager les unités sur les appels par e-mail</value>
+  </data>
+  <data name="EmailCallUnitDispatchHelp" xml:space="preserve">
+    <value>Lorsqu'un appel créé à partir d'un e-mail de répartition n'a aucune unité (l'e-mail n'en nomme aucune et aucun plan de départ n'en a choisi), des unités sont aussi engagées pour que l'application Unit donne l'alerte. Les unités hors service ou sur un autre appel sont ignorées, et chaque unité reçoit le statut de répartition du service. L'adresse de répartition d'un groupe n'ajoute que les unités de ce groupe. Les appels mis en attente pour un répartiteur ne sont pas modifiés.</value>
+  </data>
+  <data name="EmailCallUnitDispatchOff" xml:space="preserve">
+    <value>Désactivé (seulement les unités nommées dans l'e-mail)</value>
+  </data>
+  <data name="EmailCallUnitDispatchAll" xml:space="preserve">
+    <value>Toutes les unités</value>
+  </data>
+  <data name="EmailCallUnitDispatchSelected" xml:space="preserve">
+    <value>Unités sélectionnées</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnits" xml:space="preserve">
+    <value>Unités à engager</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnitsHelp" xml:space="preserve">
+    <value>Seules ces unités sont ajoutées, par exemple les véhicules équipés d'un appareil avec l'application Unit.</value>
+  </data>
+  <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
+    <value>Choisissez au moins une unité, ou une autre option pour « Engager les unités sur les appels par e-mail ».</value>
+  </data>
 </root>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
@@ -110,34 +111,46 @@ namespace Resgrid.Web.Services.ApplicationCore.FitCheck
 			}
 
 			var decision = FitCheckRateLimitDecision.Allow(slot);
+
+			// The counts this request has made so far. When a later limit refuses it, the earlier ones are given back: a request
+			// that never reaches the model must not use up the visitor's hourly allowance (or the minute's) because the day's cap
+			// was hit. The limit that refuses keeps its own count, like any over-the-limit attempt in a fixed window.
+			var counted = new List<Counted>(3);
 			try
 			{
 				if (FitCheckConfig.IpRequestsPerHour > 0)
 				{
 					var hour = utcNow.ToString("yyyyMMddHH", CultureInfo.InvariantCulture);
-					if (await CountAsync($"{Prefix}ip:{AddressKey(bucket)}:{hour}", TimeSpan.FromMinutes(65)) > FitCheckConfig.IpRequestsPerHour)
+					var count = await CountAsync($"{Prefix}ip:{AddressKey(bucket)}:{hour}", TimeSpan.FromMinutes(65));
+					if (count.Value > FitCheckConfig.IpRequestsPerHour)
 					{
 						decision.Dispose();
 						return FitCheckRateLimitDecision.Refuse(FitCheckLimit.Address, SecondsUntil(utcNow, TruncateToHour(utcNow).AddHours(1)));
 					}
+					counted.Add(count);
 				}
 
 				if (FitCheckConfig.GlobalRequestsPerMinute > 0)
 				{
 					var minute = utcNow.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture);
-					if (await CountAsync($"{Prefix}min:{minute}", TimeSpan.FromMinutes(2)) > FitCheckConfig.GlobalRequestsPerMinute)
+					var count = await CountAsync($"{Prefix}min:{minute}", TimeSpan.FromMinutes(2));
+					if (count.Value > FitCheckConfig.GlobalRequestsPerMinute)
 					{
 						decision.Dispose();
+						await GiveBackAsync(counted);
 						return FitCheckRateLimitDecision.Refuse(FitCheckLimit.Burst, SecondsUntil(utcNow, TruncateToMinute(utcNow).AddMinutes(1)));
 					}
+					counted.Add(count);
 				}
 
 				if (FitCheckConfig.DailyRequestLimit > 0)
 				{
 					var day = utcNow.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
-					if (await CountAsync($"{Prefix}day:{day}", TimeSpan.FromHours(25)) > FitCheckConfig.DailyRequestLimit)
+					var count = await CountAsync($"{Prefix}day:{day}", TimeSpan.FromHours(25));
+					if (count.Value > FitCheckConfig.DailyRequestLimit)
 					{
 						decision.Dispose();
+						await GiveBackAsync(counted);
 						return FitCheckRateLimitDecision.Refuse(FitCheckLimit.Daily, SecondsUntil(utcNow, utcNow.Date.AddDays(1)));
 					}
 				}
@@ -150,6 +163,9 @@ namespace Resgrid.Web.Services.ApplicationCore.FitCheck
 
 			return decision;
 		}
+
+		/// <summary>One count taken for a request: the key, its window, the count it reached, and whether the shared cache took it.</summary>
+		private readonly record struct Counted(string Key, TimeSpan Window, long Value, bool Shared);
 
 		/// <summary>
 		/// The unit an hourly allowance belongs to: the IPv4 address, or the /64 network of an IPv6 address (one host or customer
@@ -173,32 +189,57 @@ namespace Resgrid.Web.Services.ApplicationCore.FitCheck
 			return address.ToString();
 		}
 
-		/// <summary>Counts one use in the shared cache, or in this instance's memory when the shared cache cannot count.</summary>
-		private async Task<long> CountAsync(string key, TimeSpan window)
+		/// <summary>
+		/// Counts one use in the shared cache and in this instance's memory, and answers the higher of the two. The local count is kept
+		/// on every attempt, not only once the shared cache fails, so a shared cache that stops counting mid-window (or comes back
+		/// empty) cannot hand this instance a fresh allowance: the local count still holds what this instance already let through.
+		/// </summary>
+		private async Task<Counted> CountAsync(string key, TimeSpan window)
 		{
 			long shared;
 			try
 			{
 				shared = await _sharedCache.IncrementAsync(key, window);
+				if (shared <= 0)
+					LogFallback(null);
 			}
 			catch (Exception ex)
 			{
 				LogFallback(ex);
-				return CountLocally(key, window);
+				shared = 0;
 			}
 
-			if (shared > 0)
-				return shared;
-
-			LogFallback(null);
-			return CountLocally(key, window);
+			var local = CountLocally(key, window, 1);
+			return new Counted(key, window, Math.Max(shared, local), shared > 0);
 		}
 
-		private long CountLocally(string key, TimeSpan window)
+		/// <summary>Takes back the counts a refused request made, from the shared cache where it took them and from memory.</summary>
+		private async Task GiveBackAsync(List<Counted> counted)
+		{
+			foreach (var count in counted)
+			{
+				CountLocally(count.Key, count.Window, -1);
+
+				if (!count.Shared)
+					continue;
+
+				try
+				{
+					await _sharedCache.IncrementByAsync(count.Key, -1, count.Window);
+				}
+				catch (Exception ex)
+				{
+					// Best effort: the visitor loses one use of the window, as before this was given back.
+					LogFallback(ex);
+				}
+			}
+		}
+
+		private long CountLocally(string key, TimeSpan window, long delta)
 		{
 			lock (_localLock)
 			{
-				var count = _localCache.TryGetValue(key, out long current) ? current + 1 : 1;
+				var count = Math.Max(0, (_localCache.TryGetValue(key, out long current) ? current : 0) + delta);
 				_localCache.Set(key, count, window);
 				return count;
 			}

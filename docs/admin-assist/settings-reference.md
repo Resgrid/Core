@@ -1815,6 +1815,13 @@ Labels for the Labeled fields format. Used when your email format is "Labeled fi
 
 Default: no labels. Source: DepartmentSettingTypes.EmailLabeledFields.
 
+<a id="setting-emailcallunitdispatch"></a>
+## Dispatch units on email calls
+
+Dispatch units on email calls. When a call created from a dispatch email has no units (the email named none and no run card picked any), all units or the selected units are dispatched too, so the Unit app alerts. Units out of service or on another call are skipped, and each added unit gets the department's unit dispatch status. A group's dispatch address adds only the units of that group and its child groups. Calls held as pending for a dispatcher and CAD update emails for an existing call are not changed.
+
+Default: off (only the units the email names or a run card picks). Source: DepartmentSettingTypes.EmailCallUnitDispatch.
+
 <a id="field-callnumberingconfig-pattern"></a>
 ## Call Numbering Config / Pattern
 

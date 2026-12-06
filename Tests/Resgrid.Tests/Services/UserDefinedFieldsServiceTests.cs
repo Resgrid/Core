@@ -349,6 +349,194 @@ namespace Resgrid.Tests.Services
 			}
 		}
 
+		// ── Rows the caller cannot edit keep their identity ──────────────────────
+
+		[TestFixture]
+		public class when_a_save_leaves_rows_the_caller_cannot_edit : with_the_udf_service
+		{
+			private const int CallEntity = (int)UdfEntityType.Call;
+
+			private string _outcomeId;
+			private string _billingId;
+			private string _retiredId;
+			private UdfDefinition _definition;
+
+			// A field everyone sees, one only department administrators see, and a disabled one.
+			private async Task SaveDefinitionAsync(int departmentId)
+			{
+				var fields = new List<UdfField>
+				{
+					new UdfField { Name = "outcome", Label = "Outcome", FieldDataType = (int)UdfFieldDataType.Text, IsEnabled = true, IsVisibleOnMobile = true, IsVisibleOnReports = true },
+					new UdfField { Name = "billing", Label = "Billing Code", FieldDataType = (int)UdfFieldDataType.Text, IsEnabled = true, IsVisibleOnMobile = true, IsVisibleOnReports = true, Visibility = (int)UdfFieldVisibility.DepartmentAdminsOnly },
+					new UdfField { Name = "retired", Label = "Retired Field", FieldDataType = (int)UdfFieldDataType.Text, IsEnabled = false, IsVisibleOnMobile = true, IsVisibleOnReports = true }
+				};
+
+				_definition = await _udfService.SaveDefinitionAsync(departmentId, CallEntity, fields, "admin1");
+				var saved = (await Resolve<IUdfFieldRepository>().GetFieldsByDefinitionIdAsync(_definition.UdfDefinitionId)).ToList();
+				_outcomeId = saved.Single(f => f.Name == "outcome").UdfFieldId;
+				_billingId = saved.Single(f => f.Name == "billing").UdfFieldId;
+				_retiredId = saved.Single(f => f.Name == "retired").UdfFieldId;
+			}
+
+			private async Task<UdfFieldValue> SeedAsync(string entityId, string fieldId, string value, string createdBy)
+			{
+				var row = new UdfFieldValue
+				{
+					UdfFieldValueId = Guid.NewGuid().ToString(), UdfFieldId = fieldId, UdfDefinitionId = _definition.UdfDefinitionId,
+					EntityId = entityId, EntityType = CallEntity, Value = value, CreatedBy = createdBy, CreatedOn = DateTime.UtcNow.AddDays(-1)
+				};
+				await Resolve<IUdfFieldValueRepository>().SaveOrUpdateAsync(row, CancellationToken.None);
+				return row;
+			}
+
+			private async Task<List<UdfFieldValue>> StoredAsync(string entityId) =>
+				(await Resolve<IUdfFieldValueRepository>().GetFieldValuesByEntityAsync(CallEntity, entityId, _definition.UdfDefinitionId)).ToList();
+
+			[Test]
+			public async Task should_keep_the_hidden_and_disabled_rows_ids_and_values()
+			{
+				await SaveDefinitionAsync(4131);
+				var callId = $"call-{Guid.NewGuid()}";
+				var billing = await SeedAsync(callId, _billingId, ProtectedDataEnvelope.Prefix + "sealed-billing", "admin1");
+				var retired = await SeedAsync(callId, _retiredId, "old answer", "admin1");
+				// Read now: the in-memory repository hands back the stored objects themselves, which a save could re-key.
+				var billingRowId = billing.UdfFieldValueId;
+				var retiredRowId = retired.UdfFieldValueId;
+
+				(await _udfService.SaveFieldValuesForEntityAsync(4131, CallEntity, callId,
+					new List<UdfFieldValue> { new UdfFieldValue { UdfFieldId = _outcomeId, Value = "Refused care" } }, "member1")).Should().BeEmpty();
+
+				var stored = await StoredAsync(callId);
+				stored.Should().ContainSingle(v => v.UdfFieldId == _outcomeId).Which.Value.Should().Be("Refused care");
+
+				// The protected value is bound to its row id: a copy under a new id could never be decrypted.
+				var keptBilling = stored.Should().ContainSingle(v => v.UdfFieldId == _billingId).Which;
+				keptBilling.UdfFieldValueId.Should().Be(billingRowId);
+				keptBilling.Value.Should().Be(ProtectedDataEnvelope.Prefix + "sealed-billing");
+				keptBilling.CreatedBy.Should().Be("admin1");
+
+				var keptRetired = stored.Should().ContainSingle(v => v.UdfFieldId == _retiredId).Which;
+				keptRetired.UdfFieldValueId.Should().Be(retiredRowId);
+				keptRetired.Value.Should().Be("old answer");
+			}
+
+			[Test]
+			public async Task should_keep_the_row_id_of_a_value_posted_back_as_the_sentinel()
+			{
+				await SaveDefinitionAsync(4132);
+				var callId = $"call-{Guid.NewGuid()}";
+				var outcomeRowId = (await SeedAsync(callId, _outcomeId, ProtectedDataEnvelope.Prefix + "sealed-outcome", "admin1")).UdfFieldValueId;
+
+				(await _udfService.SaveFieldValuesForEntityAsync(4132, CallEntity, callId,
+					new List<UdfFieldValue> { new UdfFieldValue { UdfFieldId = _outcomeId, Value = ProtectedDataEnvelope.RedactionValue } }, "member1")).Should().BeEmpty();
+
+				var kept = (await StoredAsync(callId)).Should().ContainSingle().Which;
+				kept.UdfFieldValueId.Should().Be(outcomeRowId);
+				kept.Value.Should().Be(ProtectedDataEnvelope.Prefix + "sealed-outcome");
+				kept.CreatedBy.Should().Be("admin1");
+			}
+
+			[Test]
+			public async Task should_not_write_the_placeholder_when_nothing_is_stored_behind_it()
+			{
+				await SaveDefinitionAsync(4133);
+				var callId = $"call-{Guid.NewGuid()}";
+
+				(await _udfService.SaveFieldValuesForEntityAsync(4133, CallEntity, callId,
+					new List<UdfFieldValue> { new UdfFieldValue { UdfFieldId = _outcomeId, Value = ProtectedDataEnvelope.RedactionValue } }, "member1")).Should().BeEmpty();
+
+				(await StoredAsync(callId)).Should().NotContain(v => v.Value == ProtectedDataEnvelope.RedactionValue);
+			}
+
+			[Test]
+			public async Task should_clear_only_the_fields_the_caller_sees_on_an_empty_submission()
+			{
+				await SaveDefinitionAsync(4134);
+				var callId = $"call-{Guid.NewGuid()}";
+				await SeedAsync(callId, _outcomeId, "Transported", "admin1");
+				var billingRowId = (await SeedAsync(callId, _billingId, "B-79", "admin1")).UdfFieldValueId;
+
+				(await _udfService.SaveFieldValuesForEntityAsync(4134, CallEntity, callId, new List<UdfFieldValue>(), "member1")).Should().BeEmpty();
+
+				var stored = await StoredAsync(callId);
+				stored.Should().NotContain(v => v.UdfFieldId == _outcomeId);
+				stored.Should().ContainSingle(v => v.UdfFieldId == _billingId).Which.UdfFieldValueId.Should().Be(billingRowId);
+			}
+
+			[Test]
+			public async Task should_not_undo_an_administrator_save_that_lands_while_a_member_saves()
+			{
+				await SaveDefinitionAsync(4135);
+				var callId = $"call-{Guid.NewGuid()}";
+				var oldBilling = await SeedAsync(callId, _billingId, "B-80", "admin1");
+
+				var repository = (Resgrid.Tests.Mocks.MockUdfFieldValueRepository)Resolve<IUdfFieldValueRepository>();
+				UdfFieldValue newBilling = null;
+				repository.BeforeDelete = () =>
+				{
+					// The administrator's save of the hidden field commits after the member's save began, as a new row.
+					repository.BeforeDelete = null;
+					repository.DeleteAsync(oldBilling, CancellationToken.None).GetAwaiter().GetResult();
+					newBilling = new UdfFieldValue
+					{
+						UdfFieldValueId = Guid.NewGuid().ToString(), UdfFieldId = _billingId, UdfDefinitionId = _definition.UdfDefinitionId,
+						EntityId = callId, EntityType = CallEntity, Value = "B-81", CreatedBy = "admin2", CreatedOn = DateTime.UtcNow
+					};
+					repository.SaveOrUpdateAsync(newBilling, CancellationToken.None).GetAwaiter().GetResult();
+				};
+
+				try
+				{
+					(await _udfService.SaveFieldValuesForEntityAsync(4135, CallEntity, callId,
+						new List<UdfFieldValue> { new UdfFieldValue { UdfFieldId = _outcomeId, Value = "Refused care" } }, "member1")).Should().BeEmpty();
+				}
+				finally
+				{
+					repository.BeforeDelete = null;
+				}
+
+				newBilling.Should().NotBeNull("the administrator's save ran during the member's");
+				var billing = (await StoredAsync(callId)).Should().ContainSingle(v => v.UdfFieldId == _billingId).Which;
+				billing.UdfFieldValueId.Should().Be(newBilling.UdfFieldValueId);
+				billing.Value.Should().Be("B-81");
+			}
+
+			[Test]
+			public async Task should_refuse_a_value_for_a_field_the_caller_cannot_see_before_saving()
+			{
+				await SaveDefinitionAsync(4136);
+
+				var values = new List<UdfFieldValue>
+				{
+					new UdfFieldValue { UdfFieldId = _outcomeId, Value = "Transported" },
+					new UdfFieldValue { UdfFieldId = _billingId, Value = "B-82" }
+				};
+
+				// The check before the call is saved refuses what the save would refuse, so the call is never saved without them.
+				var checkErrors = await _udfService.ValidateFieldValuesForEntityAsync(4136, CallEntity, values);
+				checkErrors.Should().ContainKey(_billingId).WhoseValue.Should().Equal(new[] { "Field is not visible to the current caller." });
+				checkErrors.Should().NotContainKey(_outcomeId);
+
+				var callId = $"call-{Guid.NewGuid()}";
+				(await _udfService.SaveFieldValuesForEntityAsync(4136, CallEntity, callId, values, "member1")).Should().ContainKey(_billingId);
+				(await StoredAsync(callId)).Should().BeEmpty();
+
+				// An administrator sees it, so the same values pass for them.
+				(await _udfService.ValidateFieldValuesForEntityAsync(4136, CallEntity, values, isDepartmentAdmin: true)).Should().BeEmpty();
+			}
+
+			[Test]
+			public async Task should_refuse_a_value_for_a_disabled_field_before_saving()
+			{
+				await SaveDefinitionAsync(4137);
+
+				var errors = await _udfService.ValidateFieldValuesForEntityAsync(4137, CallEntity,
+					new List<UdfFieldValue> { new UdfFieldValue { UdfFieldId = _retiredId, Value = "x" } }, isDepartmentAdmin: true);
+
+				errors.Should().ContainKey(_retiredId);
+			}
+		}
+
 		// ── Option lists ─────────────────────────────────────────────────────────
 
 		[TestFixture]

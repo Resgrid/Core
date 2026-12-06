@@ -82,6 +82,13 @@
             (the Redis provider answers 0 rather than throwing), counting continues in this instance's memory, so each instance still
             enforces every cap on its own.
             </summary>
+            <remarks>
+            What an instance let through on its own while the shared cache was unavailable is not added to the shared counters when the
+            cache comes back, and each count is the higher of the shared and this instance's own. So for the rest of a window that saw an
+            outage, a cap holds per instance rather than across all of them: together they can let through up to the cap once per
+            instance (two instances that each let 4 through during an outage can reach 18 for the day against a daily cap of 10). Once
+            the window rolls over, the shared count is whole again.
+            </remarks>
         </member>
         <member name="M:Resgrid.Web.Services.ApplicationCore.FitCheck.FitCheckRateLimiter.#ctor(Resgrid.Model.Providers.ICacheProvider,Microsoft.Extensions.Caching.Memory.IMemoryCache)">
             <summary>Creates the limiter; the model slot count is read from <see cref="F:Resgrid.Config.FitCheckConfig.MaxConcurrentRequests"/> once.</summary>
@@ -1379,16 +1386,18 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.ProtectedWriteProblem(Resgrid.Model.ProtectedWriteResult)">
             <summary>Maps a blocked protected write to its value-free problem response (plan 3.3/19.2).</summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.ProtectedWriteAfterSaveProblem(Resgrid.Model.ProtectedWriteResult,System.Int32)">
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.ProtectedWriteAfterSaveProblem(Resgrid.Model.ProtectedWriteResult,System.Int32,System.Boolean)">
             <summary>
             A protected write that failed AFTER the call row was inserted. The call exists, so the answer must not say nothing was saved (a
             caller would send it again as a second call): it names the saved call, and a retry with the same Idempotency-Key finishes it.
             </summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.SavedCallUnfinishedProblem(System.Int32,System.String,System.String,System.Int32,System.String)">
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.SavedCallUnfinishedProblem(System.Int32,System.String,System.String,System.Int32,System.String,System.Boolean)">
             <summary>
             The call was saved but a step after its insert did not finish. Names the saved call (detail and a <c>callId</c> extension) so
-            nobody sends it again as a new call: the same request with the same Idempotency-Key resumes it and runs only what is left.
+            nobody sends it again as a new call. When <paramref name="resumable"/> (its receipt recorded the call), the same request with
+            the same Idempotency-Key resumes it and runs only what is left; otherwise (no key, or the receipt could not record it) a repeat
+            would create a second call, so the answer says not to send it again.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.SetRetryAfter">
@@ -1474,6 +1483,12 @@
             <param name="input">The archived call</param>
             <param name="cancellationToken">The cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
             <returns>OK with the new call's id; Bad Request when the call is not valid; Conflict while the same request is still being handled</returns>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.SetMissingCallReferencesAsync(Resgrid.Model.Call,Resgrid.Model.Call)">
+            <summary>
+            Sets <paramref name="saved"/>'s references to the linked-call references of <paramref name="requested"/> it does not have yet
+            (matched by the linked call), so saving it inserts only those; the stored ones are left as they are. True when any is missing.
+            </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.AddMissingDispatchRecords(Resgrid.Model.Call,Resgrid.Model.Call)">
             <summary>
@@ -12776,7 +12791,8 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Calls.EditCallInput.UdfValues">
             <summary>
             User Defined Field values for this call: they replace the values of the fields the caller can see. Leave it out (null) to keep
-            the stored values; send an empty list to clear them. Fields hidden from the caller keep their values either way.
+            the stored values; send an empty list to clear them, which is refused (400) while any of those fields is required. Null entries
+            are refused. Fields hidden from the caller keep their values either way.
             </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Calls.EscalateCallResult">

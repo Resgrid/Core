@@ -61,6 +61,13 @@
                 var name = resgrid.escapeHtml(prefix + data);
                 return '<input type="checkbox" id="' + name + '" name="' + name + '"' + (posted[String(data)] ? ' checked="checked"' : '') + ' />';
             }
+            // Until a grid has loaded, the page's hidden inputs (#postedDispatchSelectionInputs) post what the refused form had
+            // checked in it. Once its rows are drawn its own boxes carry the choice, so the inputs go (or unticking would not stick).
+            function releasePostedInputs(prefix) {
+                $('#postedDispatchSelectionInputs input[type="hidden"]').filter(function () {
+                    return (this.name || '').indexOf(prefix) === 0;
+                }).remove();
+            }
             // The suggested destinations (resgrid.dispatch.destinations.js, suggest only here) follow the incident location,
             // type and priority. Pin, lookup and template changes set the fields without a change event, so they ask here.
             function scheduleDestinations() {
@@ -278,9 +285,8 @@
                             .append($('<input type="hidden" />').attr({ id: 'linkedCallNote_' + callId, name: 'linkedCallNote_' + callId }).val(note))
                             .appendTo(row);
                         $('<td style="text-align:center;"></td>')
-                            .append($('<a class="tip-top"><i class="fa fa-minus" style="color: red;"></i></a>')
-                                .attr('data-original-title', getText('removeThisCallLink', 'Remove this call link'))
-                                .on('click', function () { $(this).closest('tr').remove(); }))
+                            .append($('<a class="tip-top linked-call-remove"><i class="fa fa-minus" style="color: red;"></i></a>')
+                                .attr('data-original-title', getText('removeThisCallLink', 'Remove this call link')))
                             .appendTo(row);
                         $('#linkedCalls tbody').first().append(row);
                     }
@@ -288,9 +294,12 @@
                     $('#selectCallNote').val('');
                     $('#selectLinkedCall').empty();
                 });
+                // Delegated: the rows a refused post lists again are drawn by the page, the others by the handler above.
+                $('#linkedCalls').on('click', '.linked-call-remove', function () { $(this).closest('tr').remove(); });
 
                 personnelTable = $("#personnelGrid").DataTable({
                     ajax: { url: resgrid.absoluteBaseUrl + '/User/Personnel/GetPersonnelForCallGrid?callLat=' + $("#Latitude").val() + '&callLong=' + $("#Longitude").val(), dataSrc: '' },
+                    initComplete: function () { releasePostedInputs('dispatchUser_'); },
                     paging: false,
                     columns: [
                         { data: 'UserId', title: '', orderable: false, searchable: false, render: function(data) { return dispatchCheckbox('dispatchUser_', postedUsers, data); } },
@@ -308,6 +317,7 @@
 
                 var groupsTable = $("#groupsGrid").DataTable({
                     ajax: { url: resgrid.absoluteBaseUrl + '/User/Groups/GetGroupsForCallGrid', dataSrc: '' },
+                    initComplete: function () { releasePostedInputs('dispatchGroup_'); },
                     paging: false,
                     columns: [
                         { data: 'GroupId', title: '', orderable: false, searchable: false, render: function(data) { return dispatchCheckbox('dispatchGroup_', postedGroups, data); } },
@@ -321,6 +331,7 @@
 
                 unitsTable = $("#unitsGrid").DataTable({
                     ajax: { url: resgrid.absoluteBaseUrl + '/User/Units/GetUnitsForCallGrid?callLat=' + $("#Latitude").val() + '&callLong=' + $("#Longitude").val(), dataSrc: '' },
+                    initComplete: function () { releasePostedInputs('dispatchUnit_'); },
                     paging: false,
                     columns: [
                         { data: 'UnitId', title: '', orderable: false, searchable: false, render: function(data) { return dispatchCheckbox('dispatchUnit_', postedUnits, data); } },
@@ -336,6 +347,7 @@
 
                 var rolesTable = $("#rolesGrid").DataTable({
                     ajax: { url: resgrid.absoluteBaseUrl + '/User/Personnel/GetRolesForCallGrid', dataSrc: '' },
+                    initComplete: function () { releasePostedInputs('dispatchRole_'); },
                     paging: false,
                     columns: [
                         { data: 'RoleId', title: '', orderable: false, searchable: false, render: function(data) { return dispatchCheckbox('dispatchRole_', postedRoles, data); } },

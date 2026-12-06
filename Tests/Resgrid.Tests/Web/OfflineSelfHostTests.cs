@@ -109,9 +109,14 @@ namespace Resgrid.Tests.Web
 		// PR #598: with plan selection required and no Billing API, a self-hosted signup could never reach a paid plan, so the
 		// filter sent every User-area page to the plan picker for good. Without billing the filter stands aside (and Register
 		// provisions the free plan); with billing it still enforces the choice.
-		[TestCase("", false, TestName = "Plan selection required, no Billing API: the department is let through")]
-		[TestCase("https://billing.local", true, TestName = "Plan selection required, Billing API configured: no plan goes to the picker")]
-		public void Required_plan_selection_is_only_enforced_when_billing_can_take_the_payment(string billingApiBaseUrl, bool redirected)
+		// Round 3 (A14): only a missing Billing API URL lets departments through. A URL without the internal API key is a hosted
+		// install whose sign up is off; the plan is still enforced there (from the local payments), as before PR #598.
+		[TestCase("", "internal-key", false, TestName = "Plan selection required, no Billing API: the department is let through")]
+		[TestCase("", "", false, TestName = "Plan selection required, no Billing API or internal API key: the department is let through")]
+		[TestCase("https://billing.local", "internal-key", true, TestName = "Plan selection required, Billing API configured: no plan goes to the picker")]
+		[TestCase("https://billing.local", "", true, TestName = "Plan selection required, Billing API URL without the internal API key: no plan goes to the picker")]
+		public async System.Threading.Tasks.Task Required_plan_selection_is_only_enforced_when_billing_can_take_the_payment(string billingApiBaseUrl,
+			string backendInternalApikey, bool redirected)
 		{
 			var requirePlanSelection = SystemBehaviorConfig.RequirePlanSelectionDuringSignup;
 			try
@@ -119,7 +124,7 @@ namespace Resgrid.Tests.Web
 				SystemBehaviorConfig.RequirePlanSelectionDuringSignup = true;
 				SystemBehaviorConfig.AllowSignupWithoutBilling = true;
 				SystemBehaviorConfig.BillingApiBaseUrl = billingApiBaseUrl;
-				ApiConfig.BackendInternalApikey = "internal-key";
+				ApiConfig.BackendInternalApikey = backendInternalApikey;
 
 				var subscriptions = new Moq.Mock<Resgrid.Model.Services.ISubscriptionsService>();
 				subscriptions.Setup(x => x.GetCurrentPaymentForDepartmentAsync(7, Moq.It.IsAny<bool>()))
@@ -127,12 +132,13 @@ namespace Resgrid.Tests.Web
 
 				var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
 				Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(services, subscriptions.Object);
+				using var serviceProvider = Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions.BuildServiceProvider(services);
 
 				var httpContext = new DefaultHttpContext
 				{
 					User = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(
 						new[] { new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.PrimaryGroupSid, "7") }, "test")),
-					RequestServices = Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions.BuildServiceProvider(services)
+					RequestServices = serviceProvider
 				};
 
 				var routeData = new Microsoft.AspNetCore.Routing.RouteData();
@@ -145,11 +151,11 @@ namespace Resgrid.Tests.Web
 				var executing = new Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext(actionContext, filters, new Dictionary<string, object>(), null);
 
 				var reachedAction = false;
-				new Resgrid.Web.Filters.RequireActivePlanFilter().OnActionExecutionAsync(executing, () =>
+				await new Resgrid.Web.Filters.RequireActivePlanFilter().OnActionExecutionAsync(executing, () =>
 				{
 					reachedAction = true;
 					return System.Threading.Tasks.Task.FromResult(new Microsoft.AspNetCore.Mvc.Filters.ActionExecutedContext(actionContext, filters, null));
-				}).GetAwaiter().GetResult();
+				});
 
 				reachedAction.Should().Be(!redirected);
 				if (redirected)

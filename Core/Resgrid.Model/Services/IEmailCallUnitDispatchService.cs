@@ -15,8 +15,10 @@ namespace Resgrid.Model.Services
 		/// the setting is on and the call has no unit dispatch at all (the email named none and no run card picked one), adds every unit
 		/// the address covers — the department's, or for <paramref name="departmentGroupId"/> that group's and its child groups' — or
 		/// the chosen ones among them, skipping deleted units and units whose latest status means unavailable or committed (the run
-		/// card availability matrix), then saves the call. Returns the call to carry on with (the saved one when units were added).
-		/// A pending call is never touched. Never throws except for a cancelled request: a failure leaves the call as it was.
+		/// card availability matrix), and writes their dispatch rows (only those: the call row is not saved again). Returns the call
+		/// to carry on with, carrying the added units. A pending call is never touched. Never throws except for a cancelled request:
+		/// a failure adds no unit, or, part way through the inserts, only the units whose dispatch row was written. When the
+		/// department's custom statuses cannot be read no unit is added, since an out-of-service unit could not be told apart.
 		/// </summary>
 		Task<Call> FillAsync(Call call, int? departmentGroupId, CancellationToken cancellationToken = default);
 	}

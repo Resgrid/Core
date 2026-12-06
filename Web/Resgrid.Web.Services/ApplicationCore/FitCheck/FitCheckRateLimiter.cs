@@ -71,6 +71,13 @@ namespace Resgrid.Web.Services.ApplicationCore.FitCheck
 	/// (the Redis provider answers 0 rather than throwing), counting continues in this instance's memory, so each instance still
 	/// enforces every cap on its own.
 	/// </summary>
+	/// <remarks>
+	/// What an instance let through on its own while the shared cache was unavailable is not added to the shared counters when the
+	/// cache comes back, and each count is the higher of the shared and this instance's own. So for the rest of a window that saw an
+	/// outage, a cap holds per instance rather than across all of them: together they can let through up to the cap once per
+	/// instance (two instances that each let 4 through during an outage can reach 18 for the day against a daily cap of 10). Once
+	/// the window rolls over, the shared count is whole again.
+	/// </remarks>
 	public class FitCheckRateLimiter
 	{
 		private const string Prefix = "fitcheck:limit:";

@@ -108,12 +108,13 @@ namespace Resgrid.Repositories.DataRepository
 			return updated == 1;
 		}
 
-		public async Task<bool> MarkCompletedAsync(string receiptId, DateTime now, CancellationToken cancellationToken = default)
+		public async Task<bool> MarkCompletedAsync(string receiptId, DateTime now, int? entityId = null, CancellationToken cancellationToken = default)
 		{
 			var updated = await ExecuteAsync(
-				$"UPDATE {Tbl(Table)} SET {Col("State")} = {P}Completed, {Col("PendingSteps")} = 0, {Col("CompletedOn")} = {P}Now, {Col("ClaimedOn")} = NULL " +
+				$"UPDATE {Tbl(Table)} SET {Col("State")} = {P}Completed, {Col("PendingSteps")} = 0, {Col("CompletedOn")} = {P}Now, {Col("ClaimedOn")} = NULL, " +
+				$"{Col("EntityId")} = COALESCE({Col("EntityId")}, {P}EntityId) " +
 				$"WHERE {Col("InboundEmailReceiptId")} = {CaseInsensitive("Id")} AND {Col("State")} <> {P}Completed",
-				new { Id = receiptId, Now = DatabaseTimestamp(now), Completed = (int)InboundEmailReceiptStates.Completed },
+				new { Id = receiptId, Now = DatabaseTimestamp(now), EntityId = entityId, Completed = (int)InboundEmailReceiptStates.Completed },
 				cancellationToken);
 
 			return updated == 1;

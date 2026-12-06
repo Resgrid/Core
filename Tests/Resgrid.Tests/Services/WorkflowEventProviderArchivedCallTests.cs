@@ -64,6 +64,14 @@ namespace Resgrid.Tests.Services
 			WorkflowEventProvider.IsLiveCallAdded(new CallAddedEvent { Call = new Call { State = (int)state } }).Should().Be(live);
 		}
 
+		[TestCase(CallStates.Active)]
+		[TestCase(CallStates.Closed)]
+		public void An_event_marked_archived_is_never_live_whatever_the_calls_state(CallStates state)
+		{
+			// A retry finishing an archived call that someone reopened in between sends it Active: the mark on the event still holds.
+			WorkflowEventProvider.IsLiveCallAdded(new CallAddedEvent { IsArchived = true, Call = new Call { State = (int)state } }).Should().BeFalse();
+		}
+
 		private static EventAggregator Provider(Mock<IWorkflowRepository> workflows)
 		{
 			var bus = new EventAggregator();

@@ -371,13 +371,36 @@ namespace Resgrid.Repositories.DataRepository
 			{
 				var parameters = new DynamicParametersExtension();
 				parameters.Add("CallId", callId);
-				parameters.Add("IsArchived", archived);
 				parameters.Add("ArchivedOn", archived ? archivedOn : (DateTime?)null, DbType.DateTime2);
 				parameters.Add("ModifiedOn", archivedOn ?? DateTime.UtcNow, DbType.DateTime2);
+				parameters.Add("IncidentType", (int)ChatChannelType.Incident);
+				parameters.Add("FirstOverState", (int)CallStates.Closed);
+				parameters.Add("LastOverState", (int)CallStates.FalseAlarm);
 				var notation = _sqlConfiguration.ParameterNotation;
-				var sql = DataConfig.DatabaseType == DatabaseTypes.Postgres
-					? $"UPDATE {_sqlConfiguration.SchemaName}.chatchannels SET isarchived = {notation}IsArchived, archivedon = {notation}ArchivedOn, modifiedon = {notation}ModifiedOn WHERE callid = {notation}CallId RETURNING chatchannelid"
-					: $"UPDATE {_sqlConfiguration.SchemaName}.[ChatChannels] SET [IsArchived] = {notation}IsArchived, [ArchivedOn] = {notation}ArchivedOn, [ModifiedOn] = {notation}ModifiedOn OUTPUT INSERTED.[ChatChannelId] WHERE [CallId] = {notation}CallId";
+				var schema = _sqlConfiguration.SchemaName;
+
+				// The call is read in the same statement that writes, so the write always matches the call as it is then: a close
+				// handled after the call was reopened archives nothing, and a thaw handled after it closed again restores nothing.
+				// A live call is one that is not deleted and not in a closing state (Closed through FalseAlarm), as
+				// ChatProvisioningEventService.IsCallOver; a call row that is gone counts as over. Only rows whose flag moves are
+				// written (and returned), so a thaw on every call update costs nothing when the channel is already live. The thaw
+				// restores the call-wide Incident channel only: closed commands' lanes and shared channels stay archived (a reopened
+				// command thaws its own through SetArchivedByIncidentCommandIdAsync).
+				string sql;
+				if (DataConfig.DatabaseType == DatabaseTypes.Postgres)
+				{
+					var liveCall = $"EXISTS (SELECT 1 FROM {schema}.calls c WHERE c.callid = {notation}CallId AND c.isdeleted = false AND (c.state < {notation}FirstOverState OR c.state > {notation}LastOverState))";
+					sql = archived
+						? $"UPDATE {schema}.chatchannels SET isarchived = true, archivedon = {notation}ArchivedOn, modifiedon = {notation}ModifiedOn WHERE callid = {notation}CallId AND isarchived = false AND NOT {liveCall} RETURNING chatchannelid"
+						: $"UPDATE {schema}.chatchannels SET isarchived = false, archivedon = NULL, modifiedon = {notation}ModifiedOn WHERE callid = {notation}CallId AND channeltype = {notation}IncidentType AND isarchived = true AND {liveCall} RETURNING chatchannelid";
+				}
+				else
+				{
+					var liveCall = $"EXISTS (SELECT 1 FROM {schema}.[Calls] c WHERE c.[CallId] = {notation}CallId AND c.[IsDeleted] = 0 AND (c.[State] < {notation}FirstOverState OR c.[State] > {notation}LastOverState))";
+					sql = archived
+						? $"UPDATE {schema}.[ChatChannels] SET [IsArchived] = 1, [ArchivedOn] = {notation}ArchivedOn, [ModifiedOn] = {notation}ModifiedOn OUTPUT INSERTED.[ChatChannelId] WHERE [CallId] = {notation}CallId AND [IsArchived] = 0 AND NOT {liveCall}"
+						: $"UPDATE {schema}.[ChatChannels] SET [IsArchived] = 0, [ArchivedOn] = NULL, [ModifiedOn] = {notation}ModifiedOn OUTPUT INSERTED.[ChatChannelId] WHERE [CallId] = {notation}CallId AND [ChannelType] = {notation}IncidentType AND [IsArchived] = 1 AND {liveCall}";
+				}
 
 				var select = new Func<DbConnection, Task<IEnumerable<string>>>(connection =>
 					connection.QueryAsync<string>(sql, parameters, _unitOfWork.Transaction));
@@ -407,10 +430,26 @@ namespace Resgrid.Repositories.DataRepository
 				parameters.Add("IsArchived", archived);
 				parameters.Add("ArchivedOn", archived ? archivedOn : (DateTime?)null, DbType.DateTime2);
 				parameters.Add("ModifiedOn", archivedOn ?? DateTime.UtcNow, DbType.DateTime2);
+				parameters.Add("ActiveStatus", (int)IncidentCommandStatus.Active);
 				var notation = _sqlConfiguration.ParameterNotation;
-				var sql = DataConfig.DatabaseType == DatabaseTypes.Postgres
-					? $"UPDATE {_sqlConfiguration.SchemaName}.chatchannels SET isarchived = {notation}IsArchived, archivedon = {notation}ArchivedOn, modifiedon = {notation}ModifiedOn WHERE incidentcommandid = {notation}IncidentCommandId RETURNING chatchannelid"
-					: $"UPDATE {_sqlConfiguration.SchemaName}.[ChatChannels] SET [IsArchived] = {notation}IsArchived, [ArchivedOn] = {notation}ArchivedOn, [ModifiedOn] = {notation}ModifiedOn OUTPUT INSERTED.[ChatChannelId] WHERE [IncidentCommandId] = {notation}IncidentCommandId";
+				var schema = _sqlConfiguration.SchemaName;
+
+				// As SetArchivedByCallIdAsync: the command is read in the same statement that writes, so archiving applies only while
+				// the command is not active (closed, or gone) and thawing only while it is active, and a close or reopen handled late
+				// (on another host) cannot undo a later one. Only rows whose flag moves are written and returned.
+				string sql;
+				if (DataConfig.DatabaseType == DatabaseTypes.Postgres)
+				{
+					var activeCommand = $"EXISTS (SELECT 1 FROM {schema}.incidentcommands ic WHERE ic.incidentcommandid = {notation}IncidentCommandId::citext AND ic.status = {notation}ActiveStatus)";
+					sql = $"UPDATE {schema}.chatchannels SET isarchived = {notation}IsArchived, archivedon = {notation}ArchivedOn, modifiedon = {notation}ModifiedOn " +
+						  $"WHERE incidentcommandid = {notation}IncidentCommandId AND isarchived <> {notation}IsArchived AND {(archived ? "NOT " : "")}{activeCommand} RETURNING chatchannelid";
+				}
+				else
+				{
+					var activeCommand = $"EXISTS (SELECT 1 FROM {schema}.[IncidentCommands] ic WHERE ic.[IncidentCommandId] = {notation}IncidentCommandId AND ic.[Status] = {notation}ActiveStatus)";
+					sql = $"UPDATE {schema}.[ChatChannels] SET [IsArchived] = {notation}IsArchived, [ArchivedOn] = {notation}ArchivedOn, [ModifiedOn] = {notation}ModifiedOn OUTPUT INSERTED.[ChatChannelId] " +
+						  $"WHERE [IncidentCommandId] = {notation}IncidentCommandId AND [IsArchived] <> {notation}IsArchived AND {(archived ? "NOT " : "")}{activeCommand}";
+				}
 
 				var select = new Func<DbConnection, Task<IEnumerable<string>>>(connection =>
 					connection.QueryAsync<string>(sql, parameters, _unitOfWork.Transaction));
@@ -599,10 +638,18 @@ namespace Resgrid.Repositories.DataRepository
 				parameters.Add("Id", chatChannelId);
 				parameters.Add("IncidentCommandId", incidentCommandId);
 				parameters.Add("ModifiedOn", modifiedOn, DbType.DateTime2);
+				parameters.Add("ActiveStatus", (int)IncidentCommandStatus.Active);
 				var notation = _sqlConfiguration.ParameterNotation;
+				var schema = _sqlConfiguration.SchemaName;
+
+				// Only onto a command that is still active, checked in the same statement: provisioning for a command that was closed
+				// (and perhaps succeeded by the next command on the call) after it was read must not take the shared channels back
+				// from its successor, nor thaw its own frozen ones.
 				var sql = DataConfig.DatabaseType == DatabaseTypes.Postgres
-					? $"UPDATE {_sqlConfiguration.SchemaName}.chatchannels SET incidentcommandid = {notation}IncidentCommandId, isarchived = FALSE, archivedon = NULL, modifiedon = {notation}ModifiedOn WHERE chatchannelid = {notation}Id"
-					: $"UPDATE {_sqlConfiguration.SchemaName}.[ChatChannels] SET [IncidentCommandId] = {notation}IncidentCommandId, [IsArchived] = 0, [ArchivedOn] = NULL, [ModifiedOn] = {notation}ModifiedOn WHERE [ChatChannelId] = {notation}Id";
+					? $"UPDATE {schema}.chatchannels SET incidentcommandid = {notation}IncidentCommandId, isarchived = FALSE, archivedon = NULL, modifiedon = {notation}ModifiedOn WHERE chatchannelid = {notation}Id " +
+					  $"AND EXISTS (SELECT 1 FROM {schema}.incidentcommands ic WHERE ic.incidentcommandid = {notation}IncidentCommandId::citext AND ic.status = {notation}ActiveStatus)"
+					: $"UPDATE {schema}.[ChatChannels] SET [IncidentCommandId] = {notation}IncidentCommandId, [IsArchived] = 0, [ArchivedOn] = NULL, [ModifiedOn] = {notation}ModifiedOn WHERE [ChatChannelId] = {notation}Id " +
+					  $"AND EXISTS (SELECT 1 FROM {schema}.[IncidentCommands] ic WHERE ic.[IncidentCommandId] = {notation}IncidentCommandId AND ic.[Status] = {notation}ActiveStatus)";
 
 				var execute = new Func<DbConnection, Task<int>>(connection =>
 					connection.ExecuteAsync(sql, parameters, _unitOfWork.Transaction));

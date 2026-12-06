@@ -147,6 +147,29 @@ namespace Resgrid.Tests.Services
 			await _pushService.PushMessage(Message(), UserId);
 
 			_novu.Verify(x => x.SendDispatchUserMessage("Title", "Body", UserId, Code, "M42", It.IsAny<string>()), Times.Once);
+			_cache.Verify(x => x.SetStringAsync(MarkerKey, "0", It.IsAny<TimeSpan>()), Times.Never);
+		}
+
+		[Test]
+		public async Task PushMessage_should_give_a_registrations_marker_back_its_own_length_after_the_negative_lookup_slid_it()
+		{
+			// PR #598 (M4): GetOrAdd slides an existing key to the length it is given, so finding the registration's "1" cut it from
+			// 30 days to the hour a "no Dispatch app" answer lasts. The marker is written again with its own length.
+			_novu.Setup(x => x.DispatchUserSubscriberExists(UserId, Code)).ReturnsAsync(false);
+			_cache.Setup(x => x.GetOrAddStringAsync(MarkerKey, "0", PushService.NoDispatchAppMarkerLength)).ReturnsAsync("1");
+
+			await _pushService.PushMessage(Message(), UserId);
+
+			_cache.Verify(x => x.SetStringAsync(MarkerKey, "1", PushService.DispatchAppMarkerLength), Times.Once);
+		}
+
+		[Test]
+		public async Task PushMessage_should_not_rewrite_a_marker_when_the_negative_lookup_stored_no()
+		{
+			_novu.Setup(x => x.DispatchUserSubscriberExists(UserId, Code)).ReturnsAsync(false);
+
+			await _pushService.PushMessage(Message(), UserId);
+
 			_cache.Verify(x => x.SetStringAsync(MarkerKey, It.IsAny<string>(), It.IsAny<TimeSpan>()), Times.Never);
 		}
 

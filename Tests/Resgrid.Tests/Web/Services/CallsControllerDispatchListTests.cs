@@ -207,6 +207,44 @@ namespace Resgrid.Tests.Web.Services
 		}
 
 		[Test]
+		public async Task EditCall_refuses_a_null_custom_field_entry_instead_of_clearing_the_stored_values()
+		{
+			StoreActiveCall();
+
+			var result = await Controller().EditCall(new EditCallInput
+			{
+				Id = CallId.ToString(), Priority = 1, Name = "Fuel spill", Nature = "Logged for the record", DispatchList = "",
+				UdfValues = new List<UdfFieldValueInput> { null }
+			}, CancellationToken.None);
+
+			result.Result.Should().BeOfType<BadRequestObjectResult>();
+			_customFields.Verify(x => x.SaveFieldValuesForEntityAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<List<UdfFieldValue>>(),
+				It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task EditCall_names_the_call_when_its_custom_field_values_are_refused_at_save()
+		{
+			StoreActiveCall();
+			// The definition changed between the check and the save: the save refuses them and writes none.
+			_customFields.Setup(x => x.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, CallId.ToString(), It.IsAny<List<UdfFieldValue>>(),
+					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new Dictionary<string, List<string>> { ["field-1"] = new List<string> { "Field is not visible to the current caller." } });
+
+			var result = await Controller().EditCall(new EditCallInput
+			{
+				Id = CallId.ToString(), Priority = 1, Name = "Fuel spill", Nature = "Logged for the record", DispatchList = "",
+				UdfValues = new List<UdfFieldValueInput> { new UdfFieldValueInput { UdfFieldId = "field-1", Value = "P-1234" } }
+			}, CancellationToken.None);
+
+			var problem = result.Result.Should().BeOfType<ObjectResult>().Subject;
+			problem.StatusCode.Should().Be(StatusCodes.Status409Conflict);
+			var details = problem.Value.Should().BeOfType<ProblemDetails>().Subject;
+			details.Type.Should().Be("custom_fields_refused");
+			details.Extensions["callId"].Should().Be(CallId);
+		}
+
+		[Test]
 		public async Task EditCall_with_a_blank_list_keeps_the_recipients_and_pages_nobody_new()
 		{
 			_stored = new Call

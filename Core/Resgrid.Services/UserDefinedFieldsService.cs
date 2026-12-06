@@ -232,6 +232,18 @@ namespace Resgrid.Services
 				.Select(g => g.Last())
 				.ToList();
 
+			// A combo box entry naming an option is stored as the option's key, the way a dropdown
+			// stores its selection; free text is stored as typed (trimmed). Done before the placeholder is
+			// recognised below, so the check sees the value that would be stored: a combo box entry of
+			// " REDACTED " is stored as the placeholder itself, and must mean "unchanged" as the exact
+			// placeholder does rather than replace the protected value behind it with the literal word.
+			var fieldsById = fields
+				.Where(f => !string.IsNullOrEmpty(f.UdfFieldId))
+				.ToDictionary(f => f.UdfFieldId, StringComparer.Ordinal);
+
+			foreach (var value in normalizedValues)
+				value.Value = UdfValidationHelper.NormalizeFieldValue(fieldsById[value.UdfFieldId], value.Value);
+
 			// REDACTED sentinel (ADP plan 5.2). udffieldvalues.value is cataloged, and the edit surfaces render it through
 			// SafeDisplay, so an editor without a grant sees the placeholder and posts it straight back. It means "unchanged":
 			// the field is left out of both the delete and the insert below, so its stored row stays exactly as it is, row id
@@ -243,15 +255,6 @@ namespace Resgrid.Services
 				.ToHashSet(StringComparer.Ordinal);
 
 			var insertedValues = normalizedValues.Where(v => !unchangedFieldIds.Contains(v.UdfFieldId)).ToList();
-
-			// A combo box entry naming an option is stored as the option's key, the way a dropdown
-			// stores its selection; free text is stored as typed.
-			var fieldsById = fields
-				.Where(f => !string.IsNullOrEmpty(f.UdfFieldId))
-				.ToDictionary(f => f.UdfFieldId, StringComparer.Ordinal);
-
-			foreach (var value in insertedValues)
-				value.Value = UdfValidationHelper.NormalizeFieldValue(fieldsById[value.UdfFieldId], value.Value);
 
 			// The submission replaces the values of the fields the caller sees (one left out is cleared). Every other row of
 			// the entity, for a field hidden from the caller's role, disabled, or no longer in the definition, is not touched:

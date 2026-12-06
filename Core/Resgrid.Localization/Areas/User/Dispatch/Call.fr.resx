@@ -1284,4 +1284,13 @@
   <data name="EscalateNoResources" xml:space="preserve">
     <value>Le plan de réponse ne prévoit aucune ressource supplémentaire pour l'alerte suivante.</value>
   </data>
+  <data name="CallCustomFieldsChanged" xml:space="preserve">
+    <value>Les champs personnalisés du service ont changé pendant que ce formulaire était ouvert. Vérifiez-les ci-dessous et soumettez à nouveau.</value>
+  </data>
+  <data name="CallCustomFieldsNotSaved" xml:space="preserve">
+    <value>L'appel a été enregistré, mais pas ses champs personnalisés : les champs personnalisés du service ont changé pendant que le formulaire était ouvert. Saisissez-les à nouveau ci-dessous et enregistrez.</value>
+  </data>
+  <data name="LinkedCallUnavailable" xml:space="preserve">
+    <value>Un appel lié n'est plus disponible et a été retiré de la liste. Vérifiez les appels liés et soumettez à nouveau.</value>
+  </data>
 </root>

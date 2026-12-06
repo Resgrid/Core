@@ -53,7 +53,8 @@ namespace Quidjibo.Postgres.Providers
 			// poll: schedules whose next run came after that moment were never received again.
 			// A received schedule is hidden for ClaimLease, as the SQL Server provider does: until CompleteAsync moves its
 			// next run forward, an overlapping poll (another worker, or the next poll here) must not enqueue it again. A
-			// claim whose worker died comes back once the lease runs out.
+			// claim whose worker died comes back once the lease runs out. Completing ends the hold (Schedule.Complete brings
+			// visibleon back to the next run), so a next run due inside the lease is not received late.
 			var receiveOnLiteral = $"'{receiveOn.ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)}'";
 			var visibleOnLiteral = $"'{receiveOn.Add(ClaimLease).ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)}'";
 			var receiveSql = _receiveSql.Replace("@ReceiveOn", receiveOnLiteral).Replace("@VisibleOn", visibleOnLiteral);

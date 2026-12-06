@@ -385,7 +385,18 @@
                                             <th style="width: 1%;"></th>
                                         </tr>
                                         </thead>
-                                        <tbody></tbody>
+                                        <tbody>
+                                            @* A refused post lists the links it carried again (the controller kept only this department's calls),
+                                               built like the rows the page adds, so a resubmit keeps them. *@
+                                            @foreach (var link in Model.PostedLinkedCalls ?? Enumerable.Empty<Resgrid.Web.Areas.User.Models.Calls.PostedLinkedCall>())
+                                            {
+                                                <tr>
+                                                    <td style="max-width: 215px;">@link.Text<input type="hidden" id="linkedCall_@(link.CallId)" name="linkedCall_@(link.CallId)" value="@link.CallId" /></td>
+                                                    <td>@link.Note<input type="hidden" id="linkedCallNote_@(link.CallId)" name="linkedCallNote_@(link.CallId)" value="@link.Note" /></td>
+                                                    <td style="text-align:center;"><a class="tip-top linked-call-remove" data-original-title="@localizer["RemoveThisCallLink"]"><i class="fa fa-minus" style="color: red;"></i></a></td>
+                                                </tr>
+                                            }
+                                        </tbody>
                                     </table>
                                 </div>
                             </div>

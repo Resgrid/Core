@@ -1284,4 +1284,13 @@
   <data name="EscalateNoResources" xml:space="preserve">
     <value>Insatsplanen har inga fler resurser för nästa larmnivå.</value>
   </data>
+  <data name="CallCustomFieldsChanged" xml:space="preserve">
+    <value>Organisationens anpassade fält ändrades medan formuläret var öppet. Kontrollera dem nedan och skicka igen.</value>
+  </data>
+  <data name="CallCustomFieldsNotSaved" xml:space="preserve">
+    <value>Ärendet sparades, men inte dess anpassade fält: organisationens anpassade fält ändrades medan formuläret var öppet. Ange dem igen nedan och spara.</value>
+  </data>
+  <data name="LinkedCallUnavailable" xml:space="preserve">
+    <value>Ett länkat ärende är inte längre tillgängligt och har tagits bort från listan. Kontrollera de länkade ärendena och skicka igen.</value>
+  </data>
 </root>

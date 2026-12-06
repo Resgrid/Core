@@ -41,7 +41,11 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		Task<bool> CompleteStepAsync(InboundEmailReceiptClaim claim, InboundEmailPendingSteps step);
 
-		Task MarkCompletedAsync(InboundEmailReceiptClaim claim);
+		/// <summary>
+		/// Marks the receipt Completed and gives back the claim. Pass the saved call or message as <paramref name="entityId"/> where there is
+		/// one: it is recorded if the receipt has none yet (its MarkSaved write failed), so a retry is answered with it instead of a 409.
+		/// </summary>
+		Task MarkCompletedAsync(InboundEmailReceiptClaim claim, int? entityId = null);
 
 		/// <summary>Gives back the claim after a failure, so the provider's next delivery is handled at once.</summary>
 		Task ReleaseAsync(InboundEmailReceiptClaim claim);

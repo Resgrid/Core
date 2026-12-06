@@ -195,6 +195,39 @@ namespace Resgrid.Tests.Services
 				(await _udfService.GetFieldValuesForEntityAsync(403, (int)UdfEntityType.Call, callId))
 					.Should().ContainSingle().Which.Value.Should().Be(stored);
 			}
+
+			[TestCase(" REDACTED ")]
+			[TestCase("REDACTED")]
+			public async Task should_keep_the_protected_value_behind_a_placeholder_the_entry_is_trimmed_to(string entered)
+			{
+				// Free text with no rules, so a padded placeholder passes the check. A combo box stores its free text trimmed, so it
+				// would be stored as the placeholder itself: it means "unchanged" as the exact placeholder does.
+				var fields = new List<UdfField>
+				{
+					new UdfField { Name = "outcome", Label = "Outcome", FieldDataType = (int)UdfFieldDataType.ComboBox, IsEnabled = true, IsVisibleOnMobile = true, IsVisibleOnReports = true,
+						ValidationRules = JsonConvert.SerializeObject(new UdfValidationRules { Options = new List<UdfDropdownOption> { new UdfDropdownOption { Key = "tx", Label = "Transported" } } }) }
+				};
+
+				var definition = await _udfService.SaveDefinitionAsync(404, (int)UdfEntityType.Call, fields, "user1");
+				var fieldId = (await _udfService.GetFieldsForActiveDefinitionAsync(404, (int)UdfEntityType.Call)).Single().UdfFieldId;
+				var callId = $"call-combo-{Guid.NewGuid()}";
+				var sealedValue = ProtectedDataEnvelope.Prefix + "sealed-outcome";
+				var rowId = Guid.NewGuid().ToString();
+				await Resolve<IUdfFieldValueRepository>().SaveOrUpdateAsync(new UdfFieldValue
+				{
+					UdfFieldValueId = rowId, UdfFieldId = fieldId, UdfDefinitionId = definition.UdfDefinitionId,
+					EntityId = callId, EntityType = (int)UdfEntityType.Call, Value = sealedValue, CreatedBy = "admin1"
+				}, CancellationToken.None);
+
+				var errors = await _udfService.SaveFieldValuesForEntityAsync(404, (int)UdfEntityType.Call, callId,
+					new List<UdfFieldValue> { new UdfFieldValue { UdfFieldId = fieldId, Value = entered } }, "user2");
+
+				errors.Should().BeEmpty();
+				var kept = (await _udfService.GetFieldValuesForEntityAsync(404, (int)UdfEntityType.Call, callId)).Should().ContainSingle().Which;
+				kept.UdfFieldValueId.Should().Be(rowId);
+				kept.Value.Should().Be(sealedValue);
+				kept.CreatedBy.Should().Be("admin1");
+			}
 		}
 
 		// ── Checking values before the entity is saved ───────────────────────────

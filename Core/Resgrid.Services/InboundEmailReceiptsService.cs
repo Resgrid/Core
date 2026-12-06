@@ -176,14 +176,14 @@ namespace Resgrid.Services
 			}
 		}
 
-		public async Task MarkCompletedAsync(InboundEmailReceiptClaim claim)
+		public async Task MarkCompletedAsync(InboundEmailReceiptClaim claim, int? entityId = null)
 		{
 			if (claim == null || !claim.IsTracked)
 				return;
 
 			try
 			{
-				await _inboundEmailReceiptsRepository.MarkCompletedAsync(claim.ReceiptId, Now(), CancellationToken.None);
+				await _inboundEmailReceiptsRepository.MarkCompletedAsync(claim.ReceiptId, Now(), entityId > 0 ? entityId : null, CancellationToken.None);
 			}
 			catch (Exception ex)
 			{

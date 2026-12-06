@@ -159,7 +159,7 @@ namespace Resgrid.Services
 
 		private async Task<string> BuildMapboxStyleAsync(string fetchUrl, MapLibreStyleInfo info, CancellationToken cancellationToken)
 		{
-			var input = JsonNode.Parse(await Http.GetStringAsync(fetchUrl, cancellationToken)) as JsonObject;
+			var input = JsonNode.Parse(await MapProviderRequests.GetStringAsync(Http, fetchUrl, cancellationToken)) as JsonObject;
 			if (input == null)
 				throw new InvalidOperationException("Mapbox style is not a JSON object");
 
@@ -176,7 +176,7 @@ namespace Resgrid.Services
 
 					try
 					{
-						if (JsonNode.Parse(await Http.GetStringAsync(tileJsonUrl, cancellationToken)) is not JsonObject tileJson || tileJson["tiles"] is not JsonArray tiles)
+						if (JsonNode.Parse(await MapProviderRequests.GetStringAsync(Http, tileJsonUrl, cancellationToken)) is not JsonObject tileJson || tileJson["tiles"] is not JsonArray tiles)
 							continue;
 
 						var tokenized = new JsonArray();
@@ -206,7 +206,7 @@ namespace Resgrid.Services
 
 		private static async Task<string> BuildSelfHostedStyleAsync(string url, string attribution, CancellationToken cancellationToken)
 		{
-			if (JsonNode.Parse(await Http.GetStringAsync(url, cancellationToken)) is not JsonObject style)
+			if (JsonNode.Parse(await MapProviderRequests.GetStringAsync(Http, url, cancellationToken)) is not JsonObject style)
 				throw new InvalidOperationException("Self-hosted style is not a JSON object");
 
 			MapboxStyleTransformer.InjectAttribution(style, attribution);

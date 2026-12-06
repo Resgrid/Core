@@ -95,11 +95,20 @@ namespace Resgrid.Services
 			var url = $"https://api.mapbox.com/styles/v1/{owner}/{id}/static/{overlay}{lon},{lat},{zoom.ToString("0.##", CultureInfo.InvariantCulture)},0/" +
 			          $"{width}x{height}{(scale == 2 ? "@2x" : string.Empty)}?access_token={WebUtility.UrlEncode(accessToken)}";
 
-			using var response = await Http.GetAsync(url, cancellationToken);
-			if (!response.IsSuccessStatusCode)
-				return null;
+			try
+			{
+				// The token is normally URL-restricted to the website: without its Referer Mapbox answers 403.
+				using var request = MapProviderRequests.Get(url);
+				using var response = await Http.SendAsync(request, cancellationToken);
+				if (!response.IsSuccessStatusCode)
+					return null;
 
-			return new StaticMapImage { Bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken), ContentType = response.Content.Headers.ContentType?.MediaType ?? "image/png" };
+				return new StaticMapImage { Bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken), ContentType = response.Content.Headers.ContentType?.MediaType ?? "image/png" };
+			}
+			catch (HttpRequestException)
+			{
+				return null;
+			}
 		}
 
 		/// <summary>
@@ -115,7 +124,8 @@ namespace Resgrid.Services
 
 			try
 			{
-				using var response = await Http.GetAsync(url, cancellationToken);
+				using var request = MapProviderRequests.Get(url);
+				using var response = await Http.SendAsync(request, cancellationToken);
 				if (!response.IsSuccessStatusCode)
 					return null;
 
@@ -201,7 +211,8 @@ namespace Resgrid.Services
 					{
 						try
 						{
-							using var response = await Http.GetAsync(url, cancellationToken);
+							using var request = MapProviderRequests.Get(url);
+							using var response = await Http.SendAsync(request, cancellationToken);
 							if (response.IsSuccessStatusCode)
 								tiles.Add((x, y, await response.Content.ReadAsByteArrayAsync(cancellationToken)));
 						}

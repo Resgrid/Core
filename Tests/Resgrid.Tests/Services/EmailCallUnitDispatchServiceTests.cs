@@ -36,7 +36,9 @@ namespace Resgrid.Tests.Services
 		private List<CustomState> _customStates;
 		private Mock<IDepartmentSettingsService> _settings;
 		private Mock<ICallsService> _calls;
-		private int _saves;
+		private Mock<ICallDispatchUnitRepository> _dispatchRows;
+		private List<CallDispatchUnit> _inserted;
+		private int? _failInsertForUnitId;
 		private EmailCallUnitDispatchService _service;
 
 		[SetUp]
@@ -53,7 +55,8 @@ namespace Resgrid.Tests.Services
 			};
 			_latest = new List<UnitState>();
 			_customStates = new List<CustomState>();
-			_saves = 0;
+			_inserted = new List<CallDispatchUnit>();
+			_failInsertForUnitId = null;
 
 			_settings = new Mock<IDepartmentSettingsService>();
 			_settings.Setup(s => s.GetEmailCallUnitDispatchConfigAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(() => _config);
@@ -71,16 +74,23 @@ namespace Resgrid.Tests.Services
 				new DepartmentGroup { DepartmentGroupId = OtherStationGroupId, DepartmentId = DepartmentId }
 			});
 
-			var customStates = new Mock<ICustomStateService>();
-			customStates.Setup(c => c.GetAllCustomStatesForDepartmentAsync(DepartmentId)).ReturnsAsync(() => _customStates);
+			// The repository, as CustomStateRepository does, answers null when the query failed (_customStates = null below).
+			var customStates = new Mock<ICustomStateRepository>();
+			customStates.Setup(c => c.GetCustomStatesByDepartmentIdAsync(DepartmentId)).ReturnsAsync(() => _customStates);
+
+			_dispatchRows = new Mock<ICallDispatchUnitRepository>();
+			_dispatchRows.Setup(r => r.InsertAsync(It.IsAny<CallDispatchUnit>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.ReturnsAsync((CallDispatchUnit row, CancellationToken ct, bool firstLevelOnly) =>
+				{
+					if (row.UnitId == _failInsertForUnitId)
+						throw new TimeoutException("database unavailable");
+
+					row.CallDispatchUnitId = 500 + _inserted.Count;
+					_inserted.Add(row);
+					return row;
+				});
 
 			_calls = new Mock<ICallsService>();
-			_calls.Setup(c => c.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>()))
-				.ReturnsAsync((Call call, CancellationToken ct) =>
-				{
-					_saves++;
-					return call;
-				});
 			_calls.Setup(c => c.PopulateCallData(It.IsAny<Call>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(),
 					It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
 				.ReturnsAsync((Call call, bool a, bool b, bool c, bool d, bool e, bool f, bool g, bool h, bool i, bool j) =>
@@ -89,7 +99,7 @@ namespace Resgrid.Tests.Services
 					return call;
 				});
 
-			_service = new EmailCallUnitDispatchService(_settings.Object, units.Object, groups.Object, customStates.Object, _calls.Object);
+			_service = new EmailCallUnitDispatchService(_settings.Object, units.Object, groups.Object, customStates.Object, _calls.Object, _dispatchRows.Object);
 		}
 
 		private static Unit Unit(int id, int? stationGroupId, string name) =>
@@ -108,19 +118,23 @@ namespace Resgrid.Tests.Services
 			var call = await _service.FillAsync(NewCall(), null);
 
 			UnitIdsOn(call).Should().BeEmpty();
-			_saves.Should().Be(0);
+			_inserted.Should().BeEmpty();
 		}
 
 		[Test]
-		public async Task All_units_on_the_department_address_pages_every_current_unit_and_saves_the_call_once()
+		public async Task All_units_on_the_department_address_pages_every_current_unit_and_writes_only_their_dispatch_rows()
 		{
 			_units.Add(new Unit { UnitId = 6, DepartmentId = DepartmentId, Name = "Old Tanker", IsDeleted = true });
 
 			var call = await _service.FillAsync(NewCall(), null);
 
 			UnitIdsOn(call).Should().Equal(1, 2, 3, 4, 5);
-			call.UnitDispatches.Should().OnlyContain(d => d.CallId == 900 && d.LastDispatchedOn.HasValue);
-			_saves.Should().Be(1);
+			call.UnitDispatches.Should().OnlyContain(d => d.CallId == 900 && d.LastDispatchedOn.HasValue && d.DispatchedOn != default && d.CallDispatchUnitId > 0);
+			_inserted.Select(d => d.UnitId).Should().BeEquivalentTo(new[] { 1, 2, 3, 4, 5 });
+			_dispatchRows.Verify(r => r.InsertAsync(It.IsAny<CallDispatchUnit>(), It.IsAny<CancellationToken>(), true), Times.Exactly(5),
+				"each row is written alone, without cascading into the call");
+			_calls.Verify(c => c.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>()), Times.Never,
+				"the call row read before the fill is never written back over a dispatcher's close or edit made since");
 		}
 
 		[Test]
@@ -146,7 +160,7 @@ namespace Resgrid.Tests.Services
 			_config = new EmailCallUnitDispatchConfig { Mode = (int)EmailCallUnitDispatchModes.SelectedUnits };
 
 			UnitIdsOn(await _service.FillAsync(NewCall(), null)).Should().BeEmpty();
-			_saves.Should().Be(0);
+			_inserted.Should().BeEmpty();
 		}
 
 		[Test]
@@ -181,7 +195,7 @@ namespace Resgrid.Tests.Services
 			call.UnitDispatches = new List<CallDispatchUnit> { new CallDispatchUnit { CallId = 900, UnitId = 3 } };
 
 			UnitIdsOn(await _service.FillAsync(call, null)).Should().Equal(new[] { 3 }, "the unit the email named or a run card picked keeps its choice");
-			_saves.Should().Be(0);
+			_inserted.Should().BeEmpty();
 		}
 
 		[Test]
@@ -191,7 +205,7 @@ namespace Resgrid.Tests.Services
 			call = await _service.FillAsync(call, null);
 
 			UnitIdsOn(call).Should().Equal(1, 2, 3, 4, 5);
-			_saves.Should().Be(1, "a redelivery finishing the page finds the units already on the call");
+			_inserted.Should().HaveCount(5, "a redelivery finishing the page finds the units already on the call");
 		}
 
 		[Test]
@@ -210,12 +224,48 @@ namespace Resgrid.Tests.Services
 		[Test]
 		public async Task A_failure_leaves_the_call_as_it_was_and_never_throws()
 		{
-			_calls.Setup(c => c.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>())).ThrowsAsync(new TimeoutException("database unavailable"));
+			_failInsertForUnitId = 1;
 			var call = NewCall();
 
 			var result = await _service.FillAsync(call, null);
 
 			result.Should().BeSameAs(call, "the members are still paged");
+			UnitIdsOn(result).Should().BeEmpty("no unit's dispatch row was written");
+		}
+
+		[Test]
+		public async Task An_insert_failing_part_way_pages_only_the_units_whose_rows_were_written()
+		{
+			_failInsertForUnitId = 3;
+
+			var call = await _service.FillAsync(NewCall(), null);
+
+			UnitIdsOn(call).Should().Equal(new[] { 1, 2 }, "units 1 and 2 were written before the failure; 3, 4 and 5 have no row, so get no status or page");
+			UnitIdsOn(call).Should().Equal(_inserted.Select(d => d.UnitId).OrderBy(x => x).ToList());
+		}
+
+		[Test]
+		public async Task A_failed_custom_status_read_adds_no_unit()
+		{
+			// Unit 4's custom status means unavailable; without the definitions it would read as Unknown and count as available.
+			_latest.Add(new UnitState { UnitId = 4, State = CustomUnavailableStatusId, Timestamp = DateTime.UtcNow });
+			_customStates = null;
+			var call = NewCall();
+
+			var result = await _service.FillAsync(call, null);
+
+			result.Should().BeSameAs(call);
+			UnitIdsOn(result).Should().BeEmpty("units are optional; the members are paged as the email made the call");
+			_inserted.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task A_department_with_no_custom_statuses_is_still_filled()
+		{
+			_customStates = new List<CustomState>();
+			_latest.Add(new UnitState { UnitId = 2, State = (int)UnitStateTypes.OutOfService, Timestamp = DateTime.UtcNow });
+
+			UnitIdsOn(await _service.FillAsync(NewCall(), null)).Should().Equal(new[] { 1, 3, 4, 5 }, "an empty configuration is not a failed read");
 		}
 
 		[Test]

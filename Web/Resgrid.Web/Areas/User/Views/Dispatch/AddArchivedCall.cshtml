@@ -337,7 +337,18 @@
                                                 <th style="width: 1%;"></th>
                                             </tr>
                                         </thead>
-                                        <tbody></tbody>
+                                        <tbody>
+                                            @* A refused post lists the links it carried again (the controller kept only this department's calls),
+                                               built like the rows the page adds, so a resubmit keeps them. *@
+                                            @foreach (var link in Model.PostedLinkedCalls ?? Enumerable.Empty<Resgrid.Web.Areas.User.Models.Calls.PostedLinkedCall>())
+                                            {
+                                                <tr>
+                                                    <td style="max-width: 215px;">@link.Text<input type="hidden" id="linkedCall_@(link.CallId)" name="linkedCall_@(link.CallId)" value="@link.CallId" /></td>
+                                                    <td>@link.Note<input type="hidden" id="linkedCallNote_@(link.CallId)" name="linkedCallNote_@(link.CallId)" value="@link.Note" /></td>
+                                                    <td style="text-align:center;"><a class="tip-top linked-call-remove" data-original-title="@localizer["RemoveThisCallLink"]"><i class="fa fa-minus" style="color: red;"></i></a></td>
+                                                </tr>
+                                            }
+                                        </tbody>
                                     </table>
                                 </div>
                             </div>
@@ -395,6 +406,42 @@
                             </div>
                         </div>
                         }
+                        @* What a refused post had checked, posted again by these until each list's grid has loaded and its own boxes
+                           (checked again from postedDispatchSelection) take over; the page removes a list's inputs then. A resubmit
+                           before a grid loads, or after it failed to, still keeps who was sent. Only lists the form shows. *@
+                        <div id="postedDispatchSelectionInputs">
+                            @if (Model.PostedDispatchSelection != null)
+                            {
+                                if (showDispatchPersonnel)
+                                {
+                                    foreach (var postedUserId in Model.PostedDispatchSelection.UserIds)
+                                    {
+                                        <input type="hidden" name="@(Resgrid.Web.Areas.User.Models.Calls.PostedDispatchSelection.UserPrefix + postedUserId)" value="on" />
+                                    }
+                                }
+                                if (showDispatchGroups)
+                                {
+                                    foreach (var postedGroupId in Model.PostedDispatchSelection.GroupIds)
+                                    {
+                                        <input type="hidden" name="@(Resgrid.Web.Areas.User.Models.Calls.PostedDispatchSelection.GroupPrefix + postedGroupId)" value="on" />
+                                    }
+                                }
+                                if (showDispatchRoles)
+                                {
+                                    foreach (var postedRoleId in Model.PostedDispatchSelection.RoleIds)
+                                    {
+                                        <input type="hidden" name="@(Resgrid.Web.Areas.User.Models.Calls.PostedDispatchSelection.RolePrefix + postedRoleId)" value="on" />
+                                    }
+                                }
+                                if (showDispatchUnits)
+                                {
+                                    foreach (var postedUnitId in Model.PostedDispatchSelection.UnitIds)
+                                    {
+                                        <input type="hidden" name="@(Resgrid.Web.Areas.User.Models.Calls.PostedDispatchSelection.UnitPrefix + postedUnitId)" value="on" />
+                                    }
+                                }
+                            }
+                        </div>
 
                         @if (Model.IsFieldVisible(NewCallFieldKeys.Part2Consent))
                         {

@@ -1284,4 +1284,13 @@
   <data name="EscalateNoResources" xml:space="preserve">
     <value>План реагування не передбачає додаткових ресурсів для наступної тривоги.</value>
   </data>
+  <data name="CallCustomFieldsChanged" xml:space="preserve">
+    <value>Спеціальні поля організації змінилися, поки цю форму було відкрито. Перевірте їх нижче та надішліть ще раз.</value>
+  </data>
+  <data name="CallCustomFieldsNotSaved" xml:space="preserve">
+    <value>Виклик збережено, але його спеціальні поля — ні: спеціальні поля організації змінилися, поки форму було відкрито. Введіть їх ще раз нижче та збережіть.</value>
+  </data>
+  <data name="LinkedCallUnavailable" xml:space="preserve">
+    <value>Пов'язаний виклик більше недоступний і його вилучено зі списку. Перевірте пов'язані виклики та надішліть ще раз.</value>
+  </data>
 </root>

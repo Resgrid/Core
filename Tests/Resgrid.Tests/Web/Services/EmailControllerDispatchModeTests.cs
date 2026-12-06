@@ -226,6 +226,35 @@ NARR: SMOKE SHOWING";
 		}
 
 		[Test]
+		public async Task A_dispatch_status_failure_never_holds_up_the_page()
+		{
+			// A call that named only members: the units the email setting adds are what make the status step run at all.
+			AddUnitWhenFilled();
+			_dispatchStatus.Setup(s => s.ApplyDispatchStatusesAsync(It.IsAny<Call>(), It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+				.ThrowsAsync(new TimeoutException("status store unavailable"));
+
+			(await ReceiveAsync(Email())).Should().Be(200, "the call is paged and the delivery is done, not sent back for redelivery");
+
+			_saved.Should().ContainSingle();
+			_queued.Should().ContainSingle().Which.Call.UnitDispatches.Should().ContainSingle(d => d.UnitId == 31);
+		}
+
+		[Test]
+		public async Task A_request_cancelled_while_applying_dispatch_statuses_still_cancels()
+		{
+			AddUnitWhenFilled();
+			using var cancellation = new CancellationTokenSource();
+			_dispatchStatus.Setup(s => s.ApplyDispatchStatusesAsync(It.IsAny<Call>(), It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+				.Callback(() => cancellation.Cancel())
+				.ThrowsAsync(new OperationCanceledException(cancellation.Token));
+
+			var status = ((await _controller.Receive(Email(), cancellation.Token)) as IStatusCodeActionResult)?.StatusCode;
+
+			status.Should().Be(400, "a cancelled request is not answered as delivered");
+			_broadcasts.Should().Be(0, "nothing is paged for a request that was cancelled");
+		}
+
+		[Test]
 		public async Task A_call_held_for_a_dispatcher_never_gains_units_from_the_email_setting()
 		{
 			AddUnitWhenFilled();

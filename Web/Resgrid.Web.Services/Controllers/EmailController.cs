@@ -1135,8 +1135,23 @@ namespace Resgrid.Web.Services.Controllers
 
 			cqi.DepartmentTextNumber = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(call.DepartmentId);
 
+			// A status failure never holds up the page, as in CallEmailImporterLogic: the email setting can put units on a call that
+			// named only members, and a failing status write would otherwise block their page too, again on every redelivery.
 			if ((call.GroupDispatches != null && call.GroupDispatches.Any()) || (call.UnitDispatches != null && call.UnitDispatches.Any()))
-				await _callDispatchStatusService.ApplyDispatchStatusesAsync(call, cancellationToken: cancellationToken);
+			{
+				try
+				{
+					await _callDispatchStatusService.ApplyDispatchStatusesAsync(call, cancellationToken: cancellationToken);
+				}
+				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+				{
+					throw;
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Email call {call.CallId} (department {call.DepartmentId}): dispatch statuses could not be applied; the call is paged anyway.");
+				}
+			}
 
 			await _queueService.EnqueueCallBroadcastAsync(cqi, cancellationToken);
 		}

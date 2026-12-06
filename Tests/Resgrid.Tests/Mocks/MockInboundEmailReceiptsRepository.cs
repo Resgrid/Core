@@ -82,6 +82,12 @@ namespace Resgrid.Tests.Mocks
 
 		public Task<bool> MarkSavedAsync(string receiptId, int entityId, int pendingSteps, DateTime now, CancellationToken cancellationToken = default)
 		{
+			if (FailMarkSaved > 0)
+			{
+				FailMarkSaved--;
+				throw new TimeoutException("The receipt store is unavailable.");
+			}
+
 			var receipt = Get(receiptId);
 			if (receipt == null || receipt.State != (int)InboundEmailReceiptStates.Processing)
 				return Task.FromResult(false);
@@ -110,12 +116,16 @@ namespace Resgrid.Tests.Mocks
 			return Task.FromResult(true);
 		}
 
-		public Task<bool> MarkCompletedAsync(string receiptId, DateTime now, CancellationToken cancellationToken = default)
+		/// <summary>How many of the next MarkSaved writes throw (the receipt store failing right after a call is inserted).</summary>
+		public int FailMarkSaved { get; set; }
+
+		public Task<bool> MarkCompletedAsync(string receiptId, DateTime now, int? entityId = null, CancellationToken cancellationToken = default)
 		{
 			var receipt = Get(receiptId);
 			if (receipt == null || receipt.State == (int)InboundEmailReceiptStates.Completed)
 				return Task.FromResult(false);
 
+			receipt.EntityId ??= entityId;
 			receipt.State = (int)InboundEmailReceiptStates.Completed;
 			receipt.PendingSteps = 0;
 			receipt.CompletedOn = now;

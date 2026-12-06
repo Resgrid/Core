@@ -193,6 +193,7 @@ namespace Resgrid.Tests.Services
 			await _service.MarkSavedAsync(claim, 900, InboundEmailPendingSteps.CallAddedEvent);
 
 			var saved = await _service.FindSavedApiRequestAsync(InboundEmailKinds.ApiArchivedCall, 10, "key-1");
+			saved.Should().NotBeNull();
 			saved.State.Should().Be((int)InboundEmailReceiptStates.Saved, "a saved but unfinished request is resumed, not refused");
 			saved.EntityId.Should().Be(900);
 
@@ -231,7 +232,7 @@ namespace Resgrid.Tests.Services
 			await service.ReleaseAsync(claim);
 
 			repository.Verify(r => r.MarkSavedAsync("r-1", 900, (int)InboundEmailPendingSteps.CallBroadcast, Now, CancellationToken.None), Times.Once);
-			repository.Verify(r => r.MarkCompletedAsync("r-1", Now, CancellationToken.None), Times.Once);
+			repository.Verify(r => r.MarkCompletedAsync("r-1", Now, null, CancellationToken.None), Times.Once);
 			repository.Verify(r => r.ReleaseAsync("r-1", CancellationToken.None), Times.Once);
 		}
 

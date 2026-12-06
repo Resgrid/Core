@@ -84,9 +84,12 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// Ensures the call's incident channel, then reads the call again: a close that landed while the channel was being
-		/// created archived only the rows that existed then, so a call found closed (or deleted) now has its channels archived
-		/// here instead of keeping a live one.
+		/// Ensures the call's incident channel, then reads the call again and matches the channel's archive state to it: a close
+		/// that landed while the channel was being created archived only the rows that existed then, so a call found closed (or
+		/// deleted) now has its channels archived here instead of keeping a live one; and a call that is running again (Dispatch
+		/// reopens a call with only a CallUpdatedEvent) gets back the call-wide channel its close archived. Either write checks
+		/// the call again in the same statement (ChatChannelRepository.SetArchivedByCallIdAsync), so a stale read here cannot
+		/// archive a reopened call or thaw a closed one.
 		/// </summary>
 		private Task EnsureCallChannelAsync(Call call)
 		{
@@ -98,11 +101,17 @@ namespace Resgrid.Services
 			return RunAsync(CallKey(callId), async scope =>
 			{
 				var chatChannelService = scope.Resolve<IChatChannelService>();
-				await chatChannelService.EnsureIncidentChannelAsync(departmentId, callId, name);
+				var channel = await chatChannelService.EnsureIncidentChannelAsync(departmentId, callId, name);
 
 				var current = await scope.Resolve<ICallsService>().GetCallByIdAsync(callId);
-				if (current != null && IsCallOver(current))
+				if (current == null)
+					return;
+
+				// A thaw restores the call-wide channel only: the commands closed before the call keep their channels frozen.
+				if (IsCallOver(current))
 					await chatChannelService.SetIncidentChannelsArchivedAsync(callId, true);
+				else if (channel != null && channel.IsArchived)
+					await chatChannelService.SetIncidentChannelsArchivedAsync(callId, false);
 			});
 		}
 
@@ -116,8 +125,19 @@ namespace Resgrid.Services
 			return RunAsync(CallKey(callId), async scope =>
 			{
 				// Archive for the call as it is now, not as the event saw it: a call reopened since (its own update handler may already
-				// have run) keeps its channel. A call that cannot be read is archived, as the event says it closed.
-				var current = await scope.Resolve<ICallsService>().GetCallByIdAsync(callId);
+				// have run) keeps its channel. The archive itself checks the call in the same statement and applies only to a call that
+				// is closed, deleted or gone, so the read here is only a shortcut: when it fails the archive is still attempted rather
+				// than dropped, and a reopen that commits after the read still wins.
+				Call current = null;
+				try
+				{
+					current = await scope.Resolve<ICallsService>().GetCallByIdAsync(callId);
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Chat provisioning could not read call {callId} after its close; archiving its channels if the call is still closed.");
+				}
+
 				if (current != null && !IsCallOver(current))
 					return;
 
@@ -152,7 +172,17 @@ namespace Resgrid.Services
 				// A close that landed while these were created archived only the rows that existed then.
 				var current = await incidentCommandService.GetCommandByIdAsync(incidentCommandId);
 				if (current != null && current.Status == (int)IncidentCommandStatus.Closed)
+				{
 					await chatChannelService.SetCommandChannelsArchivedAsync(incidentCommandId, true);
+
+					// The ensure can also have created the call-wide channel, which carries no command id, so the archive above misses
+					// it. When the call was closed after the command (its close archived only the rows that existed then), archive the
+					// call's channels too; the write checks the call again itself, so a call reopened since keeps them. Only once the
+					// command is closed: an active command's channels stay live even on a closed call.
+					var call = await scope.Resolve<ICallsService>().GetCallByIdAsync(command.CallId);
+					if (call != null && IsCallOver(call))
+						await chatChannelService.SetIncidentChannelsArchivedAsync(command.CallId, true);
+				}
 			});
 		}
 
@@ -200,8 +230,18 @@ namespace Resgrid.Services
 			return RunAsync(CommandKey(incidentCommandId), async scope =>
 			{
 				// For the command as it is now: a close handled after the reopen that followed it must not freeze the reopened
-				// command's channels. A command that cannot be read is archived, as the event says it closed.
-				var command = await scope.Resolve<IIncidentCommandService>().GetCommandByIdAsync(incidentCommandId);
+				// command's channels. A command that cannot be read is archived, as the event says it closed. The archive checks the
+				// command again in the same statement, so when the read fails the archive is still attempted rather than dropped.
+				IncidentCommand command = null;
+				try
+				{
+					command = await scope.Resolve<IIncidentCommandService>().GetCommandByIdAsync(incidentCommandId);
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Chat provisioning could not read incident command {incidentCommandId} after its close; archiving its channels if it is still closed.");
+				}
+
 				if (command != null && command.Status != (int)IncidentCommandStatus.Closed)
 					return;
 
@@ -236,7 +276,10 @@ namespace Resgrid.Services
 				: RunAsync(CallKey(callId), async scope =>
 				{
 					// The call's incident channel only comes back when the call itself is open again; reopening
-					// command on a closed call must not resurrect the call-wide conversation.
+					// command on a closed call must not resurrect the call-wide conversation. The thaw restores that one
+					// channel only (an earlier, closed command's lanes stay frozen; the command part above thaws this
+					// command's own) and checks the call again as it writes. A call reopened after this read gets its
+					// channel back from its own CallUpdatedEvent (EnsureCallChannelAsync).
 					var call = await scope.Resolve<ICallsService>().GetCallByIdAsync(callId);
 					if (call != null && !call.ClosedOn.HasValue && !IsCallOver(call))
 						await scope.Resolve<IChatChannelService>().SetIncidentChannelsArchivedAsync(callId, false);
@@ -308,8 +351,10 @@ namespace Resgrid.Services
 		/// runs last leaves the right state. The publisher is still never held up: a busy key only delays the hand-off's own task.
 		/// </summary>
 		/// <remarks>
-		/// The serialization is per process. Events for the same call or command raised on two hosts can still interleave their read
-		/// and write; each handler's re-read narrows that to the moment between its read and its write.
+		/// The serialization is per process: events for the same call or command raised on two hosts can still interleave. What makes
+		/// that safe is the writes themselves: every archive and thaw, and a command-scoped channel moving to another command, checks
+		/// the call or command in the same statement (ChatChannelRepository SetArchivedByCallIdAsync, SetArchivedByIncidentCommandIdAsync,
+		/// RebindToIncidentCommandAsync), so a handler that read a state which has changed since writes nothing.
 		/// </remarks>
 		private async Task RunAsync(string key, Func<ILifetimeScope, Task> action)
 		{

@@ -10,6 +10,11 @@ namespace Resgrid.Web.Areas.User.Models.Calls
 {
 	public class NewCallView : BaseUserModel, ICallLocationsForm
 	{
+		/// <summary>
+		/// The custom fields' markup, which the pages write out raw. Only the controller sets it, from the renderer; no form
+		/// posts it, and a bound value would come back on a refused form whenever no custom fields replace it.
+		/// </summary>
+		[Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
 		public string UdfFormHtml { get; set; }
 		public Department Department { get; set; }
 		public IdentityUser User { get; set; }
@@ -42,6 +47,13 @@ namespace Resgrid.Web.Areas.User.Models.Calls
 		/// </summary>
 		[Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
 		public PostedDispatchSelection PostedDispatchSelection { get; set; }
+
+		/// <summary>
+		/// On a refused Add Archived Call post, the linked calls it carried that are still this department's calls, with their
+		/// notes, so the redisplayed table lists them again. Set by the controller; never bound from the form.
+		/// </summary>
+		[Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+		public List<PostedLinkedCall> PostedLinkedCalls { get; set; } = new List<PostedLinkedCall>();
 
 		public ClosedOnlyCallStates CallState { get; set; }
 		public SelectList CallStates { get; set; }

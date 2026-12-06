@@ -492,8 +492,6 @@ namespace Resgrid.Tests.Web.Services
 
 			Id(retry).Should().Be("700");
 			_broadcasts.Should().Be(1);
-			_customFields.Verify(x => x.ValidateFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, It.IsAny<List<UdfFieldValue>>(),
-				It.IsAny<bool>(), It.IsAny<bool>()), Times.Once, "only the first attempt checked them up front; the save step checks the resumed ones");
 			_customFields.Verify(x => x.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, "700", It.IsAny<List<UdfFieldValue>>(),
 				It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
 			_receipts.Receipts.Should().ContainSingle().Which.State.Should().Be((int)InboundEmailReceiptStates.Completed);
@@ -516,6 +514,135 @@ namespace Resgrid.Tests.Web.Services
 			var receipt = _receipts.Receipts.Should().ContainSingle("the claim's new receipt").Subject;
 			receipt.State.Should().Be((int)InboundEmailReceiptStates.Processing);
 			receipt.ClaimedOn.Should().BeNull("the claim was given back for the retry");
+		}
+
+		// PR #598 round 3.
+
+		[Test]
+		public async Task A_resumable_request_saved_untracked_while_the_store_fails_is_held_to_the_current_rules()
+		{
+			_broadcastFailures = 1;
+			await Controller("msg-1@cad.example").Awaiting(c => c.SaveCall(Input(), CancellationToken.None)).Should().ThrowAsync<InvalidOperationException>();
+
+			_departmentSettings.Setup(x => x.GetNewCallFieldPolicyAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new NewCallFieldPolicy
+				{
+					Rules = new List<NewCallFieldRule> { new NewCallFieldRule { Key = NewCallFieldKeys.Note, Visible = true, Required = true } }
+				});
+
+			// The receipt reads as Saved, then the claim fails: the request cannot resume and would be saved untracked as a new call
+			// (fail open), so the note the department now requires is checked after all.
+			_receipts.FailInserts = 1;
+
+			var retry = await Controller("msg-1@cad.example").SaveCall(Input(), CancellationToken.None);
+
+			retry.Result.Should().BeOfType<BadRequestObjectResult>();
+			_saved.Should().ContainSingle("nothing was saved unchecked");
+		}
+
+		[Test]
+		public async Task A_resumed_request_with_an_empty_custom_field_list_still_runs_the_refused_step()
+		{
+			var refusals = 2;
+			_customFields.Setup(x => x.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, It.IsAny<string>(), It.IsAny<List<UdfFieldValue>>(),
+					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(() => refusals-- > 0
+					? new Dictionary<string, List<string>> { ["field-1"] = new List<string> { "Field is required." } }
+					: new Dictionary<string, List<string>>());
+
+			var input = Input();
+			input.UdfValues = new List<UdfFieldValueInput> { new UdfFieldValueInput { UdfFieldId = "field-1", Value = "P-1234" } };
+			(await Controller("msg-1@cad.example").SaveCall(input, CancellationToken.None)).Result.Should().BeOfType<ObjectResult>()
+				.Which.StatusCode.Should().Be(StatusCodes.Status409Conflict);
+
+			// The same key with an empty list: the refused step is not finished with nothing written; the required field is checked.
+			input.UdfValues = new List<UdfFieldValueInput>();
+			var retry = await Controller("msg-1@cad.example").SaveCall(input, CancellationToken.None);
+
+			retry.Result.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(StatusCodes.Status409Conflict);
+			_customFields.Verify(x => x.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, "700", It.Is<List<UdfFieldValue>>(l => l.Count == 0),
+				It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+			((InboundEmailPendingSteps)_receipts.Receipts[0].PendingSteps).Should().HaveFlag(InboundEmailPendingSteps.CustomFieldValues);
+			_saved.Should().ContainSingle();
+			_broadcasts.Should().Be(1);
+		}
+
+		[Test]
+		public async Task A_receipt_that_could_not_record_the_save_still_answers_a_retry_with_the_call()
+		{
+			// The store fails once right after the insert: the call is finished in this request, and completion records its id.
+			_receipts.FailMarkSaved = 1;
+
+			var first = await Controller("msg-1@cad.example").SaveCall(Input(), CancellationToken.None);
+			var again = await Controller("msg-1@cad.example").SaveCall(Input(), CancellationToken.None);
+
+			Id(first).Should().Be("700");
+			Id(again).Should().Be("700", "the retry gets the call back instead of a 409");
+			_saved.Should().ContainSingle();
+			_broadcasts.Should().Be(1);
+			var receipt = _receipts.Receipts.Should().ContainSingle().Subject;
+			receipt.State.Should().Be((int)InboundEmailReceiptStates.Completed);
+			receipt.EntityId.Should().Be(700);
+		}
+
+		[Test]
+		public async Task Refused_custom_fields_on_an_unkeyed_call_do_not_ask_for_a_retry()
+		{
+			_customFields.Setup(x => x.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, It.IsAny<string>(), It.IsAny<List<UdfFieldValue>>(),
+					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new Dictionary<string, List<string>> { ["field-1"] = new List<string> { "Field is required." } });
+
+			var input = Input();
+			input.UdfValues = new List<UdfFieldValueInput> { new UdfFieldValueInput { UdfFieldId = "field-1", Value = "P-1234" } };
+
+			var response = await Controller(null).SaveCall(input, CancellationToken.None);
+
+			var details = response.Result.Should().BeOfType<ObjectResult>().Subject.Value.Should().BeOfType<ProblemDetails>().Subject;
+			details.Extensions["callId"].Should().Be(700);
+			details.Detail.Should().Contain("Do not send this request again").And.NotContain("Idempotency-Key to finish it");
+		}
+
+		[Test]
+		public async Task A_resume_after_a_failed_dispatch_row_adds_the_linked_call_reference_back()
+		{
+			await Controller("msg-0@cad.example").SaveCall(Input(), CancellationToken.None);
+			var failChildRows = true;
+			Call stored = null;
+			_callsService.Setup(x => x.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((Call call, CancellationToken _) =>
+				{
+					if (call.CallId <= 0)
+					{
+						call.CallId = 700 + _saved.Count;
+						if (failChildRows)
+						{
+							// The call row and its dispatch row committed; the linked-call reference, written after them, did not.
+							failChildRows = false;
+							stored = new Call
+							{
+								CallId = call.CallId, DepartmentId = call.DepartmentId, State = call.State,
+								Dispatches = call.Dispatches.ToList(), GroupDispatches = new List<CallDispatchGroup>(),
+								RoleDispatches = new List<CallDispatchRole>(), UnitDispatches = new List<CallDispatchUnit>()
+							};
+							_saved.Add(stored);
+							throw new TimeoutException("A child row could not be written.");
+						}
+
+						_saved.Add(call);
+					}
+
+					return call;
+				});
+
+			var input = Input();
+			input.LinkedCallId = "700";
+			await Controller("msg-1@cad.example").Awaiting(c => c.SaveCall(input, CancellationToken.None)).Should().ThrowAsync<TimeoutException>();
+
+			var retry = await Controller("msg-1@cad.example").SaveCall(input, CancellationToken.None);
+
+			Id(retry).Should().Be("701");
+			stored.References.Should().ContainSingle().Which.TargetCallId.Should().Be(700);
+			_saved.Should().HaveCount(2, "the retry finished the second call instead of adding a third");
 		}
 	}
 }

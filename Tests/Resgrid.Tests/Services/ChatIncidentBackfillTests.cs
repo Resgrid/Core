@@ -205,6 +205,8 @@ namespace Resgrid.Tests.Services
 				new ChatChannel { ChatChannelId = "b", CallId = CallId, ChannelType = (int)ChatChannelType.IncidentCommand, IncidentCommandId = "command-0", IsArchived = true, ArchivedOn = archivedOn },
 				new ChatChannel { ChatChannelId = "c", CallId = CallId, ChannelType = (int)ChatChannelType.IncidentLeads, IncidentCommandId = "command-0", IsArchived = true, ArchivedOn = archivedOn },
 				new ChatChannel { ChatChannelId = "d", CallId = CallId, ChannelType = (int)ChatChannelType.IncidentDispatch, IncidentCommandId = "command-0", IsArchived = true, ArchivedOn = archivedOn });
+			_channelRepository.Setup(x => x.RebindToIncidentCommandAsync(It.IsAny<string>(), CommandId, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(true);
 
 			await BuildService().EnsureIncidentChannelsAsync(BuildCommand(), new CommandStructureNode[0]);
 
@@ -218,6 +220,26 @@ namespace Resgrid.Tests.Services
 			_permissionService.Verify(x => x.InvalidateChannelCacheAsync("b"), Times.AtLeastOnce);
 			_permissionService.Verify(x => x.InvalidateChannelCacheAsync("c"), Times.AtLeastOnce);
 			_permissionService.Verify(x => x.InvalidateChannelCacheAsync("d"), Times.AtLeastOnce);
+		}
+
+		[Test]
+		public async Task a_refused_rebind_leaves_the_channel_frozen_and_announces_nothing()
+		{
+			// The command is no longer active by the time the rebind runs (closed, or a later command took over): the guarded write
+			// changes nothing, so no client is told the channel came back to life.
+			GivenExistingChannels(
+				new ChatChannel { ChatChannelId = "a", CallId = CallId, ChannelType = (int)ChatChannelType.Incident, Name = $"Call {CallId}" },
+				new ChatChannel { ChatChannelId = "b", CallId = CallId, ChannelType = (int)ChatChannelType.IncidentCommand, IncidentCommandId = "command-0", IsArchived = true, Name = $"Call {CallId} Command (private)" },
+				new ChatChannel { ChatChannelId = "c", CallId = CallId, ChannelType = (int)ChatChannelType.IncidentLeads, IncidentCommandId = "command-0", IsArchived = true, Name = $"Call {CallId} All Leads" },
+				new ChatChannel { ChatChannelId = "d", CallId = CallId, ChannelType = (int)ChatChannelType.IncidentDispatch, IncidentCommandId = "command-0", IsArchived = true, Name = $"Call {CallId} Dispatch" });
+			_channelRepository.Setup(x => x.RebindToIncidentCommandAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(false);
+
+			await BuildService().EnsureIncidentChannelsAsync(BuildCommand(), new CommandStructureNode[0]);
+
+			_permissionService.Verify(x => x.InvalidateChannelCacheAsync("b"), Times.Never);
+			_permissionService.Verify(x => x.InvalidateChannelCacheAsync("c"), Times.Never);
+			_permissionService.Verify(x => x.InvalidateChannelCacheAsync("d"), Times.Never);
 		}
 
 		[Test]

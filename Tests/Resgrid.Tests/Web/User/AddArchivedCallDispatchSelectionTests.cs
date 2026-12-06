@@ -104,6 +104,28 @@ namespace Resgrid.Tests.Web.User
 			script.Should().NotContain($"'<input type=\"checkbox\" id=\"{prefix}'+data", "every grid renders its boxes through dispatchCheckbox");
 		}
 
+		[TestCase("UserPrefix", "UserIds", "dispatchUser_")]
+		[TestCase("GroupPrefix", "GroupIds", "dispatchGroup_")]
+		[TestCase("RolePrefix", "RoleIds", "dispatchRole_")]
+		[TestCase("UnitPrefix", "UnitIds", "dispatchUnit_")]
+		public void The_page_should_post_the_selection_until_each_grid_has_loaded(string prefixConstant, string ids, string prefix)
+		{
+			// The grids load by Ajax: a resubmit before one has drawn its rows would otherwise leave its restored boxes out.
+			var view = Read("Areas", "User", "Views", "Dispatch", "AddArchivedCall.cshtml");
+			var script = Read("wwwroot", "js", "app", "internal", "dispatch", "resgrid.dispatch.addArchivedCall.js");
+
+			var inputs = view.Substring(view.IndexOf("<div id=\"postedDispatchSelectionInputs\">", System.StringComparison.Ordinal));
+			inputs = inputs.Substring(0, inputs.IndexOf("</div>", System.StringComparison.Ordinal));
+			inputs.Should().Contain($"Model.PostedDispatchSelection.{ids}");
+			inputs.Should().Contain($"<input type=\"hidden\" name=\"@(Resgrid.Web.Areas.User.Models.Calls.PostedDispatchSelection.{prefixConstant} + ");
+			view.IndexOf("id=\"postedDispatchSelectionInputs\"", System.StringComparison.Ordinal).Should()
+				.BeLessThan(view.IndexOf("</form>", System.StringComparison.Ordinal), "the inputs are posted with the form");
+
+			// Once the grid has drawn its rows its own boxes carry the choice, so unticking one sticks.
+			script.Should().Contain($"initComplete: function () {{ releasePostedInputs('{prefix}'); }}");
+			script.Should().Contain("$('#postedDispatchSelectionInputs input[type=\"hidden\"]')");
+		}
+
 		private static string Read(params string[] parts)
 		{
 			var directory = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);

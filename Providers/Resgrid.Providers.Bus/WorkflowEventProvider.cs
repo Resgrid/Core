@@ -256,10 +256,11 @@ namespace Resgrid.Providers.Bus
 		/// Whether a Call Added event is for a live call. An archived call (Add Archived Call on the web, v4 SaveArchivedCall) is
 		/// saved already closed (states 1-7) and still raises CallAddedEvent for the realtime and search consumers, but a Call Added
 		/// workflow means "a new call came in": its emails, texts and webhooks must not go out for a call entered after the fact
-		/// (owner decision 2026-12-06, PR #598).
+		/// (owner decision 2026-12-06, PR #598). The v4 endpoint also marks its event <see cref="CallAddedEvent.IsArchived"/>, which holds
+		/// even when a retry finishes a call that was reopened in between.
 		/// </summary>
 		public static bool IsLiveCallAdded(CallAddedEvent e) =>
-			e?.Call == null || e.Call.State < (int)CallStates.Closed || e.Call.State > (int)CallStates.FalseAlarm;
+			e?.IsArchived != true && (e?.Call == null || e.Call.State < (int)CallStates.Closed || e.Call.State > (int)CallStates.FalseAlarm);
 
 		private static async void HandleEvent(int departmentId, WorkflowTriggerEventType eventType, object eventObj, DomainEventDispatchedEvent envelope = null)
 		{

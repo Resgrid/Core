@@ -286,7 +286,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				return new PostedCallSelections
 				{
-					HasLinkedCall = HasKeyStartingWith("linkedCall_"),
+					// The same keys the save reads (PostedLinkedCall.FromForm): one it would skip does not satisfy the policy.
+					HasLinkedCall = PostedLinkedCall.FromForm(collection).Count > 0,
 					// Only the four prefixes the dispatch lists actually post. A bare "dispatch" prefix also
 					// swallows anything else the form happens to name that way.
 					HasDispatchList = HasKeyStartingWith("dispatchUser_") ||
@@ -435,9 +436,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		/// <summary>
 		/// Adds a model error for every custom field the call form breaks the department's rules on (a required one left
-		/// blank), checked before anything is saved by the rules the save of the values applies. Only the fields the
-		/// user can see are checked. Returns the custom fields drawn again with what was posted when the form is being
-		/// refused (for this or any earlier reason), so nothing has to be entered twice; null when it is not.
+		/// blank), checked before anything is saved by the check the save of the values applies, so a form this passes is
+		/// not refused by the save after the call is stored. Only the fields the user can see are checked. Returns the custom
+		/// fields drawn again with what was posted when the form is being refused (for this or any earlier reason), so nothing
+		/// has to be entered twice; null when it is not.
 		/// </summary>
 		private async Task<string> ApplyCallCustomFieldRulesAsync(List<UdfFieldValue> udfValues)
 		{
@@ -450,15 +452,64 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var udfFields = await _userDefinedFieldsService.GetVisibleFieldsForActiveDefinitionAsync(DepartmentId, (int)UdfEntityType.Call, isDeptAdmin, isGroupAdmin)
 				?? new List<UdfField>();
 
-			var errors = _userDefinedFieldsService.ValidateFieldValues(udfFields, udfValues) ?? new Dictionary<string, List<string>>();
+			// The save's own check, not ValidateFieldValues over the fields shown: that one passes values for fields the form
+			// no longer has, which the save then refuses whole after the call is already stored.
+			var errors = await _userDefinedFieldsService.ValidateFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, udfValues, isDeptAdmin, isGroupAdmin)
+				?? new Dictionary<string, List<string>>();
+			var shownFieldIds = udfFields.Select(f => f.UdfFieldId).ToHashSet(StringComparer.Ordinal);
+			var hasValuesForOtherFields = false;
+
 			foreach (var fieldErrors in errors)
 			{
+				// A value for a field the form does not show: every publish of the definition gives its fields new ids, so a
+				// form opened before an administrator published it again posts the old ones. One message asks for the fields
+				// again (they are drawn below as now defined) rather than one "not visible" error per old id.
+				if (!shownFieldIds.Contains(fieldErrors.Key))
+				{
+					hasValuesForOtherFields = true;
+					continue;
+				}
+
 				foreach (var message in fieldErrors.Value)
 					ModelState.AddModelError("udf_" + fieldErrors.Key, message);
 			}
 
+			if (hasValuesForOtherFields)
+				ModelState.AddModelError(string.Empty, _dispatchLocalizer["CallCustomFieldsChanged"].Value);
+
 			return ModelState.IsValid ? null : _udfRenderingService.GenerateHtmlFormFields(udfDefinition, udfFields, udfValues);
 		}
+
+		/// <summary>The TempData key of the notice Update Call shows when a call was saved without its custom field values.</summary>
+		public const string CallCustomFieldsNotSavedKey = "CallCustomFieldsNotSaved";
+
+		/// <summary>
+		/// Saves the custom field values of a call the form has just stored, and reports whether they were saved. They were
+		/// checked before the call was stored, but an administrator can publish the definition again in between, and the
+		/// save then refuses them whole. The call itself is stored by then and must not be stored again, so a refusal is not
+		/// dropped without a word: the notice is left for the call's edit page (where the caller sends the dispatcher instead
+		/// of the usual page) and the fields can be filled in there.
+		/// </summary>
+		private async Task<bool> SaveCallCustomFieldsAsync(int callId, List<UdfFieldValue> udfValues, CancellationToken cancellationToken)
+		{
+			if (udfValues == null || !udfValues.Any())
+				return true;
+
+			bool isDeptAdmin = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
+			bool isGroupAdmin = await _departmentGroupsService.IsUserAGroupAdminAsync(UserId, DepartmentId);
+			var errors = await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, callId.ToString(),
+				udfValues, UserId, isDeptAdmin, isGroupAdmin, cancellationToken);
+
+			if (errors == null || errors.Count == 0)
+				return true;
+
+			TempData[CallCustomFieldsNotSavedKey] = _dispatchLocalizer["CallCustomFieldsNotSaved"].Value;
+			return false;
+		}
+
+		/// <summary>The call's edit page, where a call stored without its custom field values gets them (the notice says why).</summary>
+		private IActionResult RedirectToEnterCallCustomFields(int callId) =>
+			RedirectToAction("UpdateCall", "Dispatch", new { Area = "User", callId });
 
 		/// <summary>
 		/// Adds a model error for every field the department's new-call policy requires but the new (or archived) call
@@ -562,6 +613,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (postedUdfFormHtml != null)
 				model.UdfFormHtml = postedUdfFormHtml;
 
+			// The linked calls, checked as Add Archived Call and the v4 SaveCall check them (each a call of this department
+			// that is still there) and listed again on a refused form. The picker only offers this department's calls, so
+			// any other id was edited into the post.
+			model.PostedLinkedCalls = await ReadPostedLinkedCallsAsync(collection, model.Department);
+
 			if (ModelState.IsValid)
 			{
 				model.Call.ReportingUserId = UserId;
@@ -625,7 +681,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 				List<int> dispatchingGroupIds = new List<int>();
 				List<int> dispatchingUnitIds = new List<int>();
 				List<int> dispatchingRoleIds = new List<int>();
-				List<int> linkedCalls = new List<int>();
 
 				foreach (var key in collection.Keys)
 				{
@@ -651,11 +706,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 					{
 						var roleId = int.Parse(key.ToString().Replace("dispatchRole_", ""));
 						dispatchingRoleIds.Add(roleId);
-					}
-					else if (key.ToString().StartsWith("linkedCall_"))
-					{
-						var linkedCallId = int.Parse(key.ToString().Replace("linkedCall_", ""));
-						linkedCalls.Add(linkedCallId);
 					}
 				}
 
@@ -734,24 +784,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 				// The server decides which protocols go on the call and records the answers, score and source (D4, D15, D22).
 				model.Call.Protocols = (await PreparePostedProtocolsAsync(model.Call, collection, null, true)).Attached;
 
+				// The linked calls checked above (each one this department's, once).
 				model.Call.References = new List<CallReference>();
-				if (linkedCalls.Any())
+				foreach (var link in model.PostedLinkedCalls ?? new List<PostedLinkedCall>())
 				{
-					foreach (var id in linkedCalls)
+					model.Call.References.Add(new CallReference
 					{
-						if (!model.Call.References.Any(x => x.TargetCallId == id))
-						{
-							CallReference reference = new CallReference();
-							reference.TargetCallId = id;
-							reference.AddedOn = DateTime.UtcNow;
-							reference.AddedByUserId = UserId;
-
-							if (collection.ContainsKey($"linkedCallNote_{id}"))
-								reference.Note = collection[$"linkedCallNote_{id}"];
-
-							model.Call.References.Add(reference);
-						}
-					}
+						TargetCallId = link.CallId,
+						AddedOn = DateTime.UtcNow,
+						AddedByUserId = UserId,
+						Note = link.Note
+					});
 				}
 
 			// Handle scheduled dispatch (a pending call has no time: the dispatcher decides when it goes out)
@@ -847,13 +890,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				// Attach weather alerts as call notes if enabled
 				await _weatherAlertService.AttachWeatherAlertsToCallAsync(call, cancellationToken);
 
-				// Save UDF field values for the new call (read and checked above, before the call was saved).
-				if (udfValues.Any())
-				{
-					bool isDeptAdmin = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
-					bool isGroupAdmin = await _departmentGroupsService.IsUserAGroupAdminAsync(UserId, DepartmentId);
-					await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, call.CallId.ToString(), udfValues, UserId, isDeptAdmin, isGroupAdmin, cancellationToken);
-				}
+				// Save UDF field values for the new call (read and checked above, before the call was saved). Refused, the call
+				// still goes out as saved; the dispatcher is sent to its edit page for them below.
+				var customFieldsSaved = await SaveCallCustomFieldsAsync(call.CallId, udfValues, cancellationToken);
 
 				if (shouldDispatchNow && (dispatchingGroupIds.Any() || dispatchingUnitIds.Any()))
 				{
@@ -879,10 +918,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (model.SaveAsPending)
 				{
 					_eventAggregator.SendMessage<CallUpdatedEvent>(new CallUpdatedEvent() { DepartmentId = DepartmentId, Call = call });
-					return RedirectToAction("PendingCalls", "Dispatch", new { Area = "User" });
+					return customFieldsSaved ? RedirectToAction("PendingCalls", "Dispatch", new { Area = "User" }) : RedirectToEnterCallCustomFields(call.CallId);
 				}
 
 				_eventAggregator.SendMessage<CallAddedEvent>(new CallAddedEvent() { DepartmentId = DepartmentId, Call = call });
+
+				if (!customFieldsSaved)
+					return RedirectToEnterCallCustomFields(call.CallId);
 
 				return RedirectToAction("Dashboard", "Dispatch", new { Area = "User" });
 			}
@@ -1329,6 +1371,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (storedCall != null)
 				model.Call.DepartmentId = storedCall.DepartmentId;
 
+			// The custom fields' markup comes only from the renderer, and the page writes it out raw. UpdateCallView's property
+			// is model-bound and the fill below leaves it alone when the department has no custom fields, so a value posted
+			// into it would come back on a refused form.
+			model.UdfFormHtml = null;
+
 			model = await FillUpdateCallView(model);
 
 			// Populate navigation properties (References, Contacts, etc.) so the view can
@@ -1445,6 +1492,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (postedUdfFormHtml != null)
 					model.UdfFormHtml = postedUdfFormHtml;
 
+				// The linked calls, only when the form showed them (a hidden list posts nothing and the call keeps its links).
+				// A link the call already has stays as it is; a new one must be a call of this department that is still there,
+				// as the v4 EditCall holds it to. The picker only offers those, so any other id was edited into the post.
+				if (call.References == null)
+					call.References = new List<CallReference>();
+
+				var postedLinkedCalls = Shows(NewCallFieldKeys.LinkedCall)
+					? await ReadPostedLinkedCallsAsync(collection, model.Department, call.References.Select(x => x.TargetCallId).ToList())
+					: null;
+
 				if (!ModelState.IsValid)
 					return View("UpdateCall", model);
 
@@ -1557,7 +1614,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 				List<int> dispatchingGroupIds = new List<int>();
 				List<int> dispatchingUnitIds = new List<int>();
 				List<int> dispatchingRoleIds = new List<int>();
-				List<int> linkedCalls = new List<int>();
 
 				foreach (var key in collection.Keys)
 				{
@@ -1583,11 +1639,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 					{
 						var roleId = int.Parse(key.ToString().Replace("dispatchRole_", ""));
 						dispatchingRoleIds.Add(roleId);
-					}
-					else if (key.ToString().StartsWith("linkedCall_"))
-					{
-						var linkedCallId = int.Parse(key.ToString().Replace("linkedCall_", ""));
-						linkedCalls.Add(linkedCallId);
 					}
 				}
 
@@ -1719,34 +1770,33 @@ namespace Resgrid.Web.Areas.User.Controllers
 					}
 				}
 
-				if (linkedCalls.Any())
+				// The form lists every link the call keeps, so one taken off it is removed (the last one too: this used to run only
+				// when at least one link was posted, so removing the only link did nothing).
+				if (postedLinkedCalls != null)
 				{
-					var callLinksToRemove = call.References.Select(x => x.TargetCallId).Where(y => !linkedCalls.Contains(y)).ToList();
+					var postedLinkIds = postedLinkedCalls.Select(x => x.CallId).ToList();
 
-					foreach (var id in callLinksToRemove)
+					foreach (var callRef in call.References.Where(x => !postedLinkIds.Contains(x.TargetCallId)).ToList())
 					{
-						var callRef = call.References.First(x => x.TargetCallId == id);
 						call.References.Remove(callRef);
 
 						await _callsService.DeleteCallReferenceAsync(callRef, cancellationToken);
 					}
 
-					foreach (var id in linkedCalls)
+					foreach (var link in postedLinkedCalls)
 					{
-						if (id == call.CallId)
+						if (link.CallId == call.CallId)
 							continue; // Can't link to current call.
 
-						if (!call.References.Any(x => x.TargetCallId == id))
+						if (!call.References.Any(x => x.TargetCallId == link.CallId))
 						{
-							CallReference reference = new CallReference();
-							reference.TargetCallId = id;
-							reference.AddedOn = DateTime.UtcNow;
-							reference.AddedByUserId = UserId;
-
-							if (collection.ContainsKey($"linkedCallNote_{id}"))
-								reference.Note = collection[$"linkedCallNote_{id}"];
-
-							call.References.Add(reference);
+							call.References.Add(new CallReference
+							{
+								TargetCallId = link.CallId,
+								AddedOn = DateTime.UtcNow,
+								AddedByUserId = UserId,
+								Note = link.Note
+							});
 						}
 					}
 				}
@@ -1871,13 +1921,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				// Attach weather alerts as call notes if enabled (deduplication handled inside)
 				await _weatherAlertService.AttachWeatherAlertsToCallAsync(call, cancellationToken);
 
-				// Save UDF field values for the updated call (read and checked above, before the call was saved).
-				if (udfValues.Any())
-				{
-					bool isDeptAdmin = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
-					bool isGroupAdmin = await _departmentGroupsService.IsUserAGroupAdminAsync(UserId, DepartmentId);
-					await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, call.CallId.ToString(), udfValues, UserId, isDeptAdmin, isGroupAdmin, cancellationToken);
-				}
+				// Save UDF field values for the updated call (read and checked above, before the call was saved). Refused, the
+				// rest of the edit still goes through as saved; the dispatcher is sent back to the edit page for them below.
+				var customFieldsSaved = await SaveCallCustomFieldsAsync(call.CallId, udfValues, cancellationToken);
 
 				if (shouldApplyDispatchStatuses && (cancelledGroupIds.Any() || cancelledUnitIds.Any()))
 				{
@@ -2005,9 +2051,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 						return RedirectToAction("UpdateCall", "Dispatch", new { Area = "User", callId = call.CallId });
 					}
 
+					// Sent, but the custom fields still need entering: the edit page says so (View Call would not).
+					if (!customFieldsSaved)
+						return RedirectToEnterCallCustomFields(call.CallId);
+
 					TempData["DispatchNowMessage"] = _dispatchLocalizer["DispatchNowSucceeded"].Value;
 					return RedirectToAction("ViewCall", "Dispatch", new { Area = "User", callId = call.CallId });
 				}
+
+				if (!customFieldsSaved)
+					return RedirectToEnterCallCustomFields(call.CallId);
 
 				if (call.State == (int)CallStates.Pending)
 					return RedirectToAction("PendingCalls", "Dispatch", new { Area = "User" });
@@ -2428,6 +2481,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// A refused form reloads its grids unchecked; the page checks these again, so a resubmit keeps who was sent.
 			model.PostedDispatchSelection = PostedDispatchSelection.FromForm(collection);
 
+			// The linked calls, checked now (as the v4 API checks them) and listed again on a refused form, so a resubmit keeps
+			// them. One that is no longer this department's call refuses the form with a message instead of vanishing.
+			model.PostedLinkedCalls = await ReadPostedLinkedCallsAsync(collection, model.Department);
+
 			// The timestamp is the point of an archived call: it is entered in the department's time. Only a form that
 			// posted none falls back to now (this used to overwrite every entered time with now).
 			if (model.Call.LoggedOn == default(DateTime))
@@ -2515,7 +2572,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 				List<int> dispatchingGroupIds = new List<int>();
 				List<int> dispatchingUnitIds = new List<int>();
 				List<int> dispatchingRoleIds = new List<int>();
-				List<int> linkedCalls = new List<int>();
 
 				foreach (var key in collection.Keys)
 				{
@@ -2541,11 +2597,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 					{
 						var roleId = int.Parse(key.ToString().Replace("dispatchRole_", ""));
 						dispatchingRoleIds.Add(roleId);
-					}
-					else if (key.ToString().StartsWith("linkedCall_"))
-					{
-						var linkedCallId = int.Parse(key.ToString().Replace("linkedCall_", ""));
-						linkedCalls.Add(linkedCallId);
 					}
 				}
 
@@ -2609,24 +2660,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 					}
 				}
 
+				// The linked calls checked above (each one this department's, once).
 				model.Call.References = new List<CallReference>();
-				if (linkedCalls.Any())
+				foreach (var link in model.PostedLinkedCalls ?? new List<PostedLinkedCall>())
 				{
-					foreach (var id in linkedCalls)
+					model.Call.References.Add(new CallReference
 					{
-						if (!model.Call.References.Any(x => x.TargetCallId == id))
-						{
-							CallReference reference = new CallReference();
-							reference.TargetCallId = id;
-							reference.AddedOn = DateTime.UtcNow;
-							reference.AddedByUserId = UserId;
-
-							if (collection.ContainsKey($"linkedCallNote_{id}"))
-								reference.Note = collection[$"linkedCallNote_{id}"];
-
-							model.Call.References.Add(reference);
-						}
-					}
+						TargetCallId = link.CallId,
+						AddedOn = DateTime.UtcNow,
+						AddedByUserId = UserId,
+						Note = link.Note
+					});
 				}
 
 				model.Call.CallSource = (int)CallSources.User;
@@ -2645,13 +2689,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				}
 				var call = await _callsService.SaveCallAsync(model.Call, cancellationToken);
 
-				// Save UDF field values for the archived call (read and checked above, before the call was saved).
-				if (udfValues.Any())
-				{
-					bool isDeptAdmin = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
-					bool isGroupAdmin = await _departmentGroupsService.IsUserAGroupAdminAsync(UserId, DepartmentId);
-					await _userDefinedFieldsService.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, call.CallId.ToString(), udfValues, UserId, isDeptAdmin, isGroupAdmin, cancellationToken);
-				}
+				// Save UDF field values for the archived call (read and checked above, before the call was saved). Refused, the
+				// archived call stays as saved; the dispatcher is sent to its edit page for them below.
+				var customFieldsSaved = await SaveCallCustomFieldsAsync(call.CallId, udfValues, cancellationToken);
 
 				_eventAggregator.SendMessage<CallAddedEvent>(new CallAddedEvent() { DepartmentId = DepartmentId, Call = call });
 
@@ -2660,6 +2700,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 					// The numbering year the archived call falls in, which is a fiscal year when the department numbers by one.
 					await _callsService.RegenerateCallNumbersAsync(DepartmentId, call.LoggedOn, cancellationToken);
 				}
+
+				if (!customFieldsSaved)
+					return RedirectToEnterCallCustomFields(call.CallId);
 
 				return RedirectToAction("ArchivedCalls", "Dispatch", new { Area = "User" });
 			}
@@ -4391,7 +4434,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					CallSelectListJsonResult json = new CallSelectListJsonResult();
 					json.id = call.CallId;
-					json.text = $"{call.Number} - {DispatchDisplayHelper.GetLocalizedCallState(call.State, _dispatchLocalizer, _commonLocalizer)} - {call.LoggedOn.FormatForDepartment(department)} - {call.Name}";
+					json.text = LinkedCallText(call, department);
 
 					if (String.IsNullOrWhiteSpace(term) || json.text.Contains(term))
 						callSelectJson.results.Add(json);
@@ -4402,6 +4445,49 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		#region Private Helpers
+		/// <summary>How a call is named in the linked-call picker, and in the linked-calls table a refused form lists again.</summary>
+		private string LinkedCallText(Resgrid.Model.Call call, Department department) =>
+			$"{call.Number} - {DispatchDisplayHelper.GetLocalizedCallState(call.State, _dispatchLocalizer, _commonLocalizer)} - {call.LoggedOn.FormatForDepartment(department ?? new Department())} - {call.Name}";
+
+		/// <summary>
+		/// The linked calls a form posted (linkedCall_{id}, with the note typed for each), kept only when the id names a call of
+		/// this department that is still there, as the v4 API holds a linked call to. One that does not (deleted since it was
+		/// picked, or another department's) adds a model error rather than being dropped without a word; the ones kept are
+		/// named from the stored call, so a refused form lists them again. An id in <paramref name="alreadyLinked"/> (a link the
+		/// edited call has now) is kept without the check: it was checked when it was added, and a linked call deleted since
+		/// must not stop the rest of the edit.
+		/// </summary>
+		private async Task<List<PostedLinkedCall>> ReadPostedLinkedCallsAsync(IFormCollection collection, Department department,
+			ICollection<int> alreadyLinked = null)
+		{
+			var linked = new List<PostedLinkedCall>();
+			var refused = false;
+
+			foreach (var posted in PostedLinkedCall.FromForm(collection))
+			{
+				if (alreadyLinked != null && alreadyLinked.Contains(posted.CallId))
+				{
+					linked.Add(posted);
+					continue;
+				}
+
+				var target = await _callsService.GetCallByIdAsync(posted.CallId);
+				if (target == null || target.DepartmentId != DepartmentId || target.IsDeleted)
+				{
+					refused = true;
+					continue;
+				}
+
+				posted.Text = LinkedCallText(target, department);
+				linked.Add(posted);
+			}
+
+			if (refused)
+				ModelState.AddModelError(string.Empty, _dispatchLocalizer["LinkedCallUnavailable"].Value);
+
+			return linked;
+		}
+
 		/// <summary>Security &gt; View Units: the units the member may see, the same filter the units list and v4 dispatch data apply.</summary>
 		private async Task<List<Unit>> GetViewableUnitsAsync(List<Unit> units)
 		{

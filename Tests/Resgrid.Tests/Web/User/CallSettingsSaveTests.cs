@@ -211,6 +211,22 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		[Test]
+		public async Task Selected_email_call_units_with_nothing_picked_is_a_form_error_not_a_crash()
+		{
+			// A multi-select with no option picked posts nothing, and the binder can leave the list null.
+			Post(new Dictionary<string, StringValues>());
+			var model = Model();
+			model.EmailCallUnitDispatchMode = (int)EmailCallUnitDispatchModes.SelectedUnits;
+			model.EmailCallUnitDispatchUnitIds = null;
+
+			var view = (CallSettingsView)((ViewResult)await _controller.CallSettings(model, CancellationToken.None)).Model;
+
+			_controller.ModelState.Keys.Should().Contain(nameof(CallSettingsView.EmailCallUnitDispatchUnitIds));
+			_unitDispatchSaved.Should().BeNull();
+			view.EmailCallUnitDispatchUnitIds.Should().NotBeNull("the page renders the picker from it").And.BeEmpty();
+		}
+
+		[Test]
 		public async Task Saving_all_units_stores_no_unit_list()
 		{
 			Post(new Dictionary<string, StringValues>());

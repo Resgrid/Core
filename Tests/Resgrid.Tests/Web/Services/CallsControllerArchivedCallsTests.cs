@@ -645,6 +645,35 @@ namespace Resgrid.Tests.Web.Services
 		}
 
 		[Test]
+		public async Task SaveArchivedCall_IsRefused_WhenARequiredDispatchListNamesNobody()
+		{
+			_departmentSettings.Setup(x => x.GetNewCallFieldPolicyAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new NewCallFieldPolicy
+				{
+					Rules = new List<NewCallFieldRule> { new NewCallFieldRule { Key = NewCallFieldKeys.DispatchList, Visible = true, Required = true } }
+				});
+
+			// Text was sent, but no entry names anyone in this department: the required list is empty once resolved.
+			var input = Input();
+			input.DispatchList = "U:404|G:99";
+
+			(await Controller().SaveArchivedCall(input, CancellationToken.None)).Result.Should().BeOfType<BadRequestObjectResult>();
+			_saved.Should().BeEmpty();
+
+			input.DispatchList = "U:404|U:3";
+			Id(await Controller().SaveArchivedCall(input, CancellationToken.None)).Should().Be("900", "one entry that resolves is enough");
+		}
+
+		[Test]
+		public async Task SaveArchivedCall_MarksItsCallAddedEventArchived()
+		{
+			await Controller().SaveArchivedCall(Input(), CancellationToken.None);
+
+			_events.Invocations.Where(i => i.Method.Name == nameof(IEventAggregator.SendMessage)).Select(i => i.Arguments[0]).OfType<CallAddedEvent>()
+				.Should().ContainSingle().Which.IsArchived.Should().BeTrue("a Call Added workflow must not start for it, whatever the call's state later");
+		}
+
+		[Test]
 		public async Task SaveArchivedCall_ResumedSave_IsNotRefused_WhenTheDepartmentNowRequiresMore()
 		{
 			_customFields.Setup(x => x.ValidateFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, It.IsAny<List<UdfFieldValue>>(), It.IsAny<bool>(), It.IsAny<bool>()))

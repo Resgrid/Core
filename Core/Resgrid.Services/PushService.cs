@@ -441,7 +441,14 @@ namespace Resgrid.Services
 			// where nothing is stored yet (set-if-absent), never written over the registration's "1". Null means the cache could not
 			// answer, and Novu's answer stands.
 			var stored = await _cacheProvider.GetOrAddStringAsync(key, DispatchAppUserMarker.Absent, NoDispatchAppMarkerLength);
-			return stored == DispatchAppUserMarker.Present;
+			if (stored != DispatchAppUserMarker.Present)
+				return false;
+
+			// GetOrAdd slides a key it finds to the length it was given, so the registration's marker was just cut to the hour a
+			// "no Dispatch app" answer lasts. Give it its own length back. Nothing ever turns a "1" into anything else (only
+			// registrations write it, and "0" goes only where nothing is stored), so writing it again cannot undo a later change.
+			await MarkDispatchAppUserAsync(code, userId);
+			return true;
 		}
 
 		private async Task MarkDispatchAppUserAsync(string code, string userId)

@@ -378,6 +378,141 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task call_updated_for_a_reopened_call_should_thaw_its_archived_incident_channel()
+		{
+			// PR #598 round 3 (A19): Dispatch reopens a call with only a CallUpdatedEvent; the close had archived the call-wide channel.
+			var call = ActiveCall();
+			_chatChannelService
+				.Setup(x => x.EnsureIncidentChannelAsync(call.DepartmentId, call.CallId, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new ChatChannel { ChatChannelId = "incident", CallId = call.CallId, IsArchived = true });
+			_callsService.Setup(x => x.GetCallByIdAsync(call.CallId, It.IsAny<bool>())).ReturnsAsync(ActiveCall());
+			var written = Signal<(int, bool)>();
+			_chatChannelService
+				.Setup(x => x.SetIncidentChannelsArchivedAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.Callback<int, bool, CancellationToken>((callId, value, _) => written.TrySetResult((callId, value)))
+				.ReturnsAsync(true);
+
+			_eventAggregator.SendMessage(new CallUpdatedEvent { DepartmentId = call.DepartmentId, Call = call });
+
+			(await Completes(written)).Should().Be((call.CallId, false));
+		}
+
+		[Test]
+		public async Task call_updated_should_not_write_the_archive_state_of_a_live_channel_on_a_running_call()
+		{
+			// Every call edit raises CallUpdatedEvent; a live channel on a running call needs no write.
+			var call = ActiveCall();
+			var ensures = 0;
+			var secondEnsure = Signal<bool>();
+			_chatChannelService
+				.Setup(x => x.EnsureIncidentChannelAsync(call.DepartmentId, call.CallId, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.Callback(() =>
+				{
+					if (Interlocked.Increment(ref ensures) == 2)
+						secondEnsure.TrySetResult(true);
+				})
+				.ReturnsAsync(new ChatChannel { ChatChannelId = "incident", CallId = call.CallId });
+			_callsService.Setup(x => x.GetCallByIdAsync(call.CallId, It.IsAny<bool>())).ReturnsAsync(ActiveCall());
+
+			_eventAggregator.SendMessage(new CallUpdatedEvent { DepartmentId = call.DepartmentId, Call = call });
+			// Same call, one handler at a time: the second ensure starts only once the first handler has finished.
+			_eventAggregator.SendMessage(new CallUpdatedEvent { DepartmentId = call.DepartmentId, Call = call });
+
+			await Completes(secondEnsure);
+			_chatChannelService.Verify(x => x.SetIncidentChannelsArchivedAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task call_closed_should_still_archive_when_the_call_cannot_be_read()
+		{
+			// PR #598 round 3 (M7): the read is only a shortcut; the archive checks the call itself, so a failed read must not drop it.
+			var call = ActiveCall();
+			_callsService.Setup(x => x.GetCallByIdAsync(call.CallId, It.IsAny<bool>())).ThrowsAsync(new TimeoutException("Database timeout."));
+			var archived = Signal<(int, bool)>();
+			_chatChannelService
+				.Setup(x => x.SetIncidentChannelsArchivedAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.Callback<int, bool, CancellationToken>((callId, value, _) => archived.TrySetResult((callId, value)))
+				.ReturnsAsync(true);
+
+			_eventAggregator.SendMessage(new CallClosedEvent { DepartmentId = call.DepartmentId, Call = new Call { CallId = call.CallId, DepartmentId = call.DepartmentId, State = (int)CallStates.Closed } });
+
+			(await Completes(archived)).Should().Be((call.CallId, true));
+		}
+
+		[Test]
+		public async Task incident_closed_should_still_archive_when_the_command_cannot_be_read()
+		{
+			_incidentCommandService.Setup(x => x.GetCommandByIdAsync("ic-1")).ThrowsAsync(new TimeoutException("Database timeout."));
+			var archived = Signal<(string, bool)>();
+			_chatChannelService
+				.Setup(x => x.SetCommandChannelsArchivedAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.Callback<string, bool, CancellationToken>((id, value, _) => archived.TrySetResult((id, value)))
+				.ReturnsAsync(true);
+
+			_eventAggregator.SendMessage(new IncidentClosedEvent { DepartmentId = 7, CallId = 42, IncidentCommandId = "ic-1" });
+
+			(await Completes(archived)).Should().Be(("ic-1", true));
+		}
+
+		[Test]
+		public async Task command_established_should_archive_the_call_channels_when_the_command_and_then_the_call_closed_while_they_were_provisioned()
+		{
+			// PR #598 round 3 (A21): the ensure can create the call-wide channel, which has no command id, after the call's close ran.
+			_incidentCommandService.SetupSequence(x => x.GetCommandByIdAsync("ic-1"))
+				.ReturnsAsync(new IncidentCommand { IncidentCommandId = "ic-1", DepartmentId = 7, CallId = 42, Status = (int)IncidentCommandStatus.Active })
+				.ReturnsAsync(new IncidentCommand { IncidentCommandId = "ic-1", DepartmentId = 7, CallId = 42, Status = (int)IncidentCommandStatus.Closed });
+			_incidentCommandService.Setup(x => x.GetNodesForCallAsync(7, 42)).ReturnsAsync(new List<CommandStructureNode>());
+			_chatChannelService
+				.Setup(x => x.EnsureIncidentChannelsAsync(It.IsAny<IncidentCommand>(), It.IsAny<IEnumerable<CommandStructureNode>>(), It.IsAny<CancellationToken>()))
+				.Returns(Task.CompletedTask);
+			_chatChannelService
+				.Setup(x => x.SetCommandChannelsArchivedAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(true);
+			_callsService.Setup(x => x.GetCallByIdAsync(42, It.IsAny<bool>()))
+				.ReturnsAsync(new Call { CallId = 42, DepartmentId = 7, State = (int)CallStates.Closed });
+			var archived = Signal<(int, bool)>();
+			_chatChannelService
+				.Setup(x => x.SetIncidentChannelsArchivedAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.Callback<int, bool, CancellationToken>((callId, value, _) => archived.TrySetResult((callId, value)))
+				.ReturnsAsync(true);
+
+			_eventAggregator.SendMessage(new CommandEstablishedEvent { DepartmentId = 7, CallId = 42, IncidentCommandId = "ic-1" });
+
+			(await Completes(archived)).Should().Be((42, true));
+			_chatChannelService.Verify(x => x.SetCommandChannelsArchivedAsync("ic-1", true, It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task command_established_on_a_closed_call_should_leave_an_active_commands_channels_live()
+		{
+			// An active command's channels stay live even when the call is closed (as a reopened command's are), so the call check
+			// runs only once the command itself is closed.
+			var reads = 0;
+			var thirdRead = Signal<bool>();
+			_incidentCommandService.Setup(x => x.GetCommandByIdAsync("ic-1"))
+				.Returns(() =>
+				{
+					if (Interlocked.Increment(ref reads) == 3)
+						thirdRead.TrySetResult(true);
+					return Task.FromResult(new IncidentCommand { IncidentCommandId = "ic-1", DepartmentId = 7, CallId = 42, Status = (int)IncidentCommandStatus.Active });
+				});
+			_incidentCommandService.Setup(x => x.GetNodesForCallAsync(7, 42)).ReturnsAsync(new List<CommandStructureNode>());
+			_chatChannelService
+				.Setup(x => x.EnsureIncidentChannelsAsync(It.IsAny<IncidentCommand>(), It.IsAny<IEnumerable<CommandStructureNode>>(), It.IsAny<CancellationToken>()))
+				.Returns(Task.CompletedTask);
+			_callsService.Setup(x => x.GetCallByIdAsync(42, It.IsAny<bool>()))
+				.ReturnsAsync(new Call { CallId = 42, DepartmentId = 7, State = (int)CallStates.Closed });
+
+			_eventAggregator.SendMessage(new CommandEstablishedEvent { DepartmentId = 7, CallId = 42, IncidentCommandId = "ic-1" });
+			// Same command, one handler at a time: the second handler's first read (the third in all) waits for the first handler.
+			_eventAggregator.SendMessage(new CommandEstablishedEvent { DepartmentId = 7, CallId = 42, IncidentCommandId = "ic-1" });
+
+			await Completes(thirdRead);
+			_chatChannelService.Verify(x => x.SetIncidentChannelsArchivedAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+			_chatChannelService.Verify(x => x.SetCommandChannelsArchivedAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
 		public async Task keyed_gates_should_run_one_holder_per_key_and_forget_released_keys()
 		{
 			var gates = new ChatProvisioningEventService.KeyedGates();

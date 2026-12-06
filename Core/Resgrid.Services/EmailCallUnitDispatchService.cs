@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
 
 namespace Resgrid.Services
@@ -15,17 +16,20 @@ namespace Resgrid.Services
 		private readonly IDepartmentSettingsService _departmentSettingsService;
 		private readonly IUnitsService _unitsService;
 		private readonly IDepartmentGroupsService _departmentGroupsService;
-		private readonly ICustomStateService _customStateService;
+		private readonly ICustomStateRepository _customStateRepository;
 		private readonly ICallsService _callsService;
+		private readonly ICallDispatchUnitRepository _callDispatchUnitRepository;
 
 		public EmailCallUnitDispatchService(IDepartmentSettingsService departmentSettingsService, IUnitsService unitsService,
-			IDepartmentGroupsService departmentGroupsService, ICustomStateService customStateService, ICallsService callsService)
+			IDepartmentGroupsService departmentGroupsService, ICustomStateRepository customStateRepository, ICallsService callsService,
+			ICallDispatchUnitRepository callDispatchUnitRepository)
 		{
 			_departmentSettingsService = departmentSettingsService;
 			_unitsService = unitsService;
 			_departmentGroupsService = departmentGroupsService;
-			_customStateService = customStateService;
+			_customStateRepository = customStateRepository;
 			_callsService = callsService;
+			_callDispatchUnitRepository = callDispatchUnitRepository;
 		}
 
 		public async Task<Call> FillAsync(Call call, int? departmentGroupId, CancellationToken cancellationToken = default)
@@ -59,6 +63,12 @@ namespace Resgrid.Services
 					return call;
 
 				var available = await FilterAvailableAsync(call.DepartmentId, candidates);
+				if (available == null)
+				{
+					Logging.LogError($"Email call {call.CallId} (department {call.DepartmentId}): the department's unit statuses could not be read, so no unit is added; the call is paged without them.");
+					return call;
+				}
+
 				if (!available.Any())
 				{
 					Logging.LogInfo($"Email call {call.CallId} (department {call.DepartmentId}): no unit to add; every unit the setting covers is out of service or on another call.");
@@ -68,10 +78,18 @@ namespace Resgrid.Services
 				var now = DateTime.UtcNow;
 				call.UnitDispatches = call.UnitDispatches ?? new List<CallDispatchUnit>();
 
+				// Only the dispatch rows are written, never the call row: saving the whole call here would write back the Active state
+				// and fields read before these awaits, over a close or edit a dispatcher made since. A unit joins the call in memory
+				// once its own row is written, so when an insert fails part way the units already written stay on the call and are
+				// paged, and the rest get no dispatch status or page without a dispatch row behind them.
 				foreach (var unit in available)
-					call.UnitDispatches.Add(new CallDispatchUnit { CallId = call.CallId, UnitId = unit.UnitId, LastDispatchedOn = now });
+				{
+					var dispatch = new CallDispatchUnit { CallId = call.CallId, UnitId = unit.UnitId, DispatchedOn = now, LastDispatchedOn = now };
+					await _callDispatchUnitRepository.InsertAsync(dispatch, cancellationToken, true);
+					call.UnitDispatches.Add(dispatch);
+				}
 
-				return await _callsService.SaveCallAsync(call, cancellationToken);
+				return call;
 			}
 			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 			{
@@ -79,8 +97,9 @@ namespace Resgrid.Services
 			}
 			catch (Exception ex)
 			{
-				// Adding units must never block the email-originated dispatch itself: the members are still paged.
-				Logging.LogException(ex, $"Email call {call?.CallId} (department {call?.DepartmentId}): units could not be added; the call is paged without them.");
+				// Adding units must never block the email-originated dispatch itself: the members are still paged, with only the units
+				// whose dispatch row was written before the failure.
+				Logging.LogException(ex, $"Email call {call?.CallId} (department {call?.DepartmentId}): units could not all be added; the call is paged with only those already written.");
 				return call;
 			}
 		}
@@ -128,10 +147,20 @@ namespace Resgrid.Services
 			return result;
 		}
 
-		/// <summary>Units whose latest status is neither unavailable nor committed (RecurringCallResourceAvailability, by BaseType).</summary>
+		/// <summary>
+		/// Units whose latest status is neither unavailable nor committed (RecurringCallResourceAvailability, by BaseType); null when
+		/// the department's custom statuses could not be read.
+		/// </summary>
 		private async Task<List<Unit>> FilterAvailableAsync(int departmentId, List<Unit> units)
 		{
-			var states = await _customStateService.GetAllCustomStatesForDepartmentAsync(departmentId) ?? new List<CustomState>();
+			// Read from the repository, which answers null when the query failed: CustomStateService turns that into an empty list,
+			// the same as a department with no custom statuses. A unit whose latest status is a custom one (out of service, say)
+			// would then have no base type, read as Unknown and count as available, and be paged and given a dispatch status. Every
+			// unit added here is optional, so without the definitions none is.
+			var states = await _customStateRepository.GetCustomStatesByDepartmentIdAsync(departmentId);
+			if (states == null)
+				return null;
+
 			var unitBaseTypes = RecurringCallResourceAvailability.CustomBaseTypes(states, CustomStateTypes.Unit);
 			var latest = (await _unitsService.GetAllLatestStatusForUnitsByDepartmentIdAsync(departmentId) ?? new List<UnitState>())
 				.Where(x => x != null)

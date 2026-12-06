@@ -314,6 +314,8 @@ var resgrid;
                     $('#selectCallNote').val('');
                     $('#selectLinkedCall').empty();
                 });
+                // Delegated: the rows a refused post lists again are drawn by the page, the others by the handler above.
+                $('#linkedCalls').on('click', '.linked-call-remove', function () { $(this).closest('tr').remove(); });
 
                 function fillCallTemplate() {
                     var templateId = $('#CallTemplateId').val();

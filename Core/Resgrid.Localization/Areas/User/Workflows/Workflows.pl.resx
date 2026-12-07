@@ -1830,4 +1830,44 @@
   <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
     <value>Obszar liczenia osób wrócił do normy</value>
   </data>
+  <data name="Trigger.TimeOffRequested" xml:space="preserve">
+    <value>Złożono wniosek urlopowy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffDecided" xml:space="preserve">
+    <value>Urlop zatwierdzony lub odrzucony</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffCancelled" xml:space="preserve">
+    <value>Urlop wycofany lub anulowany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardSubmitted" xml:space="preserve">
+    <value>Karta czasu pracy złożona</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardApproved" xml:space="preserve">
+    <value>Karta czasu pracy zatwierdzona</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReturned" xml:space="preserve">
+    <value>Karta czasu pracy zwrócona</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardLocked" xml:space="preserve">
+    <value>Karta czasu pracy zablokowana</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReopened" xml:space="preserve">
+    <value>Karta czasu pracy otwarta ponownie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardComplianceFlagged" xml:space="preserve">
+    <value>Ustalenie na karcie czasu pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PayrollExported" xml:space="preserve">
+    <value>Płace wyeksportowane</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

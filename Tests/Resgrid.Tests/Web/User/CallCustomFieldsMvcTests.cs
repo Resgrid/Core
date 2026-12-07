@@ -580,6 +580,59 @@ namespace Resgrid.Tests.Web.User
 			M<ICallsService>().Verify(x => x.DeleteCallReferenceAsync(It.IsAny<CallReference>(), It.IsAny<CancellationToken>()), Times.Never());
 		}
 
+		[Test]
+		public async Task An_edit_taking_off_a_required_link_is_refused_and_keeps_it()
+		{
+			// PR #598 round 4 (N6): the required check reads the links the save keeps, not the stored ones it would remove.
+			Stored();
+			var existing = new CallReference { CallReferenceId = "ref-5", SourceCallId = CallId, TargetCallId = LinkedCallId };
+			_stored.References.Add(existing);
+			M<IDepartmentSettingsService>().Setup(x => x.GetNewCallFieldPolicyAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new NewCallFieldPolicy { Rules = new List<NewCallFieldRule> { new NewCallFieldRule { Key = NewCallFieldKeys.LinkedCall, Visible = true, Required = true } } });
+			var controller = Build();
+
+			var result = await controller.UpdateCall(UpdateCallForm(), Form(), CancellationToken.None);
+
+			result.Should().BeOfType<ViewResult>();
+			controller.ModelState.IsValid.Should().BeFalse();
+			_saved.Should().BeNull();
+			_stored.References.Should().ContainSingle().Which.Should().BeSameAs(existing);
+			M<ICallsService>().Verify(x => x.DeleteCallReferenceAsync(It.IsAny<CallReference>(), It.IsAny<CancellationToken>()), Times.Never());
+		}
+
+		[Test]
+		public async Task An_edit_keeping_a_required_link_passes_the_check()
+		{
+			Stored();
+			_stored.References.Add(new CallReference { CallReferenceId = "ref-5", SourceCallId = CallId, TargetCallId = LinkedCallId });
+			M<IDepartmentSettingsService>().Setup(x => x.GetNewCallFieldPolicyAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new NewCallFieldPolicy { Rules = new List<NewCallFieldRule> { new NewCallFieldRule { Key = NewCallFieldKeys.LinkedCall, Visible = true, Required = true } } });
+
+			var result = await Build().UpdateCall(UpdateCallForm(), Form(($"linkedCall_{LinkedCallId}", LinkedCallId.ToString())), CancellationToken.None);
+
+			result.Should().BeOfType<RedirectToActionResult>();
+		}
+
+		[Test]
+		public async Task An_edit_refused_for_its_dispatch_time_deletes_no_link()
+		{
+			// PR #598 round 4 (N7): the dispatch time is checked before the links taken off the call are deleted.
+			Stored();
+			var existing = new CallReference { CallReferenceId = "ref-5", SourceCallId = CallId, TargetCallId = LinkedCallId };
+			_stored.References.Add(existing);
+			var model = UpdateCallForm();
+			model.ScheduleDispatchDate = new DateTime(2020, 1, 1, 8, 0, 0); // entered in the department's time; long past either way
+			var controller = Build();
+
+			var result = await controller.UpdateCall(model, Form(), CancellationToken.None);
+
+			result.Should().BeOfType<ViewResult>();
+			controller.ModelState["ScheduleDispatchDate"].Errors.Select(e => e.ErrorMessage).Should().Equal("ScheduleDispatchValidationError");
+			_saved.Should().BeNull();
+			_stored.References.Should().ContainSingle().Which.Should().BeSameAs(existing);
+			M<ICallsService>().Verify(x => x.DeleteCallReferenceAsync(It.IsAny<CallReference>(), It.IsAny<CancellationToken>()), Times.Never());
+		}
+
 		#endregion Linked calls on New Call and Update Call
 
 		#region Custom fields markup

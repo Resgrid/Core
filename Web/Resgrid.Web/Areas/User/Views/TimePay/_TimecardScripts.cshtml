@@ -1,0 +1,23 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimecardPageView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@{
+    var protectedPage = Model.Detail.Withheld || Model.ProtectedGrant != null;
+    var adpReveal = new Resgrid.Web.Areas.User.Models.AdpRevealView
+    {
+        BannerTitle = L["ProtectedPayData"].Value,
+        GrantExpiresOnUtc = Model.ProtectedGrantExpiresOnUtc,
+        BindForms = Model.ProtectedGrant != null && Model.Detail.CanEdit ? new List<string> { "#timecard-entry-form" } : new List<string>()
+    };
+}
+@if (protectedPage)
+{
+    @if (Model.Detail.Withheld)
+    {
+        <script type="text/javascript">
+            window.resgridAdpPageRevealed = function () {
+                resgridAdpReveal.submitWithGrant(document.getElementById('adp-timecard-reveal-form'));
+            };
+        </script>
+    }
+    <partial name="_AdpRevealScripts" model="adpReveal" />
+}

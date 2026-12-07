@@ -1334,4 +1334,8 @@
     <value>Resgrid-Siegeln in Adobe Acrobat vertrauen</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="StatementTimeOffRequestApproval" xml:space="preserve">
+    <value>Ich genehmige den Abwesenheitsantrag {0} (Inhaltscode {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

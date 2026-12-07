@@ -778,4 +778,8 @@
     <value>Прийняття зв'язку</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="KindTimeOffRequestApproval" xml:space="preserve">
+    <value>Запити на відпустку</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

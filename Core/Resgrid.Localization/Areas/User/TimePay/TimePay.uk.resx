@@ -1,0 +1,2053 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AccrualRolesHelp" xml:space="preserve">
+    <value>Залиште порожнім, щоб застосувати до кожної ролі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AccrualRule" xml:space="preserve">
+    <value>Правило нарахування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AccrualRuleHelp" xml:space="preserve">
+    <value>За годину роботи: години, зароблені за кожну відпрацьовану годину. За період оплати, щомісяця або щороку: години, що нараховуються щоразу. Застосовується правило з найближчим проміжком стажу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AccrualRules" xml:space="preserve">
+    <value>Правила нарахування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Дії</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Додати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddLine" xml:space="preserve">
+    <value>Додати рядок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddMissingPunch" xml:space="preserve">
+    <value>Додати пропущену відмітку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustBalance" xml:space="preserve">
+    <value>Скоригувати баланс</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustHelp" xml:space="preserve">
+    <value>Години мають знак: щоб зняти години, введіть від'ємне число. Виплата також додає рядок до відкритого табеля учасника.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllBanks" xml:space="preserve">
+    <value>Усі банки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowNegative" xml:space="preserve">
+    <value>Дозволити від'ємний баланс</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Сума</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AmountOverride" xml:space="preserve">
+    <value>Сума (замінює ставку)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesToRoles" xml:space="preserve">
+    <value>Застосовується до ролей</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesToRolesHelp" xml:space="preserve">
+    <value>Учасникам з однією з цих ролей платять за цим набором правил.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Затвердити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approved" xml:space="preserve">
+    <value>Табель затверджено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Archived" xml:space="preserve">
+    <value>В архіві</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToBoard" xml:space="preserve">
+    <value>Назад до дошки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BalanceAdjusted" xml:space="preserve">
+    <value>Баланс оновлено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Balances" xml:space="preserve">
+    <value>Баланси</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Bank" xml:space="preserve">
+    <value>Банк</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankHelp" xml:space="preserve">
+    <value>На початку року банку години понад ліміт перенесення згорають. Залиште порожнім, якщо ліміту немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankKindComp" xml:space="preserve">
+    <value>Компенсаційний час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankKindCustom" xml:space="preserve">
+    <value>Інше</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankKindHoliday" xml:space="preserve">
+    <value>Святкові дні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankKindPersonal" xml:space="preserve">
+    <value>Особисті дні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankKindSick" xml:space="preserve">
+    <value>Лікарняний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankKindVacation" xml:space="preserve">
+    <value>Відпустка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseAmount" xml:space="preserve">
+    <value>Сума</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseRate" xml:space="preserve">
+    <value>Базова ставка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Basis" xml:space="preserve">
+    <value>Розрахунок за</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasisFlatPerUnit" xml:space="preserve">
+    <value>Фіксована сума за одиницю</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasisHourly" xml:space="preserve">
+    <value>Години × ставка × коефіцієнт</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchCreated" xml:space="preserve">
+    <value>Пакет експорту записано: табелів — {0}, період — {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Batches" xml:space="preserve">
+    <value>Пакети експорту</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockingFindings" xml:space="preserve">
+    <value>Результати, що блокують затвердження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board" xml:space="preserve">
+    <value>Дошка табелів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatedOn" xml:space="preserve">
+    <value>розраховано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid розраховує години, оплату та результати перевірок за правилами вашого підрозділу; перед розрахунком зарплати ваш підрозділ перевіряє й підтверджує кожне значення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarHelp" xml:space="preserve">
+    <value>Календарі «двічі на місяць» починаються 1-го числа та в день, указаний тут. Змінювати дати після створення табелів не можна.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNumber" xml:space="preserve">
+    <value>Номер виклику</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CarryoverMax" xml:space="preserve">
+    <value>Ліміт перенесення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Категорія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryActing" xml:space="preserve">
+    <value>Оплата за виконання обов'язків</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryAdjustment" xml:space="preserve">
+    <value>Коригування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryCallback" xml:space="preserve">
+    <value>Виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryCompEarned" xml:space="preserve">
+    <value>Накопичений компенсаційний час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryCourt" xml:space="preserve">
+    <value>Суд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryDoubleTime" xml:space="preserve">
+    <value>Подвійна оплата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryHoldover" xml:space="preserve">
+    <value>Затримка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryHoliday" xml:space="preserve">
+    <value>Святковий день (не відпрацьований)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryHolidayPremium" xml:space="preserve">
+    <value>Надбавка за святковий день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryLeave" xml:space="preserve">
+    <value>Відпустка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>Інше</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryOvertime" xml:space="preserve">
+    <value>Понаднормові</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryPerCall" xml:space="preserve">
+    <value>За виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryPremium" xml:space="preserve">
+    <value>Надбавка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryRegular" xml:space="preserve">
+    <value>Звичайна</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryStandby" xml:space="preserve">
+    <value>Черговий режим</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryStipend" xml:space="preserve">
+    <value>Додаткова виплата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTraining" xml:space="preserve">
+    <value>Навчання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTravel" xml:space="preserve">
+    <value>Відрядження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Змінити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeLine" xml:space="preserve">
+    <value>Змінити рядок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckOnly" xml:space="preserve">
+    <value>Перевірити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockIn" xml:space="preserve">
+    <value>Почати роботу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockModePunchesOnly" xml:space="preserve">
+    <value>Платити за відмічений час (погодинний персонал)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockModeRosterOnly" xml:space="preserve">
+    <value>Платити за графіком; відмітки лише перевіряються</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockModeRosterWithPunchExtensions" xml:space="preserve">
+    <value>Платити за графіком плюс відмічені затримки та ранню зміну</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockOut" xml:space="preserve">
+    <value>Завершити роботу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockedIn" xml:space="preserve">
+    <value>Початок роботи відмічено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockedInSince" xml:space="preserve">
+    <value>На роботі з {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockedOut" xml:space="preserve">
+    <value>Завершення роботи відмічено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Код</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>Колір</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>Стовпці (JSON)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnsHelp" xml:space="preserve">
+    <value>Кожен стовпець має Header і Field (Width, AlignRight і PadChar для фіксованої ширини; Constant для фіксованого значення). Поля:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompEarnedHours" xml:space="preserve">
+    <value>Накопичений компенсаційний час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompElectionHours" xml:space="preserve">
+    <value>Понаднормові години, які взяти компенсаційним часом</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompElectionSaved" xml:space="preserve">
+    <value>Вибір компенсаційного часу збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompTime" xml:space="preserve">
+    <value>Компенсаційний час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompTimeHelp" xml:space="preserve">
+    <value>Візьміть частину понаднормових годин цього періоду компенсаційним часом замість оплати (якщо набір правил це дозволяє). Години потрапляють до банку компенсаційного часу за коефіцієнтом правила, коли табель блокується.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Correct" xml:space="preserve">
+    <value>Виправити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectedTime" xml:space="preserve">
+    <value>Виправлений час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostCenter" xml:space="preserve">
+    <value>Центр витрат</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingDoubleTime" xml:space="preserve">
+    <value>Подвійна оплата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingOther" xml:space="preserve">
+    <value>Інше</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingOvertime" xml:space="preserve">
+    <value>Понаднормові</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingPaidLeave" xml:space="preserve">
+    <value>Оплачувана відпустка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingRegular" xml:space="preserve">
+    <value>Звичайна</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingStandby" xml:space="preserve">
+    <value>Черговий режим</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingTravel" xml:space="preserve">
+    <value>Відрядження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingType" xml:space="preserve">
+    <value>Тип обліку витрат</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountsAsHoursWorked" xml:space="preserve">
+    <value>Зараховується як відпрацьовані години (для понаднормових)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateBatch" xml:space="preserve">
+    <value>Записати пакет експорту</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateBatchConfirm" xml:space="preserve">
+    <value>Записати пакет експорту? Табелі буде позначено як експортовані.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateCompBank" xml:space="preserve">
+    <value>Створити банк компенсаційного часу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Created" xml:space="preserve">
+    <value>Створено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvText" xml:space="preserve">
+    <value>Баланси (CSV)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Валюта</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentPeriod" xml:space="preserve">
+    <value>Поточний період</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Дата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateFormat" xml:space="preserve">
+    <value>Формат дати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysCount" xml:space="preserve">
+    <value>{0} дн.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecimalPlaces" xml:space="preserve">
+    <value>Десяткові знаки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Default" xml:space="preserve">
+    <value>Типовий</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultRuleSet" xml:space="preserve">
+    <value>Типовий набір правил</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultRuleSetHelp" xml:space="preserve">
+    <value>Типовий набір правил (для учасників, чия роль не має набору правил)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoubleTimeHours" xml:space="preserve">
+    <value>Подвійна оплата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoubleTimePayCode" xml:space="preserve">
+    <value>Код подвійної оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Завантажити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Редагувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveFrom" xml:space="preserve">
+    <value>Діє з</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveRate" xml:space="preserve">
+    <value>Розраховано за ставкою {0} ({1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmployeeId" xml:space="preserve">
+    <value>Ідентифікатор працівника в розрахунку зарплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmployeeIdHelp" xml:space="preserve">
+    <value>Ідентифікатор, за яким ваш постачальник зарплатних послуг знає цього учасника; він потрапляє до файлу експорту.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmployerCost" xml:space="preserve">
+    <value>Витрати роботодавця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ends" xml:space="preserve">
+    <value>Кінець</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Entry" xml:space="preserve">
+    <value>Запис</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryAccrual" xml:space="preserve">
+    <value>Нарахування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryAdjustment" xml:space="preserve">
+    <value>Коригування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryCarryover" xml:space="preserve">
+    <value>Перенесення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryCompEarned" xml:space="preserve">
+    <value>Накопичений компенсаційний час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryExpiry" xml:space="preserve">
+    <value>Згоріло</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryOpening" xml:space="preserve">
+    <value>Початковий баланс</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryPayout" xml:space="preserve">
+    <value>Виплата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryReversal" xml:space="preserve">
+    <value>Сторнування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryUsage" xml:space="preserve">
+    <value>Використано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAccrualsUnavailable" xml:space="preserve">
+    <value>Банки відпусток не ввімкнено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAlreadyClockedIn" xml:space="preserve">
+    <value>Ви вже відмітили початок роботи.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBankExists" xml:space="preserve">
+    <value>Банк із таким кодом уже існує.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBankNotFound" xml:space="preserve">
+    <value>Банк не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCalendarInUse" xml:space="preserve">
+    <value>Періоди цього календаря вже використовуються в табелях; натомість створіть новий календар.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCalendarNotFound" xml:space="preserve">
+    <value>Календар оплати не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorChecksumMismatch" xml:space="preserve">
+    <value>Збережений файл експорту не пройшов перевірку цілісності.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCompTimeUnavailable" xml:space="preserve">
+    <value>Набір правил не дозволяє компенсаційний час.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorConflict" xml:space="preserve">
+    <value>Хтось інший змінив це одночасно. Оновіть сторінку й спробуйте ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorEntryNotFound" xml:space="preserve">
+    <value>Рядок не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorExportBatchNotFound" xml:space="preserve">
+    <value>Пакет експорту не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorExportProfileInvalid" xml:space="preserve">
+    <value>Профіль експорту недійсний.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorExportProfileNotFound" xml:space="preserve">
+    <value>Профіль експорту не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFindingNotFound" xml:space="preserve">
+    <value>Результат перевірки не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFindingsBlockApproval" xml:space="preserve">
+    <value>Результати, що потребують причини або блокують затвердження, спершу потрібно перевизначити.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFlatAmountRequired" xml:space="preserve">
+    <value>Фіксований код оплати потребує суми.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Не вдалося виконати дію. Оновіть сторінку й спробуйте ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorHoursRequired" xml:space="preserve">
+    <value>Введіть години.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInsufficientBalance" xml:space="preserve">
+    <value>У банку недостатньо годин.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidInput" xml:space="preserve">
+    <value>Деякі значення недійсні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidRange" xml:space="preserve">
+    <value>Діапазон дат недійсний.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidTimes" xml:space="preserve">
+    <value>Кінець має бути після початку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMemberNotFound" xml:space="preserve">
+    <value>Учасника не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMembershipRequired" xml:space="preserve">
+    <value>Ви не є учасником цього підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotClockedIn" xml:space="preserve">
+    <value>Ви не відмітили початок роботи.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>Не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNothingToExport" xml:space="preserve">
+    <value>У цьому періоді немає заблокованих табелів для експорту.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayCodeExists" xml:space="preserve">
+    <value>Код оплати з таким кодом уже існує.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayCodeNotFound" xml:space="preserve">
+    <value>Код оплати не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayCodesRequired" xml:space="preserve">
+    <value>Спершу налаштуйте коди звичайної оплати та оплати понаднормових.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayNotConfigured" xml:space="preserve">
+    <value>Оплату ще не налаштовано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayUnavailable" xml:space="preserve">
+    <value>Облік часу та оплата недоступні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayrollExportUnavailable" xml:space="preserve">
+    <value>Експорт для зарплати не ввімкнено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>У вас немає дозволу на цю дію.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve">
+    <value>Тут захищені дані про оплату. Спершу пройдіть перевірку, щоб їх показати, потім спробуйте ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPunchAlreadyCorrected" xml:space="preserve">
+    <value>Цю відмітку вже виправлено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPunchInFuture" xml:space="preserve">
+    <value>Відмітка не може бути в майбутньому.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPunchNotFound" xml:space="preserve">
+    <value>Відмітку не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRosterUnavailable" xml:space="preserve">
+    <value>Не вдалося прочитати графік; спробуйте ще раз трохи згодом.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRuleSetNotFound" xml:space="preserve">
+    <value>Набір правил не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRulesInvalid" xml:space="preserve">
+    <value>Правила недійсні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSeatRequired" xml:space="preserve">
+    <value>Для цього потрібне місце Workforce Pro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTextTooLong" xml:space="preserve">
+    <value>Текст задовгий.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimeClockUnavailable" xml:space="preserve">
+    <value>Облік відміток не ввімкнено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimeOffUnavailable" xml:space="preserve">
+    <value>Не вдалося прочитати відпустки; спробуйте ще раз трохи згодом.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimecardExported" xml:space="preserve">
+    <value>Табель експортовано; виправте його рядком коригування в наступному табелі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimecardNotFound" xml:space="preserve">
+    <value>Табель не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimecardNotLocked" xml:space="preserve">
+    <value>Табель не заблоковано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimecardNotOpen" xml:space="preserve">
+    <value>Цей табель більше не можна змінювати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimecardNotSubmitted" xml:space="preserve">
+    <value>Табель не надіслано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorUnitsRequired" xml:space="preserve">
+    <value>Введіть одиниці.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve">
+    <value>Додаток Workforce Pro не активний.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventApproved" xml:space="preserve">
+    <value>Затверджено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventCompElected" xml:space="preserve">
+    <value>Вибрано компенсаційний час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventEntryAdded" xml:space="preserve">
+    <value>Рядок додано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventEntryChanged" xml:space="preserve">
+    <value>Рядок змінено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventEntryRemoved" xml:space="preserve">
+    <value>Рядок виключено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventExported" xml:space="preserve">
+    <value>Експортовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventFindingOverridden" xml:space="preserve">
+    <value>Результат перевірки перевизначено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventGenerated" xml:space="preserve">
+    <value>Створено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventLocked" xml:space="preserve">
+    <value>Заблоковано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventRefreshed" xml:space="preserve">
+    <value>Перебудовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventReopened" xml:space="preserve">
+    <value>Відкрито знову</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventReturned" xml:space="preserve">
+    <value>Повернуто</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventSubmitted" xml:space="preserve">
+    <value>Підписано й надіслано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Exclude" xml:space="preserve">
+    <value>Виключити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Excluded" xml:space="preserve">
+    <value>виключено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportFormat" xml:space="preserve">
+    <value>Формат експорту</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportHelp" xml:space="preserve">
+    <value>Експортуються лише заблоковані табелі. Кожен пакет зберігається в тому вигляді, в якому записаний, і його можна завантажити знову; повторний експорт періоду замінює попередній пакет.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportNotConfigured" xml:space="preserve">
+    <value>Спершу налаштуйте календар оплати та профіль експорту.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_csv_per_day" xml:space="preserve">
+    <value>CSV, один рядок на учасника, день і код оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_csv_per_period" xml:space="preserve">
+    <value>CSV, один рядок на учасника і код оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_fixed_width_per_period" xml:space="preserve">
+    <value>Фіксована ширина, один рядок на учасника і код оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_json_per_line" xml:space="preserve">
+    <value>JSON, кожен рядок оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportProfile" xml:space="preserve">
+    <value>Профіль експорту</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportProfileDefaultName" xml:space="preserve">
+    <value>Експорт для зарплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportProfiles" xml:space="preserve">
+    <value>Профілі експорту</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportProfilesHelp" xml:space="preserve">
+    <value>Профіль експорту — це макет файлу, який імпортує ваш постачальник зарплатних послуг. Узгодьте стовпці та відповідність кодів оплати зі специфікацією імпорту вашого постачальника.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileName" xml:space="preserve">
+    <value>Файл</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingOverridden" xml:space="preserve">
+    <value>Результат перевірки перевизначено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_comp_cap" xml:space="preserve">
+    <value>Ліміт банку компенсаційного часу досягнуто; решта оплачується як понаднормові</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_comp_not_configured" xml:space="preserve">
+    <value>Вибрано компенсаційний час, але банк компенсаційного часу не налаштовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_missing_punch" xml:space="preserve">
+    <value>Пропущена відмітка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_no_rule_set" xml:space="preserve">
+    <value>Жоден набір правил не застосовується</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_sleep_excluded" xml:space="preserve">
+    <value>Час сну виключено з відпрацьованих годин</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_unknown_pay_code" xml:space="preserve">
+    <value>Рядок із невідомим кодом оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Findings" xml:space="preserve">
+    <value>Результати перевірок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsHelp" xml:space="preserve">
+    <value>Перевірки за набором правил (відпочинок, ліміти годин і послідовних днів, умови контракту чи угоди). Результат, що потребує причини або блокує затвердження, має бути перевизначений керівником із зазначенням причини.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstPeriodStarts" xml:space="preserve">
+    <value>Перший період починається</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FiscalYearStartMonth" xml:space="preserve">
+    <value>Рік починається в місяці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlatAmount" xml:space="preserve">
+    <value>Фіксована сума</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>Формат</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatCsv" xml:space="preserve">
+    <value>Через кому (CSV)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatFixedWidth" xml:space="preserve">
+    <value>Фіксована ширина</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatJson" xml:space="preserve">
+    <value>Документ JSON</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatTsv" xml:space="preserve">
+    <value>Через табуляцію</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Found" xml:space="preserve">
+    <value>Виявлено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FrequencyBiweekly" xml:space="preserve">
+    <value>Раз на два тижні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FrequencyMonthly" xml:space="preserve">
+    <value>Щомісяця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FrequencySemiMonthly" xml:space="preserve">
+    <value>Двічі на місяць</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FrequencyWeekly" xml:space="preserve">
+    <value>Щотижня</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Від</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GenerateTimecards" xml:space="preserve">
+    <value>Створити табелі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Generated" xml:space="preserve">
+    <value>Табелів створено або перебудовано: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Grace" xml:space="preserve">
+    <value>Оплата Workforce Pro прострочена. Облік часу та оплата залишаються доступними до {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GrossPay" xml:space="preserve">
+    <value>Оплата до відрахувань</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Група</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy" xml:space="preserve">
+    <value>Групувати за</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy_costcenter" xml:space="preserve">
+    <value>Центр витрат</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy_group" xml:space="preserve">
+    <value>Група</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy_member" xml:space="preserve">
+    <value>Учасник</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy_paycode" xml:space="preserve">
+    <value>Код оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Grouping" xml:space="preserve">
+    <value>Рядки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupingPerDay" xml:space="preserve">
+    <value>Один рядок на день і код оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupingPerLine" xml:space="preserve">
+    <value>Один рядок на рядок оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupingPerPeriod" xml:space="preserve">
+    <value>Один рядок на період і код оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>Історія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HourlyRate" xml:space="preserve">
+    <value>Погодинна ставка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>Години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>Імпортувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportBalances" xml:space="preserve">
+    <value>Імпортувати початкові баланси</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportDryRunResult" xml:space="preserve">
+    <value>Лише перевірка: буде імпортовано балансів — {0}, пропущено — {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportHelp" xml:space="preserve">
+    <value>Вставте по одному рядку на учасника й банк: ідентифікатор працівника в розрахунку зарплати або e-mail учасника, код банку, години та дата станом на (yyyy-MM-dd). Спершу виконайте перевірку, щоб побачити, що буде імпортовано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportResult" xml:space="preserve">
+    <value>Імпортовано балансів — {0}, пропущено — {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeAmounts" xml:space="preserve">
+    <value>Включати суми</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeAmountsHelp" xml:space="preserve">
+    <value>Суми — це захищені дані про оплату: включайте їх, лише якщо ваш постачальник імпортує суми, а не години.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeHeader" xml:space="preserve">
+    <value>Рядок заголовків</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsPaid" xml:space="preserve">
+    <value>Оплачується</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Вид</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborCostReport" xml:space="preserve">
+    <value>Витрати на працю</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveBank" xml:space="preserve">
+    <value>Банк відпусток</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveBanks" xml:space="preserve">
+    <value>Банки відпусток і компенсаційного часу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveHours" xml:space="preserve">
+    <value>Відпустка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ledger" xml:space="preserve">
+    <value>Журнал</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Limit" xml:space="preserve">
+    <value>Ліміт</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineExcluded" xml:space="preserve">
+    <value>Рядок виключено з табеля.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineHelp" xml:space="preserve">
+    <value>Час указується в часовому поясі підрозділу. Якщо час не вказано, використовуються години.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineRestored" xml:space="preserve">
+    <value>Рядок повернуто до табеля.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineSaved" xml:space="preserve">
+    <value>Рядок збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadedCost" xml:space="preserve">
+    <value>Повна вартість</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LockApproved" xml:space="preserve">
+    <value>Заблокувати затверджені ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LockConfirm" xml:space="preserve">
+    <value>Заблокувати всі затверджені табелі цього періоду? Заблоковані табелі проводять відпустки та компенсаційний час і більше не змінюються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Locked" xml:space="preserve">
+    <value>Затверджених табелів заблоковано: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LockedHelp" xml:space="preserve">
+    <value>Заблоковані табелі більше не змінюються. Виправлення вносять як рядок коригування в наступному табелі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxBalance" xml:space="preserve">
+    <value>Максимальний баланс</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxServiceMonths" xml:space="preserve">
+    <value>До місяців служби</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Me" xml:space="preserve">
+    <value>Я</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Учасник</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberSaved" xml:space="preserve">
+    <value>Оплату учасника збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Учасники</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersHelp" xml:space="preserve">
+    <value>Ставки оплати зберігаються один раз і є спільними: розрахунок витрат і пропозиції Business Ops використовують ті самі ставки, тому нічого не вводиться двічі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>Спосіб</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodAnnual" xml:space="preserve">
+    <value>Щороку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodMonthly" xml:space="preserve">
+    <value>Щомісяця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodPerHourWorked" xml:space="preserve">
+    <value>За годину роботи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodPerPayPeriod" xml:space="preserve">
+    <value>За період оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinServiceMonths" xml:space="preserve">
+    <value>Від місяців служби</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoneyNeedsReview" xml:space="preserve">
+    <value>Перевірте цю оплату перед затвердженням:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoneyWithheld" xml:space="preserve">
+    <value>Суми оплати захищені. Пройдіть перевірку, щоб їх показати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Multiplier" xml:space="preserve">
+    <value>Коефіцієнт</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyTimecard" xml:space="preserve">
+    <value>Мій табель</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Назва</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Новий</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextPeriod" xml:space="preserve">
+    <value>Наступний період</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Ні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBanks" xml:space="preserve">
+    <value>Банків відпусток не налаштовано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBatches" xml:space="preserve">
+    <value>Пакетів експорту ще немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFindings" xml:space="preserve">
+    <value>Результатів перевірок немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPayLines" xml:space="preserve">
+    <value>Рядків оплати ще немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPunches" xml:space="preserve">
+    <value>Відміток у цьому діапазоні немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRate" xml:space="preserve">
+    <value>Ставки оплати ще немає: оплату учасника позначено для перевірки, доки ставку не буде встановлено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTimecard" xml:space="preserve">
+    <value>Табеля немає</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Немає</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotClockedIn" xml:space="preserve">
+    <value>Не на роботі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Примітка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticePayNotConfigured" xml:space="preserve">
+    <value>Оплату ще не налаштовано. Спершу керівник налаштування оплати створює коди оплати, календар оплати та набір правил.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeSeatRequired" xml:space="preserve">
+    <value>Табелі доступні учасникам, які мають місце Workforce Pro. Якщо воно вам потрібне, зверніться до адміністратора підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeTimecardsOff" xml:space="preserve">
+    <value>Табелі для цього підрозділу не ввімкнено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Відкрито</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherHours" xml:space="preserve">
+    <value>Інше</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Overridden" xml:space="preserve">
+    <value>Перевизначено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Override" xml:space="preserve">
+    <value>Перевизначити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverrideReason" xml:space="preserve">
+    <value>Причина перевизначення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeHours" xml:space="preserve">
+    <value>Понаднормові</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimePayCode" xml:space="preserve">
+    <value>Код оплати понаднормових</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeShare" xml:space="preserve">
+    <value>Частка понаднормових</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Parameters" xml:space="preserve">
+    <value>Параметри</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayBasis" xml:space="preserve">
+    <value>Основа оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayBasisDaily" xml:space="preserve">
+    <value>Подобова</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayBasisHourly" xml:space="preserve">
+    <value>Погодинна</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayBasisSalary" xml:space="preserve">
+    <value>Оклад</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayBasisShift" xml:space="preserve">
+    <value>За зміну</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayBasisStipend" xml:space="preserve">
+    <value>Надбавка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCalendar" xml:space="preserve">
+    <value>Календар оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCalendars" xml:space="preserve">
+    <value>Календарі оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCode" xml:space="preserve">
+    <value>Код оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCodeHelp" xml:space="preserve">
+    <value>Коди понаднормових і подвійної оплати задають свій коефіцієнт (1,5; 2). Код для зарплати — це те, що файл експорту записує для цього коду оплати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCodeMap" xml:space="preserve">
+    <value>Відповідність кодів оплати (JSON)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCodeMapHelp" xml:space="preserve">
+    <value>Код нарахування вашого постачальника для кожного коду оплати Resgrid, наприклад {"OT": "E02"}. Коди без відповідності використовують код для зарплати цього коду оплати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCodes" xml:space="preserve">
+    <value>Коди оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayDateOffsetDays" xml:space="preserve">
+    <value>Дата виплати (днів після кінця періоду)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayFrequency" xml:space="preserve">
+    <value>Періодичність оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayLines" xml:space="preserve">
+    <value>Рядки оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayPeriods" xml:space="preserve">
+    <value>Періоди оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayRate" xml:space="preserve">
+    <value>Ставка оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayRateHelp" xml:space="preserve">
+    <value>Нова ставка з певної дати завершує поточну напередодні. Типові ставки для ролей і підрозділу задаються в розділі компенсацій Business Ops.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaySetup" xml:space="preserve">
+    <value>Налаштування оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayoutAmount" xml:space="preserve">
+    <value>Сума виплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayoutPayCode" xml:space="preserve">
+    <value>Код оплати для виплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayrollCode" xml:space="preserve">
+    <value>Код для зарплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayrollExport" xml:space="preserve">
+    <value>Експорт для розрахунку зарплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Період</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeriodContaining" xml:space="preserve">
+    <value>Період, що містить</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PremiumPay" xml:space="preserve">
+    <value>Підвищена оплата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetDisclaimer" xml:space="preserve">
+    <value>Шаблони — це відправні точки, складені за опублікованими правилами. Звірте кожне порогове значення зі своїм законодавством, контрактами та трудовими угодами й задайте власні назви та посилання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_custom" xml:space="preserve">
+    <value>Власний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_eu_wtd" xml:space="preserve">
+    <value>Директива ЄС про робочий час (EU)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_uk_wtr" xml:space="preserve">
+    <value>Положення про робочий час (UK)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_us_7k_fire" xml:space="preserve">
+    <value>Пожежна охорона 7(k) (US FLSA)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_us_7k_law" xml:space="preserve">
+    <value>Правоохоронні органи 7(k) (US FLSA)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_us_flsa_40" xml:space="preserve">
+    <value>40-годинний тиждень (US FLSA)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_us_private_ems_24" xml:space="preserve">
+    <value>24-годинні зміни, приватна EMS (US)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Попередній перегляд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviousPeriod" xml:space="preserve">
+    <value>Попередній період</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Priority" xml:space="preserve">
+    <value>Пріоритет</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedPayData" xml:space="preserve">
+    <value>Захищені дані про оплату</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Punch" xml:space="preserve">
+    <value>Відмітка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchCorrected" xml:space="preserve">
+    <value>Відмітку виправлено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchIn" xml:space="preserve">
+    <value>Початок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchOut" xml:space="preserve">
+    <value>Кінець</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchSourceApi" xml:space="preserve">
+    <value>Інтерфейс API</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchSourceKiosk" xml:space="preserve">
+    <value>Кіоск</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchSourceMobile" xml:space="preserve">
+    <value>Мобільний застосунок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchSourceSupervisor" xml:space="preserve">
+    <value>Керівник</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchSourceWeb" xml:space="preserve">
+    <value>Вебсайт</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Punches" xml:space="preserve">
+    <value>Відмітки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuickStart" xml:space="preserve">
+    <value>Швидкий старт</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuickStartDone" xml:space="preserve">
+    <value>Налаштування оплати створено. Перед першим розрахунком зарплати перевірте коди оплати, набір правил і профіль експорту.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuickStartHelp" xml:space="preserve">
+    <value>Створіть початкове налаштування одним кроком: стандартні коди оплати, календар оплати, набір правил із шаблону та профіль експорту. Нічого з уже наявного не перезаписується.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rate" xml:space="preserve">
+    <value>Ставка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateEffectiveOn" xml:space="preserve">
+    <value>Діє з</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateFrom" xml:space="preserve">
+    <value>Ставка з</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateHours" xml:space="preserve">
+    <value>Годин за період</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSource_department" xml:space="preserve">
+    <value>типова для підрозділу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSource_member" xml:space="preserve">
+    <value>ставка учасника</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSource_none" xml:space="preserve">
+    <value>немає ставки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSource_role" xml:space="preserve">
+    <value>типова для ролі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Додаток Workforce Pro не активний, тому табелі та оплату можна переглядати, але не змінювати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Лише перегляд.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Причина</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonsWithheld" xml:space="preserve">
+    <value>Деякі причини захищені й не показуються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Перебудувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refreshed" xml:space="preserve">
+    <value>Табель перебудовано за графіком, відпустками та відмітками.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegularHours" xml:space="preserve">
+    <value>Звичайні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegularPayCode" xml:space="preserve">
+    <value>Код звичайної оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reopen" xml:space="preserve">
+    <value>Відкрити знову</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReopenReason" xml:space="preserve">
+    <value>Чому табель відкривається знову</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reopened" xml:space="preserve">
+    <value>Табель знову відкрито.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportFrom" xml:space="preserve">
+    <value>З табелів: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>Повернути</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Return" xml:space="preserve">
+    <value>Повернути</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReturnReason" xml:space="preserve">
+    <value>Чому табель повертається</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Returned" xml:space="preserve">
+    <value>Табель повернуто учаснику.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_approved_payroll_cost_used" xml:space="preserve">
+    <value>використано затверджену вартість зарплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_currency_mismatch" xml:space="preserve">
+    <value>валюта відрізняється</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_department_default_fallback" xml:space="preserve">
+    <value>використано типову ставку підрозділу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_no_compensation_profile" xml:space="preserve">
+    <value>немає ставки оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_no_rate_for_basis" xml:space="preserve">
+    <value>немає ставки для основи оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_pay_code_multiplier_missing" xml:space="preserve">
+    <value>немає коефіцієнта коду оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_role_default_fallback" xml:space="preserve">
+    <value>використано типову ставку ролі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_unapproved_profile" xml:space="preserve">
+    <value>ставку не затверджено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rows" xml:space="preserve">
+    <value>Рядки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule" xml:space="preserve">
+    <value>Правило</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleJsonHelp" xml:space="preserve">
+    <value>Кожне правило — це об'єкт із Kind, Enabled, Label і Citation та параметрами свого виду. Перевірки відповідності (від 101) приймають Severity: 0 — інформація, 1 — попередження, 2 — потрібна причина, 3 — блокує затвердження.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindCallbackMinimum" xml:space="preserve">
+    <value>Мінімум за виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindCompTime" xml:space="preserve">
+    <value>Компенсаційний час замість оплати понаднормових</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindDailyDoubleTime" xml:space="preserve">
+    <value>Щоденна подвійна оплата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindDailyOvertime" xml:space="preserve">
+    <value>Щоденні понаднормові</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindHolidayPremium" xml:space="preserve">
+    <value>Надбавка за святковий день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindMaxConsecutiveDays" xml:space="preserve">
+    <value>Максимум послідовних днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindMaxContinuousHours" xml:space="preserve">
+    <value>Максимум безперервних годин</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindMaxHoursInRollingDays" xml:space="preserve">
+    <value>Максимум годин за ковзні дні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindMaxHoursInWorkPeriod" xml:space="preserve">
+    <value>Максимум годин за робочий період</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindMaxShiftLength" xml:space="preserve">
+    <value>Максимальна тривалість зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindMinRestBetweenShifts" xml:space="preserve">
+    <value>Мінімальний відпочинок між змінами</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindRollingAverageWeeklyHours" xml:space="preserve">
+    <value>Середня кількість годин на тиждень</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindRounding" xml:space="preserve">
+    <value>Округлення відміток</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindSleepExclusion" xml:space="preserve">
+    <value>Виключення часу сну</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindWorkPeriodOvertime" xml:space="preserve">
+    <value>Понаднормові за робочий період</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindsHelpTitle" xml:space="preserve">
+    <value>Види правил та їхні параметри</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulePreset" xml:space="preserve">
+    <value>Шаблон</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleSet" xml:space="preserve">
+    <value>Набір правил</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleSets" xml:space="preserve">
+    <value>Набори правил</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleSetsHelp" xml:space="preserve">
+    <value>Учаснику платять за набором правил його ролі (спершу з вищим пріоритетом), інакше за типовим набором правил.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rules" xml:space="preserve">
+    <value>Правила (JSON)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunningBalance" xml:space="preserve">
+    <value>Баланс</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Sample" xml:space="preserve">
+    <value>Зразок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Зберегти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveLine" xml:space="preserve">
+    <value>Зберегти рядок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Seat" xml:space="preserve">
+    <value>Місце</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecondPeriodStartDay" xml:space="preserve">
+    <value>Другий період починається в день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ServiceStartDate" xml:space="preserve">
+    <value>Дата початку служби</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUp" xml:space="preserve">
+    <value>Налаштування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpPay" xml:space="preserve">
+    <value>Налаштувати оплату</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupSaved" xml:space="preserve">
+    <value>Збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity" xml:space="preserve">
+    <value>Серйозність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityBlock" xml:space="preserve">
+    <value>Блокує затвердження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityInfo" xml:space="preserve">
+    <value>Інформація</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityRequireReason" xml:space="preserve">
+    <value>Потрібна причина</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityWarn" xml:space="preserve">
+    <value>Попередження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Показати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignAndSubmit" xml:space="preserve">
+    <value>Підписати й надіслати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SleepInterrupted" xml:space="preserve">
+    <value>Сон було перервано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>Порядок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Джерело</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceAdjustment" xml:space="preserve">
+    <value>Коригування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceCallResponse" xml:space="preserve">
+    <value>Реагування на виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceCallback" xml:space="preserve">
+    <value>Виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceHoldover" xml:space="preserve">
+    <value>Затримка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceManual" xml:space="preserve">
+    <value>Вручну</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourcePayout" xml:space="preserve">
+    <value>Виплата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceRoster" xml:space="preserve">
+    <value>Графік</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceStipend" xml:space="preserve">
+    <value>Надбавка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTimeClock" xml:space="preserve">
+    <value>Облік відміток</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTimeOff" xml:space="preserve">
+    <value>Відпустка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTraining" xml:space="preserve">
+    <value>Навчання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandardCode" xml:space="preserve">
+    <value>Стандартний код</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starts" xml:space="preserve">
+    <value>Початок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Стан</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateApproved" xml:space="preserve">
+    <value>Затверджено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateExported" xml:space="preserve">
+    <value>Експортовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateLocked" xml:space="preserve">
+    <value>Заблоковано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOpen" xml:space="preserve">
+    <value>Відкрито</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateSubmitted" xml:space="preserve">
+    <value>Надіслано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmitConfirm" xml:space="preserve">
+    <value>Підписати й надіслати цей табель? Він надійде вашому керівнику на затвердження.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Submitted" xml:space="preserve">
+    <value>Табель підписано й надіслано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Superseded" xml:space="preserve">
+    <value>замінено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeAndPay" xml:space="preserve">
+    <value>Облік часу та оплата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeClock" xml:space="preserve">
+    <value>Облік відмітки часу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeClockMode" xml:space="preserve">
+    <value>Відмітки та графік</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeLines" xml:space="preserve">
+    <value>Рядки часу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeLinesHelp" xml:space="preserve">
+    <value>Зміни з графіка, погоджені відпустки та відмітки додаються автоматично. Виклики, затримки, надбавки, навчання або коригування додайте як рядки.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimecardOf" xml:space="preserve">
+    <value>Табель: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Timecards" xml:space="preserve">
+    <value>Табелі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Times" xml:space="preserve">
+    <value>Час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>До</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Разом</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>Усього годин</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Totals" xml:space="preserve">
+    <value>Підсумки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit" xml:space="preserve">
+    <value>одиниця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Одиниці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsesBank" xml:space="preserve">
+    <value>Бере години з банку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Версія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>Переглянути додаток</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoidOnly" xml:space="preserve">
+    <value>Лише анулювати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Voided" xml:space="preserve">
+    <value>анульовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitingDays" xml:space="preserve">
+    <value>Днів очікування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_amounts_withheld" xml:space="preserve">
+    <value>Не вдалося прочитати суми; перевірте налаштування захищених даних.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_cards_already_exported" xml:space="preserve">
+    <value>Табелів експортовано раніше: {1}; цей пакет замінює попередній.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_cards_not_locked" xml:space="preserve">
+    <value>Табелів цього періоду не заблоковано, і їх пропущено: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_employee_ids_missing" xml:space="preserve">
+    <value>У деяких учасників немає ідентифікатора працівника в розрахунку зарплати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_employee_ids_withheld" xml:space="preserve">
+    <value>Не вдалося прочитати ідентифікатори працівників у розрахунку зарплати; перевірте налаштування захищених даних.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="When" xml:space="preserve">
+    <value>Коли</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withheld" xml:space="preserve">
+    <value>Захищено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkPeriodDays" xml:space="preserve">
+    <value>Робочий період (днів)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkPeriodStarts" xml:space="preserve">
+    <value>Робочий період починається</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Так</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

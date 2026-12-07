@@ -1253,7 +1253,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 					ShiftSignupId = entry.ShiftSignupId?.ToString() ?? "",
 					ApprovalPending = entry.ApprovalPending,
 					TradedFromUserId = entry.TradedFromUserId ?? "",
-					TradedFromName = lookups.NameFor(entry.TradedFromUserId)
+					TradedFromName = lookups.NameFor(entry.TradedFromUserId),
+					OnLeave = entry.OnLeave
 				});
 			}
 

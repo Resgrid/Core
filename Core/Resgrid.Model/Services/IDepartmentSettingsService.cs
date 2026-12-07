@@ -484,6 +484,15 @@ namespace Resgrid.Model.Services
 		/// <summary>Stores whether email-created calls also page units (normalised).</summary>
 		Task<DepartmentSetting> SetEmailCallUnitDispatchConfigAsync(int departmentId, EmailCallUnitDispatchConfig config, CancellationToken cancellationToken = default(CancellationToken));
 
+		/// <summary>
+		/// Shift-driven staffing (<see cref="DepartmentSettingTypes.ShiftStaffingAutomation"/>, shifts plan §13); off when unset or
+		/// unreadable. Cached.
+		/// </summary>
+		Task<ShiftStaffingAutomationConfig> GetShiftStaffingAutomationConfigAsync(int departmentId, bool bypassCache = false);
+
+		/// <summary>Stores shift-driven staffing (normalised).</summary>
+		Task<DepartmentSetting> SetShiftStaffingAutomationConfigAsync(int departmentId, ShiftStaffingAutomationConfig config, CancellationToken cancellationToken = default(CancellationToken));
+
 		/// <summary>Training record settings (<see cref="DepartmentSettingTypes.TrainingRecordSettings"/>, T1); defaults when unset. Cached.</summary>
 		Task<TrainingRecordSettings> GetTrainingRecordSettingsAsync(int departmentId, bool bypassCache = false);
 

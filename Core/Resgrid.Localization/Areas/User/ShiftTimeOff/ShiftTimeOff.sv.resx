@@ -1,0 +1,1517 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionsHeader" xml:space="preserve">
+    <value>Åtgärder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddBlackoutButton" xml:space="preserve">
+    <value>Lägg till spärrdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowPartialLabel" xml:space="preserve">
+    <value>Kan tas ut för del av en dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalChainsLink" xml:space="preserve">
+    <value>Hantera godkännandekedjor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsEmpty" xml:space="preserve">
+    <value>Inget väntar på ditt beslut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsQueueHeader" xml:space="preserve">
+    <value>Väntar på beslut</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsSubtitle" xml:space="preserve">
+    <value>Ledighetsansökningar som väntar på att du godkänner eller avslår dem.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsTitle" xml:space="preserve">
+    <value>Godkännande av ledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveButton" xml:space="preserve">
+    <value>Godkänn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverDepartmentAdmins" xml:space="preserve">
+    <value>Avdelningsadministratörer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverGroupAdmins" xml:space="preserve">
+    <value>Gruppadministratörer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesHelp" xml:space="preserve">
+    <value>Medlemmar med dessa roller kan också godkänna. Lämna tomt för endast administratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesLabel" xml:space="preserve">
+    <value>Godkännarroller</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproversChain" xml:space="preserve">
+    <value>Avdelningens godkännandekedja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchiveButton" xml:space="preserve">
+    <value>Arkivera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchiveConfirm" xml:space="preserve">
+    <value>Arkivera den här typen? Medlemmar kan inte längre ansöka om den; befintlig ledighet behåller den.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchivedBadge" xml:space="preserve">
+    <value>Arkiverad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachButton" xml:space="preserve">
+    <value>Bifoga</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachFailedAfterSubmit" xml:space="preserve">
+    <value>Ansökan skickades, men dokumentet kunde inte bifogas: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackButton" xml:space="preserve">
+    <value>Tillbaka</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutDeleted" xml:space="preserve">
+    <value>Spärrdatum borttagna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutLabelLabel" xml:space="preserve">
+    <value>Etikett</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutLabelPlaceholder" xml:space="preserve">
+    <value>t.ex. marknadsveckan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutSaved" xml:space="preserve">
+    <value>Spärrdatum tillagda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutsHeader" xml:space="preserve">
+    <value>Spärrdatum: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutsIntro" xml:space="preserve">
+    <value>Enligt dessa regler kan medlemmar inte ansöka om ledighet dessa datum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuiltInPolicyNote" xml:space="preserve">
+    <value>Inga regler är inställda ännu, så standardreglerna gäller: grupp- och avdelningsadministratörer godkänner, obesvarade ansökningar eskaleras efter 48 timmar och medlemmar kan avboka upp till 24 timmar innan. Det finns inga andra gränser.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Avboka ledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelConfirm" xml:space="preserve">
+    <value>Avboka den här godkända ledigheten? Schemat och bemanningen återgår till det normala.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelFormButton" xml:space="preserve">
+    <value>Avbryt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Ledigheten avbokad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelNoteLabel" xml:space="preserve">
+    <value>Anteckning (valfri)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Bereavement" xml:space="preserve">
+    <value>Dödsfall</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Comp" xml:space="preserve">
+    <value>Kompledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.FamilyMedical" xml:space="preserve">
+    <value>Familje- eller vårdledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Holiday" xml:space="preserve">
+    <value>Helgdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.InjuryOnDuty" xml:space="preserve">
+    <value>Skada i tjänst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Military" xml:space="preserve">
+    <value>Militärtjänst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Other" xml:space="preserve">
+    <value>Övrigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Personal" xml:space="preserve">
+    <value>Personlig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.ReliefKelly" xml:space="preserve">
+    <value>Avlösningsdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Sick" xml:space="preserve">
+    <value>Sjukdom</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Training" xml:space="preserve">
+    <value>Utbildning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Union" xml:space="preserve">
+    <value>Fackligt uppdrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Vacation" xml:space="preserve">
+    <value>Semester</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryHelp" xml:space="preserve">
+    <value>Används för rapporter. Att ändra den ändrar inte villkoren nedan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryLabel" xml:space="preserve">
+    <value>Kategori</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryNewHelp" xml:space="preserve">
+    <value>När du väljer en kategori fylls dess vanliga villkor i; du kan ändra dem innan du sparar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainRoutedNote" xml:space="preserve">
+    <value>Ansökan går genom avdelningens godkännandekedja.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Valfri kort kod för scheman och exporter, t.ex. SEM.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Kod</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>Åtgärder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColApproval" xml:space="preserve">
+    <value>Godkännande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColApprovers" xml:space="preserve">
+    <value>Godkännare</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColBlackouts" xml:space="preserve">
+    <value>Spärrdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColCategory" xml:space="preserve">
+    <value>Kategori</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColDates" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColDecide" xml:space="preserve">
+    <value>Beslut</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColHours" xml:space="preserve">
+    <value>Timmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColLabel" xml:space="preserve">
+    <value>Etikett</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColLimits" xml:space="preserve">
+    <value>Gränser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColMember" xml:space="preserve">
+    <value>Medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColMode" xml:space="preserve">
+    <value>Godkännandesätt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColName" xml:space="preserve">
+    <value>Namn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColNote" xml:space="preserve">
+    <value>Anteckning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorHelp" xml:space="preserve">
+    <value>Visas i kalendrar och listor.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorLabel" xml:space="preserve">
+    <value>Färg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColRules" xml:space="preserve">
+    <value>Villkor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColScope" xml:space="preserve">
+    <value>Gäller för</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColStaffing" xml:space="preserve">
+    <value>Bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColState" xml:space="preserve">
+    <value>Läge</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColSubmitted" xml:space="preserve">
+    <value>Inskickad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColType" xml:space="preserve">
+    <value>Typ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColWhat" xml:space="preserve">
+    <value>Vad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>När</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColWho" xml:space="preserve">
+    <value>Vem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountsAsHoursLabel" xml:space="preserve">
+    <value>Räknas som arbetade timmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateLabel" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateRange" xml:space="preserve">
+    <value>{0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DatesLabel" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysValue" xml:space="preserve">
+    <value>{0} dagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecidedApproved" xml:space="preserve">
+    <value>Ansökan godkänd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecidedDenied" xml:space="preserve">
+    <value>Ansökan avslagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecidedOnLabel" xml:space="preserve">
+    <value>Beslutad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecisionNoteLabel" xml:space="preserve">
+    <value>Anteckning om beslutet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteBlackoutConfirm" xml:space="preserve">
+    <value>Ta bort dessa spärrdatum?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteButton" xml:space="preserve">
+    <value>Ta bort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteDocumentConfirm" xml:space="preserve">
+    <value>Ta bort dokumentet? Det går inte att ångra.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletePolicyConfirm" xml:space="preserve">
+    <value>Ta bort reglerna? De närmast bredare reglerna gäller i stället.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DenyButton" xml:space="preserve">
+    <value>Avslå</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentDefault" xml:space="preserve">
+    <value>Hela avdelningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailSummaryHeader" xml:space="preserve">
+    <value>Ansökan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailTitle" xml:space="preserve">
+    <value>Ledighetsansökan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentAttached" xml:space="preserve">
+    <value>Dokumentet bifogat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentDeleted" xml:space="preserve">
+    <value>Dokumentet borttaget.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentFallbackName" xml:space="preserve">
+    <value>Dokument</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentHeader" xml:space="preserve">
+    <value>Underlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentHelp" xml:space="preserve">
+    <value>Upp till {0} MB. Endast medlemmen och godkännarna kan se det.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentLabel" xml:space="preserve">
+    <value>Dokument</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentRequiredNote" xml:space="preserve">
+    <value>Den här typen kräver underlag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentsHeader" xml:space="preserve">
+    <value>Dokument</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditButton" xml:space="preserve">
+    <value>Redigera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPolicyHeader" xml:space="preserve">
+    <value>Redigera regler: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditTypeHeader" xml:space="preserve">
+    <value>Redigera ledighetstyp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndDateHelp" xml:space="preserve">
+    <value>Sista lediga dagen. Behåll samma som första dagen för en enda dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndDateLabel" xml:space="preserve">
+    <value>Sista dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndEarlyButton" xml:space="preserve">
+    <value>Avsluta tidigare</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndEarlyConfirm" xml:space="preserve">
+    <value>Avsluta ledigheten i dag? Återstående dagar går tillbaka till schemat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndEarlyHelp" xml:space="preserve">
+    <value>För den som kommer tillbaka innan ledigheten är slut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndedEarly" xml:space="preserve">
+    <value>Ledigheten avslutades tidigare.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutLabel" xml:space="preserve">
+    <value>Etiketten får vara högst {0} tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutLength" xml:space="preserve">
+    <value>Spärrdatum kan omfatta högst {0} dagar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutNotFound" xml:space="preserve">
+    <value>De spärrdatumen finns inte längre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutSave" xml:space="preserve">
+    <value>Spärrdatumen kunde inte sparas. Kontrollera datumen och försök igen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDates" xml:space="preserve">
+    <value>Ange giltiga datum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDatesOrder" xml:space="preserve">
+    <value>Sista dagen kan inte vara före första dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDocumentDelete" xml:space="preserve">
+    <value>Dokumentet kunde inte tas bort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFileMissing" xml:space="preserve">
+    <value>Välj en fil att bifoga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFileTooLarge" xml:space="preserve">
+    <value>Filen är för stor. Gränsen är {0} MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Något gick fel. Försök igen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorHoursNumber" xml:space="preserve">
+    <value>{0}: ange ett antal timmar från 0 till {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoteLength" xml:space="preserve">
+    <value>Anteckningen får vara högst {0} tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoticeHours" xml:space="preserve">
+    <value>Framförhållningen måste vara ett heltal timmar från 0 till {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPartialOrder" xml:space="preserve">
+    <value>Sluttiden måste vara efter starttiden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPartialTimes" xml:space="preserve">
+    <value>Ange en giltig start- och sluttid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyMode" xml:space="preserve">
+    <value>Välj ett godkännandesätt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyNotFound" xml:space="preserve">
+    <value>De reglerna finns inte längre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyRoles" xml:space="preserve">
+    <value>En av godkännarrollerna finns inte längre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyScope" xml:space="preserve">
+    <value>Välj en grupp eller hela avdelningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyScopeTaken" xml:space="preserve">
+    <value>Gruppen har redan regler. Redigera dem i stället.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRangeOrder" xml:space="preserve">
+    <value>Slutdatumet kan inte vara före startdatumet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRangeTooLong" xml:space="preserve">
+    <value>Visa högst {0} dagar åt gången.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorReasonLength" xml:space="preserve">
+    <value>Anledningen får vara högst {0} tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSortOrder" xml:space="preserve">
+    <value>Sorteringsordningen måste vara ett heltal från 0 till 9999.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorStaffing" xml:space="preserve">
+    <value>Välj en bemanningsnivå i listan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeCategory" xml:space="preserve">
+    <value>Välj en kategori.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeCodeLength" xml:space="preserve">
+    <value>Koden får vara högst {0} tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeColor" xml:space="preserve">
+    <value>Välj en färg som #2e86de.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeName" xml:space="preserve">
+    <value>Ange ett namn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeNameLength" xml:space="preserve">
+    <value>Namnet får vara högst {0} tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeNotFound" xml:space="preserve">
+    <value>Ledighetstypen finns inte längre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWholeNumber" xml:space="preserve">
+    <value>{0}: ange ett heltal från {1} till {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalatedBadge" xml:space="preserve">
+    <value>Eskalerad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptHelp" xml:space="preserve">
+    <value>För ledighet som inte kan planeras, som sjukdom eller skada i tjänst: framförhållning, spärrdatum, gränser för hur långt fram och platser per dag gäller inte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptLabel" xml:space="preserve">
+    <value>Undantagen från reglernas gränser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileSizeKb" xml:space="preserve">
+    <value>{0} kB</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagDocument" xml:space="preserve">
+    <value>Underlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagExempt" xml:space="preserve">
+    <value>Inga gränser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagHoursWorked" xml:space="preserve">
+    <value>Arbetade timmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagPaid" xml:space="preserve">
+    <value>Betald</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagPartial" xml:space="preserve">
+    <value>Del av dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagPausesTraining" xml:space="preserve">
+    <value>Pausar utbildning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagReason" xml:space="preserve">
+    <value>Anledning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromDateLabel" xml:space="preserve">
+    <value>Från</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromTimeLabel" xml:space="preserve">
+    <value>Från</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FullDatesLabel" xml:space="preserve">
+    <value>Redan fullt:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupAdminsApproveLabel" xml:space="preserve">
+    <value>Gruppadministratörer kan godkänna</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HasDocument" xml:space="preserve">
+    <value>Ett dokument är bifogat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>Historik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursLabel" xml:space="preserve">
+    <value>Timmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} tim</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Dina ledighetsansökningar: kommande och de senaste månaderna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsPaidLabel" xml:space="preserve">
+    <value>Betald</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LengthLabel" xml:space="preserve">
+    <value>Längd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitAdvance" xml:space="preserve">
+    <value>Upp till {0} dagar framåt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitAutoApprove" xml:space="preserve">
+    <value>Godkänner automatiskt upp till {0} tim</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitEscalate" xml:space="preserve">
+    <value>Eskaleras efter {0} tim</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitLength" xml:space="preserve">
+    <value>Högst {0} dagar per ansökan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitMemberCancel" xml:space="preserve">
+    <value>Medlemmar kan avboka upp till {0} tim innan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitPerDay" xml:space="preserve">
+    <value>Högst {0} lediga per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitPerShiftDay" xml:space="preserve">
+    <value>Högst {0} lediga per passdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberCancelRule" xml:space="preserve">
+    <value>Du kan avboka godkänd ledighet fram till {0} timmar innan den börjar; därefter ber du en godkännare.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberCancelRuleApproverOnly" xml:space="preserve">
+    <value>Endast en godkännare kan avboka godkänd ledighet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberHelp" xml:space="preserve">
+    <value>Välj någon annan för att registrera ledighet åt dem; den godkänns direkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>Medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberYourself" xml:space="preserve">
+    <value>Jag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Ledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.ApprovalChain" xml:space="preserve">
+    <value>Godkännandekedja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Supervisors" xml:space="preserve">
+    <value>Arbetsledare</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeHelp" xml:space="preserve">
+    <value>Arbetsledare: administratörer och rollerna nedan beslutar. Godkännandekedja: avdelningens godkännandekedja beslutar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeLabel" xml:space="preserve">
+    <value>Godkännandesätt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Ledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameLabel" xml:space="preserve">
+    <value>Namn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDepartmentPolicyButton" xml:space="preserve">
+    <value>Skapa avdelningens regler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewGroupPolicyButton" xml:space="preserve">
+    <value>Lägg till gruppregler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPolicyHeader" xml:space="preserve">
+    <value>Nya regler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewStep1" xml:space="preserve">
+    <value>Vilken ledighet behöver du?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewSubtitle" xml:space="preserve">
+    <value>Välj typ och datum och granska sedan innan du skickar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTitle" xml:space="preserve">
+    <value>Ansök om ledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTypeButton" xml:space="preserve">
+    <value>Lägg till typ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTypeHeader" xml:space="preserve">
+    <value>Ny ledighetstyp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBlackouts" xml:space="preserve">
+    <value>Inga spärrdatum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDocuments" xml:space="preserve">
+    <value>Inga bifogade dokument.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Ingen historik än.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoNoticeShort" xml:space="preserve">
+    <value>Ingen framförhållning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPast" xml:space="preserve">
+    <value>Inget under perioden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRoles" xml:space="preserve">
+    <value>Avdelningen har inga roller än.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoScopeLeft" xml:space="preserve">
+    <value>Alla grupper har redan regler.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftDays" xml:space="preserve">
+    <value>Inga schemalagda</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotePlaceholder" xml:space="preserve">
+    <value>Anteckning (valfri)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotePrivateHelp" xml:space="preserve">
+    <value>Anteckningar är privata: endast medlemmen och godkännarna kan se dem.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeHelp" xml:space="preserve">
+    <value>Hur många timmar i förväg medlemmar måste ansöka. Med 0 kan ledighet också registreras upp till {0} dagar efteråt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeLabel" xml:space="preserve">
+    <value>Framförhållning (timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeShort" xml:space="preserve">
+    <value>{0} tim framförhållning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTypes" xml:space="preserve">
+    <value>Inga ledighetstyper är inställda än. Fråga en avdelningsadministratör.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTypesAdmin" xml:space="preserve">
+    <value>Inga aktiva ledighetstyper. Lägg till eller återställ en under Ledighetstyper.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUpcoming" xml:space="preserve">
+    <value>Du har ingen kommande ledighet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffCount" xml:space="preserve">
+    <value>{0} lediga</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffLabel" xml:space="preserve">
+    <value>Ledig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffSubtitle" xml:space="preserve">
+    <value>Vem som är ledig, dag för dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffTitle" xml:space="preserve">
+    <value>Lediga medarbetare</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OneDay" xml:space="preserve">
+    <value>1 dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenApprovalLink" xml:space="preserve">
+    <value>Öppna godkännande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenButton" xml:space="preserve">
+    <value>Öppna</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Approved" xml:space="preserve">
+    <value>Godkänd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.AutoApproved" xml:space="preserve">
+    <value>Godkänd automatiskt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Cancelled" xml:space="preserve">
+    <value>Avbokad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Denied" xml:space="preserve">
+    <value>Avslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Edited" xml:space="preserve">
+    <value>Avslutad i förtid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Escalated" xml:space="preserve">
+    <value>Eskalerad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.RecordedBySupervisor" xml:space="preserve">
+    <value>Registrerad av en godkännare</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.SentToChain" xml:space="preserve">
+    <value>Skickad till godkännandekedjan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Submitted" xml:space="preserve">
+    <value>Inskickad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Withdrawn" xml:space="preserve">
+    <value>Tillbakadragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainBadge" xml:space="preserve">
+    <value>Utanför din kedja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainShort" xml:space="preserve">
+    <value>Du skulle besluta utanför de vanliga godkännarna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainTitle" xml:space="preserve">
+    <value>Du är inte en av ansökans vanliga godkännare, men dina administratörsrättigheter låter dig besluta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainWarning" xml:space="preserve">
+    <value>Du är inte en av ansökans vanliga godkännare. Ett beslut här går förbi dem och registreras som fattat utanför kedjan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialDates" xml:space="preserve">
+    <value>{0}, {1} – {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialDay" xml:space="preserve">
+    <value>Del av en dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialOption" xml:space="preserve">
+    <value>Del av en dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PastHeader" xml:space="preserve">
+    <value>Senaste {0} dagarna</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PausesTrainingLabel" xml:space="preserve">
+    <value>Pausar utbildningskrav</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeftLabel" xml:space="preserve">
+    <value>Platser kvar:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeftValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoliciesHeader" xml:space="preserve">
+    <value>Regler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoliciesSubtitle" xml:space="preserve">
+    <value>Vem som godkänner ledighet, gränser och spärrdatum, för avdelningen eller en grupp.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoliciesTitle" xml:space="preserve">
+    <value>Ledighetsregler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyAutoApproveHelp" xml:space="preserve">
+    <value>Ansökningar på upp till så många timmar godkänns utan väntan. Lämna tomt för att alltid fråga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyAutoApproveLabel" xml:space="preserve">
+    <value>Godkänn automatiskt upp till (timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyDeleted" xml:space="preserve">
+    <value>Reglerna borttagna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyEscalateHelp" xml:space="preserve">
+    <value>Om ingen beslutar inom så många timmar tillfrågas även avdelningsadministratörerna. Lämna tomt för att aldrig eskalera.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyEscalateLabel" xml:space="preserve">
+    <value>Eskalera efter (timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyLimitsHeader" xml:space="preserve">
+    <value>Gränser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyLimitsIntro" xml:space="preserve">
+    <value>Lämna en ruta tom för ingen gräns. Typer markerade som undantagna bortser från dessa gränser.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxAdvanceHelp" xml:space="preserve">
+    <value>Hur långt i förväg medlemmar kan ansöka.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxAdvanceLabel" xml:space="preserve">
+    <value>Ansök högst (dagar i förväg)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxLengthHelp" xml:space="preserve">
+    <value>Den längsta enskilda ansökan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxLengthLabel" xml:space="preserve">
+    <value>Längsta ansökan (dagar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerDayHelp" xml:space="preserve">
+    <value>Hur många i detta omfång som kan vara lediga samma dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerDayLabel" xml:space="preserve">
+    <value>Lediga per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerShiftDayHelp" xml:space="preserve">
+    <value>Hur många schemalagda samma passdag som kan vara lediga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerShiftDayLabel" xml:space="preserve">
+    <value>Lediga per passdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMemberCancelHelp" xml:space="preserve">
+    <value>Medlemmar kan själva avboka godkänd ledighet fram till så många timmar innan den börjar. Lämna tomt så att bara godkännare kan avboka.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMemberCancelLabel" xml:space="preserve">
+    <value>Medlemmar kan avboka till (timmar innan)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicySaved" xml:space="preserve">
+    <value>Reglerna sparade.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateTitle" xml:space="preserve">
+    <value>Privat: endast medlemmen och godkännarna kan se detta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RangeHelp" xml:space="preserve">
+    <value>Upp till {0} dagar åt gången.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonLabel" xml:space="preserve">
+    <value>Anledning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonPrivateHelp" xml:space="preserve">
+    <value>Privat: endast du och godkännarna kan se anledningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordButton" xml:space="preserve">
+    <value>Registrera ledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordedApproved" xml:space="preserve">
+    <value>Ledigheten registrerad och godkänd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordedByLabel" xml:space="preserve">
+    <value>Registrerad av</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordingForBadge" xml:space="preserve">
+    <value>Registreras åt personen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.Blackout" xml:space="preserve">
+    <value>Ledighet kan inte sökas för ett eller flera av dessa datum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.DocumentRequired" xml:space="preserve">
+    <value>Den här typen kräver underlag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.InvalidRequest" xml:space="preserve">
+    <value>Ansökan kunde inte behandlas. Kontrollera uppgifterna och försök igen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotAllowed" xml:space="preserve">
+    <value>Du har inte behörighet att göra det.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotAMember" xml:space="preserve">
+    <value>Personen är inte en aktiv medlem i avdelningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotEnoughNotice" xml:space="preserve">
+    <value>Den här typen kräver längre framförhållning innan ledigheten börjar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotPending" xml:space="preserve">
+    <value>Ansökan har redan ändrats. Ladda om sidan för att se läget.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.Overlaps" xml:space="preserve">
+    <value>Det finns redan ledighet vissa av dessa datum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.PartialNotAllowed" xml:space="preserve">
+    <value>Den här typen kan bara tas ut i hela dagar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.ProtectedDataUnavailable" xml:space="preserve">
+    <value>De privata uppgifterna kunde inte skyddas just nu. Försök igen om några minuter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.ReasonRequired" xml:space="preserve">
+    <value>Den här typen kräver en anledning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.SelfApproval" xml:space="preserve">
+    <value>Du kan inte besluta om din egen ledighet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.SlotsFull" xml:space="preserve">
+    <value>För många är redan lediga ett eller flera av dessa datum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.SlotsFullOn" xml:space="preserve">
+    <value>För många är redan lediga: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TooFarAhead" xml:space="preserve">
+    <value>Datumen ligger längre fram än reglerna tillåter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TooLate" xml:space="preserve">
+    <value>Ledigheten har redan börjat och kan inte längre ändras på det här sättet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TooLong" xml:space="preserve">
+    <value>Det överskrider gränsen: ansökan har för många dagar eller filen är för stor.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TypeNotFound" xml:space="preserve">
+    <value>Ledighetstypen är inte längre tillgänglig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestButton" xml:space="preserve">
+    <value>Ansök om ledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresApprovalHelp" xml:space="preserve">
+    <value>När det är avstängt godkänns ansökningar av den här typen så snart de skickas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresApprovalLabel" xml:space="preserve">
+    <value>Kräver godkännande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresDocumentLabel" xml:space="preserve">
+    <value>Kräver underlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresReasonLabel" xml:space="preserve">
+    <value>Kräver anledning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestoreButton" xml:space="preserve">
+    <value>Återställ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReturnStaffingHelp" xml:space="preserve">
+    <value>Sätts när ledigheten tar slut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReturnStaffingLevelLabel" xml:space="preserve">
+    <value>Bemanning när den slutar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewButton" xml:space="preserve">
+    <value>Granska</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewRequestHeader" xml:space="preserve">
+    <value>Din ansökan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewSubtitle" xml:space="preserve">
+    <value>Kontrollera uppgifterna innan du skickar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewTitle" xml:space="preserve">
+    <value>Granska ledighetsansökan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewWhatHappensHeader" xml:space="preserve">
+    <value>Vad händer sedan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosteredDayFormat" xml:space="preserve">
+    <value>{0}: {1} – {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosteredDaysHeader" xml:space="preserve">
+    <value>Berörda schemalagda passdagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingApprovers" xml:space="preserve">
+    <value>Den går till dina godkännare. Du får ett meddelande när de har beslutat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingAutoApproves" xml:space="preserve">
+    <value>Den godkänns automatiskt när du skickar den.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingChain" xml:space="preserve">
+    <value>Den går genom avdelningens godkännandekedja. Du får ett meddelande när den är beslutad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingRecorded" xml:space="preserve">
+    <value>Du registrerar detta som godkännare, så det godkänns direkt och medlemmen meddelas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleDocumentRequired" xml:space="preserve">
+    <value>Kräver underlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleExempt" xml:space="preserve">
+    <value>Begränsas inte av spärrdatum eller platser per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNeedsApproval" xml:space="preserve">
+    <value>Kräver godkännande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNoApproval" xml:space="preserve">
+    <value>Godkänns direkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNoNotice" xml:space="preserve">
+    <value>Ingen framförhållning; kan registreras upp till {0} dagar efteråt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNotice" xml:space="preserve">
+    <value>Kräver {0} timmars framförhållning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulePartialAllowed" xml:space="preserve">
+    <value>Hela eller delar av dagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleReasonRequired" xml:space="preserve">
+    <value>Kräver anledning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWholeDaysOnly" xml:space="preserve">
+    <value>Endast hela dagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Spara</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeHelp" xml:space="preserve">
+    <value>Gruppregler gäller gruppens medlemmar; alla andra följer avdelningens regler.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeLabel" xml:space="preserve">
+    <value>Gäller för</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendButton" xml:space="preserve">
+    <value>Skicka ansökan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLabel" xml:space="preserve">
+    <value>Passdagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysValue" xml:space="preserve">
+    <value>{0} passdag(ar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowButton" xml:space="preserve">
+    <value>Visa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SortOrderLabel" xml:space="preserve">
+    <value>Sorteringsordning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLeaveAlone" xml:space="preserve">
+    <value>Lämna oförändrad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevelLabel" xml:space="preserve">
+    <value>Bemanning under ledigheten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSavedOption" xml:space="preserve">
+    <value>{0} (erbjuds inte längre)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingStartsEnds" xml:space="preserve">
+    <value>Start: {0} · Slut: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnchanged" xml:space="preserve">
+    <value>Ingen ändring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnchangedShort" xml:space="preserve">
+    <value>oförändrad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartDateLabel" xml:space="preserve">
+    <value>Första dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Approved" xml:space="preserve">
+    <value>Godkänd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Cancelled" xml:space="preserve">
+    <value>Avbokad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Denied" xml:space="preserve">
+    <value>Avslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Draft" xml:space="preserve">
+    <value>Utkast</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Pending" xml:space="preserve">
+    <value>Väntar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>Tillbakadragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedApproved" xml:space="preserve">
+    <value>Din ledighet är godkänd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedPending" xml:space="preserve">
+    <value>Ansökan skickad. Du får ett meddelande när den är beslutad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>Automatiskt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabApprovals" xml:space="preserve">
+    <value>Godkännanden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabApprovalsCount" xml:space="preserve">
+    <value>Godkännanden ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>Min ledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOff" xml:space="preserve">
+    <value>Lediga medarbetare</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabPolicies" xml:space="preserve">
+    <value>Regler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabTypes" xml:space="preserve">
+    <value>Ledighetstyper</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeRange" xml:space="preserve">
+    <value>{0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToDateLabel" xml:space="preserve">
+    <value>Till</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TodayBadge" xml:space="preserve">
+    <value>I dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToTimeLabel" xml:space="preserve">
+    <value>till</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeArchived" xml:space="preserve">
+    <value>Typen arkiverad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeLabel" xml:space="preserve">
+    <value>Typ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeRestored" xml:space="preserve">
+    <value>Typen återställd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeRulesHeader" xml:space="preserve">
+    <value>Villkor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeSaved" xml:space="preserve">
+    <value>Typen sparad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesHeader" xml:space="preserve">
+    <value>Ledighetstyper</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesSubtitle" xml:space="preserve">
+    <value>De typer av ledighet medlemmar kan ansöka om, och deras villkor.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeStaffingHeader" xml:space="preserve">
+    <value>Bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeStaffingIntro" xml:space="preserve">
+    <value>Ändra eventuellt medlemmens bemanningsnivå när ledigheten börjar och slutar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesTitle" xml:space="preserve">
+    <value>Ledighetstyper</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownGroup" xml:space="preserve">
+    <value>Okänd grupp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Okänd medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpcomingHeader" xml:space="preserve">
+    <value>Kommande och pågående</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDaysOption" xml:space="preserve">
+    <value>Hela dagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawButton" xml:space="preserve">
+    <value>Dra tillbaka</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawConfirm" xml:space="preserve">
+    <value>Dra tillbaka den här ledighetsansökan?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawHelp" xml:space="preserve">
+    <value>Ansökan väntar fortfarande på beslut; att dra tillbaka den frigör datumen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdrawn" xml:space="preserve">
+    <value>Ansökan tillbakadragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuiltInPolicyNoteWithGroups" xml:space="preserve">
+    <value>Det finns inga avdelningsregler, så för medlemmar utanför grupperna nedan gäller standardreglerna: grupp- och avdelningsadministratörer godkänner, obesvarade ansökningar eskaleras efter 48 timmar och medlemmar kan avboka upp till 24 timmar innan. Det finns inga andra gränser.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.BlackoutOn" xml:space="preserve">
+    <value>Ledighet kan inte begäras: {0} (spärrade datum).</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

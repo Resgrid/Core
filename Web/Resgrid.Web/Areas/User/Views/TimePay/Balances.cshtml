@@ -1,0 +1,123 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePayBalancesView
+@using Resgrid.Model.WorkforcePay
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@*
+    Leave and comp-time balances (Workforce Pro SM7, shifts plan §4.8): a member's balance in every bank and one bank's ledger (opening,
+    accruals, usage from locked timecards, adjustments, payouts, carryover and year-end expiry, each with its running balance).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+    var ledger = Model.Ledger;
+    string KindOf(int value) => Enum.IsDefined(typeof(AccrualEntryKinds), value) ? L["Entry" + ((AccrualEntryKinds)value)].Value : value.ToString();
+    string Date(DateTime value) => value.ToString("d", System.Globalization.CultureInfo.CurrentCulture);
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-title"><h3 class="h5"><i class="fa fa-suitcase" aria-hidden="true"></i> @ledger.MemberName</h3></div>
+        <div class="ibox-content">
+            <form method="get" asp-action="Balances" class="form-inline m-b-sm">
+                @if (Model.Members.Count > 0)
+                {
+                    <label for="balances-member">@L["Member"]</label>
+                    <select class="form-control input-sm" id="balances-member" name="userId">
+                        @foreach (var member in Model.Members)
+                        {
+                            <option value="@member.Value" selected="@member.Selected">@member.Text</option>
+                        }
+                    </select>
+                }
+                <label for="balances-bank">@L["Bank"]</label>
+                <select class="form-control input-sm" id="balances-bank" name="bankId">
+                    <option value="">@L["AllBanks"]</option>
+                    @foreach (var bank in Model.Banks)
+                    {
+                        <option value="@bank.Value" selected="@bank.Selected">@bank.Text</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-default btn-sm">@L["Show"]</button>
+                @if (Model.CanAdjust)
+                {
+                    <a asp-action="ImportBalances" class="btn btn-default btn-sm pull-right"><i class="fa fa-upload" aria-hidden="true"></i> @L["ImportBalances"]</a>
+                }
+            </form>
+            @if (ledger.Balances.Count == 0)
+            {
+                <p class="text-muted" id="balances-none">@L["NoBanks"]</p>
+            }
+            else
+            {
+                <table class="table table-condensed" id="balances">
+                    <caption class="sr-only">@L["Balances"]</caption>
+                    <thead><tr><th>@L["Bank"]</th><th class="text-right">@L["Hours"]</th><th class="text-right">@L["MaxBalance"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var balance in ledger.Balances)
+                        {
+                            <tr class="@(balance.Hours < 0 ? "text-danger" : null)">
+                                <td><a asp-action="Balances" asp-route-userId="@Model.UserId" asp-route-bankId="@balance.BankId">@balance.BankName</a> <small class="text-muted">@balance.BankCode</small></td>
+                                <td class="text-right"><strong>@TimePayForm.Hours(balance.Hours)</strong></td>
+                                <td class="text-right">@(balance.MaxBalanceHours.HasValue ? TimePayForm.Hours(balance.MaxBalanceHours.Value) : "")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    @if (ledger.Bank != null)
+    {
+        <div class="ibox" id="balances-ledger">
+            <div class="ibox-title"><h3 class="h5"><i class="fa fa-book" aria-hidden="true"></i> @L["Ledger"] · @ledger.Bank.Name</h3></div>
+            <div class="ibox-content">
+                @if (ledger.Withheld)
+                {
+                    <p class="text-muted small"><i class="fa fa-shield" aria-hidden="true"></i> @L["ReasonsWithheld"]</p>
+                }
+                <table class="table table-striped table-condensed">
+                    <caption class="sr-only">@L["Ledger"]</caption>
+                    <thead><tr><th>@L["Date"]</th><th>@L["Entry"]</th><th class="text-right">@L["Hours"]</th><th class="text-right">@L["RunningBalance"]</th><th>@L["Reason"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var entry in ledger.Entries)
+                        {
+                            <tr>
+                                <td>@Date(entry.Entry.EffectiveOn)</td>
+                                <td>@KindOf(entry.Entry.Kind)</td>
+                                <td class="text-right">@TimePayForm.Hours(entry.Entry.Hours)</td>
+                                <td class="text-right">@TimePayForm.Hours(entry.RunningBalance)</td>
+                                <td>@entry.Reason @if (entry.PayoutAmount.HasValue) { <small class="text-muted">· @TimePayForm.Money(entry.PayoutAmount, null)</small> }</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (Model.CanAdjust)
+                {
+                    <h4 class="h5 m-t-md">@L["AdjustBalance"]</h4>
+                    <form asp-action="Adjust" method="post" id="balances-adjust">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="userId" value="@Model.UserId" /><input type="hidden" name="bankId" value="@ledger.Bank.Id" />
+                        <div class="row">
+                            <div class="col-sm-3 form-group">
+                                <label for="adjust-kind">@L["Entry"]</label>
+                                <select class="form-control" id="adjust-kind" name="kind">
+                                    <option value="@((int)AccrualEntryKinds.Adjustment)">@L["EntryAdjustment"]</option>
+                                    <option value="@((int)AccrualEntryKinds.Opening)">@L["EntryOpening"]</option>
+                                    <option value="@((int)AccrualEntryKinds.Payout)">@L["EntryPayout"]</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-2 form-group"><label for="adjust-hours">@L["Hours"]</label><input type="number" step="0.01" class="form-control" id="adjust-hours" name="hours" required /></div>
+                            <div class="col-sm-2 form-group"><label for="adjust-date">@L["Date"]</label><input type="date" class="form-control" id="adjust-date" name="effectiveOn" /></div>
+                            <div class="col-sm-2 form-group"><label for="adjust-payout">@L["PayoutAmount"]</label><input type="number" step="0.01" min="0" class="form-control" id="adjust-payout" name="payoutAmount" /></div>
+                            <div class="col-sm-3 form-group"><label for="adjust-reason">@L["Reason"]</label><input type="text" class="form-control" id="adjust-reason" name="reason" maxlength="1000" required /></div>
+                        </div>
+                        <p class="help-block small">@L["AdjustHelp"]</p>
+                        <button type="submit" class="btn btn-primary btn-sm">@L["Save"]</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+</div>

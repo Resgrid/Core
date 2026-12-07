@@ -1,0 +1,64 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePaySetupEditView<Resgrid.Model.WorkforcePay.WorkforcePayrollExportProfile>
+@using Resgrid.Model.WorkforcePay
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@*
+    A payroll export profile (shifts plan §4.16): the file layout a payroll provider imports (format, grouping, columns, date format) and the
+    map from Resgrid pay codes to the provider's earning codes. Generic by design: the department matches it to its provider's import spec.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+    var item = Model.Item;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox"><div class="ibox-content">
+        <form asp-action="SaveExportProfile" method="post" id="export-profile-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@item.Id" /><input type="hidden" name="Revision" value="@item.Revision" /><input type="hidden" name="PresetKey" value="@item.PresetKey" />
+            <div class="row">
+                <div class="col-sm-4 form-group"><label for="ep-name">@L["Name"]</label><input type="text" class="form-control" id="ep-name" name="Name" maxlength="100" value="@item.Name" required /></div>
+                <div class="col-sm-2 form-group">
+                    <label for="ep-format">@L["Format"]</label>
+                    <select class="form-control" id="ep-format" name="Format">
+                        @foreach (PayrollExportFormats format in Enum.GetValues(typeof(PayrollExportFormats)))
+                        {
+                            <option value="@((int)format)" selected="@(item.Format == (int)format)">@L["Format" + format]</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-2 form-group">
+                    <label for="ep-grouping">@L["Grouping"]</label>
+                    <select class="form-control" id="ep-grouping" name="Grouping">
+                        @foreach (PayrollExportGroupings grouping in Enum.GetValues(typeof(PayrollExportGroupings)))
+                        {
+                            <option value="@((int)grouping)" selected="@(item.Grouping == (int)grouping)">@L["Grouping" + grouping]</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-2 form-group"><label for="ep-dateformat">@L["DateFormat"]</label><input type="text" class="form-control" id="ep-dateformat" name="DateFormat" maxlength="20" value="@item.DateFormat" /></div>
+                <div class="col-sm-2 form-group"><label for="ep-decimals">@L["DecimalPlaces"]</label><input type="number" min="0" max="4" class="form-control" id="ep-decimals" name="DecimalPlaces" value="@item.DecimalPlaces" /></div>
+            </div>
+            <div class="checkbox"><label><input type="checkbox" name="IncludeHeader" value="true" checked="@item.IncludeHeader" /> @L["IncludeHeader"]</label><input type="hidden" name="IncludeHeader" value="false" /></div>
+            <div class="checkbox"><label><input type="checkbox" name="IncludeAmounts" value="true" checked="@item.IncludeAmounts" /> @L["IncludeAmounts"]</label></div>
+            <p class="help-block small">@L["IncludeAmountsHelp"]</p>
+            <div class="row">
+                <div class="col-sm-7 form-group">
+                    <label for="ep-columns">@L["Columns"]</label>
+                    <textarea class="form-control" id="ep-columns" name="columnsJson" rows="14" spellcheck="false" style="font-family: monospace;">@Model.Json</textarea>
+                    <p class="help-block small">@L["ColumnsHelp"] <code>employeeId, firstName, lastName, fullName, email, periodStart, periodEnd, workDate, payCode, payCodeName, hours, units, rate, amount, costCenter, group, timecardId, constant</code></p>
+                </div>
+                <div class="col-sm-5 form-group">
+                    <label for="ep-map">@L["PayCodeMap"]</label>
+                    <textarea class="form-control" id="ep-map" name="payCodeMapJson" rows="14" spellcheck="false" style="font-family: monospace;">@Model.Json2</textarea>
+                    <p class="help-block small">@L["PayCodeMapHelp"]</p>
+                </div>
+            </div>
+            @if (!Model.IsNew) { <div class="checkbox"><label><input type="checkbox" name="IsArchived" value="true" checked="@item.IsArchived" /> @L["Archived"]</label></div> }
+            <button type="submit" class="btn btn-primary">@L["Save"]</button>
+            <a asp-action="Setup" class="btn btn-link">@L["Cancel"]</a>
+        </form>
+    </div></div>
+</div>

@@ -598,4 +598,7 @@
   <data name="KindDepartmentLinkAcceptance" xml:space="preserve">
     <value>Link acceptance</value>
   </data>
+  <data name="KindTimeOffRequestApproval" xml:space="preserve">
+    <value>Time off requests</value>
+  </data>
 </root>

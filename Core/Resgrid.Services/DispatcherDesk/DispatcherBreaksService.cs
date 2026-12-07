@@ -160,7 +160,7 @@ namespace Resgrid.Services
 
 			// The duty window the break falls in (it keeps the shift day for the planner and the timeline).
 			var windows = (await _shiftDispatchersService.GetDutyWindowsAsync(departmentId, start.AddHours(-1), end.AddHours(1)))
-				.Where(x => !x.IsPending && string.Equals(x.UserId, dispatcherBreak.UserId, StringComparison.OrdinalIgnoreCase)).ToList();
+				.Where(x => x.IsOnDuty && string.Equals(x.UserId, dispatcherBreak.UserId, StringComparison.OrdinalIgnoreCase)).ToList();
 			var window = dispatcherBreak.ShiftDayId.HasValue
 				? windows.FirstOrDefault(x => x.ShiftDayId == dispatcherBreak.ShiftDayId.Value)
 				: windows.FirstOrDefault(x => x.StartUtc <= start && x.EndUtc > start) ?? windows.FirstOrDefault(x => x.StartUtc < end && x.EndUtc > start);
@@ -239,7 +239,7 @@ namespace Resgrid.Services
 		public async Task<DispatcherDeskResult<List<DispatcherBreak>>> PlanBreaksAsync(int departmentId, int shiftDayId, bool replace, string byUserId,
 			CancellationToken cancellationToken = default)
 		{
-			var roster = (await _shiftDispatchersService.GetDayRosterAsync(departmentId, shiftDayId)).Where(x => !x.IsPending).ToList();
+			var roster = (await _shiftDispatchersService.GetDayRosterAsync(departmentId, shiftDayId)).Where(x => x.IsOnDuty).ToList();
 			if (roster.Count == 0)
 				return DispatcherDeskResult<List<DispatcherBreak>>.Fail(DispatcherDeskErrors.ShiftNotFound);
 
@@ -269,7 +269,7 @@ namespace Resgrid.Services
 						await _breaksRepository.LockDepartmentForBreakStartAsync(departmentId, cancellationToken);
 
 					// Nobody left on the day (removed before the lock was taken): nothing is written.
-					var current = (await _shiftDispatchersService.GetDayRosterAsync(departmentId, shiftDayId)).Where(x => !x.IsPending).ToList();
+					var current = (await _shiftDispatchersService.GetDayRosterAsync(departmentId, shiftDayId)).Where(x => x.IsOnDuty).ToList();
 					if (current.Count == 0)
 						return ((List<DispatcherBreak>)null, (List<DispatcherDeskWarning>)null);
 

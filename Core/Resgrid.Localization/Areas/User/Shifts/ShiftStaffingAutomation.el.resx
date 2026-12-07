@@ -1,0 +1,433 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Αυτοματοποίηση στελέχωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageIntro" xml:space="preserve">
+    <value>Ορίστε τη στελέχωση κάθε μέλους βάσει του προγράμματος βαρδιών: όταν ξεκινά μια ημέρα βάρδιας στην οποία συμμετέχει και ξανά όταν τελειώνει. Τα μέλη δεν χρειάζεται να κάνουν τίποτα στην εφαρμογή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTab" xml:space="preserve">
+    <value>Ρυθμίσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewTab" xml:space="preserve">
+    <value>Προεπισκόπηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryTab" xml:space="preserve">
+    <value>Ιστορικό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Οι ρυθμίσεις αυτοματοποίησης στελέχωσης αποθηκεύτηκαν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSection" xml:space="preserve">
+    <value>Στελέχωση βάσει του προγράμματος βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Οι αλλαγές καταχωρούνται εντός 5 λεπτών από την έναρξη και τη λήξη της βάρδιας. Δεν στέλνουν ειδοποίηση σε μέλη ή προϊσταμένους· οι οθόνες και οι εφαρμογές ενημερώνονται κανονικά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnabledLabel" xml:space="preserve">
+    <value>Ορισμός της στελέχωσης των μελών βάσει του προγράμματος βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>Όταν είναι ενεργό, κάθε μέλος σε ημέρα βάρδιας (ορισμένο ή με εγκεκριμένη δήλωση συμμετοχής ή ανταλλαγή) λαμβάνει τη στελέχωση έναρξης όταν ξεκινά η ημέρα και τη στελέχωση λήξης όταν τελειώνει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftsLabel" xml:space="preserve">
+    <value>Βάρδιες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllShiftsOption" xml:space="preserve">
+    <value>Κάθε βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectedShiftsOption" xml:space="preserve">
+    <value>Μόνο οι βάρδιες που επιλέγονται παρακάτω</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShifts" xml:space="preserve">
+    <value>Αυτό το τμήμα δεν έχει ακόμη βάρδιες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftsHelp" xml:space="preserve">
+    <value>Με την επιλογή "Μόνο οι βάρδιες που επιλέγονται παρακάτω", οι σελίδες Νέα βάρδια και Επεξεργασία βάρδιας εμφανίζουν επίσης ένα πλαίσιο επιλογής για αυτό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaticShiftsNote" xml:space="preserve">
+    <value>Οι στατικές βάρδιες (Workshifts) δεν καλύπτονται ακόμη. Καλύπτονται μόνο βάρδιες με προγραμματισμένες ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseShifts" xml:space="preserve">
+    <value>Επιλέξτε τουλάχιστον μία βάρδια ή διαλέξτε "Κάθε βάρδια".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangesSection" xml:space="preserve">
+    <value>Τι ορίζεται</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTargetLabel" xml:space="preserve">
+    <value>Όταν ξεκινά μια ημέρα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTargetHelp" xml:space="preserve">
+    <value>Μια έννοια ακολουθεί τα επίπεδα στελέχωσής σας αν μετονομαστούν ή αντικατασταθούν. Ένα συγκεκριμένο επίπεδο χρησιμοποιείται ως έχει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartLeadLabel" xml:space="preserve">
+    <value>Λεπτά πριν από την έναρξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartLeadHelp" xml:space="preserve">
+    <value>Ορίστε τη στελέχωση έναρξης τόσα λεπτά νωρίτερα (0 έως 120).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTargetLabel" xml:space="preserve">
+    <value>Όταν τελειώνει μια ημέρα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTargetHelp" xml:space="preserve">
+    <value>Δεν ορίζεται όταν το μέλος βρίσκεται σε άλλη ημέρα βάρδιας που καλύπτει τη λήξη ή που ξεκινά εντός 30 λεπτών μετά από αυτή (ή εντός των λεπτών προπορείας, αν είναι περισσότερα).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndLagLabel" xml:space="preserve">
+    <value>Λεπτά μετά τη λήξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndLagHelp" xml:space="preserve">
+    <value>Ορίστε τη στελέχωση λήξης τόσα λεπτά αργότερα (0 έως 120).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesInvalid" xml:space="preserve">
+    <value>Τα λεπτά πριν από την έναρξη πρέπει να είναι από 0 έως {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LagMinutesInvalid" xml:space="preserve">
+    <value>Τα λεπτά μετά τη λήξη πρέπει να είναι από 0 έως {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetMeaningGroup" xml:space="preserve">
+    <value>Έννοια στελέχωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetLevelGroup" xml:space="preserve">
+    <value>Επίπεδο στελέχωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSavedOption" xml:space="preserve">
+    <value>{0} (αποθηκευμένο, δεν προσφέρεται πλέον)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSetsNobody" xml:space="preserve">
+    <value>Αυτή η επιλογή δεν ταιριάζει με κανένα από τα επίπεδα στελέχωσής σας, επομένως δεν θα οριστεί τίποτα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSetsNobodyShort" xml:space="preserve">
+    <value>Κανένα αντίστοιχο επίπεδο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetInvalid" xml:space="preserve">
+    <value>Επιλέξτε μία από τις προσφερόμενες επιλογές στελέχωσης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectionSection" xml:space="preserve">
+    <value>Οι επιλογές των ίδιων των μελών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedLabel" xml:space="preserve">
+    <value>Να μην αντικαθίσταται ποτέ στην έναρξη της βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedHelp" xml:space="preserve">
+    <value>Αν ένα μέλος όρισε μόνο του μία από αυτές (για παράδειγμα, Μη διαθέσιμος λόγω ασθένειας), η έναρξη την αφήνει ως έχει, και το ίδιο κάνει και η λήξη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverLabel" xml:space="preserve">
+    <value>Αναμονή για μέλη που βρίσκονται ακόμη σε κλήση στη λήξη της βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverMaxLabel" xml:space="preserve">
+    <value>Μέγιστη αναμονή (λεπτά)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverHelp" xml:space="preserve">
+    <value>Όσο η κατάσταση ενός μέλους σημαίνει ότι είναι σε συμβάν (Σε μετάβαση, Απεστάλη, Καθ' οδόν, Στο σημείο, Μεταφορά και παρόμοιες), η στελέχωση λήξης περιμένει μέχρι να αλλάξει η κατάσταση ή να παρέλθει αυτός ο χρόνος (1 έως 720).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverMinutesInvalid" xml:space="preserve">
+    <value>Η αναμονή πρέπει να είναι από 1 έως {0} λεπτά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictStaffingReset" xml:space="preserve">
+    <value>Είναι επίσης ενεργή η Επαναφορά στελέχωσης τμήματος. Ορίζει τη στελέχωση όλων μία φορά την ημέρα και μπορεί να αναιρέσει αυτές τις αλλαγές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictStaffingResetLink" xml:space="preserve">
+    <value>Ρυθμίσεις τμήματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictStaffingSchedules" xml:space="preserve">
+    <value>Είναι ενεργά {0} προγράμματα στελέχωσης μελών. Μπορούν να αλλάξουν τη στελέχωση κατά τη διάρκεια μιας βάρδιας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Ακύρωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Αποθήκευση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewTitle" xml:space="preserve">
+    <value>Οι επόμενες 24 ώρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewIntro" xml:space="preserve">
+    <value>Τι θα οριστεί, με βάση την τρέχουσα στελέχωση κάθε μέλους. Μια μεταγενέστερη αλλαγή από το μέλος μπορεί να αλλάξει το αποτέλεσμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewOff" xml:space="preserve">
+    <value>Η αυτοματοποίηση στελέχωσης είναι ανενεργή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewEmpty" xml:space="preserve">
+    <value>Καμία ημέρα βάρδιας δεν ξεκινά ούτε τελειώνει τις επόμενες 24 ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnDue" xml:space="preserve">
+    <value>Πότε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnMember" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnShift" xml:space="preserve">
+    <value>Βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnChange" xml:space="preserve">
+    <value>Αλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnStaffing" xml:space="preserve">
+    <value>Στελέχωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnResult" xml:space="preserve">
+    <value>Αποτέλεσμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnWindow" xml:space="preserve">
+    <value>Ημέρα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnStart" xml:space="preserve">
+    <value>Στην έναρξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnEnd" xml:space="preserve">
+    <value>Στη λήξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeStart" xml:space="preserve">
+    <value>Έναρξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeEnd" xml:space="preserve">
+    <value>Λήξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>Οι τελευταίες 7 ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryIntro" xml:space="preserve">
+    <value>Τι ορίστηκε ή αφέθηκε ως έχει για κάθε μέλος και ημέρα βάρδιας, και γιατί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>Τίποτα ακόμη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryOpen" xml:space="preserve">
+    <value>Αναμονή για τη λήξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryWaitingSince" xml:space="preserve">
+    <value>Αναμονή για το τέλος μιας κλήσης, από {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Όλα τα μέλη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllShifts" xml:space="preserve">
+    <value>Όλες οι βάρδιες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterButton" xml:space="preserve">
+    <value>Φίλτρο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Άγνωστο μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Pending" xml:space="preserve">
+    <value>Σε εξέλιξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Applied" xml:space="preserve">
+    <value>Ορίστηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.AlreadyAtTarget" xml:space="preserve">
+    <value>Ήδη ορισμένο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Protected" xml:space="preserve">
+    <value>Αφέθηκε ως έχει (επιλογή του ίδιου του μέλους)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Inactive" xml:space="preserve">
+    <value>Παραλείφθηκε (ανενεργό μέλος)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.StillOnDuty" xml:space="preserve">
+    <value>Αφέθηκε ως έχει (ακόμη σε υπηρεσία)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Deferred" xml:space="preserve">
+    <value>Αναμονή για το τέλος μιας κλήσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Superseded" xml:space="preserve">
+    <value>Παραλείφθηκε (άλλαξε στο μεταξύ)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.NoTarget" xml:space="preserve">
+    <value>Παραλείφθηκε (κανένα αντίστοιχο επίπεδο)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Disabled" xml:space="preserve">
+    <value>Έκλεισε (η αυτοματοποίηση απενεργοποιήθηκε)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Failed" xml:space="preserve">
+    <value>Απέτυχε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Applied" xml:space="preserve">
+    <value>Θα οριστεί</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.AlreadyAtTarget" xml:space="preserve">
+    <value>Ήδη ορισμένο, καμία αλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Protected" xml:space="preserve">
+    <value>Θα αφεθεί ως έχει (επιλογή του ίδιου του μέλους)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Inactive" xml:space="preserve">
+    <value>Θα παραλειφθεί (ανενεργό μέλος)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.StillOnDuty" xml:space="preserve">
+    <value>Θα αφεθεί ως έχει (ακόμη σε υπηρεσία)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.NoTarget" xml:space="preserve">
+    <value>Θα παραλειφθεί (κανένα αντίστοιχο επίπεδο)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Deferred" xml:space="preserve">
+    <value>Θα περιμένει (σε συμβάν τώρα)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCheckboxLabel" xml:space="preserve">
+    <value>Ορισμός της στελέχωσης των μελών βάσει του προγράμματος αυτής της βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCheckboxHelp" xml:space="preserve">
+    <value>Η αυτοματοποίηση στελέχωσης καλύπτει μόνο τις επιλεγμένες βάρδιες· επιλέξτε για να συμπεριλάβετε αυτήν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentSettingsLinkText" xml:space="preserve">
+    <value>Για να ορίζεται αντί αυτού η στελέχωση όταν ξεκινά και τελειώνει η βάρδια κάθε μέλους, χρησιμοποιήστε τις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.OnLeave" xml:space="preserve">
+    <value>Παραλείφθηκε (μέλος σε άδεια)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.OnLeave" xml:space="preserve">
+    <value>Θα παραλειφθεί (μέλος σε άδεια)</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

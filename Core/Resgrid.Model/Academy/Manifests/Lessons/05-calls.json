@@ -53,12 +53,12 @@
     ]
   },
   "media": {
-    "video": "media/05-calls.mp4",
+    "video": "topics/05-calls/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/05-calls.vtt"
+        "url": "topics/05-calls/captions.vtt"
       }
     ]
   },

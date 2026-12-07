@@ -37,6 +37,9 @@ namespace Resgrid.Services
 			if (call == null || call.CallId <= 0 || call.DepartmentId <= 0 || call.State != (int)CallStates.Active)
 				return call;
 
+			var departmentId = call.DepartmentId;
+			var wroteDispatch = false;
+
 			try
 			{
 				var config = await _departmentSettingsService.GetEmailCallUnitDispatchConfigAsync(call.DepartmentId);
@@ -86,6 +89,7 @@ namespace Resgrid.Services
 				{
 					var dispatch = new CallDispatchUnit { CallId = call.CallId, UnitId = unit.UnitId, DispatchedOn = now, LastDispatchedOn = now };
 					await _callDispatchUnitRepository.InsertAsync(dispatch, cancellationToken, true);
+					wroteDispatch = true;
 					call.UnitDispatches.Add(dispatch);
 				}
 
@@ -101,6 +105,23 @@ namespace Resgrid.Services
 				// whose dispatch row was written before the failure.
 				Logging.LogException(ex, $"Email call {call?.CallId} (department {call?.DepartmentId}): units could not all be added; the call is paged with only those already written.");
 				return call;
+			}
+			finally
+			{
+				// The call row is not saved here, so the save's own badge roll does not run: a unit crew member's "calls I'm on" count
+				// read while the units were being chosen would leave this call out until it expires. Rolled whenever a row was written,
+				// a partial fill included. Never thrown: the badge is not worth the dispatch.
+				if (wroteDispatch)
+				{
+					try
+					{
+						await _callsService.InvalidateOpenCallCountsAsync(departmentId);
+					}
+					catch (Exception ex)
+					{
+						Logging.LogException(ex, $"Email call units were added to a call of department {departmentId}, but its badge counts could not be refreshed.");
+					}
+				}
 			}
 		}
 

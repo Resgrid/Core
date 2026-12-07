@@ -778,4 +778,8 @@
     <value>Αποδοχή σύνδεσης</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="KindTimeOffRequestApproval" xml:space="preserve">
+    <value>Αιτήματα άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

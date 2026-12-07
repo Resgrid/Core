@@ -90,8 +90,10 @@ var resgrid;
 
                 var track = gridlines();
                 $.each(row.Duty || [], function (i, d) {
-                    var css = 'desk-bar-duty' + (d.IsPending ? ' desk-bar-pending' : '');
+                    // On approved time off or other leave (D45): drawn muted as "Off", never the kind of leave.
+                    var css = 'desk-bar-duty' + (d.IsPending ? ' desk-bar-pending' : '') + (d.OnLeave ? ' desk-bar-leave' : '');
                     var text = d.IsPending ? d.ShiftName + ' (' + t('PendingApprovalBadge') + ')' : d.ShiftName;
+                    if (d.OnLeave) { text = d.ShiftName + ' (' + t('OnLeaveBadge') + ')'; }
                     // The server only sends a #rgb / #rrggbb shift colour.
                     var color = d.Color && /^#[0-9a-fA-F]{3,8}$/.test(d.Color) ? 'border-left:4px solid ' + d.Color + ';' : '';
                     track += bar(css, d.StartMs, d.EndMs, text, d.Label, '', color);

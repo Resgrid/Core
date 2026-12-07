@@ -1,0 +1,27 @@
+using FluentAssertions;
+using NUnit.Framework;
+using Resgrid.Providers.Messaging;
+
+namespace Resgrid.Tests.Providers
+{
+	/// <summary>
+	/// The Android channel (and web urgency) Novu pushes get from their event code. Shifts time off sends <c>TO:{requestId}</c>,
+	/// whose first letter is the 1 on 1 chat family's, so it must be caught before the chat check.
+	/// </summary>
+	[TestFixture]
+	public class NovuEventCodeChannelTests
+	{
+		[TestCase("TO:55", "notifications")]
+		[TestCase("to:55", "notifications")]
+		[TestCase("t:55", "chats")]
+		[TestCase("T:55", "chats")]
+		[TestCase("g:12", "chats")]
+		[TestCase("M:7", "messages")]
+		[TestCase("C:9", "calls")]
+		[TestCase("N:3", "notifications")]
+		public void Event_codes_map_to_their_channel(string eventCode, string channel)
+		{
+			NovuProvider.GetAndroidChannelName(eventCode).Should().Be(channel);
+		}
+	}
+}

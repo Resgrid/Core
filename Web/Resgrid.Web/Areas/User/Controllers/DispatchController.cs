@@ -1434,6 +1434,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 				// out, so it is never required of an edit.
 				var selections = PostedCallSelections.From(collection);
 
+				// The linked calls, only when the form showed them (a hidden list posts nothing and the call keeps its links).
+				// A link the call already has stays as it is; a new one must be a call of this department that is still there,
+				// as the v4 EditCall holds it to. The picker only offers those, so any other id was edited into the post. Read
+				// before the policy check: the form lists every link the call keeps, so a required link is judged on these.
+				if (call.References == null)
+					call.References = new List<CallReference>();
+
+				var postedLinkedCalls = Shows(NewCallFieldKeys.LinkedCall)
+					? await ReadPostedLinkedCallsAsync(collection, model.Department, call.References.Select(x => x.TargetCallId).ToList())
+					: null;
+
 				// The contact pickers are on the form only with contacts to pick from (and Security > View Contacts).
 				var editsContacts = model.ContactsList != null;
 				var storedPrimaryContactId = call.Contacts?.FirstOrDefault(x => x.CallContactType == 0)?.ContactId;
@@ -1473,7 +1484,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 									   LoggedOn = call.LoggedOn,
 									   Protocols = call.Protocols
 								   }, collection)),
-					HasLinkedCall = selections.HasLinkedCall || (call.References?.Any() ?? false),
+					// Shown: the links the save keeps (the posted ones, the call itself excepted), not the stored ones it would remove.
+					HasLinkedCall = postedLinkedCalls != null
+						? postedLinkedCalls.Any(x => x.CallId != call.CallId)
+						: call.References.Any(),
 					HasDispatchList = selections.HasDispatchList || (call.Dispatches?.Any() ?? false) || (call.GroupDispatches?.Any() ?? false) ||
 									  (call.UnitDispatches?.Any() ?? false) || (call.RoleDispatches?.Any() ?? false),
 					IsPending = call.State == (int)CallStates.Pending && !model.DispatchNow && !model.ScheduleDispatchDate.HasValue
@@ -1492,15 +1506,21 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (postedUdfFormHtml != null)
 					model.UdfFormHtml = postedUdfFormHtml;
 
-				// The linked calls, only when the form showed them (a hidden list posts nothing and the call keeps its links).
-				// A link the call already has stays as it is; a new one must be a call of this department that is still there,
-				// as the v4 EditCall holds it to. The picker only offers those, so any other id was edited into the post.
-				if (call.References == null)
-					call.References = new List<CallReference>();
+				// The dispatch time is checked here, with everything else, before anything below writes: the links taken off the call
+				// are deleted on their own connection further down, so a refusal after them used to keep the deletes.
+				DateTime? scheduledDispatchUtc = null;
+				if (model.ScheduleDispatchDate.HasValue)
+				{
+					var scheduleDepartment = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
+					scheduledDispatchUtc = DateTimeHelpers.ConvertToUtc(
+						DateTime.SpecifyKind(model.ScheduleDispatchDate.Value, DateTimeKind.Unspecified),
+						scheduleDepartment.TimeZone);
 
-				var postedLinkedCalls = Shows(NewCallFieldKeys.LinkedCall)
-					? await ReadPostedLinkedCallsAsync(collection, model.Department, call.References.Select(x => x.TargetCallId).ToList())
-					: null;
+					// Only a changed dispatch time is checked; it must be at least 15 minutes in the future.
+					if ((!call.DispatchOn.HasValue || scheduledDispatchUtc.Value != call.DispatchOn.Value) &&
+						scheduledDispatchUtc.Value <= DateTime.UtcNow.AddMinutes(15))
+						ModelState.AddModelError("ScheduleDispatchDate", _dispatchLocalizer["ScheduleDispatchValidationError"].Value);
+				}
 
 				if (!ModelState.IsValid)
 					return View("UpdateCall", model);
@@ -1840,23 +1860,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 					call.Contacts = contacts;
 				}
 
-				// Handle scheduled dispatch
-			if (model.ScheduleDispatchDate.HasValue)
+				// Handle scheduled dispatch (checked above, before anything was written)
+			if (scheduledDispatchUtc.HasValue)
 			{
-				var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
-				var dispatchUtc = DateTimeHelpers.ConvertToUtc(
-					DateTime.SpecifyKind(model.ScheduleDispatchDate.Value, DateTimeKind.Unspecified),
-					department.TimeZone);
+				var dispatchUtc = scheduledDispatchUtc.Value;
 
-				// Only validate and apply when the dispatch date actually changed
+				// Only applied when the dispatch date actually changed
 				if (!call.DispatchOn.HasValue || dispatchUtc != call.DispatchOn.Value)
 				{
-					// Validate dispatch is at least 15 minutes in the future
-					if (dispatchUtc <= DateTime.UtcNow.AddMinutes(15))
-					{
-						ModelState.AddModelError("ScheduleDispatchDate", _dispatchLocalizer["ScheduleDispatchValidationError"].Value);
-						return View("UpdateCall", model);
-					}
 					call.DispatchOn = dispatchUtc;
 					call.HasBeenDispatched = false;
 

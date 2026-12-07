@@ -1,0 +1,116 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePaySetupEditView<Resgrid.Model.WorkforcePay.WorkforcePayRuleSet>
+@using Resgrid.Model.WorkforcePay
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@*
+    A pay rule set (shifts plan §4.12): its work period (FLSA 7(k) 7-28 days, a 40-hour week, or the department's own), the members it applies
+    to (by role; the default covers the rest), how punches meet the roster, the pay codes it writes and its rules as JSON. Each rule carries the
+    department's own label and citation ("CBA art. 12.3"), shown with every finding it raises.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+    var item = Model.Item;
+    var codes = Model.Setup.PayCodes.Where(c => !c.IsArchived).OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToList();
+    string Preset(string key) => L["Preset_" + (key ?? "custom").Replace('-', '_')].Value;
+    // JSON property names (not translated): every rule also takes Enabled, Label and Citation; compliance checks take Severity (0-3).
+    var parameters = new Dictionary<PayRuleKinds, string>
+    {
+        [PayRuleKinds.WorkPeriodOvertime] = "Hours", [PayRuleKinds.DailyOvertime] = "Hours, CountTowardWorkPeriod", [PayRuleKinds.DailyDoubleTime] = "Hours",
+        [PayRuleKinds.CallbackMinimum] = "Hours, PayCodeId", [PayRuleKinds.Rounding] = "Minutes, Mode (nearest | up | down)",
+        [PayRuleKinds.SleepExclusion] = "MinTourHours, SleepHours, PaySleepHours", [PayRuleKinds.HolidayPremium] = "Dates, PayCodeId",
+        [PayRuleKinds.CompTime] = "Multiplier, BankId, Hours", [PayRuleKinds.MaxContinuousHours] = "Hours, Minutes, Severity",
+        [PayRuleKinds.MinRestBetweenShifts] = "Hours, Severity", [PayRuleKinds.MaxHoursInWorkPeriod] = "Hours, Severity",
+        [PayRuleKinds.MaxHoursInRollingDays] = "Hours, Days, Severity", [PayRuleKinds.MaxConsecutiveDays] = "Days, Severity",
+        [PayRuleKinds.RollingAverageWeeklyHours] = "Hours, Weeks, Severity", [PayRuleKinds.MaxShiftLength] = "Hours, Severity"
+    };
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox"><div class="ibox-content">
+        <form asp-action="SaveRuleSet" method="post" id="rule-set-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@item.Id" /><input type="hidden" name="Revision" value="@item.Revision" /><input type="hidden" name="PresetKey" value="@item.PresetKey" />
+            <p class="text-muted small">@L["RulePreset"]: @Preset(item.PresetKey) @if (!Model.IsNew) { <span>· v@(item.Version)</span> }</p>
+            <div class="row">
+                <div class="col-sm-4 form-group"><label for="rs-name">@L["Name"]</label><input type="text" class="form-control" id="rs-name" name="Name" maxlength="100" value="@item.Name" required /></div>
+                <div class="col-sm-3 form-group">
+                    <label for="rs-calendar">@L["PayCalendar"]</label>
+                    <select class="form-control" id="rs-calendar" name="PayCalendarId">
+                        @foreach (var calendar in Model.Setup.Calendars.Where(c => !c.IsArchived || c.Id == item.PayCalendarId))
+                        {
+                            <option value="@calendar.Id" selected="@(calendar.Id == item.PayCalendarId)">@calendar.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-2 form-group"><label for="rs-days">@L["WorkPeriodDays"]</label><input type="number" min="1" max="28" class="form-control" id="rs-days" name="WorkPeriodDays" value="@item.WorkPeriodDays" required /></div>
+                <div class="col-sm-3 form-group"><label for="rs-wp-anchor">@L["WorkPeriodStarts"]</label><input type="date" class="form-control" id="rs-wp-anchor" name="workPeriodAnchor" value="@TimePayForm.DateInput(item.WorkPeriodAnchor)" required /></div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3 form-group"><label for="rs-effective">@L["EffectiveFrom"]</label><input type="date" class="form-control" id="rs-effective" name="effectiveFrom" value="@TimePayForm.DateInput(item.EffectiveFrom)" /></div>
+                <div class="col-sm-3 form-group">
+                    <label for="rs-clock">@L["TimeClockMode"]</label>
+                    <select class="form-control" id="rs-clock" name="TimeClockMode">
+                        @foreach (TimeClockModes mode in Enum.GetValues(typeof(TimeClockModes)))
+                        {
+                            <option value="@((int)mode)" selected="@(item.TimeClockMode == (int)mode)">@L["ClockMode" + mode]</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-2 form-group"><label for="rs-priority">@L["Priority"]</label><input type="number" class="form-control" id="rs-priority" name="Priority" value="@item.Priority" /></div>
+                <div class="col-sm-4 form-group">
+                    <div class="checkbox"><label><input type="checkbox" name="IsDefault" value="true" checked="@item.IsDefault" /> @L["DefaultRuleSetHelp"]</label></div>
+                    @if (!Model.IsNew) { <div class="checkbox"><label><input type="checkbox" name="IsArchived" value="true" checked="@item.IsArchived" /> @L["Archived"]</label></div> }
+                </div>
+            </div>
+            <div class="row">
+                @foreach (var (field, label, value) in new[] { ("RegularPayCodeId", "RegularPayCode", item.RegularPayCodeId), ("OvertimePayCodeId", "OvertimePayCode", item.OvertimePayCodeId), ("DoubleTimePayCodeId", "DoubleTimePayCode", item.DoubleTimePayCodeId) })
+                {
+                    <div class="col-sm-4 form-group">
+                        <label for="rs-@field">@L[label]</label>
+                        <select class="form-control" id="rs-@field" name="@field">
+                            <option value="">@L["StandardCode"]</option>
+                            @foreach (var code in codes)
+                            {
+                                <option value="@code.Id" selected="@(code.Id == value)">@code.Name (@code.Code)</option>
+                            }
+                        </select>
+                    </div>
+                }
+            </div>
+            @if (Model.Roles.Count > 0)
+            {
+                <fieldset class="form-group">
+                    <legend class="h5">@L["AppliesToRoles"]</legend>
+                    @foreach (var role in Model.Roles)
+                    {
+                        <label class="checkbox-inline"><input type="checkbox" name="roleIds" value="@role.Value" checked="@Model.Selected(item.RoleIdsCsv, role.Value)" /> @role.Text</label>
+                    }
+                    <p class="help-block small">@L["AppliesToRolesHelp"]</p>
+                </fieldset>
+            }
+            <div class="form-group">
+                <label for="rs-rules">@L["Rules"]</label>
+                <textarea class="form-control" id="rs-rules" name="rulesJson" rows="18" spellcheck="false" style="font-family: monospace;">@Model.Json</textarea>
+            </div>
+            <details class="m-b-sm" id="rule-kinds-help">
+                <summary>@L["RuleKindsHelpTitle"]</summary>
+                <table class="table table-condensed small">
+                    <caption class="sr-only">@L["RuleKindsHelpTitle"]</caption>
+                    <thead><tr><th>kind</th><th>@L["Rule"]</th><th>@L["Parameters"]</th></tr></thead>
+                    <tbody>
+                        @foreach (PayRuleKinds kind in Enum.GetValues(typeof(PayRuleKinds)))
+                        {
+                            <tr><td><code>@((int)kind)</code></td><td>@L["RuleKind" + kind]</td><td><code>@(parameters.TryGetValue(kind, out var names) ? names : "")</code></td></tr>
+                        }
+                    </tbody>
+                </table>
+                <p class="small">@L["RuleJsonHelp"]</p>
+            </details>
+            <p class="help-block small">@L["PresetDisclaimer"]</p>
+            <button type="submit" class="btn btn-primary">@L["Save"]</button>
+            <a asp-action="Setup" class="btn btn-link">@L["Cancel"]</a>
+        </form>
+    </div></div>
+</div>

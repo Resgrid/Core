@@ -1,0 +1,44 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePayHomeView
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+    var shell = ViewData["TimePayShell"] as TimePayShellView ?? new TimePayShellView();
+    var card = Model.Card?.Detail?.Timecard;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (Model.Notice != null)
+    {
+        <div class="ibox"><div class="ibox-content" id="time-pay-notice">
+            <p class="text-muted">@L["Notice" + Model.Notice]</p>
+            @if (Model.Notice == "PayNotConfigured" && shell.Access.CanManagePay)
+            {
+                <a asp-action="Setup" class="btn btn-primary">@L["SetUpPay"]</a>
+            }
+            else if (shell.Access.CanApproveTimecards || shell.Access.CanManagePay || shell.Access.CanExportPayroll)
+            {
+                <a asp-action="Board" class="btn btn-default">@L["Board"]</a>
+            }
+        </div></div>
+    }
+    else if (card != null)
+    {
+        <nav class="m-b-sm" aria-label="@L["PayPeriods"]" id="time-pay-period-nav">
+            <a asp-action="Index" asp-route-date="@TimePayForm.DateInput(card.PeriodStart.AddDays(-1))" class="btn btn-default btn-sm"><i class="fa fa-chevron-left" aria-hidden="true"></i> @L["PreviousPeriod"]</a>
+            <a asp-action="Index" class="btn btn-default btn-sm">@L["CurrentPeriod"]</a>
+            <a asp-action="Index" asp-route-date="@TimePayForm.DateInput(card.PeriodEnd.AddDays(1))" class="btn btn-default btn-sm">@L["NextPeriod"] <i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+        </nav>
+        @await Html.PartialAsync("_TimecardReveal", Model.Card)
+        @await Html.PartialAsync("_Timecard", Model.Card)
+    }
+</div>
+
+@section Scripts {
+    @if (Model.Card != null)
+    {
+        @await Html.PartialAsync("_TimecardScripts", Model.Card)
+    }
+}

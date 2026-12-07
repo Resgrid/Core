@@ -365,7 +365,7 @@ namespace Resgrid.Repositories.DataRepository
 			}
 		}
 
-		public async Task<IEnumerable<string>> SetArchivedByCallIdAsync(int callId, bool archived, DateTime? archivedOn)
+		public async Task<IEnumerable<string>> SetArchivedByCallIdAsync(int callId, bool archived, DateTime? archivedOn, bool callWideOnly = false)
 		{
 			try
 			{
@@ -385,20 +385,23 @@ namespace Resgrid.Repositories.DataRepository
 				// ChatProvisioningEventService.IsCallOver; a call row that is gone counts as over. Only rows whose flag moves are
 				// written (and returned), so a thaw on every call update costs nothing when the channel is already live. The thaw
 				// restores the call-wide Incident channel only: closed commands' lanes and shared channels stay archived (a reopened
-				// command thaws its own through SetArchivedByIncidentCommandIdAsync).
+				// command thaws its own through SetArchivedByIncidentCommandIdAsync). A call-wide-only archive leaves every channel that
+				// carries a command alone (a later command's live channels on the same call among them).
 				string sql;
 				if (DataConfig.DatabaseType == DatabaseTypes.Postgres)
 				{
 					var liveCall = $"EXISTS (SELECT 1 FROM {schema}.calls c WHERE c.callid = {notation}CallId AND c.isdeleted = false AND (c.state < {notation}FirstOverState OR c.state > {notation}LastOverState))";
+					var commandless = callWideOnly ? " AND incidentcommandid IS NULL" : "";
 					sql = archived
-						? $"UPDATE {schema}.chatchannels SET isarchived = true, archivedon = {notation}ArchivedOn, modifiedon = {notation}ModifiedOn WHERE callid = {notation}CallId AND isarchived = false AND NOT {liveCall} RETURNING chatchannelid"
+						? $"UPDATE {schema}.chatchannels SET isarchived = true, archivedon = {notation}ArchivedOn, modifiedon = {notation}ModifiedOn WHERE callid = {notation}CallId AND isarchived = false{commandless} AND NOT {liveCall} RETURNING chatchannelid"
 						: $"UPDATE {schema}.chatchannels SET isarchived = false, archivedon = NULL, modifiedon = {notation}ModifiedOn WHERE callid = {notation}CallId AND channeltype = {notation}IncidentType AND isarchived = true AND {liveCall} RETURNING chatchannelid";
 				}
 				else
 				{
 					var liveCall = $"EXISTS (SELECT 1 FROM {schema}.[Calls] c WHERE c.[CallId] = {notation}CallId AND c.[IsDeleted] = 0 AND (c.[State] < {notation}FirstOverState OR c.[State] > {notation}LastOverState))";
+					var commandless = callWideOnly ? " AND [IncidentCommandId] IS NULL" : "";
 					sql = archived
-						? $"UPDATE {schema}.[ChatChannels] SET [IsArchived] = 1, [ArchivedOn] = {notation}ArchivedOn, [ModifiedOn] = {notation}ModifiedOn OUTPUT INSERTED.[ChatChannelId] WHERE [CallId] = {notation}CallId AND [IsArchived] = 0 AND NOT {liveCall}"
+						? $"UPDATE {schema}.[ChatChannels] SET [IsArchived] = 1, [ArchivedOn] = {notation}ArchivedOn, [ModifiedOn] = {notation}ModifiedOn OUTPUT INSERTED.[ChatChannelId] WHERE [CallId] = {notation}CallId AND [IsArchived] = 0{commandless} AND NOT {liveCall}"
 						: $"UPDATE {schema}.[ChatChannels] SET [IsArchived] = 0, [ArchivedOn] = NULL, [ModifiedOn] = {notation}ModifiedOn OUTPUT INSERTED.[ChatChannelId] WHERE [CallId] = {notation}CallId AND [ChannelType] = {notation}IncidentType AND [IsArchived] = 1 AND {liveCall}";
 				}
 

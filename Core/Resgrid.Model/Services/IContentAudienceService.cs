@@ -36,7 +36,10 @@ namespace Resgrid.Model.Services
 		Task EnqueueManyAsync(int departmentId, IEnumerable<string> userIds, ContentAudienceChangeSources source, CancellationToken cancellationToken = default);
 	}
 
-	/// <summary>Member leave of absence (R-C2): pauses training due dates and reminders, shifts them on return.</summary>
+	/// <summary>
+	/// The shared "member is away" record (D45): leave of absence entered on the training page (R-C2) and approved Shifts time off
+	/// (SM4). Training reads the periods that pause training; Shifts, staffing automation and approval routing read the off-duty ones.
+	/// </summary>
 	public interface IMemberLeaveService
 	{
 		Task<List<MemberLeavePeriod>> GetForDepartmentAsync(int departmentId);
@@ -46,11 +49,28 @@ namespace Resgrid.Model.Services
 		/// <summary>The department's leave periods by member (case-insensitive ids).</summary>
 		Task<Dictionary<string, List<MemberLeavePeriod>>> GetByMemberAsync(int departmentId);
 
-		/// <summary>Saves a leave period from department-local dates (start of the first day to end of the last). Audited.</summary>
-		Task<MemberLeavePeriod> SaveAsync(int departmentId, string userId, DateTime startLocalDate, DateTime endLocalDate, MemberLeaveKinds kind, string note,
-			string actingUserId, int memberLeavePeriodId = 0, CancellationToken cancellationToken = default);
+		/// <summary>The department's off-duty periods overlapping [<paramref name="fromUtc"/>, <paramref name="toUtc"/>).</summary>
+		Task<List<MemberLeavePeriod>> GetOffDutyOverlappingAsync(int departmentId, DateTime fromUtc, DateTime toUtc);
 
+		/// <summary>
+		/// Saves a manual leave period from department-local dates (start of the first day to end of the last). Audited. A period
+		/// written by time off cannot be edited here (null). <paramref name="offDuty"/> defaults from the kind (light duty works).
+		/// </summary>
+		Task<MemberLeavePeriod> SaveAsync(int departmentId, string userId, DateTime startLocalDate, DateTime endLocalDate, MemberLeaveKinds kind, string note,
+			string actingUserId, int memberLeavePeriodId = 0, CancellationToken cancellationToken = default, bool? offDuty = null);
+
+		/// <summary>Removes a manual period. A period written by time off is removed only through its request (false).</summary>
 		Task<bool> DeleteAsync(int departmentId, int memberLeavePeriodId, string actingUserId, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Writes (or updates) the period of an approved time-off request: off duty, pausing training as its type says, with no kind,
+		/// type or reason (D14). Audited. Null when the member is not a current member of the department.
+		/// </summary>
+		Task<MemberLeavePeriod> SyncTimeOffAsync(int departmentId, int timeOffRequestId, string userId, DateTime startsOnUtc, DateTime endsOnUtc, bool pausesTraining,
+			string actingUserId, CancellationToken cancellationToken = default);
+
+		/// <summary>Removes the period of a time-off request that was cancelled, withdrawn or reversed. True when one was removed.</summary>
+		Task<bool> RemoveTimeOffAsync(int departmentId, int timeOffRequestId, string actingUserId, CancellationToken cancellationToken = default);
 	}
 
 	/// <summary>The member's My Training page (web and v4): assignments by state, the catalog and certifications due.</summary>

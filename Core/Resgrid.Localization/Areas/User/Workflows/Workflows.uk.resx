@@ -1830,4 +1830,44 @@
   <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
     <value>Зона підрахунку людей повернулася до норми</value>
   </data>
+  <data name="Trigger.TimeOffRequested" xml:space="preserve">
+    <value>Запитано відпустку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffDecided" xml:space="preserve">
+    <value>Відпустку затверджено або відхилено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffCancelled" xml:space="preserve">
+    <value>Відпустку відкликано або скасовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardSubmitted" xml:space="preserve">
+    <value>Табель подано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardApproved" xml:space="preserve">
+    <value>Табель затверджено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReturned" xml:space="preserve">
+    <value>Табель повернуто</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardLocked" xml:space="preserve">
+    <value>Табель заблоковано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReopened" xml:space="preserve">
+    <value>Табель відкрито повторно</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardComplianceFlagged" xml:space="preserve">
+    <value>Зауваження в табелі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PayrollExported" xml:space="preserve">
+    <value>Зарплату експортовано</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

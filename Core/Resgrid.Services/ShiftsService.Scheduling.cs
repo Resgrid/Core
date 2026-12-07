@@ -25,6 +25,9 @@ namespace Resgrid.Services
 			public List<ShiftSignup> Signups { get; set; } = new List<ShiftSignup>();
 			public List<ShiftSignupTrade> Trades { get; set; } = new List<ShiftSignupTrade>();
 			public Dictionary<string, List<PersonnelRole>> Roles { get; set; } = new Dictionary<string, List<PersonnelRole>>();
+
+			/// <summary>Off-duty leave (approved time off, manual leave of absence) overlapping the loaded days (D45).</summary>
+			public List<MemberLeavePeriod> Leave { get; set; } = new List<MemberLeavePeriod>();
 		}
 
 		#region Schedules
@@ -85,6 +88,33 @@ namespace Resgrid.Services
 					ShiftTimeWindow.IsActive(localNow, x.Day, shift.StartTime, shift.EndTime, shift.Hours)))
 				{
 					schedules.Add(BuildSchedule(shift, day, data, localNow));
+				}
+			}
+
+			return schedules;
+		}
+
+		public async Task<List<ShiftDaySchedule>> GetActiveShiftDaySchedulesAsync(int departmentId, IReadOnlyCollection<DateTime> timestampsUtc)
+		{
+			var instants = (timestampsUtc ?? Array.Empty<DateTime>()).Distinct().ToList();
+			if (!instants.Any())
+				return new List<ShiftDaySchedule>();
+
+			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
+
+			if (department == null)
+				return new List<ShiftDaySchedule>();
+
+			var localTimes = instants.Select(x => x.TimeConverter(department)).ToList();
+			var data = await LoadScheduleDataAsync(departmentId, localTimes.Min().Date.AddDays(-ActiveShiftLookBackDays), localTimes.Max().Date, department);
+			var schedules = new List<ShiftDaySchedule>();
+
+			foreach (var shift in data.Shifts)
+			{
+				foreach (var day in (shift.Days ?? new List<ShiftDay>()).Where(x => x != null &&
+					localTimes.Any(t => ShiftTimeWindow.IsActive(t, x.Day, shift.StartTime, shift.EndTime, shift.Hours))))
+				{
+					schedules.Add(BuildSchedule(shift, day, data, localTimes[0]));
 				}
 			}
 
@@ -974,6 +1004,7 @@ namespace Resgrid.Services
 			data.Trades = ((await _shiftSignupTradeRepository.GetShiftSignupTradesByDepartmentIdAsync(departmentId, startDate.Date))
 				?? Enumerable.Empty<ShiftSignupTrade>()).ToList();
 			data.Roles = await _personnelRolesService.GetAllRolesForUsersInDepartmentAsync(departmentId) ?? new Dictionary<string, List<PersonnelRole>>();
+			data.Leave = await LoadLeaveAsync(departmentId, startDate.Date.AddDays(-1), endDate.Date.AddDays(2), data.Department);
 
 			foreach (var shift in data.Shifts)
 			{
@@ -997,7 +1028,8 @@ namespace Resgrid.Services
 				Department = department,
 				Signups = ((await _shiftSignupRepository.GetAllShiftSignupsByShiftIdAndDateAsync(shift.ShiftId, day.Day)) ?? Enumerable.Empty<ShiftSignup>()).ToList(),
 				Trades = ((await _shiftSignupTradeRepository.GetShiftSignupTradesByDepartmentIdAsync(shift.DepartmentId, day.Day.Date)) ?? Enumerable.Empty<ShiftSignupTrade>()).ToList(),
-				Roles = await _personnelRolesService.GetAllRolesForUsersInDepartmentAsync(shift.DepartmentId) ?? new Dictionary<string, List<PersonnelRole>>()
+				Roles = await _personnelRolesService.GetAllRolesForUsersInDepartmentAsync(shift.DepartmentId) ?? new Dictionary<string, List<PersonnelRole>>(),
+				Leave = await LoadLeaveAsync(shift.DepartmentId, day.Day.Date.AddDays(-1), day.Day.Date.AddDays(2), department)
 			};
 
 			var localNow = department != null ? DateTime.UtcNow.TimeConverter(department) : (DateTime?)null;
@@ -1016,6 +1048,8 @@ namespace Resgrid.Services
 			                                    (x.TargetShiftSignupId.HasValue && signupIds.Contains(x.TargetShiftSignupId.Value))).ToList();
 
 			var roster = ShiftRosterBuilder.Build(shift, date, signups, trades);
+			var isActive = localNow.HasValue && ShiftTimeWindow.IsActive(localNow.Value, day.Day, shift.StartTime, shift.EndTime, shift.Hours);
+			MarkOnLeave(roster, day, data, isActive ? localNow : null);
 
 			return new ShiftDaySchedule
 			{
@@ -1025,8 +1059,46 @@ namespace Resgrid.Services
 				Trades = trades,
 				Roster = roster,
 				Needs = ShiftRosterBuilder.CalculateNeeds(shift, roster, data.Roles),
-				IsActive = localNow.HasValue && ShiftTimeWindow.IsActive(localNow.Value, day.Day, shift.StartTime, shift.EndTime, shift.Hours)
+				IsActive = isActive
 			};
+		}
+
+		/// <summary>
+		/// Marks roster entries whose member is on off-duty leave (approved time off or a manual leave of absence, D45) when the day starts,
+		/// or now for a running day: they stay on the day as "Off" but are not on duty and do not fill needs.
+		/// </summary>
+		private static void MarkOnLeave(List<ShiftDayRosterEntry> roster, ShiftDay day, ScheduleData data, DateTime? localNowWhenActive)
+		{
+			if (roster == null || roster.Count == 0 || data?.Leave == null || data.Leave.Count == 0 || data.Department == null)
+				return;
+
+			var startUtc = DateTime.SpecifyKind(DateTime.SpecifyKind(day.Start, DateTimeKind.Unspecified).DepartmentLocalToUtc(data.Department), DateTimeKind.Utc);
+			var nowUtc = localNowWhenActive.HasValue
+				? DateTime.SpecifyKind(DateTime.SpecifyKind(localNowWhenActive.Value, DateTimeKind.Unspecified).DepartmentLocalToUtc(data.Department), DateTimeKind.Utc)
+				: (DateTime?)null;
+			foreach (var entry in roster)
+			{
+				if (entry == null || string.IsNullOrWhiteSpace(entry.UserId))
+					continue;
+				entry.OnLeave = MemberLeaveRules.IsOffDutyAt(data.Leave, entry.UserId, startUtc) || (nowUtc.HasValue && MemberLeaveRules.IsOffDutyAt(data.Leave, entry.UserId, nowUtc.Value));
+			}
+		}
+
+		private async Task<List<MemberLeavePeriod>> LoadLeaveAsync(int departmentId, DateTime fromLocalDate, DateTime toLocalDate, Department department)
+		{
+			if (_memberLeaveService == null || department == null)
+				return new List<MemberLeavePeriod>();
+			try
+			{
+				return await _memberLeaveService.GetOffDutyOverlappingAsync(departmentId, TrainingDueDates.StartOfLocalDayUtc(fromLocalDate, department),
+					TrainingDueDates.StartOfLocalDayUtc(toLocalDate, department)) ?? new List<MemberLeavePeriod>();
+			}
+			catch (Exception ex)
+			{
+				// Rosters still build without it: nobody is shown as off rather than nobody being shown at all.
+				Logging.LogException(ex, "Shifts: off-duty leave could not be read for the schedule.");
+				return new List<MemberLeavePeriod>();
+			}
 		}
 
 		private async Task<List<ShiftSignupTrade>> LoadTradesAsync(IEnumerable<int> tradeIds)

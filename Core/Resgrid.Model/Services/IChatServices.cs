@@ -173,6 +173,12 @@ namespace Resgrid.Model.Services
 		Task<bool> SetIncidentChannelsArchivedAsync(int callId, bool archived, CancellationToken cancellationToken = default(CancellationToken));
 
 		/// <summary>
+		/// Archives only the call's channels that carry no incident command (its own Incident channel) while the call is over, checked
+		/// in the write. For a command's late close: the call can host a later command whose channels must stay live.
+		/// </summary>
+		Task<bool> ArchiveCallWideChannelsAsync(int callId, CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
 		/// Archives every channel anchored to ONE incident command — its command channel and its lane
 		/// channels — leaving the call's own incident channel alone. Used when command is closed while the
 		/// call itself keeps running: the command conversation becomes a point-in-time record while the

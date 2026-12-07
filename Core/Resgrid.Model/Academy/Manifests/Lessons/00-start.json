@@ -44,12 +44,12 @@
     ]
   },
   "media": {
-    "video": "media/00-start.mp4",
+    "video": "topics/00-start/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/00-start.vtt"
+        "url": "topics/00-start/captions.vtt"
       }
     ]
   },

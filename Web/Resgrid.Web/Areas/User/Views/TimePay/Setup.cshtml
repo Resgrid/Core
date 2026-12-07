@@ -1,0 +1,233 @@
+@model Resgrid.Model.WorkforcePay.WorkforcePaySetupView
+@using Resgrid.Model.WorkforcePay
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@*
+    Pay setup (Workforce Pro SM7, shifts plan §4.12-§4.16): the quick start (standard pay codes, a calendar, a rule set from a preset, a comp
+    bank, an export profile), then each list with its edit page. The presets are starting points written from published rules; the department
+    checks them against its own law, contract and agreements and sets its own labels and citations.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+    var access = Model.Access ?? new WorkforcePayModuleAccess();
+    var canEdit = access.CanManagePay && access.Writable;
+    string Preset(string key) => L["Preset_" + (key ?? "custom").Replace('-', '_')].Value;
+    string ExportPreset(string key) => L["ExportPreset_" + (key ?? "").Replace('-', '_')].Value;
+    string Category(int value) => Enum.IsDefined(typeof(PayCodeCategories), value) ? L["Category" + ((PayCodeCategories)value)].Value : value.ToString();
+    string Frequency(int value) => Enum.IsDefined(typeof(PayFrequencies), value) ? L["Frequency" + ((PayFrequencies)value)].Value : value.ToString();
+    string BankKind(int value) => Enum.IsDefined(typeof(AccrualBankKinds), value) ? L["BankKind" + ((AccrualBankKinds)value)].Value : value.ToString();
+    string Method(int value) => Enum.IsDefined(typeof(AccrualMethods), value) ? L["Method" + ((AccrualMethods)value)].Value : value.ToString();
+    string Format(int value) => Enum.IsDefined(typeof(PayrollExportFormats), value) ? L["Format" + ((PayrollExportFormats)value)].Value : value.ToString();
+    string Date(DateTime value) => value.ToString("d", System.Globalization.CultureInfo.CurrentCulture);
+    var banks = Model.Banks.ToDictionary(b => b.Id, b => b.Name);
+    var calendars = Model.Calendars.ToDictionary(c => c.Id, c => c.Name);
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (!Model.IsConfigured)
+    {
+        <div class="ibox" id="time-pay-quick-start">
+            <div class="ibox-title"><h3 class="h5"><i class="fa fa-magic" aria-hidden="true"></i> @L["QuickStart"]</h3></div>
+            <div class="ibox-content">
+                <p>@L["QuickStartHelp"]</p>
+                @if (canEdit)
+                {
+                    <form asp-action="QuickStart" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="row">
+                            <div class="col-sm-4 form-group">
+                                <label for="qs-preset">@L["RulePreset"]</label>
+                                <select class="form-control" id="qs-preset" name="presetKey">
+                                    @foreach (var preset in Model.RulePresets)
+                                    {
+                                        <option value="@preset.Key">@Preset(preset.Key) (@string.Format(System.Globalization.CultureInfo.CurrentCulture, L["DaysCount"].Value, preset.WorkPeriodDays))</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-sm-3 form-group">
+                                <label for="qs-frequency">@L["PayFrequency"]</label>
+                                <select class="form-control" id="qs-frequency" name="frequency">
+                                    @foreach (PayFrequencies frequency in Enum.GetValues(typeof(PayFrequencies)))
+                                    {
+                                        <option value="@((int)frequency)" selected="@(frequency == PayFrequencies.Biweekly)">@Frequency((int)frequency)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-sm-2 form-group"><label for="qs-anchor">@L["FirstPeriodStarts"]</label><input type="date" class="form-control" id="qs-anchor" name="anchorDate" required /></div>
+                            <div class="col-sm-3 form-group">
+                                <label for="qs-export">@L["ExportFormat"]</label>
+                                <select class="form-control" id="qs-export" name="exportPresetKey">
+                                    @foreach (var key in Model.ExportPresets)
+                                    {
+                                        <option value="@key">@ExportPreset(key)</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-3 form-group"><label for="qs-wp-anchor">@L["WorkPeriodStarts"]</label><input type="date" class="form-control" id="qs-wp-anchor" name="workPeriodAnchor" /></div>
+                            <div class="col-sm-3 form-group"><label for="qs-wp-days">@L["WorkPeriodDays"]</label><input type="number" min="1" max="28" class="form-control" id="qs-wp-days" name="workPeriodDays" /></div>
+                            <div class="col-sm-4 form-group checkbox m-t-lg"><label><input type="checkbox" name="createCompBank" value="true" /> @L["CreateCompBank"]</label></div>
+                        </div>
+                        <p class="help-block small">@L["PresetDisclaimer"]</p>
+                        <button type="submit" class="btn btn-primary">@L["SetUp"]</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="ibox" id="setup-pay-codes">
+        <div class="ibox-title"><h3 class="h5">@L["PayCodes"]</h3>
+            @if (canEdit) { <div class="ibox-tools"><a asp-action="PayCode" class="btn btn-primary btn-xs"><i class="fa fa-plus" aria-hidden="true"></i> @L["New"]</a></div> }
+        </div>
+        <div class="ibox-content">
+            <table class="table table-striped table-condensed">
+                <caption class="sr-only">@L["PayCodes"]</caption>
+                <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Category"]</th><th class="text-right">@L["Multiplier"]</th><th>@L["PayrollCode"]</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var code in Model.PayCodes.OrderBy(c => c.IsArchived).ThenBy(c => c.SortOrder).ThenBy(c => c.Name))
+                    {
+                        <tr class="@(code.IsArchived ? "text-muted" : null)">
+                            <td>@code.Code</td><td>@code.Name @if (code.IsArchived) { <span class="label label-default">@L["Archived"]</span> }</td><td>@Category(code.Category)</td>
+                            <td class="text-right">@(code.Basis == (int)PayCodeBases.FlatPerUnit ? TimePayForm.Money(code.FlatAmount, null) + " / " + L["Unit"].Value : "× " + TimePayForm.Number(code.Multiplier, 3))</td>
+                            <td>@code.ExternalCode</td>
+                            <td class="text-right">@if (canEdit) { <a asp-action="PayCode" asp-route-id="@code.Id" class="btn btn-default btn-xs">@L["Edit"]</a> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="ibox" id="setup-calendars">
+        <div class="ibox-title"><h3 class="h5">@L["PayCalendars"]</h3>
+            @if (canEdit) { <div class="ibox-tools"><a asp-action="Calendar" class="btn btn-primary btn-xs"><i class="fa fa-plus" aria-hidden="true"></i> @L["New"]</a></div> }
+        </div>
+        <div class="ibox-content">
+            <table class="table table-striped table-condensed">
+                <caption class="sr-only">@L["PayCalendars"]</caption>
+                <thead><tr><th>@L["Name"]</th><th>@L["PayFrequency"]</th><th>@L["FirstPeriodStarts"]</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var calendar in Model.Calendars)
+                    {
+                        <tr class="@(calendar.IsArchived ? "text-muted" : null)">
+                            <td>@calendar.Name @if (calendar.IsDefault) { <span class="label label-primary">@L["Default"]</span> }</td><td>@Frequency(calendar.Frequency)</td><td>@Date(calendar.AnchorDate)</td>
+                            <td class="text-right">@if (canEdit) { <a asp-action="Calendar" asp-route-id="@calendar.Id" class="btn btn-default btn-xs">@L["Edit"]</a> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="ibox" id="setup-rule-sets">
+        <div class="ibox-title"><h3 class="h5">@L["RuleSets"]</h3>
+            @if (canEdit)
+            {
+                <div class="ibox-tools">
+                    <form method="get" asp-action="RuleSet" class="form-inline">
+                        <label class="sr-only" for="new-rule-set-preset">@L["RulePreset"]</label>
+                        <select class="form-control input-sm" id="new-rule-set-preset" name="preset">
+                            @foreach (var preset in Model.RulePresets) { <option value="@preset.Key">@Preset(preset.Key)</option> }
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-xs"><i class="fa fa-plus" aria-hidden="true"></i> @L["New"]</button>
+                    </form>
+                </div>
+            }
+        </div>
+        <div class="ibox-content">
+            <p class="text-muted small">@L["RuleSetsHelp"]</p>
+            <table class="table table-striped table-condensed">
+                <caption class="sr-only">@L["RuleSets"]</caption>
+                <thead><tr><th>@L["Name"]</th><th>@L["RulePreset"]</th><th>@L["WorkPeriodDays"]</th><th>@L["PayCalendar"]</th><th>@L["Version"]</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var ruleSet in Model.RuleSets.OrderBy(r => r.IsArchived).ThenBy(r => r.Priority).ThenBy(r => r.Name))
+                    {
+                        <tr class="@(ruleSet.IsArchived ? "text-muted" : null)">
+                            <td>@ruleSet.Name @if (ruleSet.IsDefault) { <span class="label label-primary">@L["Default"]</span> }</td><td>@Preset(ruleSet.PresetKey)</td><td>@ruleSet.WorkPeriodDays</td>
+                            <td>@(ruleSet.PayCalendarId != null && calendars.TryGetValue(ruleSet.PayCalendarId, out var calendarName) ? calendarName : "")</td><td>v@(ruleSet.Version)</td>
+                            <td class="text-right">@if (canEdit) { <a asp-action="RuleSet" asp-route-id="@ruleSet.Id" class="btn btn-default btn-xs">@L["Edit"]</a> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (access.AccrualsEnabled)
+    {
+        <div class="ibox" id="setup-banks">
+            <div class="ibox-title"><h3 class="h5">@L["LeaveBanks"]</h3>
+                @if (canEdit) { <div class="ibox-tools"><a asp-action="Bank" class="btn btn-primary btn-xs"><i class="fa fa-plus" aria-hidden="true"></i> @L["New"]</a> <a asp-action="AccrualRule" class="btn btn-default btn-xs"><i class="fa fa-plus" aria-hidden="true"></i> @L["AccrualRule"]</a></div> }
+            </div>
+            <div class="ibox-content">
+                <table class="table table-striped table-condensed">
+                    <caption class="sr-only">@L["LeaveBanks"]</caption>
+                    <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Kind"]</th><th class="text-right">@L["MaxBalance"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var bank in Model.Banks.OrderBy(b => b.IsArchived).ThenBy(b => b.SortOrder))
+                        {
+                            <tr class="@(bank.IsArchived ? "text-muted" : null)">
+                                <td>@bank.Code</td><td>@bank.Name</td><td>@BankKind(bank.Kind)</td><td class="text-right">@(bank.MaxBalanceHours.HasValue ? TimePayForm.Hours(bank.MaxBalanceHours.Value) : "")</td>
+                                <td class="text-right">@if (canEdit) { <a asp-action="Bank" asp-route-id="@bank.Id" class="btn btn-default btn-xs">@L["Edit"]</a> }</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <h4 class="h5">@L["AccrualRules"]</h4>
+                <table class="table table-striped table-condensed">
+                    <caption class="sr-only">@L["AccrualRules"]</caption>
+                    <thead><tr><th>@L["Name"]</th><th>@L["Bank"]</th><th>@L["Method"]</th><th class="text-right">@L["RateHours"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var rule in Model.AccrualRules.OrderBy(r => r.IsArchived).ThenBy(r => r.Name))
+                        {
+                            <tr class="@(rule.IsArchived ? "text-muted" : null)">
+                                <td>@rule.Name</td><td>@(rule.BankId != null && banks.TryGetValue(rule.BankId, out var bankName) ? bankName : "")</td><td>@Method(rule.Method)</td><td class="text-right">@TimePayForm.Hours(rule.RateHours)</td>
+                                <td class="text-right">@if (canEdit) { <a asp-action="AccrualRule" asp-route-id="@rule.Id" class="btn btn-default btn-xs">@L["Edit"]</a> }</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    @if (access.PayrollExportEnabled)
+    {
+        <div class="ibox" id="setup-export-profiles">
+            <div class="ibox-title"><h3 class="h5">@L["ExportProfiles"]</h3>
+                @if (canEdit)
+                {
+                    <div class="ibox-tools">
+                        <form method="get" asp-action="ExportProfile" class="form-inline">
+                            <label class="sr-only" for="new-export-preset">@L["ExportFormat"]</label>
+                            <select class="form-control input-sm" id="new-export-preset" name="preset">
+                                @foreach (var key in Model.ExportPresets) { <option value="@key">@ExportPreset(key)</option> }
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-xs"><i class="fa fa-plus" aria-hidden="true"></i> @L["New"]</button>
+                        </form>
+                    </div>
+                }
+            </div>
+            <div class="ibox-content">
+                <p class="text-muted small">@L["ExportProfilesHelp"]</p>
+                <table class="table table-striped table-condensed">
+                    <caption class="sr-only">@L["ExportProfiles"]</caption>
+                    <thead><tr><th>@L["Name"]</th><th>@L["Format"]</th><th>@L["IncludeAmounts"]</th><th>@L["Version"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var profile in Model.ExportProfiles.OrderBy(p => p.IsArchived).ThenBy(p => p.Name))
+                        {
+                            <tr class="@(profile.IsArchived ? "text-muted" : null)">
+                                <td>@profile.Name</td><td>@Format(profile.Format)</td><td>@(profile.IncludeAmounts ? L["Yes"].Value : L["No"].Value)</td><td>v@(profile.Version)</td>
+                                <td class="text-right">@if (canEdit) { <a asp-action="ExportProfile" asp-route-id="@profile.Id" class="btn btn-default btn-xs">@L["Edit"]</a> }</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

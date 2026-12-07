@@ -126,6 +126,10 @@
 					{
 						<p><span class="label label-success">@localizer["MyStatusOnDuty"]</span></p>
 					}
+					else if (Model.MyStatus == ShiftDayUserStatus.OnLeave)
+					{
+						<p><span class="label label-warning">@localizer["MyStatusOnLeave"]</span></p>
+					}
 					else if (Model.MyStatus == ShiftDayUserStatus.Pending)
 					{
 						<p><span class="label label-warning">@localizer["MyStatusPending"]</span></p>

@@ -1830,4 +1830,44 @@
   <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
     <value>Zone de comptage de personnes revenue à la normale</value>
   </data>
+  <data name="Trigger.TimeOffRequested" xml:space="preserve">
+    <value>Congé demandé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffDecided" xml:space="preserve">
+    <value>Congé approuvé ou refusé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffCancelled" xml:space="preserve">
+    <value>Congé retiré ou annulé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardSubmitted" xml:space="preserve">
+    <value>Feuille de temps soumise</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardApproved" xml:space="preserve">
+    <value>Feuille de temps approuvée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReturned" xml:space="preserve">
+    <value>Feuille de temps renvoyée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardLocked" xml:space="preserve">
+    <value>Feuille de temps verrouillée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReopened" xml:space="preserve">
+    <value>Feuille de temps rouverte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardComplianceFlagged" xml:space="preserve">
+    <value>Constat sur feuille de temps</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PayrollExported" xml:space="preserve">
+    <value>Paie exportée</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

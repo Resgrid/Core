@@ -119,6 +119,354 @@
       "Availability": "available"
     },
     {
+      "Id": "setting.ShiftStaffingAutomation",
+      "AreaId": "shifts",
+      "LabelKey": "Setting.ShiftStaffingAutomation",
+      "HelpKey": "SettingHelp.ShiftStaffingAutomation",
+      "Binding": "DepartmentSettingTypes.ShiftStaffingAutomation",
+      "ValueType": "structured",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index",
+        "Field": null
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "setting.ShiftStaffingAutomation",
+      "DefaultValue": "missing = off",
+      "AllowedValues": "Validated by the Staffing Automation page and ShiftStaffingAutomationConfig.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "DepartmentSettings",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.Enabled",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftStaffingAutomationConfig.Enabled",
+      "HelpKey": "FieldHelp.ShiftStaffingAutomationConfig.Enabled",
+      "Binding": "ShiftStaffingAutomationConfig.Enabled",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index",
+        "Field": "Enabled"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftStaffingAutomation"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftStaffingAutomationConfig.Enabled",
+      "DefaultValue": "false",
+      "AllowedValues": "Validated by the Staffing Automation page and ShiftStaffingAutomationConfig.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftStaffingAutomationConfig",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.SelectedShiftsOnly",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftStaffingAutomationConfig.SelectedShiftsOnly",
+      "HelpKey": "FieldHelp.ShiftStaffingAutomationConfig.SelectedShiftsOnly",
+      "Binding": "ShiftStaffingAutomationConfig.SelectedShiftsOnly",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index",
+        "Field": "SelectedShiftsOnly"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftStaffingAutomation"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftStaffingAutomationConfig.SelectedShiftsOnly",
+      "DefaultValue": "false (every shift)",
+      "AllowedValues": "Validated by the Staffing Automation page and ShiftStaffingAutomationConfig.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftStaffingAutomationConfig",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.ShiftIds",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftStaffingAutomationConfig.ShiftIds",
+      "HelpKey": "FieldHelp.ShiftStaffingAutomationConfig.ShiftIds",
+      "Binding": "ShiftStaffingAutomationConfig.ShiftIds",
+      "ValueType": "structured",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index",
+        "Field": "ShiftIds"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftStaffingAutomation"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftStaffingAutomationConfig.ShiftIds",
+      "DefaultValue": "empty",
+      "AllowedValues": "Validated by the Staffing Automation page and ShiftStaffingAutomationConfig.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftStaffingAutomationConfig",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.StartTarget",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftStaffingAutomationConfig.StartTarget",
+      "HelpKey": "FieldHelp.ShiftStaffingAutomationConfig.StartTarget",
+      "Binding": "ShiftStaffingAutomationConfig.StartTarget",
+      "ValueType": "string",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index",
+        "Field": "StartTarget"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftStaffingAutomation"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftStaffingAutomationConfig.StartTarget",
+      "DefaultValue": "b4 (the On Shift meaning)",
+      "AllowedValues": "Validated by the Staffing Automation page and ShiftStaffingAutomationConfig.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftStaffingAutomationConfig",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.EndTarget",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftStaffingAutomationConfig.EndTarget",
+      "HelpKey": "FieldHelp.ShiftStaffingAutomationConfig.EndTarget",
+      "Binding": "ShiftStaffingAutomationConfig.EndTarget",
+      "ValueType": "string",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index",
+        "Field": "EndTarget"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftStaffingAutomation"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftStaffingAutomationConfig.EndTarget",
+      "DefaultValue": "b5 (the Off Duty meaning)",
+      "AllowedValues": "Validated by the Staffing Automation page and ShiftStaffingAutomationConfig.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftStaffingAutomationConfig",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.StartLeadMinutes",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftStaffingAutomationConfig.StartLeadMinutes",
+      "HelpKey": "FieldHelp.ShiftStaffingAutomationConfig.StartLeadMinutes",
+      "Binding": "ShiftStaffingAutomationConfig.StartLeadMinutes",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index",
+        "Field": "StartLeadMinutes"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftStaffingAutomation"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftStaffingAutomationConfig.StartLeadMinutes",
+      "DefaultValue": "0",
+      "AllowedValues": "Validated by the Staffing Automation page and ShiftStaffingAutomationConfig.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftStaffingAutomationConfig",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.EndLagMinutes",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftStaffingAutomationConfig.EndLagMinutes",
+      "HelpKey": "FieldHelp.ShiftStaffingAutomationConfig.EndLagMinutes",
+      "Binding": "ShiftStaffingAutomationConfig.EndLagMinutes",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index",
+        "Field": "EndLagMinutes"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftStaffingAutomation"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftStaffingAutomationConfig.EndLagMinutes",
+      "DefaultValue": "0",
+      "AllowedValues": "Validated by the Staffing Automation page and ShiftStaffingAutomationConfig.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftStaffingAutomationConfig",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.ProtectedMeanings",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftStaffingAutomationConfig.ProtectedMeanings",
+      "HelpKey": "FieldHelp.ShiftStaffingAutomationConfig.ProtectedMeanings",
+      "Binding": "ShiftStaffingAutomationConfig.ProtectedMeanings",
+      "ValueType": "structured",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index",
+        "Field": "ProtectedMeanings"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftStaffingAutomation"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftStaffingAutomationConfig.ProtectedMeanings",
+      "DefaultValue": "empty; the page suggests Unavailable on first use",
+      "AllowedValues": "Validated by the Staffing Automation page and ShiftStaffingAutomationConfig.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftStaffingAutomationConfig",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.HoldoverMaxMinutes",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftStaffingAutomationConfig.HoldoverMaxMinutes",
+      "HelpKey": "FieldHelp.ShiftStaffingAutomationConfig.HoldoverMaxMinutes",
+      "Binding": "ShiftStaffingAutomationConfig.HoldoverMaxMinutes",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index",
+        "Field": "HoldoverMaxMinutes"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftStaffingAutomation"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftStaffingAutomationConfig.HoldoverMaxMinutes",
+      "DefaultValue": "0 (no wait); the page suggests 240 on first use",
+      "AllowedValues": "Validated by the Staffing Automation page and ShiftStaffingAutomationConfig.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftStaffingAutomationConfig",
+      "Availability": "available"
+    },
+    {
       "Id": "module.ShiftsDisabled",
       "AreaId": "shifts",
       "LabelKey": "Module.ShiftsDisabled",
@@ -405,6 +753,62 @@
       "DocsPath": "/web-app/shifts/#shift-staffing"
     },
     {
+      "Id": "shift-staffing-automation",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-staffing-automation",
+      "PurposeKey": "FeaturePurpose.shift-staffing-automation",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-staffing-automation",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "setting.ShiftStaffingAutomation",
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [
+        "shift-staffing-conflicts",
+        "shift-staffing-targets"
+      ],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#set-staffing-from-the-schedule"
+    },
+    {
+      "Id": "shift-time-off",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-time-off",
+      "PurposeKey": "FeaturePurpose.shift-time-off",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-time-off",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftTimeOff",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#time-off"
+    },
+    {
       "Id": "on-shift-hours-report",
       "AreaId": "shifts",
       "LabelKey": "Feature.on-shift-hours-report",
@@ -514,6 +918,58 @@
           "Number": 0
         }
       ]
+    },
+    {
+      "Id": "shift-staffing-conflicts",
+      "AreaId": "shifts",
+      "Severity": "Warning",
+      "TitleKey": "Rule.shift-staffing-conflicts",
+      "ExplanationKey": "RuleWhy.shift-staffing-conflicts",
+      "NextActionKey": "RuleNext.shift-staffing-conflicts",
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index"
+      },
+      "AppliesWhen": [
+        {
+          "EvidenceId": "shiftStaffingAutomationOn",
+          "Comparison": "IsTrue",
+          "Number": null
+        }
+      ],
+      "FailsWhen": [
+        {
+          "EvidenceId": "shiftStaffingAutomationConflicts",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ]
+    },
+    {
+      "Id": "shift-staffing-targets",
+      "AreaId": "shifts",
+      "Severity": "Warning",
+      "TitleKey": "Rule.shift-staffing-targets",
+      "ExplanationKey": "RuleWhy.shift-staffing-targets",
+      "NextActionKey": "RuleNext.shift-staffing-targets",
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index"
+      },
+      "AppliesWhen": [
+        {
+          "EvidenceId": "shiftStaffingAutomationOn",
+          "Comparison": "IsTrue",
+          "Number": null
+        }
+      ],
+      "FailsWhen": [
+        {
+          "EvidenceId": "shiftStaffingAutomationUnresolvedTargets",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ]
     }
   ],
   "Packs": [],
@@ -550,6 +1006,116 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-10-30T00:00:00Z"
+    },
+    {
+      "Id": "setting.ShiftStaffingAutomation",
+      "Locale": "en",
+      "TitleKey": "Setting.ShiftStaffingAutomation",
+      "Body": "Staffing Automation. Sets each member's staffing from the shift schedule: the start staffing when a shift day they are on starts and the end staffing when it ends. Changes land within 5 minutes and send no notification. Only shifts with scheduled days are covered, not static shifts (Workshifts).",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "setting-shiftstaffingautomation",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.Enabled",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftStaffingAutomationConfig.Enabled",
+      "Body": "Staffing Automation / On. Turns shift-driven staffing on. Every member on a shift day (assigned, or with an approved sign-up or trade) gets the start staffing when the day starts and the end staffing when it ends. Deleted, disabled and hidden members are skipped.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftstaffingautomationconfig-enabled",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.SelectedShiftsOnly",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftStaffingAutomationConfig.SelectedShiftsOnly",
+      "Body": "Staffing Automation / Only chosen shifts. Off covers every shift. On covers only the chosen shifts, ticked on the Staffing Automation page or with the checkbox on New Shift and Edit Shift.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftstaffingautomationconfig-selectedshiftsonly",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.ShiftIds",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftStaffingAutomationConfig.ShiftIds",
+      "Body": "Staffing Automation / Chosen shifts. The shifts covered when only chosen shifts are on. Taking a shift out closes its running shift days without an end change.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftstaffingautomationconfig-shiftids",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.StartTarget",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftStaffingAutomationConfig.StartTarget",
+      "Body": "Staffing Automation / Staffing at the start. A staffing meaning, which follows renamed or replaced levels, or a specific staffing level, set when a shift day starts. A member already at it is left as is. A choice that matches no level sets nothing.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftstaffingautomationconfig-starttarget",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.EndTarget",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftStaffingAutomationConfig.EndTarget",
+      "Body": "Staffing Automation / Staffing at the end. Set when a shift day ends, unless the member is on another shift day that covers the end or starts within 30 minutes after it (or the start lead, if longer). A department without an Off Duty level picks Unavailable or a specific level.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftstaffingautomationconfig-endtarget",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.StartLeadMinutes",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftStaffingAutomationConfig.StartLeadMinutes",
+      "Body": "Staffing Automation / Minutes before the start. Sets the start staffing this many minutes before the shift day starts, from 0 to 120.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftstaffingautomationconfig-startleadminutes",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.EndLagMinutes",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftStaffingAutomationConfig.EndLagMinutes",
+      "Body": "Staffing Automation / Minutes after the end. Sets the end staffing this many minutes after the shift day ends, from 0 to 120.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftstaffingautomationconfig-endlagminutes",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.ProtectedMeanings",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftStaffingAutomationConfig.ProtectedMeanings",
+      "Body": "Staffing Automation / Never override. Staffing meanings a member set themselves that a shift's start and end leave as is, for example Unavailable when they are sick. Staffing this automation wrote is never protected; a staffing reset counts as the member's own.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftstaffingautomationconfig-protectedmeanings",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftStaffingAutomationConfig.HoldoverMaxMinutes",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftStaffingAutomationConfig.HoldoverMaxMinutes",
+      "Body": "Staffing Automation / Wait for members on a call. While a member's status, set during the shift, puts them on a call (Responding, Dispatched, En Route, On Scene, Transporting and the like), the end staffing waits until the status changes or this many minutes pass, from 1 to 720. 0 sets it on time.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftstaffingautomationconfig-holdovermaxminutes",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
     },
     {
       "Id": "module.ShiftsDisabled",
@@ -649,6 +1215,28 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-10-30T00:00:00Z"
+    },
+    {
+      "Id": "shift-staffing-automation",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-staffing-automation",
+      "Body": "Staffing from the shift schedule Sets each member's staffing when a shift day they are on starts and again when it ends, so nobody has to change it in the app. Shifts show who is on duty and can drive dispatch, so calls page the people who are actually working. Open Shifts, then Staffing Automation. Turn it on, choose every shift or only some, pick the staffing to set at the start and at the end, and check the Preview tab before the next shift day starts. The History tab shows what was set and why.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-staffing-automation",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "shift-time-off",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-time-off",
+      "Body": "Time off Members ask for time off against their shifts, supervisors or the department's approval chain decide, and approved time off takes them off the roster, out of staffing automation and approvals, and pauses their training due dates where the type says so. Open Shifts, then Time Off. Settings lists the time-off types (Vacation, Sick and Personal to start): set which need approval, notice, a reason or a document, and which pause training. Policies set who approves, escalation to backup approvers, how many may be off per day or per shift day, blackout dates and how long members may cancel. The Security page's Approve time off permission lets chosen roles decide outside the policy.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-time-off",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
     },
     {
       "Id": "on-shift-hours-report",

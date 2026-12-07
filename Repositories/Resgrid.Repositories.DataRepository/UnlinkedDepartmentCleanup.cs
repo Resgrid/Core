@@ -43,6 +43,7 @@ namespace Resgrid.Repositories.DataRepository
 			"LmsMemberSeats", "LmsAddonLapses", "LmsAddonStates", "WorkforceProSeats", "WorkforceProAddonStates",
 			"DepartmentTaskFiles", "DepartmentTaskRecurrences", "DepartmentTaskEvents", "DepartmentTasks", "DepartmentTaskCategories", "ChecklistReviewActions", "ChecklistReviews", "ChecklistReviewPolicies",
 			"ShiftLogLinks", "ShiftLogAnchors",
+			"WorkforcePayrollExportBatches", "WorkforcePayrollExportProfiles", "WorkforceAccrualEntries", "WorkforceAccrualRules", "WorkforceAccrualBanks", "WorkforceTimePunches", "WorkforceTimecardEvents", "WorkforceTimeEntries", "WorkforceTimecards", "WorkforcePayMembers", "WorkforcePayRuleSets", "WorkforcePayCalendars", "WorkforcePayCodes",
 			"FireImpairmentNotifications", "FireImpairmentIntervals", "FireImpairmentSystems", "FireImpairments", "FireWatchEvents", "FireWatchRounds",
 			"FireWatchCheckpoints", "FireWatchWatchers", "FireWatches", "FireWatchTypes", "ReadinessLabels",
 			"AssetServiceEvents", "AssetRequirementStates", "AssetRouteRuns", "AssetServiceRequirements", "AssetClasses",
@@ -52,7 +53,8 @@ namespace Resgrid.Repositories.DataRepository
 			"ProtocolAiSuggestions", "DispatchCaseReviews", "ProtocolPublicLinks", "ContentAttributions", "ProtocolSearchMisses",
 			"ExchangeRatings", "ExchangeComments", "ExchangeImports", "ExchangeListings", "ProtocolFlashcards", "CallProtocolStepNotes",
 			"PublicConditionChanges", "PublicConditionNotices", "PublicConditionLocations", "PublicConditionBoards", "MarineConditionSources",
-			"PeopleCountReadings", "PeopleCountHours", "PeopleCountAreas"
+			"PeopleCountReadings", "PeopleCountHours", "PeopleCountAreas", "ShiftDutyStaffingChanges",
+			"TimeOffSlotClaims", "TimeOffRequestFiles", "TimeOffDecisions", "TimeOffRequests", "TimeOffBlackouts", "TimeOffPolicies", "TimeOffTypes"
 		};
 
 		public static async Task DeleteWithinTransactionAsync(DbConnection connection, DbTransaction transaction, int departmentId, DatabaseTypes type, CancellationToken ct = default)
@@ -135,6 +137,10 @@ namespace Resgrid.Repositories.DataRepository
 			await Delete("MarineConditionSources");
 			// People Counts areas, readings and hourly rows (M0437); no foreign keys
 			await Delete("PeopleCountReadings", "PeopleCountHours", "PeopleCountAreas");
+			// Shift-driven staffing's duty windows (shifts plan §13, M0440); no foreign keys
+			await Delete("ShiftDutyStaffingChanges");
+			// Shifts SM4 time off (M0442): claims, files and decisions before their requests, blackouts before their policies; no keys.
+			await Delete("TimeOffSlotClaims", "TimeOffRequestFiles", "TimeOffDecisions", "TimeOffRequests", "TimeOffBlackouts", "TimeOffPolicies", "TimeOffTypes");
 
 			// Intake channels and their message audit, voice intake sessions, AI destination advice and review requests, dedicated
 			// numbers and their billing accounts (M0323); no foreign keys. The department deletion flow reads the numbers still held at the
@@ -211,6 +217,10 @@ namespace Resgrid.Repositories.DataRepository
 			await Delete("ChecklistReviewActions", "ChecklistReviews", "ChecklistReviewPolicies");
 			// Workforce Pro SM12 shift logs (M0430): the record links, then the anchors; the log records are RMS rows, purged by the RMS cleanup
 			await Delete("ShiftLogLinks", "ShiftLogAnchors");
+			// Workforce Pro SM7 time and pay (M0443): export batches and profiles, the accrual ledger, rules and banks, punches, the timecard
+			// timeline, entries and cards, then member pay setup, rule sets, calendars and pay codes; no foreign keys. Member pay rates are
+			// EmployeeCompensationProfiles rows (member scope), purged with the Business Ops compensation tables
+			await Delete("WorkforcePayrollExportBatches", "WorkforcePayrollExportProfiles", "WorkforceAccrualEntries", "WorkforceAccrualRules", "WorkforceAccrualBanks", "WorkforceTimePunches", "WorkforceTimecardEvents", "WorkforceTimeEntries", "WorkforceTimecards", "WorkforcePayMembers", "WorkforcePayRuleSets", "WorkforcePayCalendars", "WorkforcePayCodes");
 
 			// Industrial ERT fire protection (M0424, M0425) and scan labels (M0426); no foreign keys
 			await Delete("FireImpairmentNotifications", "FireImpairmentIntervals", "FireImpairmentSystems", "FireImpairments");

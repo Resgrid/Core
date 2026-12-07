@@ -4329,4 +4329,25 @@
   <data name="Rec.TemplatesOtherRegions" xml:space="preserve">
     <value>Show {0} templates for other regions (this department: {1})</value>
   </data>
+  <data name="LeaveOffDutyLabel" xml:space="preserve">
+    <value>Off duty</value>
+  </data>
+  <data name="LeaveOffDutyHelp" xml:space="preserve">
+    <value>Takes the member off shift rosters and staffing automation while the leave runs. Leave it unticked for light duty, when the member still works.</value>
+  </data>
+  <data name="LeaveDutyColumn" xml:space="preserve">
+    <value>Shifts</value>
+  </data>
+  <data name="LeaveOffDutyYes" xml:space="preserve">
+    <value>Off duty</value>
+  </data>
+  <data name="LeaveOffDutyNo" xml:space="preserve">
+    <value>Still works</value>
+  </data>
+  <data name="LeaveSourceTimeOff" xml:space="preserve">
+    <value>Time off</value>
+  </data>
+  <data name="LeaveFromTimeOffNote" xml:space="preserve">
+    <value>From Shifts time off; change it there</value>
+  </data>
 </root>

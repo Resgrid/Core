@@ -44,6 +44,8 @@ namespace Resgrid.Tests.Web.Services
 		private Mock<IWeatherAlertService> _weather;
 		private Mock<IDepartmentSettingsService> _departmentSettings;
 		private Mock<IUserDefinedFieldsService> _customFields;
+		private Mock<IProtocolsService> _protocols;
+		private Mock<IContactsService> _contacts;
 		private List<IdentityUser> _users;
 		private MockInboundEmailReceiptsRepository _receipts;
 		private List<Call> _saved;
@@ -95,6 +97,8 @@ namespace Resgrid.Tests.Web.Services
 			_weather = new Mock<IWeatherAlertService>();
 			_departmentSettings = new Mock<IDepartmentSettingsService>();
 			_customFields = new Mock<IUserDefinedFieldsService>();
+			_protocols = new Mock<IProtocolsService>();
+			_contacts = new Mock<IContactsService>();
 			_users = new List<IdentityUser> { new IdentityUser { Id = "responder-1" } };
 			_activity = new Activity(nameof(CallsControllerSaveCallIdempotencyTests)).Start();
 		}
@@ -147,11 +151,11 @@ namespace Resgrid.Tests.Web.Services
 				.ReturnsAsync(new ProtectedWriteResult { Success = true });
 
 			return new CallsController(_callsService.Object, departments.Object, profiles.Object, Mock.Of<IGeoLocationProvider>(), authorization.Object,
-				_queue.Object, Mock.Of<IUsersService>(), units.Object, Mock.Of<IActionLogsService>(), groups.Object, roles.Object, Mock.Of<IProtocolsService>(),
+				_queue.Object, Mock.Of<IUsersService>(), units.Object, Mock.Of<IActionLogsService>(), groups.Object, roles.Object, _protocols.Object,
 				_events.Object, Mock.Of<ICustomStateService>(), _departmentSettings.Object, Mock.Of<IShiftsService>(), Mock.Of<IMappingService>(),
 				_customFields.Object, Mock.Of<ICommunicationService>(), _weather.Object, Mock.Of<ICallDispatchStatusService>(),
 				Mock.Of<IDispatchRecommendationService>(), Mock.Of<IFeatureToggleService>(), Mock.Of<IDepartmentDataProtectionService>(),
-				Mock.Of<IProtectedReadService>(), protectedWrite.Object, Mock.Of<IContactsService>(), Mock.Of<IDispatchScopeService>(),
+				Mock.Of<IProtectedReadService>(), protectedWrite.Object, _contacts.Object, Mock.Of<IDispatchScopeService>(),
 				Mock.Of<ICallLocationHistoryService>(), Mock.Of<IPendingCallsService>(), Mock.Of<ICallClosureService>(),
 				new InboundEmailReceiptsService(_receipts, TimeProvider.System), Mock.Of<ICallResourceReleaseService>(), Mock.Of<ICallBroadcastOutboxService>(), Mock.Of<ICallRoutesService>(), Mock.Of<IRouteService>())
 			{
@@ -599,7 +603,7 @@ namespace Resgrid.Tests.Web.Services
 
 			var details = response.Result.Should().BeOfType<ObjectResult>().Subject.Value.Should().BeOfType<ProblemDetails>().Subject;
 			details.Extensions["callId"].Should().Be(700);
-			details.Detail.Should().Contain("Do not send this request again").And.NotContain("Idempotency-Key to finish it");
+			details.Detail.Should().Contain("Do not send this request again").And.NotContain("with the same Idempotency-Key");
 		}
 
 		[Test]
@@ -641,8 +645,112 @@ namespace Resgrid.Tests.Web.Services
 			var retry = await Controller("msg-1@cad.example").SaveCall(input, CancellationToken.None);
 
 			Id(retry).Should().Be("701");
+			stored.Should().NotBeNull("the first attempt's call row was written");
 			stored.References.Should().ContainSingle().Which.TargetCallId.Should().Be(700);
 			_saved.Should().HaveCount(2, "the retry finished the second call instead of adding a third");
+		}
+
+		[Test]
+		public async Task A_resume_after_a_failed_dispatch_row_adds_the_protocols_and_contact_links_back()
+		{
+			// PR #598 round 4 (N4): the save's cascade writes protocols and contact links after the dispatch rows, so the failure that
+			// left a dispatch row out left them out too; the resume adds them back, and loads the protocols for the protected re-save.
+			_protocols.Setup(x => x.PrepareCallProtocolsAsync(It.IsAny<int>(), It.IsAny<Call>(), It.IsAny<IEnumerable<ProtocolAttachRequest>>(), It.IsAny<string>(),
+					It.IsAny<IEnumerable<CallProtocol>>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(() => new ProtocolAttachResult { Attached = new List<CallProtocol> { new CallProtocol { DispatchProtocolId = 31, Data = "31-A" } } });
+			_contacts.Setup(x => x.GetContactByIdAsync("contact-1")).ReturnsAsync(new Contact { ContactId = "contact-1", DepartmentId = DepartmentId });
+			var failChildRows = true;
+			Call stored = null;
+			_callsService.Setup(x => x.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((Call call, CancellationToken _) =>
+				{
+					if (call.CallId <= 0)
+					{
+						call.CallId = 700 + _saved.Count;
+						if (failChildRows)
+						{
+							failChildRows = false;
+							stored = new Call
+							{
+								CallId = call.CallId, DepartmentId = call.DepartmentId, State = call.State,
+								Dispatches = call.Dispatches.ToList(), GroupDispatches = new List<CallDispatchGroup>(),
+								RoleDispatches = new List<CallDispatchRole>(), UnitDispatches = new List<CallDispatchUnit>(),
+								Protocols = new List<CallProtocol>(), Contacts = new List<CallContact>()
+							};
+							_saved.Add(stored);
+							throw new TimeoutException("A child row could not be written.");
+						}
+
+						_saved.Add(call);
+					}
+
+					return call;
+				});
+
+			var input = Input();
+			input.ContactId = "contact-1";
+			input.ProtocolIds = new List<int> { 31 };
+			await Controller("msg-1@cad.example").Awaiting(c => c.SaveCall(input, CancellationToken.None)).Should().ThrowAsync<TimeoutException>();
+
+			var retry = await Controller("msg-1@cad.example").SaveCall(input, CancellationToken.None);
+
+			Id(retry).Should().Be("700");
+			stored.Should().NotBeNull();
+			stored.Protocols.Should().ContainSingle().Which.DispatchProtocolId.Should().Be(31);
+			var contact = stored.Contacts.Should().ContainSingle().Which;
+			contact.ContactId.Should().Be("contact-1");
+			contact.CallContactType.Should().Be(0);
+			_callsService.Verify(x => x.PopulateCallData(stored, true, false, false, true, true, true, true, false, true, It.IsAny<bool>()), Times.Once,
+				"the resume loads the protocols and contact links it matches against");
+			_saved.Should().ContainSingle("the retry finished the call instead of adding another");
+		}
+
+		[Test]
+		public async Task A_resume_keeps_the_protocols_and_contact_links_the_call_already_has()
+		{
+			_protocols.Setup(x => x.PrepareCallProtocolsAsync(It.IsAny<int>(), It.IsAny<Call>(), It.IsAny<IEnumerable<ProtocolAttachRequest>>(), It.IsAny<string>(),
+					It.IsAny<IEnumerable<CallProtocol>>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(() => new ProtocolAttachResult { Attached = new List<CallProtocol> { new CallProtocol { DispatchProtocolId = 31, Data = "31-A" } } });
+			_contacts.Setup(x => x.GetContactByIdAsync("contact-1")).ReturnsAsync(new Contact { ContactId = "contact-1", DepartmentId = DepartmentId });
+			var failChildRows = true;
+			Call stored = null;
+			_callsService.Setup(x => x.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((Call call, CancellationToken _) =>
+				{
+					if (call.CallId <= 0)
+					{
+						call.CallId = 700 + _saved.Count;
+						if (failChildRows)
+						{
+							// Everything but the unit dispatch row was written; a dispatcher has since removed the protocol.
+							failChildRows = false;
+							stored = new Call
+							{
+								CallId = call.CallId, DepartmentId = call.DepartmentId, State = call.State,
+								Dispatches = call.Dispatches.ToList(), GroupDispatches = new List<CallDispatchGroup>(),
+								RoleDispatches = new List<CallDispatchRole>(), UnitDispatches = new List<CallDispatchUnit>(),
+								Protocols = new List<CallProtocol> { new CallProtocol { CallProtocolId = 5, DispatchProtocolId = 31, RemovedOn = DateTime.UtcNow } },
+								Contacts = new List<CallContact> { new CallContact { CallContactId = "cc-1", ContactId = "CONTACT-1", CallContactType = 0 } }
+							};
+							_saved.Add(stored);
+							throw new TimeoutException("A child row could not be written.");
+						}
+
+						_saved.Add(call);
+					}
+
+					return call;
+				});
+
+			var input = Input();
+			input.ContactId = "contact-1";
+			input.ProtocolIds = new List<int> { 31 };
+			await Controller("msg-1@cad.example").Awaiting(c => c.SaveCall(input, CancellationToken.None)).Should().ThrowAsync<TimeoutException>();
+
+			await Controller("msg-1@cad.example").SaveCall(input, CancellationToken.None);
+
+			stored.Protocols.Should().ContainSingle("a removed protocol stays removed").Which.CallProtocolId.Should().Be(5);
+			stored.Contacts.Should().ContainSingle().Which.CallContactId.Should().Be("cc-1");
 		}
 	}
 }

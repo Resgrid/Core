@@ -1149,4 +1149,28 @@
   <data name="ShiftErrorRoleRequired" xml:space="preserve">
     <value>You need one of the roles this group asks for to sign up.</value>
   </data>
+  <data name="ShiftDaysLoading" xml:space="preserve">
+    <value>Loading the shift's days...</value>
+  </data>
+  <data name="ShiftDaysLoadFailed" xml:space="preserve">
+    <value>The shift's days could not be loaded. Reload the page before saving.</value>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirm" xml:space="preserve">
+    <value>No days are selected. Remove every upcoming day from this shift?</value>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirmRequired" xml:space="preserve">
+    <value>No days were selected. To remove every upcoming day from this shift, confirm when asked.</value>
+  </data>
+  <data name="ShiftDaysStartedKept" xml:space="preserve">
+    <value>{0} day(s) that had already started were kept. Started days cannot be removed here.</value>
+  </data>
+  <data name="OnLeaveBadge" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="OnLeaveBadgeTitle" xml:space="preserve">
+    <value>On approved time off or leave</value>
+  </data>
+  <data name="MyStatusOnLeave" xml:space="preserve">
+    <value>You are on approved time off for this shift day.</value>
+  </data>
 </root>

@@ -176,12 +176,25 @@ namespace Resgrid.Services
 					await chatChannelService.SetCommandChannelsArchivedAsync(incidentCommandId, true);
 
 					// The ensure can also have created the call-wide channel, which carries no command id, so the archive above misses
-					// it. When the call was closed after the command (its close archived only the rows that existed then), archive the
-					// call's channels too; the write checks the call again itself, so a call reopened since keeps them. Only once the
-					// command is closed: an active command's channels stay live even on a closed call.
-					var call = await scope.Resolve<ICallsService>().GetCallByIdAsync(command.CallId);
-					if (call != null && IsCallOver(call))
-						await chatChannelService.SetIncidentChannelsArchivedAsync(command.CallId, true);
+					// it. When the call was closed after the command (its close archived only the rows that existed then), archive that
+					// channel too; the write checks the call again itself, so a call reopened since keeps it. Only the channels with no
+					// command: this handler can run late, after a later command on the same call made its own channels, and those stay
+					// live. Only once this command is closed: an active command's channels stay live even on a closed call. The read is
+					// only a shortcut (as in OnCallClosedAsync): when it fails the archive is still attempted rather than dropped.
+					Call call = null;
+					var callRead = false;
+					try
+					{
+						call = await scope.Resolve<ICallsService>().GetCallByIdAsync(command.CallId);
+						callRead = true;
+					}
+					catch (Exception ex)
+					{
+						Logging.LogException(ex, $"Chat provisioning could not read call {command.CallId} after its command {incidentCommandId} closed; archiving its call-wide channel if the call is over.");
+					}
+
+					if (!callRead || call == null || IsCallOver(call))
+						await chatChannelService.ArchiveCallWideChannelsAsync(command.CallId);
 				}
 			});
 		}

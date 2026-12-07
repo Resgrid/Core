@@ -15,6 +15,10 @@
 <div class="wrapper wrapper-content rgw-page">
     @await Html.PartialAsync("_WorkforceMessage", (Resgrid.Web.Areas.User.Models.Workforce.WorkforcePageView)Model)
     <div class="alert alert-info"><i class="fa fa-lock"></i> @localizer["HelpCompensation"]</div>
+    @if (Model.RatesFromWorkforcePro)
+    {
+        <div class="alert alert-info" id="compensation-workforce-pro"><i class="fa fa-clock-o" aria-hidden="true"></i> @localizer["RatesManagedInWorkforcePro"] <a asp-controller="TimePay" asp-action="Members" asp-route-area="User">@localizer["ScopeMember"]</a></div>
+    }
     @if (!string.IsNullOrWhiteSpace(Model.EmploymentId))
     {
         <div class="row">

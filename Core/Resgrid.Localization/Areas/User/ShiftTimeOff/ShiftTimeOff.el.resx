@@ -1,0 +1,1517 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionsHeader" xml:space="preserve">
+    <value>Ενέργειες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddBlackoutButton" xml:space="preserve">
+    <value>Προσθήκη αποκλεισμού</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowPartialLabel" xml:space="preserve">
+    <value>Μπορεί να ληφθεί για μέρος της ημέρας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalChainsLink" xml:space="preserve">
+    <value>Διαχείριση αλυσίδων έγκρισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsEmpty" xml:space="preserve">
+    <value>Τίποτα δεν περιμένει την απόφασή σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsQueueHeader" xml:space="preserve">
+    <value>Αναμένουν απόφαση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsSubtitle" xml:space="preserve">
+    <value>Αιτήματα άδειας που περιμένουν να τα εγκρίνετε ή να τα απορρίψετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsTitle" xml:space="preserve">
+    <value>Εγκρίσεις αδειών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveButton" xml:space="preserve">
+    <value>Έγκριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverDepartmentAdmins" xml:space="preserve">
+    <value>Διαχειριστές τμήματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverGroupAdmins" xml:space="preserve">
+    <value>Διαχειριστές ομάδας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesHelp" xml:space="preserve">
+    <value>Μέλη με αυτούς τους ρόλους μπορούν επίσης να εγκρίνουν. Αφήστε κενό μόνο για διαχειριστές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesLabel" xml:space="preserve">
+    <value>Ρόλοι εγκρινόντων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproversChain" xml:space="preserve">
+    <value>Η αλυσίδα έγκρισης του τμήματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchiveButton" xml:space="preserve">
+    <value>Αρχειοθέτηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchiveConfirm" xml:space="preserve">
+    <value>Αρχειοθέτηση αυτού του τύπου; Τα μέλη δεν θα μπορούν πλέον να τον ζητούν· οι υπάρχουσες άδειες τον διατηρούν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchivedBadge" xml:space="preserve">
+    <value>Αρχειοθετημένος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachButton" xml:space="preserve">
+    <value>Επισύναψη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachFailedAfterSubmit" xml:space="preserve">
+    <value>Το αίτημα στάλθηκε, αλλά το έγγραφο δεν επισυνάφθηκε: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackButton" xml:space="preserve">
+    <value>Πίσω</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutDeleted" xml:space="preserve">
+    <value>Ο αποκλεισμός αφαιρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutLabelLabel" xml:space="preserve">
+    <value>Ετικέτα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutLabelPlaceholder" xml:space="preserve">
+    <value>π.χ. εβδομάδα πανηγυριού</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutSaved" xml:space="preserve">
+    <value>Ο αποκλεισμός προστέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutsHeader" xml:space="preserve">
+    <value>Αποκλεισμένες ημερομηνίες: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutsIntro" xml:space="preserve">
+    <value>Με αυτή την πολιτική, τα μέλη δεν μπορούν να ζητήσουν άδεια αυτές τις ημερομηνίες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuiltInPolicyNote" xml:space="preserve">
+    <value>Δεν έχει οριστεί ακόμη πολιτική, οπότε ισχύει η προεπιλογή: εγκρίνουν οι διαχειριστές ομάδας και τμήματος, τα αναπάντητα αιτήματα κλιμακώνονται μετά από 48 ώρες και τα μέλη μπορούν να ακυρώσουν έως 24 ώρες πριν. Δεν υπάρχουν άλλα όρια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Ακύρωση άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelConfirm" xml:space="preserve">
+    <value>Ακύρωση αυτής της εγκεκριμένης άδειας; Το πρόγραμμα και η διαθεσιμότητα επανέρχονται στο κανονικό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelFormButton" xml:space="preserve">
+    <value>Ακύρωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Η άδεια ακυρώθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelNoteLabel" xml:space="preserve">
+    <value>Σημείωση (προαιρετική)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Bereavement" xml:space="preserve">
+    <value>Πένθος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Comp" xml:space="preserve">
+    <value>Ρεπό αντιστάθμισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.FamilyMedical" xml:space="preserve">
+    <value>Οικογενειακή ή ιατρική άδεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Holiday" xml:space="preserve">
+    <value>Αργία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.InjuryOnDuty" xml:space="preserve">
+    <value>Τραυματισμός εν ώρα υπηρεσίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Military" xml:space="preserve">
+    <value>Στρατιωτική άδεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Other" xml:space="preserve">
+    <value>Άλλο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Personal" xml:space="preserve">
+    <value>Προσωπική</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.ReliefKelly" xml:space="preserve">
+    <value>Ημέρα αναπλήρωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Sick" xml:space="preserve">
+    <value>Ασθένεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Training" xml:space="preserve">
+    <value>Εκπαίδευση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Union" xml:space="preserve">
+    <value>Συνδικαλιστική δραστηριότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Vacation" xml:space="preserve">
+    <value>Κανονική άδεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryHelp" xml:space="preserve">
+    <value>Χρησιμοποιείται για αναφορές. Η αλλαγή της δεν αλλάζει τους κανόνες παρακάτω.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryLabel" xml:space="preserve">
+    <value>Κατηγορία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryNewHelp" xml:space="preserve">
+    <value>Η επιλογή κατηγορίας συμπληρώνει τους συνήθεις κανόνες της· μπορείτε να τους αλλάξετε πριν την αποθήκευση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainRoutedNote" xml:space="preserve">
+    <value>Αυτό το αίτημα περνά από την αλυσίδα έγκρισης του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Προαιρετικός σύντομος κωδικός για προγράμματα και εξαγωγές, π.χ. ΑΔ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Κωδικός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>Ενέργειες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColApproval" xml:space="preserve">
+    <value>Έγκριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColApprovers" xml:space="preserve">
+    <value>Εγκρίνοντες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColBlackouts" xml:space="preserve">
+    <value>Αποκλεισμοί</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColCategory" xml:space="preserve">
+    <value>Κατηγορία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColDates" xml:space="preserve">
+    <value>Ημερομηνίες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColDecide" xml:space="preserve">
+    <value>Απόφαση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColHours" xml:space="preserve">
+    <value>Ώρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColLabel" xml:space="preserve">
+    <value>Ετικέτα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColLimits" xml:space="preserve">
+    <value>Όρια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColMember" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColMode" xml:space="preserve">
+    <value>Τρόπος έγκρισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColName" xml:space="preserve">
+    <value>Όνομα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColNote" xml:space="preserve">
+    <value>Σημείωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorHelp" xml:space="preserve">
+    <value>Εμφανίζεται σε ημερολόγια και λίστες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorLabel" xml:space="preserve">
+    <value>Χρώμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColRules" xml:space="preserve">
+    <value>Κανόνες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColScope" xml:space="preserve">
+    <value>Ισχύει για</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColStaffing" xml:space="preserve">
+    <value>Διαθεσιμότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColState" xml:space="preserve">
+    <value>Κατάσταση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColSubmitted" xml:space="preserve">
+    <value>Υποβλήθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColType" xml:space="preserve">
+    <value>Τύπος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColWhat" xml:space="preserve">
+    <value>Τι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>Πότε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColWho" xml:space="preserve">
+    <value>Ποιος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountsAsHoursLabel" xml:space="preserve">
+    <value>Μετρά ως ώρες εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateLabel" xml:space="preserve">
+    <value>Ημερομηνία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateRange" xml:space="preserve">
+    <value>{0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DatesLabel" xml:space="preserve">
+    <value>Ημερομηνίες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysValue" xml:space="preserve">
+    <value>{0} ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecidedApproved" xml:space="preserve">
+    <value>Το αίτημα εγκρίθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecidedDenied" xml:space="preserve">
+    <value>Το αίτημα απορρίφθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecidedOnLabel" xml:space="preserve">
+    <value>Αποφασίστηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecisionNoteLabel" xml:space="preserve">
+    <value>Σημείωση απόφασης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteBlackoutConfirm" xml:space="preserve">
+    <value>Αφαίρεση αυτών των αποκλεισμένων ημερομηνιών;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteButton" xml:space="preserve">
+    <value>Διαγραφή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteDocumentConfirm" xml:space="preserve">
+    <value>Διαγραφή αυτού του εγγράφου; Δεν μπορεί να αναιρεθεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletePolicyConfirm" xml:space="preserve">
+    <value>Διαγραφή αυτής της πολιτικής; Θα ισχύσει η επόμενη, γενικότερη πολιτική.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DenyButton" xml:space="preserve">
+    <value>Απόρριψη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentDefault" xml:space="preserve">
+    <value>Όλο το τμήμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailSummaryHeader" xml:space="preserve">
+    <value>Αίτημα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailTitle" xml:space="preserve">
+    <value>Αίτημα άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentAttached" xml:space="preserve">
+    <value>Το έγγραφο επισυνάφθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentDeleted" xml:space="preserve">
+    <value>Το έγγραφο διαγράφηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentFallbackName" xml:space="preserve">
+    <value>Έγγραφο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentHeader" xml:space="preserve">
+    <value>Δικαιολογητικό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentHelp" xml:space="preserve">
+    <value>Έως {0} MB. Μόνο το μέλος και οι εγκρίνοντες μπορούν να το δουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentLabel" xml:space="preserve">
+    <value>Έγγραφο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentRequiredNote" xml:space="preserve">
+    <value>Αυτός ο τύπος απαιτεί δικαιολογητικό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentsHeader" xml:space="preserve">
+    <value>Έγγραφα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditButton" xml:space="preserve">
+    <value>Επεξεργασία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPolicyHeader" xml:space="preserve">
+    <value>Επεξεργασία πολιτικής: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditTypeHeader" xml:space="preserve">
+    <value>Επεξεργασία τύπου άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndDateHelp" xml:space="preserve">
+    <value>Η τελευταία ημέρα άδειας. Αφήστε την ίδια με την πρώτη για μία ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndDateLabel" xml:space="preserve">
+    <value>Τελευταία ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndEarlyButton" xml:space="preserve">
+    <value>Πρόωρη λήξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndEarlyConfirm" xml:space="preserve">
+    <value>Λήξη αυτής της άδειας σήμερα; Οι υπόλοιπες ημέρες επιστρέφουν στο πρόγραμμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndEarlyHelp" xml:space="preserve">
+    <value>Για όποιον επιστρέφει πριν λήξει η άδειά του.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndedEarly" xml:space="preserve">
+    <value>Η άδεια έληξε πρόωρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutLabel" xml:space="preserve">
+    <value>Η ετικέτα μπορεί να έχει έως {0} χαρακτήρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutLength" xml:space="preserve">
+    <value>Ένας αποκλεισμός μπορεί να καλύπτει έως {0} ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutNotFound" xml:space="preserve">
+    <value>Αυτός ο αποκλεισμός δεν υπάρχει πλέον.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutSave" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η αποθήκευση του αποκλεισμού. Ελέγξτε τις ημερομηνίες και δοκιμάστε ξανά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDates" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρες ημερομηνίες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDatesOrder" xml:space="preserve">
+    <value>Η τελευταία ημέρα δεν μπορεί να είναι πριν από την πρώτη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDocumentDelete" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η διαγραφή του εγγράφου.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFileMissing" xml:space="preserve">
+    <value>Επιλέξτε ένα αρχείο για επισύναψη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFileTooLarge" xml:space="preserve">
+    <value>Το αρχείο είναι πολύ μεγάλο. Το όριο είναι {0} MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Κάτι πήγε στραβά. Δοκιμάστε ξανά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorHoursNumber" xml:space="preserve">
+    <value>{0}: εισαγάγετε αριθμό ωρών από 0 έως {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoteLength" xml:space="preserve">
+    <value>Η σημείωση μπορεί να έχει έως {0} χαρακτήρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoticeHours" xml:space="preserve">
+    <value>Η προειδοποίηση πρέπει να είναι ακέραιος αριθμός ωρών από 0 έως {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPartialOrder" xml:space="preserve">
+    <value>Η ώρα λήξης πρέπει να είναι μετά την ώρα έναρξης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPartialTimes" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρη ώρα έναρξης και λήξης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyMode" xml:space="preserve">
+    <value>Επιλέξτε τρόπο έγκρισης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyNotFound" xml:space="preserve">
+    <value>Αυτή η πολιτική δεν υπάρχει πλέον.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyRoles" xml:space="preserve">
+    <value>Ένας από τους ρόλους εγκρινόντων δεν υπάρχει πλέον.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyScope" xml:space="preserve">
+    <value>Επιλέξτε μια ομάδα ή όλο το τμήμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyScopeTaken" xml:space="preserve">
+    <value>Αυτή η ομάδα έχει ήδη πολιτική. Επεξεργαστείτε την.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRangeOrder" xml:space="preserve">
+    <value>Η ημερομηνία λήξης δεν μπορεί να είναι πριν από την ημερομηνία έναρξης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRangeTooLong" xml:space="preserve">
+    <value>Εμφανίστε έως {0} ημέρες τη φορά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorReasonLength" xml:space="preserve">
+    <value>Η αιτιολογία μπορεί να έχει έως {0} χαρακτήρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSortOrder" xml:space="preserve">
+    <value>Η σειρά ταξινόμησης πρέπει να είναι ακέραιος από 0 έως 9999.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorStaffing" xml:space="preserve">
+    <value>Επιλέξτε επίπεδο διαθεσιμότητας από τη λίστα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeCategory" xml:space="preserve">
+    <value>Επιλέξτε κατηγορία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeCodeLength" xml:space="preserve">
+    <value>Ο κωδικός μπορεί να έχει έως {0} χαρακτήρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeColor" xml:space="preserve">
+    <value>Επιλέξτε χρώμα όπως #2e86de.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeName" xml:space="preserve">
+    <value>Εισαγάγετε όνομα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeNameLength" xml:space="preserve">
+    <value>Το όνομα μπορεί να έχει έως {0} χαρακτήρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeNotFound" xml:space="preserve">
+    <value>Αυτός ο τύπος άδειας δεν υπάρχει πλέον.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWholeNumber" xml:space="preserve">
+    <value>{0}: εισαγάγετε ακέραιο αριθμό από {1} έως {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalatedBadge" xml:space="preserve">
+    <value>Κλιμακώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptHelp" xml:space="preserve">
+    <value>Για άδειες που δεν μπορούν να προγραμματιστούν, όπως ασθένεια ή τραυματισμός εν ώρα υπηρεσίας: η προειδοποίηση, οι αποκλεισμοί, τα όρια εκ των προτέρων και οι θέσεις ανά ημέρα δεν ισχύουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptLabel" xml:space="preserve">
+    <value>Εξαιρείται από τα όρια της πολιτικής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileSizeKb" xml:space="preserve">
+    <value>{0} KB</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagDocument" xml:space="preserve">
+    <value>Δικαιολογητικό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagExempt" xml:space="preserve">
+    <value>Χωρίς όρια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagHoursWorked" xml:space="preserve">
+    <value>Ώρες εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagPaid" xml:space="preserve">
+    <value>Με αποδοχές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagPartial" xml:space="preserve">
+    <value>Μέρος ημέρας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagPausesTraining" xml:space="preserve">
+    <value>Παύει την εκπαίδευση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagReason" xml:space="preserve">
+    <value>Αιτιολογία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromDateLabel" xml:space="preserve">
+    <value>Από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromTimeLabel" xml:space="preserve">
+    <value>Από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FullDatesLabel" xml:space="preserve">
+    <value>Ήδη πλήρεις:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupAdminsApproveLabel" xml:space="preserve">
+    <value>Οι διαχειριστές ομάδας μπορούν να εγκρίνουν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HasDocument" xml:space="preserve">
+    <value>Υπάρχει συνημμένο έγγραφο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>Ιστορικό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursLabel" xml:space="preserve">
+    <value>Ώρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} ώρ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Τα αιτήματα άδειάς σας: όσα έρχονται και των τελευταίων μηνών.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsPaidLabel" xml:space="preserve">
+    <value>Με αποδοχές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LengthLabel" xml:space="preserve">
+    <value>Διάρκεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitAdvance" xml:space="preserve">
+    <value>Έως {0} ημέρες νωρίτερα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitAutoApprove" xml:space="preserve">
+    <value>Εγκρίνει αυτόματα έως {0} ώρ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitEscalate" xml:space="preserve">
+    <value>Κλιμάκωση μετά από {0} ώρ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitLength" xml:space="preserve">
+    <value>Έως {0} ημέρες ανά αίτημα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitMemberCancel" xml:space="preserve">
+    <value>Τα μέλη μπορούν να ακυρώσουν έως {0} ώρ. πριν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitPerDay" xml:space="preserve">
+    <value>Έως {0} απόντες ανά ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitPerShiftDay" xml:space="preserve">
+    <value>Έως {0} απόντες ανά ημέρα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberCancelRule" xml:space="preserve">
+    <value>Μπορείτε να ακυρώσετε εγκεκριμένη άδεια έως {0} ώρες πριν ξεκινήσει· μετά, ζητήστε το από έναν εγκρίνοντα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberCancelRuleApproverOnly" xml:space="preserve">
+    <value>Μόνο ένας εγκρίνων μπορεί να ακυρώσει εγκεκριμένη άδεια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberHelp" xml:space="preserve">
+    <value>Επιλέξτε άλλο άτομο για να καταχωρίσετε άδεια για αυτό· εγκρίνεται αμέσως.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberYourself" xml:space="preserve">
+    <value>Εγώ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Άδειες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.ApprovalChain" xml:space="preserve">
+    <value>Αλυσίδα έγκρισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Supervisors" xml:space="preserve">
+    <value>Προϊστάμενοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeHelp" xml:space="preserve">
+    <value>Προϊστάμενοι: αποφασίζουν οι διαχειριστές και οι παρακάτω ρόλοι. Αλυσίδα έγκρισης: αποφασίζει η αλυσίδα έγκρισης του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeLabel" xml:space="preserve">
+    <value>Τρόπος έγκρισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Άδειες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameLabel" xml:space="preserve">
+    <value>Όνομα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDepartmentPolicyButton" xml:space="preserve">
+    <value>Ρύθμιση πολιτικής τμήματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewGroupPolicyButton" xml:space="preserve">
+    <value>Προσθήκη πολιτικής ομάδας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPolicyHeader" xml:space="preserve">
+    <value>Νέα πολιτική</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewStep1" xml:space="preserve">
+    <value>Τι άδεια χρειάζεστε;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewSubtitle" xml:space="preserve">
+    <value>Επιλέξτε τύπο και ημερομηνίες και ελέγξτε πριν την αποστολή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTitle" xml:space="preserve">
+    <value>Αίτηση άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTypeButton" xml:space="preserve">
+    <value>Προσθήκη τύπου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTypeHeader" xml:space="preserve">
+    <value>Νέος τύπος άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBlackouts" xml:space="preserve">
+    <value>Δεν υπάρχουν αποκλεισμένες ημερομηνίες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDocuments" xml:space="preserve">
+    <value>Δεν υπάρχουν συνημμένα έγγραφα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Δεν υπάρχει ακόμη ιστορικό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoNoticeShort" xml:space="preserve">
+    <value>Χωρίς προειδοποίηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPast" xml:space="preserve">
+    <value>Τίποτα σε αυτή την περίοδο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRoles" xml:space="preserve">
+    <value>Το τμήμα δεν έχει ακόμη ρόλους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoScopeLeft" xml:space="preserve">
+    <value>Κάθε ομάδα έχει ήδη πολιτική.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftDays" xml:space="preserve">
+    <value>Καμία προγραμματισμένη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotePlaceholder" xml:space="preserve">
+    <value>Σημείωση (προαιρετική)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotePrivateHelp" xml:space="preserve">
+    <value>Οι σημειώσεις είναι ιδιωτικές: μόνο το μέλος και οι εγκρίνοντες μπορούν να τις δουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeHelp" xml:space="preserve">
+    <value>Πόσες ώρες νωρίτερα πρέπει να υποβάλουν αίτημα τα μέλη. Με 0, η άδεια μπορεί επίσης να καταχωριστεί έως {0} ημέρες μετά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeLabel" xml:space="preserve">
+    <value>Προειδοποίηση (ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeShort" xml:space="preserve">
+    <value>Προειδοποίηση {0} ώρ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTypes" xml:space="preserve">
+    <value>Δεν έχουν οριστεί ακόμη τύποι άδειας. Ρωτήστε έναν διαχειριστή του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTypesAdmin" xml:space="preserve">
+    <value>Δεν υπάρχουν ενεργοί τύποι άδειας. Προσθέστε ή επαναφέρετε έναν στους Τύπους άδειας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUpcoming" xml:space="preserve">
+    <value>Δεν έχετε επερχόμενες άδειες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffCount" xml:space="preserve">
+    <value>{0} απόντες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffLabel" xml:space="preserve">
+    <value>Εκτός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffSubtitle" xml:space="preserve">
+    <value>Ποιος απουσιάζει, ημέρα με την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffTitle" xml:space="preserve">
+    <value>Απόντες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OneDay" xml:space="preserve">
+    <value>1 ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenApprovalLink" xml:space="preserve">
+    <value>Άνοιγμα έγκρισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenButton" xml:space="preserve">
+    <value>Άνοιγμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Approved" xml:space="preserve">
+    <value>Εγκρίθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.AutoApproved" xml:space="preserve">
+    <value>Εγκρίθηκε αυτόματα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Cancelled" xml:space="preserve">
+    <value>Ακυρώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Denied" xml:space="preserve">
+    <value>Απορρίφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Edited" xml:space="preserve">
+    <value>Έληξε νωρίτερα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Escalated" xml:space="preserve">
+    <value>Κλιμακώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.RecordedBySupervisor" xml:space="preserve">
+    <value>Καταχωρίστηκε από εγκρίνοντα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.SentToChain" xml:space="preserve">
+    <value>Στάλθηκε στην αλυσίδα έγκρισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Submitted" xml:space="preserve">
+    <value>Υποβλήθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Withdrawn" xml:space="preserve">
+    <value>Αποσύρθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainBadge" xml:space="preserve">
+    <value>Εκτός της αλυσίδας σας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainShort" xml:space="preserve">
+    <value>Θα αποφασίζατε εκτός των συνήθων εγκρινόντων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainTitle" xml:space="preserve">
+    <value>Δεν είστε από τους συνήθεις εγκρίνοντες αυτού του αιτήματος, αλλά τα δικαιώματα διαχειριστή σάς επιτρέπουν να αποφασίσετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainWarning" xml:space="preserve">
+    <value>Δεν είστε από τους συνήθεις εγκρίνοντες αυτού του αιτήματος. Η απόφαση εδώ τους παρακάμπτει και καταγράφεται ως ληφθείσα εκτός αλυσίδας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialDates" xml:space="preserve">
+    <value>{0}, {1} – {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialDay" xml:space="preserve">
+    <value>Μέρος ημέρας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialOption" xml:space="preserve">
+    <value>Μέρος ημέρας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PastHeader" xml:space="preserve">
+    <value>Τελευταίες {0} ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PausesTrainingLabel" xml:space="preserve">
+    <value>Παύει τις απαιτήσεις εκπαίδευσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeftLabel" xml:space="preserve">
+    <value>Θέσεις που απομένουν:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeftValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoliciesHeader" xml:space="preserve">
+    <value>Πολιτικές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoliciesSubtitle" xml:space="preserve">
+    <value>Ποιος εγκρίνει άδειες, τα όρια και οι αποκλεισμένες ημερομηνίες, για το τμήμα ή μια ομάδα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoliciesTitle" xml:space="preserve">
+    <value>Πολιτικές αδειών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyAutoApproveHelp" xml:space="preserve">
+    <value>Αιτήματα έως τόσες ώρες εγκρίνονται χωρίς αναμονή. Αφήστε κενό για να ρωτά πάντα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyAutoApproveLabel" xml:space="preserve">
+    <value>Αυτόματη έγκριση έως (ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyDeleted" xml:space="preserve">
+    <value>Η πολιτική διαγράφηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyEscalateHelp" xml:space="preserve">
+    <value>Αν κανείς δεν αποφασίσει μέσα σε τόσες ώρες, ερωτώνται και οι διαχειριστές του τμήματος. Αφήστε κενό για να μην κλιμακώνεται ποτέ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyEscalateLabel" xml:space="preserve">
+    <value>Κλιμάκωση μετά από (ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyLimitsHeader" xml:space="preserve">
+    <value>Όρια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyLimitsIntro" xml:space="preserve">
+    <value>Αφήστε ένα πεδίο κενό για κανένα όριο. Οι τύποι που έχουν εξαίρεση αγνοούν αυτά τα όρια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxAdvanceHelp" xml:space="preserve">
+    <value>Πόσο νωρίτερα μπορούν να υποβάλουν αίτημα τα μέλη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxAdvanceLabel" xml:space="preserve">
+    <value>Αίτηση το πολύ (ημέρες νωρίτερα)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxLengthHelp" xml:space="preserve">
+    <value>Το μεγαλύτερο μεμονωμένο αίτημα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxLengthLabel" xml:space="preserve">
+    <value>Μέγιστο αίτημα (ημέρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerDayHelp" xml:space="preserve">
+    <value>Πόσα άτομα σε αυτό το εύρος μπορούν να απουσιάζουν την ίδια ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerDayLabel" xml:space="preserve">
+    <value>Απόντες ανά ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerShiftDayHelp" xml:space="preserve">
+    <value>Πόσα άτομα προγραμματισμένα την ίδια ημέρα βάρδιας μπορούν να απουσιάζουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerShiftDayLabel" xml:space="preserve">
+    <value>Απόντες ανά ημέρα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMemberCancelHelp" xml:space="preserve">
+    <value>Τα μέλη μπορούν να ακυρώσουν μόνα τους εγκεκριμένη άδεια έως τόσες ώρες πριν ξεκινήσει. Αφήστε κενό ώστε να ακυρώνουν μόνο οι εγκρίνοντες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMemberCancelLabel" xml:space="preserve">
+    <value>Τα μέλη μπορούν να ακυρώσουν έως (ώρες πριν)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicySaved" xml:space="preserve">
+    <value>Η πολιτική αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateTitle" xml:space="preserve">
+    <value>Ιδιωτικό: μόνο το μέλος και οι εγκρίνοντες μπορούν να το δουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RangeHelp" xml:space="preserve">
+    <value>Έως {0} ημέρες τη φορά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonLabel" xml:space="preserve">
+    <value>Αιτιολογία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonPrivateHelp" xml:space="preserve">
+    <value>Ιδιωτικό: μόνο εσείς και οι εγκρίνοντες βλέπετε την αιτιολογία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordButton" xml:space="preserve">
+    <value>Καταχώριση άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordedApproved" xml:space="preserve">
+    <value>Η άδεια καταχωρίστηκε και εγκρίθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordedByLabel" xml:space="preserve">
+    <value>Καταχωρίστηκε από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordingForBadge" xml:space="preserve">
+    <value>Καταχώριση για λογαριασμό του</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.Blackout" xml:space="preserve">
+    <value>Δεν μπορεί να ζητηθεί άδεια σε μία ή περισσότερες από αυτές τις ημερομηνίες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.DocumentRequired" xml:space="preserve">
+    <value>Αυτός ο τύπος απαιτεί δικαιολογητικό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.InvalidRequest" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η επεξεργασία του αιτήματος. Ελέγξτε τα στοιχεία και δοκιμάστε ξανά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotAllowed" xml:space="preserve">
+    <value>Δεν έχετε δικαίωμα να το κάνετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotAMember" xml:space="preserve">
+    <value>Αυτό το άτομο δεν είναι ενεργό μέλος του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotEnoughNotice" xml:space="preserve">
+    <value>Αυτός ο τύπος απαιτεί μεγαλύτερη προειδοποίηση πριν ξεκινήσει η άδεια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotPending" xml:space="preserve">
+    <value>Αυτό το αίτημα έχει ήδη αλλάξει. Φορτώστε ξανά τη σελίδα για να δείτε την κατάστασή του.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.Overlaps" xml:space="preserve">
+    <value>Υπάρχει ήδη άδεια σε ορισμένες από αυτές τις ημερομηνίες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.PartialNotAllowed" xml:space="preserve">
+    <value>Αυτός ο τύπος λαμβάνεται μόνο σε ολόκληρες ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.ProtectedDataUnavailable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η προστασία των ιδιωτικών στοιχείων αυτή τη στιγμή. Δοκιμάστε ξανά σε λίγα λεπτά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.ReasonRequired" xml:space="preserve">
+    <value>Αυτός ο τύπος απαιτεί αιτιολογία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.SelfApproval" xml:space="preserve">
+    <value>Δεν μπορείτε να αποφασίσετε για τη δική σας άδεια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.SlotsFull" xml:space="preserve">
+    <value>Υπερβολικά πολλά άτομα απουσιάζουν ήδη σε μία ή περισσότερες από αυτές τις ημερομηνίες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.SlotsFullOn" xml:space="preserve">
+    <value>Υπερβολικά πολλά άτομα απουσιάζουν ήδη: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TooFarAhead" xml:space="preserve">
+    <value>Αυτές οι ημερομηνίες είναι πιο μακριά από όσο επιτρέπει η πολιτική.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TooLate" xml:space="preserve">
+    <value>Αυτή η άδεια έχει ήδη ξεκινήσει, οπότε δεν μπορεί πλέον να αλλάξει με αυτόν τον τρόπο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TooLong" xml:space="preserve">
+    <value>Υπερβαίνει το επιτρεπτό: το αίτημα έχει πάρα πολλές ημέρες ή το αρχείο είναι πολύ μεγάλο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TypeNotFound" xml:space="preserve">
+    <value>Αυτός ο τύπος άδειας δεν είναι πλέον διαθέσιμος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestButton" xml:space="preserve">
+    <value>Αίτηση άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresApprovalHelp" xml:space="preserve">
+    <value>Όταν είναι απενεργοποιημένο, τα αιτήματα αυτού του τύπου εγκρίνονται μόλις σταλούν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresApprovalLabel" xml:space="preserve">
+    <value>Απαιτεί έγκριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresDocumentLabel" xml:space="preserve">
+    <value>Απαιτεί δικαιολογητικό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresReasonLabel" xml:space="preserve">
+    <value>Απαιτεί αιτιολογία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestoreButton" xml:space="preserve">
+    <value>Επαναφορά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReturnStaffingHelp" xml:space="preserve">
+    <value>Ορίζεται όταν λήγει η άδεια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReturnStaffingLevelLabel" xml:space="preserve">
+    <value>Διαθεσιμότητα στη λήξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewButton" xml:space="preserve">
+    <value>Έλεγχος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewRequestHeader" xml:space="preserve">
+    <value>Το αίτημά σας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewSubtitle" xml:space="preserve">
+    <value>Ελέγξτε τα στοιχεία πριν την αποστολή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewTitle" xml:space="preserve">
+    <value>Έλεγχος αιτήματος άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewWhatHappensHeader" xml:space="preserve">
+    <value>Τι ακολουθεί</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosteredDayFormat" xml:space="preserve">
+    <value>{0}: {1} – {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosteredDaysHeader" xml:space="preserve">
+    <value>Επηρεαζόμενες προγραμματισμένες ημέρες βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingApprovers" xml:space="preserve">
+    <value>Πηγαίνει στους εγκρίνοντές σας. Θα ειδοποιηθείτε όταν αποφασίσουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingAutoApproves" xml:space="preserve">
+    <value>Εγκρίνεται αυτόματα μόλις το στείλετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingChain" xml:space="preserve">
+    <value>Περνά από την αλυσίδα έγκρισης του τμήματος. Θα ειδοποιηθείτε όταν αποφασιστεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingRecorded" xml:space="preserve">
+    <value>Το καταχωρίζετε ως εγκρίνων, οπότε εγκρίνεται αμέσως και το μέλος ειδοποιείται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleDocumentRequired" xml:space="preserve">
+    <value>Απαιτεί δικαιολογητικό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleExempt" xml:space="preserve">
+    <value>Δεν περιορίζεται από αποκλεισμούς ή θέσεις ανά ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNeedsApproval" xml:space="preserve">
+    <value>Απαιτεί έγκριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNoApproval" xml:space="preserve">
+    <value>Εγκρίνεται αμέσως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNoNotice" xml:space="preserve">
+    <value>Χωρίς προειδοποίηση· καταχωρίζεται έως {0} ημέρες μετά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNotice" xml:space="preserve">
+    <value>Απαιτεί προειδοποίηση {0} ωρών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulePartialAllowed" xml:space="preserve">
+    <value>Ολόκληρες ή μερικές ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleReasonRequired" xml:space="preserve">
+    <value>Απαιτεί αιτιολογία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWholeDaysOnly" xml:space="preserve">
+    <value>Μόνο ολόκληρες ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Αποθήκευση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeHelp" xml:space="preserve">
+    <value>Μια πολιτική ομάδας καλύπτει τα μέλη της ομάδας· όλοι οι άλλοι ακολουθούν την πολιτική του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeLabel" xml:space="preserve">
+    <value>Ισχύει για</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendButton" xml:space="preserve">
+    <value>Αποστολή αιτήματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLabel" xml:space="preserve">
+    <value>Ημέρες βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysValue" xml:space="preserve">
+    <value>{0} ημέρα(ες) βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowButton" xml:space="preserve">
+    <value>Εμφάνιση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SortOrderLabel" xml:space="preserve">
+    <value>Σειρά ταξινόμησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLeaveAlone" xml:space="preserve">
+    <value>Χωρίς αλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevelLabel" xml:space="preserve">
+    <value>Διαθεσιμότητα κατά την άδεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSavedOption" xml:space="preserve">
+    <value>{0} (δεν προσφέρεται πλέον)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingStartsEnds" xml:space="preserve">
+    <value>Έναρξη: {0} · Λήξη: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnchanged" xml:space="preserve">
+    <value>Καμία αλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnchangedShort" xml:space="preserve">
+    <value>χωρίς αλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartDateLabel" xml:space="preserve">
+    <value>Πρώτη ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Approved" xml:space="preserve">
+    <value>Εγκρίθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Cancelled" xml:space="preserve">
+    <value>Ακυρώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Denied" xml:space="preserve">
+    <value>Απορρίφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Draft" xml:space="preserve">
+    <value>Πρόχειρο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Pending" xml:space="preserve">
+    <value>Εκκρεμεί</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>Αποσύρθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedApproved" xml:space="preserve">
+    <value>Η άδειά σας εγκρίθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedPending" xml:space="preserve">
+    <value>Το αίτημα στάλθηκε. Θα ειδοποιηθείτε όταν αποφασιστεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>Αυτόματα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabApprovals" xml:space="preserve">
+    <value>Εγκρίσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabApprovalsCount" xml:space="preserve">
+    <value>Εγκρίσεις ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>Οι άδειές μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOff" xml:space="preserve">
+    <value>Απόντες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabPolicies" xml:space="preserve">
+    <value>Πολιτικές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabTypes" xml:space="preserve">
+    <value>Τύποι άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeRange" xml:space="preserve">
+    <value>{0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToDateLabel" xml:space="preserve">
+    <value>Έως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TodayBadge" xml:space="preserve">
+    <value>Σήμερα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToTimeLabel" xml:space="preserve">
+    <value>έως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeArchived" xml:space="preserve">
+    <value>Ο τύπος αρχειοθετήθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeLabel" xml:space="preserve">
+    <value>Τύπος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeRestored" xml:space="preserve">
+    <value>Ο τύπος επαναφέρθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeRulesHeader" xml:space="preserve">
+    <value>Κανόνες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeSaved" xml:space="preserve">
+    <value>Ο τύπος αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesHeader" xml:space="preserve">
+    <value>Τύποι άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesSubtitle" xml:space="preserve">
+    <value>Οι τύποι άδειας που μπορούν να ζητήσουν τα μέλη και οι κανόνες τους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeStaffingHeader" xml:space="preserve">
+    <value>Διαθεσιμότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeStaffingIntro" xml:space="preserve">
+    <value>Προαιρετικά, αλλάξτε το επίπεδο διαθεσιμότητας του μέλους στην έναρξη και στη λήξη της άδειας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesTitle" xml:space="preserve">
+    <value>Τύποι άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownGroup" xml:space="preserve">
+    <value>Άγνωστη ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Άγνωστο μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpcomingHeader" xml:space="preserve">
+    <value>Επερχόμενες και τρέχουσες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDaysOption" xml:space="preserve">
+    <value>Ολόκληρες ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawButton" xml:space="preserve">
+    <value>Απόσυρση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawConfirm" xml:space="preserve">
+    <value>Απόσυρση αυτού του αιτήματος άδειας;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawHelp" xml:space="preserve">
+    <value>Το αίτημα περιμένει ακόμη απόφαση· η απόσυρση ελευθερώνει τις ημερομηνίες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdrawn" xml:space="preserve">
+    <value>Το αίτημα αποσύρθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuiltInPolicyNoteWithGroups" xml:space="preserve">
+    <value>Δεν υπάρχει πολιτική τμήματος, οπότε για τα μέλη εκτός των παρακάτω ομάδων ισχύει η προεπιλογή: εγκρίνουν οι διαχειριστές ομάδας και τμήματος, τα αναπάντητα αιτήματα κλιμακώνονται μετά από 48 ώρες και τα μέλη μπορούν να ακυρώσουν έως 24 ώρες πριν. Δεν υπάρχουν άλλα όρια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.BlackoutOn" xml:space="preserve">
+    <value>Δεν μπορεί να ζητηθεί άδεια στις: {0} (ημερομηνίες αποκλεισμού).</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

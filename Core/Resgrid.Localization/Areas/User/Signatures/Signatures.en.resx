@@ -1015,4 +1015,7 @@
   <data name="SealTrustLink" xml:space="preserve">
     <value>Trust Resgrid seals in Adobe Acrobat</value>
   </data>
+  <data name="StatementTimeOffRequestApproval" xml:space="preserve">
+    <value>I approve the time off request {0} (content code {1}).</value>
+  </data>
 </root>

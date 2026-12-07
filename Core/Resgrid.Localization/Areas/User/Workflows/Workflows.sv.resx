@@ -1830,4 +1830,44 @@
   <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
     <value>Område för personräkning åter normalt</value>
   </data>
+  <data name="Trigger.TimeOffRequested" xml:space="preserve">
+    <value>Ledighet begärd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffDecided" xml:space="preserve">
+    <value>Ledighet godkänd eller avslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffCancelled" xml:space="preserve">
+    <value>Ledighet återkallad eller avbruten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardSubmitted" xml:space="preserve">
+    <value>Tidrapport inskickad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardApproved" xml:space="preserve">
+    <value>Tidrapport godkänd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReturned" xml:space="preserve">
+    <value>Tidrapport returnerad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardLocked" xml:space="preserve">
+    <value>Tidrapport låst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReopened" xml:space="preserve">
+    <value>Tidrapport återöppnad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardComplianceFlagged" xml:space="preserve">
+    <value>Avvikelse på tidrapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PayrollExported" xml:space="preserve">
+    <value>Lön exporterad</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

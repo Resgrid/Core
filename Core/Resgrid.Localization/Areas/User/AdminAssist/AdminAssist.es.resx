@@ -10850,4 +10850,176 @@
   <data name="SettingHelp.EmailCallUnitDispatch" xml:space="preserve">
     <value>Cuando una llamada creada a partir de un correo de despacho no tiene unidades, también se despachan todas las unidades o las seleccionadas para que la aplicación Unit dé la alerta. Se omiten las unidades fuera de servicio o en otra llamada; la dirección de despacho de un grupo solo añade sus unidades.</value>
   </data>
+  <data name="Setting.ShiftStaffingAutomation" xml:space="preserve">
+    <value>Automatización de disponibilidad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftStaffingAutomation" xml:space="preserve">
+    <value>Establece la disponibilidad de cada miembro según el calendario de turnos: la disponibilidad de inicio cuando comienza un día de turno en el que está asignado y la disponibilidad de fin cuando termina. Los cambios se aplican en un plazo de 5 minutos y no envían notificación. Solo se cubren los turnos con días programados, no los turnos estáticos (Workshifts).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.Enabled" xml:space="preserve">
+    <value>Automatización de disponibilidad / Activada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.Enabled" xml:space="preserve">
+    <value>Activa la disponibilidad basada en turnos. Cada miembro en un día de turno (asignado, o con una inscripción o un intercambio aprobado) recibe la disponibilidad de inicio cuando comienza el día y la disponibilidad de fin cuando termina. Se omiten los miembros eliminados, deshabilitados y ocultos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.SelectedShiftsOnly" xml:space="preserve">
+    <value>Automatización de disponibilidad / Solo los turnos elegidos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.SelectedShiftsOnly" xml:space="preserve">
+    <value>Desactivada cubre todos los turnos. Activada cubre solo los turnos elegidos, marcados en la página Automatización de disponibilidad o con la casilla de Nuevo turno y Editar turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.ShiftIds" xml:space="preserve">
+    <value>Automatización de disponibilidad / Turnos elegidos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.ShiftIds" xml:space="preserve">
+    <value>Los turnos cubiertos cuando solo los turnos elegidos está activado. Quitar un turno cierra sus días de turno en curso sin un cambio de fin.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.StartTarget" xml:space="preserve">
+    <value>Automatización de disponibilidad / Disponibilidad al inicio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.StartTarget" xml:space="preserve">
+    <value>Un significado de disponibilidad, que sigue a los niveles renombrados o reemplazados, o un nivel de disponibilidad específico, que se establece cuando comienza un día de turno. Un miembro que ya lo tiene se deja como está. Una opción que no coincide con ningún nivel no establece nada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.EndTarget" xml:space="preserve">
+    <value>Automatización de disponibilidad / Disponibilidad al final</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.EndTarget" xml:space="preserve">
+    <value>Se establece cuando termina un día de turno, salvo que el miembro esté en otro día de turno que cubra el fin o que comience dentro de los 30 minutos posteriores (o de los minutos de antelación, si son más). Un departamento sin nivel Fuera de servicio elige No disponible o un nivel específico.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.StartLeadMinutes" xml:space="preserve">
+    <value>Automatización de disponibilidad / Minutos antes del inicio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.StartLeadMinutes" xml:space="preserve">
+    <value>Establece la disponibilidad de inicio con esta cantidad de minutos de antelación respecto al comienzo del día de turno, de 0 a 120.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.EndLagMinutes" xml:space="preserve">
+    <value>Automatización de disponibilidad / Minutos después del final</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.EndLagMinutes" xml:space="preserve">
+    <value>Establece la disponibilidad de fin con esta cantidad de minutos de retraso respecto al final del día de turno, de 0 a 120.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.ProtectedMeanings" xml:space="preserve">
+    <value>Automatización de disponibilidad / No sobrescribir nunca</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.ProtectedMeanings" xml:space="preserve">
+    <value>Significados de disponibilidad que un miembro estableció por sí mismo y que el inicio y el fin de un turno dejan como están, por ejemplo No disponible por enfermedad. La disponibilidad escrita por esta automatización nunca está protegida; un restablecimiento de disponibilidad cuenta como elección propia del miembro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.HoldoverMaxMinutes" xml:space="preserve">
+    <value>Automatización de disponibilidad / Esperar a los miembros en una llamada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.HoldoverMaxMinutes" xml:space="preserve">
+    <value>Mientras el estado de un miembro, establecido durante el turno, indique que está en un servicio (En camino, Despachado, En ruta, En la escena, Trasladando y similares), la disponibilidad de fin espera hasta que el estado cambie o transcurran estos minutos, de 1 a 720. Con 0 se establece a la hora prevista.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-staffing-conflicts" xml:space="preserve">
+    <value>Otra automatización de disponibilidad puede deshacer la Automatización de disponibilidad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-staffing-conflicts" xml:space="preserve">
+    <value>El restablecimiento de disponibilidad del departamento o las programaciones de disponibilidad de los miembros están activos mientras la disponibilidad sigue el calendario de turnos. Un restablecimiento diario a No disponible hace que cada inicio de turno deje la disponibilidad como está, y una programación puede cambiar la disponibilidad durante un turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-staffing-conflicts" xml:space="preserve">
+    <value>Desactive el restablecimiento de disponibilidad del departamento en Configuración del departamento y revise las programaciones de disponibilidad de los miembros, o compruebe en la pestaña Historial de Automatización de disponibilidad que se producen los cambios esperados.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-staffing-targets" xml:space="preserve">
+    <value>Una opción de Automatización de disponibilidad no coincide con ningún nivel de disponibilidad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-staffing-targets" xml:space="preserve">
+    <value>La disponibilidad de inicio o de fin elegida para la Automatización de disponibilidad no coincide con ninguno de los niveles de disponibilidad del departamento, por lo que ese cambio se omite para todos los miembros.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-staffing-targets" xml:space="preserve">
+    <value>Abra Automatización de disponibilidad y elija un significado de disponibilidad que tengan sus niveles, o un nivel específico.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-staffing-automation" xml:space="preserve">
+    <value>Disponibilidad según el calendario de turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-staffing-automation" xml:space="preserve">
+    <value>Establece la disponibilidad de cada miembro cuando empieza un día de turno en el que está y otra vez cuando termina, para que nadie tenga que cambiarla en la aplicación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-staffing-automation" xml:space="preserve">
+    <value>Abra Turnos y luego Automatización de disponibilidad. Actívela, elija todos los turnos o solo algunos, escoja la disponibilidad que se establece al inicio y al fin, y revise la pestaña Vista previa antes de que empiece el siguiente día de turno. La pestaña Historial muestra qué se estableció y por qué.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ApproveTimeOff" xml:space="preserve">
+    <value>Aprobar tiempo libre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ApproveTimeOff" xml:space="preserve">
+    <value>Quién puede aprobar o denegar el tiempo libre de cualquier miembro fuera de los aprobadores de la política o de la cadena de aprobación (auditado), registrar tiempo libre para un miembro y cancelar tiempo libre aprobado antes de que empiece. Sin configuración, solo los administradores del departamento; con el bloqueo de grupo, solo para miembros de su propio grupo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-time-off" xml:space="preserve">
+    <value>Tiempo libre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-time-off" xml:space="preserve">
+    <value>Los miembros piden tiempo libre sobre sus turnos, deciden los supervisores o la cadena de aprobación del departamento, y el tiempo libre aprobado los saca del cuadrante, de la automatización de disponibilidad y de las aprobaciones, y pausa sus vencimientos de formación cuando el tipo lo indica.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-time-off" xml:space="preserve">
+    <value>Abra Turnos y luego Tiempo libre. Configuración muestra los tipos de tiempo libre (Vacaciones, Enfermedad y Personal para empezar): indique cuáles necesitan aprobación, preaviso, un motivo o un documento, y cuáles pausan la formación. Las políticas fijan quién aprueba, la escalada a aprobadores suplentes, cuántos pueden faltar por día o por día de turno, las fechas bloqueadas y hasta cuándo pueden cancelar los miembros. El permiso Aprobar tiempo libre de la página Seguridad permite a roles elegidos decidir fuera de la política.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManagePaySetup" xml:space="preserve">
+    <value>Gestionar la configuración de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManagePaySetup" xml:space="preserve">
+    <value>Quién puede configurar los códigos de pago, los calendarios de pago, las reglas de pago y cumplimiento, las bolsas de permisos y los perfiles de exportación de nómina, y la configuración de pago y la tarifa de cada miembro (las mismas tarifas que Business Ops usa para los costos). Sin configuración, solo los administradores del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ApproveTimecards" xml:space="preserve">
+    <value>Aprobar hojas de horas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ApproveTimecards" xml:space="preserve">
+    <value>Quién puede aprobar o devolver las hojas de horas enviadas, cambiar líneas y corregir fichajes de los miembros, anular un hallazgo de cumplimiento con un motivo y ajustar saldos de permisos. Nunca su propia hoja, salvo un administrador del departamento. Sin configuración, los administradores del departamento y de grupo, cada uno para su propio grupo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ExportPayroll" xml:space="preserve">
+    <value>Bloquear y exportar la nómina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ExportPayroll" xml:space="preserve">
+    <value>Quién puede bloquear las hojas de horas aprobadas de un periodo de pago, reabrir una hoja bloqueada que no se exportó y crear y descargar lotes de exportación de nómina. Sin configuración, solo los administradores del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-time-pay" xml:space="preserve">
+    <value>Tiempo y pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-time-pay" xml:space="preserve">
+    <value>Hojas de horas generadas a partir del cuadrante de turnos, las ausencias aprobadas y el reloj de fichaje, calculadas según sus reglas de pago y cumplimiento (periodos de trabajo para horas extra, límites de descanso y reglas de convenio o sindicales), aprobadas y bloqueadas por periodo de pago, con bolsas de permisos, costo laboral y un archivo de exportación que su proveedor de nómina importa. Resgrid calcula; su departamento confirma.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
+    <value>Active Tiempo y pago en Workforce Pro, abra Tiempo y pago, Configuración y elija una plantilla de inicio rápido para crear códigos de pago, un calendario de pago y un conjunto de reglas. Defina el conjunto de reglas y la tarifa de cada miembro en la pestaña Miembros, genere las hojas de horas del periodo en el Tablero y añada un perfil de exportación que coincida con el formato de importación de su proveedor de nómina.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

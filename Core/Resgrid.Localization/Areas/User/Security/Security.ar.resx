@@ -2233,4 +2233,84 @@
   <data name="PermRecordPeopleCountsNote" xml:space="preserve">
     <value>إدخال العدّ اليدوي (الأشخاص الموجودون في منطقة الآن) في صفحة عدّ الأشخاص. عند التقييد بالمجموعة، يعدّ مسؤولو المجموعات وأصحاب الأدوار مناطق محطتهم أو منشأتهم فقط. تبقى المناطق والسعات ومفاتيح API من صلاحيات مسؤولي القسم.</value>
   </data>
+  <data name="AuditLogTypeTimeOffTypeChanged" xml:space="preserve">
+    <value>تم تغيير نوع الإجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeTimeOffPolicyChanged" xml:space="preserve">
+    <value>تم تغيير سياسة الإجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeTimeOffDecidedOutsideChain" xml:space="preserve">
+    <value>تم البت في الإجازة خارج سلسلة الموافقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermTimeOffSectionHeader" xml:space="preserve">
+    <value>المناوبات: الإجازات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimeOffLabel" xml:space="preserve">
+    <value>الموافقة على الإجازات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimeOffNote" xml:space="preserve">
+    <value>الموافقة على إجازة أي عضو أو رفضها، حتى عندما يقررها معتمدو السياسة أو سلسلة الموافقات (تُسجَّل كل قرار من هذا النوع في التدقيق)، وتسجيل إجازة لعضو، وإلغاء الإجازة المعتمدة قبل بدئها. مع قفل المجموعة، لأعضاء مجموعتهم فقط. يقرر معتمدو السياسة الطلبات ضمن سياستهم دون هذا الإذن.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermWorkforcePaySectionHeader" xml:space="preserve">
+    <value>Workforce Pro: الوقت والأجور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermWorkforcePaySectionNote" xml:space="preserve">
+    <value>بطاقات الدوام وقواعد الأجور وأرصدة الإجازات وتصدير الرواتب. يرى الأعضاء بطاقة دوامهم ويوقعونها دون هذه الأذونات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManagePaySetupLabel" xml:space="preserve">
+    <value>إدارة إعداد الأجور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManagePaySetupNote" xml:space="preserve">
+    <value>رموز الأجور وتقاويم الدفع ومجموعات القواعد وأرصدة الإجازات وملفات التصدير، وأسعار أجور الأعضاء وأرقامهم الوظيفية في الرواتب. يرى حاملو الإذن أيضًا المبالغ في كل بطاقة دوام.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimecardsLabel" xml:space="preserve">
+    <value>اعتماد بطاقات الدوام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimecardsNote" xml:space="preserve">
+    <value>اعتماد بطاقات الدوام أو إعادتها، وإضافة البنود وتغييرها، وتصحيح تسجيلات الحضور، وتجاوز الملاحظات مع ذكر السبب. مع قفل المجموعة، لأعضاء مجموعتهم فقط. لا يشمل بطاقتهم الخاصة إلا لمسؤولي القسم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsExportPayrollLabel" xml:space="preserve">
+    <value>قفل الرواتب وتصديرها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsExportPayrollNote" xml:space="preserve">
+    <value>قفل بطاقات الدوام المعتمدة لفترة ما، وإعادة فتح بطاقة مقفلة لم تُصدَّر، وإنشاء دفعات تصدير الرواتب وتنزيلها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforcePaySetupChanged" xml:space="preserve">
+    <value>تغيير إعداد الأجور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceMemberPayChanged" xml:space="preserve">
+    <value>تغيير أجر عضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardDecided" xml:space="preserve">
+    <value>البت في بطاقة دوام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceTimePunchCorrected" xml:space="preserve">
+    <value>تصحيح تسجيل حضور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualAdjusted" xml:space="preserve">
+    <value>تعديل رصيد إجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExported" xml:space="preserve">
+    <value>تصدير الرواتب</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

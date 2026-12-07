@@ -89,8 +89,11 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			_rowsRepo = rowsRepo;
 			_events = new Mock<IEventAggregator>();
 			_unitOfWork = new Mock<IUnitOfWork>();
+			_leave = new Mock<IMemberLeaveService>();
+			_leave.Setup(x => x.GetOffDutyOverlappingAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>())).ReturnsAsync(() => _leavePeriods.ToList());
+			_leavePeriods = new List<MemberLeavePeriod>();
 			_service = new ShiftDispatchersService(settingsRepo.Object, rowsRepo.Object, breaksRepo.Object, shifts.Object, departments.Object, access.Object,
-				_events.Object, _unitOfWork.Object)
+				_events.Object, _unitOfWork.Object, _leave.Object)
 			{ UtcNow = () => Now };
 		}
 
@@ -98,6 +101,8 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 		private Mock<IDispatcherBreaksRepository> _breaksRepo;
 		private Mock<IEventAggregator> _events;
 		private Mock<IUnitOfWork> _unitOfWork;
+		private Mock<IMemberLeaveService> _leave;
+		private List<MemberLeavePeriod> _leavePeriods;
 
 		private ShiftDispatcher Standing(string userId, bool supervisor = false)
 		{
@@ -394,6 +399,34 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 
 			result.Error.Should().Be(DispatcherDeskErrors.NotADispatcher);
 			_rows.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task A_dispatcher_on_approved_time_off_stays_on_the_day_roster_as_off_but_is_not_on_duty()
+		{
+			_rows.Add(new ShiftDispatcher { ShiftDispatcherId = "r1", DepartmentId = Dept, ShiftId = 3, UserId = "ann", Status = (int)ShiftDispatcherStatuses.Active, AddedOn = Now.AddDays(-10) });
+			_rows.Add(new ShiftDispatcher { ShiftDispatcherId = "r2", DepartmentId = Dept, ShiftId = 3, UserId = "bob", Status = (int)ShiftDispatcherStatuses.Active, AddedOn = Now.AddDays(-10) });
+			_leavePeriods.Add(new MemberLeavePeriod { DepartmentId = Dept, UserId = "ann", OffDuty = true, Source = (int)MemberLeaveSources.TimeOff,
+				StartsOn = Now.AddDays(-1), EndsOn = Now.AddDays(2) });
+
+			var roster = await _service.GetDayRosterAsync(Dept, 100);
+			roster.Should().HaveCount(2);
+			roster.Single(x => x.UserId == "ann").OnLeave.Should().BeTrue();
+			roster.Single(x => x.UserId == "bob").OnLeave.Should().BeFalse();
+
+			(await _service.GetOnDutyAsync(Dept, Now.AddHours(1))).Select(x => x.UserId).Should().Equal("bob");
+			(await _service.GetDutyForUserAsync(Dept, "ann", Now.AddHours(1))).Should().BeNull();
+		}
+
+		[Test]
+		public async Task When_the_leave_record_cannot_be_read_the_roster_is_shown_as_scheduled()
+		{
+			_rows.Add(new ShiftDispatcher { ShiftDispatcherId = "r1", DepartmentId = Dept, ShiftId = 3, UserId = "ann", Status = (int)ShiftDispatcherStatuses.Active, AddedOn = Now.AddDays(-10) });
+			_leave.Setup(x => x.GetOffDutyOverlappingAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>())).ThrowsAsync(new InvalidOperationException("down"));
+
+			var roster = await _service.GetDayRosterAsync(Dept, 100);
+
+			roster.Should().ContainSingle().Which.OnLeave.Should().BeFalse();
 		}
 	}
 }

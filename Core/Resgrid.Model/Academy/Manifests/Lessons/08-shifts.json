@@ -38,12 +38,12 @@
     ]
   },
   "media": {
-    "video": "media/08-shifts.mp4",
+    "video": "topics/08-shifts/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/08-shifts.vtt"
+        "url": "topics/08-shifts/captions.vtt"
       }
     ]
   },

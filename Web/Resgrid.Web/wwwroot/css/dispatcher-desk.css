@@ -207,6 +207,11 @@
     z-index: 1;
 }
 
+.desk-bar-duty.desk-bar-leave {
+    opacity: 0.45;
+    text-decoration: line-through;
+}
+
 .desk-bar-duty.desk-bar-pending {
     background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0, rgba(255, 255, 255, 0.7) 4px, transparent 4px, transparent 8px);
 }

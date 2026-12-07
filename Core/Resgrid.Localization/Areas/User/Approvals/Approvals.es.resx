@@ -778,4 +778,8 @@
     <value>Aceptación del vínculo</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="KindTimeOffRequestApproval" xml:space="preserve">
+    <value>Solicitudes de tiempo libre</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

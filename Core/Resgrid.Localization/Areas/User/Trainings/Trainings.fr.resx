@@ -5641,4 +5641,32 @@
     <value>Afficher {0} modèles pour d'autres régions (cette organisation : {1})</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="LeaveOffDutyLabel" xml:space="preserve">
+    <value>Hors service</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyHelp" xml:space="preserve">
+    <value>Retire le membre des plannings de garde et de l'automatisation de disponibilité pendant le congé. Laissez décoché pour un service allégé, lorsque le membre travaille encore.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveDutyColumn" xml:space="preserve">
+    <value>Gardes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyYes" xml:space="preserve">
+    <value>Hors service</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyNo" xml:space="preserve">
+    <value>Continue de travailler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveSourceTimeOff" xml:space="preserve">
+    <value>Congé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveFromTimeOffNote" xml:space="preserve">
+    <value>Issu des congés des gardes ; modifiez-le là-bas</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

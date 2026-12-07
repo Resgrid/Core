@@ -41,12 +41,12 @@
     ]
   },
   "media": {
-    "video": "media/09-training.mp4",
+    "video": "topics/09-training/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/09-training.vtt"
+        "url": "topics/09-training/captions.vtt"
       }
     ]
   },

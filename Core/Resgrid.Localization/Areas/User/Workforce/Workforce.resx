@@ -715,4 +715,7 @@
   <data name="InternalCost" xml:space="preserve"><value>Internal cost</value></data>
   <data name="MarginDisclaimer" xml:space="preserve"><value>Estimated contribution margin from internal cost inputs — not accounting profit; missing inputs are listed on the run.</value></data>
   <data name="NoRunForContext" xml:space="preserve"><value>No cost run yet for this record.</value></data>
+  <data name="ScopeMember" xml:space="preserve"><value>Member (Workforce Pro)</value></data>
+  <data name="RatesManagedInWorkforcePro" xml:space="preserve"><value>This department uses Workforce Pro time and pay: members' own rates are set there (Time and pay → Members) and used here for costing and bids, so they are not entered twice.</value></data>
+  <data name="workforce_member_required" xml:space="preserve"><value>A member is required for a member rate.</value></data>
 </root>

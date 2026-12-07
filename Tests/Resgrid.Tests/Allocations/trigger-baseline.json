@@ -314,5 +314,15 @@
   "ShiftLogHandoverAcknowledged": 323,
   "PeopleCountNearlyFull": 324,
   "PeopleCountFull": 325,
-  "PeopleCountBackToNormal": 326
+  "PeopleCountBackToNormal": 326,
+  "TimeOffRequested": 327,
+  "TimeOffDecided": 328,
+  "TimeOffCancelled": 329,
+  "TimecardSubmitted": 330,
+  "TimecardApproved": 331,
+  "TimecardReturned": 332,
+  "TimecardLocked": 333,
+  "TimecardReopened": 334,
+  "TimecardComplianceFlagged": 335,
+  "PayrollExported": 336
 }

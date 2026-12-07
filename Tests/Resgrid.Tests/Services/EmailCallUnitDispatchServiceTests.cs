@@ -135,6 +135,8 @@ namespace Resgrid.Tests.Services
 				"each row is written alone, without cascading into the call");
 			_calls.Verify(c => c.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>()), Times.Never,
 				"the call row read before the fill is never written back over a dispatcher's close or edit made since");
+			_calls.Verify(c => c.InvalidateOpenCallCountsAsync(DepartmentId), Times.Once,
+				"with no call save, the badge counts are rolled here (PR #598 round 4, N2)");
 		}
 
 		[Test]
@@ -242,6 +244,17 @@ namespace Resgrid.Tests.Services
 
 			UnitIdsOn(call).Should().Equal(new[] { 1, 2 }, "units 1 and 2 were written before the failure; 3, 4 and 5 have no row, so get no status or page");
 			UnitIdsOn(call).Should().Equal(_inserted.Select(d => d.UnitId).OrderBy(x => x).ToList());
+			_calls.Verify(c => c.InvalidateOpenCallCountsAsync(DepartmentId), Times.Once, "the rows written before the failure still count");
+		}
+
+		[Test]
+		public async Task Adding_no_unit_leaves_the_badge_counts_alone()
+		{
+			_config = new EmailCallUnitDispatchConfig();
+
+			await _service.FillAsync(NewCall(), null);
+
+			_calls.Verify(c => c.InvalidateOpenCallCountsAsync(It.IsAny<int>()), Times.Never);
 		}
 
 		[Test]

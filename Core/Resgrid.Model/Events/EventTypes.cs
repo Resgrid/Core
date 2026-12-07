@@ -311,7 +311,18 @@ namespace Resgrid.Model.Events
 
 		/// <summary>A linked department started or stopped sponsoring the department's LMS seats.</summary>
 		[NotMapped]
-		LmsSponsorshipNotice = 85
+		LmsSponsorshipNotice = 85,
+
+		// -- Shifts SM4 time off (86-87): approver- and member-targeted, delivered directly by ITimeOffNotifier (push + email; the member's
+		// notification settings apply), so NotMapped like 79-85. Push code "TO:{timeOffRequestId}". The text never names the type or reason.
+
+		/// <summary>A time-off request waits for the approver (or was escalated to the backup approvers).</summary>
+		[NotMapped]
+		TimeOffRequestPending = 86,
+
+		/// <summary>The member's time-off request was approved, denied or cancelled by an approver.</summary>
+		[NotMapped]
+		TimeOffRequestDecided = 87
 	}
 
 	public static class EventOptions

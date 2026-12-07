@@ -1853,5 +1853,45 @@
   <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
     <value>Περιοχή καταμέτρησης ατόμων ξανά σε κανονικό επίπεδο</value>
   </data>
+  <data name="Trigger.TimeOffRequested" xml:space="preserve">
+    <value>Ζητήθηκε άδεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffDecided" xml:space="preserve">
+    <value>Η άδεια εγκρίθηκε ή απορρίφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffCancelled" xml:space="preserve">
+    <value>Η άδεια αποσύρθηκε ή ακυρώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardSubmitted" xml:space="preserve">
+    <value>Υποβολή δελτίου χρόνου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardApproved" xml:space="preserve">
+    <value>Έγκριση δελτίου χρόνου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReturned" xml:space="preserve">
+    <value>Επιστροφή δελτίου χρόνου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardLocked" xml:space="preserve">
+    <value>Κλείδωμα δελτίου χρόνου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReopened" xml:space="preserve">
+    <value>Επαναφορά δελτίου χρόνου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardComplianceFlagged" xml:space="preserve">
+    <value>Εύρημα σε δελτίο χρόνου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PayrollExported" xml:space="preserve">
+    <value>Εξαγωγή μισθοδοσίας</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>
 

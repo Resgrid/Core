@@ -1,0 +1,15 @@
+@* Styles shared by the time-off pages (rendered from each page's Styles section). *@
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<style>
+    .time-off-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; border: 1px solid rgba(0, 0, 0, .15); }
+    .time-off-rules { margin: 0; padding-left: 18px; }
+    /* .help-block sets display: block, which beats the hidden attribute: only the chosen type's rules should show. */
+    .time-off-type-rules[hidden] { display: none; }
+    .time-off-day { border-bottom: 1px solid #e7eaec; padding: 8px 0; }
+    .time-off-day.is-today h4 { font-weight: 700; }
+    .time-off-day.is-weekend h4 { color: #888; }
+    .time-off-day ul { margin: 4px 0 0; padding-left: 18px; }
+    .time-off-private { color: #888; font-size: 90%; }
+    .time-off-inline-form { display: inline-block; margin: 0 4px 4px 0; }
+</style>

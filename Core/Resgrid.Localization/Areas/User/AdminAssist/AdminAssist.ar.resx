@@ -10850,4 +10850,176 @@
   <data name="SettingHelp.EmailCallUnitDispatch" xml:space="preserve">
     <value>عندما لا يحتوي بلاغ أُنشئ من بريد إرسال على أي وحدة، تُرسل أيضًا كل الوحدات أو الوحدات المحددة حتى ينبّه تطبيق Unit. تُتخطى الوحدات الخارجة عن الخدمة أو المشغولة ببلاغ آخر؛ وعنوان الإرسال الخاص بمجموعة يضيف وحداتها فقط.</value>
   </data>
+  <data name="Setting.ShiftStaffingAutomation" xml:space="preserve">
+    <value>أتمتة التوظيف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftStaffingAutomation" xml:space="preserve">
+    <value>تحدد توظيف كل عضو من جدول المناوبات: توظيف البداية عند بدء يوم مناوبة معيَّن فيه، وتوظيف النهاية عند انتهائه. تُطبَّق التغييرات خلال 5 دقائق ولا تُرسل أي إشعار. يشمل ذلك المناوبات ذات الأيام المجدولة فقط، دون المناوبات الثابتة (Workshifts).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.Enabled" xml:space="preserve">
+    <value>أتمتة التوظيف / مفعّلة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.Enabled" xml:space="preserve">
+    <value>تفعّل التوظيف المعتمد على المناوبات. يحصل كل عضو في يوم مناوبة (معيَّن، أو لديه تسجيل أو تبادل معتمد) على توظيف البداية عند بدء اليوم وعلى توظيف النهاية عند انتهائه. يتم تخطي الأعضاء المحذوفين والمعطّلين والمخفيين.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.SelectedShiftsOnly" xml:space="preserve">
+    <value>أتمتة التوظيف / المناوبات المختارة فقط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.SelectedShiftsOnly" xml:space="preserve">
+    <value>عند الإيقاف تشمل كل مناوبة. عند التفعيل تشمل المناوبات المختارة فقط، وتُحدَّد في صفحة أتمتة التوظيف أو بخانة الاختيار في صفحتي مناوبة جديدة وتعديل المناوبة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.ShiftIds" xml:space="preserve">
+    <value>أتمتة التوظيف / المناوبات المختارة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.ShiftIds" xml:space="preserve">
+    <value>المناوبات المشمولة عند تفعيل خيار المناوبات المختارة فقط. يؤدي إزالة مناوبة إلى إغلاق أيام مناوبتها الجارية دون تغيير في النهاية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.StartTarget" xml:space="preserve">
+    <value>أتمتة التوظيف / التوظيف عند البداية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.StartTarget" xml:space="preserve">
+    <value>معنى توظيف، يتبع المستويات المعاد تسميتها أو المستبدلة، أو مستوى توظيف محدد، يُعيَّن عند بدء يوم مناوبة. يُترك العضو الذي لديه هذا التوظيف كما هو. الاختيار الذي لا يطابق أي مستوى لا يعيّن شيئًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.EndTarget" xml:space="preserve">
+    <value>أتمتة التوظيف / التوظيف عند النهاية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.EndTarget" xml:space="preserve">
+    <value>يُعيَّن عند انتهاء يوم مناوبة، ما لم يكن العضو في يوم مناوبة آخر يغطي وقت الانتهاء أو يبدأ خلال 30 دقيقة بعده (أو خلال دقائق التقديم إن كانت أطول). الإدارة التي ليس لديها مستوى خارج الخدمة تختار غير متاح أو مستوى محددًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.StartLeadMinutes" xml:space="preserve">
+    <value>أتمتة التوظيف / الدقائق قبل البداية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.StartLeadMinutes" xml:space="preserve">
+    <value>تعيّن توظيف البداية قبل بدء يوم المناوبة بهذا العدد من الدقائق، من 0 إلى 120.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.EndLagMinutes" xml:space="preserve">
+    <value>أتمتة التوظيف / الدقائق بعد النهاية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.EndLagMinutes" xml:space="preserve">
+    <value>تعيّن توظيف النهاية بعد انتهاء يوم المناوبة بهذا العدد من الدقائق، من 0 إلى 120.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.ProtectedMeanings" xml:space="preserve">
+    <value>أتمتة التوظيف / عدم الاستبدال أبدًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.ProtectedMeanings" xml:space="preserve">
+    <value>معاني توظيف عيّنها العضو بنفسه ويتركها بدء المناوبة وانتهاؤها كما هي، مثل غير متاح بسبب المرض. التوظيف الذي كتبته هذه الأتمتة لا يكون محميًا أبدًا؛ وتُعدّ إعادة تعيين التوظيف اختيارًا من العضو نفسه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.HoldoverMaxMinutes" xml:space="preserve">
+    <value>أتمتة التوظيف / انتظار الأعضاء في بلاغ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.HoldoverMaxMinutes" xml:space="preserve">
+    <value>ما دامت حالة العضو، المعيَّنة أثناء المناوبة، تعني أنه في مهمة (في الطريق، مُرسَل، في الموقع، ينقل مريضًا وما شابه)، ينتظر توظيف النهاية حتى تتغير الحالة أو يمر هذا العدد من الدقائق، من 1 إلى 720. القيمة 0 تعيّنه في موعده.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-staffing-conflicts" xml:space="preserve">
+    <value>قد تلغي أتمتة توظيف أخرى أتمتة التوظيف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-staffing-conflicts" xml:space="preserve">
+    <value>إعادة تعيين توظيف الإدارة أو جداول توظيف الأعضاء مفعّلة بينما يتبع التوظيف جدول المناوبات. إعادة التعيين اليومية إلى غير متاح تجعل كل بدء مناوبة يترك التوظيف كما هو، وقد يغيّر الجدول التوظيف أثناء المناوبة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-staffing-conflicts" xml:space="preserve">
+    <value>أوقف إعادة تعيين توظيف الإدارة في إعدادات الإدارة وراجع جداول توظيف الأعضاء، أو تحقق من تبويب السجل في أتمتة التوظيف للتأكد من التغييرات المتوقعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-staffing-targets" xml:space="preserve">
+    <value>اختيار في أتمتة التوظيف لا يطابق أي مستوى توظيف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-staffing-targets" xml:space="preserve">
+    <value>توظيف البداية أو النهاية المختار لأتمتة التوظيف لا يطابق أيًّا من مستويات توظيف الإدارة، ولذلك يتم تخطي هذا التغيير لجميع الأعضاء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-staffing-targets" xml:space="preserve">
+    <value>افتح أتمتة التوظيف واختر معنى توظيف موجودًا في مستوياتك، أو مستوى محددًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-staffing-automation" xml:space="preserve">
+    <value>التوظيف من جدول المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-staffing-automation" xml:space="preserve">
+    <value>يعيّن توظيف كل عضو عند بدء يوم المناوبة الذي يعمل فيه ومرة أخرى عند انتهائه، فلا يحتاج أحد إلى تغييره في التطبيق.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-staffing-automation" xml:space="preserve">
+    <value>افتح المناوبات ثم أتمتة التوظيف. شغّلها، واختر كل المناوبات أو بعضها فقط، وحدد التوظيف الذي يُعيَّن عند البدء وعند الانتهاء، وراجع تبويب المعاينة قبل بدء يوم المناوبة التالي. يعرض تبويب السجل ما عُيِّن وسببه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ApproveTimeOff" xml:space="preserve">
+    <value>الموافقة على الإجازات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ApproveTimeOff" xml:space="preserve">
+    <value>من يمكنه الموافقة على إجازة أي عضو أو رفضها خارج معتمدي السياسة أو سلسلة الموافقات (مع التدقيق)، وتسجيل إجازة لعضو، وإلغاء الإجازة المعتمدة قبل بدئها. دون إعداد، مسؤولو القسم فقط؛ ومع قفل المجموعة، لأعضاء مجموعتهم فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-time-off" xml:space="preserve">
+    <value>الإجازات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-time-off" xml:space="preserve">
+    <value>يطلب الأعضاء إجازة مقابل مناوباتهم، ويقرر المشرفون أو سلسلة موافقات القسم، والإجازة المعتمدة تُخرجهم من الجدول ومن أتمتة الجاهزية والموافقات، وتوقف مواعيد تدريبهم المستحقة إذا نص النوع على ذلك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-time-off" xml:space="preserve">
+    <value>افتح المناوبات ثم الإجازات. تعرض الإعدادات أنواع الإجازات (إجازة سنوية ومرضية وشخصية للبداية): حدد ما يحتاج إلى موافقة أو إشعار مسبق أو سبب أو مستند، وما يوقف التدريب. تحدد السياسات من يوافق، والتصعيد إلى المعتمدين الاحتياطيين، وعدد من يمكن أن يغيبوا في اليوم أو في يوم المناوبة، وتواريخ المنع، ومدة إمكانية إلغاء الأعضاء. يتيح إذن الموافقة على الإجازات في صفحة الأمان لأدوار مختارة اتخاذ القرار خارج السياسة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManagePaySetup" xml:space="preserve">
+    <value>إدارة إعداد الأجور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManagePaySetup" xml:space="preserve">
+    <value>من يمكنه إعداد رموز الأجور وتقويمات الرواتب وقواعد الأجور والامتثال وأرصدة الإجازات وملفات تصدير الرواتب، وإعداد أجر كل عضو ومعدله (المعدلات نفسها التي يستخدمها Business Ops لحساب التكاليف). من دون إعداد، مسؤولو الإدارة فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ApproveTimecards" xml:space="preserve">
+    <value>اعتماد بطاقات الدوام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ApproveTimecards" xml:space="preserve">
+    <value>من يمكنه اعتماد بطاقات الدوام المقدمة أو إعادتها، وتغيير البنود وتصحيح تسجيلات الحضور للأعضاء، وتجاوز ملاحظة امتثال مع ذكر السبب، وتعديل أرصدة الإجازات. لا يعتمد أحد بطاقته إلا مسؤول الإدارة. من دون إعداد، مسؤولو الإدارة والمجموعات، كلٌّ لمجموعته.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ExportPayroll" xml:space="preserve">
+    <value>قفل الرواتب وتصديرها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ExportPayroll" xml:space="preserve">
+    <value>من يمكنه قفل بطاقات الدوام المعتمدة لفترة رواتب، وإعادة فتح بطاقة مقفلة لم تُصدَّر، وإنشاء دفعات تصدير الرواتب وتنزيلها. من دون إعداد، مسؤولو الإدارة فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-time-pay" xml:space="preserve">
+    <value>الوقت والأجور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-time-pay" xml:space="preserve">
+    <value>بطاقات دوام تُبنى من جدول المناوبات والإجازات المعتمدة وساعة الحضور، وتُحسب وفق قواعد الأجور والامتثال لديك (فترات العمل الإضافي وحدود الراحة وقواعد العقود أو النقابات)، وتُعتمد وتُقفل لكل فترة رواتب، مع أرصدة الإجازات وتكلفة العمالة وملف تصدير يستورده مزود الرواتب لديك. يحسب Resgrid؛ وتؤكد إدارتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
+    <value>شغّل الوقت والأجور في Workforce Pro، ثم افتح الوقت والأجور، الإعداد واختر قالب بدء سريع لإنشاء رموز الأجور وتقويم رواتب ومجموعة قواعد. حدد مجموعة القواعد والمعدل لكل عضو في تبويب الأعضاء، وأنشئ بطاقات دوام الفترة في اللوحة، وأضف ملف تصدير يطابق تنسيق الاستيراد لدى مزود الرواتب لديك.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -162,7 +162,11 @@ namespace Resgrid.Tests.Services
 				("DepartmentTaskRecurrences", "ShiftId"), ("DepartmentTaskRecurrences", "IsActive"), ("DepartmentTaskRecurrences", "ActiveFromUtc"),
 				("DepartmentTaskRecurrences", "GeneratedThroughUtc"),
 				("DepartmentTaskFiles", "TaskId"), ("DepartmentTaskFiles", "EventId"), ("DepartmentTaskFiles", "Purpose"), ("DepartmentTaskFiles", "ContentType"),
-				("DepartmentTaskFiles", "Size"), ("DepartmentTaskFiles", "Sha256"), ("DepartmentTaskFiles", "ScanState")
+				("DepartmentTaskFiles", "Size"), ("DepartmentTaskFiles", "Sha256"), ("DepartmentTaskFiles", "ScanState"),
+				// SM4 time off: who, which type, when, how long and how it was decided cut the roster, slot limits and timecards.
+				("TimeOffRequests", "UserId"), ("TimeOffRequests", "TimeOffTypeId"), ("TimeOffRequests", "StartsOnUtc"), ("TimeOffRequests", "EndsOnUtc"),
+				("TimeOffRequests", "Hours"), ("TimeOffRequests", "State"), ("TimeOffDecisions", "Outcome"), ("TimeOffRequestFiles", "ContentType"),
+				("TimeOffRequestFiles", "Size"), ("TimeOffTypes", "Name")
 			};
 
 			var boundFieldIds = AdpTableBindings.V1.SelectMany(b => b.Columns).Select(c => c.FieldId).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -207,7 +211,8 @@ namespace Resgrid.Tests.Services
 				"workforceaffiliatedentities.fein", "workforceaffiliatedentities.sein", "workforceaffiliatedentities.sosnumber",
 				"workforceaffiliatedentities.headquartersaddress", "workforcelaborcontractors.fein",
 				"departmenttasks.content", "departmenttaskevents.content", "checklistreviewactions.content",
-				"departmenttaskrecurrences.content", "departmenttaskfiles.content", "departmenttaskfiles.data"
+				"departmenttaskrecurrences.content", "departmenttaskfiles.content", "departmenttaskfiles.data",
+				"timeoffrequests.reason", "timeoffdecisions.note", "timeoffrequestfiles.filename", "timeoffrequestfiles.content"
 			};
 			foreach (var fieldId in stillProtected)
 			{

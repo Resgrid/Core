@@ -24,7 +24,7 @@ namespace Resgrid.Services
 	/// worker 88, idempotently by SystemKey: a lesson whose revision rises gets a new minor version (completions stand, learners in
 	/// progress keep theirs, unstarted enrollments move) or, for a major change, a new major version recorded for worker 88, which notifies
 	/// or re-assigns the completed learners of departments that assigned it (<see cref="IAcademyManifestUpdateService"/>). A moved media
-	/// base re-links the stored videos and captions. Every department runs the courses for free with no seat, assigns lessons and role
+	/// base, or a video the Academy publishes at a new Release URL (<see cref="IAcademyMediaService"/>), re-links the stored videos and captions. Every department runs the courses for free with no seat, assigns lessons and role
 	/// paths with Assign Training (126), and sees only lessons its modules, flags and add-ons allow. Academy completions never count
 	/// against plan limits or storage (nothing is stored per department but enrollments, progress and attempts).
 	/// </summary>
@@ -50,13 +50,15 @@ namespace Resgrid.Services
 		private readonly IContentAudienceService _audienceService;
 		private readonly IEventAggregator _eventAggregator;
 		private readonly IAcademyLessonUpdatesRepository _updates;
+		private readonly IAcademyMediaService _media;
 
 		public LmsAcademyService(ILmsCoursesRepository courses, ILmsCourseVersionsRepository versions, ILmsCourseModulesRepository modules, ILmsLessonsRepository lessons,
 			ILmsQuestionBanksRepository banks, ILmsQuestionsRepository questions, ILmsEnrollmentsRepository enrollments, ILmsPathAssignmentsRepository paths,
 			ILmsEntitlementService entitlements, ILmsLearnerService learner, IContentAudienceService audienceService, IEventAggregator eventAggregator,
-			IAcademyLessonUpdatesRepository updates)
+			IAcademyLessonUpdatesRepository updates, IAcademyMediaService media)
 		{
 			_updates = updates;
+			_media = media;
 			_courses = courses;
 			_versions = versions;
 			_modules = modules;
@@ -128,7 +130,8 @@ namespace Resgrid.Services
 		public async Task<int> EnsureSeededAsync(CancellationToken cancellationToken = default)
 		{
 			var mediaBase = AcademyManifests.MediaBase;
-			var fingerprint = AcademyManifests.SeedFingerprint(mediaBase);
+			// The Academy's published video list is part of the memo: a video published at a new URL re-links the stored lesson.
+			var fingerprint = AcademyManifests.SeedFingerprint(mediaBase, await _media.GetPublishedVideosAsync(cancellationToken));
 			if (_seededVersion == fingerprint)
 				return 0;
 
@@ -170,10 +173,11 @@ namespace Resgrid.Services
 		public async Task<bool> SeedCourseAsync(AcademyCourseDefinition definition, CancellationToken cancellationToken)
 		{
 			var mediaBase = AcademyManifests.MediaBase;
+			var published = await _media.GetPublishedVideosAsync(cancellationToken);
 			var course = await _courses.GetBySystemKeyAsync(definition.SystemKey);
 			if (course != null && course.ManifestVersion >= definition.Revision)
 			{
-				await RelinkMediaAsync(course, definition, mediaBase, cancellationToken);
+				await RelinkMediaAsync(course, definition, mediaBase, published, cancellationToken);
 				return false;
 			}
 
@@ -247,7 +251,7 @@ namespace Resgrid.Services
 				SortOrder = 1,
 				IsRequired = true,
 				VideoSource = (int)LmsVideoSources.Academy,
-				VideoUrl = AcademyCourseManifest.VideoUrlFor(mediaBase, definition),
+				VideoUrl = AcademyCourseManifest.VideoUrlFor(mediaBase, definition, published),
 				CaptionTracksJson = JsonConvert.SerializeObject(AcademyCourseManifest.CaptionTracksFor(mediaBase, definition)),
 				// Watch most of it: the Academy player reports position, so the check follows the video, not a skip to the end.
 				RequiredWatchPercent = 80
@@ -317,9 +321,12 @@ namespace Resgrid.Services
 
 		/// <summary>
 		/// The stored video and caption tracks of an up-to-date course follow the media base (an air-gapped media pack set after the first
-		/// seed): a moved base rewrites them in place and re-hashes the version. Nothing is written when they already match.
+		/// seed) and the Academy's published video list (a Release asset URL): a change rewrites them in place and re-hashes the version.
+		/// Nothing is written when they already match. While the published list is unknown, a video already resolved to its published URL
+		/// stays as it is rather than going back to a path the Academy does not serve.
 		/// </summary>
-		private async Task RelinkMediaAsync(LmsCourse course, AcademyCourseDefinition definition, string mediaBase, CancellationToken cancellationToken)
+		private async Task RelinkMediaAsync(LmsCourse course, AcademyCourseDefinition definition, string mediaBase, IReadOnlyDictionary<string, string> published,
+			CancellationToken cancellationToken)
 		{
 			if (!course.CurrentVersionId.HasValue || mediaBase == null)
 				return;
@@ -327,7 +334,9 @@ namespace Resgrid.Services
 			var video = lessons.FirstOrDefault(l => l.Kind == (int)LmsLessonKinds.Video && l.VideoSource == (int)LmsVideoSources.Academy);
 			if (video == null)
 				return;
-			var url = AcademyCourseManifest.VideoUrlFor(mediaBase, definition);
+			var url = AcademyCourseManifest.VideoUrlFor(mediaBase, definition, published);
+			if (published == null && !string.IsNullOrWhiteSpace(video.VideoUrl) && !video.VideoUrl.StartsWith(mediaBase, StringComparison.OrdinalIgnoreCase))
+				url = video.VideoUrl;
 			var captions = JsonConvert.SerializeObject(AcademyCourseManifest.CaptionTracksFor(mediaBase, definition));
 			if (string.Equals(video.VideoUrl, url, StringComparison.Ordinal) && string.Equals(video.CaptionTracksJson, captions, StringComparison.Ordinal))
 				return;

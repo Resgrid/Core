@@ -45,12 +45,12 @@
     ]
   },
   "media": {
-    "video": "media/15-deployments.mp4",
+    "video": "topics/15-deployments/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/15-deployments.vtt"
+        "url": "topics/15-deployments/captions.vtt"
       }
     ]
   },

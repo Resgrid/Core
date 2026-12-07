@@ -5641,4 +5641,32 @@
     <value>Visa {0} mallar för andra regioner (den här organisationen: {1})</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="LeaveOffDutyLabel" xml:space="preserve">
+    <value>Ledig från tjänst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyHelp" xml:space="preserve">
+    <value>Tar bort medlemmen från skiftlistor och tillgänglighetsautomatiken medan ledigheten pågår. Lämna omarkerad vid lätt tjänst, när medlemmen fortfarande arbetar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveDutyColumn" xml:space="preserve">
+    <value>Skift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyYes" xml:space="preserve">
+    <value>Ledig från tjänst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyNo" xml:space="preserve">
+    <value>Arbetar fortfarande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveSourceTimeOff" xml:space="preserve">
+    <value>Ledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveFromTimeOffNote" xml:space="preserve">
+    <value>Från skiftledighet; ändra det där</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

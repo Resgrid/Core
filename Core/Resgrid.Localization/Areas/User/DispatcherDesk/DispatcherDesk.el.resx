@@ -964,4 +964,8 @@
   <data name="YouBadge" xml:space="preserve">
     <value>Εσείς</value>
   </data>
+  <data name="OnLeaveBadge" xml:space="preserve">
+    <value>Εκτός</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

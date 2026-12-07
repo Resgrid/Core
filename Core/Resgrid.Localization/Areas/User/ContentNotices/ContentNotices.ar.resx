@@ -626,4 +626,40 @@
     <value>الوحدة {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="TimeOff.Pending.Title" xml:space="preserve">
+    <value>طلب إجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Pending.Message" xml:space="preserve">
+    <value>طلب {0} إجازة {1}. راجعه: {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Escalated.Title" xml:space="preserve">
+    <value>طلب إجازة بانتظار القرار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Escalated.Message" xml:space="preserve">
+    <value>طلب {0} إجازة {1} ولم يتخذ أحد قرارًا بعد. بصفتك معتمدًا احتياطيًا يمكنك أن تقرر: {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.AMember" xml:space="preserve">
+    <value>أحد الأعضاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Decided.Title" xml:space="preserve">
+    <value>الإجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Approved.Message" xml:space="preserve">
+    <value>تمت الموافقة على إجازتك {0}. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Denied.Message" xml:space="preserve">
+    <value>لم تتم الموافقة على إجازتك {0}. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Cancelled.Message" xml:space="preserve">
+    <value>تم إلغاء إجازتك المعتمدة {0}. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

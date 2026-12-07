@@ -1149,4 +1149,36 @@
   <data name="ShiftErrorRoleRequired" xml:space="preserve">
     <value>Χρειάζεστε έναν από τους ρόλους που ζητά αυτή η ομάδα για να εγγραφείτε.</value>
   </data>
+  <data name="ShiftDaysLoading" xml:space="preserve">
+    <value>Φόρτωση των ημερών της βάρδιας...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLoadFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η φόρτωση των ημερών της βάρδιας. Φορτώστε ξανά τη σελίδα πριν την αποθήκευση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirm" xml:space="preserve">
+    <value>Δεν έχει επιλεγεί καμία ημέρα. Να αφαιρεθούν όλες οι επερχόμενες ημέρες από αυτή τη βάρδια;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirmRequired" xml:space="preserve">
+    <value>Δεν είχε επιλεγεί καμία ημέρα. Για να αφαιρέσετε όλες τις επερχόμενες ημέρες από αυτή τη βάρδια, επιβεβαιώστε όταν ερωτηθείτε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysStartedKept" xml:space="preserve">
+    <value>Διατηρήθηκαν {0} ημέρα(ες) που είχαν ήδη ξεκινήσει. Οι ημέρες που έχουν ξεκινήσει δεν μπορούν να αφαιρεθούν εδώ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadge" xml:space="preserve">
+    <value>Εκτός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadgeTitle" xml:space="preserve">
+    <value>Σε εγκεκριμένη άδεια ή απουσία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyStatusOnLeave" xml:space="preserve">
+    <value>Έχετε εγκεκριμένη άδεια αυτή την ημέρα βάρδιας.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

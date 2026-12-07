@@ -53,7 +53,21 @@ namespace Resgrid.Model
 			return result.OrderBy(x => x.StartUtc).ThenBy(x => x.UserId, StringComparer.OrdinalIgnoreCase).ToList();
 		}
 
-		/// <summary>Approved windows covering the instant, one per dispatcher (the one ending last).</summary>
+		/// <summary>
+		/// Marks the windows whose dispatcher is on off-duty leave when the window starts, or at <paramref name="utcNow"/> for a window running
+		/// now (the shift roster's rule, ShiftsService MarkOnLeave). Leave that starts part way through a future window does not mark it.
+		/// </summary>
+		public static void MarkOnLeave(IEnumerable<DispatcherDutyWindow> windows, IEnumerable<MemberLeavePeriod> leave, DateTime utcNow)
+		{
+			var periods = MemberLeaveRules.OffDutyPeriods(leave).ToList();
+			foreach (var window in (windows ?? Enumerable.Empty<DispatcherDutyWindow>()).Where(x => x != null && !string.IsNullOrWhiteSpace(x.UserId)))
+			{
+				window.OnLeave = periods.Count > 0 && (MemberLeaveRules.IsOffDutyAt(periods, window.UserId, window.StartUtc)
+				                                       || (window.StartUtc <= utcNow && window.EndUtc > utcNow && MemberLeaveRules.IsOffDutyAt(periods, window.UserId, utcNow)));
+			}
+		}
+
+		/// <summary>Approved windows covering the instant, one per dispatcher (the one ending last). Dispatchers on leave are not on duty.</summary>
 		public static List<DispatcherDutyWindow> OnDuty(IEnumerable<DispatcherDutyWindow> windows, DateTime utcNow)
 		{
 			return (windows ?? Enumerable.Empty<DispatcherDutyWindow>()).Where(x => x.Covers(utcNow))
@@ -100,7 +114,7 @@ namespace Resgrid.Model
 
 			var windows = (duty ?? Enumerable.Empty<DispatcherDutyWindow>()).Where(x => x != null && x.EndUtc > fromUtc && x.StartUtc < toUtc).ToList();
 			var breakList = (breaks ?? Enumerable.Empty<DispatcherBreak>()).Where(x => x != null).ToList();
-			var approved = windows.Where(x => !x.IsPending).ToList();
+			var approved = windows.Where(x => x.IsOnDuty).ToList();
 
 			var breakWindows = breakList.Select(x => (Break: x, Window: x.CoverageWindow(utcNow)))
 				.Where(x => x.Window.HasValue).Select(x => (x.Break, Start: x.Window.Value.Start, End: x.Window.Value.End)).ToList();

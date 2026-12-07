@@ -1334,4 +1334,8 @@
     <value>Lita på Resgrids sigill i Adobe Acrobat</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="StatementTimeOffRequestApproval" xml:space="preserve">
+    <value>Jag godkänner ledighetsansökan {0} (innehållskod {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

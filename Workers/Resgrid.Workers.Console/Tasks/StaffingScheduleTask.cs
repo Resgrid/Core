@@ -43,6 +43,26 @@ namespace Resgrid.Workers.Console.Tasks
 			{
 				progress.Report(1, $"Starting the {Name} Task");
 
+				await RunStaffingSchedulesAsync();
+
+				// Second phase (shifts plan §13.6): staffing that follows the shift roster. Its own failures never stop the first phase.
+				await RunShiftStaffingAsync(cancellationToken);
+
+				// Third phase (shifts plan §4.7, SM4): time-off leave and return staffing, and escalation of waiting requests.
+				await RunTimeOffAsync(cancellationToken);
+
+				progress.Report(100, $"Finishing the {Name} Task");
+			}
+			finally
+			{
+				Interlocked.Exchange(ref _passRunning, 0);
+			}
+		}
+
+		private async Task RunStaffingSchedulesAsync()
+		{
+			try
+			{
 				//await Task.Run(async () =>
 				//{
 				using var scope = Bootstrapper.GetKernel().BeginLifetimeScope();
@@ -86,17 +106,51 @@ namespace Resgrid.Workers.Console.Tasks
 
 				}
 				//}, cancellationToken);
-
-				progress.Report(100, $"Finishing the {Name} Task");
 			}
 			catch (Exception ex)
 			{
 				Resgrid.Framework.Logging.LogException(ex);
 				_logger.LogError(ex.ToString());
 			}
-			finally
+		}
+
+		private async Task RunShiftStaffingAsync(CancellationToken cancellationToken)
+		{
+			try
 			{
-				Interlocked.Exchange(ref _passRunning, 0);
+				var result = await new ShiftStaffingAutomationLogic().ProcessAsync(DateTime.UtcNow, cancellationToken);
+
+				if (result.Applied > 0 || result.Failed > 0 || result.Errored > 0 || result.Locked > 0 || result.Pruned > 0)
+					_logger.LogInformation($"StaffingSchedule::Shift staffing: {result.Departments} departments, {result.Applied} applied, {result.Skipped} skipped, " +
+						$"{result.Deferred} deferred, {result.Failed} failed, {result.Errored} errored, {result.Locked} locked, {result.Pruned} pruned.");
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				_logger.LogInformation("StaffingSchedule::Shift staffing pass cancelled.");
+			}
+			catch (Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Shift staffing automation pass failed");
+				_logger.LogError(ex.ToString());
+			}
+		}
+
+		private async Task RunTimeOffAsync(CancellationToken cancellationToken)
+		{
+			try
+			{
+				var acted = await new TimeOffSweepLogic().ProcessAsync(DateTime.UtcNow, cancellationToken);
+				if (acted > 0)
+					_logger.LogInformation($"StaffingSchedule::Time off: {acted} requests acted on.");
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				_logger.LogInformation("StaffingSchedule::Time off pass cancelled.");
+			}
+			catch (Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Time off sweep pass failed");
+				_logger.LogError(ex.ToString());
 			}
 		}
 	}

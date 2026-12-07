@@ -1334,4 +1334,8 @@
     <value>Considera attendibili i sigilli Resgrid in Adobe Acrobat</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="StatementTimeOffRequestApproval" xml:space="preserve">
+    <value>Approvo la richiesta di assenza {0} (codice contenuto {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

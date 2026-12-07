@@ -1,0 +1,367 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimecardPageView
+@using Resgrid.Model.WorkforcePay
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@*
+    A timecard (Workforce Pro SM7, shifts plan §4.13): totals and pay, compliance findings with their overrides, the pay lines the engine
+    wrote, the time lines (roster, time off, punches, manual lines) with the add / change form, comp-time election, balances and the history.
+    The sign-off buttons follow the card's state and the member's rights; the service enforces every one of them again.
+*@
+@{
+    var time = DepartmentTime.From(ViewData);
+    var detail = Model.Detail;
+    var card = detail.Timecard;
+    var money = detail.Money;
+    var currency = money?.Currency;
+    var state = (TimecardStates)card.State;
+    string StateLabel(int value) => L["State" + ((TimecardStates)value)].Value;
+    string StateClass(int value) => (TimecardStates)value switch
+    {
+        TimecardStates.Submitted => "label-info", TimecardStates.Approved => "label-primary", TimecardStates.Locked => "label-success",
+        TimecardStates.Exported => "label-success", _ => "label-default"
+    };
+    string SourceLabel(int value) => Enum.IsDefined(typeof(TimeEntrySources), value) ? L["Source" + ((TimeEntrySources)value)].Value : value.ToString();
+    string SeverityLabel(int value) => Enum.IsDefined(typeof(PayRuleSeverities), value) ? L["Severity" + ((PayRuleSeverities)value)].Value : value.ToString();
+    string SeverityClass(int value) => (PayRuleSeverities)value switch
+    {
+        PayRuleSeverities.Block => "label-danger", PayRuleSeverities.RequireReason => "label-warning", PayRuleSeverities.Warn => "label-warning", _ => "label-info"
+    };
+    string FindingLabel(PayFinding finding)
+    {
+        if (!string.IsNullOrWhiteSpace(finding.Label)) return finding.Label;
+        if (finding.RuleKind != 0 && Enum.IsDefined(typeof(PayRuleKinds), finding.RuleKind)) return L["RuleKind" + ((PayRuleKinds)finding.RuleKind)].Value;
+        var note = L["Finding_" + finding.Code];
+        return note.ResourceNotFound ? finding.Code : note.Value;
+    }
+    string EventLabel(int value) => Enum.IsDefined(typeof(TimecardEventKinds), value) ? L["Event" + ((TimecardEventKinds)value)].Value : value.ToString();
+    string Date(DateTime value) => value.ToString("d", System.Globalization.CultureInfo.CurrentCulture);
+    string Clock(DateTime? value) => value?.ToString("t", System.Globalization.CultureInfo.CurrentCulture);
+    var codes = detail.PayCodes.Where(c => !c.IsArchived).OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToList();
+    var editing = !string.IsNullOrEmpty(Model.EntryForm.Id);
+    var compAvailable = card.OvertimeHours + card.DoubleTimeHours + card.CompEarnedHours;
+}
+
+<div class="ibox" id="timecard" data-timecard-id="@card.Id" data-state="@card.State">
+    <div class="ibox-title">
+        <h3 class="h5">
+            <i class="fa fa-clock-o" aria-hidden="true"></i> @detail.MemberName
+            · @Date(card.PeriodStart) – @Date(card.PeriodEnd)
+            <span class="label @StateClass(card.State)" id="timecard-state">@StateLabel(card.State)</span>
+        </h3>
+    </div>
+    <div class="ibox-content">
+        <div class="row">
+            <div class="col-md-7">
+                <table class="table table-condensed" id="timecard-totals">
+                    <caption class="sr-only">@L["Totals"]</caption>
+                    <thead><tr><th>@L["TotalHours"]</th><th>@L["RegularHours"]</th><th>@L["OvertimeHours"]</th><th>@L["DoubleTimeHours"]</th><th>@L["LeaveHours"]</th><th>@L["OtherHours"]</th><th>@L["CompEarnedHours"]</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>@TimePayForm.Hours(card.TotalHours)</strong></td><td>@TimePayForm.Hours(card.RegularHours)</td><td>@TimePayForm.Hours(card.OvertimeHours)</td>
+                            <td>@TimePayForm.Hours(card.DoubleTimeHours)</td><td>@TimePayForm.Hours(card.LeaveHours)</td><td>@TimePayForm.Hours(card.OtherHours)</td><td>@TimePayForm.Hours(card.CompEarnedHours)</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="text-muted small">
+                    @L["RuleSet"]: @(detail.RuleSetName ?? L["None"].Value) @if (card.RuleSetVersion > 0) { <span>(v@(card.RuleSetVersion))</span> }
+                    @if (card.CalculatedOn.HasValue) { <span>· @L["CalculatedOn"] @time.Format(card.CalculatedOn)</span> }
+                </p>
+            </div>
+            <div class="col-md-5">
+                @if (money != null)
+                {
+                    <dl class="dl-horizontal" id="timecard-money">
+                        <dt>@L["GrossPay"]</dt><dd><strong>@TimePayForm.Money(money.GrossPay, currency)</strong></dd>
+                        <dt>@L["EmployerCost"]</dt><dd>@TimePayForm.Money(money.EmployerCost, currency)</dd>
+                        <dt>@L["LoadedCost"]</dt><dd>@TimePayForm.Money(money.LoadedCost, currency)</dd>
+                        @if (money.BaseRate.HasValue)
+                        {
+                            <dt>@L["BaseRate"]</dt><dd>@TimePayForm.Money(money.BaseRate, currency) <small class="text-muted">(@L["RateSource_" + (money.RateSource ?? "none")])</small></dd>
+                        }
+                    </dl>
+                    @if (money.NeedsReview)
+                    {
+                        <div class="alert alert-warning small" role="status" id="timecard-money-review"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> @L["MoneyNeedsReview"]
+                            @if (money.ReviewReasons.Count > 0) { <span>(@string.Join(", ", money.ReviewReasons.Select(r => L["Review_" + r] is var text && !text.ResourceNotFound ? text.Value : r)))</span> }
+                        </div>
+                    }
+                }
+                else if (detail.Withheld)
+                {
+                    <p class="text-muted" id="timecard-money-withheld"><i class="fa fa-shield" aria-hidden="true"></i> @L["MoneyWithheld"]</p>
+                }
+            </div>
+        </div>
+        <div class="btn-toolbar" role="group" aria-label="@L["Actions"]" id="timecard-actions">
+            @if (detail.CanEdit)
+            {
+                <form asp-action="Refresh" asp-route-id="@card.Id" method="post" class="d-inline">@Html.AntiForgeryToken()<button type="submit" class="btn btn-default btn-sm"><i class="fa fa-refresh" aria-hidden="true"></i> @L["Refresh"]</button></form>
+            }
+            @if (detail.CanSubmit)
+            {
+                <form asp-action="Submit" asp-route-id="@card.Id" method="post" class="d-inline" onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["SubmitConfirm"]">
+                    @Html.AntiForgeryToken()<input type="hidden" name="revision" value="@card.Revision" />
+                    <button type="submit" class="btn btn-primary btn-sm" id="timecard-submit"><i class="fa fa-pencil-square-o" aria-hidden="true"></i> @L["SignAndSubmit"]</button>
+                </form>
+            }
+            @if (detail.CanApprove)
+            {
+                <form asp-action="Approve" asp-route-id="@card.Id" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()<input type="hidden" name="revision" value="@card.Revision" />
+                    <button type="submit" class="btn btn-primary btn-sm" id="timecard-approve"><i class="fa fa-check" aria-hidden="true"></i> @L["Approve"]</button>
+                </form>
+            }
+            @if (detail.CanReturn)
+            {
+                <form asp-action="Return" asp-route-id="@card.Id" method="post" class="form-inline d-inline">
+                    @Html.AntiForgeryToken()<input type="hidden" name="revision" value="@card.Revision" />
+                    <label class="sr-only" for="timecard-return-reason">@L["Reason"]</label>
+                    <input type="text" class="form-control input-sm" id="timecard-return-reason" name="reason" maxlength="1000" required placeholder="@L["ReturnReason"]" />
+                    <button type="submit" class="btn btn-warning btn-sm"><i class="fa fa-undo" aria-hidden="true"></i> @L["Return"]</button>
+                </form>
+            }
+            @if (detail.CanReopen)
+            {
+                <form asp-action="Reopen" asp-route-id="@card.Id" method="post" class="form-inline d-inline">
+                    @Html.AntiForgeryToken()
+                    <label class="sr-only" for="timecard-reopen-reason">@L["Reason"]</label>
+                    <input type="text" class="form-control input-sm" id="timecard-reopen-reason" name="reason" maxlength="1000" required placeholder="@L["ReopenReason"]" />
+                    <button type="submit" class="btn btn-default btn-sm"><i class="fa fa-unlock" aria-hidden="true"></i> @L["Reopen"]</button>
+                </form>
+            }
+        </div>
+        @if (state == TimecardStates.Locked || state == TimecardStates.Exported)
+        {
+            <p class="text-muted small m-t-sm"><i class="fa fa-lock" aria-hidden="true"></i> @L["LockedHelp"]</p>
+        }
+    </div>
+</div>
+
+<div class="ibox" id="timecard-findings">
+    <div class="ibox-title"><h3 class="h5"><i class="fa fa-balance-scale" aria-hidden="true"></i> @L["Findings"] <span class="badge">@detail.Findings.Count</span></h3></div>
+    <div class="ibox-content">
+        <p class="text-muted small">@L["FindingsHelp"]</p>
+        @if (detail.Findings.Count == 0)
+        {
+            <p class="text-muted" id="timecard-no-findings">@L["NoFindings"]</p>
+        }
+        else
+        {
+            <table class="table table-striped table-condensed">
+                <caption class="sr-only">@L["Findings"]</caption>
+                <thead><tr><th>@L["Date"]</th><th>@L["Rule"]</th><th>@L["Found"]</th><th>@L["Limit"]</th><th>@L["Severity"]</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var finding in detail.Findings.OrderBy(f => f.Date))
+                    {
+                        <tr data-finding-key="@finding.Key">
+                            <td>@Date(finding.Date)</td>
+                            <td>@FindingLabel(finding) @if (!string.IsNullOrWhiteSpace(finding.Citation)) { <small class="text-muted">· @finding.Citation</small> }</td>
+                            <td>@TimePayForm.Hours(finding.Value)</td>
+                            <td>@(finding.Limit > 0 ? TimePayForm.Hours(finding.Limit) : "")</td>
+                            <td><span class="label @SeverityClass(finding.Severity)">@SeverityLabel(finding.Severity)</span></td>
+                            <td class="text-right">
+                                @if (finding.Overridden)
+                                {
+                                    <span class="text-muted small"><i class="fa fa-check" aria-hidden="true"></i> @L["Overridden"] @time.Format(finding.OverriddenOn)</span>
+                                }
+                                else if (!detail.IsOwn && detail.CanEdit && finding.Severity >= (int)PayRuleSeverities.RequireReason)
+                                {
+                                    <form asp-action="OverrideFinding" asp-route-id="@card.Id" method="post" class="form-inline">
+                                        @Html.AntiForgeryToken()<input type="hidden" name="findingKey" value="@finding.Key" />
+                                        <label class="sr-only" for="override-@finding.Key">@L["Reason"]</label>
+                                        <input type="text" class="form-control input-sm" id="override-@finding.Key" name="reason" maxlength="1000" required placeholder="@L["OverrideReason"]" />
+                                        <button type="submit" class="btn btn-default btn-xs">@L["Override"]</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<div class="ibox" id="timecard-lines">
+    <div class="ibox-title"><h3 class="h5"><i class="fa fa-list-ol" aria-hidden="true"></i> @L["PayLines"]</h3></div>
+    <div class="ibox-content">
+        @if (detail.Lines.Count == 0)
+        {
+            <p class="text-muted">@L["NoPayLines"]</p>
+        }
+        else
+        {
+            <table class="table table-striped table-condensed">
+                <caption class="sr-only">@L["PayLines"]</caption>
+                <thead><tr><th>@L["Date"]</th><th>@L["PayCode"]</th><th class="text-right">@L["Hours"]</th><th class="text-right">@L["Units"]</th>
+                    @if (money != null) { <th class="text-right">@L["Rate"]</th><th class="text-right">@L["Amount"]</th> }</tr></thead>
+                <tbody>
+                    @foreach (var line in detail.Lines.OrderBy(l => l.Date))
+                    {
+                        <tr>
+                            <td>@Date(line.Date)</td>
+                            <td>@line.PayCodeName <small class="text-muted">@line.PayCodeCode</small></td>
+                            <td class="text-right">@TimePayForm.Hours(line.Hours)</td>
+                            <td class="text-right">@(line.Units.HasValue ? TimePayForm.Hours(line.Units.Value) : "")</td>
+                            @if (money != null) { <td class="text-right">@TimePayForm.Money(line.Rate, null)</td><td class="text-right">@TimePayForm.Money(line.Amount, null)</td> }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<div class="ibox" id="timecard-entries">
+    <div class="ibox-title"><h3 class="h5"><i class="fa fa-calendar-check-o" aria-hidden="true"></i> @L["TimeLines"]</h3></div>
+    <div class="ibox-content">
+        <p class="text-muted small">@L["TimeLinesHelp"]</p>
+        <table class="table table-striped table-condensed">
+            <caption class="sr-only">@L["TimeLines"]</caption>
+            <thead><tr><th>@L["Date"]</th><th>@L["Times"]</th><th class="text-right">@L["Hours"]</th><th>@L["PayCode"]</th><th>@L["Source"]</th><th>@L["Note"]</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var entry in detail.Entries.OrderBy(e => e.Entry.WorkDate).ThenBy(e => e.StartsOnLocal))
+                {
+                    <tr data-entry-id="@entry.Entry.Id" class="@(entry.Entry.IsExcluded ? "text-muted" : null)">
+                        <td>@Date(entry.Entry.WorkDate)</td>
+                        <td>@Clock(entry.StartsOnLocal)@(entry.EndsOnLocal.HasValue ? " – " + Clock(entry.EndsOnLocal) : "")</td>
+                        <td class="text-right">@TimePayForm.Hours(entry.Entry.Hours)@(entry.Entry.Units.HasValue ? " / " + TimePayForm.Hours(entry.Entry.Units.Value) : "")</td>
+                        <td>@entry.PayCodeName</td>
+                        <td>@SourceLabel(entry.Entry.Source) @if (entry.Entry.IsExcluded) { <span class="label label-default">@L["Excluded"]</span> }</td>
+                        <td>@(entry.Note)@if (entry.Amount.HasValue) { <small class="text-muted"> · @TimePayForm.Money(entry.Amount, currency)</small> }</td>
+                        <td class="text-right">
+                            @if (detail.CanEdit)
+                            {
+                                @if (!entry.Entry.IsSystem)
+                                {
+                                    <a asp-action="Timecard" asp-route-id="@card.Id" asp-route-edit="@entry.Entry.Id" class="btn btn-default btn-xs">@L["Change"]</a>
+                                }
+                                <form asp-action="ExcludeEntry" asp-route-id="@card.Id" method="post" class="form-inline d-inline">
+                                    @Html.AntiForgeryToken()<input type="hidden" name="entryId" value="@entry.Entry.Id" /><input type="hidden" name="excluded" value="@(entry.Entry.IsExcluded ? "false" : "true")" />
+                                    @if (!entry.Entry.IsExcluded)
+                                    {
+                                        <label class="sr-only" for="exclude-@entry.Entry.Id">@L["Reason"]</label>
+                                        <input type="text" class="form-control input-sm" id="exclude-@entry.Entry.Id" name="reason" maxlength="1000" required placeholder="@L["Reason"]" />
+                                        <button type="submit" class="btn btn-default btn-xs">@L["Exclude"]</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-default btn-xs">@L["Restore"]</button>
+                                    }
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (detail.CanEdit)
+        {
+            var form = Model.EntryForm;
+            <h4 class="h5 m-t-md" id="timecard-entry-heading">@(editing ? L["ChangeLine"] : L["AddLine"])</h4>
+            <form asp-action="SaveEntry" asp-route-id="@card.Id" method="post" id="timecard-entry-form" aria-labelledby="timecard-entry-heading">
+                @Html.AntiForgeryToken()
+                @if (Model.ProtectedGrant != null)
+                {
+                    <input type="hidden" name="@Resgrid.Web.Helpers.HttpProtectedGrantContext.FormFieldName" value="@Model.ProtectedGrant" />
+                    <input type="hidden" name="@Resgrid.Web.Helpers.HttpProtectedGrantContext.ExpiresOnFormFieldName" value="@(Model.ProtectedGrantExpiresOnUtc?.ToString("o"))" />
+                }
+                <input type="hidden" name="Id" value="@form.Id" /><input type="hidden" name="Revision" value="@form.Revision" />
+                <div class="row">
+                    <div class="col-sm-3 form-group"><label for="entry-date">@L["Date"]</label><input type="date" class="form-control" id="entry-date" name="WorkDate" value="@form.WorkDate" required /></div>
+                    <div class="col-sm-3 form-group"><label for="entry-starts">@L["Starts"]</label><input type="datetime-local" class="form-control" id="entry-starts" name="StartsOn" value="@form.StartsOn" /></div>
+                    <div class="col-sm-3 form-group"><label for="entry-ends">@L["Ends"]</label><input type="datetime-local" class="form-control" id="entry-ends" name="EndsOn" value="@form.EndsOn" /></div>
+                    <div class="col-sm-3 form-group"><label for="entry-hours">@L["Hours"]</label><input type="number" step="0.01" min="-24" max="24" class="form-control" id="entry-hours" name="Hours" value="@form.Hours" /></div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label for="entry-code">@L["PayCode"]</label>
+                        <select class="form-control" id="entry-code" name="PayCodeId" required>
+                            @foreach (var code in codes)
+                            {
+                                <option value="@code.Id" selected="@(code.Id == form.PayCodeId)">@code.Name (@code.Code)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label for="entry-source">@L["Source"]</label>
+                        <select class="form-control" id="entry-source" name="Source">
+                            @foreach (var source in new[] { TimeEntrySources.Manual, TimeEntrySources.Callback, TimeEntrySources.Holdover, TimeEntrySources.Stipend, TimeEntrySources.Training, TimeEntrySources.CallResponse, TimeEntrySources.Adjustment })
+                            {
+                                <option value="@((int)source)" selected="@((int)source == form.Source)">@SourceLabel((int)source)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-2 form-group"><label for="entry-units">@L["Units"]</label><input type="number" step="0.01" min="0" class="form-control" id="entry-units" name="Units" value="@form.Units" /></div>
+                    <div class="col-sm-3 form-group"><label for="entry-call">@L["CallNumber"]</label><input type="number" min="1" class="form-control" id="entry-call" name="CallId" value="@form.CallId" /></div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 form-group"><label for="entry-note">@L["Note"]</label><input type="text" class="form-control" id="entry-note" name="Note" maxlength="1000" value="@form.Note" /></div>
+                    @if (detail.Access.CanManagePay)
+                    {
+                        <div class="col-sm-3 form-group"><label for="entry-amount">@L["AmountOverride"]</label><input type="number" step="0.01" class="form-control" id="entry-amount" name="Amount" value="@form.Amount" /></div>
+                    }
+                    <div class="col-sm-3 form-group checkbox m-t-lg"><label><input type="checkbox" name="SleepInterrupted" value="true" checked="@form.SleepInterrupted" /> @L["SleepInterrupted"]</label></div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">@(editing ? L["SaveLine"] : L["AddLine"])</button>
+                @if (editing)
+                {
+                    <a asp-action="Timecard" asp-route-id="@card.Id" class="btn btn-default btn-sm">@L["Cancel"]</a>
+                }
+                <p class="help-block small">@L["LineHelp"]</p>
+            </form>
+        }
+    </div>
+</div>
+
+@if (detail.CanEdit && (compAvailable > 0 || card.CompElectionHours > 0))
+{
+    <div class="ibox" id="timecard-comp">
+        <div class="ibox-title"><h3 class="h5"><i class="fa fa-exchange" aria-hidden="true"></i> @L["CompTime"]</h3></div>
+        <div class="ibox-content">
+            <p class="text-muted small">@L["CompTimeHelp"]</p>
+            <form asp-action="CompElection" asp-route-id="@card.Id" method="post" class="form-inline">
+                @Html.AntiForgeryToken()
+                <label for="comp-hours">@L["CompElectionHours"]</label>
+                <input type="number" step="0.25" min="0" max="@TimePayForm.Number(compAvailable)" class="form-control input-sm" id="comp-hours" name="hours" value="@TimePayForm.Number(card.CompElectionHours)" />
+                <button type="submit" class="btn btn-default btn-sm">@L["Save"]</button>
+            </form>
+        </div>
+    </div>
+}
+
+@if (detail.Balances.Count > 0)
+{
+    <div class="ibox" id="timecard-balances">
+        <div class="ibox-title"><h3 class="h5"><i class="fa fa-suitcase" aria-hidden="true"></i> @L["Balances"]</h3></div>
+        <div class="ibox-content">
+            <table class="table table-condensed">
+                <caption class="sr-only">@L["Balances"]</caption>
+                <thead><tr><th>@L["Bank"]</th><th class="text-right">@L["Hours"]</th></tr></thead>
+                <tbody>
+                    @foreach (var balance in detail.Balances)
+                    {
+                        <tr><td>@balance.BankName <small class="text-muted">@balance.BankCode</small></td><td class="text-right">@TimePayForm.Hours(balance.Hours)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<div class="ibox" id="timecard-history">
+    <div class="ibox-title"><h3 class="h5"><i class="fa fa-history" aria-hidden="true"></i> @L["History"]</h3></div>
+    <div class="ibox-content">
+        <ul class="list-unstyled">
+            @foreach (var item in detail.Events.OrderByDescending(e => e.Event.CreatedOn))
+            {
+                <li class="m-b-xs">
+                    <span class="text-muted small">@time.Format(item.Event.CreatedOn)</span>
+                    <strong>@EventLabel(item.Event.Kind)</strong> · @item.ActorName
+                    @if (!string.IsNullOrWhiteSpace(item.Reason)) { <span>— @item.Reason</span> }
+                </li>
+            }
+        </ul>
+    </div>
+</div>

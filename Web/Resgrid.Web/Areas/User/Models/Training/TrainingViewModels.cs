@@ -436,6 +436,9 @@ namespace Resgrid.Web.Areas.User.Models.Training
 
 		public string Note { get; set; }
 
+		/// <summary>The leave takes the member off shift rosters and staffing automation (D45); untick for light duty.</summary>
+		public bool OffDuty { get; set; } = true;
+
 		public string Message { get; set; }
 
 		public string Error { get; set; }

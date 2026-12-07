@@ -1,0 +1,1517 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionsHeader" xml:space="preserve">
+    <value>Aktionen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddBlackoutButton" xml:space="preserve">
+    <value>Sperrzeit hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowPartialLabel" xml:space="preserve">
+    <value>Kann für einen Teil des Tages genommen werden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalChainsLink" xml:space="preserve">
+    <value>Genehmigungsketten verwalten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsEmpty" xml:space="preserve">
+    <value>Nichts wartet auf Ihre Entscheidung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsQueueHeader" xml:space="preserve">
+    <value>Wartet auf Entscheidung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsSubtitle" xml:space="preserve">
+    <value>Abwesenheitsanträge, die Sie genehmigen oder ablehnen können.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsTitle" xml:space="preserve">
+    <value>Abwesenheitsgenehmigungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveButton" xml:space="preserve">
+    <value>Genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverDepartmentAdmins" xml:space="preserve">
+    <value>Abteilungsadministratoren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverGroupAdmins" xml:space="preserve">
+    <value>Gruppenadministratoren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesHelp" xml:space="preserve">
+    <value>Mitglieder mit diesen Rollen können ebenfalls genehmigen. Leer lassen, wenn nur Administratoren genehmigen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesLabel" xml:space="preserve">
+    <value>Genehmigerrollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproversChain" xml:space="preserve">
+    <value>Die Genehmigungskette der Abteilung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchiveButton" xml:space="preserve">
+    <value>Archivieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchiveConfirm" xml:space="preserve">
+    <value>Diese Art archivieren? Mitglieder können sie nicht mehr beantragen; bestehende Abwesenheiten behalten sie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchivedBadge" xml:space="preserve">
+    <value>Archiviert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachButton" xml:space="preserve">
+    <value>Anhängen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachFailedAfterSubmit" xml:space="preserve">
+    <value>Der Antrag wurde gesendet, aber das Dokument konnte nicht angehängt werden: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackButton" xml:space="preserve">
+    <value>Zurück</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutDeleted" xml:space="preserve">
+    <value>Sperrzeit entfernt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutLabelLabel" xml:space="preserve">
+    <value>Bezeichnung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutLabelPlaceholder" xml:space="preserve">
+    <value>z. B. Kirmeswoche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutSaved" xml:space="preserve">
+    <value>Sperrzeit hinzugefügt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutsHeader" xml:space="preserve">
+    <value>Sperrzeiten: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutsIntro" xml:space="preserve">
+    <value>Unter dieser Richtlinie können Mitglieder an diesen Tagen keine Abwesenheit beantragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuiltInPolicyNote" xml:space="preserve">
+    <value>Es ist noch keine Richtlinie eingerichtet, daher gilt die Standardeinstellung: Gruppen- und Abteilungsadministratoren genehmigen, unbeantwortete Anträge werden nach 48 Stunden eskaliert und Mitglieder können bis 24 Stunden vorher stornieren. Weitere Grenzen gibt es nicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Abwesenheit stornieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelConfirm" xml:space="preserve">
+    <value>Diese genehmigte Abwesenheit stornieren? Dienstplan und Besetzung kehren zum Normalzustand zurück.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelFormButton" xml:space="preserve">
+    <value>Abbrechen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Abwesenheit storniert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelNoteLabel" xml:space="preserve">
+    <value>Notiz (optional)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Bereavement" xml:space="preserve">
+    <value>Trauerfall</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Comp" xml:space="preserve">
+    <value>Zeitausgleich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.FamilyMedical" xml:space="preserve">
+    <value>Familien- oder Pflegezeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Holiday" xml:space="preserve">
+    <value>Feiertag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.InjuryOnDuty" xml:space="preserve">
+    <value>Dienstunfall</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Military" xml:space="preserve">
+    <value>Wehrdienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Other" xml:space="preserve">
+    <value>Sonstiges</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Personal" xml:space="preserve">
+    <value>Persönlich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.ReliefKelly" xml:space="preserve">
+    <value>Ausgleichsschicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Sick" xml:space="preserve">
+    <value>Krankheit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Training" xml:space="preserve">
+    <value>Fortbildung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Union" xml:space="preserve">
+    <value>Gewerkschaftsarbeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Vacation" xml:space="preserve">
+    <value>Urlaub</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryHelp" xml:space="preserve">
+    <value>Wird für Auswertungen verwendet. Eine Änderung ändert die Regeln unten nicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryLabel" xml:space="preserve">
+    <value>Kategorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryNewHelp" xml:space="preserve">
+    <value>Die Auswahl einer Kategorie füllt ihre üblichen Regeln aus; Sie können sie vor dem Speichern ändern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainRoutedNote" xml:space="preserve">
+    <value>Dieser Antrag läuft über die Genehmigungskette der Abteilung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Optionales Kürzel für Dienstpläne und Exporte, z. B. URL.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Kürzel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>Aktionen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColApproval" xml:space="preserve">
+    <value>Genehmigung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColApprovers" xml:space="preserve">
+    <value>Genehmiger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColBlackouts" xml:space="preserve">
+    <value>Sperrzeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColCategory" xml:space="preserve">
+    <value>Kategorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColDates" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColDecide" xml:space="preserve">
+    <value>Entscheidung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColHours" xml:space="preserve">
+    <value>Stunden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColLabel" xml:space="preserve">
+    <value>Beschriftung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColLimits" xml:space="preserve">
+    <value>Grenzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColMember" xml:space="preserve">
+    <value>Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColMode" xml:space="preserve">
+    <value>Genehmigungsart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColName" xml:space="preserve">
+    <value>Bezeichnung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColNote" xml:space="preserve">
+    <value>Notiz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorHelp" xml:space="preserve">
+    <value>Wird in Kalendern und Listen angezeigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorLabel" xml:space="preserve">
+    <value>Farbe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColRules" xml:space="preserve">
+    <value>Regeln</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColScope" xml:space="preserve">
+    <value>Gilt für</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColStaffing" xml:space="preserve">
+    <value>Besetzung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColState" xml:space="preserve">
+    <value>Zustand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColSubmitted" xml:space="preserve">
+    <value>Eingereicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColType" xml:space="preserve">
+    <value>Art</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColWhat" xml:space="preserve">
+    <value>Was</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>Wann</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColWho" xml:space="preserve">
+    <value>Wer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountsAsHoursLabel" xml:space="preserve">
+    <value>Zählt als Arbeitszeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateLabel" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateRange" xml:space="preserve">
+    <value>{0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DatesLabel" xml:space="preserve">
+    <value>Zeitraum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysValue" xml:space="preserve">
+    <value>{0} Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecidedApproved" xml:space="preserve">
+    <value>Antrag genehmigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecidedDenied" xml:space="preserve">
+    <value>Antrag abgelehnt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecidedOnLabel" xml:space="preserve">
+    <value>Entschieden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecisionNoteLabel" xml:space="preserve">
+    <value>Notiz zur Entscheidung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteBlackoutConfirm" xml:space="preserve">
+    <value>Diese Sperrzeit entfernen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteButton" xml:space="preserve">
+    <value>Löschen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteDocumentConfirm" xml:space="preserve">
+    <value>Dieses Dokument löschen? Dies kann nicht rückgängig gemacht werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletePolicyConfirm" xml:space="preserve">
+    <value>Diese Richtlinie löschen? Stattdessen gilt die nächst allgemeinere Richtlinie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DenyButton" xml:space="preserve">
+    <value>Ablehnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentDefault" xml:space="preserve">
+    <value>Gesamte Abteilung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailSummaryHeader" xml:space="preserve">
+    <value>Antrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailTitle" xml:space="preserve">
+    <value>Abwesenheitsantrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentAttached" xml:space="preserve">
+    <value>Dokument angehängt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentDeleted" xml:space="preserve">
+    <value>Dokument gelöscht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentFallbackName" xml:space="preserve">
+    <value>Dokument</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentHeader" xml:space="preserve">
+    <value>Nachweis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentHelp" xml:space="preserve">
+    <value>Bis zu {0} MB. Nur das Mitglied und die Genehmiger können es sehen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentLabel" xml:space="preserve">
+    <value>Dokument</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentRequiredNote" xml:space="preserve">
+    <value>Für diese Art ist ein Nachweis erforderlich.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentsHeader" xml:space="preserve">
+    <value>Dokumente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditButton" xml:space="preserve">
+    <value>Bearbeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPolicyHeader" xml:space="preserve">
+    <value>Richtlinie bearbeiten: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditTypeHeader" xml:space="preserve">
+    <value>Abwesenheitsart bearbeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndDateHelp" xml:space="preserve">
+    <value>Der letzte freie Tag. Für einen einzelnen Tag gleich dem ersten Tag lassen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndDateLabel" xml:space="preserve">
+    <value>Letzter Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndEarlyButton" xml:space="preserve">
+    <value>Vorzeitig beenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndEarlyConfirm" xml:space="preserve">
+    <value>Diese Abwesenheit heute beenden? Die restlichen Tage gehen zurück in den Dienstplan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndEarlyHelp" xml:space="preserve">
+    <value>Für jemanden, der vor dem Ende der Abwesenheit zurückkommt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndedEarly" xml:space="preserve">
+    <value>Abwesenheit vorzeitig beendet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutLabel" xml:space="preserve">
+    <value>Die Bezeichnung darf höchstens {0} Zeichen lang sein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutLength" xml:space="preserve">
+    <value>Eine Sperrzeit darf höchstens {0} Tage umfassen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutNotFound" xml:space="preserve">
+    <value>Diese Sperrzeit gibt es nicht mehr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutSave" xml:space="preserve">
+    <value>Die Sperrzeit konnte nicht gespeichert werden. Prüfen Sie die Daten und versuchen Sie es erneut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDates" xml:space="preserve">
+    <value>Geben Sie gültige Daten ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDatesOrder" xml:space="preserve">
+    <value>Der letzte Tag darf nicht vor dem ersten Tag liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDocumentDelete" xml:space="preserve">
+    <value>Das Dokument konnte nicht gelöscht werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFileMissing" xml:space="preserve">
+    <value>Wählen Sie eine Datei zum Anhängen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFileTooLarge" xml:space="preserve">
+    <value>Die Datei ist zu groß. Die Grenze liegt bei {0} MB.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorHoursNumber" xml:space="preserve">
+    <value>{0}: Geben Sie eine Stundenzahl von 0 bis {1} ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoteLength" xml:space="preserve">
+    <value>Die Notiz darf höchstens {0} Zeichen lang sein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoticeHours" xml:space="preserve">
+    <value>Die Vorlaufzeit muss eine ganze Stundenzahl von 0 bis {0} sein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPartialOrder" xml:space="preserve">
+    <value>Die Endzeit muss nach der Startzeit liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPartialTimes" xml:space="preserve">
+    <value>Geben Sie eine gültige Start- und Endzeit ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyMode" xml:space="preserve">
+    <value>Wählen Sie eine Genehmigungsart.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyNotFound" xml:space="preserve">
+    <value>Diese Richtlinie gibt es nicht mehr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyRoles" xml:space="preserve">
+    <value>Eine der Genehmigerrollen gibt es nicht mehr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyScope" xml:space="preserve">
+    <value>Wählen Sie eine Gruppe oder die gesamte Abteilung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyScopeTaken" xml:space="preserve">
+    <value>Diese Gruppe hat bereits eine Richtlinie. Bearbeiten Sie stattdessen diese.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRangeOrder" xml:space="preserve">
+    <value>Das Enddatum darf nicht vor dem Startdatum liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRangeTooLong" xml:space="preserve">
+    <value>Zeigen Sie höchstens {0} Tage auf einmal an.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorReasonLength" xml:space="preserve">
+    <value>Die Begründung darf höchstens {0} Zeichen lang sein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSortOrder" xml:space="preserve">
+    <value>Die Sortierung muss eine ganze Zahl von 0 bis 9999 sein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorStaffing" xml:space="preserve">
+    <value>Wählen Sie einen Besetzungsstatus aus der Liste.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeCategory" xml:space="preserve">
+    <value>Wählen Sie eine Kategorie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeCodeLength" xml:space="preserve">
+    <value>Das Kürzel darf höchstens {0} Zeichen lang sein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeColor" xml:space="preserve">
+    <value>Wählen Sie eine Farbe wie #2e86de.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeName" xml:space="preserve">
+    <value>Geben Sie eine Bezeichnung ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeNameLength" xml:space="preserve">
+    <value>Die Bezeichnung darf höchstens {0} Zeichen lang sein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeNotFound" xml:space="preserve">
+    <value>Diese Abwesenheitsart gibt es nicht mehr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWholeNumber" xml:space="preserve">
+    <value>{0}: Geben Sie eine ganze Zahl von {1} bis {2} ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalatedBadge" xml:space="preserve">
+    <value>Eskaliert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptHelp" xml:space="preserve">
+    <value>Für nicht planbare Abwesenheiten wie Krankheit oder Dienstunfall: Vorlaufzeit, Sperrzeiten, Vorausgrenzen und Plätze pro Tag gelten nicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptLabel" xml:space="preserve">
+    <value>Von Richtliniengrenzen ausgenommen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileSizeKb" xml:space="preserve">
+    <value>{0} KB</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagDocument" xml:space="preserve">
+    <value>Nachweis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagExempt" xml:space="preserve">
+    <value>Ohne Grenzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagHoursWorked" xml:space="preserve">
+    <value>Arbeitszeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagPaid" xml:space="preserve">
+    <value>Bezahlt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagPartial" xml:space="preserve">
+    <value>Teiltag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagPausesTraining" xml:space="preserve">
+    <value>Pausiert Schulungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagReason" xml:space="preserve">
+    <value>Begründung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromDateLabel" xml:space="preserve">
+    <value>Von</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromTimeLabel" xml:space="preserve">
+    <value>Von</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FullDatesLabel" xml:space="preserve">
+    <value>Bereits voll:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupAdminsApproveLabel" xml:space="preserve">
+    <value>Gruppenadministratoren dürfen genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HasDocument" xml:space="preserve">
+    <value>Ein Dokument ist angehängt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>Verlauf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursLabel" xml:space="preserve">
+    <value>Stunden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} Std.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Ihre Abwesenheitsanträge: was ansteht und die letzten Monate.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsPaidLabel" xml:space="preserve">
+    <value>Bezahlt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LengthLabel" xml:space="preserve">
+    <value>Dauer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitAdvance" xml:space="preserve">
+    <value>Bis zu {0} Tage im Voraus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitAutoApprove" xml:space="preserve">
+    <value>Genehmigt automatisch bis {0} Std.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitEscalate" xml:space="preserve">
+    <value>Eskaliert nach {0} Std.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitLength" xml:space="preserve">
+    <value>Höchstens {0} Tage pro Antrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitMemberCancel" xml:space="preserve">
+    <value>Mitglieder können bis {0} Std. vorher stornieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitPerDay" xml:space="preserve">
+    <value>Höchstens {0} pro Tag abwesend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitPerShiftDay" xml:space="preserve">
+    <value>Höchstens {0} pro Schichttag abwesend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberCancelRule" xml:space="preserve">
+    <value>Genehmigte Abwesenheiten können Sie bis {0} Stunden vor Beginn stornieren; danach wenden Sie sich an einen Genehmiger.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberCancelRuleApproverOnly" xml:space="preserve">
+    <value>Nur ein Genehmiger kann genehmigte Abwesenheiten stornieren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberHelp" xml:space="preserve">
+    <value>Wählen Sie eine andere Person, um für sie eine Abwesenheit einzutragen; sie ist sofort genehmigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberYourself" xml:space="preserve">
+    <value>Ich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Abwesenheiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.ApprovalChain" xml:space="preserve">
+    <value>Genehmigungskette</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Supervisors" xml:space="preserve">
+    <value>Vorgesetzte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeHelp" xml:space="preserve">
+    <value>Vorgesetzte: Administratoren und die Rollen unten entscheiden. Genehmigungskette: Die Genehmigungskette der Abteilung entscheidet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeLabel" xml:space="preserve">
+    <value>Genehmigungsart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Abwesenheiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameLabel" xml:space="preserve">
+    <value>Bezeichnung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDepartmentPolicyButton" xml:space="preserve">
+    <value>Abteilungsrichtlinie einrichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewGroupPolicyButton" xml:space="preserve">
+    <value>Gruppenrichtlinie hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPolicyHeader" xml:space="preserve">
+    <value>Neue Richtlinie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewStep1" xml:space="preserve">
+    <value>Welche Abwesenheit benötigen Sie?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewSubtitle" xml:space="preserve">
+    <value>Wählen Sie Art und Datum und prüfen Sie dann vor dem Senden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTitle" xml:space="preserve">
+    <value>Abwesenheit beantragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTypeButton" xml:space="preserve">
+    <value>Art hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTypeHeader" xml:space="preserve">
+    <value>Neue Abwesenheitsart</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBlackouts" xml:space="preserve">
+    <value>Keine Sperrzeiten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDocuments" xml:space="preserve">
+    <value>Keine Dokumente angehängt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Noch kein Verlauf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoNoticeShort" xml:space="preserve">
+    <value>Keine Vorlaufzeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPast" xml:space="preserve">
+    <value>Nichts in diesem Zeitraum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRoles" xml:space="preserve">
+    <value>Die Abteilung hat noch keine Rollen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoScopeLeft" xml:space="preserve">
+    <value>Jede Gruppe hat bereits eine Richtlinie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftDays" xml:space="preserve">
+    <value>Keine eingeteilt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotePlaceholder" xml:space="preserve">
+    <value>Notiz (optional)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotePrivateHelp" xml:space="preserve">
+    <value>Notizen sind privat: Nur das Mitglied und die Genehmiger können sie sehen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeHelp" xml:space="preserve">
+    <value>Wie viele Stunden im Voraus Mitglieder beantragen müssen. Bei 0 kann eine Abwesenheit auch bis zu {0} Tage nachträglich eingetragen werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeLabel" xml:space="preserve">
+    <value>Vorlaufzeit (Stunden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeShort" xml:space="preserve">
+    <value>{0} Std. Vorlauf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTypes" xml:space="preserve">
+    <value>Es sind noch keine Abwesenheitsarten eingerichtet. Wenden Sie sich an einen Abteilungsadministrator.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTypesAdmin" xml:space="preserve">
+    <value>Keine aktiven Abwesenheitsarten. Fügen Sie unter Abwesenheitsarten eine hinzu oder stellen Sie eine wieder her.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUpcoming" xml:space="preserve">
+    <value>Sie haben keine anstehenden Abwesenheiten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffCount" xml:space="preserve">
+    <value>{0} abwesend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffLabel" xml:space="preserve">
+    <value>Frei</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffSubtitle" xml:space="preserve">
+    <value>Wer abwesend ist, Tag für Tag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffTitle" xml:space="preserve">
+    <value>Abwesende Mitarbeiter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OneDay" xml:space="preserve">
+    <value>1 Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenApprovalLink" xml:space="preserve">
+    <value>Genehmigung öffnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenButton" xml:space="preserve">
+    <value>Öffnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Approved" xml:space="preserve">
+    <value>Genehmigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.AutoApproved" xml:space="preserve">
+    <value>Automatisch genehmigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Cancelled" xml:space="preserve">
+    <value>Storniert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Denied" xml:space="preserve">
+    <value>Abgelehnt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Edited" xml:space="preserve">
+    <value>Vorzeitig beendet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Escalated" xml:space="preserve">
+    <value>Eskaliert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.RecordedBySupervisor" xml:space="preserve">
+    <value>Von einem Genehmiger eingetragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.SentToChain" xml:space="preserve">
+    <value>An die Genehmigungskette gesendet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Submitted" xml:space="preserve">
+    <value>Eingereicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Withdrawn" xml:space="preserve">
+    <value>Zurückgezogen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainBadge" xml:space="preserve">
+    <value>Außerhalb Ihrer Kette</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainShort" xml:space="preserve">
+    <value>Sie würden außerhalb der normalen Genehmiger entscheiden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainTitle" xml:space="preserve">
+    <value>Sie gehören nicht zu den normalen Genehmigern dieses Antrags, dürfen aber als Administrator entscheiden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainWarning" xml:space="preserve">
+    <value>Sie gehören nicht zu den normalen Genehmigern dieses Antrags. Eine Entscheidung hier übergeht sie und wird als außerhalb der Kette getroffen protokolliert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialDates" xml:space="preserve">
+    <value>{0}, {1} – {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialDay" xml:space="preserve">
+    <value>Teil eines Tages</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialOption" xml:space="preserve">
+    <value>Teil eines Tages</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PastHeader" xml:space="preserve">
+    <value>Letzte {0} Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PausesTrainingLabel" xml:space="preserve">
+    <value>Pausiert Schulungsanforderungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeftLabel" xml:space="preserve">
+    <value>Freie Plätze:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeftValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoliciesHeader" xml:space="preserve">
+    <value>Richtlinien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoliciesSubtitle" xml:space="preserve">
+    <value>Wer Abwesenheiten genehmigt, Grenzen und Sperrzeiten, für die Abteilung oder eine Gruppe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoliciesTitle" xml:space="preserve">
+    <value>Abwesenheitsrichtlinien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyAutoApproveHelp" xml:space="preserve">
+    <value>Anträge bis zu dieser Stundenzahl werden ohne Warten genehmigt. Leer lassen, um immer zu fragen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyAutoApproveLabel" xml:space="preserve">
+    <value>Automatisch genehmigen bis (Stunden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyDeleted" xml:space="preserve">
+    <value>Richtlinie gelöscht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyEscalateHelp" xml:space="preserve">
+    <value>Wenn innerhalb dieser Stunden niemand entscheidet, werden auch die Abteilungsadministratoren gefragt. Leer lassen, um nie zu eskalieren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyEscalateLabel" xml:space="preserve">
+    <value>Eskalieren nach (Stunden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyLimitsHeader" xml:space="preserve">
+    <value>Grenzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyLimitsIntro" xml:space="preserve">
+    <value>Lassen Sie ein Feld leer, wenn es keine Grenze geben soll. Als ausgenommen markierte Arten ignorieren diese Grenzen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxAdvanceHelp" xml:space="preserve">
+    <value>Wie weit im Voraus Mitglieder beantragen können.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxAdvanceLabel" xml:space="preserve">
+    <value>Höchstens beantragen (Tage im Voraus)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxLengthHelp" xml:space="preserve">
+    <value>Der längste einzelne Antrag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxLengthLabel" xml:space="preserve">
+    <value>Längster Antrag (Tage)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerDayHelp" xml:space="preserve">
+    <value>Wie viele Personen in diesem Bereich am selben Tag abwesend sein können.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerDayLabel" xml:space="preserve">
+    <value>Abwesend pro Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerShiftDayHelp" xml:space="preserve">
+    <value>Wie viele am selben Schichttag eingeteilte Personen abwesend sein können.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerShiftDayLabel" xml:space="preserve">
+    <value>Abwesend pro Schichttag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMemberCancelHelp" xml:space="preserve">
+    <value>Mitglieder können genehmigte Abwesenheiten bis so viele Stunden vor Beginn selbst stornieren. Leer lassen, damit nur Genehmiger stornieren können.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMemberCancelLabel" xml:space="preserve">
+    <value>Mitglieder können stornieren bis (Stunden vorher)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicySaved" xml:space="preserve">
+    <value>Richtlinie gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateTitle" xml:space="preserve">
+    <value>Privat: Nur das Mitglied und die Genehmiger können dies sehen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RangeHelp" xml:space="preserve">
+    <value>Bis zu {0} Tage auf einmal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonLabel" xml:space="preserve">
+    <value>Begründung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonPrivateHelp" xml:space="preserve">
+    <value>Privat: Nur Sie und die Genehmiger können die Begründung sehen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordButton" xml:space="preserve">
+    <value>Abwesenheit eintragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordedApproved" xml:space="preserve">
+    <value>Abwesenheit eingetragen und genehmigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordedByLabel" xml:space="preserve">
+    <value>Eingetragen von</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordingForBadge" xml:space="preserve">
+    <value>Eintrag für diese Person</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.Blackout" xml:space="preserve">
+    <value>An einem oder mehreren dieser Tage kann keine Abwesenheit beantragt werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.DocumentRequired" xml:space="preserve">
+    <value>Für diese Art ist ein Nachweis erforderlich.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.InvalidRequest" xml:space="preserve">
+    <value>Der Antrag konnte nicht verarbeitet werden. Prüfen Sie die Angaben und versuchen Sie es erneut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotAllowed" xml:space="preserve">
+    <value>Dazu sind Sie nicht berechtigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotAMember" xml:space="preserve">
+    <value>Diese Person ist kein aktives Mitglied der Abteilung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotEnoughNotice" xml:space="preserve">
+    <value>Für diese Art ist mehr Vorlaufzeit vor Beginn nötig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotPending" xml:space="preserve">
+    <value>Dieser Antrag hat sich bereits geändert. Laden Sie die Seite neu, um den aktuellen Stand zu sehen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.Overlaps" xml:space="preserve">
+    <value>An einigen dieser Tage besteht bereits eine Abwesenheit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.PartialNotAllowed" xml:space="preserve">
+    <value>Diese Art kann nur ganztägig genommen werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.ProtectedDataUnavailable" xml:space="preserve">
+    <value>Die privaten Angaben konnten gerade nicht geschützt werden. Versuchen Sie es in einigen Minuten erneut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.ReasonRequired" xml:space="preserve">
+    <value>Für diese Art ist eine Begründung erforderlich.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.SelfApproval" xml:space="preserve">
+    <value>Sie können nicht über Ihre eigene Abwesenheit entscheiden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.SlotsFull" xml:space="preserve">
+    <value>An einem oder mehreren dieser Tage sind bereits zu viele Personen abwesend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.SlotsFullOn" xml:space="preserve">
+    <value>Bereits zu viele Personen abwesend am: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TooFarAhead" xml:space="preserve">
+    <value>Diese Daten liegen weiter in der Zukunft, als die Richtlinie erlaubt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TooLate" xml:space="preserve">
+    <value>Diese Abwesenheit hat bereits begonnen und kann so nicht mehr geändert werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TooLong" xml:space="preserve">
+    <value>Das überschreitet die Grenze: Der Antrag hat zu viele Tage oder die Datei ist zu groß.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TypeNotFound" xml:space="preserve">
+    <value>Diese Abwesenheitsart ist nicht mehr verfügbar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestButton" xml:space="preserve">
+    <value>Abwesenheit beantragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresApprovalHelp" xml:space="preserve">
+    <value>Wenn deaktiviert, werden Anträge dieser Art beim Senden sofort genehmigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresApprovalLabel" xml:space="preserve">
+    <value>Genehmigungspflichtig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresDocumentLabel" xml:space="preserve">
+    <value>Nachweis erforderlich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresReasonLabel" xml:space="preserve">
+    <value>Begründung erforderlich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestoreButton" xml:space="preserve">
+    <value>Wiederherstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReturnStaffingHelp" xml:space="preserve">
+    <value>Wird gesetzt, wenn die Abwesenheit endet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReturnStaffingLevelLabel" xml:space="preserve">
+    <value>Besetzung am Ende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewButton" xml:space="preserve">
+    <value>Prüfen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewRequestHeader" xml:space="preserve">
+    <value>Ihr Antrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewSubtitle" xml:space="preserve">
+    <value>Prüfen Sie die Angaben vor dem Senden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewTitle" xml:space="preserve">
+    <value>Abwesenheitsantrag prüfen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewWhatHappensHeader" xml:space="preserve">
+    <value>Wie es weitergeht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosteredDayFormat" xml:space="preserve">
+    <value>{0}: {1} – {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosteredDaysHeader" xml:space="preserve">
+    <value>Betroffene eingeteilte Schichttage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingApprovers" xml:space="preserve">
+    <value>Er geht an Ihre Genehmiger. Sie werden benachrichtigt, wenn entschieden ist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingAutoApproves" xml:space="preserve">
+    <value>Er wird beim Senden automatisch genehmigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingChain" xml:space="preserve">
+    <value>Er läuft über die Genehmigungskette der Abteilung. Sie werden benachrichtigt, wenn entschieden ist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingRecorded" xml:space="preserve">
+    <value>Sie tragen dies als Genehmiger ein; es ist sofort genehmigt und das Mitglied wird benachrichtigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleDocumentRequired" xml:space="preserve">
+    <value>Nachweis erforderlich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleExempt" xml:space="preserve">
+    <value>Nicht durch Sperrzeiten oder Plätze pro Tag begrenzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNeedsApproval" xml:space="preserve">
+    <value>Genehmigungspflichtig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNoApproval" xml:space="preserve">
+    <value>Sofort genehmigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNoNotice" xml:space="preserve">
+    <value>Keine Vorlaufzeit; kann bis zu {0} Tage nachträglich eingetragen werden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNotice" xml:space="preserve">
+    <value>Benötigt {0} Stunden Vorlauf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulePartialAllowed" xml:space="preserve">
+    <value>Ganze Tage oder Teiltage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleReasonRequired" xml:space="preserve">
+    <value>Begründung erforderlich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWholeDaysOnly" xml:space="preserve">
+    <value>Nur ganze Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Speichern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeHelp" xml:space="preserve">
+    <value>Eine Gruppenrichtlinie gilt für die Mitglieder dieser Gruppe; alle anderen folgen der Abteilungsrichtlinie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeLabel" xml:space="preserve">
+    <value>Gilt für</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendButton" xml:space="preserve">
+    <value>Antrag senden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLabel" xml:space="preserve">
+    <value>Schichttage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysValue" xml:space="preserve">
+    <value>{0} Schichttag(e)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowButton" xml:space="preserve">
+    <value>Anzeigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SortOrderLabel" xml:space="preserve">
+    <value>Sortierung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLeaveAlone" xml:space="preserve">
+    <value>Unverändert lassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevelLabel" xml:space="preserve">
+    <value>Besetzung während der Abwesenheit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSavedOption" xml:space="preserve">
+    <value>{0} (nicht mehr angeboten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingStartsEnds" xml:space="preserve">
+    <value>Beginn: {0} · Ende: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnchanged" xml:space="preserve">
+    <value>Keine Änderung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnchangedShort" xml:space="preserve">
+    <value>unverändert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartDateLabel" xml:space="preserve">
+    <value>Erster Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Approved" xml:space="preserve">
+    <value>Genehmigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Cancelled" xml:space="preserve">
+    <value>Storniert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Denied" xml:space="preserve">
+    <value>Abgelehnt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Draft" xml:space="preserve">
+    <value>Entwurf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Pending" xml:space="preserve">
+    <value>Ausstehend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>Zurückgezogen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedApproved" xml:space="preserve">
+    <value>Ihre Abwesenheit ist genehmigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedPending" xml:space="preserve">
+    <value>Antrag gesendet. Sie werden benachrichtigt, wenn entschieden ist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>Automatisch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabApprovals" xml:space="preserve">
+    <value>Genehmigungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabApprovalsCount" xml:space="preserve">
+    <value>Genehmigungen ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>Meine Abwesenheiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOff" xml:space="preserve">
+    <value>Abwesende Mitarbeiter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabPolicies" xml:space="preserve">
+    <value>Richtlinien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabTypes" xml:space="preserve">
+    <value>Abwesenheitsarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeRange" xml:space="preserve">
+    <value>{0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToDateLabel" xml:space="preserve">
+    <value>Bis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TodayBadge" xml:space="preserve">
+    <value>Heute</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToTimeLabel" xml:space="preserve">
+    <value>bis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeArchived" xml:space="preserve">
+    <value>Art archiviert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeLabel" xml:space="preserve">
+    <value>Art</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeRestored" xml:space="preserve">
+    <value>Art wiederhergestellt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeRulesHeader" xml:space="preserve">
+    <value>Regeln</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeSaved" xml:space="preserve">
+    <value>Art gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesHeader" xml:space="preserve">
+    <value>Abwesenheitsarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesSubtitle" xml:space="preserve">
+    <value>Die Abwesenheitsarten, die Mitglieder beantragen können, und ihre Regeln.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeStaffingHeader" xml:space="preserve">
+    <value>Besetzung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeStaffingIntro" xml:space="preserve">
+    <value>Optional den Besetzungsstatus des Mitglieds zu Beginn und am Ende der Abwesenheit ändern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesTitle" xml:space="preserve">
+    <value>Abwesenheitsarten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownGroup" xml:space="preserve">
+    <value>Unbekannte Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Unbekanntes Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpcomingHeader" xml:space="preserve">
+    <value>Anstehend und laufend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDaysOption" xml:space="preserve">
+    <value>Ganze Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawButton" xml:space="preserve">
+    <value>Zurückziehen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawConfirm" xml:space="preserve">
+    <value>Diesen Abwesenheitsantrag zurückziehen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawHelp" xml:space="preserve">
+    <value>Der Antrag wartet noch auf eine Entscheidung; durch das Zurückziehen werden die Tage wieder frei.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdrawn" xml:space="preserve">
+    <value>Antrag zurückgezogen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuiltInPolicyNoteWithGroups" xml:space="preserve">
+    <value>Es gibt keine Abteilungsrichtlinie, daher gilt für Mitglieder außerhalb der unten aufgeführten Gruppen die Standardeinstellung: Gruppen- und Abteilungsadministratoren genehmigen, unbeantwortete Anträge werden nach 48 Stunden eskaliert und Mitglieder können bis 24 Stunden vorher stornieren. Weitere Grenzen gibt es nicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.BlackoutOn" xml:space="preserve">
+    <value>An diesen Tagen kann keine Abwesenheit beantragt werden: {0} (Sperrtage).</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

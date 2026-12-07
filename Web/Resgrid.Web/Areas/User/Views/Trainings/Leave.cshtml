@@ -5,6 +5,8 @@
 @*
     Leave of absence (R-C2): while a period runs the member's training due dates and reminders pause; afterwards every
     due date is moved on by the length of the leave. Entered by whoever assigns training (a group admin for their group).
+    Shared leave record (D45): an off-duty period also takes the member off shift rosters and staffing automation, and approved
+    Shifts time off whose type pauses training appears here read-only, without its type or reason (D14).
 *@
 @{
     ViewBag.Title = "Resgrid | " + localizer["LeaveTab"];
@@ -57,6 +59,16 @@
                         <label for="Note">@localizer["LeaveNoteLabel"]</label>
                         <input id="Note" name="Note" class="form-control" maxlength="500" value="@Model.Note" />
                     </div>
+                    <div class="form-group">
+                        <div class="checkbox">
+                            <label>
+                                <input id="OffDuty" name="OffDuty" type="checkbox" value="true" checked="@Model.OffDuty" aria-describedby="OffDutyHelp" />
+                                @localizer["LeaveOffDutyLabel"]
+                            </label>
+                            <input type="hidden" name="OffDuty" value="false" />
+                        </div>
+                        <span id="OffDutyHelp" class="help-block">@localizer["LeaveOffDutyHelp"]</span>
+                    </div>
                 </div>
                 <button type="submit" class="btn btn-primary"><i class="fa fa-check" aria-hidden="true"></i> @localizer["SaveLeaveButton"]</button>
             </form>
@@ -74,7 +86,7 @@
             {
                 <div class="table-responsive">
                     <table class="table table-striped rgw-table">
-                        <thead><tr><th>@localizer["MemberLabel"]</th><th>@localizer["LeaveStartLabel"]</th><th>@localizer["LeaveEndLabel"]</th><th>@localizer["LeaveKindLabel"]</th><th class="rgw-row-actions">@localizer["ActionColumn"]</th></tr></thead>
+                        <thead><tr><th>@localizer["MemberLabel"]</th><th>@localizer["LeaveStartLabel"]</th><th>@localizer["LeaveEndLabel"]</th><th>@localizer["LeaveKindLabel"]</th><th>@localizer["LeaveDutyColumn"]</th><th class="rgw-row-actions">@localizer["ActionColumn"]</th></tr></thead>
                         <tbody>
                             @foreach (var period in Model.Periods)
                             {
@@ -88,13 +100,29 @@
                                         }
                                     </td>
                                     <td>@TrainingStatePresentation.LocalDate(period.StartsOn, Model.Department)</td>
-                                    <td>@TrainingStatePresentation.LocalDate(period.EndsOn, Model.Department)</td>
-                                    <td>@localizer["LeaveKind" + kindName] <small class="rgw-sub text-muted">@period.Note</small></td>
+                                    @* The last day: entered leave ends at 23:59:59 of it, time off at the next midnight (exclusive), so step back a tick. *@
+                                    <td>@TrainingStatePresentation.LocalDate(period.EndsOn.AddTicks(-1), Model.Department)</td>
+                                    @if (period.IsFromTimeOff)
+                                    {
+                                        <td>@localizer["LeaveSourceTimeOff"]</td>
+                                    }
+                                    else
+                                    {
+                                        <td>@localizer["LeaveKind" + kindName] <small class="rgw-sub text-muted">@period.Note</small></td>
+                                    }
+                                    <td>@(period.OffDuty ? localizer["LeaveOffDutyYes"] : localizer["LeaveOffDutyNo"])</td>
                                     <td class="rgw-row-actions">
-                                        <form method="post" asp-controller="Trainings" asp-action="DeleteLeave" asp-route-area="User" asp-route-memberLeavePeriodId="@period.MemberLeavePeriodId">
-                                            @Html.AntiForgeryToken()
-                                            <button type="submit" class="btn btn-xs btn-danger" data-confirm="@localizer["DeleteLeaveConfirm"]"><i class="fa fa-trash" aria-hidden="true"></i> @localizer["DeleteButton"]</button>
-                                        </form>
+                                        @if (period.IsFromTimeOff)
+                                        {
+                                            <small class="text-muted">@localizer["LeaveFromTimeOffNote"]</small>
+                                        }
+                                        else
+                                        {
+                                            <form method="post" asp-controller="Trainings" asp-action="DeleteLeave" asp-route-area="User" asp-route-memberLeavePeriodId="@period.MemberLeavePeriodId">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-xs btn-danger" data-confirm="@localizer["DeleteLeaveConfirm"]"><i class="fa fa-trash" aria-hidden="true"></i> @localizer["DeleteButton"]</button>
+                                            </form>
+                                        }
                                     </td>
                                 </tr>
                             }
@@ -109,4 +137,18 @@
 @section Styles {
     <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            // Light duty means the member still works: untick "Off duty" when it is chosen (the officer can tick it back).
+            var kind = document.getElementById('Kind');
+            var offDuty = document.getElementById('OffDuty');
+            if (!kind || !offDuty) return;
+            kind.addEventListener('change', function () {
+                offDuty.checked = kind.value !== '@((int)MemberLeaveKinds.LightDuty)';
+            });
+        })();
+    </script>
 }

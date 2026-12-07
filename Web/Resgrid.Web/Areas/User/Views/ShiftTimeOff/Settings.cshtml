@@ -1,0 +1,258 @@
+@using System.Globalization
+@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.ShiftTimeOff
+@model TimeOffTypesView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> text
+@*
+    Shifts → Time off → Time-off types (SM4, department admins): the kinds of time off members can request, with their rules (approval,
+    notice, reason, documentation, partial days, limits, training pause) and the staffing set when the leave starts and ends. A new type
+    starts from its category's defaults. Archived types stay on past requests. Pay codes and accrual banks belong to Workforce Pro.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["TypesTitle"];
+    ViewData["TimeOffTitle"] = text["TypesTitle"].Value;
+    ViewData["TimeOffSubtitle"] = text["TypesSubtitle"].Value;
+    ViewData["TimeOffSection"] = "Settings";
+    var edit = Model.Edit;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="alert alert-danger" role="alert" id="time-off-type-error"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @Model.Error</div>
+    }
+
+    <div class="ibox" id="time-off-types">
+        <div class="ibox-title">
+            <h5>@text["TypesHeader"]</h5>
+            <div class="ibox-tools">
+                <a class="btn btn-primary btn-xs" asp-controller="ShiftTimeOff" asp-action="Settings" asp-route-area="User" asp-route-id="" asp-route-category="@((int)TimeOffCategories.Other)" id="time-off-new-type"><i class="fa fa-plus" aria-hidden="true"></i> @text["NewTypeButton"]</a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>@text["ColName"]</th>
+                            <th>@text["ColCategory"]</th>
+                            <th>@text["ColApproval"]</th>
+                            <th>@text["ColRules"]</th>
+                            <th>@text["ColStaffing"]</th>
+                            <th class="text-right"><span class="sr-only">@text["ColActions"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Types)
+                        {
+                            var type = row.Type;
+                            var color = TimeOffDisplay.SafeColor(type.Color);
+                            <tr class="@(type.IsArchived ? "text-muted" : null)" data-type-id="@type.TimeOffTypeId">
+                                <td>
+                                    @if (color != null)
+                                    {
+                                        <span class="time-off-swatch" style="background-color: @color" aria-hidden="true"></span>
+                                    }
+                                    <strong>@type.Name</strong>
+                                    @if (!string.IsNullOrWhiteSpace(type.Code))
+                                    {
+                                        <small class="text-muted">(@type.Code)</small>
+                                    }
+                                    @if (type.IsArchived)
+                                    {
+                                        <span class="label label-default">@text["ArchivedBadge"]</span>
+                                    }
+                                </td>
+                                <td>@row.CategoryName</td>
+                                <td>
+                                    @(type.RequiresApproval ? text["RuleNeedsApproval"].Value : text["RuleNoApproval"].Value)
+                                    <br /><small class="text-muted">@(type.MinNoticeHours > 0 ? string.Format(CultureInfo.CurrentCulture, text["NoticeShort"].Value, type.MinNoticeHours) : text["NoNoticeShort"].Value)</small>
+                                </td>
+                                <td>
+                                    @if (type.IsPaid) { <span class="label label-default">@text["FlagPaid"]</span> }
+                                    @if (type.CountsAsHoursWorked) { <span class="label label-default">@text["FlagHoursWorked"]</span> }
+                                    @if (type.RequiresReason) { <span class="label label-default">@text["FlagReason"]</span> }
+                                    @if (type.RequiresDocumentation) { <span class="label label-default">@text["FlagDocument"]</span> }
+                                    @if (type.AllowPartialDay) { <span class="label label-default">@text["FlagPartial"]</span> }
+                                    @if (type.ExemptFromLimits) { <span class="label label-default">@text["FlagExempt"]</span> }
+                                    @if (type.PausesTraining) { <span class="label label-default">@text["FlagPausesTraining"]</span> }
+                                </td>
+                                <td>
+                                    @if (row.StaffingName == null && row.ReturnStaffingName == null)
+                                    {
+                                        <span class="text-muted">@text["StaffingUnchanged"]</span>
+                                    }
+                                    else
+                                    {
+                                        <small>@string.Format(CultureInfo.CurrentCulture, text["StaffingStartsEnds"].Value, row.StaffingName ?? text["StaffingUnchangedShort"].Value, row.ReturnStaffingName ?? text["StaffingUnchangedShort"].Value)</small>
+                                    }
+                                </td>
+                                <td class="text-right">
+                                    <a class="btn btn-xs btn-default" asp-controller="ShiftTimeOff" asp-action="Settings" asp-route-area="User" asp-route-id="@type.TimeOffTypeId">@text["EditButton"]</a>
+                                    <form method="post" asp-controller="ShiftTimeOff" asp-action="ArchiveType" asp-route-area="User" class="time-off-inline-form">
+                                        <input type="hidden" name="id" value="@type.TimeOffTypeId" />
+                                        <input type="hidden" name="archived" value="@(type.IsArchived ? "false" : "true")" />
+                                        @if (type.IsArchived)
+                                        {
+                                            <button type="submit" class="btn btn-xs btn-white">@text["RestoreButton"]</button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn btn-xs btn-warning" data-confirm="@text["ArchiveConfirm"]">@text["ArchiveButton"]</button>
+                                        }
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (edit != null)
+    {
+        <form class="form-horizontal" method="post" asp-controller="ShiftTimeOff" asp-action="SaveType" asp-route-area="User" id="time-off-type-form">
+            <input type="hidden" asp-for="Edit.TimeOffTypeId" />
+            <div class="ibox">
+                <div class="ibox-title"><h5>@(edit.TimeOffTypeId > 0 ? text["EditTypeHeader"] : text["NewTypeHeader"])</h5></div>
+                <div class="ibox-content">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.Category">@text["CategoryLabel"]</label>
+                        <div class="col-sm-4">
+                            <select class="form-control" asp-for="Edit.Category" id="time-off-category">
+                                @foreach (var item in Model.Categories)
+                                {
+                                    var defaults = TimeOffType.Defaults((TimeOffCategories)int.Parse(item.Value, CultureInfo.InvariantCulture));
+                                    <option value="@item.Value" selected="@(item.Value == edit.Category.ToString(CultureInfo.InvariantCulture) ? "selected" : null)"
+                                            data-paid="@(defaults.IsPaid ? "true" : "false")" data-approval="@(defaults.RequiresApproval ? "true" : "false")"
+                                            data-notice="@defaults.MinNoticeHours.ToString(CultureInfo.InvariantCulture)" data-document="@(defaults.RequiresDocumentation ? "true" : "false")"
+                                            data-reason="@(defaults.RequiresReason ? "true" : "false")" data-training="@(defaults.PausesTraining ? "true" : "false")"
+                                            data-exempt="@(defaults.ExemptFromLimits ? "true" : "false")" data-partial="@(defaults.AllowPartialDay ? "true" : "false")"
+                                            data-hours="@(defaults.CountsAsHoursWorked ? "true" : "false")">@item.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-5"><span class="help-block m-b-none">@(edit.TimeOffTypeId > 0 ? text["CategoryHelp"] : text["CategoryNewHelp"])</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.Name">@text["NameLabel"]</label>
+                        <div class="col-sm-4"><input type="text" class="form-control" asp-for="Edit.Name" maxlength="@TimeOffType.MaxNameLength" required /></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.Code">@text["CodeLabel"]</label>
+                        <div class="col-sm-2"><input type="text" class="form-control" asp-for="Edit.Code" maxlength="@TimeOffType.MaxCodeLength" /></div>
+                        <div class="col-sm-7"><span class="help-block m-b-none">@text["CodeHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.Color">@text["ColorLabel"]</label>
+                        <div class="col-sm-2"><input type="text" class="form-control" asp-for="Edit.Color" id="time-off-color" maxlength="7" placeholder="#2e86de" pattern="#?[0-9a-fA-F]{6}" /></div>
+                        <div class="col-sm-1"><input type="color" class="form-control" id="time-off-color-picker" value="@(TimeOffDisplay.SafeColor(edit.Color) ?? "#2e86de")" aria-label="@text["ColorLabel"]" /></div>
+                        <div class="col-sm-6"><span class="help-block m-b-none">@text["ColorHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.SortOrder">@text["SortOrderLabel"]</label>
+                        <div class="col-sm-2"><input type="number" class="form-control" asp-for="Edit.SortOrder" min="0" max="9999" /></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ibox">
+                <div class="ibox-title"><h5>@text["TypeRulesHeader"]</h5></div>
+                <div class="ibox-content">
+                    <div class="form-group">
+                        <div class="col-sm-offset-3 col-sm-9">
+                            <div class="checkbox"><label><input type="checkbox" asp-for="Edit.RequiresApproval" data-default="approval" /> @text["RequiresApprovalLabel"]</label></div>
+                            <span class="help-block m-b-none">@text["RequiresApprovalHelp"]</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.MinNoticeHours">@text["NoticeLabel"]</label>
+                        <div class="col-sm-2"><input type="number" class="form-control" asp-for="Edit.MinNoticeHours" min="0" max="8784" data-default="notice" /></div>
+                        <div class="col-sm-7"><span class="help-block m-b-none">@string.Format(CultureInfo.CurrentCulture, text["NoticeHelp"].Value, TimeOffRules.MaxRetroDays)</span></div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-sm-offset-3 col-sm-9">
+                            <div class="checkbox"><label><input type="checkbox" asp-for="Edit.RequiresReason" data-default="reason" /> @text["RequiresReasonLabel"]</label></div>
+                            <div class="checkbox"><label><input type="checkbox" asp-for="Edit.RequiresDocumentation" data-default="document" /> @text["RequiresDocumentLabel"]</label></div>
+                            <div class="checkbox"><label><input type="checkbox" asp-for="Edit.AllowPartialDay" data-default="partial" /> @text["AllowPartialLabel"]</label></div>
+                            <div class="checkbox"><label><input type="checkbox" asp-for="Edit.ExemptFromLimits" data-default="exempt" /> @text["ExemptLabel"]</label></div>
+                            <span class="help-block m-b-none">@text["ExemptHelp"]</span>
+                            <div class="checkbox"><label><input type="checkbox" asp-for="Edit.PausesTraining" data-default="training" /> @text["PausesTrainingLabel"]</label></div>
+                            <div class="checkbox"><label><input type="checkbox" asp-for="Edit.IsPaid" data-default="paid" /> @text["IsPaidLabel"]</label></div>
+                            <div class="checkbox"><label><input type="checkbox" asp-for="Edit.CountsAsHoursWorked" data-default="hours" /> @text["CountsAsHoursLabel"]</label></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ibox">
+                <div class="ibox-title"><h5>@text["TypeStaffingHeader"]</h5></div>
+                <div class="ibox-content">
+                    <p class="text-muted">@text["TypeStaffingIntro"]</p>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.StaffingLevel">@text["StaffingLevelLabel"]</label>
+                        <div class="col-sm-4"><select class="form-control" asp-for="Edit.StaffingLevel" asp-items="Model.StaffingLevels"></select></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.ReturnStaffingLevel">@text["ReturnStaffingLevelLabel"]</label>
+                        <div class="col-sm-4"><select class="form-control" asp-for="Edit.ReturnStaffingLevel" asp-items="Model.ReturnStaffingLevels"></select></div>
+                        <div class="col-sm-5"><span class="help-block m-b-none">@text["ReturnStaffingHelp"]</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="col-sm-offset-3 col-sm-9">
+                    <a class="btn btn-white" asp-controller="ShiftTimeOff" asp-action="Settings" asp-route-area="User" asp-route-id="">@text["CancelFormButton"]</a>
+                    <button type="submit" class="btn btn-primary">@text["SaveButton"]</button>
+                </div>
+            </div>
+        </form>
+    }
+</div>
+
+@section Styles {
+    <partial name="_Styles" />
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('time-off-type-form');
+            if (!form) { return; }
+
+            // A new type takes its category's defaults when the category changes; an existing type keeps what was saved.
+            var isNew = (form.querySelector('input[name="Edit.TimeOffTypeId"]') || {}).value === '0';
+            var category = document.getElementById('time-off-category');
+            if (isNew && category) {
+                category.addEventListener('change', function () {
+                    var option = category.options[category.selectedIndex];
+                    if (!option) { return; }
+                    var fields = form.querySelectorAll('[data-default]');
+                    for (var i = 0; i < fields.length; i++) {
+                        var value = option.getAttribute('data-' + fields[i].getAttribute('data-default'));
+                        if (value === null) { continue; }
+                        if (fields[i].type === 'checkbox') { fields[i].checked = value === 'true'; } else { fields[i].value = value; }
+                    }
+                });
+            }
+
+            var text = document.getElementById('time-off-color');
+            var picker = document.getElementById('time-off-color-picker');
+            if (text && picker) {
+                // A colour input always shows a colour: a new type starts with that one rather than saving none while blue is on screen.
+                var typeId = text.form ? text.form.querySelector('[name="Edit.TimeOffTypeId"]') : null;
+                if (!text.value.trim() && typeId && typeId.value === '0') { text.value = picker.value; }
+                picker.addEventListener('input', function () { text.value = picker.value; });
+                text.addEventListener('change', function () {
+                    var v = text.value.trim();
+                    if (v && v.charAt(0) !== '#') { v = '#' + v; }
+                    if (/^#[0-9a-fA-F]{6}$/.test(v)) { picker.value = v.toLowerCase(); }
+                });
+            }
+        })();
+    </script>
+}

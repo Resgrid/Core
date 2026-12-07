@@ -41,6 +41,7 @@ namespace Resgrid.Services
 		private readonly Lazy<IShiftDispatchersService> _shiftDispatchers;
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IContentAudienceChangeQueue _audienceChanges;
+		private readonly IMemberLeaveService _memberLeaveService;
 
 		public ShiftsService(IShiftsRepository shiftsRepository, IShiftPersonRepository shiftPersonRepository,
 			IShiftDaysRepository shiftDaysRepository, IShiftGroupsRepository shiftGroupsRepository,
@@ -50,9 +51,11 @@ namespace Resgrid.Services
 			IDepartmentGroupsService departmentGroupsService, IShiftGroupAssignmentsRepository shiftGroupAssignmentsRepository, IShiftGroupRolesRepository shiftGroupRolesRepositor,
 			IEventAggregator eventAggregator, IDepartmentSettingsService departmentSettingsService, Lazy<ISearchProjectionService> searchProjections = null,
 			Lazy<IShiftStaffingService> shiftStaffingService = null, Lazy<IWorkShiftsService> workShiftsService = null,
-			Lazy<IShiftDispatchersService> shiftDispatchers = null, IUnitOfWork unitOfWork = null, IContentAudienceChangeQueue audienceChanges = null)
+			Lazy<IShiftDispatchersService> shiftDispatchers = null, IUnitOfWork unitOfWork = null, IContentAudienceChangeQueue audienceChanges = null,
+			IMemberLeaveService memberLeaveService = null)
 		{
 			_audienceChanges = audienceChanges;
+			_memberLeaveService = memberLeaveService;
 			_searchProjections = searchProjections;
 			_shiftDispatchers = shiftDispatchers;
 			_unitOfWork = unitOfWork;

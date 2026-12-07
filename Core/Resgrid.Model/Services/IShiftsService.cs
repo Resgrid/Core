@@ -343,6 +343,12 @@ namespace Resgrid.Model.Services
 		Task<List<ShiftDaySchedule>> GetActiveShiftDaySchedulesAsync(int departmentId, DateTime timestampUtc);
 
 		/// <summary>
+		/// Schedules for the department's shift days running at any of <paramref name="timestampsUtc"/>, from one schedule load (shift-driven
+		/// staffing reads now and a look-ahead together). Each day appears once.
+		/// </summary>
+		Task<List<ShiftDaySchedule>> GetActiveShiftDaySchedulesAsync(int departmentId, IReadOnlyCollection<DateTime> timestampsUtc);
+
+		/// <summary>
 		/// Across all departments, the shift days that start within the next 24 hours of <paramref name="timestampUtc"/>
 		/// (each in its department's local time), with resolved rosters, for the shift reminder worker.
 		/// </summary>

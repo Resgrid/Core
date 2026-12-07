@@ -1304,10 +1304,14 @@ namespace Resgrid.Providers.Messaging
 			return Path.GetFileNameWithoutExtension(fileName).Replace("_", "").ToLower();
 		}
 
-		private string GetAndroidChannelName(string eventCode)
+		/// <summary>The Android channel (and web urgency) for an event code, by its first letter. Multi-letter prefixes whose first letter
+		/// belongs to another family are checked first: <c>TO:</c> (Shifts time off) is an ordinary notification, not a chat.</summary>
+		public static string GetAndroidChannelName(string eventCode)
 		{
 			string channel = "calls";
-			if (eventCode.ToLower().StartsWith("m")) // message
+			if (IsTimeOffEventCode(eventCode)) // Shifts time off (before "t", which is a 1 on 1 chat)
+				channel = "notifications";
+			else if (eventCode.ToLower().StartsWith("m")) // message
 				channel = "messages";
 			else if (eventCode.ToLower().StartsWith("c")) //call
 				channel = "calls";
@@ -1320,6 +1324,9 @@ namespace Resgrid.Providers.Messaging
 
 			return channel;
 		}
+
+		private static bool IsTimeOffEventCode(string eventCode) =>
+			eventCode != null && eventCode.StartsWith("to:", StringComparison.OrdinalIgnoreCase);
 
 		private JObject CreateAndroidNotification(string title, string subTitle, string eventCode, string type,
 			int count, string color, string channel)
@@ -1373,7 +1380,9 @@ namespace Resgrid.Providers.Messaging
 		{
 			string category = null;
 
-			if (eventCode.ToLower().StartsWith("m")) // message
+			if (IsTimeOffEventCode(eventCode)) // Shifts time off (before "t", which is a 1 on 1 chat)
+				category = "notifications";
+			else if (eventCode.ToLower().StartsWith("m")) // message
 				category = "messages";
 			else if (eventCode.ToLower().StartsWith("c")) //call
 				category = "calls";

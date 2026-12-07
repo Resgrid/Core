@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model.Academy;
@@ -45,5 +46,21 @@ namespace Resgrid.Model.Services
 	{
 		/// <summary>Processes pending updates; returns the number of learners notified or re-assigned.</summary>
 		Task<int> ApplyPendingAsync(DateTime utcNow, CancellationToken cancellationToken = default);
+	}
+
+	/// <summary>
+	/// Where the Academy actually serves its lesson videos. The Academy site publishes each video as a content-addressed GitHub Release
+	/// asset (the Pages site itself holds no video files) and lists them in its <c>site-manifest.json</c>: a relative media path from the
+	/// lesson manifests ("deep-dive/media/01-setup-wizard.mp4") maps to the asset's permanent URL. The seed resolves stored video URLs
+	/// through this list, so the LMS plays what the Academy publishes rather than a path the site no longer serves.
+	/// </summary>
+	public interface IAcademyMediaService
+	{
+		/// <summary>
+		/// The published videos (relative media path → absolute URL). Empty when nothing is published by path mapping: a bundled media
+		/// pack (<c>AcademyMediaUrl</c>) or an Academy without a site manifest serves files at their relative paths. Null when the list is
+		/// not known right now (the Academy could not be reached and nothing was read before): callers keep what they stored.
+		/// </summary>
+		Task<IReadOnlyDictionary<string, string>> GetPublishedVideosAsync(CancellationToken cancellationToken = default);
 	}
 }

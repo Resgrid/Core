@@ -77,6 +77,9 @@ namespace Resgrid.Tests.TrainingT2
 		public readonly Mock<ICertificationService> CertificationService = new Mock<ICertificationService>();
 		public readonly Mock<ISignatureService> SignatureService = new Mock<ISignatureService>();
 		public readonly Mock<ILmsMediaStore> Store = new Mock<ILmsMediaStore>();
+		/// <summary>The Academy's published video list the seed sees (path → URL); empty = served by path, null = not known right now.</summary>
+		public IReadOnlyDictionary<string, string> AcademyPublishedVideos = new Dictionary<string, string>();
+		public readonly Mock<IAcademyMediaService> AcademyMedia = new Mock<IAcademyMediaService>();
 		public readonly Mock<ILmsVideoTranscoder> Transcoder = new Mock<ILmsVideoTranscoder>();
 		public readonly Mock<IDepartmentsService> Departments = new Mock<IDepartmentsService>();
 
@@ -221,7 +224,9 @@ namespace Resgrid.Tests.TrainingT2
 				new Lazy<ICommunicationService>(() => communication.Object), KnowledgeQueue.Object, PublishedHooks, StandardsLessons.Object, Questions,
 				Mock.Of<IContentSetCopyLocks>(), SetFiles.Object);
 			Crew = new LmsCrewViewingService(Viewings, Attendees, Courses, Owners, Lessons, entitlements.Object, Learner, Departments.Object, events.Object);
-			Academy = new LmsAcademyService(Courses, Versions, Modules, Lessons, Banks, Questions, Enrollments, Paths, entitlements.Object, Learner, audience.Object, events.Object, AcademyUpdates);
+			AcademyMedia.Setup(m => m.GetPublishedVideosAsync(It.IsAny<CancellationToken>())).ReturnsAsync(() => AcademyPublishedVideos);
+			Academy = new LmsAcademyService(Courses, Versions, Modules, Lessons, Banks, Questions, Enrollments, Paths, entitlements.Object, Learner, audience.Object, events.Object, AcademyUpdates,
+				AcademyMedia.Object);
 			Store.SetupGet(s => s.IsConfigured).Returns(true);
 			Store.Setup(s => s.KeyFor(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
 				.Returns((int d, int a, string relative) => "lms/" + d + "/" + a + "/" + relative);

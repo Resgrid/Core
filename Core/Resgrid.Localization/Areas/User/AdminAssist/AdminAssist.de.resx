@@ -10850,4 +10850,176 @@
   <data name="SettingHelp.EmailCallUnitDispatch" xml:space="preserve">
     <value>Hat ein aus einer Alarmierungs-E-Mail erstellter Einsatz keine Einheiten, werden alle oder die ausgewählten Einheiten zusätzlich alarmiert, damit die Unit-App alarmiert. Einheiten außer Dienst oder in einem anderen Einsatz werden übersprungen; die Alarmierungsadresse einer Gruppe fügt nur deren Einheiten hinzu.</value>
   </data>
+  <data name="Setting.ShiftStaffingAutomation" xml:space="preserve">
+    <value>Verfügbarkeits-Automatisierung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftStaffingAutomation" xml:space="preserve">
+    <value>Legt die Verfügbarkeit jedes Mitglieds anhand des Schichtplans fest: die Start-Verfügbarkeit, wenn ein Schichttag beginnt, an dem es eingeteilt ist, und die End-Verfügbarkeit, wenn er endet. Änderungen erfolgen innerhalb von 5 Minuten und senden keine Benachrichtigung. Es sind nur Schichten mit geplanten Tagen enthalten, keine statischen Schichten (Workshifts).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.Enabled" xml:space="preserve">
+    <value>Verfügbarkeits-Automatisierung / Ein</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.Enabled" xml:space="preserve">
+    <value>Schaltet die schichtgesteuerte Verfügbarkeit ein. Jedes Mitglied an einem Schichttag (zugewiesen oder mit genehmigter Anmeldung oder genehmigtem Tausch) erhält bei Beginn des Tages die Start-Verfügbarkeit und bei Ende des Tages die End-Verfügbarkeit. Gelöschte, deaktivierte und ausgeblendete Mitglieder werden übersprungen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.SelectedShiftsOnly" xml:space="preserve">
+    <value>Verfügbarkeits-Automatisierung / Nur ausgewählte Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.SelectedShiftsOnly" xml:space="preserve">
+    <value>Aus gilt für jede Schicht. Ein gilt nur für die ausgewählten Schichten, die auf der Seite Verfügbarkeits-Automatisierung oder mit dem Kontrollkästchen bei Neue Schicht und Schicht bearbeiten markiert werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.ShiftIds" xml:space="preserve">
+    <value>Verfügbarkeits-Automatisierung / Ausgewählte Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.ShiftIds" xml:space="preserve">
+    <value>Die Schichten, für die die Automatisierung gilt, wenn nur ausgewählte Schichten aktiviert ist. Wird eine Schicht entfernt, werden ihre laufenden Schichttage ohne End-Änderung geschlossen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.StartTarget" xml:space="preserve">
+    <value>Verfügbarkeits-Automatisierung / Verfügbarkeit bei Beginn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.StartTarget" xml:space="preserve">
+    <value>Eine Verfügbarkeitsbedeutung, die umbenannten oder ersetzten Stufen folgt, oder eine bestimmte Verfügbarkeitsstufe, die bei Beginn eines Schichttags festgelegt wird. Ein Mitglied, das sie bereits hat, bleibt unverändert. Eine Auswahl, die zu keiner Stufe passt, legt nichts fest.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.EndTarget" xml:space="preserve">
+    <value>Verfügbarkeits-Automatisierung / Verfügbarkeit am Ende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.EndTarget" xml:space="preserve">
+    <value>Wird am Ende eines Schichttags festgelegt, es sei denn, das Mitglied ist an einem anderen Schichttag eingeteilt, der das Ende abdeckt oder innerhalb von 30 Minuten danach beginnt (oder innerhalb der Vorlaufminuten, falls länger). Eine Abteilung ohne Stufe Außer Dienst wählt Nicht verfügbar oder eine bestimmte Stufe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.StartLeadMinutes" xml:space="preserve">
+    <value>Verfügbarkeits-Automatisierung / Minuten vor Beginn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.StartLeadMinutes" xml:space="preserve">
+    <value>Legt die Start-Verfügbarkeit so viele Minuten vor Beginn des Schichttags fest, von 0 bis 120.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.EndLagMinutes" xml:space="preserve">
+    <value>Verfügbarkeits-Automatisierung / Minuten nach Ende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.EndLagMinutes" xml:space="preserve">
+    <value>Legt die End-Verfügbarkeit so viele Minuten nach Ende des Schichttags fest, von 0 bis 120.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.ProtectedMeanings" xml:space="preserve">
+    <value>Verfügbarkeits-Automatisierung / Nie überschreiben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.ProtectedMeanings" xml:space="preserve">
+    <value>Verfügbarkeitsbedeutungen, die ein Mitglied selbst gesetzt hat und die Beginn und Ende einer Schicht unverändert lassen, zum Beispiel Nicht verfügbar bei Krankheit. Von dieser Automatisierung geschriebene Verfügbarkeit ist nie geschützt; ein Zurücksetzen der Verfügbarkeit gilt als eigene Auswahl des Mitglieds.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.HoldoverMaxMinutes" xml:space="preserve">
+    <value>Verfügbarkeits-Automatisierung / Auf Mitglieder im Einsatz warten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.HoldoverMaxMinutes" xml:space="preserve">
+    <value>Solange der während der Schicht gesetzte Status eines Mitglieds einen Einsatz bedeutet (Responding, Dispatched, En Route, On Scene, Transporting und ähnliche), wartet die End-Verfügbarkeit, bis sich der Status ändert oder diese Anzahl Minuten vergeht, von 1 bis 720. Bei 0 wird sie pünktlich gesetzt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-staffing-conflicts" xml:space="preserve">
+    <value>Andere Verfügbarkeits-Automatisierungen können die Verfügbarkeits-Automatisierung rückgängig machen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-staffing-conflicts" xml:space="preserve">
+    <value>Das Zurücksetzen der Abteilungsverfügbarkeit oder die Verfügbarkeitspläne der Mitglieder sind aktiv, während die Verfügbarkeit dem Schichtplan folgt. Ein tägliches Zurücksetzen auf Nicht verfügbar lässt die Verfügbarkeit bei jedem Schichtbeginn unverändert, und ein Plan kann die Verfügbarkeit während einer Schicht ändern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-staffing-conflicts" xml:space="preserve">
+    <value>Schalten Sie das Zurücksetzen der Abteilungsverfügbarkeit in den Abteilungseinstellungen aus und prüfen Sie die Verfügbarkeitspläne der Mitglieder, oder kontrollieren Sie im Tab Verlauf der Verfügbarkeits-Automatisierung, ob die erwarteten Änderungen erfolgen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-staffing-targets" xml:space="preserve">
+    <value>Eine Auswahl der Verfügbarkeits-Automatisierung passt zu keiner Verfügbarkeitsstufe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-staffing-targets" xml:space="preserve">
+    <value>Die für die Verfügbarkeits-Automatisierung gewählte Start- oder End-Verfügbarkeit passt zu keiner Verfügbarkeitsstufe der Abteilung, daher wird diese Änderung für alle Mitglieder übersprungen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-staffing-targets" xml:space="preserve">
+    <value>Öffnen Sie die Verfügbarkeits-Automatisierung und wählen Sie eine Verfügbarkeitsbedeutung, die Ihre Stufen haben, oder eine bestimmte Stufe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-staffing-automation" xml:space="preserve">
+    <value>Verfügbarkeit aus dem Schichtplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-staffing-automation" xml:space="preserve">
+    <value>Setzt die Verfügbarkeit jedes Mitglieds, wenn ein Schichttag, an dem es eingeteilt ist, beginnt und wieder, wenn er endet, sodass niemand sie in der App ändern muss.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-staffing-automation" xml:space="preserve">
+    <value>Öffnen Sie Schichten und dann Personalautomatik. Schalten Sie sie ein, wählen Sie alle oder nur einige Schichten, legen Sie die Verfügbarkeit für Beginn und Ende fest und prüfen Sie den Tab Vorschau, bevor der nächste Schichttag beginnt. Der Tab Verlauf zeigt, was gesetzt wurde und warum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ApproveTimeOff" xml:space="preserve">
+    <value>Abwesenheiten genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ApproveTimeOff" xml:space="preserve">
+    <value>Wer Abwesenheiten jedes Mitglieds außerhalb der Genehmiger der Richtlinie oder der Genehmigungskette genehmigen oder ablehnen (protokolliert), Abwesenheiten für ein Mitglied erfassen und genehmigte Abwesenheiten vor Beginn stornieren darf. Ohne Einstellung nur Abteilungsadministratoren; mit Gruppensperre nur für Mitglieder der eigenen Gruppe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-time-off" xml:space="preserve">
+    <value>Abwesenheiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-time-off" xml:space="preserve">
+    <value>Mitglieder beantragen Abwesenheiten zu ihren Schichten, Vorgesetzte oder die Genehmigungskette der Abteilung entscheiden, und genehmigte Abwesenheiten nehmen sie aus dem Dienstplan, der Besetzungsautomatik und den Genehmigungen und pausieren ihre Ausbildungsfristen, wenn der Typ es vorsieht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-time-off" xml:space="preserve">
+    <value>Öffnen Sie Schichten, dann Abwesenheiten. Unter Einstellungen stehen die Abwesenheitstypen (zu Beginn Urlaub, Krankheit und Persönlich): legen Sie fest, welche eine Genehmigung, Vorlauf, einen Grund oder ein Dokument brauchen und welche die Ausbildung pausieren. Richtlinien legen fest, wer genehmigt, die Eskalation an Ersatzgenehmiger, wie viele pro Tag oder Schichttag fehlen dürfen, Sperrtermine und wie lange Mitglieder stornieren dürfen. Die Berechtigung Abwesenheiten genehmigen auf der Sicherheitsseite lässt ausgewählte Rollen außerhalb der Richtlinie entscheiden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManagePaySetup" xml:space="preserve">
+    <value>Vergütungseinrichtung verwalten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManagePaySetup" xml:space="preserve">
+    <value>Wer Lohnarten, Abrechnungskalender, Vergütungs- und Compliance-Regeln, Urlaubskonten und Exportprofile für die Lohnabrechnung sowie die Vergütungseinrichtung und den Satz jedes Mitglieds festlegen darf (dieselben Sätze, die Business Ops für die Kostenrechnung nutzt). Ohne Einstellung nur Abteilungsadministratoren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ApproveTimecards" xml:space="preserve">
+    <value>Stundenzettel genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ApproveTimecards" xml:space="preserve">
+    <value>Wer eingereichte Stundenzettel genehmigen oder zurückgeben, Zeilen ändern und Stempelungen für Mitglieder korrigieren, eine Compliance-Feststellung mit Begründung übersteuern und Urlaubskonten anpassen darf. Nie den eigenen Stundenzettel, außer als Abteilungsadministrator. Ohne Einstellung Abteilungs- und Gruppenadministratoren, jeweils für die eigene Gruppe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ExportPayroll" xml:space="preserve">
+    <value>Lohnabrechnung sperren und exportieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ExportPayroll" xml:space="preserve">
+    <value>Wer die genehmigten Stundenzettel eines Abrechnungszeitraums sperren, einen gesperrten, nicht exportierten Stundenzettel wieder öffnen sowie Exportstapel für die Lohnabrechnung erstellen und herunterladen darf. Ohne Einstellung nur Abteilungsadministratoren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-time-pay" xml:space="preserve">
+    <value>Zeit und Lohn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-time-pay" xml:space="preserve">
+    <value>Stundenzettel aus dem Schichtplan, genehmigten Abwesenheiten und der Stempeluhr, berechnet nach Ihren Vergütungs- und Compliance-Regeln (Überstunden-Arbeitszeiträume, Ruhezeiten sowie Tarif- oder Gewerkschaftsregeln), je Abrechnungszeitraum genehmigt und gesperrt, mit Urlaubskonten, Personalkosten und einer Exportdatei, die Ihr Lohnabrechnungsanbieter importiert. Resgrid berechnet; Ihre Abteilung bestätigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
+    <value>Schalten Sie Zeit und Lohn in Workforce Pro ein, öffnen Sie dann Zeit und Lohn, Einrichtung und wählen Sie eine Schnellstart-Vorlage, um Lohnarten, einen Abrechnungskalender und einen Regelsatz anzulegen. Legen Sie auf der Registerkarte Mitglieder den Regelsatz und den Satz jedes Mitglieds fest, erstellen Sie auf der Übersicht die Stundenzettel des Zeitraums und fügen Sie ein Exportprofil hinzu, das zum Importformat Ihres Lohnabrechnungsanbieters passt.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

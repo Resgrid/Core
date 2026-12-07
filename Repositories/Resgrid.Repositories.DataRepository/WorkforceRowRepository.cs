@@ -40,7 +40,9 @@ namespace Resgrid.Repositories.DataRepository
 			// M0429 supervisor review: the submitter, the reviewer (a member id for a Person reviewer; role or group ids are digits) and editors.
 			"SubmitterUserId", "ReviewerId", "ReviewedByUserId", "UpdatedBy",
 			// M0430 shift logs: who signed the handover off, acknowledged it and finalized the log (its reviewer is ReviewedByUserId, above).
-			"HandoverSignedByUserId", "AcknowledgedByUserId", "FinalizedByUserId"
+			"HandoverSignedByUserId", "AcknowledgedByUserId", "FinalizedByUserId",
+			// M0443 time and pay: the member a pay row, card, entry, punch or ledger line belongs to, and who submitted, approved and locked a card.
+			"UserId", "SubmittedByUserId", "ApprovedByUserId", "LockedByUserId"
 		};
 
 		private static readonly int[] OpenStates =

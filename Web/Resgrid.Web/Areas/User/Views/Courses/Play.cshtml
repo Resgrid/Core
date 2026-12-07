@@ -86,10 +86,14 @@
                                         }
                                         else if (lesson.VideoSource == (int)LmsVideoSources.Academy && !string.IsNullOrWhiteSpace(lesson.VideoUrl))
                                         {
-                                            <video id="lms-video" class="img-responsive" controls preload="metadata" crossorigin="anonymous" style="width:100%" src="@lesson.VideoUrl">
-                                                @foreach (var track in player.Captions.Where(c => !string.IsNullOrWhiteSpace(c.Url)))
+                                            @* No crossorigin: the Academy's videos are GitHub Release assets, served without CORS headers, so a CORS
+                                               request would refuse to play them. A cross-origin <track> needs CORS, so the player script fetches each
+                                               caption file (the Academy site allows it) and attaches it as a same-origin blob. *@
+                                            var academyTracks = player.Captions.Where(c => !string.IsNullOrWhiteSpace(c.Url)).ToList();
+                                            <video id="lms-video" class="img-responsive" controls playsinline preload="metadata" style="width:100%" src="@lesson.VideoUrl">
+                                                @foreach (var track in academyTracks)
                                                 {
-                                                    <track kind="captions" src="@track.Url" srclang="@track.Locale" label="@track.Label" default="@(track == player.Captions.First())" />
+                                                    <track kind="captions" data-src="@track.Url" srclang="@track.Locale" label="@track.Label" default="@(track == academyTracks.First())" />
                                                 }
                                             </video>
                                         }

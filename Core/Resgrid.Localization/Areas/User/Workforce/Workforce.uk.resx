@@ -715,4 +715,7 @@
   <data name="InternalCost" xml:space="preserve"><value>Внутрішня вартість</value></data>
   <data name="MarginDisclaimer" xml:space="preserve"><value>Оцінений маржинальний дохід із внутрішніх витрат — не бухгалтерський прибуток; відсутні дані перелічено в розрахунку.</value></data>
   <data name="NoRunForContext" xml:space="preserve"><value>Розрахунку витрат для цього запису ще немає.</value></data>
+  <data name="ScopeMember" xml:space="preserve"><value>Учасник (Workforce Pro)</value></data>
+  <data name="RatesManagedInWorkforcePro" xml:space="preserve"><value>Цей підрозділ використовує час і оплату Workforce Pro: ставки учасників задаються там (Час і оплата → Учасники) і використовуються тут для калькуляції та пропозицій, без повторного введення.</value></data>
+  <data name="workforce_member_required" xml:space="preserve"><value>Для ставки учасника потрібно вказати учасника.</value></data>
 </root>

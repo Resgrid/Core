@@ -1732,6 +1732,134 @@
       "Availability": "available"
     },
     {
+      "Id": "permission.ApproveTimeOff",
+      "AreaId": "security",
+      "LabelKey": "Permission.ApproveTimeOff",
+      "HelpKey": "PermissionHelp.ApproveTimeOff",
+      "Binding": "PermissionTypes.ApproveTimeOff",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.ApproveTimeOff",
+      "DefaultValue": "No permission row: department admins only; no group lock",
+      "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); group lock offered (a holder then decides only for members of their own group)",
+      "EvidenceSource": "TimeOffPermissionCatalog read by TimeOffService.GetActorAsync (RecordPermissionEvaluation) and TimeOffAuthority.CanOverride / DecideRights / SeesDetails / CanRecordFor on the MVC ShiftTimeOff pages and the v4 TimeOff API. Decisions outside the chain are audited (TimeOffDecidedOutsideChain). Policy approvers decide in-policy requests without it",
+      "Availability": "available"
+    },
+    {
+      "Id": "permission.ManagePaySetup",
+      "AreaId": "security",
+      "LabelKey": "Permission.ManagePaySetup",
+      "HelpKey": "PermissionHelp.ManagePaySetup",
+      "Binding": "PermissionTypes.ManagePaySetup",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "High",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.ManagePaySetup",
+      "DefaultValue": "No permission row: department admins only",
+      "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); no group lock",
+      "EvidenceSource": "WorkforcePayPermissionCatalog read by WorkforcePayService (RequireManagePay) on the MVC TimePay Setup and Members pages and the v4 TimePay API. Every setup and member pay change is audited (WorkforcePaySetupChanged, WorkforceMemberPayChanged). Managing others also needs the acting member's Workforce Pro seat",
+      "Availability": "available"
+    },
+    {
+      "Id": "permission.ApproveTimecards",
+      "AreaId": "security",
+      "LabelKey": "Permission.ApproveTimecards",
+      "HelpKey": "PermissionHelp.ApproveTimecards",
+      "Binding": "PermissionTypes.ApproveTimecards",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.ApproveTimecards",
+      "DefaultValue": "No permission row: department and group admins, locked to their own group",
+      "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); group lock offered (a holder then approves only members of their own group)",
+      "EvidenceSource": "WorkforcePayPermissionCatalog read by WorkforcePayService (HoldsApprove) on the MVC TimePay Board, Timecard, Clock and Balances pages and the v4 TimePay API. Decisions, punch corrections and balance adjustments are audited (WorkforceTimecardDecided, WorkforceTimePunchCorrected, WorkforceAccrualAdjusted). Never one's own card unless a department admin",
+      "Availability": "available"
+    },
+    {
+      "Id": "permission.ExportPayroll",
+      "AreaId": "security",
+      "LabelKey": "Permission.ExportPayroll",
+      "HelpKey": "PermissionHelp.ExportPayroll",
+      "Binding": "PermissionTypes.ExportPayroll",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z",
+      "Impact": {
+        "Risk": "High",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.ExportPayroll",
+      "DefaultValue": "No permission row: department admins only",
+      "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); no group lock",
+      "EvidenceSource": "WorkforcePayPermissionCatalog read by WorkforcePayService (HoldsExport) on the MVC TimePay Board and Export pages and the v4 TimePay API. Locks, reopens and every batch created or downloaded are audited (WorkforceTimecardDecided, WorkforcePayrollExported)",
+      "Availability": "available"
+    },
+    {
       "Id": "permission.CreateDocument",
       "AreaId": "security",
       "LabelKey": "Permission.CreateDocument",
@@ -8648,6 +8776,50 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-12-03T00:00:00Z"
+    },
+    {
+      "Id": "permission.ApproveTimeOff",
+      "Locale": "en",
+      "TitleKey": "Permission.ApproveTimeOff",
+      "Body": "Approve Time Off. Allows approving or denying any member's time off even when the policy's approvers or the department's approval chain would decide it (each such decision is audited), recording time off for a member (a supervisor taking a sick call) and cancelling approved time off before it starts. Policy approvers (department admins, the member's group admins where the policy allows, and the policy's approver roles) decide requests in their policy without it. Holders see the type, reason and documents of the requests they may decide; everyone else sees only Off. With no saved rule only department admins may; with the group lock a holder decides only for members of their own group. Part of Shifts (free).",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-approvetimeoff",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "permission.ManagePaySetup",
+      "Locale": "en",
+      "TitleKey": "Permission.ManagePaySetup",
+      "Body": "Manage Pay Setup. Allows setting up time and pay: pay codes, pay calendars and work periods, pay and compliance rule sets, leave and comp-time banks and their accrual rules, payroll export profiles, and each member's pay setup and rate (rule set, cost center, service start date, payroll employee ID, pay basis and amount). Member rates are the same records Business Ops reads for costing, so they are never entered twice. Rates and payroll employee IDs are protected data. With no saved rule only department admins may. Part of Workforce Pro.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-managepaysetup",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "permission.ApproveTimecards",
+      "Locale": "en",
+      "TitleKey": "Permission.ApproveTimecards",
+      "Body": "Approve Timecards. Allows approving or returning submitted timecards, adding and changing lines and correcting time clock punches for members, overriding a compliance finding with a reason and adjusting leave and comp-time balances. Nobody approves their own card except a department admin (audited). With no saved rule department and group admins may, each for their own group's members only (group lock on). Part of Workforce Pro.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-approvetimecards",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "permission.ExportPayroll",
+      "Locale": "en",
+      "TitleKey": "Permission.ExportPayroll",
+      "Body": "Export Payroll. Allows locking a pay period's approved timecards, reopening a locked card that was not exported, and creating and downloading payroll export batches in the department's export profiles. A batch is kept unchanged with its checksum; exporting the period again supersedes the last batch. With no saved rule only department admins may. Part of Workforce Pro.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-exportpayroll",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
     },
     {
       "Id": "permission.CreateDocument",

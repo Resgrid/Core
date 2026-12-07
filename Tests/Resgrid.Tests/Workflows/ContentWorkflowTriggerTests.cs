@@ -40,7 +40,11 @@ namespace Resgrid.Tests.Workflows
 			// SM12: F14 shift_log_event 321-323.
 			.Concat(Enumerable.Range(321, 3))
 			// People Counts (lifeguard G2b, generic): people_count_event 324-326.
-			.Concat(Enumerable.Range(324, 3)).ToArray();
+			.Concat(Enumerable.Range(324, 3))
+			// Shifts SM4 time off (free tier): time_off_event 327-329.
+			.Concat(Enumerable.Range(327, 3))
+			// Workforce Pro SM7 time and pay: F10 timecard_event 330-336.
+			.Concat(Enumerable.Range(330, 7)).ToArray();
 
 		private static IEnumerable<WorkflowTriggerEventType> Triggers() => ContentWorkflowTriggers.Triggers.OrderBy(t => (int)t);
 

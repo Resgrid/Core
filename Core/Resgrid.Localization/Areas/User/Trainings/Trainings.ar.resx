@@ -5641,4 +5641,32 @@
     <value>عرض {0} قوالب لمناطق أخرى (هذا القسم: {1})</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="LeaveOffDutyLabel" xml:space="preserve">
+    <value>خارج الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyHelp" xml:space="preserve">
+    <value>يزيل العضو من قوائم المناوبات وأتمتة التوفر طوال فترة الإجازة. اتركه دون تحديد للعمل الخفيف، عندما يظل العضو يعمل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveDutyColumn" xml:space="preserve">
+    <value>المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyYes" xml:space="preserve">
+    <value>خارج الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyNo" xml:space="preserve">
+    <value>يواصل العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveSourceTimeOff" xml:space="preserve">
+    <value>إجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveFromTimeOffNote" xml:space="preserve">
+    <value>من إجازات المناوبات؛ قم بتغييرها هناك</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

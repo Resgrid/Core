@@ -5641,4 +5641,32 @@
     <value>Mostrar {0} plantillas de otras regiones (este departamento: {1})</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="LeaveOffDutyLabel" xml:space="preserve">
+    <value>Fuera de servicio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyHelp" xml:space="preserve">
+    <value>Quita al miembro de las listas de turnos y de la automatización de disponibilidad mientras dura el permiso. Déjelo sin marcar para trabajo liviano, cuando el miembro sigue trabajando.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveDutyColumn" xml:space="preserve">
+    <value>Turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyYes" xml:space="preserve">
+    <value>Fuera de servicio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyNo" xml:space="preserve">
+    <value>Sigue trabajando</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveSourceTimeOff" xml:space="preserve">
+    <value>Tiempo libre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveFromTimeOffNote" xml:space="preserve">
+    <value>Del tiempo libre de Turnos; cámbielo allí</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

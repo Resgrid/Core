@@ -241,6 +241,13 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<TrainingQuestionFlagsRepository>().As<ITrainingQuestionFlagsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ContentAudienceChangesRepository>().As<IContentAudienceChangesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<MemberLeavePeriodsRepository>().As<IMemberLeavePeriodsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<TimeOffTypesRepository>().As<ITimeOffTypesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<TimeOffPoliciesRepository>().As<ITimeOffPoliciesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<TimeOffBlackoutsRepository>().As<ITimeOffBlackoutsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<TimeOffRequestsRepository>().As<ITimeOffRequestsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<TimeOffDecisionsRepository>().As<ITimeOffDecisionsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<TimeOffRequestFilesRepository>().As<ITimeOffRequestFilesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<TimeOffSlotClaimsRepository>().As<ITimeOffSlotClaimsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<MemberPinnedItemsRepository>().As<IMemberPinnedItemsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<LearningRecordsRepository>().As<ILearningRecordsRepository>().InstancePerLifetimeScope();
 			// Round 7B (M0400): recorded completions (permission 135)
@@ -467,6 +474,7 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<PublicConditionChangesRepository>().As<IPublicConditionChangesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<MarineConditionSourcesRepository>().As<IMarineConditionSourcesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<PeopleCountsRepository>().As<IPeopleCountsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftDutyStaffingChangesRepository>().As<IShiftDutyStaffingChangesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ProtocolSearchMissesRepository>().As<IProtocolSearchMissesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ProtocolAnalyticsRepository>().As<IProtocolAnalyticsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ExchangeListingsRepository>().As<IExchangeListingsRepository>().InstancePerLifetimeScope();

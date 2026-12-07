@@ -75,6 +75,42 @@
       "RuleIds": [],
       "Prominence": "Detail",
       "DocsPath": "/web-app/workforce-pro/seats/"
+    },
+    {
+      "Id": "workforce-time-pay",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.workforce-time-pay",
+      "PurposeKey": "FeaturePurpose.workforce-time-pay",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.workforce-time-pay",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "TimePay",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Timecards"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        }
+      ],
+      "SettingIds": [
+        "permission.ManagePaySetup",
+        "permission.ApproveTimecards",
+        "permission.ExportPayroll"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/time-and-pay/"
     }
   ],
   "Rules": [],
@@ -89,6 +125,17 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-11-26T00:00:00Z"
+    },
+    {
+      "Id": "workforce-time-pay",
+      "Locale": "en",
+      "TitleKey": "Feature.workforce-time-pay",
+      "Body": "Time and pay Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, labor cost and a payroll export file your payroll provider imports. Resgrid calculates; your department confirms. Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "workforce-time-pay",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-06T00:00:00Z"
     }
   ]
 }

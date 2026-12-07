@@ -1076,4 +1076,36 @@
   <data name="ShiftErrorRoleRequired" xml:space="preserve">
     <value>Vous devez avoir l'un des rôles demandés par ce groupe pour vous inscrire.</value>
   </data>
+  <data name="ShiftDaysLoading" xml:space="preserve">
+    <value>Chargement des jours de la garde...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLoadFailed" xml:space="preserve">
+    <value>Les jours de la garde n'ont pas pu être chargés. Rechargez la page avant d'enregistrer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirm" xml:space="preserve">
+    <value>Aucun jour n'est sélectionné. Supprimer tous les jours à venir de cette garde ?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirmRequired" xml:space="preserve">
+    <value>Aucun jour n'a été sélectionné. Pour supprimer tous les jours à venir de cette garde, confirmez lorsque cela vous est demandé.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysStartedKept" xml:space="preserve">
+    <value>{0} jour(s) déjà commencé(s) ont été conservés. Les jours commencés ne peuvent pas être supprimés ici.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadge" xml:space="preserve">
+    <value>Absent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadgeTitle" xml:space="preserve">
+    <value>En absence ou congé approuvé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyStatusOnLeave" xml:space="preserve">
+    <value>Vous êtes en absence approuvée pour ce jour de garde.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

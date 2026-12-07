@@ -1,0 +1,9 @@
+@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.ShiftTimeOff
+@model int
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> text
+@{
+    var key = Enum.IsDefined(typeof(TimeOffRequestStates), Model) ? "State." + (TimeOffRequestStates)Model : null;
+    var name = key == null || text[key].ResourceNotFound ? Model.ToString(System.Globalization.CultureInfo.InvariantCulture) : text[key].Value;
+}
+<span class="label @TimeOffDisplay.StateClass(Model)">@name</span>

@@ -1,0 +1,3 @@
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> text
+@* The Shifts pages' "Time off" heading button (ShiftTimeOffButton view component; only while the Shifts.TimeOff flag is on). *@
+<a id="timeOffButton" class="btn btn-white top-button" title="@text["MenuLink"]" asp-controller="ShiftTimeOff" asp-action="Index" asp-route-area="User"><i class="fa fa-calendar-times-o" aria-hidden="true"></i> @text["MenuLink"]</a>

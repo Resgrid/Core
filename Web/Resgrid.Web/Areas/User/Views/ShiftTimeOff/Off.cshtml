@@ -1,0 +1,106 @@
+@using System.Globalization
+@using Resgrid.Web.Areas.User.Models.ShiftTimeOff
+@model TimeOffOffView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> text
+@*
+    Shifts → Time off → Employees off (SM4): who is off each day of a range (at most TimeOffRules.MaxRangeDays). Everyone sees approved
+    time off as "Off"; the type, and pending requests, only where the reader is the member's approver (D14).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["OffTitle"];
+    ViewData["TimeOffTitle"] = text["OffTitle"].Value;
+    ViewData["TimeOffSubtitle"] = text["OffSubtitle"].Value;
+    ViewData["TimeOffSection"] = "Off";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-content">
+            <form method="get" asp-controller="ShiftTimeOff" asp-action="Off" asp-route-area="User" class="form-inline" id="time-off-range-form">
+                <div class="form-group">
+                    <label for="time-off-from-date">@text["FromDateLabel"]</label>
+                    <input type="date" class="form-control" id="time-off-from-date" name="from" value="@Model.From" required />
+                </div>
+                <div class="form-group">
+                    <label for="time-off-to-date">@text["ToDateLabel"]</label>
+                    <input type="date" class="form-control" id="time-off-to-date" name="to" value="@Model.To" required />
+                </div>
+                <button type="submit" class="btn btn-default">@text["ShowButton"]</button>
+                <span class="help-block m-b-none">@string.Format(CultureInfo.CurrentCulture, text["RangeHelp"].Value, Model.MaxRangeDays)</span>
+            </form>
+            @if (!string.IsNullOrEmpty(Model.Error))
+            {
+                <p class="text-warning m-t-sm"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @Model.Error</p>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="time-off-days">
+        <div class="ibox-content">
+            @foreach (var day in Model.Days)
+            {
+                <div class="time-off-day @(day.IsToday ? "is-today" : null) @(day.IsWeekend ? "is-weekend" : null)">
+                    <h4 class="m-b-none">
+                        @day.Label
+                        @if (day.IsToday)
+                        {
+                            <span class="label label-info">@text["TodayBadge"]</span>
+                        }
+                        <small class="text-muted">@string.Format(CultureInfo.CurrentCulture, text["OffCount"].Value, day.Entries.Count)</small>
+                    </h4>
+                    @if (day.Entries.Count > 0)
+                    {
+                        <ul>
+                            @foreach (var entry in day.Entries)
+                            {
+                                var color = TimeOffDisplay.SafeColor(entry.TypeColor);
+                                <li>
+                                    @if (entry.TypeName != null)
+                                    {
+                                        <a asp-controller="ShiftTimeOff" asp-action="Detail" asp-route-area="User" asp-route-id="@entry.TimeOffRequestId">@entry.MemberName</a>
+                                    }
+                                    else
+                                    {
+                                        @entry.MemberName
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(entry.GroupName))
+                                    {
+                                        <small class="text-muted">· @entry.GroupName</small>
+                                    }
+                                    @if (entry.Hours != null)
+                                    {
+                                        <small>· @entry.Hours</small>
+                                    }
+                                    @if (entry.TypeName != null)
+                                    {
+                                        <span class="label label-default">
+                                            @if (color != null)
+                                            {
+                                                <span class="time-off-swatch" style="background-color: @color" aria-hidden="true"></span>
+                                            }
+                                            @entry.TypeName
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label label-default">@text["OffLabel"]</span>
+                                    }
+                                    @if (entry.Pending)
+                                    {
+                                        <span class="label label-warning">@text["State.Pending"]</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <partial name="_Styles" />
+}

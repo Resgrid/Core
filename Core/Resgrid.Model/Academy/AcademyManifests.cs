@@ -311,15 +311,70 @@ namespace Resgrid.Model.Academy
 			return root == null ? null : root + path.TrimStart('/');
 		}
 
+		/// <summary>The Academy site's published inventory, beside its home page (format 2 and later list the Release videos in <c>media</c>).</summary>
+		public const string SiteManifestFile = "site-manifest.json";
+
+		/// <summary>
+		/// The published videos of an Academy <c>site-manifest.json</c>: each <c>media</c> entry's relative path → its absolute http(s) URL
+		/// (a relative URL is taken against <paramref name="siteBase"/>). Entries without a usable path or URL are skipped; a document that
+		/// is not a site manifest gives an empty list.
+		/// </summary>
+		public static Dictionary<string, string> ParsePublishedVideos(string json, string siteBase)
+		{
+			var videos = new Dictionary<string, string>(StringComparer.Ordinal);
+			if (string.IsNullOrWhiteSpace(json))
+				return videos;
+			Newtonsoft.Json.Linq.JObject document;
+			try
+			{
+				document = Newtonsoft.Json.Linq.JObject.Parse(json);
+			}
+			catch (JsonException)
+			{
+				return videos;
+			}
+			if (!(document["media"] is Newtonsoft.Json.Linq.JArray media))
+				return videos;
+			var root = AcademyCatalog.HomeUrl(siteBase);
+			foreach (var item in media.OfType<Newtonsoft.Json.Linq.JObject>())
+			{
+				var path = (item["path"] as Newtonsoft.Json.Linq.JValue)?.Value as string;
+				var url = (item["url"] as Newtonsoft.Json.Linq.JValue)?.Value as string;
+				if (string.IsNullOrWhiteSpace(path) || string.IsNullOrWhiteSpace(url) || path.Contains("..") || path.Contains('\\'))
+					continue;
+				if (!Uri.TryCreate(url, UriKind.Absolute, out var absolute))
+				{
+					if (root == null || !Uri.TryCreate(new Uri(root), url.TrimStart('/'), out absolute))
+						continue;
+				}
+				if (absolute.Scheme != Uri.UriSchemeHttps && absolute.Scheme != Uri.UriSchemeHttp)
+					continue;
+				videos[path.TrimStart('/')] = absolute.AbsoluteUri;
+			}
+			return videos;
+		}
+
 		/// <summary>
 		/// A stable, non-zero number for the lesson set and the media base: the seed memo. It changes when any lesson's revision changes, a
 		/// lesson is added or removed, or the media base moves (the seed then re-links stored media).
 		/// </summary>
-		public static int SeedFingerprint(string mediaBase)
+		public static int SeedFingerprint(string mediaBase) => SeedFingerprint(mediaBase, new Dictionary<string, string>());
+
+		/// <summary>
+		/// The seed memo with the Academy's published videos (<see cref="Services.IAcademyMediaService"/>): it also changes when a lesson's
+		/// video is published at a new URL or the list becomes known, so the seed re-links the stored video in place.
+		/// </summary>
+		public static int SeedFingerprint(string mediaBase, IReadOnlyDictionary<string, string> publishedVideos)
 		{
 			var text = new StringBuilder(mediaBase ?? string.Empty);
+			text.Append(publishedVideos == null ? "|media:unknown" : "|media:known");
 			foreach (var lesson in Lessons)
+			{
 				text.Append('|').Append(lesson.Id).Append(':').Append(lesson.Revision.ToString(CultureInfo.InvariantCulture));
+				var video = lesson.Media?.Video?.TrimStart('/');
+				if (video != null && publishedVideos != null && publishedVideos.TryGetValue(video, out var url))
+					text.Append('=').Append(url);
+			}
 			var hash = SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString()));
 			return (BitConverter.ToInt32(hash, 0) & 0x7FFFFFFF) | 1;
 		}

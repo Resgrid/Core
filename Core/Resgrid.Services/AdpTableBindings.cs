@@ -596,6 +596,11 @@ namespace Resgrid.Services
 			bindings.AddRange(Resgrid.Model.MemberHealthProtectedFields.All().GroupBy(f => f.Table).Select(table =>
 				AdpTableBinding.Direct(table.Key, Resgrid.Model.MemberHealthProtectedFields.KeyColumn(table.Key), false, "DepartmentId",
 					table.Select(f => Text(table.Key, f.Column)).ToArray()) with { ProtectedMarkerColumn = "IsProtected" }));
+			// Shifts SM4 time off (ADP catalog 41, M0442): the request reason, decision notes and document name/content, keyed by the int
+			// identity id. Member, type, dates, hours, state and routing stay plaintext.
+			bindings.AddRange(Resgrid.Model.TimeOffProtectedFields.All().GroupBy(f => f.Table).Select(table =>
+				AdpTableBinding.Direct(table.Key, Resgrid.Model.TimeOffProtectedFields.KeyColumn(table.Key), true, "DepartmentId",
+					table.Select(f => Text(table.Key, f.Column)).ToArray()) with { ProtectedMarkerColumn = "IsProtected" }));
 			// Protocols + Training/LMS under ADP (catalog 39, round 8). A call's case content derives its department through the call (like
 			// CallReferences); the signature tables are scoped through their request, and only requests on a Records-owned subject
 			// (RecordsInspection, CustodyTransfer) are swept: a customer's, vendor's or outside evaluator's name is never encrypted.
@@ -614,6 +619,9 @@ namespace Resgrid.Services
 			bindings.AddRange(Resgrid.Model.DepartmentTasks.WorkforceTables.All.Values.Where(Resgrid.Model.DepartmentTasks.WorkforceTables.ProtectedContent.Contains).Select(table =>
 				AdpTableBinding.Direct(table, "Id", false, "DepartmentId", table == "DepartmentTaskFiles" ? new[] { Text(table, "Content"), Binary(table, "Data") } : new[] { Text(table, "Content") })
 					with { ProtectedMarkerColumn = "IsProtected" }));
+			// Workforce Pro SM7 time and pay (catalog 42, M0443): the wholly private Content of pay rows, keyed by the GUID text id.
+			bindings.AddRange(Resgrid.Model.WorkforcePay.WorkforcePayTables.ProtectedContent.OrderBy(t => t, System.StringComparer.Ordinal).Select(table =>
+				AdpTableBinding.Direct(table, "Id", false, "DepartmentId", new[] { Text(table, "Content") }) with { ProtectedMarkerColumn = "IsProtected" }));
 			// Inventory transactions use their stable GUID public Id for field AAD, independently of the bigint EntryId ledger key.
 			bindings.AddRange(Resgrid.Model.Inventories.InventoryTables.All.Values.Where(Resgrid.Model.Inventories.InventoryTables.ProtectedContent.Contains).Select(table =>
 				AdpTableBinding.Direct(table, "Id", false, "DepartmentId", new[] { Text(table, Resgrid.Model.Inventories.InventoryTables.SealedColumn(table)) }) with { ProtectedMarkerColumn = "IsProtected" }));

@@ -30,6 +30,7 @@ namespace Resgrid.Services
 		private static string EmailCallUpdatesCacheKey = "DSetEmailCallUpdates_{0}";
 		private static string EmailLabeledFieldsCacheKey = "DSetEmailLabeledFields_{0}";
 		private static string EmailCallUnitDispatchCacheKey = "DSetEmailCallUnitDispatch_{0}";
+		private static string ShiftStaffingAutomationCacheKey = "DSetShiftStaffingAutomation_{0}";
 		private static string TrainingRecordSettingsCacheKey = "DSetTrainingRecords_{0}";
 		private static string RequirePasswordResetViaEmailCacheKey = "DSetRequirePasswordResetViaEmail_{0}";
 		private static string ForceChatbotSecurityPinCacheKey = "DSetForceChatbotSecurityPin_{0}";
@@ -2013,6 +2014,44 @@ namespace Resgrid.Services
 			return await SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(stored), DepartmentSettingTypes.EmailCallUnitDispatch, cancellationToken);
 		}
 
+		public async Task<ShiftStaffingAutomationConfig> GetShiftStaffingAutomationConfigAsync(int departmentId, bool bypassCache = false)
+		{
+			async Task<string> getSetting()
+			{
+				var setting = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.ShiftStaffingAutomation);
+				return setting?.Setting ?? string.Empty;
+			}
+
+			var value = Config.SystemBehaviorConfig.CacheEnabled && !bypassCache
+				? await _cacheProvider.RetrieveAsync<string>(string.Format(ShiftStaffingAutomationCacheKey, departmentId), getSetting, LongCacheLength)
+				: await getSetting();
+
+			if (!String.IsNullOrWhiteSpace(value))
+			{
+				try
+				{
+					var config = ObjectSerialization.Deserialize<ShiftStaffingAutomationConfig>(value);
+					if (config != null)
+						return config.Normalized();
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Unreadable shift staffing automation setting for department {departmentId}");
+				}
+			}
+
+			return new ShiftStaffingAutomationConfig();
+		}
+
+		public async Task<DepartmentSetting> SetShiftStaffingAutomationConfigAsync(int departmentId, ShiftStaffingAutomationConfig config,
+			CancellationToken cancellationToken = default(CancellationToken))
+		{
+			var stored = (config ?? new ShiftStaffingAutomationConfig()).Normalized();
+
+			// SaveOrUpdateSettingAsync invalidates the cached value (the ShiftStaffingAutomation case in its cache switch).
+			return await SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(stored), DepartmentSettingTypes.ShiftStaffingAutomation, cancellationToken);
+		}
+
 		public async Task<TrainingRecordSettings> GetTrainingRecordSettingsAsync(int departmentId, bool bypassCache = false)
 		{
 			async Task<string> getSetting()
@@ -2261,6 +2300,9 @@ namespace Resgrid.Services
 					break;
 				case DepartmentSettingTypes.EmailCallUnitDispatch:
 					cacheKey = string.Format(EmailCallUnitDispatchCacheKey, departmentId);
+					break;
+				case DepartmentSettingTypes.ShiftStaffingAutomation:
+					cacheKey = string.Format(ShiftStaffingAutomationCacheKey, departmentId);
 					break;
 				case DepartmentSettingTypes.TrainingRecordSettings:
 					cacheKey = string.Format(TrainingRecordSettingsCacheKey, departmentId);

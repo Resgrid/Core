@@ -336,7 +336,7 @@ namespace Resgrid.Model.Lms
 				}
 				if (!(start < localEnd && end > localStart))
 					continue;
-				foreach (var entry in (schedule.Roster ?? new List<ShiftDayRosterEntry>()).Where(r => r != null && !r.ApprovalPending && wanted.Contains(r.UserId ?? string.Empty)))
+				foreach (var entry in (schedule.Roster ?? new List<ShiftDayRosterEntry>()).Where(r => r != null && r.IsOnDuty() && wanted.Contains(r.UserId ?? string.Empty)))
 					conflicts.Add(entry.UserId);
 			}
 

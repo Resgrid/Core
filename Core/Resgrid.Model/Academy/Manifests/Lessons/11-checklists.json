@@ -38,12 +38,12 @@
     ]
   },
   "media": {
-    "video": "media/11-checklists.mp4",
+    "video": "topics/11-checklists/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/11-checklists.vtt"
+        "url": "topics/11-checklists/captions.vtt"
       }
     ]
   },

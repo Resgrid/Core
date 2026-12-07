@@ -71,6 +71,37 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 		}
 
 		[Test]
+		public void Dispatchers_on_off_duty_leave_are_listed_as_off_but_never_on_duty_or_counted()
+		{
+			// Day 19: 07:00-19:00 EST = 12:00-00:00 UTC.
+			var windows = DispatcherDutyCalculator.Build(new[] { Day(100, 19), Day(101, 20) }, new[] { Row("ann", null), Row("bob", null), Row("cy", null) }, Eastern);
+			var leave = new List<MemberLeavePeriod>
+			{
+				// Ann: approved time off over day 19 only.
+				new MemberLeavePeriod { UserId = "ann", OffDuty = true, StartsOn = new DateTime(2026, 11, 19, 5, 0, 0), EndsOn = new DateTime(2026, 11, 20, 5, 0, 0) },
+				// Bob: light duty (still works) is not off duty.
+				new MemberLeavePeriod { UserId = "bob", OffDuty = false, StartsOn = new DateTime(2026, 11, 1), EndsOn = new DateTime(2026, 12, 1) },
+				// Cy: leave from 15:00 UTC on day 19 (part way through the running day).
+				new MemberLeavePeriod { UserId = "cy", OffDuty = true, StartsOn = new DateTime(2026, 11, 19, 15, 0, 0), EndsOn = new DateTime(2026, 11, 22) }
+			};
+			var now = new DateTime(2026, 11, 19, 16, 0, 0, DateTimeKind.Utc);
+
+			DispatcherDutyCalculator.MarkOnLeave(windows, leave, now);
+
+			windows.Single(x => x.UserId == "ann" && x.ShiftDayId == 100).OnLeave.Should().BeTrue();
+			windows.Single(x => x.UserId == "ann" && x.ShiftDayId == 101).OnLeave.Should().BeFalse("her time off ended before day 20 starts");
+			windows.Where(x => x.UserId == "bob").Should().OnlyContain(x => !x.OnLeave);
+			windows.Single(x => x.UserId == "cy" && x.ShiftDayId == 100).OnLeave.Should().BeTrue("the running day checks now as well as its start");
+			windows.Single(x => x.UserId == "cy" && x.ShiftDayId == 101).OnLeave.Should().BeTrue();
+
+			DispatcherDutyCalculator.OnDuty(windows, now).Select(x => x.UserId).Should().Equal("bob");
+
+			var day19 = windows.Where(x => x.ShiftDayId == 100).ToList();
+			var coverage = DispatcherCoverageCalculator.Build(day19[0].StartUtc, day19[0].EndUtc, 60, day19, new List<DispatcherBreak>(), _ => 1, now);
+			coverage.Slots.Should().OnlyContain(x => x.Available == 1, "only Bob is on the desk");
+		}
+
+		[Test]
 		public void The_latest_day_row_decides()
 		{
 			var windows = DispatcherDutyCalculator.Build(new[] { Day(100, 19) }, new[]

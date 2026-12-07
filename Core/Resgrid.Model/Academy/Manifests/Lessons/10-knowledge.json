@@ -42,12 +42,12 @@
     ]
   },
   "media": {
-    "video": "media/10-knowledge.mp4",
+    "video": "topics/10-knowledge/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/10-knowledge.vtt"
+        "url": "topics/10-knowledge/captions.vtt"
       }
     ]
   },

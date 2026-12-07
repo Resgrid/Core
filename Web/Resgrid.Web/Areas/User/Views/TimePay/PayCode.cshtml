@@ -1,0 +1,76 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePaySetupEditView<Resgrid.Model.WorkforcePay.WorkforcePayCode>
+@using Resgrid.Model.Workforce
+@using Resgrid.Model.WorkforcePay
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+    var item = Model.Item;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox"><div class="ibox-content">
+        <form asp-action="SavePayCode" method="post" id="pay-code-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@item.Id" /><input type="hidden" name="Revision" value="@item.Revision" />
+            <div class="row">
+                <div class="col-sm-2 form-group"><label for="pc-code">@L["Code"]</label><input type="text" class="form-control" id="pc-code" name="Code" maxlength="20" value="@item.Code" required /></div>
+                <div class="col-sm-4 form-group"><label for="pc-name">@L["Name"]</label><input type="text" class="form-control" id="pc-name" name="Name" maxlength="100" value="@item.Name" required /></div>
+                <div class="col-sm-3 form-group">
+                    <label for="pc-category">@L["Category"]</label>
+                    <select class="form-control" id="pc-category" name="Category">
+                        @foreach (PayCodeCategories category in Enum.GetValues(typeof(PayCodeCategories)))
+                        {
+                            <option value="@((int)category)" selected="@(item.Category == (int)category)">@L["Category" + category]</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-3 form-group"><label for="pc-external">@L["PayrollCode"]</label><input type="text" class="form-control" id="pc-external" name="ExternalCode" maxlength="50" value="@item.ExternalCode" /></div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3 form-group">
+                    <label for="pc-basis">@L["Basis"]</label>
+                    <select class="form-control" id="pc-basis" name="Basis">
+                        <option value="@((int)PayCodeBases.Hourly)" selected="@(item.Basis == (int)PayCodeBases.Hourly)">@L["BasisHourly"]</option>
+                        <option value="@((int)PayCodeBases.FlatPerUnit)" selected="@(item.Basis == (int)PayCodeBases.FlatPerUnit)">@L["BasisFlatPerUnit"]</option>
+                    </select>
+                </div>
+                <div class="col-sm-2 form-group"><label for="pc-multiplier">@L["Multiplier"]</label><input type="number" step="0.001" min="0" max="10" class="form-control" id="pc-multiplier" name="multiplier" value="@TimePayForm.Number(item.Multiplier, 3)" /></div>
+                <div class="col-sm-2 form-group"><label for="pc-flat">@L["FlatAmount"]</label><input type="number" step="0.01" min="0" class="form-control" id="pc-flat" name="flatAmount" value="@TimePayForm.Number(item.FlatAmount)" /></div>
+                <div class="col-sm-3 form-group">
+                    <label for="pc-costing">@L["CostingType"]</label>
+                    <select class="form-control" id="pc-costing" name="CostingPayCode">
+                        @foreach (WorkHoursTypes type in Enum.GetValues(typeof(WorkHoursTypes)))
+                        {
+                            <option value="@((int)type)" selected="@(item.CostingPayCode == (int)type)">@L["Costing" + type]</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-2 form-group"><label for="pc-sort">@L["SortOrder"]</label><input type="number" class="form-control" id="pc-sort" name="SortOrder" value="@item.SortOrder" /></div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4 form-group">
+                    <label for="pc-bank">@L["UsesBank"]</label>
+                    <select class="form-control" id="pc-bank" name="AccrualBankId">
+                        <option value="">@L["None"]</option>
+                        @foreach (var bank in Model.Setup.Banks.Where(b => !b.IsArchived || b.Id == item.AccrualBankId))
+                        {
+                            <option value="@bank.Id" selected="@(bank.Id == item.AccrualBankId)">@bank.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-2 form-group"><label for="pc-color">@L["Color"]</label><input type="color" class="form-control" id="pc-color" name="Color" value="@(item.Color ?? "#1ab394")" /></div>
+                <div class="col-sm-6 form-group">
+                    <div class="checkbox"><label><input type="checkbox" name="CountsAsHoursWorked" value="true" checked="@item.CountsAsHoursWorked" /> @L["CountsAsHoursWorked"]</label><input type="hidden" name="CountsAsHoursWorked" value="false" /></div>
+                    <div class="checkbox"><label><input type="checkbox" name="IsPaid" value="true" checked="@item.IsPaid" /> @L["IsPaid"]</label><input type="hidden" name="IsPaid" value="false" /></div>
+                    @if (!Model.IsNew) { <div class="checkbox"><label><input type="checkbox" name="IsArchived" value="true" checked="@item.IsArchived" /> @L["Archived"]</label></div> }
+                </div>
+            </div>
+            <p class="help-block small">@L["PayCodeHelp"]</p>
+            <button type="submit" class="btn btn-primary">@L["Save"]</button>
+            <a asp-action="Setup" class="btn btn-link">@L["Cancel"]</a>
+        </form>
+    </div></div>
+</div>

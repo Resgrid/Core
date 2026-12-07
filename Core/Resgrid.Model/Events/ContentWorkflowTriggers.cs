@@ -596,6 +596,55 @@ namespace Resgrid.Model.Events
 					V("PercentOfCapacity", "decimal", "Occupancy as a percent of capacity", 95.0m),
 					V("CountedOn", "datetime", "When the count was taken (UTC)", SampleDay),
 					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			// Shifts SM4 time off: never the type, reason or note (shifts plan §12.2, D14).
+			new ContentWorkflowFamily("time_off_event", typeof(TimeOffWorkflowEvent), "UserId",
+				"Requested, Decided or Cancelled",
+				Map((WorkflowTriggerEventType.TimeOffRequested, "Requested"), (WorkflowTriggerEventType.TimeOffDecided, "Decided"),
+					(WorkflowTriggerEventType.TimeOffCancelled, "Cancelled")),
+				new[]
+				{
+					V("TimeOffRequestId", "int", "Time-off request ID", 41),
+					V("UserId", "string", "The member the time off is for", Member),
+					V("ActorUserId", "string", "Who acted (the member, an approver; empty for automation)", Officer),
+					V("State", "string", "The request's state after the change (Pending, Approved, Denied, Cancelled, Withdrawn)", "Approved"),
+					V("StartsOnUtc", "datetime", "When the time off starts (UTC)", SampleDay),
+					V("EndsOnUtc", "datetime", "When the time off ends (UTC, exclusive)", SampleDay.AddDays(3)),
+					V("IsPartial", "bool", "Hours within one day rather than whole days", false),
+					V("Hours", "decimal", "Rostered hours the time off takes", 72.0m),
+					V("ShiftDays", "int", "Rostered shift days the time off covers", 3),
+					V("GroupId", "int", "The member's group ID (0 when none)", 4),
+					V("OutsideChain", "bool", "Decided outside the approver chain by an Approve Time Off holder", false),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			// Workforce Pro SM7 time and pay (F10): never notes, reasons, rates or amounts (shifts plan §12.2).
+			new ContentWorkflowFamily("timecard_event", typeof(TimecardWorkflowEvent), "UserId",
+				"Submitted, Approved, Returned, Locked, Reopened, ComplianceFlagged or PayrollExported",
+				Map((WorkflowTriggerEventType.TimecardSubmitted, "Submitted"), (WorkflowTriggerEventType.TimecardApproved, "Approved"),
+					(WorkflowTriggerEventType.TimecardReturned, "Returned"), (WorkflowTriggerEventType.TimecardLocked, "Locked"),
+					(WorkflowTriggerEventType.TimecardReopened, "Reopened"), (WorkflowTriggerEventType.TimecardComplianceFlagged, "ComplianceFlagged"),
+					(WorkflowTriggerEventType.PayrollExported, "PayrollExported")),
+				new[]
+				{
+					V("TimecardId", "string", "Timecard ID (empty for a payroll export)", "8f0c1d2e-3a4b-4c5d-9e6f-7a8b9c0d1e2f"),
+					V("UserId", "string", "The member the timecard belongs to (empty for a payroll export)", Member),
+					V("ActorUserId", "string", "Who acted (the member, a supervisor; empty for automation)", Officer),
+					V("State", "string", "The card's state after the change (Open, Submitted, Approved, Locked, Exported)", "Approved"),
+					V("PayCalendarId", "string", "Pay calendar ID", "2b3c4d5e-6f70-4a81-92a3-b4c5d6e7f809"),
+					V("PeriodStart", "datetime", "The pay period's first day", SampleDay),
+					V("PeriodEnd", "datetime", "The pay period's last day", SampleDay.AddDays(13)),
+					V("TotalHours", "decimal", "Paid hours on the card", 96.0m),
+					V("RegularHours", "decimal", "Regular hours", 80.0m),
+					V("OvertimeHours", "decimal", "Overtime hours", 16.0m),
+					V("LeaveHours", "decimal", "Leave hours", 0.0m),
+					V("FindingCount", "int", "Pay and compliance findings on the card", 1),
+					V("BlockingCount", "int", "Findings that block approval until overridden", 0),
+					V("GroupId", "int", "The member's group ID (0 when none)", 4),
+					V("ExportBatchId", "string", "Payroll export batch ID (payroll export only)", ""),
+					V("TimecardCount", "int", "Cards in the export batch (payroll export only)", 0),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
 				})
 		};
 

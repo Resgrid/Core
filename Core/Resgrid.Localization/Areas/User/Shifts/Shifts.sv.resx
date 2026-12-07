@@ -1076,4 +1076,36 @@
   <data name="ShiftErrorRoleRequired" xml:space="preserve">
     <value>Du behöver en av de roller som gruppen kräver för att anmäla dig.</value>
   </data>
+  <data name="ShiftDaysLoading" xml:space="preserve">
+    <value>Läser in skiftets dagar...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLoadFailed" xml:space="preserve">
+    <value>Skiftets dagar kunde inte läsas in. Ladda om sidan innan du sparar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirm" xml:space="preserve">
+    <value>Inga dagar är markerade. Ta bort alla kommande dagar från det här skiftet?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirmRequired" xml:space="preserve">
+    <value>Inga dagar markerades. Bekräfta när du uppmanas för att ta bort alla kommande dagar från det här skiftet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysStartedKept" xml:space="preserve">
+    <value>{0} dag(ar) som redan hade börjat behölls. Påbörjade dagar kan inte tas bort här.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadge" xml:space="preserve">
+    <value>Ledig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadgeTitle" xml:space="preserve">
+    <value>Har godkänd ledighet eller frånvaro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyStatusOnLeave" xml:space="preserve">
+    <value>Du har godkänd ledighet den här passdagen.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

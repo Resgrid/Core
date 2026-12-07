@@ -1,0 +1,103 @@
+@model Resgrid.Model.WorkforcePay.WorkforceTimecardBoardView
+@using Resgrid.Model.WorkforcePay
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@*
+    The period board (Workforce Pro SM7): every seated member in the supervisor's scope for one pay period, with hours, findings and state;
+    generate builds or refreshes the open cards, lock locks the approved ones (posting accruals and publishing hours to costing).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+    var access = Model.Access ?? new WorkforcePayModuleAccess();
+    string Date(DateTime value) => value.ToString("d", System.Globalization.CultureInfo.CurrentCulture);
+    var calendarId = Model.Calendar?.Id;
+    var periodDate = TimePayForm.DateInput(Model.PeriodStart);
+    var approved = Model.Rows.Count(r => r.State == (int)TimecardStates.Approved);
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (!Model.IsConfigured || Model.Calendar == null)
+    {
+        <div class="ibox"><div class="ibox-content" id="time-pay-board-not-configured">
+            <p class="text-muted">@L["NoticePayNotConfigured"]</p>
+            @if (access.CanManagePay) { <a asp-action="Setup" class="btn btn-primary">@L["SetUpPay"]</a> }
+        </div></div>
+    }
+    else
+    {
+        <div class="ibox">
+            <div class="ibox-content">
+                <form method="get" asp-action="Board" class="form-inline m-b-sm" id="time-pay-board-filter">
+                    <label for="board-calendar">@L["PayCalendar"]</label>
+                    <select class="form-control input-sm" id="board-calendar" name="calendarId">
+                        @foreach (var calendar in Model.Calendars)
+                        {
+                            <option value="@calendar.Id" selected="@(calendar.Id == calendarId)">@calendar.Name</option>
+                        }
+                    </select>
+                    <label for="board-date">@L["PeriodContaining"]</label>
+                    <input type="date" class="form-control input-sm" id="board-date" name="date" value="@periodDate" />
+                    <button type="submit" class="btn btn-default btn-sm">@L["Show"]</button>
+                </form>
+                <div class="m-b-sm">
+                    <a asp-action="Board" asp-route-calendarId="@calendarId" asp-route-date="@TimePayForm.DateInput(Model.PreviousPeriodStart)" class="btn btn-default btn-sm"><i class="fa fa-chevron-left" aria-hidden="true"></i> @L["PreviousPeriod"]</a>
+                    <strong class="m-l-sm m-r-sm" id="board-period">@Date(Model.PeriodStart) – @Date(Model.PeriodEnd)</strong>
+                    <a asp-action="Board" asp-route-calendarId="@calendarId" asp-route-date="@TimePayForm.DateInput(Model.NextPeriodStart)" class="btn btn-default btn-sm">@L["NextPeriod"] <i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+                </div>
+                @if (access.Writable)
+                {
+                    <div class="btn-toolbar m-b-sm">
+                        <form asp-action="Generate" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()<input type="hidden" name="calendarId" value="@calendarId" /><input type="hidden" name="date" value="@periodDate" />
+                            <button type="submit" class="btn btn-default btn-sm" id="board-generate"><i class="fa fa-refresh" aria-hidden="true"></i> @L["GenerateTimecards"]</button>
+                        </form>
+                        @if (access.CanExportPayroll)
+                        {
+                            <form asp-action="Lock" method="post" class="d-inline" onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["LockConfirm"]">
+                                @Html.AntiForgeryToken()<input type="hidden" name="calendarId" value="@calendarId" /><input type="hidden" name="date" value="@periodDate" />
+                                <button type="submit" class="btn btn-primary btn-sm" id="board-lock" disabled="@(approved == 0)"><i class="fa fa-lock" aria-hidden="true"></i> @string.Format(System.Globalization.CultureInfo.CurrentCulture, L["LockApproved"].Value, approved)</button>
+                            </form>
+                        }
+                    </div>
+                }
+                <table class="table table-striped table-condensed" id="time-pay-board">
+                    <caption class="sr-only">@L["Board"]</caption>
+                    <thead>
+                        <tr>
+                            <th>@L["Member"]</th><th>@L["Group"]</th><th>@L["State"]</th>
+                            <th class="text-right">@L["TotalHours"]</th><th class="text-right">@L["RegularHours"]</th><th class="text-right">@L["OvertimeHours"]</th>
+                            <th class="text-right">@L["DoubleTimeHours"]</th><th class="text-right">@L["LeaveHours"]</th><th class="text-right">@L["Findings"]</th>
+                            @if (Model.MoneyVisible) { <th class="text-right">@L["GrossPay"]</th> }
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr data-user-id="@row.UserId">
+                                <td>@row.Name</td>
+                                <td>@row.GroupName</td>
+                                <td>@(row.State.HasValue ? L["State" + ((TimecardStates)row.State.Value)].Value : L["NoTimecard"].Value)</td>
+                                <td class="text-right"><strong>@TimePayForm.Hours(row.TotalHours)</strong></td>
+                                <td class="text-right">@TimePayForm.Hours(row.RegularHours)</td>
+                                <td class="text-right">@TimePayForm.Hours(row.OvertimeHours)</td>
+                                <td class="text-right">@TimePayForm.Hours(row.DoubleTimeHours)</td>
+                                <td class="text-right">@TimePayForm.Hours(row.LeaveHours)</td>
+                                <td class="text-right">@row.FindingCount @if (row.BlockingCount > 0) { <span class="label label-danger" title="@L["BlockingFindings"]">@row.BlockingCount</span> }</td>
+                                @if (Model.MoneyVisible) { <td class="text-right">@TimePayForm.Money(row.GrossPay, null)</td> }
+                                <td class="text-right">
+                                    @if (row.TimecardId != null)
+                                    {
+                                        <a asp-action="Timecard" asp-route-id="@row.TimecardId" class="btn btn-default btn-xs">@L["Open"]</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

@@ -428,6 +428,11 @@ namespace Resgrid.Tests.Services
 			// Incident Back Office, catalogs v34-v36: read through IncidentProtectionSeam with the generated
 			// IncidentBackOfficeProtectedFields accessor map of each table (IIncidentLedgerService<T>.GetAsync with reveal).
 			covered = covered.Concat(Resgrid.Model.IncidentLogistics.IncidentBackOfficeProtectedFields.All().Select(f => f.Table).Distinct()).ToArray();
+			// Shifts SM4 time off, catalog v41: read through the TimeOffProtectedFields accessor map in TimeOffService (approver-only details).
+			covered = covered.Concat(Resgrid.Model.TimeOffProtectedFields.All().Select(f => f.Table).Distinct()).ToArray();
+			// Workforce Pro SM7 time and pay, catalog v42: wholly private Content through WorkforcePayTables.Fields<T>() in WorkforcePayService
+			// (reveal with the grant; pricing, reports and exports through the costing workload purpose). Setup tables are configuration and unbound.
+			covered = covered.Concat(Resgrid.Model.WorkforcePay.WorkforcePayTables.ProtectedContent).ToArray();
 
 			AdpTableBindings.V1.Select(b => b.TableName)
 				.Should().BeEquivalentTo(covered.Concat(withoutReadAccessors),

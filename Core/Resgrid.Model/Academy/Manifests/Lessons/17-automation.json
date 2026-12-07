@@ -34,12 +34,12 @@
     ]
   },
   "media": {
-    "video": "media/17-automation.mp4",
+    "video": "topics/17-automation/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/17-automation.vtt"
+        "url": "topics/17-automation/captions.vtt"
       }
     ]
   },

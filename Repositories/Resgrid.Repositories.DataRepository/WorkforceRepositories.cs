@@ -114,7 +114,10 @@ namespace Resgrid.Repositories.DataRepository
 		public Task<IEnumerable<EmployeeCompensationProfile>> GetByEmploymentAsync(string id) =>
 			QueryAsync<EmployeeCompensationProfile>($"SELECT * FROM {Tbl("EmployeeCompensationProfiles")} WHERE {Col("WorkforceEmploymentId")} = {P}Id AND {Col("IsDeleted")} = {WorkforceSql.False} ORDER BY {Col("EffectiveOn")} DESC", new { Id = id });
 		public Task<IEnumerable<EmployeeCompensationProfile>> GetDefaultsForDepartmentAsync(int departmentId) =>
-			QueryAsync<EmployeeCompensationProfile>($"SELECT * FROM {Tbl("EmployeeCompensationProfiles")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("IsDeleted")} = {WorkforceSql.False} AND {Col("Scope")} <> {P}Employee ORDER BY {Col("Scope")}, {Col("EffectiveOn")} DESC", new { DepartmentId = departmentId, Employee = (int)CompensationScopes.Employee });
+			QueryAsync<EmployeeCompensationProfile>($"SELECT * FROM {Tbl("EmployeeCompensationProfiles")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("IsDeleted")} = {WorkforceSql.False} AND {Col("Scope")} IN ({P}Role, {P}Department) ORDER BY {Col("Scope")}, {Col("EffectiveOn")} DESC", new { DepartmentId = departmentId, Role = (int)CompensationScopes.RoleDefault, Department = (int)CompensationScopes.DepartmentDefault });
+		public Task<IEnumerable<EmployeeCompensationProfile>> GetMemberProfilesAsync(int departmentId, string userId = null) =>
+			QueryAsync<EmployeeCompensationProfile>($"SELECT * FROM {Tbl("EmployeeCompensationProfiles")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("Scope")} = {P}Member AND {Col("IsDeleted")} = {WorkforceSql.False}" +
+				(string.IsNullOrWhiteSpace(userId) ? "" : $" AND {Col("UserId")} = {P}UserId") + $" ORDER BY {Col("EffectiveOn")} DESC", new { DepartmentId = departmentId, Member = (int)CompensationScopes.Member, UserId = userId });
 		public Task<IEnumerable<EmployeeCompensationProfile>> GetByEmploymentsAsync(IEnumerable<string> ids)
 		{
 			var list = InListValue(ids);

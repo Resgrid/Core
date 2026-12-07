@@ -73,6 +73,8 @@ namespace Resgrid.Tests.Web.User
 			builder.Services.AddSingleton(Mock.Of<IIncidentBackOfficeAccessService>());
 			builder.Services.AddSingleton(Mock.Of<IDispatchAccessService>());
 			builder.Services.AddSingleton(Mock.Of<IWorkforceProAccessService>());
+			// _Navigation injects the SM4 time-off service (the Time off menu item and its waiting count).
+			builder.Services.AddSingleton(Mock.Of<ITimeOffService>());
 			builder.Services.AddControllersWithViews()
 				.AddApplicationPart(typeof(Resgrid.Web.Areas.User.Controllers.LogsController).Assembly)
 				.AddApplicationPart(typeof(LegacyLogsNavigationRenderingController).Assembly);

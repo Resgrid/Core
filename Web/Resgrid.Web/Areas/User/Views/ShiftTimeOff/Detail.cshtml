@@ -1,0 +1,241 @@
+@using System.Globalization
+@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.ShiftTimeOff
+@model TimeOffDetailView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> text
+@*
+    Shifts → Time off → a request (SM4): dates, state and routing for anyone who may see it; the type, reason, history (with notes) and
+    documents only for the member, their approvers and Approve Time Off holders (D14). Buttons follow the request view's rights:
+    approve / deny with a private note, withdraw, cancel, end early, attach. A decision outside the approver chain is audited.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["DetailTitle"];
+    ViewData["TimeOffTitle"] = text["DetailTitle"].Value;
+    ViewData["TimeOffSubtitle"] = Model.MemberName;
+    // Own request: My time off. Someone else's: Approvals for those who see its details (approvers, Approve Time Off holders) whether
+    // or not it is still pending, otherwise Employees off (where everyone else reaches it from).
+    ViewData["TimeOffSection"] = Model.IsOwn ? "Index" : Model.View.SeesDetails ? "Approvals" : "Off";
+    var view = Model.View;
+    var request = view.Request;
+    var color = TimeOffDisplay.SafeColor(Model.TypeColor);
+    var category = TimeOffDisplay.CategoryBesideName(Model.TypeName, Model.CategoryName);
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="row">
+        <div class="col-md-7">
+            <div class="ibox" id="time-off-summary">
+                <div class="ibox-title"><h5>@text["DetailSummaryHeader"]</h5></div>
+                <div class="ibox-content">
+                    <dl class="dl-horizontal">
+                        <dt>@text["MemberLabel"]</dt>
+                        <dd>@Model.MemberName</dd>
+                        <dt>@text["DatesLabel"]</dt>
+                        <dd>@Model.Dates <small class="text-muted">(@Model.Days)</small></dd>
+                        <dt>@text["HoursLabel"]</dt>
+                        <dd>@Model.Hours</dd>
+                        <dt>@text["ShiftDaysLabel"]</dt>
+                        <dd>@(Model.ShiftDays > 0 ? string.Format(CultureInfo.CurrentCulture, text["ShiftDaysValue"].Value, Model.ShiftDays) : text["NoShiftDays"].Value)</dd>
+                        <dt>@text["ColState"]</dt>
+                        <dd>
+                            <partial name="_StateBadge" model="Model.State" />
+                            @if (request.EscalatedOn.HasValue && request.IsPending)
+                            {
+                                <span class="label label-default">@text["EscalatedBadge"]</span>
+                            }
+                        </dd>
+                        <dt>@text["TypeLabel"]</dt>
+                        <dd>
+                            @if (Model.TypeName != null)
+                            {
+                                if (color != null)
+                                {
+                                    <span class="time-off-swatch" style="background-color: @color" aria-hidden="true"></span>
+                                }
+                                @Model.TypeName
+                                if (category != null)
+                                {
+                                    <small class="text-muted">@category</small>
+                                }
+                            }
+                            else
+                            {
+                                @text["OffLabel"]
+                            }
+                        </dd>
+                        @if (view.SeesDetails && view.Reason != null)
+                        {
+                            <dt>@text["ReasonLabel"]</dt>
+                            <dd><span class="time-off-private" title="@text["PrivateTitle"]"><i class="fa fa-lock" aria-hidden="true"></i></span> @view.Reason</dd>
+                        }
+                        <dt>@text["ColSubmitted"]</dt>
+                        <dd>@Model.SubmittedOn</dd>
+                        @if (Model.SubmittedBy != null)
+                        {
+                            <dt>@text["RecordedByLabel"]</dt>
+                            <dd>@Model.SubmittedBy</dd>
+                        }
+                        @if (Model.DecidedOn != null)
+                        {
+                            <dt>@text["DecidedOnLabel"]</dt>
+                            <dd>@Model.DecidedOn</dd>
+                        }
+                    </dl>
+                    @if (view.ApprovalRequestId.HasValue)
+                    {
+                        <p id="time-off-chain-link"><i class="fa fa-sitemap" aria-hidden="true"></i> @text["ChainRoutedNote"]
+                            <a asp-controller="Approvals" asp-action="Detail" asp-route-area="User" asp-route-id="@view.ApprovalRequestId.Value">@text["OpenApprovalLink"]</a></p>
+                    }
+                    @if (Model.DocumentRequired)
+                    {
+                        <p class="text-warning" id="time-off-document-required"><i class="fa fa-paperclip" aria-hidden="true"></i> @text["DocumentRequiredNote"]</p>
+                    }
+                </div>
+            </div>
+
+            @if (view.SeesDetails)
+            {
+                <div class="ibox" id="time-off-history">
+                    <div class="ibox-title"><h5>@text["HistoryHeader"]</h5></div>
+                    <div class="ibox-content">
+                        @if (Model.History.Count == 0)
+                        {
+                            <p class="text-muted">@text["NoHistory"]</p>
+                        }
+                        else
+                        {
+                            <table class="table table-condensed">
+                                <thead><tr><th>@text["ColWhen"]</th><th>@text["ColWhat"]</th><th>@text["ColWho"]</th><th>@text["ColNote"]</th></tr></thead>
+                                <tbody>
+                                    @foreach (var row in Model.History)
+                                    {
+                                        <tr>
+                                            <td><small>@row.When</small></td>
+                                            <td>
+                                                @row.Outcome
+                                                @if (row.OutsideChain)
+                                                {
+                                                    <span class="label label-warning" title="@text["OutsideChainTitle"]">@text["OutsideChainBadge"]</span>
+                                                }
+                                            </td>
+                                            <td>@row.ActorName</td>
+                                            <td>@if (!string.IsNullOrWhiteSpace(row.Note)) { <span class="time-off-private"><i class="fa fa-lock" aria-hidden="true"></i></span> @row.Note }</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-5">
+            @if (view.CanApprove || view.CanWithdraw || view.CanCancel || view.CanEndEarly)
+            {
+                <div class="ibox" id="time-off-actions">
+                    <div class="ibox-title"><h5>@text["ActionsHeader"]</h5></div>
+                    <div class="ibox-content">
+                        @if (view.CanApprove)
+                        {
+                            @if (view.DecidesOutsideChain)
+                            {
+                                <div class="alert alert-warning" role="alert" id="time-off-outside-chain"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @text["OutsideChainWarning"]</div>
+                            }
+                            <form method="post" asp-controller="ShiftTimeOff" asp-action="Decide" asp-route-area="User" id="time-off-decide-form">
+                                <input type="hidden" name="id" value="@request.TimeOffRequestId" />
+                                <div class="form-group">
+                                    <label for="time-off-decide-note">@text["DecisionNoteLabel"] <i class="fa fa-lock text-muted" aria-hidden="true"></i></label>
+                                    <textarea class="form-control" id="time-off-decide-note" name="note" rows="2" maxlength="@TimeOffDecision.MaxNoteLength"></textarea>
+                                    <span class="help-block m-b-none time-off-private">@text["NotePrivateHelp"]</span>
+                                </div>
+                                <button type="submit" name="approve" value="true" class="btn btn-primary">@text["ApproveButton"]</button>
+                                <button type="submit" name="approve" value="false" class="btn btn-danger">@text["DenyButton"]</button>
+                            </form>
+                            <hr />
+                        }
+                        @if (view.CanWithdraw)
+                        {
+                            <form method="post" asp-controller="ShiftTimeOff" asp-action="Cancel" asp-route-area="User" class="m-b-sm">
+                                <input type="hidden" name="id" value="@request.TimeOffRequestId" />
+                                <button type="submit" class="btn btn-warning" data-confirm="@text["WithdrawConfirm"]">@text["WithdrawButton"]</button>
+                                <span class="help-block m-b-none">@text["WithdrawHelp"]</span>
+                            </form>
+                        }
+                        @if (view.CanCancel)
+                        {
+                            <form method="post" asp-controller="ShiftTimeOff" asp-action="Cancel" asp-route-area="User" class="m-b-sm">
+                                <input type="hidden" name="id" value="@request.TimeOffRequestId" />
+                                <div class="form-group">
+                                    <label for="time-off-cancel-note">@text["CancelNoteLabel"] <i class="fa fa-lock text-muted" aria-hidden="true"></i></label>
+                                    <input type="text" class="form-control" id="time-off-cancel-note" name="note" maxlength="@TimeOffDecision.MaxNoteLength" />
+                                </div>
+                                <button type="submit" class="btn btn-danger" data-confirm="@text["CancelConfirm"]">@text["CancelButton"]</button>
+                            </form>
+                        }
+                        @if (view.CanEndEarly)
+                        {
+                            <form method="post" asp-controller="ShiftTimeOff" asp-action="EndEarly" asp-route-area="User" class="m-b-sm">
+                                <input type="hidden" name="id" value="@request.TimeOffRequestId" />
+                                <button type="submit" class="btn btn-default" data-confirm="@text["EndEarlyConfirm"]">@text["EndEarlyButton"]</button>
+                                <span class="help-block m-b-none">@text["EndEarlyHelp"]</span>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (view.SeesDetails)
+            {
+                <div class="ibox" id="time-off-documents">
+                    <div class="ibox-title"><h5>@text["DocumentsHeader"] <i class="fa fa-lock text-muted" aria-hidden="true" title="@text["PrivateTitle"]"></i></h5></div>
+                    <div class="ibox-content">
+                        @if (Model.Files.Count == 0)
+                        {
+                            <p class="text-muted">@text["NoDocuments"]</p>
+                        }
+                        else
+                        {
+                            <ul class="list-unstyled">
+                                @foreach (var file in Model.Files)
+                                {
+                                    <li class="m-b-xs">
+                                        <i class="fa fa-file-o" aria-hidden="true"></i>
+                                        <a asp-controller="ShiftTimeOff" asp-action="Download" asp-route-area="User" asp-route-id="@file.TimeOffRequestFileId">@file.FileName</a>
+                                        <small class="text-muted">@file.Size · @file.UploadedOn</small>
+                                        @if (view.CanAttach)
+                                        {
+                                            <form method="post" asp-controller="ShiftTimeOff" asp-action="DeleteFile" asp-route-area="User" class="time-off-inline-form">
+                                                <input type="hidden" name="id" value="@file.TimeOffRequestFileId" />
+                                                <input type="hidden" name="requestId" value="@request.TimeOffRequestId" />
+                                                <button type="submit" class="btn btn-xs btn-link text-danger" data-confirm="@text["DeleteDocumentConfirm"]">@text["DeleteButton"]</button>
+                                            </form>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        @if (view.CanAttach)
+                        {
+                            <form method="post" asp-controller="ShiftTimeOff" asp-action="Attach" asp-route-area="User" enctype="multipart/form-data" id="time-off-attach-form">
+                                <input type="hidden" name="id" value="@request.TimeOffRequestId" />
+                                <div class="form-group">
+                                    <label for="time-off-attach">@text["DocumentLabel"]</label>
+                                    <input type="file" id="time-off-attach" name="document" class="form-control" required />
+                                    <span class="help-block m-b-none time-off-private">@string.Format(CultureInfo.CurrentCulture, text["DocumentHelp"].Value, Model.MaxFileMegabytes)</span>
+                                </div>
+                                <button type="submit" class="btn btn-default"><i class="fa fa-upload" aria-hidden="true"></i> @text["AttachButton"]</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <partial name="_Styles" />
+}

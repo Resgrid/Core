@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Newtonsoft.Json;
@@ -16,10 +17,22 @@ namespace Resgrid.Model
 		Parental = 4
 	}
 
+	/// <summary>Where a leave period came from. Append only.</summary>
+	public enum MemberLeaveSources
+	{
+		/// <summary>Entered on the Trainings → Leave of Absence page; edited and removed there.</summary>
+		Manual = 0,
+
+		/// <summary>Written by an approved Shifts time-off request (SM4); owned by the request, read-only everywhere else.</summary>
+		TimeOff = 1
+	}
+
 	/// <summary>
-	/// A member's leave of absence (R-C2): a department-scoped date range an officer enters. While it runs, the member's
-	/// training due dates and reminders pause; afterwards they are shifted by the leave's length. Named neutrally so T3
-	/// learning requirements reuse it; if the Shifts plan adds a leave status, readers switch to that.
+	/// The one "member is away" record that Shifts, staffing automation, approvals and training all read (shifts plan §4.7, D45).
+	/// A period entered by a training officer, or written by an approved Shifts time-off request. Two flags say who honours it:
+	/// <see cref="OffDuty"/> takes the member off shift rosters, staffing automation and approval routing (delegation), and
+	/// <see cref="PausesTraining"/> pauses training due dates and reminders and shifts them by the leave's length on return (R-C2).
+	/// A time-off period never carries the time-off type or reason (D14): its <see cref="Kind"/> is Other and its note is empty.
 	/// </summary>
 	[Table("MemberLeavePeriods")]
 	public class MemberLeavePeriod : IEntity
@@ -48,6 +61,22 @@ namespace Resgrid.Model
 
 		public string CreatedByUserId { get; set; }
 
+		/// <summary><see cref="MemberLeaveSources"/>.</summary>
+		public int Source { get; set; }
+
+		/// <summary>The approved time-off request that wrote this period (Source = TimeOff); null for manual periods.</summary>
+		public int? TimeOffRequestId { get; set; }
+
+		/// <summary>Training due dates and reminders pause while the period runs (R-C2).</summary>
+		public bool PausesTraining { get; set; } = true;
+
+		/// <summary>The member is not working: off shift rosters and staffing automation, and away for approval routing.</summary>
+		public bool OffDuty { get; set; } = true;
+
+		[NotMapped]
+		[JsonIgnore]
+		public bool IsFromTimeOff => Source == (int)MemberLeaveSources.TimeOff;
+
 		[NotMapped]
 		[JsonIgnore]
 		public object IdValue
@@ -66,7 +95,26 @@ namespace Resgrid.Model
 		public int IdType => 0;
 
 		[NotMapped]
-		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName" };
+		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "IsFromTimeOff" };
+	}
+
+	/// <summary>Which readers honour which leave periods (D45). Pure; every reader filters through here.</summary>
+	public static class MemberLeaveRules
+	{
+		/// <summary>A manual period is off duty unless it is light duty (the member still works, with restrictions).</summary>
+		public static bool DefaultOffDuty(MemberLeaveKinds kind) => kind != MemberLeaveKinds.LightDuty;
+
+		/// <summary>The periods that pause training.</summary>
+		public static IEnumerable<MemberLeavePeriod> TrainingPauses(IEnumerable<MemberLeavePeriod> leaves) =>
+			(leaves ?? Enumerable.Empty<MemberLeavePeriod>()).Where(l => l != null && l.PausesTraining);
+
+		/// <summary>The periods that take the member off duty.</summary>
+		public static IEnumerable<MemberLeavePeriod> OffDutyPeriods(IEnumerable<MemberLeavePeriod> leaves) =>
+			(leaves ?? Enumerable.Empty<MemberLeavePeriod>()).Where(l => l != null && l.OffDuty);
+
+		/// <summary>True when an off-duty period of <paramref name="userId"/> covers <paramref name="utc"/> (start inclusive, end exclusive).</summary>
+		public static bool IsOffDutyAt(IEnumerable<MemberLeavePeriod> leaves, string userId, DateTime utc) =>
+			OffDutyPeriods(leaves).Any(l => String.Equals(l.UserId, userId, StringComparison.OrdinalIgnoreCase) && l.StartsOn <= utc && l.EndsOn > utc);
 	}
 
 	/// <summary>What a member can pin to My Training. Append only.</summary>

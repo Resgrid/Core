@@ -48,12 +48,12 @@
     ]
   },
   "media": {
-    "video": "media/07-mapping.mp4",
+    "video": "topics/07-mapping/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/07-mapping.vtt"
+        "url": "topics/07-mapping/captions.vtt"
       }
     ]
   },

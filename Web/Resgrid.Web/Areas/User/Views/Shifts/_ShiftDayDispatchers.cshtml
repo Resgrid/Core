@@ -78,6 +78,11 @@
 									{
 										<span class="label label-warning">@desk["PendingApprovalBadge"]</span>
 									}
+									@* On approved time off or other leave (D45): shown as "Off", never the kind of leave (D14); not counted. *@
+									@if (row.OnLeave)
+									{
+										<span class="label label-warning" title="@localizer["OnLeaveBadgeTitle"]">@localizer["OnLeaveBadge"]</span>
+									}
 								</td>
 								<td>
 									@if (row.CanReview)

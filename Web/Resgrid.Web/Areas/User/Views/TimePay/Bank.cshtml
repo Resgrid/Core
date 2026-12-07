@@ -1,0 +1,53 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePaySetupEditView<Resgrid.Model.WorkforcePay.WorkforceAccrualBank>
+@using Resgrid.Model.WorkforcePay
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+    var item = Model.Item;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox"><div class="ibox-content">
+        <form asp-action="SaveBank" method="post" id="bank-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@item.Id" /><input type="hidden" name="Revision" value="@item.Revision" />
+            <div class="row">
+                <div class="col-sm-2 form-group"><label for="bank-code">@L["Code"]</label><input type="text" class="form-control" id="bank-code" name="Code" maxlength="20" value="@item.Code" required /></div>
+                <div class="col-sm-4 form-group"><label for="bank-name">@L["Name"]</label><input type="text" class="form-control" id="bank-name" name="Name" maxlength="100" value="@item.Name" required /></div>
+                <div class="col-sm-3 form-group">
+                    <label for="bank-kind">@L["Kind"]</label>
+                    <select class="form-control" id="bank-kind" name="Kind">
+                        @foreach (AccrualBankKinds kind in Enum.GetValues(typeof(AccrualBankKinds)))
+                        {
+                            <option value="@((int)kind)" selected="@(item.Kind == (int)kind)">@L["BankKind" + kind]</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-3 form-group"><label for="bank-fy">@L["FiscalYearStartMonth"]</label><input type="number" min="1" max="12" class="form-control" id="bank-fy" name="FiscalYearStartMonth" value="@item.FiscalYearStartMonth" /></div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3 form-group"><label for="bank-max">@L["MaxBalance"]</label><input type="number" step="0.01" min="0" class="form-control" id="bank-max" name="maxBalanceHours" value="@TimePayForm.Number(item.MaxBalanceHours)" /></div>
+                <div class="col-sm-3 form-group"><label for="bank-carry">@L["CarryoverMax"]</label><input type="number" step="0.01" min="0" class="form-control" id="bank-carry" name="carryoverMaxHours" value="@TimePayForm.Number(item.CarryoverMaxHours)" /></div>
+                <div class="col-sm-4 form-group">
+                    <label for="bank-payout">@L["PayoutPayCode"]</label>
+                    <select class="form-control" id="bank-payout" name="PayoutPayCodeId">
+                        <option value="">@L["None"]</option>
+                        @foreach (var code in Model.Setup.PayCodes.Where(c => !c.IsArchived || c.Id == item.PayoutPayCodeId))
+                        {
+                            <option value="@code.Id" selected="@(code.Id == item.PayoutPayCodeId)">@code.Name (@code.Code)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-2 form-group"><label for="bank-sort">@L["SortOrder"]</label><input type="number" class="form-control" id="bank-sort" name="SortOrder" value="@item.SortOrder" /></div>
+            </div>
+            <div class="checkbox"><label><input type="checkbox" name="AllowNegative" value="true" checked="@item.AllowNegative" /> @L["AllowNegative"]</label></div>
+            @if (!Model.IsNew) { <div class="checkbox"><label><input type="checkbox" name="IsArchived" value="true" checked="@item.IsArchived" /> @L["Archived"]</label></div> }
+            <p class="help-block small">@L["BankHelp"]</p>
+            <button type="submit" class="btn btn-primary">@L["Save"]</button>
+            <a asp-action="Setup" class="btn btn-link">@L["Cancel"]</a>
+        </form>
+    </div></div>
+</div>

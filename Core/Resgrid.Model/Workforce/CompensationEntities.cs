@@ -28,6 +28,8 @@ namespace Resgrid.Model.Workforce
 		public int Scope { get; set; }
 		public string WorkforceEmploymentId { get; set; }
 		public int? PersonnelRoleId { get; set; }
+		/// <summary>The member of a <see cref="CompensationScopes.Member"/> profile (M0443); null for the other scopes.</summary>
+		public string UserId { get; set; }
 		public DateTime EffectiveOn { get; set; }
 		public DateTime? ExpiresOn { get; set; }
 		public string Currency { get; set; } = "USD";

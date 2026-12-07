@@ -40,12 +40,12 @@
     ]
   },
   "media": {
-    "video": "media/02-security.mp4",
+    "video": "topics/02-security/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/02-security.vtt"
+        "url": "topics/02-security/captions.vtt"
       }
     ]
   },

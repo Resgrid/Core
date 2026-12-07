@@ -141,22 +141,30 @@ namespace Resgrid.Services.Workforce
 			{
 				var employment = await _employments.GetByIdForDepartmentAsync(profile.WorkforceEmploymentId ?? string.Empty, profile.DepartmentId);
 				if (employment == null || employment.IsDeleted) throw new InvalidOperationException("workforce_employment_not_found");
-				profile.PersonnelRoleId = null;
+				profile.PersonnelRoleId = null; profile.UserId = null;
 			}
-			else if (scope == CompensationScopes.RoleDefault) { if (!profile.PersonnelRoleId.HasValue) throw new InvalidOperationException("workforce_role_required"); profile.WorkforceEmploymentId = null; }
-			else { profile.WorkforceEmploymentId = null; profile.PersonnelRoleId = null; }
+			else if (scope == CompensationScopes.RoleDefault) { if (!profile.PersonnelRoleId.HasValue) throw new InvalidOperationException("workforce_role_required"); profile.WorkforceEmploymentId = null; profile.UserId = null; }
+			else if (scope == CompensationScopes.Member)
+			{
+				// Workforce Pro pay setup's own rate for a member (the caller checks the member belongs to the department).
+				if (string.IsNullOrWhiteSpace(profile.UserId)) throw new InvalidOperationException("workforce_member_required");
+				profile.UserId = profile.UserId.Trim(); profile.WorkforceEmploymentId = null; profile.PersonnelRoleId = null;
+			}
+			else { profile.WorkforceEmploymentId = null; profile.PersonnelRoleId = null; profile.UserId = null; }
 			var existing = string.IsNullOrWhiteSpace(profile.EmployeeCompensationProfileId) ? null : await _profiles.GetByIdForDepartmentAsync(profile.EmployeeCompensationProfileId, profile.DepartmentId);
 			if (existing != null && existing.IsDeleted) throw new InvalidOperationException("workforce_not_found");
 			// A profile's period never overlaps another of the same scope / subject.
 			var siblings = scope == CompensationScopes.Employee
 				? (await _profiles.GetByEmploymentAsync(profile.WorkforceEmploymentId))?.ToList() ?? new List<EmployeeCompensationProfile>()
+				: scope == CompensationScopes.Member
+				? (await _profiles.GetMemberProfilesAsync(profile.DepartmentId, profile.UserId))?.Where(p => string.Equals(p.UserId, profile.UserId, StringComparison.OrdinalIgnoreCase)).ToList() ?? new List<EmployeeCompensationProfile>()
 				: (await _profiles.GetDefaultsForDepartmentAsync(profile.DepartmentId))?.Where(p => p.Scope == profile.Scope && p.PersonnelRoleId == profile.PersonnelRoleId).ToList() ?? new List<EmployeeCompensationProfile>();
 			if (siblings.Any(s => !s.IsDeleted && s.EmployeeCompensationProfileId != profile.EmployeeCompensationProfileId && Overlaps(s, profile))) throw new InvalidOperationException("workforce_profile_overlap");
 			var before = existing == null ? null : Snapshot(existing);
 			var now = DateTime.UtcNow;
 			var target = existing ?? new EmployeeCompensationProfile { DepartmentId = profile.DepartmentId, AddedOn = now, AddedByUserId = userId };
 			var priorRates = existing == null ? null : (existing.BaseAmount, existing.RegularHourlyEquivalent, existing.RateMultipliersJson, existing.PayBasis).ToString();
-			target.Scope = profile.Scope; target.WorkforceEmploymentId = profile.WorkforceEmploymentId; target.PersonnelRoleId = profile.PersonnelRoleId;
+			target.Scope = profile.Scope; target.WorkforceEmploymentId = profile.WorkforceEmploymentId; target.PersonnelRoleId = profile.PersonnelRoleId; target.UserId = profile.UserId;
 			target.EffectiveOn = profile.EffectiveOn.Date; target.ExpiresOn = profile.ExpiresOn?.Date; target.Currency = string.IsNullOrWhiteSpace(profile.Currency) ? "USD" : profile.Currency.Trim().ToUpperInvariant();
 			target.PayBasis = profile.PayBasis; target.StandardHoursPerDay = profile.StandardHoursPerDay; target.StandardHoursPerWeek = profile.StandardHoursPerWeek; target.StandardHoursPerYear = profile.StandardHoursPerYear;
 			target.Source = Trim(profile.Source) ?? "manual"; target.ImportBatchId = Trim(profile.ImportBatchId); target.SourceChecksum = Trim(profile.SourceChecksum);
@@ -247,6 +255,7 @@ namespace Resgrid.Services.Workforce
 			if (string.IsNullOrWhiteSpace(userId)) return false;
 			var maker = string.IsNullOrWhiteSpace(profile.EditedByUserId) ? profile.AddedByUserId : profile.EditedByUserId;
 			if (string.Equals(maker, userId, StringComparison.OrdinalIgnoreCase)) return true;
+			if (profile.Scope == (int)CompensationScopes.Member) return string.Equals(profile.UserId, userId, StringComparison.OrdinalIgnoreCase);
 			if (profile.Scope != (int)CompensationScopes.Employee || string.IsNullOrWhiteSpace(profile.WorkforceEmploymentId)) return false;
 			var employment = await _employments.GetByIdForDepartmentAsync(profile.WorkforceEmploymentId, departmentId);
 			if (employment == null || string.IsNullOrWhiteSpace(employment.WorkforceWorkerId)) return false;
@@ -276,8 +285,11 @@ namespace Resgrid.Services.Workforce
 			var candidates = new List<(EmployeeCompensationProfile Profile, bool IsFallback)>();
 			if (!string.IsNullOrWhiteSpace(employmentId))
 			{
+				// The member's own rate from Workforce Pro pay setup comes first: a department with both add-ons enters a rate once.
+				var member = await MemberProfileForEmploymentAsync(employmentId, departmentId, asOf);
+				if (member != null) candidates.Add((member, false));
 				var employee = (await _profiles.GetByEmploymentAsync(employmentId))?.Where(p => p.DepartmentId == departmentId && !p.IsDeleted && p.Scope == (int)CompensationScopes.Employee && p.Covers(asOf)).OrderByDescending(p => p.EffectiveOn).FirstOrDefault();
-				if (employee != null) candidates.Add((employee, false));
+				if (employee != null && candidates.Count == 0) candidates.Add((employee, false));
 				if (!personnelRoleId.HasValue)
 				{
 					var employment = await _employments.GetByIdForDepartmentAsync(employmentId, departmentId);
@@ -306,6 +318,67 @@ namespace Resgrid.Services.Workforce
 				foreach (var c in chosen.Profile.CostComponents) { c.RateAmount = null; c.Cap = null; }
 			}
 			return chosen;
+		}
+
+		/// <summary>The member-scope profile covering <paramref name="asOf"/> for the employment's worker (null when the worker is not a member).</summary>
+		private async Task<EmployeeCompensationProfile> MemberProfileForEmploymentAsync(string employmentId, int departmentId, DateTime asOf)
+		{
+			if (_workers == null) return null;
+			var employment = await _employments.GetByIdForDepartmentAsync(employmentId, departmentId);
+			if (employment == null || string.IsNullOrWhiteSpace(employment.WorkforceWorkerId)) return null;
+			var worker = await _workers.GetByIdForDepartmentAsync(employment.WorkforceWorkerId, departmentId);
+			if (worker == null || string.IsNullOrWhiteSpace(worker.UserId)) return null;
+			return (await _profiles.GetMemberProfilesAsync(departmentId, worker.UserId))?
+				.Where(p => !p.IsDeleted && p.DepartmentId == departmentId && string.Equals(p.UserId, worker.UserId, StringComparison.OrdinalIgnoreCase) && p.Covers(asOf))
+				.OrderByDescending(p => p.EffectiveOn).FirstOrDefault();
+		}
+
+		public async Task<List<EmployeeCompensationProfile>> GetMemberProfilesAsync(int departmentId, string userId)
+		{
+			if (string.IsNullOrWhiteSpace(userId)) return new List<EmployeeCompensationProfile>();
+			var rows = (await _profiles.GetMemberProfilesAsync(departmentId, userId))?
+				.Where(p => !p.IsDeleted && p.DepartmentId == departmentId && string.Equals(p.UserId, userId, StringComparison.OrdinalIgnoreCase))
+				.OrderByDescending(p => p.EffectiveOn).ToList() ?? new List<EmployeeCompensationProfile>();
+			await LoadComponentsAsync(rows, departmentId, null);
+			return rows;
+		}
+
+		public async Task<Dictionary<string, MemberCompensation>> ResolveMemberProfilesAsync(int departmentId, IEnumerable<(string UserId, IReadOnlyCollection<int> RoleIds)> members, DateTime asOf)
+		{
+			var result = new Dictionary<string, MemberCompensation>(StringComparer.OrdinalIgnoreCase);
+			var list = (members ?? Enumerable.Empty<(string UserId, IReadOnlyCollection<int> RoleIds)>()).Where(m => !string.IsNullOrWhiteSpace(m.UserId))
+				.GroupBy(m => m.UserId, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+			if (list.Count == 0) return result;
+			var own = (await _profiles.GetMemberProfilesAsync(departmentId))?.Where(p => !p.IsDeleted && p.DepartmentId == departmentId && p.Covers(asOf)).ToList() ?? new List<EmployeeCompensationProfile>();
+			var defaults = (await _profiles.GetDefaultsForDepartmentAsync(departmentId))?.Where(p => !p.IsDeleted && p.DepartmentId == departmentId && p.Covers(asOf)).ToList() ?? new List<EmployeeCompensationProfile>();
+			var department = defaults.Where(p => p.Scope == (int)CompensationScopes.DepartmentDefault).OrderByDescending(p => p.EffectiveOn).FirstOrDefault();
+			var chosen = new Dictionary<string, (EmployeeCompensationProfile Profile, string Source)>(StringComparer.OrdinalIgnoreCase);
+			foreach (var (userId, roleIds) in list)
+			{
+				var member = own.Where(p => string.Equals(p.UserId, userId, StringComparison.OrdinalIgnoreCase)).OrderByDescending(p => p.EffectiveOn).FirstOrDefault();
+				// Role default: the highest rate among the member's roles that have one (a member in two roles is costed at the senior one).
+				var role = member == null && roleIds?.Count > 0
+					? defaults.Where(p => p.Scope == (int)CompensationScopes.RoleDefault && p.PersonnelRoleId.HasValue && roleIds.Contains(p.PersonnelRoleId.Value))
+						.GroupBy(p => p.PersonnelRoleId).Select(g => g.OrderByDescending(p => p.EffectiveOn).First()).ToList()
+					: new List<EmployeeCompensationProfile>();
+				if (member != null) chosen[userId] = (member, MemberCompensation.SourceMember);
+				else if (role.Count > 0) chosen[userId] = (role[0], MemberCompensation.SourceRole);
+				else if (department != null) chosen[userId] = (department, MemberCompensation.SourceDepartment);
+				if (role.Count > 1) chosen[userId] = (role.OrderByDescending(p => FieldCostCalculator.HourlyRate(p) ?? 0m).First(), MemberCompensation.SourceRole);
+			}
+			// One workload decrypt for the distinct profiles (the engine never guesses: an unresolvable rate is blanked and flagged NoRate).
+			var distinct = chosen.Values.Select(v => v.Profile).GroupBy(p => p.EmployeeCompensationProfileId).Select(g => g.First()).ToList();
+			var resolved = await LoadComponentsAsync(distinct, departmentId, WorkforceProtectedFields.CostingWorkloadPurpose);
+			foreach (var profile in distinct)
+			{
+				if (resolved && !WorkforceProtectionSeam.IsUnavailable(profile.BaseAmount) && !WorkforceProtectionSeam.IsUnavailable(profile.RegularHourlyEquivalent)) continue;
+				profile.BaseAmount = null; profile.RegularHourlyEquivalent = null; profile.RateMultipliersJson = null;
+				foreach (var c in profile.PayComponents) c.Amount = null;
+				foreach (var c in profile.CostComponents) { c.RateAmount = null; c.Cap = null; }
+			}
+			foreach (var pair in chosen)
+				result[pair.Key] = new MemberCompensation { Profile = pair.Value.Profile, Source = pair.Value.Source, IsFallback = pair.Value.Source != MemberCompensation.SourceMember };
+			return result;
 		}
 
 		public async Task<LaborCostResult> CalculateLoadedCostAsync(int departmentId, LaborWorkQuantity work, int? personnelRoleId, DateTime asOf, string currency = "USD")

@@ -626,4 +626,40 @@
     <value>Unité {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="TimeOff.Pending.Title" xml:space="preserve">
+    <value>Demande de congé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Pending.Message" xml:space="preserve">
+    <value>{0} a demandé un congé {1}. Examiner : {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Escalated.Title" xml:space="preserve">
+    <value>Demande de congé en attente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Escalated.Message" xml:space="preserve">
+    <value>{0} a demandé un congé {1} et personne n'a encore décidé. En tant qu'approbateur suppléant, vous pouvez décider : {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.AMember" xml:space="preserve">
+    <value>Un membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Decided.Title" xml:space="preserve">
+    <value>Congé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Approved.Message" xml:space="preserve">
+    <value>Votre congé {0} a été approuvé. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Denied.Message" xml:space="preserve">
+    <value>Votre congé {0} n'a pas été approuvé. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Cancelled.Message" xml:space="preserve">
+    <value>Votre congé approuvé {0} a été annulé. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

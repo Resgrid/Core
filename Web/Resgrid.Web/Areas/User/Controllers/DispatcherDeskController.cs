@@ -338,7 +338,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					Name = NameFor(names, userId),
 					IsMe = isMe,
 					IsSupervisor = windows.Any(x => x.IsSupervisor),
-					CanEdit = access.CanSupervise || (isMe && windows.Any(x => !x.IsPending && selfShifts.Contains(x.ShiftId)))
+					CanEdit = access.CanSupervise || (isMe && windows.Any(x => x.IsOnDuty && selfShifts.Contains(x.ShiftId)))
 				};
 
 				foreach (var window in windows)
@@ -353,6 +353,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 						EndMs = ToMs(window.EndUtc),
 						Label = $"{window.ShiftName} {FormatTime(window.StartUtc, department)} – {FormatTime(window.EndUtc, department)}",
 						IsPending = window.IsPending,
+						OnLeave = window.OnLeave,
 						StartInput = ToInput(window.StartUtc, department)
 					});
 				}
@@ -675,7 +676,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (shiftDayId.HasValue && shiftDayId.Value > 0)
 			{
 				var roster = await _shiftDispatchersService.GetDayRosterAsync(DepartmentId, shiftDayId.Value) ?? new List<DispatcherDutyWindow>();
-				var window = roster.FirstOrDefault(x => x != null && SameUser(x.UserId, userId) && !x.IsPending);
+				var window = roster.FirstOrDefault(x => x != null && SameUser(x.UserId, userId) && x.IsOnDuty);
 
 				if (window != null)
 					return window;

@@ -37,12 +37,12 @@
     ]
   },
   "media": {
-    "video": "media/03-units.mp4",
+    "video": "topics/03-units/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/03-units.vtt"
+        "url": "topics/03-units/captions.vtt"
       }
     ]
   },

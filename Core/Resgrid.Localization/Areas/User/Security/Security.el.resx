@@ -2278,6 +2278,86 @@
   <data name="PermRecordPeopleCountsNote" xml:space="preserve">
     <value>Καταχώριση χειροκίνητων καταμετρήσεων (των ατόμων που βρίσκονται τώρα σε μια περιοχή) στη σελίδα Καταμέτρηση ατόμων. Όταν περιορίζεται στην ομάδα, οι διαχειριστές ομάδων και οι κάτοχοι ρόλων μετρούν μόνο τις περιοχές του δικού τους σταθμού ή χώρου εκδηλώσεων. Οι περιοχές, οι χωρητικότητες και τα κλειδιά API παραμένουν στους διαχειριστές του τμήματος.</value>
   </data>
+  <data name="AuditLogTypeTimeOffTypeChanged" xml:space="preserve">
+    <value>Ο τύπος άδειας άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeTimeOffPolicyChanged" xml:space="preserve">
+    <value>Η πολιτική αδειών άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeTimeOffDecidedOutsideChain" xml:space="preserve">
+    <value>Απόφαση άδειας εκτός αλυσίδας έγκρισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermTimeOffSectionHeader" xml:space="preserve">
+    <value>Βάρδιες: άδειες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimeOffLabel" xml:space="preserve">
+    <value>Έγκριση αδειών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimeOffNote" xml:space="preserve">
+    <value>Έγκριση ή απόρριψη της άδειας οποιουδήποτε μέλους, ακόμη και όταν θα αποφάσιζαν οι εγκρίνοντες της πολιτικής ή η αλυσίδα εγκρίσεων (κάθε τέτοια απόφαση καταγράφεται), καταχώριση άδειας για ένα μέλος και ακύρωση εγκεκριμένης άδειας πριν ξεκινήσει. Με κλείδωμα ομάδας, μόνο για μέλη της δικής τους ομάδας. Οι εγκρίνοντες της πολιτικής αποφασίζουν για τα αιτήματα της πολιτικής τους χωρίς αυτό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermWorkforcePaySectionHeader" xml:space="preserve">
+    <value>Workforce Pro: χρόνος και αμοιβές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermWorkforcePaySectionNote" xml:space="preserve">
+    <value>Δελτία χρόνου, κανόνες αμοιβών, τράπεζες αδειών και εξαγωγή μισθοδοσίας. Τα μέλη βλέπουν και υπογράφουν το δικό τους δελτίο χωρίς αυτά τα δικαιώματα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManagePaySetupLabel" xml:space="preserve">
+    <value>Διαχείριση ρυθμίσεων αμοιβών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManagePaySetupNote" xml:space="preserve">
+    <value>Κωδικοί αμοιβής, ημερολόγια πληρωμής, σύνολα κανόνων, τράπεζες αδειών, προφίλ εξαγωγής, καθώς και ωριαίες αμοιβές και αριθμοί μισθοδοσίας μελών. Οι κάτοχοι βλέπουν επίσης τα ποσά σε κάθε δελτίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimecardsLabel" xml:space="preserve">
+    <value>Έγκριση δελτίων χρόνου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimecardsNote" xml:space="preserve">
+    <value>Έγκριση ή επιστροφή δελτίων, προσθήκη και αλλαγή γραμμών, διόρθωση χτυπημάτων κάρτας και παράκαμψη ευρημάτων με αιτιολογία. Με κλείδωμα ομάδας, μόνο για μέλη της δικής τους ομάδας. Ποτέ το δικό τους δελτίο, εκτός αν είναι διαχειριστές του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsExportPayrollLabel" xml:space="preserve">
+    <value>Κλείδωμα και εξαγωγή μισθοδοσίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsExportPayrollNote" xml:space="preserve">
+    <value>Κλείδωμα των εγκεκριμένων δελτίων μιας περιόδου, επαναφορά κλειδωμένου δελτίου που δεν εξήχθη, και δημιουργία και λήψη παρτίδων εξαγωγής μισθοδοσίας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforcePaySetupChanged" xml:space="preserve">
+    <value>Αλλαγή ρυθμίσεων αμοιβών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceMemberPayChanged" xml:space="preserve">
+    <value>Αλλαγή αμοιβής μέλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardDecided" xml:space="preserve">
+    <value>Απόφαση για δελτίο χρόνου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceTimePunchCorrected" xml:space="preserve">
+    <value>Διόρθωση χτυπήματος κάρτας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualAdjusted" xml:space="preserve">
+    <value>Προσαρμογή υπολοίπου αδειών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExported" xml:space="preserve">
+    <value>Εξαγωγή μισθοδοσίας</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>
 
 

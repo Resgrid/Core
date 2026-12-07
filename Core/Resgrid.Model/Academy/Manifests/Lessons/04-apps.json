@@ -32,12 +32,12 @@
     ]
   },
   "media": {
-    "video": "media/04-apps.mp4",
+    "video": "topics/04-apps/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/04-apps.vtt"
+        "url": "topics/04-apps/captions.vtt"
       }
     ]
   },

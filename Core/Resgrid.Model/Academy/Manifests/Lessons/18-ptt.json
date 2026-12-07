@@ -30,12 +30,12 @@
     ]
   },
   "media": {
-    "video": "media/18-ptt.mp4",
+    "video": "topics/18-ptt/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/18-ptt.vtt"
+        "url": "topics/18-ptt/captions.vtt"
       }
     ]
   },

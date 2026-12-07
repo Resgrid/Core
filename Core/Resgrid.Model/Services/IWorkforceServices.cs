@@ -68,6 +68,13 @@ namespace Resgrid.Model.Services
 		/// <summary>Employee profile → role default → department default as of the date, decrypted through the costing workload. Null when nothing resolves.</summary>
 		Task<(EmployeeCompensationProfile Profile, bool IsFallback)> ResolveProfileAsync(string employmentId, int? personnelRoleId, int departmentId, DateTime asOf);
 		Task<LaborCostResult> CalculateLoadedCostAsync(int departmentId, LaborWorkQuantity work, int? personnelRoleId, DateTime asOf, string currency = "USD");
+		/// <summary>A member's own (member scope) profiles, newest first, read under the caller's ADP grant.</summary>
+		Task<List<EmployeeCompensationProfile>> GetMemberProfilesAsync(int departmentId, string userId);
+		/// <summary>
+		/// The effective profile per member for Workforce Pro timecards (member scope, then the member's role defaults, then the department
+		/// default), decrypted through the workforce-costing workload; members with no profile are absent. Unresolvable rates are blanked.
+		/// </summary>
+		Task<Dictionary<string, MemberCompensation>> ResolveMemberProfilesAsync(int departmentId, IEnumerable<(string UserId, IReadOnlyCollection<int> RoleIds)> members, DateTime asOf);
 		/// <summary>The narrow aggregate the Cal OES MARS Salary Survey draft may consume: mean of the current actual hourly rates (plus components paid for each overtime hour) per classification — never a pay-range midpoint, never an individual.</summary>
 		Task<List<(string ClassificationCode, int Count, decimal MeanRate, decimal MeanOvertimeAdder)>> GetClassificationRateAggregateAsync(int departmentId, DateTime asOf, string calOesAuthorityProfileCode);
 	}

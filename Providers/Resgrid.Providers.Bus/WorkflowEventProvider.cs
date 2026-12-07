@@ -200,6 +200,10 @@ namespace Resgrid.Providers.Bus
 			_eventAggregator.AddListener<ShiftLogWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 			// People Counts capacity crossings (324-326). Produced with SendMessage after the count is stored; area/station ids, names and counts.
 			_eventAggregator.AddListener<PeopleCountWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// Shifts SM4 time off (327-329): ids, instants, states and counts only.
+			_eventAggregator.AddListener<TimeOffWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// Workforce Pro SM7 time and pay F10 timecard_event (330-336): ids, states, dates, hours and counts; never notes, rates or amounts.
+			_eventAggregator.AddListener<TimecardWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 
 			// Records (RMS) lifecycle triggers 100-107 arrive through the DomainEventOutbox dispatcher (post-commit in
 			// the producing process, or worker command 40's sweep), never straight from the Records transaction

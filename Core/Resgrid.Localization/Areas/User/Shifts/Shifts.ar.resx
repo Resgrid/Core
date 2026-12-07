@@ -474,4 +474,36 @@
   <data name="ShiftErrorRoleRequired" xml:space="preserve">
     <value>تحتاج إلى أحد الأدوار التي تطلبها هذه المجموعة للتسجيل.</value>
   </data>
+  <data name="ShiftDaysLoading" xml:space="preserve">
+    <value>جارٍ تحميل أيام المناوبة...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLoadFailed" xml:space="preserve">
+    <value>تعذّر تحميل أيام المناوبة. أعد تحميل الصفحة قبل الحفظ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirm" xml:space="preserve">
+    <value>لم يتم تحديد أي يوم. هل تريد إزالة جميع الأيام القادمة من هذه المناوبة؟</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirmRequired" xml:space="preserve">
+    <value>لم يتم تحديد أي يوم. لإزالة جميع الأيام القادمة من هذه المناوبة، أكّد عند الطلب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysStartedKept" xml:space="preserve">
+    <value>تم الإبقاء على {0} من الأيام التي بدأت بالفعل. لا يمكن إزالة الأيام التي بدأت من هنا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadge" xml:space="preserve">
+    <value>إجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadgeTitle" xml:space="preserve">
+    <value>في إجازة أو غياب معتمد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyStatusOnLeave" xml:space="preserve">
+    <value>لديك إجازة معتمدة في يوم المناوبة هذا.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

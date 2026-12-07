@@ -1115,4 +1115,36 @@
   <data name="ShiftErrorRoleRequired" xml:space="preserve">
     <value>Necesita una de las funciones que pide este grupo para inscribirse.</value>
   </data>
+  <data name="ShiftDaysLoading" xml:space="preserve">
+    <value>Cargando los días del turno...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLoadFailed" xml:space="preserve">
+    <value>No se pudieron cargar los días del turno. Recargue la página antes de guardar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirm" xml:space="preserve">
+    <value>No hay días seleccionados. ¿Quitar todos los días próximos de este turno?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirmRequired" xml:space="preserve">
+    <value>No se seleccionó ningún día. Para quitar todos los días próximos de este turno, confirme cuando se le pida.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysStartedKept" xml:space="preserve">
+    <value>Se conservaron {0} día(s) que ya habían comenzado. Los días iniciados no se pueden quitar aquí.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadge" xml:space="preserve">
+    <value>Libre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadgeTitle" xml:space="preserve">
+    <value>Con ausencia o permiso aprobado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyStatusOnLeave" xml:space="preserve">
+    <value>Tiene una ausencia aprobada en este día de turno.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -10278,4 +10278,133 @@
   <data name="SettingHelp.EmailCallUnitDispatch" xml:space="preserve">
     <value>When a call created from a dispatch email has no units, all units or the selected units are dispatched too, so the Unit app alerts. Units out of service or on another call are skipped; a group's dispatch address adds only that group's units.</value>
   </data>
+  <data name="Setting.ShiftStaffingAutomation" xml:space="preserve">
+    <value>Staffing Automation</value>
+  </data>
+  <data name="SettingHelp.ShiftStaffingAutomation" xml:space="preserve">
+    <value>Sets each member's staffing from the shift schedule: the start staffing when a shift day they are on starts and the end staffing when it ends. Changes land within 5 minutes and send no notification. Only shifts with scheduled days are covered, not static shifts (Workshifts).</value>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.Enabled" xml:space="preserve">
+    <value>Staffing Automation / On</value>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.Enabled" xml:space="preserve">
+    <value>Turns shift-driven staffing on. Every member on a shift day (assigned, or with an approved sign-up or trade) gets the start staffing when the day starts and the end staffing when it ends. Deleted, disabled and hidden members are skipped.</value>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.SelectedShiftsOnly" xml:space="preserve">
+    <value>Staffing Automation / Only chosen shifts</value>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.SelectedShiftsOnly" xml:space="preserve">
+    <value>Off covers every shift. On covers only the chosen shifts, ticked on the Staffing Automation page or with the checkbox on New Shift and Edit Shift.</value>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.ShiftIds" xml:space="preserve">
+    <value>Staffing Automation / Chosen shifts</value>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.ShiftIds" xml:space="preserve">
+    <value>The shifts covered when only chosen shifts are on. Taking a shift out closes its running shift days without an end change.</value>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.StartTarget" xml:space="preserve">
+    <value>Staffing Automation / Staffing at the start</value>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.StartTarget" xml:space="preserve">
+    <value>A staffing meaning, which follows renamed or replaced levels, or a specific staffing level, set when a shift day starts. A member already at it is left as is. A choice that matches no level sets nothing.</value>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.EndTarget" xml:space="preserve">
+    <value>Staffing Automation / Staffing at the end</value>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.EndTarget" xml:space="preserve">
+    <value>Set when a shift day ends, unless the member is on another shift day that covers the end or starts within 30 minutes after it (or the start lead, if longer). A department without an Off Duty level picks Unavailable or a specific level.</value>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.StartLeadMinutes" xml:space="preserve">
+    <value>Staffing Automation / Minutes before the start</value>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.StartLeadMinutes" xml:space="preserve">
+    <value>Sets the start staffing this many minutes before the shift day starts, from 0 to 120.</value>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.EndLagMinutes" xml:space="preserve">
+    <value>Staffing Automation / Minutes after the end</value>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.EndLagMinutes" xml:space="preserve">
+    <value>Sets the end staffing this many minutes after the shift day ends, from 0 to 120.</value>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.ProtectedMeanings" xml:space="preserve">
+    <value>Staffing Automation / Never override</value>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.ProtectedMeanings" xml:space="preserve">
+    <value>Staffing meanings a member set themselves that a shift's start and end leave as is, for example Unavailable when they are sick. Staffing this automation wrote is never protected; a staffing reset counts as the member's own.</value>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.HoldoverMaxMinutes" xml:space="preserve">
+    <value>Staffing Automation / Wait for members on a call</value>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.HoldoverMaxMinutes" xml:space="preserve">
+    <value>While a member's status, set during the shift, puts them on a call (Responding, Dispatched, En Route, On Scene, Transporting and the like), the end staffing waits until the status changes or this many minutes pass, from 1 to 720. 0 sets it on time.</value>
+  </data>
+  <data name="Rule.shift-staffing-conflicts" xml:space="preserve">
+    <value>Other staffing automation can undo Staffing Automation</value>
+  </data>
+  <data name="RuleWhy.shift-staffing-conflicts" xml:space="preserve">
+    <value>Department Staffing Reset or members' Staffing Schedules are active while staffing follows the shift schedule. A daily reset to Unavailable makes every shift start leave staffing as is, and a schedule can change staffing during a shift.</value>
+  </data>
+  <data name="RuleNext.shift-staffing-conflicts" xml:space="preserve">
+    <value>Turn off Department Staffing Reset in Department Settings and review members' Staffing Schedules, or check the Staffing Automation History tab for the changes you expect.</value>
+  </data>
+  <data name="Rule.shift-staffing-targets" xml:space="preserve">
+    <value>A Staffing Automation choice matches no staffing level</value>
+  </data>
+  <data name="RuleWhy.shift-staffing-targets" xml:space="preserve">
+    <value>The start or end staffing chosen for Staffing Automation matches none of the department's staffing levels, so that change is skipped for every member.</value>
+  </data>
+  <data name="RuleNext.shift-staffing-targets" xml:space="preserve">
+    <value>Open Staffing Automation and choose a staffing meaning your levels have, or a specific level.</value>
+  </data>
+  <data name="Feature.shift-staffing-automation" xml:space="preserve">
+    <value>Staffing from the shift schedule</value>
+  </data>
+  <data name="FeaturePurpose.shift-staffing-automation" xml:space="preserve">
+    <value>Sets each member's staffing when a shift day they are on starts and again when it ends, so nobody has to change it in the app.</value>
+  </data>
+  <data name="FeatureSetup.shift-staffing-automation" xml:space="preserve">
+    <value>Open Shifts, then Staffing Automation. Turn it on, choose every shift or only some, pick the staffing to set at the start and at the end, and check the Preview tab before the next shift day starts. The History tab shows what was set and why.</value>
+  </data>
+  <data name="Permission.ApproveTimeOff" xml:space="preserve">
+    <value>Approve time off</value>
+  </data>
+  <data name="PermissionHelp.ApproveTimeOff" xml:space="preserve">
+    <value>Who can approve or deny any member's time off outside the policy's approvers or the approval chain (audited), record time off for a member and cancel approved time off before it starts. With no setting, department admins only; with the group lock, only for members of their own group.</value>
+  </data>
+  <data name="Feature.shift-time-off" xml:space="preserve">
+    <value>Time off</value>
+  </data>
+  <data name="FeaturePurpose.shift-time-off" xml:space="preserve">
+    <value>Members ask for time off against their shifts, supervisors or the department's approval chain decide, and approved time off takes them off the roster, out of staffing automation and approvals, and pauses their training due dates where the type says so.</value>
+  </data>
+  <data name="FeatureSetup.shift-time-off" xml:space="preserve">
+    <value>Open Shifts, then Time Off. Settings lists the time-off types (Vacation, Sick and Personal to start): set which need approval, notice, a reason or a document, and which pause training. Policies set who approves, escalation to backup approvers, how many may be off per day or per shift day, blackout dates and how long members may cancel. The Security page's Approve time off permission lets chosen roles decide outside the policy.</value>
+  </data>
+  <data name="Permission.ManagePaySetup" xml:space="preserve">
+    <value>Manage pay setup</value>
+  </data>
+  <data name="PermissionHelp.ManagePaySetup" xml:space="preserve">
+    <value>Who can set up pay codes, pay calendars, pay and compliance rules, leave banks and payroll export profiles, and each member's pay setup and rate (the same rates Business Ops uses for costing). With no setting, department admins only.</value>
+  </data>
+  <data name="Permission.ApproveTimecards" xml:space="preserve">
+    <value>Approve timecards</value>
+  </data>
+  <data name="PermissionHelp.ApproveTimecards" xml:space="preserve">
+    <value>Who can approve or return submitted timecards, change lines and correct punches for members, override a compliance finding with a reason and adjust leave balances. Never their own card unless a department admin. With no setting, department and group admins, each for their own group.</value>
+  </data>
+  <data name="Permission.ExportPayroll" xml:space="preserve">
+    <value>Lock and export payroll</value>
+  </data>
+  <data name="PermissionHelp.ExportPayroll" xml:space="preserve">
+    <value>Who can lock a pay period's approved timecards, reopen a locked card that was not exported and create and download payroll export batches. With no setting, department admins only.</value>
+  </data>
+  <data name="Feature.workforce-time-pay" xml:space="preserve">
+    <value>Time and pay</value>
+  </data>
+  <data name="FeaturePurpose.workforce-time-pay" xml:space="preserve">
+    <value>Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, labor cost and a payroll export file your payroll provider imports. Resgrid calculates; your department confirms.</value>
+  </data>
+  <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
+    <value>Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout.</value>
+  </data>
 </root>

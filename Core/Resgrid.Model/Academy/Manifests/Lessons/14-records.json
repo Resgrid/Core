@@ -56,12 +56,12 @@
     ]
   },
   "media": {
-    "video": "media/14-records.mp4",
+    "video": "topics/14-records/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/14-records.vtt"
+        "url": "topics/14-records/captions.vtt"
       }
     ]
   },

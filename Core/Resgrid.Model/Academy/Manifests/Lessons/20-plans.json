@@ -31,12 +31,12 @@
     ]
   },
   "media": {
-    "video": "media/20-plans.mp4",
+    "video": "topics/20-plans/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/20-plans.vtt"
+        "url": "topics/20-plans/captions.vtt"
       }
     ]
   },

@@ -715,4 +715,7 @@
   <data name="InternalCost" xml:space="preserve"><value>التكلفة الداخلية</value></data>
   <data name="MarginDisclaimer" xml:space="preserve"><value>هامش المساهمة المقدّر من مدخلات التكلفة الداخلية — ليس ربحًا محاسبيًا؛ المدخلات المفقودة مدرجة في العملية.</value></data>
   <data name="NoRunForContext" xml:space="preserve"><value>لا توجد عملية حساب تكلفة لهذا السجل بعد.</value></data>
+  <data name="ScopeMember" xml:space="preserve"><value>عضو (Workforce Pro)</value></data>
+  <data name="RatesManagedInWorkforcePro" xml:space="preserve"><value>يستخدم هذا القسم الوقت والأجور في Workforce Pro: تُحدَّد أسعار الأعضاء هناك (الوقت والأجور ← الأعضاء) وتُستخدم هنا للتكاليف والعروض دون إدخالها مرتين.</value></data>
+  <data name="workforce_member_required" xml:space="preserve"><value>يلزم تحديد عضو لمعدل العضو.</value></data>
 </root>

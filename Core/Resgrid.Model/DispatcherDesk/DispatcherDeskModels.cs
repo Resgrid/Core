@@ -99,9 +99,16 @@ namespace Resgrid.Model
 		/// <summary>Not yet approved (signup on a shift requiring approval); listed but not on duty.</summary>
 		public bool IsPending { get; set; }
 
+		/// <summary>On off-duty leave (approved time off or a manual leave of absence, D45) when the window starts, or now for a running
+		/// window: listed as "Off" but not on duty, like <see cref="ShiftDayRosterEntry.OnLeave"/> on the shift roster.</summary>
+		public bool OnLeave { get; set; }
+
 		public string ShiftDispatcherId { get; set; }
 
-		public bool Covers(DateTime utc) => !IsPending && utc >= StartUtc && utc < EndUtc;
+		/// <summary>Approved and not on leave: counts for coverage, breaks, the desk and reminders.</summary>
+		public bool IsOnDuty => !IsPending && !OnLeave;
+
+		public bool Covers(DateTime utc) => IsOnDuty && utc >= StartUtc && utc < EndUtc;
 	}
 
 	/// <summary>One dispatcher as the desk board shows them.</summary>

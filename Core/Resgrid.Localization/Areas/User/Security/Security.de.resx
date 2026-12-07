@@ -3638,4 +3638,84 @@
   <data name="PermRecordPeopleCountsNote" xml:space="preserve">
     <value>Kopfzählungen (die Personen, die sich gerade in einem Bereich aufhalten) auf der Seite Personenzählung eingeben. Bei Beschränkung auf die Gruppe zählen Gruppenadministratoren und Rolleninhaber nur die Bereiche ihrer eigenen Station oder ihres eigenen Veranstaltungsorts. Bereiche, Kapazitäten und API-Schlüssel bleiben den Abteilungsadministratoren vorbehalten.</value>
   </data>
+  <data name="AuditLogTypeTimeOffTypeChanged" xml:space="preserve">
+    <value>Abwesenheitsart geändert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeTimeOffPolicyChanged" xml:space="preserve">
+    <value>Abwesenheitsrichtlinie geändert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeTimeOffDecidedOutsideChain" xml:space="preserve">
+    <value>Abwesenheit außerhalb der Genehmigungskette entschieden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermTimeOffSectionHeader" xml:space="preserve">
+    <value>Schichten: Abwesenheiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimeOffLabel" xml:space="preserve">
+    <value>Abwesenheiten genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimeOffNote" xml:space="preserve">
+    <value>Abwesenheiten jedes Mitglieds genehmigen oder ablehnen, auch wenn die Genehmiger der Richtlinie oder die Genehmigungskette entscheiden würden (jede solche Entscheidung wird protokolliert), Abwesenheiten für ein Mitglied erfassen und genehmigte Abwesenheiten vor Beginn stornieren. Mit Gruppensperre nur für Mitglieder der eigenen Gruppe. Genehmiger einer Richtlinie entscheiden Anträge ihrer Richtlinie auch ohne diese Berechtigung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermWorkforcePaySectionHeader" xml:space="preserve">
+    <value>Workforce Pro: Zeit und Vergütung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermWorkforcePaySectionNote" xml:space="preserve">
+    <value>Stundenzettel, Vergütungsregeln, Urlaubskonten und Lohnexport. Mitglieder sehen und unterschreiben ihren eigenen Stundenzettel auch ohne diese Berechtigungen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManagePaySetupLabel" xml:space="preserve">
+    <value>Vergütungseinrichtung verwalten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManagePaySetupNote" xml:space="preserve">
+    <value>Lohnarten, Abrechnungskalender, Regelwerke, Urlaubskonten, Exportprofile sowie Stundensätze und Personalnummern der Mitglieder. Inhaber sehen außerdem die Beträge auf jedem Stundenzettel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimecardsLabel" xml:space="preserve">
+    <value>Stundenzettel genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimecardsNote" xml:space="preserve">
+    <value>Stundenzettel genehmigen oder zurückgeben, Zeilen hinzufügen und ändern, Stempelungen korrigieren und Befunde mit Begründung übersteuern. Mit Gruppensperre nur für Mitglieder der eigenen Gruppe. Nie den eigenen Stundenzettel, außer als Abteilungsadministrator.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsExportPayrollLabel" xml:space="preserve">
+    <value>Lohnabrechnung sperren und exportieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsExportPayrollNote" xml:space="preserve">
+    <value>Genehmigte Stundenzettel eines Zeitraums sperren, einen gesperrten, nicht exportierten Stundenzettel wieder öffnen sowie Lohnexport-Stapel erstellen und herunterladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforcePaySetupChanged" xml:space="preserve">
+    <value>Vergütungseinrichtung geändert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceMemberPayChanged" xml:space="preserve">
+    <value>Vergütung eines Mitglieds geändert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardDecided" xml:space="preserve">
+    <value>Stundenzettel entschieden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceTimePunchCorrected" xml:space="preserve">
+    <value>Stempelung korrigiert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualAdjusted" xml:space="preserve">
+    <value>Urlaubskonto angepasst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExported" xml:space="preserve">
+    <value>Lohnabrechnung exportiert</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

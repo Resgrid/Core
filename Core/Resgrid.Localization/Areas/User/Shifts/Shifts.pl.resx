@@ -1076,4 +1076,36 @@
   <data name="ShiftErrorRoleRequired" xml:space="preserve">
     <value>Aby się zapisać, potrzebujesz jednej z ról wymaganych przez tę grupę.</value>
   </data>
+  <data name="ShiftDaysLoading" xml:space="preserve">
+    <value>Ładowanie dni zmiany...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLoadFailed" xml:space="preserve">
+    <value>Nie udało się załadować dni zmiany. Przed zapisaniem odśwież stronę.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirm" xml:space="preserve">
+    <value>Nie wybrano żadnych dni. Usunąć wszystkie nadchodzące dni z tej zmiany?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirmRequired" xml:space="preserve">
+    <value>Nie wybrano żadnych dni. Aby usunąć wszystkie nadchodzące dni z tej zmiany, potwierdź po wyświetleniu prośby.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysStartedKept" xml:space="preserve">
+    <value>Zachowano dni, które już się rozpoczęły: {0}. Rozpoczętych dni nie można tutaj usunąć.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadge" xml:space="preserve">
+    <value>Wolne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadgeTitle" xml:space="preserve">
+    <value>Na zatwierdzonej nieobecności lub urlopie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyStatusOnLeave" xml:space="preserve">
+    <value>Masz zatwierdzoną nieobecność w tym dniu zmiany.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

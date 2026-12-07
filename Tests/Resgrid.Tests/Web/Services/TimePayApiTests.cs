@@ -1,0 +1,258 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Security.Claims;
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Moq;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using Resgrid.Model.Services;
+using Resgrid.Model.WorkforcePay;
+using Resgrid.Providers.Claims;
+using Resgrid.Web.Services.Controllers.v4;
+using ApiClaims = Resgrid.Web.ServicesCore.Helpers.ClaimsAuthorizationHelper;
+
+namespace Resgrid.Tests.Web.Services
+{
+	/// <summary>
+	/// Workforce Pro SM7 time and pay on v4 (shifts plan §4.7-§4.17): real MVC routing, binding and the controller's exception filter around a
+	/// mocked <see cref="IWorkforcePayService"/> (which owns every gate). Sign-off commands reach the service with the card and its revision (a
+	/// missing revision is 400 before the service) and the caller's protected-data grant header; a refusal is its status with the service's code
+	/// (and validation codes); the member's own punch is an Api punch at the server's clock while a correction is a Supervisor punch at the
+	/// given time; an export batch downloads as its file with its checksum.
+	/// </summary>
+	[TestFixture, NonParallelizable]
+	public sealed class TimePayApiTests
+	{
+		private const string Route = "/api/v4/TimePay/";
+		private const int DepartmentId = 77;
+		private const string Member = "member-1";
+		private const string CardId = "8d1f6b2a-3c4e-4f50-9a1b-2c3d4e5f6a7b";
+		private Mock<IWorkforcePayService> _pay;
+
+		[SetUp]
+		public void SetUp() => _pay = new Mock<IWorkforcePayService>();
+
+		private static WorkforceTimecardDetailView Card(int state, int revision) => new WorkforceTimecardDetailView
+		{
+			Timecard = new WorkforceTimecard { Id = CardId, DepartmentId = DepartmentId, UserId = Member, State = state, Revision = revision, TotalHours = 48m },
+			IsOwn = true
+		};
+
+		[Test]
+		public async Task Submit_reaches_the_service_with_the_card_its_revision_and_the_grant_and_answers_the_card()
+		{
+			var actors = new List<WorkforcePayActor>();
+			_pay.Setup(s => s.SubmitTimecardAsync(It.IsAny<WorkforcePayActor>(), CardId, 3)).Callback<WorkforcePayActor, string, int>((actor, _, _) => actors.Add(actor))
+				.ReturnsAsync(Card((int)TimecardStates.Submitted, 4));
+
+			await WithServer(async client =>
+			{
+				var request = new HttpRequestMessage(HttpMethod.Post, Route + "SubmitTimecard") { Content = Json(new { TimecardId = CardId, Revision = 3 }) };
+				request.Headers.Add(DataProtectionController.GrantHeader, "grant-token");
+				var response = await client.SendAsync(request);
+				await Success(response);
+				response.Headers.CacheControl?.NoStore.Should().BeTrue();
+				var body = await Body(response);
+				Prop(body, "ContractVersion").Value<int>().Should().Be(1);
+				var card = Prop(body, "Data")["Timecard"];
+				card["State"].Value<int>().Should().Be((int)TimecardStates.Submitted);
+				card["Revision"].Value<int>().Should().Be(4);
+			});
+
+			actors.Should().ContainSingle(a => a.DepartmentId == DepartmentId && a.UserId == Member && a.GrantToken == "grant-token");
+		}
+
+		[TestCase("SubmitTimecard")]
+		[TestCase("ApproveTimecard")]
+		[TestCase("ReturnTimecard")]
+		public async Task A_sign_off_without_a_card_or_a_revision_is_invalid_before_the_service(string action)
+		{
+			await WithServer(async client =>
+			{
+				var noRevision = await client.PostAsync(Route + action, Json(new { TimecardId = CardId, Reason = "Missing callback" }));
+				((int)noRevision.StatusCode).Should().Be(400);
+				Prop(await Body(noRevision), "code").Value<string>().Should().Be("InvalidInput");
+				var noCard = await client.PostAsync(Route + action, Json(new { Revision = 3, Reason = "Missing callback" }));
+				((int)noCard.StatusCode).Should().Be(400);
+			});
+
+			_pay.Verify(s => s.SubmitTimecardAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<string>(), It.IsAny<int>()), Times.Never);
+			_pay.Verify(s => s.ApproveTimecardAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<string>(), It.IsAny<int>()), Times.Never);
+			_pay.Verify(s => s.ReturnTimecardAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Never);
+		}
+
+		[TestCase(404, "PayUnavailable")]
+		[TestCase(402, "WorkforceProRequired")]
+		[TestCase(403, "SeatRequired")]
+		[TestCase(403, "PermissionRequired")]
+		[TestCase(403, "SeparationOfDuties")]
+		[TestCase(409, "Conflict")]
+		[TestCase(409, "InvalidState")]
+		public async Task A_refused_approval_is_its_status_with_the_code(int status, string code)
+		{
+			_pay.Setup(s => s.ApproveTimecardAsync(It.IsAny<WorkforcePayActor>(), CardId, 3)).ThrowsAsync(new WorkforcePayException(status, code));
+
+			await WithServer(async client =>
+			{
+				var response = await client.PostAsync(Route + "ApproveTimecard", Json(new { TimecardId = CardId, Revision = 3 }));
+
+				((int)response.StatusCode).Should().Be(status);
+				var body = await Body(response);
+				Prop(body, "code").Value<string>().Should().Be(code);
+				Prop(body, "type").Value<string>().Should().Be("time_pay_" + code);
+			});
+		}
+
+		[Test]
+		public async Task A_rejected_line_carries_the_validation_codes()
+		{
+			_pay.Setup(s => s.SaveEntryAsync(It.IsAny<WorkforcePayActor>(), CardId, It.IsAny<WorkforceTimeEntryInput>()))
+				.ThrowsAsync(new WorkforcePayException(400, "InvalidInput", new[] { "HoursRequired", "PayCodeRequired" }));
+
+			await WithServer(async client =>
+			{
+				var response = await client.PostAsync(Route + "SaveEntry", Json(new { TimecardId = CardId, Entry = new { WorkDate = "2026-12-01" } }));
+
+				((int)response.StatusCode).Should().Be(400);
+				Prop(await Body(response), "errors").Values<string>().Should().Equal("HoursRequired", "PayCodeRequired");
+			});
+		}
+
+		[Test]
+		public async Task The_members_own_punch_is_an_api_punch_at_the_server_clock_and_a_correction_is_a_supervisor_punch_at_its_time()
+		{
+			var inputs = new List<WorkforcePunchInput>();
+			_pay.Setup(s => s.PunchAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<WorkforcePunchInput>())).Callback<WorkforcePayActor, WorkforcePunchInput>((_, input) => inputs.Add(input))
+				.ReturnsAsync(new WorkforcePunchStatus { Enabled = true, ClockedIn = true });
+
+			await WithServer(async client =>
+			{
+				await Success(await client.PostAsync(Route + "Punch", Json(new { Kind = (int)TimePunchKinds.In, PunchedOnLocal = "2026-12-01T06:00:00", Latitude = 39.5m })));
+				await Success(await client.PostAsync(Route + "Punch", Json(new
+				{
+					UserId = "member-2", Kind = (int)TimePunchKinds.Out, PunchedOnLocal = "2026-12-02T07:30:00", Reason = "Forgot to clock out"
+				})));
+			});
+
+			inputs.Should().HaveCount(2);
+			inputs[0].UserId.Should().BeNull();
+			inputs[0].Source.Should().Be((int)TimePunchSources.Api);
+			inputs[0].PunchedOnLocal.Should().BeNull("a member cannot choose their own punch time");
+			inputs[0].Latitude.Should().Be(39.5m);
+			inputs[1].UserId.Should().Be("member-2");
+			inputs[1].Source.Should().Be((int)TimePunchSources.Supervisor);
+			inputs[1].PunchedOnLocal.Should().Be(new DateTime(2026, 12, 2, 7, 30, 0));
+			inputs[1].Reason.Should().Be("Forgot to clock out");
+		}
+
+		[Test]
+		public async Task Punches_and_balances_default_to_the_caller()
+		{
+			_pay.Setup(s => s.GetPunchesAsync(It.IsAny<WorkforcePayActor>(), Member, It.IsAny<DateTime>(), It.IsAny<DateTime>())).ReturnsAsync(new List<WorkforceTimePunch>());
+			_pay.Setup(s => s.GetLedgerAsync(It.IsAny<WorkforcePayActor>(), Member, null)).ReturnsAsync(new WorkforceAccrualLedgerView());
+
+			await WithServer(async client =>
+			{
+				await Success(await client.GetAsync(Route + "GetPunches?from=2026-12-01&to=2026-12-07"));
+				await Success(await client.GetAsync(Route + "GetBalances"));
+			});
+
+			_pay.Verify(s => s.GetPunchesAsync(It.IsAny<WorkforcePayActor>(), Member, new DateTime(2026, 12, 1), new DateTime(2026, 12, 7)), Times.Once);
+			_pay.Verify(s => s.GetLedgerAsync(It.IsAny<WorkforcePayActor>(), Member, null), Times.Once);
+		}
+
+		[Test]
+		public async Task An_export_batch_downloads_as_its_file_with_its_checksum()
+		{
+			var content = Encoding.UTF8.GetBytes("EmployeeId,PayCode,Hours\r\nE100,REG,40\r\n");
+			_pay.Setup(s => s.DownloadExportBatchAsync(It.IsAny<WorkforcePayActor>(), "batch-1")).ReturnsAsync(new WorkforcePayrollExportFile
+			{
+				BatchId = "batch-1", FileName = "payroll-2026-12-01.csv", ContentType = "text/csv", Content = content, Checksum = "abc123"
+			});
+
+			await WithServer(async client =>
+			{
+				var response = await client.GetAsync(Route + "DownloadExportBatch/batch-1");
+				await Success(response);
+				response.Content.Headers.ContentType?.MediaType.Should().Be("text/csv");
+				response.Content.Headers.ContentDisposition?.FileName.Trim('"').Should().Be("payroll-2026-12-01.csv");
+				response.Headers.GetValues("X-Resgrid-Checksum").Should().ContainSingle("abc123");
+				(await response.Content.ReadAsByteArrayAsync()).Should().Equal(content);
+			});
+		}
+
+		private static StringContent Json(object value) => new StringContent(JsonConvert.SerializeObject(value), Encoding.UTF8, "application/json");
+		private static async Task<JObject> Body(HttpResponseMessage response) => JObject.Parse(await response.Content.ReadAsStringAsync());
+		private static JToken Prop(JObject body, string name) => body.GetValue(name, StringComparison.OrdinalIgnoreCase) ?? throw new AssertionException($"'{name}' missing from {body}");
+		private static async Task Success(HttpResponseMessage response) => response.StatusCode.Should().Be(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+
+		private async Task WithServer(Func<HttpClient, Task> test)
+		{
+			var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
+			builder.Logging.ClearProviders();
+			builder.WebHost.UseUrls("http://127.0.0.1:0");
+			builder.Services.AddHttpContextAccessor();
+			builder.Services.AddLocalization();
+			builder.Services.AddApiVersioning();
+			const string scheme = OpenIddict.Validation.AspNetCore.OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+			builder.Services.AddAuthentication(scheme).AddScheme<AuthenticationSchemeOptions, TestAuthentication>(scheme, _ => { });
+			builder.Services.AddAuthorization(options => options.AddPolicy(ResgridResources.Department_View,
+				policy => policy.RequireClaim(ResgridClaimTypes.Resources.Department, ResgridClaimTypes.Actions.View)));
+			builder.Services.AddControllers(options => Resgrid.Web.Services.Filters.MutationCancellationTokenBinderProvider.Register(options))
+				.AddApplicationPart(typeof(TimePayController).Assembly)
+				.AddNewtonsoftJson(o => o.SerializerSettings.ContractResolver = new Newtonsoft.Json.Serialization.DefaultContractResolver());
+			builder.Services.AddSingleton(_pay.Object);
+
+			await using var app = builder.Build();
+			var previous = ApiClaims._httpContextAccessor;
+			ApiClaims._httpContextAccessor = app.Services.GetRequiredService<IHttpContextAccessor>();
+			app.UseRouting();
+			app.UseAuthentication();
+			app.UseAuthorization();
+			app.MapControllers();
+			try
+			{
+				await app.StartAsync();
+				using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
+				client.DefaultRequestHeaders.Add("Test-Member", Member);
+				await test(client);
+			}
+			finally
+			{
+				await app.StopAsync();
+				ApiClaims._httpContextAccessor = previous;
+			}
+		}
+
+		private sealed class TestAuthentication : AuthenticationHandler<AuthenticationSchemeOptions>
+		{
+			public TestAuthentication(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder) : base(options, logger, encoder) { }
+
+			protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+			{
+				if (!Request.Headers.TryGetValue("Test-Member", out var user))
+					return Task.FromResult(AuthenticateResult.NoResult());
+				var claims = new List<Claim>
+				{
+					new Claim(ClaimTypes.PrimarySid, user.ToString()), new Claim(ClaimTypes.PrimaryGroupSid, DepartmentId.ToString()),
+					new Claim(ResgridClaimTypes.Resources.Department, ResgridClaimTypes.Actions.View)
+				};
+				return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name)), Scheme.Name)));
+			}
+		}
+	}
+}

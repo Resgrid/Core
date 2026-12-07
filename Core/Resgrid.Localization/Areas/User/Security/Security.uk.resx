@@ -3638,4 +3638,84 @@
   <data name="PermRecordPeopleCountsNote" xml:space="preserve">
     <value>Введення ручних підрахунків (людей, які зараз у зоні) на сторінці «Підрахунок людей». Якщо дозвіл обмежено групою, адміністратори груп і власники ролей рахують лише зони своєї станції чи об’єкта. Зони, місткість і API-ключі залишаються за адміністраторами підрозділу.</value>
   </data>
+  <data name="AuditLogTypeTimeOffTypeChanged" xml:space="preserve">
+    <value>Тип відпустки змінено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeTimeOffPolicyChanged" xml:space="preserve">
+    <value>Політику відпусток змінено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeTimeOffDecidedOutsideChain" xml:space="preserve">
+    <value>Рішення щодо відпустки поза ланцюгом</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermTimeOffSectionHeader" xml:space="preserve">
+    <value>Зміни: відпустки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimeOffLabel" xml:space="preserve">
+    <value>Затвердження відпусток</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimeOffNote" xml:space="preserve">
+    <value>Затвердження або відхилення відпустки будь-якого учасника, навіть коли рішення ухвалювали б затверджувачі політики чи ланцюжок затвердження (кожне таке рішення потрапляє до аудиту), реєстрація відпустки за учасника та скасування затвердженої відпустки до її початку. З блокуванням групи — лише для учасників власної групи. Затверджувачі політики вирішують запити своєї політики без цього дозволу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermWorkforcePaySectionHeader" xml:space="preserve">
+    <value>Workforce Pro: час і оплата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermWorkforcePaySectionNote" xml:space="preserve">
+    <value>Табелі, правила оплати, банки відпусток і експорт зарплати. Учасники бачать і підписують власний табель без цих дозволів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManagePaySetupLabel" xml:space="preserve">
+    <value>Керувати налаштуванням оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManagePaySetupNote" xml:space="preserve">
+    <value>Коди оплати, календарі виплат, набори правил, банки відпусток, профілі експорту, а також ставки й табельні номери учасників. Власники також бачать суми в кожному табелі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimecardsLabel" xml:space="preserve">
+    <value>Затверджувати табелі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimecardsNote" xml:space="preserve">
+    <value>Затверджувати або повертати табелі, додавати й змінювати рядки, виправляти відмітки та скасовувати зауваження з поясненням. З блокуванням групи — лише для учасників власної групи. Ніколи власний табель, якщо не адміністратор підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsExportPayrollLabel" xml:space="preserve">
+    <value>Блокувати й експортувати зарплату</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsExportPayrollNote" xml:space="preserve">
+    <value>Блокувати затверджені табелі періоду, повторно відкривати заблокований неекспортований табель, створювати й завантажувати пакети експорту зарплати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforcePaySetupChanged" xml:space="preserve">
+    <value>Налаштування оплати змінено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceMemberPayChanged" xml:space="preserve">
+    <value>Оплату учасника змінено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardDecided" xml:space="preserve">
+    <value>Рішення щодо табеля</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceTimePunchCorrected" xml:space="preserve">
+    <value>Відмітку часу виправлено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualAdjusted" xml:space="preserve">
+    <value>Залишок відпустки скориговано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExported" xml:space="preserve">
+    <value>Зарплату експортовано</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

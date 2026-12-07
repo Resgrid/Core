@@ -446,6 +446,34 @@ Default: No permission row: department and group admins, locked to their own gro
 
 Record People Counts. Allows entering head counts (the people in an area now) on the People Counts page. With no saved rule department and group admins may, each for their own station's or venue's areas only (group lock on); without the group lock they count every area. Adding areas, setting capacities and creating the API keys counting systems use stay with department admins.
 
+<a id="permission-approvetimeoff"></a>
+## Approve Time Off
+
+Approve Time Off. Allows approving or denying any member's time off even when the policy's approvers or the department's approval chain would decide it (each such decision is audited), recording time off for a member (a supervisor taking a sick call) and cancelling approved time off before it starts. Policy approvers (department admins, the member's group admins where the policy allows, and the policy's approver roles) decide requests in their policy without it. Holders see the type, reason and documents of the requests they may decide; everyone else sees only Off. With no saved rule only department admins may; with the group lock a holder decides only for members of their own group. Part of Shifts (free).
+
+Default: No permission row: department admins only. Source: PermissionTypes.ApproveTimeOff.
+
+<a id="permission-managepaysetup"></a>
+## Manage Pay Setup
+
+Manage Pay Setup. Allows setting up time and pay: pay codes, pay calendars and work periods, pay and compliance rule sets, leave and comp-time banks and their accrual rules, payroll export profiles, and each member's pay setup and rate (rule set, cost center, service start date, payroll employee ID, pay basis and amount). Member rates are the same records Business Ops reads for costing, so they are never entered twice. Rates and payroll employee IDs are protected data. With no saved rule only department admins may. Part of Workforce Pro.
+
+Default: No permission row: department admins only. Source: PermissionTypes.ManagePaySetup.
+
+<a id="permission-approvetimecards"></a>
+## Approve Timecards
+
+Approve Timecards. Allows approving or returning submitted timecards, adding and changing lines and correcting time clock punches for members, overriding a compliance finding with a reason and adjusting leave and comp-time balances. Nobody approves their own card except a department admin (audited). With no saved rule department and group admins may, each for their own group's members only (group lock on). Part of Workforce Pro.
+
+Default: No permission row: department and group admins, locked to their own group. Source: PermissionTypes.ApproveTimecards.
+
+<a id="permission-exportpayroll"></a>
+## Export Payroll
+
+Export Payroll. Allows locking a pay period's approved timecards, reopening a locked card that was not exported, and creating and downloading payroll export batches in the department's export profiles. A batch is kept unchanged with its checksum; exporting the period again supersedes the last batch. With no saved rule only department admins may. Part of Workforce Pro.
+
+Default: No permission row: department admins only. Source: PermissionTypes.ExportPayroll.
+
 <a id="setting-contentsetsettings"></a>
 ## Set update time
 
@@ -3012,6 +3040,76 @@ Shift trade approvers. Who may pick which applicant takes a shift trade request 
 
 Default: missing = department admins, group admins and the person who asked for the trade. Source: DepartmentSettingTypes.ShiftTradeApprovers.
 
+<a id="setting-shiftstaffingautomation"></a>
+## Staffing Automation
+
+Staffing Automation. Sets each member's staffing from the shift schedule: the start staffing when a shift day they are on starts and the end staffing when it ends. Changes land within 5 minutes and send no notification. Only shifts with scheduled days are covered, not static shifts (Workshifts).
+
+Default: missing = off. Source: DepartmentSettingTypes.ShiftStaffingAutomation.
+
+<a id="field-shiftstaffingautomationconfig-enabled"></a>
+## Staffing Automation / On
+
+Staffing Automation / On. Turns shift-driven staffing on. Every member on a shift day (assigned, or with an approved sign-up or trade) gets the start staffing when the day starts and the end staffing when it ends. Deleted, disabled and hidden members are skipped.
+
+Default: false. Source: ShiftStaffingAutomationConfig.Enabled.
+
+<a id="field-shiftstaffingautomationconfig-selectedshiftsonly"></a>
+## Staffing Automation / Only chosen shifts
+
+Staffing Automation / Only chosen shifts. Off covers every shift. On covers only the chosen shifts, ticked on the Staffing Automation page or with the checkbox on New Shift and Edit Shift.
+
+Default: false (every shift). Source: ShiftStaffingAutomationConfig.SelectedShiftsOnly.
+
+<a id="field-shiftstaffingautomationconfig-shiftids"></a>
+## Staffing Automation / Chosen shifts
+
+Staffing Automation / Chosen shifts. The shifts covered when only chosen shifts are on. Taking a shift out closes its running shift days without an end change.
+
+Default: empty. Source: ShiftStaffingAutomationConfig.ShiftIds.
+
+<a id="field-shiftstaffingautomationconfig-starttarget"></a>
+## Staffing Automation / Staffing at the start
+
+Staffing Automation / Staffing at the start. A staffing meaning, which follows renamed or replaced levels, or a specific staffing level, set when a shift day starts. A member already at it is left as is. A choice that matches no level sets nothing.
+
+Default: b4 (the On Shift meaning). Source: ShiftStaffingAutomationConfig.StartTarget.
+
+<a id="field-shiftstaffingautomationconfig-endtarget"></a>
+## Staffing Automation / Staffing at the end
+
+Staffing Automation / Staffing at the end. Set when a shift day ends, unless the member is on another shift day that covers the end or starts within 30 minutes after it (or the start lead, if longer). A department without an Off Duty level picks Unavailable or a specific level.
+
+Default: b5 (the Off Duty meaning). Source: ShiftStaffingAutomationConfig.EndTarget.
+
+<a id="field-shiftstaffingautomationconfig-startleadminutes"></a>
+## Staffing Automation / Minutes before the start
+
+Staffing Automation / Minutes before the start. Sets the start staffing this many minutes before the shift day starts, from 0 to 120.
+
+Default: 0. Source: ShiftStaffingAutomationConfig.StartLeadMinutes.
+
+<a id="field-shiftstaffingautomationconfig-endlagminutes"></a>
+## Staffing Automation / Minutes after the end
+
+Staffing Automation / Minutes after the end. Sets the end staffing this many minutes after the shift day ends, from 0 to 120.
+
+Default: 0. Source: ShiftStaffingAutomationConfig.EndLagMinutes.
+
+<a id="field-shiftstaffingautomationconfig-protectedmeanings"></a>
+## Staffing Automation / Never override
+
+Staffing Automation / Never override. Staffing meanings a member set themselves that a shift's start and end leave as is, for example Unavailable when they are sick. Staffing this automation wrote is never protected; a staffing reset counts as the member's own.
+
+Default: empty; the page suggests Unavailable on first use. Source: ShiftStaffingAutomationConfig.ProtectedMeanings.
+
+<a id="field-shiftstaffingautomationconfig-holdovermaxminutes"></a>
+## Staffing Automation / Wait for members on a call
+
+Staffing Automation / Wait for members on a call. While a member's status, set during the shift, puts them on a call (Responding, Dispatched, En Route, On Scene, Transporting and the like), the end staffing waits until the status changes or this many minutes pass, from 1 to 720. 0 sets it on time.
+
+Default: 0 (no wait); the page suggests 240 on first use. Source: ShiftStaffingAutomationConfig.HoldoverMaxMinutes.
+
 <a id="setting-dispatcherdeskconfig"></a>
 ## Dispatcher desk
 
@@ -3071,6 +3169,16 @@ Workshifts Repeating work schedules for staff. Review schedule ownership and loc
 ## Shift staffing
 
 Shift staffing Who actually worked each shift day, approved by a supervisor, for assigned, signup and static shifts; a day nobody approves is staffed automatically from the shift. Shifts show who is on duty and can drive dispatch, so calls page the people who are actually working. Open Shifts, then Shift Staffing. Pick a day in Staffing by Day, past days included, check the automatic staffing, change the people if needed and choose Approve Staffing. Revert to Automatic drops an approved staffing.
+
+<a id="shift-staffing-automation"></a>
+## Staffing from the shift schedule
+
+Staffing from the shift schedule Sets each member's staffing when a shift day they are on starts and again when it ends, so nobody has to change it in the app. Shifts show who is on duty and can drive dispatch, so calls page the people who are actually working. Open Shifts, then Staffing Automation. Turn it on, choose every shift or only some, pick the staffing to set at the start and at the end, and check the Preview tab before the next shift day starts. The History tab shows what was set and why.
+
+<a id="shift-time-off"></a>
+## Time off
+
+Time off Members ask for time off against their shifts, supervisors or the department's approval chain decide, and approved time off takes them off the roster, out of staffing automation and approvals, and pauses their training due dates where the type says so. Open Shifts, then Time Off. Settings lists the time-off types (Vacation, Sick and Personal to start): set which need approval, notice, a reason or a document, and which pause training. Policies set who approves, escalation to backup approvers, how many may be off per day or per shift day, blackout dates and how long members may cancel. The Security page's Approve time off permission lets chosen roles decide outside the policy.
 
 <a id="on-shift-hours-report"></a>
 ## On-Shift Hours report
@@ -5359,3 +5467,8 @@ Default: 0 (two-factor authentication only). Source: StepUpAreaSetting.Alternati
 ### Workforce Pro seats
 
 Switch Workforce Pro on for the members whose wellness and workplace exposure records your organization keeps, within the seats your 25-member packs buy. Officers and managers acting on others need their permission, not a seat. Switching a member off never deletes a record: their records become read-only. If the add-on ends, existing records stay readable and exportable.
+
+<a id="workforce-time-pay"></a>
+### Time and pay
+
+Time and pay Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, labor cost and a payroll export file your payroll provider imports. Resgrid calculates; your department confirms. Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout.

@@ -70,6 +70,8 @@ namespace Resgrid.Tests.AdminAssist
 		[TestCase("shift-open-slots", "upcomingOpenShiftSlots", 1, 0)]
 		[TestCase("shift-overlaps", "overlappingShiftPersonnel", 1, 0)]
 		[TestCase("shift-trades", "unfilledShiftTrades", 1, 0)]
+		[TestCase("shift-staffing-conflicts", "shiftStaffingAutomationConflicts", 1, 0)]
+		[TestCase("shift-staffing-targets", "shiftStaffingAutomationUnresolvedTargets", 1, 0)]
 		[TestCase("import-blocking-issues", "importBlockingIssueCount", 1, 0)]
 		[TestCase("import-unreconciled", "importUnreconciledRunCount", 1, 0)]
 		[TestCase("import-dormant-members", "importOldestDormantDays", 15, 14)]

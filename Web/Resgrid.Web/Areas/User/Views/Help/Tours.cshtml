@@ -5,6 +5,7 @@
 @*
     Guided tours (A3): first-run tasks per role, each built on an Academy walkthrough or lesson, from the tour manifests. The member's own
     role tour comes first; every task is ticked off here or on the dashboard card, and a tour can be closed or reopened (remembered per member).
+    Tasks are numbered steps (marker, then title, hint and buttons stacked), not .rgw-journey rows: that class lays a row out side by side.
 *@
 @{
     ViewBag.Title = "Resgrid | " + localizer["ToursTitle"];
@@ -27,9 +28,10 @@
         <p class="text-muted">@localizer["NoTours"]</p>
     }
 
-    <div class="rgw-card-grid">
+    <div class="rgw-card-grid rgw-tours-grid">
         @foreach (var tour in Model.Tours)
         {
+            var step = 0;
             <section class="ibox rgw-tour" aria-labelledby="tour-@tour.Key">
                 <div class="ibox-title">
                     <h5 id="tour-@tour.Key"><i class="fa fa-map-signs" aria-hidden="true"></i> @tour.Title</h5>
@@ -44,32 +46,40 @@
                         <p class="text-muted">@tour.Intro</p>
                     }
                     <p class="rgw-progress-honest small">@string.Format(localizer["TourProgress"].Value, tour.DoneCount, tour.Tasks.Count)</p>
-                    <ol class="rgw-journey">
+                    <ol class="rgw-tour-tasks">
                         @foreach (var task in tour.Tasks)
                         {
-                            <li class="@(task.Done ? "rgw-journey-done" : null)">
-                                <strong>@if (task.Done) {<i class="fa fa-check text-navy" aria-hidden="true"></i><span class="sr-only">@localizer["DoneLabel"]</span>} @task.Title</strong>
-                                @if (!string.IsNullOrWhiteSpace(task.Hint))
-                                {
-                                    <div class="rgw-sub text-muted">@task.Hint</div>
-                                }
-                                <div class="rgw-row-actions">
-                                    @if (!string.IsNullOrWhiteSpace(task.PageUrl))
+                            step++;
+                            <li class="@(task.Done ? "rgw-tour-task-done" : null)">
+                                <span class="rgw-tour-task-marker" aria-hidden="true">@if (task.Done) {<i class="fa fa-check"></i>} else {@step}</span>
+                                <div class="rgw-tour-task-body">
+                                    <strong>@task.Title</strong>
+                                    @if (task.Done)
                                     {
-                                        <a class="btn btn-white btn-xs" href="@task.PageUrl"><i class="fa fa-arrow-right" aria-hidden="true"></i> @localizer["GoToPage"]</a>
+                                        <span class="sr-only">(@localizer["DoneLabel"])</span>
                                     }
-                                    @if (!string.IsNullOrWhiteSpace(task.LessonUrl))
+                                    @if (!string.IsNullOrWhiteSpace(task.Hint))
                                     {
-                                        <a class="btn btn-white btn-xs" href="@task.LessonUrl" target="_blank" rel="noopener"><i class="fa fa-play-circle" aria-hidden="true"></i> @localizer["WatchLesson"]</a>
+                                        <div class="rgw-sub text-muted">@task.Hint</div>
                                     }
-                                    <form method="post" asp-controller="Help" asp-action="TourTask" asp-route-area="User" class="inline">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="tour" value="@tour.Key" />
-                                        <input type="hidden" name="task" value="@task.Key" />
-                                        <input type="hidden" name="done" value="@(task.Done ? "false" : "true")" />
-                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                        <button type="submit" class="btn btn-white btn-xs"><i class="fa @(task.Done ? "fa-undo" : "fa-check")" aria-hidden="true"></i> @(task.Done ? localizer["MarkNotDone"] : localizer["MarkDone"])</button>
-                                    </form>
+                                    <div class="rgw-toolbar rgw-tour-task-actions">
+                                        @if (!string.IsNullOrWhiteSpace(task.PageUrl))
+                                        {
+                                            <a class="btn btn-white btn-xs" href="@task.PageUrl"><i class="fa fa-arrow-right" aria-hidden="true"></i> @localizer["GoToPage"]</a>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(task.LessonUrl))
+                                        {
+                                            <a class="btn btn-white btn-xs" href="@task.LessonUrl" target="_blank" rel="noopener"><i class="fa fa-play-circle" aria-hidden="true"></i> @localizer["WatchLesson"]</a>
+                                        }
+                                        <form method="post" asp-controller="Help" asp-action="TourTask" asp-route-area="User" class="inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="tour" value="@tour.Key" />
+                                            <input type="hidden" name="task" value="@task.Key" />
+                                            <input type="hidden" name="done" value="@(task.Done ? "false" : "true")" />
+                                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                            <button type="submit" class="btn btn-white btn-xs"><i class="fa @(task.Done ? "fa-undo" : "fa-check")" aria-hidden="true"></i> @(task.Done ? localizer["MarkNotDone"] : localizer["MarkDone"])</button>
+                                        </form>
+                                    </div>
                                 </div>
                             </li>
                         }

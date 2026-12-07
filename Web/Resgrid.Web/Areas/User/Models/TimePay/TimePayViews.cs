@@ -136,6 +136,9 @@ namespace Resgrid.Web.Areas.User.Models.TimePay
 		public DateTime From { get; set; }
 		public DateTime To { get; set; }
 		public string GroupBy { get; set; }
+		/// <summary>The grant that revealed the pay amounts (ReportRevealed), for the page's reveal timer; null when nothing was revealed.</summary>
+		public string ProtectedGrant { get; set; }
+		public DateTime? ProtectedGrantExpiresOnUtc { get; set; }
 	}
 
 	/// <summary>Invariant parsing of the posted numbers and dates (see <see cref="TimeEntryForm"/>).</summary>

@@ -1,0 +1,75 @@
+﻿@model Resgrid.Web.Areas.User.Models.Shifts.RosterSettingsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> localizer
+@*
+	Shifts → Roster settings (SM1, department admins): static crews on duty (D6), certification checks on roster entries (D10, SF-21)
+	and overlap checks on day views (SF-22). Saving is audited (ShiftRosterPolicyChanged).
+*@
+@{
+	ViewBag.Title = "Resgrid | " + localizer["RosterSettingsTitle"];
+}
+
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8">
+		<h2>@localizer["RosterSettingsTitle"]</h2>
+		<ol class="breadcrumb">
+			<li>
+				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
+			</li>
+			<li>
+				<a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@localizer["ShiftsHeader"]</a>
+			</li>
+			<li class="active">
+				<strong>@localizer["RosterSettingsTitle"]</strong>
+			</li>
+		</ol>
+	</div>
+</div>
+
+<div class="row">
+	<div class="col-xs-12">
+		<div class="wrapper wrapper-content">
+			@if (!String.IsNullOrEmpty(Model.Message))
+			{
+				<div class="alert alert-success" role="status" id="roster-settings-saved">@Model.Message</div>
+			}
+			<div class="ibox float-e-margins" id="roster-settings">
+				<div class="ibox-content">
+					<p class="text-muted">@localizer["RosterSettingsHelp"]</p>
+					<form class="form-horizontal" role="form" asp-controller="ShiftRosterSettings" asp-action="Index" asp-route-area="User" method="post" id="roster-settings-form">
+						@Html.AntiForgeryToken()
+						<div asp-validation-summary="All" class="text-danger"></div>
+
+						<div class="form-group">
+							<div class="col-sm-offset-3 col-sm-9">
+								<admin-assist-help-after><div class="checkbox"><label><input type="checkbox" asp-for="StaticCrewsOnDuty" /> <strong>@localizer["RosterStaticCrewsLabel"]</strong></label></div></admin-assist-help-after>
+								<span class="help-block m-b-none">@localizer["RosterStaticCrewsHelp"]</span>
+							</div>
+						</div>
+
+						<div class="form-group">
+							<label class="col-sm-3 control-label" asp-for="QualificationMode">@localizer["RosterQualificationLabel"]</label>
+							<admin-assist-help-after help-class="col-sm-offset-3 col-sm-9">
+								<div class="col-sm-4"><select class="form-control" asp-for="QualificationMode" asp-items="Model.QualificationModes"></select></div>
+								<div class="col-sm-5"><span class="help-block m-b-none">@localizer["RosterQualificationHelp"]</span></div>
+							</admin-assist-help-after>
+						</div>
+
+						<div class="form-group">
+							<div class="col-sm-offset-3 col-sm-9">
+								<admin-assist-help-after><div class="checkbox"><label><input type="checkbox" asp-for="HideConflicts" /> <strong>@localizer["RosterHideConflictsLabel"]</strong></label></div></admin-assist-help-after>
+								<span class="help-block m-b-none">@localizer["RosterHideConflictsHelp"]</span>
+							</div>
+						</div>
+
+						<div class="form-group">
+							<div class="col-sm-offset-3 col-sm-9">
+								<a class="btn btn-white" asp-controller="Shifts" asp-action="Index" asp-route-area="User">@commonLocalizer["Cancel"]</a>
+								<button class="btn btn-primary" type="submit" id="roster-settings-save">@commonLocalizer["Save"]</button>
+							</div>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

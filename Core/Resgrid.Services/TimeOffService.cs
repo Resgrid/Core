@@ -186,7 +186,16 @@ namespace Resgrid.Services
 				row.UpdatedByUserId = userId;
 			}
 
-			var saved = await _types.SaveOrUpdateAsync(row, cancellationToken);
+			TimeOffType saved;
+			if (existing == null)
+				saved = await _types.SaveOrUpdateAsync(row, cancellationToken);
+			else
+			{
+				// Only the edited fields are written: an archive (or restore) saved after this edit read the type is not reversed by it.
+				if (!await _types.UpdateEditableAsync(row, cancellationToken))
+					return null;
+				saved = await GetTypeAsync(type.DepartmentId, type.TimeOffTypeId) ?? row;
+			}
 			Audit(type.DepartmentId, userId, AuditLogTypes.TimeOffTypeChanged, before, JsonConvert.SerializeObject(saved));
 			return saved;
 		}
@@ -202,7 +211,9 @@ namespace Resgrid.Services
 			type.IsArchived = archived;
 			type.UpdatedOn = DateTime.UtcNow;
 			type.UpdatedByUserId = userId;
-			await _types.UpdateAsync(type, cancellationToken);
+			// Only the archived flag: an edit saved meanwhile keeps its fields.
+			if (!await _types.SetArchivedAsync(departmentId, timeOffTypeId, archived, userId, type.UpdatedOn.Value, cancellationToken))
+				return false;
 			Audit(departmentId, userId, AuditLogTypes.TimeOffTypeChanged, before, JsonConvert.SerializeObject(type));
 			return true;
 		}
@@ -318,8 +329,12 @@ namespace Resgrid.Services
 			var policy = (await GetPoliciesAsync(departmentId)).FirstOrDefault(p => p.TimeOffPolicyId == timeOffPolicyId);
 			if (policy == null)
 				return false;
-			await _blackouts.DeleteForPolicyAsync(departmentId, timeOffPolicyId, cancellationToken);
-			var deleted = await _policies.DeleteForDepartmentAsync(departmentId, timeOffPolicyId, cancellationToken);
+			// The policy and its blackout rules go together: a failure part way leaves both, never a policy without its blackouts.
+			var deleted = await InTransactionAsync(async () =>
+			{
+				await _blackouts.DeleteForPolicyAsync(departmentId, timeOffPolicyId, cancellationToken);
+				return await _policies.DeleteForDepartmentAsync(departmentId, timeOffPolicyId, cancellationToken);
+			}, cancellationToken);
 			if (deleted)
 				Audit(departmentId, userId, AuditLogTypes.TimeOffPolicyChanged, JsonConvert.SerializeObject(policy), null);
 			return deleted;

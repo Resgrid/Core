@@ -842,6 +842,13 @@ namespace Resgrid.Services
 					Enum.Parse<ProtectedFieldClassification>(classification), PermissionTypes.ViewProtectedPersonnelData, PermissionTypes.ViewProtectedPersonnelData,
 					Resgrid.Model.TimeOffProtectedFields.CatalogVersion));
 
+			// Shifts SM4 labor rules (catalog 43, M0450; shifts plan §12.5): an override's reason can describe fatigue or health (Phi-capable,
+			// Personnel family). Rule, member, subject, measure and who overrode stay operational.
+			foreach (var (table, column, classification) in Resgrid.Model.LaborRuleProtectedFields.All())
+				list.Add(new ProtectedFieldDefinition($"{table.ToLowerInvariant()}.{column.ToLowerInvariant()}", PersonnelFamily, table, column, ProtectedFieldStorageKind.Text,
+					Enum.Parse<ProtectedFieldClassification>(classification), PermissionTypes.ViewProtectedPersonnelData, PermissionTypes.ViewProtectedPersonnelData,
+					Resgrid.Model.LaborRuleProtectedFields.CatalogVersion));
+
 			// Workforce Pro SM7 time and pay (catalog 42, M0443; shifts plan §12.5): the payroll employee id, timecard review notes, a line's
 			// note and amount, a punch's note, a ledger line's reason and payout amount, and an export batch's file are pay data about a person
 			// (Personnel family). Member, pay codes, dates, hours, states and findings stay operational: they build and approve the card.

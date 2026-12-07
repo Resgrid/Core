@@ -68,14 +68,19 @@ namespace Resgrid.Services
 			if (!ctx.Accruals) throw Fail(404, "AccrualsUnavailable");
 			var member = await _departments.GetDepartmentMemberAsync(input.UserId, ctx.DepartmentId, true);
 			if (!DepartmentMemberStateHelper.IsCurrentMember(member, ctx.DepartmentId)) throw Fail(404, "MemberNotFound");
-			var bank = await _rows.GetAsync<WorkforceAccrualBank>(ctx.DepartmentId, input.BankId);
-			if (bank == null || bank.IsArchived) throw Fail(404, "BankNotFound");
+			var found = await _rows.GetAsync<WorkforceAccrualBank>(ctx.DepartmentId, input.BankId);
+			if (found == null || found.IsArchived) throw Fail(404, "BankNotFound");
 			var reason = Text(input.Reason, MaxText, kind != AccrualEntryKinds.Opening);
 			var effectiveOn = (input.EffectiveOn ?? TodayLocal(ctx.Department)).Date;
 			var hours = AccrualCalculator.Round(kind == AccrualEntryKinds.Payout ? -Math.Abs(input.Hours) : input.Hours);
-			var book = kind == AccrualEntryKinds.Payout && !string.IsNullOrWhiteSpace(bank.PayoutPayCodeId) ? await BookAsync(ctx.DepartmentId, ctx.Access, ctx.Department) : null;
 			await WriteAsync(ctx.DepartmentId, async after =>
 			{
+				// The bank is read again under the lock: its payout code, negative allowance or archive may have changed since the check above,
+				// and a payout must follow the bank as it is when the debit is written.
+				var bank = await _rows.GetAsync<WorkforceAccrualBank>(ctx.DepartmentId, found.Id);
+				if (bank == null || bank.IsArchived) throw Fail(404, "BankNotFound");
+				var book = kind == AccrualEntryKinds.Payout && !string.IsNullOrWhiteSpace(bank.PayoutPayCodeId) ? await BookAsync(ctx.DepartmentId, ctx.Access, ctx.Department) : null;
+
 				// The balance on the debit's effective date and every later ledger date: a credit dated later never covers it, and a debit
 				// already dated later still counts against it.
 				var ledger = (await LedgerAsync(ctx.DepartmentId, member.UserId)).Where(e => Same(e.BankId, bank.Id)).ToList();
@@ -102,10 +107,11 @@ namespace Resgrid.Services
 
 				if (card != null)
 				{
+					book.Setup.CodesById.TryGetValue(bank.PayoutPayCodeId, out var payoutCode);
 					var line = new WorkforceTimeEntry
 					{
 						Id = NewId(), DepartmentId = ctx.DepartmentId, CreatedOn = Now, CreatedBy = ctx.UserId, TimecardId = card.Id, UserId = member.UserId, WorkDate = effectiveOn,
-						Hours = Math.Abs(hours), PayCodeId = bank.PayoutPayCodeId, Source = (int)TimeEntrySources.Payout, SourceRef = $"payout:{entry.Id}",
+						Hours = Math.Abs(hours), Units = PayoutUnits(payoutCode, hours), PayCodeId = bank.PayoutPayCodeId, Source = (int)TimeEntrySources.Payout, SourceRef = $"payout:{entry.Id}",
 						Content = Encode(new TimeEntryContent { Note = reason, Amount = input.PayoutAmount })
 					};
 					await SealAsync(ctx.Actor, line);
@@ -120,8 +126,18 @@ namespace Resgrid.Services
 				await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforceAccrualAdjusted, entry.Id, new { member.UserId, BankId = bank.Id, Kind = kind.ToString(), Hours = hours, EffectiveOn = effectiveOn });
 				return entry.Id;
 			});
-			return await GetLedgerAsync(actor, member.UserId, bank.Id);
+			return await GetLedgerAsync(actor, member.UserId, found.Id);
 		}
+
+		/// <summary>Import keys per ledger read: an IN list parameter each, well under SQL Server's 2,100 parameters per command.</summary>
+		private const int ImportRefChunk = 1000;
+
+		/// <summary>
+		/// The units of a payout line: a flat-per-unit payout code pays per unit, so the hours bought back are its units (the pay engine reads a
+		/// flat line without units as one unit, paying a 40 hour buyback as one). Hourly codes take no units.
+		/// </summary>
+		public static decimal? PayoutUnits(WorkforcePayCode payoutCode, decimal hours) =>
+			payoutCode != null && payoutCode.Basis == (int)PayCodeBases.FlatPerUnit ? Math.Abs(AccrualCalculator.Round(hours)) : (decimal?)null;
 
 		/// <summary>Splits one CSV line (quotes and doubled quotes, comma or tab).</summary>
 		private static List<string> CsvCells(string line)
@@ -219,15 +235,19 @@ namespace Resgrid.Services
 
 			Task<bool> ImportRowsAsync() => WriteAsync(ctx.DepartmentId, async after =>
 			{
-				// What an earlier import already posted: one read by the rows' import keys (paged), not one ledger read per member.
+				// What an earlier import already posted: read by the rows' import keys, not one ledger read per member. The keys go in chunks
+				// (each one is a parameter of the IN list, and SQL Server takes at most 2,100 per command), each chunk paged.
 				var posted = new HashSet<(string UserId, string BankId, string SourceRef)>();
 				var refs = rows.Select(r => r.SourceRef).Distinct(StringComparer.Ordinal).ToArray();
 				const int page = 5000;
-				for (var skip = 0; refs.Length > 0; skip += page)
+				foreach (var chunk in refs.Chunk(ImportRefChunk))
 				{
-					var entries = await _rows.ListAsync<WorkforceAccrualEntry>(ctx.DepartmentId, new { SourceRef = refs }, skip, page);
-					foreach (var e in entries) posted.Add((e.UserId?.ToLowerInvariant(), e.BankId?.ToLowerInvariant(), e.SourceRef));
-					if (entries.Count < page) break;
+					for (var skip = 0; ; skip += page)
+					{
+						var entries = await _rows.ListAsync<WorkforceAccrualEntry>(ctx.DepartmentId, new { SourceRef = chunk }, skip, page);
+						foreach (var e in entries) posted.Add((e.UserId?.ToLowerInvariant(), e.BankId?.ToLowerInvariant(), e.SourceRef));
+						if (entries.Count < page) break;
+					}
 				}
 				foreach (var row in rows)
 				{

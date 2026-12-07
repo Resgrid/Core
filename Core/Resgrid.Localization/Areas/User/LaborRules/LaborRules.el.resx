@@ -1,0 +1,777 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Κανόνες εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Κανόνες εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRuleSets" xml:space="preserve">
+    <value>Σύνολα κανόνων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOptOuts" xml:space="preserve">
+    <value>Εξαιρέσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOverrides" xml:space="preserve">
+    <value>Παρακάμψεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Οι κανόνες εργασίας ελέγχουν εγγραφές, αναθέσεις και ανταλλαγές έναντι ορίων εργασίας και ανάπαυσης. Ένας κανόνας μπορεί να ενημερώνει, να προειδοποιεί, να απαιτεί αιτιολογία ή να αποκλείει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.NWCG-WorkRest.Name" xml:space="preserve">
+    <value>NWCG εργασία/ανάπαυση (δασικές πυρκαγιές)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.NWCG-WorkRest.Description" xml:space="preserve">
+    <value>Πρότυπα NWCG για τη διυπηρεσιακή διαχείριση συμβάντων (PMS 902), εργασία/ανάπαυση: 2 ώρες εργασίας ανά 1 ώρα ανάπαυσης, βάρδιες 16 ωρών, ποτέ πάνω από 24 ώρες υπηρεσίας συνεχόμενα και 2 ρεπό μετά από 14 ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.EU-WTD.Name" xml:space="preserve">
+    <value>Οδηγία της ΕΕ για τον χρόνο εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.EU-WTD.Description" xml:space="preserve">
+    <value>Οδηγία 2003/88/ΕΚ: 11 ώρες ημερήσιας ανάπαυσης, 24 ώρες εβδομαδιαίας ανάπαυσης, μέση εβδομάδα 48 ωρών σε 17 εβδομάδες (τα μέλη μπορούν να εξαιρεθούν), νυχτερινή εργασία 8 ωρών κατά μέσο όρο και διάλειμμα μετά από 6 ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.UK-WTR.Name" xml:space="preserve">
+    <value>Βρετανικοί κανονισμοί χρόνου εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.UK-WTR.Description" xml:space="preserve">
+    <value>Working Time Regulations 1998: 11 ώρες ημερήσιας ανάπαυσης, 24 ώρες εβδομαδιαίας ανάπαυσης, μέση εβδομάδα 48 ωρών σε 17 εβδομάδες (τα μέλη μπορούν να εξαιρεθούν γραπτώς), νυχτερινή εργασία 8 ωρών κατά μέσο όρο και διάλειμμα μετά από 6 ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-Federal.Name" xml:space="preserve">
+    <value>Καναδικός Κώδικας Εργασίας (ομοσπονδιακός)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-Federal.Description" xml:space="preserve">
+    <value>Καναδικός Κώδικας Εργασίας, μέρος III: 8 ώρες ανάπαυσης μεταξύ βαρδιών και τουλάχιστον μία ολόκληρη ημέρα ανάπαυσης την εβδομάδα· η υπέρβασή τους απαιτεί αιτιολογία (ο Κώδικας επιτρέπει εξαιρέσεις σε έκτακτη ανάγκη).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Fatigue-Basics.Name" xml:space="preserve">
+    <value>Κόπωση: βασικά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Fatigue-Basics.Description" xml:space="preserve">
+    <value>Γενικές προειδοποιήσεις κόπωσης για κάθε υπηρεσία: βάρδια άνω των 24 ωρών, λιγότερες από 8 ώρες ανάπαυσης μεταξύ βαρδιών, πάνω από 7 ημέρες συνεχόμενα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Custom.Name" xml:space="preserve">
+    <value>Προσαρμοσμένο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Custom.Description" xml:space="preserve">
+    <value>Ένα κενό σύνολο για δικούς σας κανόνες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackSourceNote" xml:space="preserve">
+    <value>Οι τιμές των πακέτων είναι σημεία εκκίνησης από τους δημοσιευμένους κανόνες. Ελέγξτε τις με τις συμφωνίες σας και την τοπική νομοθεσία πριν ενεργοποιήσετε ένα σύνολο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxContinuousHours" xml:space="preserve">
+    <value>Μέγιστη συνεχής εργασία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MinRestBetweenShifts" xml:space="preserve">
+    <value>Ελάχιστη ανάπαυση μεταξύ βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxShiftLength" xml:space="preserve">
+    <value>Μέγιστη διάρκεια βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.RollingWindowWorkRest" xml:space="preserve">
+    <value>Αναλογία εργασίας προς ανάπαυση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxConsecutiveDays" xml:space="preserve">
+    <value>Μέγιστες συνεχόμενες ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MinDaysOffAfter" xml:space="preserve">
+    <value>Ρεπό μετά από σειρά ημερών εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.WeeklyRest" xml:space="preserve">
+    <value>Εβδομαδιαία ανάπαυση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.NightWorkAverage" xml:space="preserve">
+    <value>Μέσος όρος νυχτερινής εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.BreakAfterHours" xml:space="preserve">
+    <value>Διάλειμμα μετά από ώρες εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.RollingAverageHours" xml:space="preserve">
+    <value>Μέσες εβδομαδιαίες ώρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxContinuousHours" xml:space="preserve">
+    <value>{0} ώρες συνεχούς εργασίας· το όριο είναι {1} ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MinRestBetweenShifts" xml:space="preserve">
+    <value>Μόνο {0} ώρες ανάπαυσης μεταξύ βαρδιών· χρειάζονται τουλάχιστον {1} ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxShiftLength" xml:space="preserve">
+    <value>Βάρδια {0} ωρών· το μέγιστο επιτρεπόμενο είναι {1} ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.RollingWindowWorkRest" xml:space="preserve">
+    <value>{0} ώρες εργασίας στο διάστημα· έως {1} ώρες τηρούν την αναλογία εργασίας προς ανάπαυση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxConsecutiveDays" xml:space="preserve">
+    <value>{0} συνεχόμενες ημέρες εργασίας· το όριο είναι {1} ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MinDaysOffAfter" xml:space="preserve">
+    <value>Μόνο {0} ρεπό μετά τη σειρά ημερών εργασίας· χρειάζονται {1} ρεπό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.WeeklyRest" xml:space="preserve">
+    <value>Η μεγαλύτερη ανάπαυση στο διάστημα είναι {0} ώρες· χρειάζονται τουλάχιστον {1} ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.NightWorkAverage" xml:space="preserve">
+    <value>Η νυχτερινή εργασία είναι κατά μέσο όρο {0} ώρες ημερησίως· το όριο είναι {1} ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.BreakAfterHours" xml:space="preserve">
+    <value>Βάρδια {0} ωρών χρειάζεται διάλειμμα μετά από {1} ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.RollingAverageHours" xml:space="preserve">
+    <value>Η εργασία είναι κατά μέσο όρο {0} ώρες την εβδομάδα στην περίοδο αναφοράς· το όριο είναι {1} ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Hours" xml:space="preserve">
+    <value>Ώρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Ratio" xml:space="preserve">
+    <value>Ώρες εργασίας ανά ώρα ανάπαυσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.WindowHours" xml:space="preserve">
+    <value>Διάστημα (ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Days" xml:space="preserve">
+    <value>Ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.DaysOff" xml:space="preserve">
+    <value>Ρεπό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.WindowDays" xml:space="preserve">
+    <value>Διάστημα (ημέρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.ReferenceWeeks" xml:space="preserve">
+    <value>Περίοδος αναφοράς (εβδομάδες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.JoinGapMinutes" xml:space="preserve">
+    <value>Μικρότερα διαλείμματα μετρούν ως εργασία (λεπτά)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.NightStartMinute" xml:space="preserve">
+    <value>Έναρξη νύχτας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.NightEndMinute" xml:space="preserve">
+    <value>Λήξη νύχτας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.MinNightHours" xml:space="preserve">
+    <value>Νυχτερινές ώρες που κάνουν μια βάρδια νυχτερινή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Info" xml:space="preserve">
+    <value>Πληροφορία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Warn" xml:space="preserve">
+    <value>Προειδοποίηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Block" xml:space="preserve">
+    <value>Αποκλεισμός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.RequireReason" xml:space="preserve">
+    <value>Απαιτείται αιτιολογία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.SignUp" xml:space="preserve">
+    <value>Εγγραφή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Assign" xml:space="preserve">
+    <value>Ανάθεση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Trade" xml:space="preserve">
+    <value>Ανταλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Offer" xml:space="preserve">
+    <value>Προσφορά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.TimeOff" xml:space="preserve">
+    <value>Άδεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Timecard" xml:space="preserve">
+    <value>Δελτίο χρόνου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Career" xml:space="preserve">
+    <value>Μόνιμος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PartTime" xml:space="preserve">
+    <value>Μερική απασχόληση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PerDiem" xml:space="preserve">
+    <value>Ημερομίσθιος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Volunteer" xml:space="preserve">
+    <value>Εθελοντής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PaidOnCall" xml:space="preserve">
+    <value>Αμειβόμενη επιφυλακή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Dispatcher" xml:space="preserve">
+    <value>Συντονιστής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Contractor" xml:space="preserve">
+    <value>Εξωτερικός συνεργάτης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Custom" xml:space="preserve">
+    <value>Άλλο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRuleSets" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη σύνολα κανόνων. Προσθέστε ένα από πακέτο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Όνομα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Pack" xml:space="preserve">
+    <value>Πακέτο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Version" xml:space="preserve">
+    <value>Έκδοση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EffectiveFrom" xml:space="preserve">
+    <value>Ισχύει από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.AppliesTo" xml:space="preserve">
+    <value>Ισχύει για</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Rules" xml:space="preserve">
+    <value>Κανόνες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Κατάσταση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Ενεργό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusInactive" xml:space="preserve">
+    <value>Ανενεργό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Όλα τα μέλη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddFromPack" xml:space="preserve">
+    <value>Προσθήκη συνόλου κανόνων από πακέτο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddButton" xml:space="preserve">
+    <value>Προσθήκη συνόλου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Επεξεργασία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewActivate" xml:space="preserve">
+    <value>Προεπισκόπηση και ενεργοποίηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deactivate" xml:space="preserve">
+    <value>Απενεργοποίηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Retire" xml:space="preserve">
+    <value>Απόσυρση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetireConfirm" xml:space="preserve">
+    <value>Απόσυρση αυτού του συνόλου κανόνων; Σταματά αμέσως τους ελέγχους και δεν μπορεί να επανέλθει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetHeading" xml:space="preserve">
+    <value>Σύνολο κανόνων: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionNote" xml:space="preserve">
+    <value>Έκδοση {0}. Κάθε αλλαγή αυξάνει την έκδοση· μια παράκαμψη καταγράφει την έκδοση υπό την οποία δόθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesToHelp" xml:space="preserve">
+    <value>Μην επιλέξετε τίποτα για να ισχύει το σύνολο για όλα τα μέλη. Ένα μέλος χωρίς κατηγορία απασχόλησης εμπίπτει μόνο σε σύνολα για όλους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSet" xml:space="preserve">
+    <value>Αποθήκευση συνόλου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Κανόνας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Limits" xml:space="preserve">
+    <value>Όρια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Severity" xml:space="preserve">
+    <value>Σοβαρότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Points" xml:space="preserve">
+    <value>Ελέγχεται σε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.On" xml:space="preserve">
+    <value>Ενεργός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveRule" xml:space="preserve">
+    <value>Αποθήκευση κανόνα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRuleHeading" xml:space="preserve">
+    <value>Προσθήκη κανόνα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Επόμενο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Επιλογή…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRules" xml:space="preserve">
+    <value>Αυτό το σύνολο δεν έχει ακόμη κανόνες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakNote" xml:space="preserve">
+    <value>Ένας κανόνας διαλείμματος μπορεί μόνο να ενημερώνει ή να προειδοποιεί: οι βάρδιες δεν δείχνουν πότε έγιναν διαλείμματα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutNote" xml:space="preserve">
+    <value>Τα μέλη με υπογεγραμμένη εξαίρεση δεν ελέγχονται βάσει αυτού του κανόνα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewHeading" xml:space="preserve">
+    <value>Προεπισκόπηση ενεργοποίησης: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewIntro" xml:space="preserve">
+    <value>Το πρόγραμμα των επόμενων {0} ημερών ελέγχθηκε με αυτό το σύνολο: ελέγχθηκαν {1} μέλη, {2} με ευρήματα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewRosterUnavailable" xml:space="preserve">
+    <value>Το πρόγραμμα δεν ήταν δυνατό να διαβαστεί, οπότε δεν υπάρχει προεπισκόπηση. Μπορείτε ακόμη να ενεργοποιήσετε το σύνολο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewNoImpact" xml:space="preserve">
+    <value>Καμία επερχόμενη βάρδια μέλους δεν παραβιάζει αυτούς τους κανόνες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Findings" xml:space="preserve">
+    <value>Ευρήματα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActivateButton" xml:space="preserve">
+    <value>Ενεργοποίηση συνόλου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlreadyActive" xml:space="preserve">
+    <value>Αυτό το σύνολο κανόνων είναι ενεργό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutsHeading" xml:space="preserve">
+    <value>Εξαιρέσεις από το όριο χρόνου εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutsIntro" xml:space="preserve">
+    <value>Ένα μέλος που έχει υπογράψει εξαίρεση από τη μέση εβδομάδα 48 ωρών δεν ελέγχεται βάσει αυτής όσο ισχύει η εξαίρεση. Φυλάξτε την υπογεγραμμένη συμφωνία· το μέλος μπορεί να την ανακαλέσει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOptOuts" xml:space="preserve">
+    <value>Δεν έχουν καταγραφεί εξαιρέσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SignedOn" xml:space="preserve">
+    <value>Υπογράφηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.WithdrawnOn" xml:space="preserve">
+    <value>Ανακλήθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.RecordedBy" xml:space="preserve">
+    <value>Καταχωρίστηκε από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InForce" xml:space="preserve">
+    <value>Σε ισχύ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordOptOut" xml:space="preserve">
+    <value>Καταχώριση εξαίρεσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordButton" xml:space="preserve">
+    <value>Καταχώριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Ανάκληση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutKindNote" xml:space="preserve">
+    <value>Εξαίρεση επιτρέπεται μόνο από τη μέση εβδομάδα 48 ωρών.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverridesIntro" xml:space="preserve">
+    <value>Ευρήματα κανόνων εργασίας που παρακάμφθηκαν με αιτιολογία τις τελευταίες {0} ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOverrides" xml:space="preserve">
+    <value>Καμία παράκαμψη τις τελευταίες {0} ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Πότε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Measure" xml:space="preserve">
+    <value>Μετρήθηκε / όριο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Set" xml:space="preserve">
+    <value>Σύνολο κανόνων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Subject" xml:space="preserve">
+    <value>Για</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.By" xml:space="preserve">
+    <value>Από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Αιτιολογία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonWithheld" xml:space="preserve">
+    <value>Προστατευμένο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoReasonKept" xml:space="preserve">
+    <value>Δεν διατηρήθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectShiftDay" xml:space="preserve">
+    <value>Ημέρα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpBannerTitle" xml:space="preserve">
+    <value>Προστατευμένες αιτιολογίες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsHeading" xml:space="preserve">
+    <value>Ευρήματα κανόνων εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>Έλεγχος κανόνων εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmReasonRequired" xml:space="preserve">
+    <value>Αυτή η αλλαγή παραβιάζει κανόνα εργασίας. Δώστε αιτιολογία για να συνεχίσετε· διατηρείται, προστατευμένη, μαζί με την παράκαμψη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmBlocked" xml:space="preserve">
+    <value>Αυτή η αλλαγή παραβιάζει κανόνα εργασίας που την αποκλείει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmBlockedHelp" xml:space="preserve">
+    <value>Όποιος έχει την άδεια Παράκαμψη κανόνων εργασίας για το μέλος μπορεί να την κάνει με αιτιολογία. Κανείς δεν μπορεί να παρακάμψει κανόνα για τον εαυτό του.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmOverride" xml:space="preserve">
+    <value>Αυτή η αλλαγή παραβιάζει κανόνα εργασίας που την αποκλείει. Μπορείτε να τον παρακάμψετε για αυτό το μέλος με αιτιολογία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GoAhead" xml:space="preserve">
+    <value>Συνέχεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlashWarnings" xml:space="preserve">
+    <value>Κανόνες εργασίας: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlashOverride" xml:space="preserve">
+    <value>Η παράκαμψη κανόνα εργασίας καταγράφηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>Το σύνολο προστέθηκε. Ελέγξτε τους κανόνες του και μετά κάντε προεπισκόπηση και ενεργοποίηση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Activated" xml:space="preserve">
+    <value>Το σύνολο κανόνων ενεργοποιήθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deactivated" xml:space="preserve">
+    <value>Το σύνολο κανόνων απενεργοποιήθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Retired" xml:space="preserve">
+    <value>Το σύνολο κανόνων αποσύρθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutRecorded" xml:space="preserve">
+    <value>Η εξαίρεση καταχωρίστηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutWithdrawn" xml:space="preserve">
+    <value>Η εξαίρεση ανακλήθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Οι κανόνες εργασίας δεν είναι ενεργοποιημένοι για αυτό το τμήμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Δεν έχετε άδεια για αυτή την ενέργεια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Το στοιχείο δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Εισαγάγετε όνομα έως 100 χαρακτήρων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidPack" xml:space="preserve">
+    <value>Επιλέξτε πακέτο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidEffectiveDate" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρη ημερομηνία έναρξης ισχύος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidClasses" xml:space="preserve">
+    <value>Επιλέξτε κατηγορίες απασχόλησης από τη λίστα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidKind" xml:space="preserve">
+    <value>Επιλέξτε κανόνα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidParameters" xml:space="preserve">
+    <value>Τα όρια του κανόνα δεν είναι έγκυρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSeverity" xml:space="preserve">
+    <value>Επιλέξτε σοβαρότητα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidPoints" xml:space="preserve">
+    <value>Επιλέξτε πού ελέγχεται ο κανόνας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>Επιλέξτε ενεργό μέλος του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidOptOutKind" xml:space="preserve">
+    <value>Εξαίρεση επιτρέπεται μόνο από τη μέση εβδομάδα 48 ωρών.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.OptOutExists" xml:space="preserve">
+    <value>Το μέλος έχει ήδη εξαίρεση σε ισχύ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDate" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρη ημερομηνία (η ανάκληση δεν μπορεί να προηγείται της υπογραφής).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyWithdrawn" xml:space="preserve">
+    <value>Αυτή η εξαίρεση έχει ήδη ανακληθεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.Unreadable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση των ορίων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.HoursOutOfRange" xml:space="preserve">
+    <value>Οι ώρες είναι εκτός επιτρεπτού εύρους για αυτόν τον κανόνα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.RatioOutOfRange" xml:space="preserve">
+    <value>Η αναλογία πρέπει να είναι μεταξύ 0,25 και 10.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.WindowHoursOutOfRange" xml:space="preserve">
+    <value>Το διάστημα πρέπει να είναι μεταξύ 4 και 168 ωρών.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.DaysOutOfRange" xml:space="preserve">
+    <value>Οι ημέρες πρέπει να είναι μεταξύ 1 και 60.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.DaysOffOutOfRange" xml:space="preserve">
+    <value>Τα ρεπό πρέπει να είναι μεταξύ 1 και 14.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.WindowDaysOutOfRange" xml:space="preserve">
+    <value>Το διάστημα πρέπει να είναι μεταξύ 1 και 28 ημερών.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.ReferenceWeeksOutOfRange" xml:space="preserve">
+    <value>Η περίοδος αναφοράς πρέπει να είναι μεταξύ 1 και 17 εβδομάδων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.JoinGapOutOfRange" xml:space="preserve">
+    <value>Η διάρκεια του διαλείμματος πρέπει να είναι μεταξύ 0 και 240 λεπτών.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.NightWindowInvalid" xml:space="preserve">
+    <value>Η νύχτα πρέπει να αρχίζει και να λήγει σε διαφορετικές ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.MinNightHoursOutOfRange" xml:space="preserve">
+    <value>Οι νυχτερινές ώρες πρέπει να είναι μεταξύ 0,5 και 12 και να χωρούν στη νύχτα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.RestLongerThanWindow" xml:space="preserve">
+    <value>Η ανάπαυση πρέπει να είναι μικρότερη από το διάστημα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.TooLong" xml:space="preserve">
+    <value>Τα όρια είναι πολύ μεγάλα.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

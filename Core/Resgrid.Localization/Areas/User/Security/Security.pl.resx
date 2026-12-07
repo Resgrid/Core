@@ -3733,4 +3733,156 @@
   <data name="AuditLogTypeShiftTradeRulesChanged" xml:space="preserve">
     <value>Zmieniono zasady zamian dyżurów</value>
   </data>
+  <data name="AuditLogTypeShiftTimesChanged" xml:space="preserve">
+    <value>Zmieniono godziny zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftRosterPolicyChanged" xml:space="preserve">
+    <value>Zmieniono ustawienia grafiku zmian</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRotationsSectionHeader" xml:space="preserve">
+    <value>Zmiany: rotacje i stanowiska</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageRotationsLabel" xml:space="preserve">
+    <value>Zarządzaj rotacjami i stanowiskami</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageRotationsNote" xml:space="preserve">
+    <value>Tworzenie wzorców rotacji, przypisywanie zmiany do zespołu wzorca i jego stosowanie, rejestrowanie wyjątków dni, ustalanie reguł odciążenia (dni Kelly) i stanowisk zmiany oraz określanie, która rola może zastąpić inną. Z blokadą grupy tylko dla zmian obejmujących ich własną grupę, bez wzorców i zastępstw ról. Członkowie zawsze widzą rotację, swój zespół i stanowiska dnia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftPatternChanged" xml:space="preserve">
+    <value>Zmieniono wzorzec rotacji</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftPatternRegenerated" xml:space="preserve">
+    <value>Zastosowano rotację zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftDayExceptionChanged" xml:space="preserve">
+    <value>Zmieniono wyjątek dnia rotacji</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeReliefRuleChanged" xml:space="preserve">
+    <value>Zmieniono regułę odciążenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftPositionChanged" xml:space="preserve">
+    <value>Zmieniono stanowisko zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRoleCoverageChanged" xml:space="preserve">
+    <value>Zmieniono zastępstwo roli</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeSeatQualificationModeChanged" xml:space="preserve">
+    <value>Zmieniono tryb kwalifikacji stanowiska</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermLaborRulesSectionHeader" xml:space="preserve">
+    <value>Zmiany: zasady czasu pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageLaborRulesLabel" xml:space="preserve">
+    <value>Zarządzaj zasadami czasu pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageLaborRulesNote" xml:space="preserve">
+    <value>Dodawanie, zmiana, aktywowanie i wycofywanie zestawów zasad pracy i odpoczynku (pakiety takie jak praca/odpoczynek NWCG lub czas pracy UE) oraz rejestrowanie lub cofanie rezygnacji członków z limitu czasu pracy. Dla całego departamentu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsOverrideLaborRulesLabel" xml:space="preserve">
+    <value>Pomijaj zasady czasu pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsOverrideLaborRulesNote" xml:space="preserve">
+    <value>Kontynuowanie zapisu, przydziału lub zamiany, które blokuje zasada czasu pracy, z podaniem zapisywanego powodu. Z blokadą grupy tylko dla członków własnej grupy. Zasady wymagające jedynie powodu nie wymagają tego uprawnienia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeMemberLaborClassChanged" xml:space="preserve">
+    <value>Zmieniono kategorię zatrudnienia członka</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeAvailabilitySetBySupervisor" xml:space="preserve">
+    <value>Dostępność ustawiona przez przełożonego</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftSegmentAdjusted" xml:space="preserve">
+    <value>Skorygowano segment zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborRuleSetActivated" xml:space="preserve">
+    <value>Aktywowano zestaw zasad czasu pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborRuleSetChanged" xml:space="preserve">
+    <value>Zmieniono zestaw zasad czasu pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborRuleOverridden" xml:space="preserve">
+    <value>Pominięto zasadę czasu pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkingTimeOptOutRecorded" xml:space="preserve">
+    <value>Zarejestrowano rezygnację z limitu czasu pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkingTimeOptOutWithdrawn" xml:space="preserve">
+    <value>Cofnięto rezygnację z limitu czasu pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermVacanciesSectionHeader" xml:space="preserve">
+    <value>Zmiany: wakaty i wezwanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageVacanciesLabel" xml:space="preserve">
+    <value>Zarządzaj wakatami</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageVacanciesNote" xml:space="preserve">
+    <value>Ręczne otwieranie, anulowanie i obsadzanie wakatów, uruchamianie i zatrzymywanie kampanii wezwań oraz zmiana sposobu ich dostarczania (kanały, fale, godziny ciszy, limity SMS i połączeń głosowych). Z blokadą grupy tylko dla wakatów własnej grupy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsStartRecallLabel" xml:space="preserve">
+    <value>Uruchom wezwanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsStartRecallNote" xml:space="preserve">
+    <value>Uruchamianie i zamykanie wezwania alarmowego lub ankiety dostępności do wyjazdu, które docierają do członków poza służbą przez krytyczne powiadomienie push (oraz SMS lub połączenie głosowe, jeśli dozwolone). Dla całego departamentu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeVacancyCreatedManually" xml:space="preserve">
+    <value>Wakat utworzony ręcznie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeVacancyCancelled" xml:space="preserve">
+    <value>Wakat anulowany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeVacancyFilledManually" xml:space="preserve">
+    <value>Wakat obsadzony ręcznie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeCampaignStarted" xml:space="preserve">
+    <value>Kampania wezwań uruchomiona</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeCampaignStopped" xml:space="preserve">
+    <value>Kampania wezwań zatrzymana</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRecallStarted" xml:space="preserve">
+    <value>Wezwanie uruchomione</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRecallClosed" xml:space="preserve">
+    <value>Wezwanie zamknięte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeVacancyDeliveryPolicyChanged" xml:space="preserve">
+    <value>Zmieniono zasady dostarczania wakatów</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

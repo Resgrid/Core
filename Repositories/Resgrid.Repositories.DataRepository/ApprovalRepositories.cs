@@ -106,6 +106,15 @@ namespace Resgrid.Repositories.DataRepository
 			return updated == 1;
 		}
 
+		public async Task<bool> MarkAppliedAsync(int departmentId, int approvalRequestId, DateTime utcNow, CancellationToken cancellationToken = default)
+		{
+			var updated = await ExecuteAsync(
+				$"UPDATE {Tbl("ApprovalRequests")} SET {Col("AppliedOn")} = {P}Now, {Col("ApplyError")} = NULL, {Col("UpdatedOn")} = {P}Now " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("ApprovalRequestId")} = {P}Id AND {Col("Status")} = {P}Approved AND {Col("AppliedOn")} IS NULL",
+				new { DepartmentId = departmentId, Id = approvalRequestId, Approved = (int)ApprovalRequestStatuses.Approved, Now = DatabaseTimestamp(utcNow) }, cancellationToken);
+			return updated == 1;
+		}
+
 		public async Task<List<ApprovalRequest>> GetPendingWithClosedSignatureAsync(int take)
 		{
 			var open = $"({(int)SignatureRequestStatuses.Draft}, {(int)SignatureRequestStatuses.Sent}, {(int)SignatureRequestStatuses.PartiallySigned})";

@@ -109,12 +109,32 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
-		public async Task Everyone_permission_makes_everyone_a_shift_manager()
+		public async Task Everyone_permission_lets_members_create_signup_shifts_without_supervising()
 		{
+			// D21 (SF-12): "Everyone" used to make every member an all-groups supervisor and trade approver.
 			_permissionsService.Setup(x => x.GetPermissionByDepartmentTypeAsync(DepartmentId, PermissionTypes.CreateShift))
 				.ReturnsAsync(new Permission { Action = (int)PermissionActions.Everyone });
 
-			(await _service.GetShiftManagementScopeAsync("responder", DepartmentId)).AllGroups.Should().BeTrue();
+			var scope = await _service.GetShiftManagementScopeAsync("responder", DepartmentId);
+
+			scope.AllGroups.Should().BeFalse();
+			scope.IsSupervisor.Should().BeFalse();
+			scope.CanCreateSignupShifts.Should().BeTrue();
+			scope.SignupShiftsOnly.Should().BeTrue();
+		}
+
+		[Test]
+		public async Task Disabled_members_get_no_scope()
+		{
+			_permissionsService.Setup(x => x.GetPermissionByDepartmentTypeAsync(DepartmentId, PermissionTypes.CreateShift))
+				.ReturnsAsync(new Permission { Action = (int)PermissionActions.Everyone });
+			_departmentsService.Setup(x => x.GetDepartmentMemberAsync("benched", DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new DepartmentMember { UserId = "benched", DepartmentId = DepartmentId, IsDisabled = true });
+
+			var scope = await _service.GetShiftManagementScopeAsync("benched", DepartmentId);
+
+			scope.IsSupervisor.Should().BeFalse();
+			scope.CanCreateSignupShifts.Should().BeFalse();
 		}
 
 		[Test]

@@ -262,7 +262,33 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<TimeOffRequestFilesRepository>().As<ITimeOffRequestFilesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<TimeOffSlotClaimsRepository>().As<ITimeOffSlotClaimsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftTradeLedgerEntriesRepository>().As<IShiftTradeLedgerEntriesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<RosterReadRepository>().As<IRosterReadRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftTradePoliciesRepository>().As<IShiftTradePoliciesRepository>().InstancePerLifetimeScope();
+			// Shifts SM3 rotations, relief and positions
+			builder.RegisterType<RotationPatternsRepository>().As<IRotationPatternsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftRotationsRepository>().As<IShiftRotationsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftDayExceptionsRepository>().As<IShiftDayExceptionsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ReliefRulesRepository>().As<IReliefRulesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ReliefRuleMembersRepository>().As<IReliefRuleMembersRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftReliefDaysRepository>().As<IShiftReliefDaysRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftPositionsRepository>().As<IShiftPositionsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<PersonnelRoleCoveragesRepository>().As<IPersonnelRoleCoveragesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<MemberAvailabilitiesRepository>().As<IMemberAvailabilitiesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<MemberLaborClassesRepository>().As<IMemberLaborClassesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftSegmentAdjustmentsRepository>().As<IShiftSegmentAdjustmentsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<LaborRuleSetsRepository>().As<ILaborRuleSetsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<LaborRulesRepository>().As<ILaborRulesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<LaborRuleOverridesRepository>().As<ILaborRuleOverridesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<LaborRuleOptOutsRepository>().As<ILaborRuleOptOutsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftCoverageAlertsRepository>().As<IShiftCoverageAlertsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<StaffingVacanciesRepository>().As<IStaffingVacanciesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<VacancyCampaignsRepository>().As<IVacancyCampaignsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<VacancyOffersRepository>().As<IVacancyOffersRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<VacancyOfferEventsRepository>().As<IVacancyOfferEventsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<VacancyOfferChainCheckpointsRepository>().As<IVacancyOfferChainCheckpointsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<RecallsRepository>().As<IRecallsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<RecallResponsesRepository>().As<IRecallResponsesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftDeploymentHoldsRepository>().As<IShiftDeploymentHoldsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<MemberPinnedItemsRepository>().As<IMemberPinnedItemsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<LearningRecordsRepository>().As<ILearningRecordsRepository>().InstancePerLifetimeScope();
 			// Round 7B (M0400): recorded completions (permission 135)

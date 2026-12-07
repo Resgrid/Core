@@ -101,6 +101,68 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			coverage.Slots.Should().OnlyContain(x => x.Available == 1, "only Bob is on the desk");
 		}
 
+		// Dan: off-duty leave from 14:00 EST on day 19 (19:00 UTC, part way through its 12:00-00:00 UTC window) to 01:00 EST on day 20.
+		private static List<MemberLeavePeriod> DanLeavesPartWayThroughDay19() => new List<MemberLeavePeriod>
+		{
+			new MemberLeavePeriod { UserId = "dan", OffDuty = true, StartsOn = new DateTime(2026, 11, 19, 19, 0, 0), EndsOn = new DateTime(2026, 11, 20, 6, 0, 0) }
+		};
+
+		[Test]
+		public void Leave_that_begins_part_way_through_a_window_not_yet_started_takes_the_dispatcher_off_it()
+		{
+			var windows = DispatcherDutyCalculator.Build(new[] { Day(100, 19), Day(101, 20) }, new[] { Row("dan", null) }, Eastern);
+			var now = new DateTime(2026, 11, 18, 12, 0, 0, DateTimeKind.Utc);
+
+			DispatcherDutyCalculator.MarkOnLeave(windows, DanLeavesPartWayThroughDay19(), now);
+
+			windows.Single(x => x.ShiftDayId == 100).OnLeave.Should().BeTrue("planning the desk must not count him for the whole window");
+			windows.Single(x => x.ShiftDayId == 101).OnLeave.Should().BeFalse("his leave ends before day 20 starts");
+		}
+
+		[Test]
+		public void Leave_that_began_part_way_through_a_window_that_has_ended_keeps_the_hours_before_it()
+		{
+			var windows = DispatcherDutyCalculator.Build(new[] { Day(100, 19) }, new[] { Row("dan", null) }, Eastern);
+
+			DispatcherDutyCalculator.MarkOnLeave(windows, DanLeavesPartWayThroughDay19(), new DateTime(2026, 11, 20, 13, 0, 0, DateTimeKind.Utc));
+
+			windows.Should().ContainSingle().Which.OnLeave.Should().BeFalse("he worked the window until his leave began");
+		}
+
+		[Test]
+		public void A_running_window_is_judged_at_its_start_and_now_not_by_leave_later_in_it()
+		{
+			var windows = DispatcherDutyCalculator.Build(new[] { Day(100, 19) }, new[] { Row("dan", null) }, Eastern);
+			var beforeLeave = new DateTime(2026, 11, 19, 15, 0, 0, DateTimeKind.Utc);
+			var duringLeave = new DateTime(2026, 11, 19, 20, 0, 0, DateTimeKind.Utc);
+
+			DispatcherDutyCalculator.MarkOnLeave(windows, DanLeavesPartWayThroughDay19(), beforeLeave);
+			windows.Single().OnLeave.Should().BeFalse("he is on the desk until 19:00 UTC");
+			DispatcherDutyCalculator.OnDuty(windows, beforeLeave).Should().ContainSingle();
+
+			DispatcherDutyCalculator.MarkOnLeave(windows, DanLeavesPartWayThroughDay19(), duringLeave);
+			windows.Single().OnLeave.Should().BeTrue();
+			DispatcherDutyCalculator.OnDuty(windows, duringLeave).Should().BeEmpty();
+		}
+
+		[Test]
+		public void The_desk_and_the_shift_roster_apply_the_same_leave_rule()
+		{
+			var leave = DanLeavesPartWayThroughDay19();
+			var start = new DateTime(2026, 11, 19, 12, 0, 0, DateTimeKind.Utc);
+			var end = new DateTime(2026, 11, 20, 0, 0, 0, DateTimeKind.Utc);
+
+			foreach (var now in new[] { start.AddDays(-1), start.AddHours(3), start.AddHours(8), end.AddHours(13) })
+			{
+				var windows = DispatcherDutyCalculator.Build(new[] { Day(100, 19) }, new[] { Row("dan", null) }, Eastern);
+				DispatcherDutyCalculator.MarkOnLeave(windows, leave, now);
+				var roster = new List<ShiftDayRosterEntry> { new ShiftDayRosterEntry { UserId = "dan" } };
+				Resgrid.Model.Roster.RosterResolver.MarkOnLeave(roster, leave, start, end, now);
+
+				windows.Single().OnLeave.Should().Be(roster.Single().OnLeave, "at {0:u}", now);
+			}
+		}
+
 		[Test]
 		public void The_latest_day_row_decides()
 		{

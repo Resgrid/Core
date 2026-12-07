@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ShiftDefault" xml:space="preserve">
+    <value>Offene Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushOfferTitle" xml:space="preserve">
+    <value>Offene Schicht angeboten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushOfferBody" xml:space="preserve">
+    <value>{0}. Offen bis {1}. Tippen, um sie zu übernehmen oder abzulehnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushRecallTitle" xml:space="preserve">
+    <value>Notfall-Alarmierung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushRecallBody" xml:space="preserve">
+    <value>{0} Tippen Sie, um zu melden, ob Sie kommen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushPollTitle" xml:space="preserve">
+    <value>Verfügbarkeit für einen Einsatz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushPollBody" xml:space="preserve">
+    <value>{0} Tippen Sie, um zu melden, ob Sie mitkommen können.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushWonTitle" xml:space="preserve">
+    <value>Schicht bestätigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushWonBody" xml:space="preserve">
+    <value>{0} gehört Ihnen. Vielen Dank.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushTakenTitle" xml:space="preserve">
+    <value>Schicht vergeben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushTakenBody" xml:space="preserve">
+    <value>{0} wurde von jemand anderem übernommen. Danke für Ihre Antwort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTo" xml:space="preserve">
+    <value>Melden Sie sich bei {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallDefault" xml:space="preserve">
+    <value>Ihre Wache braucht Sie jetzt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollDefault" xml:space="preserve">
+    <value>Für einen Einsatz werden Kräfte gesucht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsOffer" xml:space="preserve">
+    <value>Resgrid: offene Schicht {0}. Antworten Sie JA zum Übernehmen, NEIN zum Ablehnen. Offen bis {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsRecall" xml:space="preserve">
+    <value>Resgrid ALARMIERUNG: {0} Antworten Sie JA (und Minuten), wenn Sie kommen, sonst NEIN.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsPoll" xml:space="preserve">
+    <value>Resgrid Einsatz: {0} Antworten Sie JA, wenn Sie mitkommen können, sonst NEIN.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsWon" xml:space="preserve">
+    <value>Resgrid: Die Schicht {0} gehört Ihnen. Vielen Dank.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsTaken" xml:space="preserve">
+    <value>Resgrid: Die Schicht {0} wurde von jemand anderem übernommen. Danke für Ihre Antwort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceOfferIntro" xml:space="preserve">
+    <value>Hallo, hier ist Resgrid mit einer offenen Schicht für Sie: {0}. Das Angebot gilt bis {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceOfferMenu" xml:space="preserve">
+    <value>Um diese Schicht zu übernehmen, drücken Sie 1. Um abzulehnen, drücken Sie 2. Zum Wiederholen drücken Sie 9.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceRecallIntro" xml:space="preserve">
+    <value>Dies ist eine Notfall-Alarmierung von Resgrid. {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceRecallMenu" xml:space="preserve">
+    <value>Wenn Sie kommen, drücken Sie 1. Wenn Sie nicht kommen können, drücken Sie 2. Zum Wiederholen drücken Sie 9.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoicePollIntro" xml:space="preserve">
+    <value>Hier ist Resgrid mit der Frage, wer zu einem Einsatz mitkommen kann. {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoicePollMenu" xml:space="preserve">
+    <value>Wenn Sie mitkommen können, drücken Sie 1. Wenn nicht, drücken Sie 2. Zum Wiederholen drücken Sie 9.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEta" xml:space="preserve">
+    <value>Geben Sie die Minuten bis zu Ihrer Ankunft ein und drücken Sie dann die Rautetaste. Wenn Sie es nicht wissen, drücken Sie nur die Rautetaste.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceInvalid" xml:space="preserve">
+    <value>Das war leider keine gültige Auswahl.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceNoAnswer" xml:space="preserve">
+    <value>Es wurde keine Antwort empfangen. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceNotOpen" xml:space="preserve">
+    <value>Diese Anfrage ist nicht mehr offen. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceError" xml:space="preserve">
+    <value>Ihre Antwort konnte leider nicht gespeichert werden. Bitte antworten Sie in der Resgrid-App. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferFilled" xml:space="preserve">
+    <value>Die Schicht gehört Ihnen. Vielen Dank. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferDeclined" xml:space="preserve">
+    <value>Sie haben diese Schicht abgelehnt. Vielen Dank. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferTooLate" xml:space="preserve">
+    <value>Leider hat bereits jemand anderes diese Schicht übernommen. Vielen Dank. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferExpired" xml:space="preserve">
+    <value>Dieses Angebot ist abgelaufen. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferAlreadyAnswered" xml:space="preserve">
+    <value>Sie haben dieses Angebot bereits beantwortet. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferBlocked" xml:space="preserve">
+    <value>Sie können diese Schicht wegen einer Arbeitszeitregel nicht übernehmen. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferConflict" xml:space="preserve">
+    <value>Sie können diese Schicht nicht übernehmen, weil Sie zu dieser Zeit bereits eingeteilt oder abwesend sind. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallComing" xml:space="preserve">
+    <value>Vielen Dank. Sie sind als kommend gemeldet. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallComingEta" xml:space="preserve">
+    <value>Vielen Dank. Sie sind als kommend in {0} Minuten gemeldet. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallCant" xml:space="preserve">
+    <value>Vielen Dank. Sie sind als nicht kommend gemeldet. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallClosed" xml:space="preserve">
+    <value>Diese Alarmierung ist beendet. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollAvailable" xml:space="preserve">
+    <value>Vielen Dank. Sie sind als verfügbar gemeldet. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollUnavailable" xml:space="preserve">
+    <value>Vielen Dank. Sie sind als nicht verfügbar gemeldet. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailGreeting" xml:space="preserve">
+    <value>Hallo {0},</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailOfferSubject" xml:space="preserve">
+    <value>Offene Schicht: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailOfferIntro" xml:space="preserve">
+    <value>Ihnen wird eine offene Schicht angeboten: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailOfferUntil" xml:space="preserve">
+    <value>Das Angebot gilt bis {0}. Wer zuerst annimmt, bekommt die Schicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailOfferAction" xml:space="preserve">
+    <value>Um sie zu übernehmen oder abzulehnen, melden Sie sich bei Resgrid an und öffnen Sie Meine Angebote:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailRecallIntro" xml:space="preserve">
+    <value>Ihre Wache hat eine Notfall-Alarmierung gestartet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailPollIntro" xml:space="preserve">
+    <value>Ihre Wache fragt, wer zu einem Einsatz mitkommen kann.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailRecallAction" xml:space="preserve">
+    <value>Um zu antworten, melden Sie sich bei Resgrid an:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailWonSubject" xml:space="preserve">
+    <value>Schicht bestätigt: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailTakenSubject" xml:space="preserve">
+    <value>Schicht vergeben: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailSignoff" xml:space="preserve">
+    <value>Ihr Resgrid-Team</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailAutomated" xml:space="preserve">
+    <value>Dies ist eine automatische Nachricht. Bitte antworten Sie nicht darauf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetOffer" xml:space="preserve">
+    <value>Offene Schicht {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetRecall" xml:space="preserve">
+    <value>Notfall-Alarmierung {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetPoll" xml:space="preserve">
+    <value>Einsatzabfrage {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

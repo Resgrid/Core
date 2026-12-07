@@ -1,0 +1,79 @@
+﻿@using Resgrid.Web.Areas.User.Models
+@using Resgrid.Web.Areas.User.Models.ShiftAvailability
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftAvailability.ShiftAvailability> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> shiftsLocalizer
+@*
+    Heading, section strip, banners and styles of the availability pages (Shifts SM4). ViewData["AvailabilityTitle"] the heading (the module
+    name when absent), ViewData["AvailabilitySubtitle"] optional, ViewData["AvailabilitySection"] the current section (Index, Team, LaborClasses,
+    Segments).
+*@
+@{
+    var shell = ViewData["ShiftAvailabilityShell"] as AvailabilityShellView ?? new AvailabilityShellView();
+    var moduleName = text["ModuleTitle"].Value;
+    var title = (string)ViewData["AvailabilityTitle"] ?? moduleName;
+    var subtitle = (string)ViewData["AvailabilitySubtitle"];
+    var section = (string)ViewData["AvailabilitySection"] ?? "Index";
+    var shiftsName = await departmentTerms.NameAsync(DepartmentTerms.Shifts, shiftsLocalizer["ShiftsHeader"].Value);
+    var tabs = new ModuleTabsView { Label = moduleName };
+    tabs.Tabs.Add(new ModuleTab(text["TabMine"].Value, "fa-calendar-check-o", "ShiftAvailability", "Index", section == "Index") { RouteValues = { ["userId"] = string.Empty } });
+    if (shell.CanSupervise)
+    {
+        tabs.Tabs.Add(new ModuleTab(text["TabTeam"].Value, "fa-users", "ShiftAvailability", "Team", section == "Team"));
+    }
+    if (shell.CanManageLaborClasses)
+    {
+        tabs.Tabs.Add(new ModuleTab(text["TabLaborClasses"].Value, "fa-id-badge", "ShiftAvailability", "LaborClasses", section == "LaborClasses") { RouteValues = { ["userId"] = string.Empty } });
+    }
+}
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<style>
+    .availability-inline-form { display: inline-flex; gap: 4px; align-items: center; margin: 0; }
+    .availability-kind { border-radius: 3px; padding: 1px 6px; font-size: 11px; color: #fff; white-space: nowrap; }
+    .availability-kind-0 { background: #1ab394; }
+    .availability-kind-1 { background: #ed5565; }
+    .availability-kind-2 { background: #1c84c6; }
+    .availability-kind-3 { background: #f8ac59; }
+    .availability-num { text-align: right; white-space: nowrap; }
+    .availability-days label { margin-right: 10px; font-weight: normal; }
+    .availability-form fieldset { border: 1px solid #e7eaec; padding: 8px 12px; margin-bottom: 10px; }
+    .availability-form legend { font-size: 13px; width: auto; border: 0; margin: 0; padding: 0 4px; }
+    .availability-team-today { background: #f3faf8; }
+    .availability-team-who { margin: 0; padding-left: 16px; }
+</style>
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            <li><a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@shiftsName</a></li>
+            @if (title == moduleName)
+            {
+                <li class="active"><strong>@moduleName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="ShiftAvailability" asp-action="Index" asp-route-area="User">@moduleName</a></li>
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <small class="text-muted">@subtitle</small>
+        }
+    </div>
+    <div class="col-sm-12 rgw-module-navigation">
+        @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(shell.Message))
+{
+    <div class="alert alert-success alert-dismissable m-t-sm" role="status" id="availability-message">
+        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+        <i class="fa fa-check" aria-hidden="true"></i> @shell.Message
+    </div>
+}
+@if (!string.IsNullOrEmpty(shell.Error))
+{
+    <div class="alert alert-danger m-t-sm" role="alert" id="availability-error"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @shell.Error</div>
+}

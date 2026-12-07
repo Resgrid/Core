@@ -31,6 +31,13 @@ namespace Resgrid.Model.Repositories
 		Task<(ShiftTradeLedgerEntry Entry, bool Inserted)> AppendAsync(ShiftTradeLedgerEntry entry, CancellationToken cancellationToken = default);
 
 		/// <summary>
+		/// Takes the department's lock for the rest of the current transaction (one is required). Every write that changes a balance (Worked,
+		/// Reversed, Forgiven, Adjusted) takes it first, so a write that reads a balance and then acts on it never acts on a balance another write
+		/// has changed in between.
+		/// </summary>
+		Task LockDepartmentAsync(int departmentId, CancellationToken cancellationToken = default);
+
+		/// <summary>
 		/// Departments with a debt due before <paramref name="beforeUtc"/> (and after <paramref name="sinceUtc"/>) that is not reversed and has no
 		/// overdue notice yet: the sweep works each one out (repaid and forgiven debts drop out there).
 		/// </summary>
@@ -45,7 +52,10 @@ namespace Resgrid.Model.Repositories
 		/// <summary>The department's row, or null (the defaults apply).</summary>
 		Task<ShiftTradePolicy> GetForDepartmentAsync(int departmentId);
 
-		/// <summary>Departments with a trade (signup or static shift day) dated on or after <paramref name="fromDate"/> (the sweep's reconciliation).</summary>
+		/// <summary>
+		/// Departments with a trade dated on or after <paramref name="fromDate"/> (the sweep's reconciliation): a static shift day by its stored
+		/// day, a signup trade by either of its days (the source day or the swap-back day), as the department's own trade query selects them.
+		/// </summary>
 		Task<List<int>> GetDepartmentsWithTradesSinceAsync(DateTime fromDate, CancellationToken cancellationToken = default);
 	}
 }

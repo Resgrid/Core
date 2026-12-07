@@ -211,6 +211,9 @@
   <data name="Error.nothing_owed" xml:space="preserve">
     <value>Nothing is still owed on that entry.</value>
   </data>
+  <data name="Error.ledger_changed" xml:space="preserve">
+    <value>The ledger changed while this was being saved, so nothing was recorded. Check the entry and try again.</value>
+  </data>
   <data name="Error.policy_required" xml:space="preserve">
     <value>The trade rules could not be read.</value>
   </data>

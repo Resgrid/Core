@@ -612,7 +612,7 @@ namespace Resgrid.Services.Approvals
 				return;
 
 			var signers = await _signatures.GetSignersAsync(request.DepartmentId, request.SignatureRequestId) ?? new List<SignatureRequestSigner>();
-			var last = signers.Where(s => s.Status == (int)SignatureSignerStatuses.Signed).OrderByDescending(s => s.SignedOn).FirstOrDefault();
+			var last = LastSigned(signers);
 			approval.Status = (int)ApprovalRequestStatuses.Approved;
 			approval.DecidedOn = request.CompletedOn ?? now;
 			approval.DecidedByUserId = last?.UserId;
@@ -665,6 +665,53 @@ namespace Resgrid.Services.Approvals
 
 		public Task<ApprovalRequest> GetRequestAsync(int departmentId, int approvalRequestId) => _requests.GetForDepartmentAsync(departmentId, approvalRequestId);
 
+		/// <summary>Who may open a request: department admins, the submitter, and the request's approvers (their step, a waiting step, or a signer row).</summary>
+		private static bool IsInvolved(ApprovalRequest approval, SignatureStepView stepView, string userId, bool isDepartmentAdmin) =>
+			isDepartmentAdmin || ApprovalRouting.Same(approval.SubmittedByUserId, userId) || stepView?.MyStep != null || stepView?.MyWaitingStep != null
+			|| (stepView?.Signers ?? new List<SignatureRequestSigner>()).Any(s => ApprovalRouting.Same(s.UserId, userId));
+
+		/// <summary>The signer who signed last: the decider the completion hook records for an approved request.</summary>
+		private static SignatureRequestSigner LastSigned(IEnumerable<SignatureRequestSigner> signers) =>
+			(signers ?? Enumerable.Empty<SignatureRequestSigner>()).Where(s => s.Status == (int)SignatureSignerStatuses.Signed).OrderByDescending(s => s.SignedOn).FirstOrDefault();
+
+		public async Task<bool> CanViewAsync(int departmentId, int approvalRequestId, string userId, bool isDepartmentAdmin)
+		{
+			var approval = await _requests.GetForDepartmentAsync(departmentId, approvalRequestId);
+			if (approval == null || approval.DepartmentId != departmentId)
+				return false;
+			if (IsInvolved(approval, null, userId, isDepartmentAdmin))
+				return true;
+			if (!approval.SignatureRequestId.HasValue)
+				return false;
+			return IsInvolved(approval, await _signatures.GetStepViewAsync(departmentId, approval.SignatureRequestId.Value, userId), userId, false);
+		}
+
+		public async Task<bool> HasAllStepsAsync(int departmentId, int approvalRequestId)
+		{
+			var approval = await _requests.GetForDepartmentAsync(departmentId, approvalRequestId);
+			if (approval == null || approval.DepartmentId != departmentId || !approval.SignatureRequestId.HasValue)
+				return false;
+			var signers = await _signatures.GetSignersAsync(departmentId, approval.SignatureRequestId.Value) ?? new List<SignatureRequestSigner>();
+			var steps = await _steps.GetForRequestAsync(departmentId, approvalRequestId) ?? new List<ApprovalRequestStep>();
+			return signers.Count > 0 && signers.All(s => steps.Any(t => t.SignatureRequestSignerId == s.SignatureRequestSignerId));
+		}
+
+		public async Task<string> GetDeciderUserIdAsync(int departmentId, int approvalRequestId)
+		{
+			var approval = await _requests.GetForDepartmentAsync(departmentId, approvalRequestId);
+			if (approval == null || approval.DepartmentId != departmentId || approval.Status != (int)ApprovalRequestStatuses.Approved)
+				return null;
+			if (!string.IsNullOrWhiteSpace(approval.DecidedByUserId))
+				return approval.DecidedByUserId;
+			// The status is claimed before the decider is written: in that window the decider is read the way the completion hook records it.
+			if (!approval.SignatureRequestId.HasValue)
+				return null;
+			return LastSigned(await _signatures.GetSignersAsync(departmentId, approval.SignatureRequestId.Value))?.UserId;
+		}
+
+		public Task<bool> MarkAppliedAsync(int departmentId, int approvalRequestId, CancellationToken cancellationToken = default) =>
+			_requests.MarkAppliedAsync(departmentId, approvalRequestId, DateTime.UtcNow, cancellationToken);
+
 		public async Task<ApprovalView> GetViewAsync(int departmentId, int approvalRequestId, string userId, bool isDepartmentAdmin)
 		{
 			var approval = await _requests.GetForDepartmentAsync(departmentId, approvalRequestId);
@@ -679,9 +726,7 @@ namespace Resgrid.Services.Approvals
 			}
 
 			var signers = view.StepView?.Signers ?? new List<SignatureRequestSigner>();
-			var involved = isDepartmentAdmin || ApprovalRouting.Same(approval.SubmittedByUserId, userId) || view.StepView?.MyStep != null || view.StepView?.MyWaitingStep != null
-				|| signers.Any(s => ApprovalRouting.Same(s.UserId, userId));
-			if (!involved)
+			if (!IsInvolved(approval, view.StepView, userId, isDepartmentAdmin))
 				return null;
 
 			view.Subject = await DescribeAsync(SourceFor((SignatureSubjectKinds)approval.SubjectKind), departmentId, approval.SubjectId);

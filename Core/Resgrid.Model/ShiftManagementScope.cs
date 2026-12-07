@@ -17,6 +17,15 @@ namespace Resgrid.Model
 
 		public bool IsSupervisor => AllGroups || GroupIds.Count > 0;
 
+		/// <summary>
+		/// D21 (SF-12): Create Shift is set to "Everyone", so this member may create sign-up shifts. It grants no supervisor scope:
+		/// approving, assigning, removing, staffing and trade approval come from roles and group admin only.
+		/// </summary>
+		public bool CanCreateSignupShifts { get; set; }
+
+		/// <summary>May create sign-up shifts only (no supervisor scope of any kind).</summary>
+		public bool SignupShiftsOnly => !IsSupervisor && CanCreateSignupShifts;
+
 		public bool CanManageGroup(int? departmentGroupId)
 		{
 			if (AllGroups)

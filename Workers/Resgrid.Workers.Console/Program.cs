@@ -629,6 +629,24 @@ namespace Resgrid.Workers.Console
 					Cron.MinuteIntervals(5),
 					stoppingToken);
 
+				// Worker ID 104: Shifts SM3 rotation generation (shifts plan SM3, free tier D28), daily. Extends every active rotation binding to its
+				// horizon (today on; past days are never touched) and writes relief (Kelly) days ahead. Departments with Shifts.Rotations off are
+				// skipped; every write is idempotent.
+				_logger.Log(LogLevel.Information, "Scheduling Rotation Generation");
+				await Client.ScheduleAsync("Rotation Generation",
+					new Commands.RotationGenerationCommand(104),
+					Cron.Daily(2, 15),
+					stoppingToken);
+
+				// Worker ID 105: Shifts SM4 look-ahead coverage analyzer (shifts plan SM4, SF-11, VS17, VS18; free), hourly. Departments with shift
+				// days in the next week (or an open alert) and Shifts.Coverage on: shift days not started, group role counts and SM3 seats short,
+				// alerts upserted by fingerprint, the scheduler digest once per new alert, ShiftUnderstaffed / ShiftCoverageRestored (340/341).
+				_logger.Log(LogLevel.Information, "Scheduling Shift Coverage");
+				await Client.ScheduleAsync("Shift Coverage",
+					new Commands.ShiftCoverageCommand(105),
+					Cron.MinuteIntervals(60),
+					stoppingToken);
+
 				// Worker ID 98: Training T5 standards (M0392-M0394). Unpacks queued SCORM / cmi5 packages into the LMS media store (a stale
 				// claim goes back to the queue), delivers due xAPI statements to each department's LRS with retry and backoff, and purges
 				// delivered statements, expired launch sessions and AGS tokens. Due-work queries only; no department sweep, no billing gate (R-L9).

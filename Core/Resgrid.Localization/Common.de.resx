@@ -876,4 +876,10 @@
     <value>Peer-Support-Team</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AdpHeldDraft" xml:space="preserve">
+    <value>Geschützte Werte sind ausgeblendet, weil Ihre Verifizierung beendet ist. Verifizieren Sie sich erneut, um diese Seite mit Ihren nicht gespeicherten Änderungen zurückzuholen.</value>
+  </data>
+  <data name="AdpLeaveWithoutSaving" xml:space="preserve">
+    <value>Ohne Speichern verlassen</value>
+  </data>
 </root>

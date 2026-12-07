@@ -40,7 +40,9 @@ async function harness(page, html, options) {
     await page.evaluate((options) => {
         resgridAdpReveal.init(Object.assign({
             verifyUrl: '/verify', requestGrantUrl: '/request', revealUrl: '/reveal', revealData: { callId: '1' },
-            antiForgeryToken: 'af', messages: {}, warnBeforeSeconds: 120
+            antiForgeryToken: 'af', messages: {}, warnBeforeSeconds: 120,
+            // A host's conceal hook, set by a case as window.testConcealed (functions cannot cross into the page as options).
+            onConcealed: function () { if (typeof window.testConcealed === 'function') window.testConcealed(); }
         }, options));
         document.querySelectorAll('form').forEach(function (form) {
             // Registered after the module so it sees the module's decision; a natural submit would navigate the page.
@@ -132,6 +134,66 @@ const expiresIn = (page, minutes) => page.evaluate((m) => new Date(Date.now() + 
         assert.equal(await field(page, '__ResgridProtectedGrant'), '');
         await page.click('#go');
         assert.deepEqual(await page.evaluate(() => natural.slice(-1)), [false], 'after expiry the submit is held again');
+        await page.close();
+
+        // ---- Server-revealed page with unsaved input: the plain text leaves the DOM, the draft waits in memory for the next grant ----
+        const serverPage = `<div id="content"><p id="plain">server plain text</p><form id="f"><input id="note" name="Note" value="server text">`
+            + `<button id="go" type="submit">Save</button></form></div>`;
+        const serverOptions = () => ({ revealUrl: null, serverRevealed: true, bindForms: ['#f'], grantExpiresOnUtc: new Date(Date.parse('2026-09-05T12:00:00Z') + 5 * MINUTE).toISOString() });
+        const holdHook = (page) => page.evaluate(() => {
+            window.testConcealed = function () { window.heldResult = resgridAdpReveal.concealServerContent({ hold: '#content', withheldUrl: '#withheld' }); };
+        });
+        page = await browser.newPage();
+        await harness(page, serverPage, serverOptions());
+        await holdHook(page);
+        await page.evaluate(() => $('#f').data('marker', 'kept'));
+        await page.fill('#note', 'typed edit');
+        await page.clock.fastForward(5 * MINUTE + 1000);
+        assert.equal(await page.evaluate(() => heldResult), true, 'unsaved input keeps the page');
+        assert.equal(await page.evaluate(() => document.getElementById('content')), null, 'the server-rendered content left the DOM');
+        assert.equal(await page.evaluate(() => document.body.textContent.indexOf('server plain text')), -1);
+        assert.match(await page.textContent('.adp-held-content'), /Protected values are hidden/);
+        assert.equal(await page.evaluate(() => location.hash), '', 'no jump to the withheld GET while a draft is held');
+        assert.match(await warningText(page) || '', /has expired/);
+        await page.click('.adp-held-renew');
+        await resolvePost(page, 0, { success: true, grantToken: 'N1', expiresOnUtc: await expiresIn(page, 15) });
+        assert.equal(await page.inputValue('#note'), 'typed edit', 'the draft comes back as typed with the next grant');
+        assert.equal(await page.evaluate(() => $('#f').data('marker')), 'kept', 'jQuery data survives the hold');
+        assert.equal(await page.evaluate(() => document.querySelectorAll('.adp-held-content').length), 0, 'the placeholder goes');
+        assert.equal(await field(page, '__ResgridProtectedGrant'), 'N1', 'the restored bound form carries the new grant');
+        await page.click('#go');
+        assert.deepEqual(await page.evaluate(() => natural.slice(-1)), [true], 'and submits with it');
+        await page.close();
+
+        // ---- Server-revealed page with nothing typed (or saved by the host): the content leaves and the page goes to its withheld GET ----
+        page = await browser.newPage();
+        await harness(page, serverPage, serverOptions());
+        await holdHook(page);
+        await page.clock.fastForward(5 * MINUTE + 1000);
+        assert.equal(await page.evaluate(() => heldResult), false);
+        assert.equal(await page.evaluate(() => location.hash), '#withheld', 'nothing typed: replaced by the withheld GET');
+        assert.equal(await page.evaluate(() => document.getElementById('content')), null);
+        await page.close();
+
+        page = await browser.newPage();
+        await harness(page, serverPage, serverOptions());
+        await holdHook(page);
+        await page.fill('#note', 'autosaved');
+        await page.evaluate(() => document.getElementById('f').dispatchEvent(new CustomEvent('adp:draft-saved')));
+        await page.evaluate(() => $('#adpConcealButton').trigger('click')); // the button shows only after an in-place reveal
+        assert.equal(await page.evaluate(() => heldResult), false, 'a draft the host reported saved does not hold the page');
+        assert.equal(await page.evaluate(() => location.hash), '#withheld');
+        await page.close();
+
+        page = await browser.newPage();
+        await harness(page, serverPage + '<div id="other"><p>second section</p></div>', serverOptions());
+        await page.evaluate(() => { window.testConcealed = function () { window.heldResult = resgridAdpReveal.concealServerContent({ hold: '#content, #other', withheldUrl: '#withheld', isDirty: function () { return true; } }); }; });
+        await page.evaluate(() => $('#adpConcealButton').trigger('click')); // the button shows only after an in-place reveal
+        assert.equal(await page.evaluate(() => heldResult), true, 'host work in flight keeps the page');
+        assert.equal(await page.evaluate(() => document.querySelectorAll('.adp-held-content').length), 1, 'one placeholder for several held sections');
+        assert.equal(await page.evaluate(() => document.body.textContent.indexOf('second section')), -1);
+        await page.evaluate(() => resgridAdpReveal.concealServerContent({ hold: '#content', withheldUrl: '#withheld' }));
+        assert.equal(await page.evaluate(() => location.hash), '', 'a second conceal of held content does not navigate');
         await page.close();
 
         // ---- Reveal-only page: values conceal at expiry, warning offered before, hidden after ----

@@ -33,6 +33,8 @@
 	var approvalId = null;    // this page's pending Responder request, while the prompt waits for it
 	var approvalTimer = null;
 	var providerWindow = null; // the popup running this page's provider step-up, the only window whose answer is accepted
+	var held = [];            // [{ element, marker }]: server-revealed content out of the DOM until the next grant (concealServerContent)
+	var dirtyForms = [];      // forms with input since the page was rendered (or since the host last reported them saved)
 
 	function fields() {
 		return $('[data-adp-field], [data-adp-name]');
@@ -94,9 +96,123 @@
 		// Host hook: a page whose values are fetched by another module (the profile page's
 		// emergency contacts) reloads them WITHOUT the grant so plaintext leaves the DOM at the
 		// same moment the marked-up fields do. A page a *Revealed action rendered in plain text
-		// (settings.serverRevealed) never sets `revealed`, so it opts in to the hook explicitly.
+		// (settings.serverRevealed) never sets `revealed`, so it opts in to the hook explicitly; its
+		// hook hands the plain-text content to concealServerContent, which keeps typed work.
 		if ((wasRevealed || (settings && settings.serverRevealed)) && settings && typeof settings.onConcealed === 'function')
 			settings.onConcealed();
+	}
+
+	// ---- Server-revealed pages: the plain text leaves the DOM, typed work does not ----
+	//
+	// A *Revealed action (or a grant-carrying reopen post) rendered protected values in plain text, so
+	// when the grant expires or is concealed they must leave the DOM. The host's conceal hook names
+	// the element(s) holding them and the page's withheld GET. The elements are DETACHED and kept in
+	// this closure only - values, listeners and jQuery data intact, never written anywhere - and a
+	// placeholder takes their place. With nothing typed (and no host work in flight) the page is then
+	// replaced by the withheld GET, as before. With unsaved input the page stays: the next grant
+	// (re-verify from the placeholder or the expiry warning) puts the same elements back, and a bound
+	// form inside them then submits what was typed with the new grant. The placeholder's leave button
+	// discards the held draft for the withheld GET.
+
+	function markDirty(form) {
+		if (form && dirtyForms.indexOf(form) < 0)
+			dirtyForms.push(form);
+	}
+
+	function markSaved(form) {
+		var index = dirtyForms.indexOf(form);
+		if (index >= 0)
+			dirtyForms.splice(index, 1);
+	}
+
+	function toElements(target) {
+		if (!target)
+			return [];
+		if (typeof target === 'string')
+			return Array.prototype.slice.call(window.document.querySelectorAll(target));
+		if (target.nodeType === 1)
+			return [target];
+		return Array.prototype.slice.call(target);
+	}
+
+	// Forms inside (or equal to, or around) the held elements that took input, or hold a chosen file.
+	function hasUnsavedInput(elements) {
+		var forms = [];
+		$.each(elements, function (_, element) {
+			if (element.tagName === 'FORM')
+				forms.push(element);
+			else if (typeof element.closest === 'function' && element.closest('form'))
+				forms.push(element.closest('form'));
+			$.each(element.querySelectorAll('form'), function (_, form) {
+				forms.push(form);
+			});
+		});
+
+		for (var i = 0; i < forms.length; i++) {
+			if (dirtyForms.indexOf(forms[i]) >= 0)
+				return true;
+			var files = forms[i].querySelectorAll('input[type="file"]');
+			for (var j = 0; j < files.length; j++) {
+				if (files[j].files && files[j].files.length)
+					return true;
+			}
+		}
+		return false;
+	}
+
+	function heldPanel(withheldUrl) {
+		var $panel = $('<div class="alert alert-warning adp-held-content" role="status"></div>');
+		$panel.append(
+			$('<i class="fa fa-shield"></i>'), ' ',
+			$('<span class="adp-held-text"></span>').text(messageText('held')), ' ',
+			$('<button type="button" class="btn btn-primary btn-xs adp-held-renew"></button>').text(messageText('renew')).on('click', renew));
+		if (withheldUrl) {
+			$panel.append(' ', $('<button type="button" class="btn btn-default btn-xs adp-held-leave"></button>').text(messageText('discard')).on('click', function () {
+				window.location.replace(withheldUrl);
+			}));
+		}
+		return $panel[0];
+	}
+
+	// options: { hold: selector | element | element list, withheldUrl: the page's withheld GET,
+	//            isDirty: optional host check for work the form tracking cannot see (a save in flight) }
+	// Returns true when the draft is held on the page, false when the page is being replaced.
+	function concealServerContent(options) {
+		options = options || {};
+		var elements = $.grep(toElements(options.hold), function (element) {
+			return !!(element && element.parentNode);
+		});
+
+		// Already held (a second conceal for the same content): the page stays as it is.
+		if (!elements.length && held.length)
+			return true;
+
+		var keep = hasUnsavedInput(elements) || (typeof options.isDirty === 'function' && !!options.isDirty());
+
+		$.each(elements, function (index, element) {
+			var marker = index === 0 ? heldPanel(options.withheldUrl) : window.document.createElement('div');
+			if (index > 0)
+				marker.hidden = true;
+			element.parentNode.insertBefore(marker, element);
+			$(element).detach();
+			held.push({ element: element, marker: marker });
+		});
+
+		if (!keep && options.withheldUrl) {
+			window.location.replace(options.withheldUrl);
+			return false;
+		}
+		return true;
+	}
+
+	// A new grant: the held content goes back exactly where it was.
+	function restoreHeld() {
+		var list = held;
+		held = [];
+		$.each(list, function (_, entry) {
+			if (entry.marker.parentNode)
+				entry.marker.parentNode.replaceChild(entry.element, entry.marker);
+		});
 	}
 
 	// The window closed without a renewal. Revealed values leave the DOM as before; a page with a
@@ -228,6 +344,9 @@
 			expiresAt = null;
 		}
 		hideWarning();
+
+		// Content held at expiry comes back first, so its bound forms get the new grant below.
+		restoreHeld();
 
 		$.each(boundForms, function (_, form) {
 			writeGrantFields(form);
@@ -387,6 +506,8 @@
 		expiring: 'Your verification expires in {0}. Re-verify now to keep working without losing changes.',
 		expired: 'Your verification has expired. Re-verify to continue; unsaved changes stay on this page until you do.',
 		renew: 'Re-verify',
+		held: 'Protected values are hidden because your verification ended. Re-verify to bring this page back with your unsaved changes.',
+		discard: 'Leave without saving',
 		passkey_cancelled: 'The passkey prompt was closed. Nothing was changed.',
 		passkey_failed: 'The passkey could not be used. Try again, or use your authenticator app.',
 		approval_waiting: 'Waiting for your approval in Responder...',
@@ -764,6 +885,11 @@
 			clearGrantFields(form);
 			showWarning(true);
 		});
+
+		// The host saved what was typed (an autosave): nothing on the form is unsaved any more.
+		form.addEventListener('adp:draft-saved', function () {
+			markSaved(form);
+		});
 	}
 
 	window.resgridAdpReveal = {
@@ -773,6 +899,7 @@
 		bindForm: bindForm,
 		renew: renew,
 		hasLiveGrant: hasLiveGrant,
+		concealServerContent: concealServerContent,
 
 		init: function (options) {
 			settings = options || {};
@@ -786,6 +913,12 @@
 
 			$.each(settings.bindForms || [], function (_, form) {
 				bindForm(form);
+			});
+
+			// What concealServerContent asks: did the person type into a form on this page? (jQuery
+			// delegation also sees the change events plugins such as select2 raise through jQuery.)
+			$(window.document).on('input change', 'form', function () {
+				markDirty(this);
 			});
 
 			$('#adpRevealButton').on('click', function () {

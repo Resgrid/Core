@@ -710,6 +710,14 @@
     <value>Lönen är inte konfigurerad ännu.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ErrorPayoutAmountFixed" xml:space="preserve">
+    <value>Beloppet på en utbetalningsrad motsvarar uttaget från banken. Ta bort raden och registrera en ny utbetalning för att ändra det.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayoutReversed" xml:space="preserve">
+    <value>Den här utbetalningen har återförts i banken. Registrera en ny utbetalning i stället.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ErrorPayUnavailable" xml:space="preserve">
     <value>Tid och lön är inte tillgängligt.</value>
     <comment>machine-translated</comment>
@@ -737,6 +745,9 @@
   <data name="ErrorPunchNotFound" xml:space="preserve">
     <value>Stämplingen hittades inte.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorQuickStartPayCodeIncompatible" xml:space="preserve">
+    <value>En befintlig lönekod REG, OT eller DT är inte en betald timkod för ordinarie tid, övertid eller dubbel lön. Rätta eller arkivera den och kör sedan snabbstarten igen.</value>
   </data>
   <data name="ErrorRosterUnavailable" xml:space="preserve">
     <value>Schemat kunde inte läsas; försök igen om en stund.</value>
@@ -980,12 +991,20 @@
     <value>Kompensationsledighet valdes men ingen kompensationsbank är konfigurerad</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Finding_currency_mismatch" xml:space="preserve">
+    <value>Timlönen den här dagen är i en annan valuta än tidrapporten; lönen lades inte till</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Finding_missing_punch" xml:space="preserve">
     <value>Saknad stämpling</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Finding_no_rule_set" xml:space="preserve">
     <value>Ingen regeluppsättning gäller</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_other_card" xml:space="preserve">
+    <value>Tiden den här dagen finns på medlemmens tidrapport för en annan löneperiodskalender</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Finding_sleep_excluded" xml:space="preserve">

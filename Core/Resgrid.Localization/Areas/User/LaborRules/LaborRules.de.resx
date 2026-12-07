@@ -1,0 +1,777 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Arbeitszeitregeln</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Arbeitszeitregeln</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRuleSets" xml:space="preserve">
+    <value>Regelsätze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOptOuts" xml:space="preserve">
+    <value>Opt-out-Erklärungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOverrides" xml:space="preserve">
+    <value>Übersteuerungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Arbeitszeitregeln prüfen Eintragungen, Zuweisungen und Tausche gegen Grenzen für Arbeit und Ruhe. Eine Regel kann informieren, warnen, eine Begründung verlangen oder sperren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.NWCG-WorkRest.Name" xml:space="preserve">
+    <value>NWCG Arbeit/Ruhe (Vegetationsbrand)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.NWCG-WorkRest.Description" xml:space="preserve">
+    <value>NWCG-Standards für das behördenübergreifende Einsatzmanagement (PMS 902), Arbeit/Ruhe: 2 Stunden Arbeit zu 1 Stunde Ruhe, Schichten von 16 Stunden, nie mehr als 24 Stunden Dienst am Stück und 2 freie Tage nach 14 Tagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.EU-WTD.Name" xml:space="preserve">
+    <value>EU-Arbeitszeitrichtlinie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.EU-WTD.Description" xml:space="preserve">
+    <value>Richtlinie 2003/88/EG: 11 Stunden tägliche Ruhezeit, 24 Stunden wöchentliche Ruhezeit, eine durchschnittliche 48-Stunden-Woche über 17 Wochen (Mitglieder können widersprechen), Nachtarbeit von durchschnittlich 8 Stunden und eine Pause nach 6 Stunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.UK-WTR.Name" xml:space="preserve">
+    <value>Britische Arbeitszeitverordnung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.UK-WTR.Description" xml:space="preserve">
+    <value>Working Time Regulations 1998: 11 Stunden tägliche Ruhezeit, 24 Stunden wöchentliche Ruhezeit, eine durchschnittliche 48-Stunden-Woche über 17 Wochen (Mitglieder können schriftlich widersprechen), Nachtarbeit von durchschnittlich 8 Stunden und eine Pause nach 6 Stunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-Federal.Name" xml:space="preserve">
+    <value>Kanadisches Arbeitsgesetzbuch (Bund)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-Federal.Description" xml:space="preserve">
+    <value>Kanadisches Arbeitsgesetzbuch, Teil III: 8 Stunden Ruhezeit zwischen Schichten und mindestens ein ganzer Ruhetag pro Woche; eine Überschreitung braucht eine Begründung (das Gesetz erlaubt Ausnahmen im Notfall).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Fatigue-Basics.Name" xml:space="preserve">
+    <value>Ermüdung – Grundlagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Fatigue-Basics.Description" xml:space="preserve">
+    <value>Allgemeine Warnungen zur Ermüdung für jeden Dienst: eine Schicht über 24 Stunden, weniger als 8 Stunden Ruhezeit zwischen Schichten, mehr als 7 Tage am Stück.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Custom.Name" xml:space="preserve">
+    <value>Eigene</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Custom.Description" xml:space="preserve">
+    <value>Ein leerer Regelsatz für eigene Regeln.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackSourceNote" xml:space="preserve">
+    <value>Die Werte der Pakete sind Ausgangspunkte aus den veröffentlichten Regeln. Prüfen Sie sie vor der Aktivierung anhand Ihrer Vereinbarungen und des örtlichen Rechts.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxContinuousHours" xml:space="preserve">
+    <value>Höchstdauer durchgehender Arbeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MinRestBetweenShifts" xml:space="preserve">
+    <value>Mindestruhezeit zwischen Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxShiftLength" xml:space="preserve">
+    <value>Höchstdauer einer Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.RollingWindowWorkRest" xml:space="preserve">
+    <value>Verhältnis Arbeit zu Ruhe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxConsecutiveDays" xml:space="preserve">
+    <value>Höchstzahl an Arbeitstagen am Stück</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MinDaysOffAfter" xml:space="preserve">
+    <value>Freie Tage nach einer Folge von Arbeitstagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.WeeklyRest" xml:space="preserve">
+    <value>Wöchentliche Ruhezeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.NightWorkAverage" xml:space="preserve">
+    <value>Durchschnitt der Nachtarbeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.BreakAfterHours" xml:space="preserve">
+    <value>Pause nach Arbeitsstunden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.RollingAverageHours" xml:space="preserve">
+    <value>Durchschnittliche Wochenarbeitszeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxContinuousHours" xml:space="preserve">
+    <value>{0} Stunden durchgehende Arbeit; die Grenze liegt bei {1} Stunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MinRestBetweenShifts" xml:space="preserve">
+    <value>Nur {0} Stunden Ruhezeit zwischen den Schichten; mindestens {1} Stunden sind nötig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxShiftLength" xml:space="preserve">
+    <value>Eine Schicht von {0} Stunden; erlaubt sind höchstens {1} Stunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.RollingWindowWorkRest" xml:space="preserve">
+    <value>{0} Stunden Arbeit im Zeitfenster; höchstens {1} Stunden halten das Verhältnis von Arbeit zu Ruhe ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxConsecutiveDays" xml:space="preserve">
+    <value>{0} Arbeitstage am Stück; die Grenze liegt bei {1} Tagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MinDaysOffAfter" xml:space="preserve">
+    <value>Nur {0} freie Tage nach der Folge von Arbeitstagen; {1} freie Tage sind nötig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.WeeklyRest" xml:space="preserve">
+    <value>Die längste Ruhezeit im Zeitraum beträgt {0} Stunden; mindestens {1} Stunden sind nötig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.NightWorkAverage" xml:space="preserve">
+    <value>Nachtarbeit beträgt im Schnitt {0} Stunden pro Tag; die Grenze liegt bei {1} Stunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.BreakAfterHours" xml:space="preserve">
+    <value>Eine Schicht von {0} Stunden braucht nach {1} Stunden eine Pause.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.RollingAverageHours" xml:space="preserve">
+    <value>Die Arbeit beträgt im Bezugszeitraum durchschnittlich {0} Stunden pro Woche; die Grenze liegt bei {1} Stunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Hours" xml:space="preserve">
+    <value>Stunden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Ratio" xml:space="preserve">
+    <value>Arbeitsstunden je Ruhestunde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.WindowHours" xml:space="preserve">
+    <value>Zeitfenster (Stunden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Days" xml:space="preserve">
+    <value>Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.DaysOff" xml:space="preserve">
+    <value>Freie Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.WindowDays" xml:space="preserve">
+    <value>Zeitraum (Tage)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.ReferenceWeeks" xml:space="preserve">
+    <value>Bezugszeitraum (Wochen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.JoinGapMinutes" xml:space="preserve">
+    <value>Pausen kürzer als dies zählen als Arbeit (Minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.NightStartMinute" xml:space="preserve">
+    <value>Nacht beginnt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.NightEndMinute" xml:space="preserve">
+    <value>Nacht endet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.MinNightHours" xml:space="preserve">
+    <value>Nachtstunden, ab denen eine Nachtschicht vorliegt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Info" xml:space="preserve">
+    <value>Hinweis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Warn" xml:space="preserve">
+    <value>Warnung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Block" xml:space="preserve">
+    <value>Sperre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.RequireReason" xml:space="preserve">
+    <value>Begründung nötig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.SignUp" xml:space="preserve">
+    <value>Eintragung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Assign" xml:space="preserve">
+    <value>Zuweisung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Trade" xml:space="preserve">
+    <value>Tausch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Offer" xml:space="preserve">
+    <value>Angebot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.TimeOff" xml:space="preserve">
+    <value>Abwesenheit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Timecard" xml:space="preserve">
+    <value>Zeitkarte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Career" xml:space="preserve">
+    <value>Hauptamtlich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PartTime" xml:space="preserve">
+    <value>Teilzeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PerDiem" xml:space="preserve">
+    <value>Tageweise</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Volunteer" xml:space="preserve">
+    <value>Ehrenamtlich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PaidOnCall" xml:space="preserve">
+    <value>Bezahlte Rufbereitschaft</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Dispatcher" xml:space="preserve">
+    <value>Disponent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Contractor" xml:space="preserve">
+    <value>Auftragnehmer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Custom" xml:space="preserve">
+    <value>Andere</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRuleSets" xml:space="preserve">
+    <value>Noch keine Regelsätze. Fügen Sie einen aus einem Paket hinzu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Bezeichnung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Pack" xml:space="preserve">
+    <value>Paket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Version" xml:space="preserve">
+    <value>Fassung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EffectiveFrom" xml:space="preserve">
+    <value>Gültig ab</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.AppliesTo" xml:space="preserve">
+    <value>Gilt für</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Rules" xml:space="preserve">
+    <value>Regeln</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Zustand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Aktiv</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusInactive" xml:space="preserve">
+    <value>Nicht aktiv</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Alle Mitglieder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddFromPack" xml:space="preserve">
+    <value>Regelsatz aus einem Paket hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddButton" xml:space="preserve">
+    <value>Regelsatz hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bearbeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewActivate" xml:space="preserve">
+    <value>Vorschau und aktivieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deactivate" xml:space="preserve">
+    <value>Deaktivieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Retire" xml:space="preserve">
+    <value>Ausmustern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetireConfirm" xml:space="preserve">
+    <value>Diesen Regelsatz ausmustern? Er prüft sofort nicht mehr und kann nicht wiederhergestellt werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetHeading" xml:space="preserve">
+    <value>Regelsatz: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionNote" xml:space="preserve">
+    <value>Fassung {0}. Jede Änderung erhöht die Fassung; eine Übersteuerung vermerkt die Fassung, unter der sie erfolgte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesToHelp" xml:space="preserve">
+    <value>Nichts ankreuzen, damit der Satz für alle Mitglieder gilt. Ein Mitglied ohne Beschäftigungsart fällt nur unter Sätze für alle Mitglieder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSet" xml:space="preserve">
+    <value>Regelsatz speichern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Regel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Limits" xml:space="preserve">
+    <value>Grenzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Severity" xml:space="preserve">
+    <value>Schweregrad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Points" xml:space="preserve">
+    <value>Geprüft bei</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.On" xml:space="preserve">
+    <value>Ein</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveRule" xml:space="preserve">
+    <value>Regel speichern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRuleHeading" xml:space="preserve">
+    <value>Regel hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Weiter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Auswählen…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRules" xml:space="preserve">
+    <value>Dieser Satz hat noch keine Regeln.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakNote" xml:space="preserve">
+    <value>Eine Pausenregel kann nur informieren oder warnen: Schichtdaten zeigen nicht, wann Pausen genommen wurden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutNote" xml:space="preserve">
+    <value>Mitglieder mit unterschriebener Opt-out-Erklärung werden nicht nach dieser Regel geprüft.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewHeading" xml:space="preserve">
+    <value>Aktivierungsvorschau: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewIntro" xml:space="preserve">
+    <value>Der Dienstplan der nächsten {0} Tage wurde gegen diesen Satz geprüft: {1} Mitglieder geprüft, {2} mit Befunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewRosterUnavailable" xml:space="preserve">
+    <value>Der Dienstplan konnte nicht gelesen werden, daher gibt es keine Vorschau. Sie können den Satz trotzdem aktivieren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewNoImpact" xml:space="preserve">
+    <value>Die anstehenden Schichten verstoßen bei keinem Mitglied gegen diese Regeln.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Findings" xml:space="preserve">
+    <value>Befunde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActivateButton" xml:space="preserve">
+    <value>Regelsatz aktivieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlreadyActive" xml:space="preserve">
+    <value>Dieser Regelsatz ist aktiv.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutsHeading" xml:space="preserve">
+    <value>Opt-out-Erklärungen zur Arbeitszeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutsIntro" xml:space="preserve">
+    <value>Ein Mitglied, das eine Opt-out-Erklärung zur durchschnittlichen 48-Stunden-Woche unterschrieben hat, wird nicht danach geprüft, solange die Erklärung gilt. Bewahren Sie die unterschriebene Vereinbarung auf; das Mitglied kann sie widerrufen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOptOuts" xml:space="preserve">
+    <value>Keine Opt-out-Erklärungen erfasst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SignedOn" xml:space="preserve">
+    <value>Unterschrieben am</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.WithdrawnOn" xml:space="preserve">
+    <value>Widerrufen am</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.RecordedBy" xml:space="preserve">
+    <value>Erfasst von</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InForce" xml:space="preserve">
+    <value>In Kraft</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordOptOut" xml:space="preserve">
+    <value>Opt-out-Erklärung erfassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordButton" xml:space="preserve">
+    <value>Erklärung erfassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Widerrufen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutKindNote" xml:space="preserve">
+    <value>Nur die durchschnittliche 48-Stunden-Woche kann abbedungen werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverridesIntro" xml:space="preserve">
+    <value>Befunde von Arbeitszeitregeln, die in den letzten {0} Tagen mit Begründung übergangen wurden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOverrides" xml:space="preserve">
+    <value>Keine Übersteuerungen in den letzten {0} Tagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Wann</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Measure" xml:space="preserve">
+    <value>Gemessen / Grenze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Set" xml:space="preserve">
+    <value>Regelsatz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Subject" xml:space="preserve">
+    <value>Für</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.By" xml:space="preserve">
+    <value>Von</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Begründung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonWithheld" xml:space="preserve">
+    <value>Geschützt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoReasonKept" xml:space="preserve">
+    <value>Nicht gespeichert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectShiftDay" xml:space="preserve">
+    <value>Schichttag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpBannerTitle" xml:space="preserve">
+    <value>Geschützte Begründungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsHeading" xml:space="preserve">
+    <value>Befunde der Arbeitszeitregeln</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>Prüfung der Arbeitszeitregeln</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmReasonRequired" xml:space="preserve">
+    <value>Diese Änderung verstößt gegen eine Arbeitszeitregel. Geben Sie eine Begründung an, um fortzufahren; sie wird geschützt mit der Übersteuerung gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmBlocked" xml:space="preserve">
+    <value>Diese Änderung verstößt gegen eine Arbeitszeitregel, die sie sperrt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmBlockedHelp" xml:space="preserve">
+    <value>Wer für das Mitglied die Berechtigung „Arbeitszeitregeln übersteuern“ hat, kann sie mit Begründung vornehmen. Niemand kann eine Regel für sich selbst übersteuern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmOverride" xml:space="preserve">
+    <value>Diese Änderung verstößt gegen eine sperrende Arbeitszeitregel. Sie können sie für dieses Mitglied mit Begründung übersteuern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GoAhead" xml:space="preserve">
+    <value>Fortfahren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlashWarnings" xml:space="preserve">
+    <value>Arbeitszeitregeln: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlashOverride" xml:space="preserve">
+    <value>Übersteuerung der Arbeitszeitregel erfasst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>Regelsatz hinzugefügt. Prüfen Sie seine Regeln, dann Vorschau und Aktivierung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Activated" xml:space="preserve">
+    <value>Regelsatz aktiviert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deactivated" xml:space="preserve">
+    <value>Regelsatz deaktiviert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Retired" xml:space="preserve">
+    <value>Regelsatz ausgemustert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutRecorded" xml:space="preserve">
+    <value>Opt-out-Erklärung erfasst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutWithdrawn" xml:space="preserve">
+    <value>Opt-out-Erklärung widerrufen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Arbeitszeitregeln sind für diese Abteilung nicht eingeschaltet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Dazu sind Sie nicht berechtigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Der Eintrag wurde nicht gefunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Geben Sie eine Bezeichnung mit bis zu 100 Zeichen ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidPack" xml:space="preserve">
+    <value>Wählen Sie ein Paket.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidEffectiveDate" xml:space="preserve">
+    <value>Geben Sie ein gültiges Datum ein, ab dem der Satz gilt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidClasses" xml:space="preserve">
+    <value>Wählen Sie Beschäftigungsarten aus der Liste.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidKind" xml:space="preserve">
+    <value>Wählen Sie eine Regel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidParameters" xml:space="preserve">
+    <value>Die Grenzen der Regel sind ungültig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSeverity" xml:space="preserve">
+    <value>Wählen Sie einen Schweregrad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidPoints" xml:space="preserve">
+    <value>Wählen Sie, wo die Regel geprüft wird.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>Wählen Sie ein aktives Mitglied der Abteilung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidOptOutKind" xml:space="preserve">
+    <value>Nur die durchschnittliche 48-Stunden-Woche kann abbedungen werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.OptOutExists" xml:space="preserve">
+    <value>Für das Mitglied gilt bereits eine Opt-out-Erklärung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDate" xml:space="preserve">
+    <value>Geben Sie ein gültiges Datum ein (ein Widerruf kann nicht vor der Unterschrift liegen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyWithdrawn" xml:space="preserve">
+    <value>Diese Opt-out-Erklärung ist bereits widerrufen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.Unreadable" xml:space="preserve">
+    <value>Die Grenzen konnten nicht gelesen werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.HoursOutOfRange" xml:space="preserve">
+    <value>Die Stunden liegen für diese Regel außerhalb des zulässigen Bereichs.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.RatioOutOfRange" xml:space="preserve">
+    <value>Das Verhältnis muss zwischen 0,25 und 10 liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.WindowHoursOutOfRange" xml:space="preserve">
+    <value>Das Zeitfenster muss zwischen 4 und 168 Stunden liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.DaysOutOfRange" xml:space="preserve">
+    <value>Die Tage müssen zwischen 1 und 60 liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.DaysOffOutOfRange" xml:space="preserve">
+    <value>Die freien Tage müssen zwischen 1 und 14 liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.WindowDaysOutOfRange" xml:space="preserve">
+    <value>Der Zeitraum muss zwischen 1 und 28 Tagen liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.ReferenceWeeksOutOfRange" xml:space="preserve">
+    <value>Der Bezugszeitraum muss zwischen 1 und 17 Wochen liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.JoinGapOutOfRange" xml:space="preserve">
+    <value>Die Pausenlänge muss zwischen 0 und 240 Minuten liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.NightWindowInvalid" xml:space="preserve">
+    <value>Die Nacht muss zu unterschiedlichen Zeiten beginnen und enden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.MinNightHoursOutOfRange" xml:space="preserve">
+    <value>Die Nachtstunden müssen zwischen 0,5 und 12 liegen und in die Nacht passen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.RestLongerThanWindow" xml:space="preserve">
+    <value>Die Ruhezeit muss kürzer als der Zeitraum sein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.TooLong" xml:space="preserve">
+    <value>Die Grenzen sind zu lang.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

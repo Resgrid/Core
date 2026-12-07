@@ -166,7 +166,17 @@ namespace Resgrid.Tests.Services
 				// SM4 time off: who, which type, when, how long and how it was decided cut the roster, slot limits and timecards.
 				("TimeOffRequests", "UserId"), ("TimeOffRequests", "TimeOffTypeId"), ("TimeOffRequests", "StartsOnUtc"), ("TimeOffRequests", "EndsOnUtc"),
 				("TimeOffRequests", "Hours"), ("TimeOffRequests", "State"), ("TimeOffDecisions", "Outcome"), ("TimeOffRequestFiles", "ContentType"),
-				("TimeOffRequestFiles", "Size"), ("TimeOffTypes", "Name")
+				("TimeOffRequestFiles", "Size"), ("TimeOffTypes", "Name"),
+				// SM4 availability, labor classes, segments, rules and coverage (M0449-M0451): operational; only an override's reason is private.
+				("MemberAvailabilities", "Kind"), ("MemberAvailabilities", "StartsOnUtc"), ("MemberAvailabilities", "ResponseMinutes"),
+				("MemberLaborClasses", "ClassKind"), ("MemberLaborClasses", "CustomName"), ("ShiftSegmentAdjustments", "StartsOnUtc"),
+				("LaborRules", "Parameters"), ("LaborRuleOverrides", "SubjectUserId"), ("LaborRuleOverrides", "Measure"),
+				("LaborRuleOptOuts", "SignedOn"), ("ShiftCoverageAlerts", "Required"),
+				// SM5 vacancies, offers, the chained offer log, recalls and deployment holds (M0452-M0453): operational; reasons are codes and
+				// answers are outcomes (no free text is stored, §12.5).
+				("StaffingVacancies", "Cause"), ("StaffingVacancies", "ReasonCode"), ("VacancyCampaigns", "Channels"), ("VacancyOffers", "SkipReason"),
+				("VacancyOfferEvents", "Action"), ("Recalls", "Message"), ("Recalls", "ReportTo"), ("RecallResponses", "Answer"),
+				("RecallResponses", "EtaMinutes"), ("ShiftDeploymentHolds", "StartsOnUtc")
 			};
 
 			var boundFieldIds = AdpTableBindings.V1.SelectMany(b => b.Columns).Select(c => c.FieldId).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -212,7 +222,8 @@ namespace Resgrid.Tests.Services
 				"workforceaffiliatedentities.headquartersaddress", "workforcelaborcontractors.fein",
 				"departmenttasks.content", "departmenttaskevents.content", "checklistreviewactions.content",
 				"departmenttaskrecurrences.content", "departmenttaskfiles.content", "departmenttaskfiles.data",
-				"timeoffrequests.reason", "timeoffdecisions.note", "timeoffrequestfiles.filename", "timeoffrequestfiles.content"
+				"timeoffrequests.reason", "timeoffdecisions.note", "timeoffrequestfiles.filename", "timeoffrequestfiles.content",
+				"laborruleoverrides.reason"
 			};
 			foreach (var fieldId in stillProtected)
 			{

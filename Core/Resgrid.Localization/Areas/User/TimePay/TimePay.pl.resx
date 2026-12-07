@@ -710,6 +710,14 @@
     <value>Wynagrodzenia nie są jeszcze skonfigurowane.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ErrorPayoutAmountFixed" xml:space="preserve">
+    <value>Kwota wiersza wypłaty odpowiada obciążeniu banku godzin. Usuń wiersz i zaksięguj nową wypłatę, aby ją zmienić.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayoutReversed" xml:space="preserve">
+    <value>Ta wypłata została stornowana w banku godzin. Zaksięguj zamiast tego nową wypłatę.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ErrorPayUnavailable" xml:space="preserve">
     <value>Czas pracy i wynagrodzenia jest niedostępny.</value>
     <comment>machine-translated</comment>
@@ -737,6 +745,9 @@
   <data name="ErrorPunchNotFound" xml:space="preserve">
     <value>Nie znaleziono rejestracji.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorQuickStartPayCodeIncompatible" xml:space="preserve">
+    <value>Istniejący kod płacowy REG, OT lub DT nie jest płatnym kodem godzinowym dla czasu zwykłego, nadgodzin lub podwójnej stawki. Popraw go lub zarchiwizuj, a następnie ponownie uruchom szybki start.</value>
   </data>
   <data name="ErrorRosterUnavailable" xml:space="preserve">
     <value>Nie można odczytać grafiku; spróbuj ponownie za chwilę.</value>
@@ -980,12 +991,20 @@
     <value>Wybrano czas wolny, ale nie skonfigurowano banku czasu wolnego</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Finding_currency_mismatch" xml:space="preserve">
+    <value>Stawka z tego dnia jest w innej walucie niż karta czasu pracy; wynagrodzenie nie zostało doliczone</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Finding_missing_punch" xml:space="preserve">
     <value>Brakująca rejestracja</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Finding_no_rule_set" xml:space="preserve">
     <value>Nie dotyczy żaden zestaw reguł</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_other_card" xml:space="preserve">
+    <value>Czas z tego dnia znajduje się na karcie czasu pracy członka dla innego kalendarza płac</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Finding_sleep_excluded" xml:space="preserve">

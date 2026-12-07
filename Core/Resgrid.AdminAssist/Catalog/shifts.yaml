@@ -605,6 +605,144 @@
       "AllowedValues": "owning serializer and consuming UI",
       "EvidenceSource": "DepartmentSettingsService.GetDepartmentModuleSettingsAsync",
       "Availability": "reference-only"
+    },
+    {
+      "Id": "setting.ShiftRosterPolicy",
+      "AreaId": "shifts",
+      "LabelKey": "Setting.ShiftRosterPolicy",
+      "HelpKey": "SettingHelp.ShiftRosterPolicy",
+      "Binding": "DepartmentSettingTypes.ShiftRosterPolicy",
+      "ValueType": "structured",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftRosterSettings",
+        "Action": "Index",
+        "Field": null
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "setting.ShiftRosterPolicy",
+      "DefaultValue": "missing = static crews on, certification checks warn, overlap checks on",
+      "AllowedValues": "Validated by the Roster Settings page and ShiftRosterPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "DepartmentSettings",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftRosterPolicy.StaticCrewsOnDuty",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftRosterPolicy.StaticCrewsOnDuty",
+      "HelpKey": "FieldHelp.ShiftRosterPolicy.StaticCrewsOnDuty",
+      "Binding": "ShiftRosterPolicy.StaticCrewsOnDuty",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftRosterSettings",
+        "Action": "Index",
+        "Field": "StaticCrewsOnDuty"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftRosterPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftRosterPolicy.StaticCrewsOnDuty",
+      "DefaultValue": "true",
+      "AllowedValues": "Validated by the Roster Settings page and ShiftRosterPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftRosterPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftRosterPolicy.QualificationMode",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftRosterPolicy.QualificationMode",
+      "HelpKey": "FieldHelp.ShiftRosterPolicy.QualificationMode",
+      "Binding": "ShiftRosterPolicy.QualificationMode",
+      "ValueType": "enum",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftRosterSettings",
+        "Action": "Index",
+        "Field": "QualificationMode"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftRosterPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftRosterPolicy.QualificationMode",
+      "DefaultValue": "0 (Warn)",
+      "AllowedValues": "Validated by the Roster Settings page and ShiftRosterPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftRosterPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftRosterPolicy.HideConflicts",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftRosterPolicy.HideConflicts",
+      "HelpKey": "FieldHelp.ShiftRosterPolicy.HideConflicts",
+      "Binding": "ShiftRosterPolicy.HideConflicts",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftRosterSettings",
+        "Action": "Index",
+        "Field": "HideConflicts"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftRosterPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftRosterPolicy.HideConflicts",
+      "DefaultValue": "false",
+      "AllowedValues": "Validated by the Roster Settings page and ShiftRosterPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftRosterPolicy",
+      "Availability": "available"
     }
   ],
   "Capabilities": [
@@ -647,6 +785,634 @@
       },
       "Prominence": "Key",
       "DocsPath": "/web-app/shifts/"
+    },
+    {
+      "Id": "setting.VacancyDeliveryPolicy",
+      "AreaId": "shifts",
+      "LabelKey": "Setting.VacancyDeliveryPolicy",
+      "HelpKey": "SettingHelp.VacancyDeliveryPolicy",
+      "Binding": "DepartmentSettingTypes.VacancyDeliveryPolicy",
+      "ValueType": "structured",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": null
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "setting.VacancyDeliveryPolicy",
+      "DefaultValue": "missing = push only, SMS and voice off, 10 members per wave every 15 minutes, offers open 60 minutes, quiet hours 22:00-07:00, caps 50/20 per callback and 500/200 per month, open from time off and backfill deployments on, coverage gaps off, unfilled alert 12 hours",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "DepartmentSettings",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.DefaultChannels",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.DefaultChannels",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.DefaultChannels",
+      "Binding": "VacancyDeliveryPolicy.DefaultChannels",
+      "ValueType": "flags",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "DefaultChannels"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.DefaultChannels",
+      "DefaultValue": "1 (Push)",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.AllowSms",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.AllowSms",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.AllowSms",
+      "Binding": "VacancyDeliveryPolicy.AllowSms",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "AllowSms"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.AllowSms",
+      "DefaultValue": "false",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.AllowVoice",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.AllowVoice",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.AllowVoice",
+      "Binding": "VacancyDeliveryPolicy.AllowVoice",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "AllowVoice"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.AllowVoice",
+      "DefaultValue": "false",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.WaveSize",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.WaveSize",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.WaveSize",
+      "Binding": "VacancyDeliveryPolicy.WaveSize",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "WaveSize"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.WaveSize",
+      "DefaultValue": "10",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.WaveMinutes",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.WaveMinutes",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.WaveMinutes",
+      "Binding": "VacancyDeliveryPolicy.WaveMinutes",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "WaveMinutes"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.WaveMinutes",
+      "DefaultValue": "15",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.OfferMinutes",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.OfferMinutes",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.OfferMinutes",
+      "Binding": "VacancyDeliveryPolicy.OfferMinutes",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "OfferMinutes"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.OfferMinutes",
+      "DefaultValue": "60",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.QuietHoursEnabled",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.QuietHoursEnabled",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled",
+      "Binding": "VacancyDeliveryPolicy.QuietHoursEnabled",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "QuietHoursEnabled"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.QuietHoursEnabled",
+      "DefaultValue": "true",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.QuietStartMinute",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.QuietStartMinute",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.QuietStartMinute",
+      "Binding": "VacancyDeliveryPolicy.QuietStartMinute",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "QuietStartMinute"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.QuietStartMinute",
+      "DefaultValue": "1320 (22:00)",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.QuietEndMinute",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.QuietEndMinute",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.QuietEndMinute",
+      "Binding": "VacancyDeliveryPolicy.QuietEndMinute",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "QuietEndMinute"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.QuietEndMinute",
+      "DefaultValue": "420 (07:00)",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.CampaignSmsCap",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.CampaignSmsCap",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.CampaignSmsCap",
+      "Binding": "VacancyDeliveryPolicy.CampaignSmsCap",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "CampaignSmsCap"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.CampaignSmsCap",
+      "DefaultValue": "50",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.CampaignVoiceCap",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.CampaignVoiceCap",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.CampaignVoiceCap",
+      "Binding": "VacancyDeliveryPolicy.CampaignVoiceCap",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "CampaignVoiceCap"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.CampaignVoiceCap",
+      "DefaultValue": "20",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.MonthlySmsCap",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.MonthlySmsCap",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.MonthlySmsCap",
+      "Binding": "VacancyDeliveryPolicy.MonthlySmsCap",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "MonthlySmsCap"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.MonthlySmsCap",
+      "DefaultValue": "500",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.MonthlyVoiceCap",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.MonthlyVoiceCap",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.MonthlyVoiceCap",
+      "Binding": "VacancyDeliveryPolicy.MonthlyVoiceCap",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "MonthlyVoiceCap"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.MonthlyVoiceCap",
+      "DefaultValue": "200",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.OpenFromTimeOff",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.OpenFromTimeOff",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.OpenFromTimeOff",
+      "Binding": "VacancyDeliveryPolicy.OpenFromTimeOff",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "OpenFromTimeOff"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.OpenFromTimeOff",
+      "DefaultValue": "true",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.OpenFromAnalyzer",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.OpenFromAnalyzer",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.OpenFromAnalyzer",
+      "Binding": "VacancyDeliveryPolicy.OpenFromAnalyzer",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "OpenFromAnalyzer"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.OpenFromAnalyzer",
+      "DefaultValue": "false",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.BackfillDeployments",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.BackfillDeployments",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.BackfillDeployments",
+      "Binding": "VacancyDeliveryPolicy.BackfillDeployments",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "BackfillDeployments"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.BackfillDeployments",
+      "DefaultValue": "true",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.UnfilledAlertHours",
+      "AreaId": "shifts",
+      "LabelKey": "Field.VacancyDeliveryPolicy.UnfilledAlertHours",
+      "HelpKey": "FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours",
+      "Binding": "VacancyDeliveryPolicy.UnfilledAlertHours",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Delivery",
+        "Field": "UnfilledAlertHours"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.VacancyDeliveryPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.VacancyDeliveryPolicy.UnfilledAlertHours",
+      "DefaultValue": "12",
+      "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "VacancyDeliveryPolicy",
+      "Availability": "available"
     },
     {
       "Id": "calendar",
@@ -864,6 +1630,65 @@
       "RuleIds": [],
       "Prominence": "Detail",
       "DocsPath": "/web-app/reports/#on-shift-hours-report"
+    },
+    {
+      "Id": "shift-roster-settings",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-roster-settings",
+      "PurposeKey": "FeaturePurpose.shift-roster-settings",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-roster-settings",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftRosterSettings",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "setting.ShiftRosterPolicy",
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [
+        "shift-certification-gaps",
+        "shift-roster-conflicts"
+      ],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#roster-settings"
+    },
+    {
+      "Id": "shift-rotations",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-rotations",
+      "PurposeKey": "FeaturePurpose.shift-rotations",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-rotations",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftRotations",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [
+        "rotation-pattern-gaps",
+        "rotation-generation-behind"
+      ],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#rotations"
     }
   ],
   "Rules": [
@@ -992,6 +1817,110 @@
       "FailsWhen": [
         {
           "EvidenceId": "shiftStaffingAutomationUnresolvedTargets",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ]
+    },
+    {
+      "Id": "shift-certification-gaps",
+      "AreaId": "shifts",
+      "Severity": "Warning",
+      "TitleKey": "Rule.shift-certification-gaps",
+      "ExplanationKey": "RuleWhy.shift-certification-gaps",
+      "NextActionKey": "RuleNext.shift-certification-gaps",
+      "Location": {
+        "Controller": "Shifts",
+        "Action": "Index"
+      },
+      "AppliesWhen": [
+        {
+          "EvidenceId": "rosterCertificationChecksOn",
+          "Comparison": "IsTrue",
+          "Number": null
+        }
+      ],
+      "FailsWhen": [
+        {
+          "EvidenceId": "upcomingRosterCertificationGaps",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ]
+    },
+    {
+      "Id": "shift-roster-conflicts",
+      "AreaId": "shifts",
+      "Severity": "Warning",
+      "TitleKey": "Rule.shift-roster-conflicts",
+      "ExplanationKey": "RuleWhy.shift-roster-conflicts",
+      "NextActionKey": "RuleNext.shift-roster-conflicts",
+      "Location": {
+        "Controller": "Shifts",
+        "Action": "Index"
+      },
+      "AppliesWhen": [
+        {
+          "EvidenceId": "rosterConflictChecksOn",
+          "Comparison": "IsTrue",
+          "Number": null
+        }
+      ],
+      "FailsWhen": [
+        {
+          "EvidenceId": "upcomingRosterConflicts",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ]
+    },
+    {
+      "Id": "rotation-pattern-gaps",
+      "AreaId": "shifts",
+      "Severity": "Information",
+      "TitleKey": "Rule.rotation-pattern-gaps",
+      "ExplanationKey": "RuleWhy.rotation-pattern-gaps",
+      "NextActionKey": "RuleNext.rotation-pattern-gaps",
+      "Location": {
+        "Controller": "ShiftRotations",
+        "Action": "Index"
+      },
+      "AppliesWhen": [
+        {
+          "EvidenceId": "rotationsInUse",
+          "Comparison": "IsTrue",
+          "Number": null
+        }
+      ],
+      "FailsWhen": [
+        {
+          "EvidenceId": "rotationPatternsWithGaps",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ]
+    },
+    {
+      "Id": "rotation-generation-behind",
+      "AreaId": "shifts",
+      "Severity": "Warning",
+      "TitleKey": "Rule.rotation-generation-behind",
+      "ExplanationKey": "RuleWhy.rotation-generation-behind",
+      "NextActionKey": "RuleNext.rotation-generation-behind",
+      "Location": {
+        "Controller": "ShiftRotations",
+        "Action": "Index"
+      },
+      "AppliesWhen": [
+        {
+          "EvidenceId": "rotationsInUse",
+          "Comparison": "IsTrue",
+          "Number": null
+        }
+      ],
+      "FailsWhen": [
+        {
+          "EvidenceId": "rotationBindingsBehind",
           "Comparison": "Greater",
           "Number": 0
         }
@@ -1285,6 +2214,270 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-10-30T00:00:00Z"
+    },
+    {
+      "Id": "setting.ShiftRosterPolicy",
+      "Locale": "en",
+      "TitleKey": "Setting.ShiftRosterPolicy",
+      "Body": "Roster Settings. Chooses who counts as on duty and what shift day views check: whether static (unit) shift crews count as on duty, how certification gaps for the roles members fill are shown, and whether overlapping assignments are flagged. Applies to every shift in the department.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "setting-shiftrosterpolicy",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftRosterPolicy.StaticCrewsOnDuty",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftRosterPolicy.StaticCrewsOnDuty",
+      "Body": "Roster Settings / Count static crews as on duty. On (default): members on a static unit shift count as on duty for shift-based dispatch, nearest unit and on-duty lists. Off: static crews show on their own pages only. Shift-driven staffing follows shift days either way.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftrosterpolicy-staticcrewsonduty",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftRosterPolicy.QualificationMode",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftRosterPolicy.QualificationMode",
+      "Body": "Roster Settings / Certification checks. Warn (default) flags a member on a shift day who lacks or let lapse a certification required for a role they fill. Off skips the check. Block also keeps such a member out of every shift position seat they would fill.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftrosterpolicy-qualificationmode",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftRosterPolicy.HideConflicts",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftRosterPolicy.HideConflicts",
+      "Body": "Roster Settings / Do not check for overlapping assignments. Off (default): shift day views warn when a member is also on another shift, a static crew, a deployment, a calendar item or a class at the same time. On: no overlap warnings.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftrosterpolicy-hideconflicts",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "setting.VacancyDeliveryPolicy",
+      "Locale": "en",
+      "TitleKey": "Setting.VacancyDeliveryPolicy",
+      "Body": "Callback Delivery. How callbacks (open shift offers) and recalls reach members. Push and in-app go first and are always used; SMS and voice go only when allowed here and chosen on the callback or recall, and are metered (counted against the per-callback and monthly limits, billed at the existing message rates). Waves offer the seat to a set number of eligible members at a time; the first valid accept fills it. Quiet hours hold SMS and voice for callbacks and deployment polls; an emergency recall ignores quiet hours and the per-callback limits, and its SMS and voice still count toward the month. The policy also chooses which vacancies open by themselves (approved time off, coverage gaps, deployed members' home seats) and when an unfilled vacancy raises an alert. Changes are audited (VacancyDeliveryPolicyChanged). Part of Shifts (free).",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "setting-vacancydeliverypolicy",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.DefaultChannels",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.DefaultChannels",
+      "Body": "Callback Delivery / Default channels. Channels a new callback starts with. Push always goes; SMS and voice only when allowed. Push (default) always goes. Email, SMS and voice may be added; SMS and voice are dropped unless Allow SMS / Allow voice calls are on. Whoever starts a callback can change the channels for that callback.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-defaultchannels",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.AllowSms",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.AllowSms",
+      "Body": "Callback Delivery / Allow SMS. Lets callbacks and recalls text members with a verified mobile number. SMS is metered. Off (default): no callback or recall sends SMS. On: SMS may be chosen on a callback or recall. Only verified mobile numbers that have not replied STOP are texted; members can answer by replying (for example Y or N). Each SMS counts toward the per-callback and monthly limits.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-allowsms",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.AllowVoice",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.AllowVoice",
+      "Body": "Callback Delivery / Allow voice calls. Lets callbacks and recalls phone members, who answer by pressing a key. Voice is metered. Off (default): no callback or recall places voice calls. On: voice may be chosen on a callback or recall; the call reads the offer or recall in the member's language and takes a key press as the answer. Each call counts toward the per-callback and monthly limits.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-allowvoice",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.WaveSize",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.WaveSize",
+      "Body": "Callback Delivery / Members per wave. How many eligible members each wave offers the seat to. 0 offers everyone eligible at once. Default 10, up to 500. Members are taken in list order (qualified, rested, not on leave or already rostered). 0 offers everyone eligible in the first wave.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-wavesize",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.WaveMinutes",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.WaveMinutes",
+      "Body": "Callback Delivery / Minutes between waves. How long to wait before the next wave goes out while the seat is still open. Default 15, from 1 to 1440 minutes. The next wave goes out on this schedule until the seat is filled, the list runs out, a limit is reached or the callback is stopped.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-waveminutes",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.OfferMinutes",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.OfferMinutes",
+      "Body": "Callback Delivery / Offer open for (minutes). How long a member has to answer an offer before it is marked no answer. Default 60, from 5 minutes to 7 days. An answer after this time is not taken; the offer is recorded as no answer in the offer log.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-offerminutes",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.QuietHoursEnabled",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.QuietHoursEnabled",
+      "Body": "Callback Delivery / Quiet hours. On: SMS and voice for callbacks and deployment polls wait until quiet hours end. Push still goes. Emergency recalls ignore quiet hours. On (default): during quiet hours (department time) a callback wave or deployment poll still sends push and in-app, and holds SMS and voice until the quiet hours end. An emergency recall ignores quiet hours.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-quiethoursenabled",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.QuietStartMinute",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.QuietStartMinute",
+      "Body": "Callback Delivery / Quiet hours start. Department-local time quiet hours start. Default 22:00, stored as minutes after midnight (1320) in the department's time zone. A start later than the end spans midnight.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-quietstartminute",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.QuietEndMinute",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.QuietEndMinute",
+      "Body": "Callback Delivery / Quiet hours end. Department-local time quiet hours end. Default 07:00, stored as minutes after midnight (420) in the department's time zone. Equal start and end means no quiet hours.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-quietendminute",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.CampaignSmsCap",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.CampaignSmsCap",
+      "Body": "Callback Delivery / SMS per callback. Most SMS one callback may send. 0: no limit per callback. Default 50. When a callback reaches it, later waves go by push and email only. The starter sees the estimate before starting and may set a lower limit on the callback. Emergency recalls ignore this limit.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-campaignsmscap",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.CampaignVoiceCap",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.CampaignVoiceCap",
+      "Body": "Callback Delivery / Voice calls per callback. Most voice calls one callback may place. 0: no limit per callback. Default 20. When a callback reaches it, later waves place no more voice calls. Emergency recalls ignore this limit.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-campaignvoicecap",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.MonthlySmsCap",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.MonthlySmsCap",
+      "Body": "Callback Delivery / SMS per month. Most SMS callbacks and recalls together may send in a month. 0: no monthly limit. Emergency recalls count but are never stopped. Default 500, counted from the start of the department's calendar month. When reached, callbacks and deployment polls send no more SMS that month; an emergency recall still sends and its SMS count toward the total.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-monthlysmscap",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.MonthlyVoiceCap",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.MonthlyVoiceCap",
+      "Body": "Callback Delivery / Voice calls per month. Most voice calls callbacks and recalls together may place in a month. 0: no monthly limit. Emergency recalls count but are never stopped. Default 200, counted from the start of the department's calendar month. When reached, callbacks and deployment polls place no more voice calls that month; an emergency recall still calls and its calls count toward the total.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-monthlyvoicecap",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.OpenFromTimeOff",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.OpenFromTimeOff",
+      "Body": "Callback Delivery / Open vacancies from approved time off. Opens a vacancy when time off for a rostered member is approved, and cancels it if the time off is cancelled. On (default): approving time off for a member on a shift day opens a vacancy for their seat (one per shift day, never twice); cancelling the time off cancels it if still open. Off: vacancies are opened by hand.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-openfromtimeoff",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.OpenFromAnalyzer",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.OpenFromAnalyzer",
+      "Body": "Callback Delivery / Open vacancies from coverage gaps. Opens a vacancy for each new shortfall the hourly coverage look-ahead finds. Off (default). On: each new understaffed position or role need the coverage look-ahead finds opens one vacancy (never twice for the same gap). Needs the Shifts coverage look-ahead.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-openfromanalyzer",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.BackfillDeployments",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.BackfillDeployments",
+      "Body": "Callback Delivery / Backfill deployed members. Takes deployed members off their home rosters while deployed and opens their home seats as vacancies. On (default): a member sent on a deployment is held off their home shift days through a deployment leave period, and each home shift day they would have worked opens a vacancy. On return the hold ends and open backfill vacancies are cancelled.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-backfilldeployments",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.VacancyDeliveryPolicy.UnfilledAlertHours",
+      "Locale": "en",
+      "TitleKey": "Field.VacancyDeliveryPolicy.UnfilledAlertHours",
+      "Body": "Callback Delivery / Unfilled alert (hours before start). An open vacancy this many hours before its start raises the Vacancy unfilled trigger and notifies schedulers. 0: at start. Default 12, up to 336 hours. Raised once per vacancy. The Admin Assist check for unfilled vacancies uses the same lead.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-vacancydeliverypolicy-unfilledalerthours",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "shift-roster-settings",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-roster-settings",
+      "Body": "Roster settings One roster decides who is on duty for dispatch, nearest unit, on-duty lists and staffing automation: shift days with leave, removed members and trades applied. Static crews count for dispatch too, unless the department turns that off. Shift times are a start and a length, so 24, 48 and 72-hour tours and clock changes come out right. Open Shifts, then Roster Settings (department admins). Choose whether static crews count as on duty, how certification gaps show and whether overlapping assignments are flagged. Shift day pages then show the warnings to supervisors and to the member.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-roster-settings",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "shift-rotations",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-rotations",
+      "Body": "Rotations and positions. Generates shift days from a rotation pattern (24/48, Kelly days, Pitman, DuPont and others) so each shift follows one crew without entering days by hand, gives members relief days every Nth tour, and seats the on-duty roster in each shift day's positions, with acting-up through the role coverage hierarchy. Open Shifts, then Rotations. Start a pattern from a preset, then open each shift's rotation, choose its crew and anchor date, preview and apply. Add relief rules and positions on the shift, and set which role can fill another under Role coverage.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-rotations",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
     }
   ]
 }

@@ -115,6 +115,17 @@ namespace Resgrid.Services.Workforce
 			return await GetProfileAsync(saved.EmployeeCompensationProfileId, profile.DepartmentId);
 		}
 
+		public async Task<EmployeeCompensationProfile> SaveProfileForTransactionAsync(EmployeeCompensationProfile profile, string userId, string ipAddress, string userAgent, ICollection<AuditEvent> audits,
+			CancellationToken cancellationToken = default)
+		{
+			if (profile == null) throw new ArgumentNullException(nameof(profile));
+			if (audits == null) throw new ArgumentNullException(nameof(audits));
+			var collected = new List<AuditEvent>();
+			var saved = await WriteProfileAsync(profile, userId, ipAddress, userAgent, collected, cancellationToken);
+			foreach (var audit in collected) audits.Add(audit);
+			return saved;
+		}
+
 		public async Task<EmployeeCompensationProfile> SaveProfileWithComponentsAsync(EmployeeCompensationProfile profile, List<EmployeePayComponent> payComponents, List<EmployeeCostComponent> costComponents,
 			string userId, string ipAddress, string userAgent, CancellationToken cancellationToken = default)
 		{
@@ -377,21 +388,26 @@ namespace Resgrid.Services.Workforce
 			// One decrypt for every profile that can be picked: the role candidates too, so the tie-break below compares resolved rates, not envelopes.
 			var candidates = picks.Values.SelectMany(p => p.Member != null ? new[] { p.Member } : p.Roles.Count > 0 ? p.Roles.ToArray() : department != null ? new[] { department } : Array.Empty<EmployeeCompensationProfile>())
 				.GroupBy(p => p.EmployeeCompensationProfileId).Select(g => g.First()).ToList();
-			var resolved = await LoadComponentsAsync(candidates, departmentId, workloadPurpose);
+			await LoadComponentsAsync(candidates, departmentId, workloadPurpose);
 			var chosen = new Dictionary<string, (EmployeeCompensationProfile Profile, string Source)>(StringComparer.OrdinalIgnoreCase);
 			foreach (var pair in picks)
 			{
-				// Role default: the highest rate among the member's roles that have one (a member in two roles is costed at the senior one).
 				if (pair.Value.Member != null) chosen[pair.Key] = (pair.Value.Member, MemberCompensation.SourceMember);
-				else if (pair.Value.Roles.Count > 0) chosen[pair.Key] = (pair.Value.Roles.OrderByDescending(p => FieldCostCalculator.HourlyRate(p) ?? 0m).First(), MemberCompensation.SourceRole);
+				else if (pair.Value.Roles.Count > 0)
+				{
+					// A role pick the rates cannot settle leaves the member without one (no profile): the member's own rate is the explicit choice.
+					var role = HighestRoleRate(pair.Value.Roles);
+					if (role != null) chosen[pair.Key] = (role, MemberCompensation.SourceRole);
+				}
 				else if (department != null) chosen[pair.Key] = (department, MemberCompensation.SourceDepartment);
 			}
 			if (workloadPurpose != null)
 			{
-				// The engine never guesses: an unresolvable rate is blanked and flagged NoRate.
+				// The engine never guesses: an unresolvable rate is blanked and flagged NoRate. Judged per profile: one member's sealed rate never
+				// blanks a rate another member's pick resolved.
 				foreach (var profile in chosen.Values.Select(v => v.Profile).Distinct())
 				{
-					if (resolved && !WorkforceProtectionSeam.IsUnavailable(profile.BaseAmount) && !WorkforceProtectionSeam.IsUnavailable(profile.RegularHourlyEquivalent)) continue;
+					if (!Unresolved(profile)) continue;
 					profile.BaseAmount = null; profile.RegularHourlyEquivalent = null; profile.RateMultipliersJson = null;
 					foreach (var c in profile.PayComponents) c.Amount = null;
 					foreach (var c in profile.CostComponents) { c.RateAmount = null; c.Cap = null; }
@@ -438,6 +454,31 @@ namespace Resgrid.Services.Workforce
 		#endregion
 
 		#region Helpers
+
+		/// <summary>
+		/// The role default a member without their own rate is costed at: the highest rate among the member's roles (a member in two roles is costed at
+		/// the senior one). A role rate that stayed sealed could be the highest, so a withheld candidate is the pick (the costing engine blanks it and
+		/// flags NoRate; a reader sees the rate withheld) rather than a readable rate that may not be the senior one. Rates in different currencies
+		/// do not compare: null, no role pick (the member's own rate is the explicit choice).
+		/// </summary>
+		private static EmployeeCompensationProfile HighestRoleRate(IReadOnlyList<EmployeeCompensationProfile> roles)
+		{
+			if (roles == null || roles.Count == 0) return null;
+			var withheld = roles.Where(RateWithheld).OrderBy(p => p.EmployeeCompensationProfileId, StringComparer.Ordinal).FirstOrDefault();
+			if (withheld != null) return withheld;
+			if (roles.Select(p => string.IsNullOrWhiteSpace(p.Currency) ? "USD" : p.Currency.Trim().ToUpperInvariant()).Distinct(StringComparer.Ordinal).Count() > 1) return null;
+			return roles.OrderByDescending(p => FieldCostCalculator.HourlyRate(p) ?? 0m).First();
+		}
+
+		/// <summary>The profile's rate stayed sealed (an envelope, or REDACTED for a reader without the grant).</summary>
+		private static bool RateWithheld(EmployeeCompensationProfile profile) =>
+			WorkforceProtectionSeam.IsUnavailable(profile.BaseAmount) || WorkforceProtectionSeam.IsUnavailable(profile.RegularHourlyEquivalent);
+
+		/// <summary>Any protected value of the profile or of its components stayed sealed after the read.</summary>
+		private static bool Unresolved(EmployeeCompensationProfile profile) =>
+			WorkforceProtectedFields.Compensation.Values.Any(a => WorkforceProtectionSeam.IsUnavailable(a.Get(profile)))
+			|| (profile.PayComponents ?? new List<EmployeePayComponent>()).Any(c => WorkforceProtectedFields.PayComponent.Values.Any(a => WorkforceProtectionSeam.IsUnavailable(a.Get(c))))
+			|| (profile.CostComponents ?? new List<EmployeeCostComponent>()).Any(c => WorkforceProtectedFields.CostComponent.Values.Any(a => WorkforceProtectionSeam.IsUnavailable(a.Get(c))));
 
 		private static void Keep<T>(T existing, T target, T input, (Func<T, string> Get, Action<T, string> Set) accessor)
 		{

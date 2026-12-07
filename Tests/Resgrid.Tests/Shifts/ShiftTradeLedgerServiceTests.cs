@@ -10,6 +10,7 @@ using Resgrid.Model;
 using Resgrid.Model.Events;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 using Resgrid.Services;
 
@@ -42,6 +43,12 @@ namespace Resgrid.Tests.Shifts
 			public readonly Mock<IPermissionsService> Permissions = new Mock<IPermissionsService>();
 			public readonly Mock<IFeatureToggleService> Flags = new Mock<IFeatureToggleService>();
 			public readonly Mock<IEventAggregator> Events = new Mock<IEventAggregator>();
+			public readonly Mock<IShiftStaffingService> Staffing = new Mock<IShiftStaffingService>();
+			public readonly Mock<IUnitOfWork> UnitOfWork = new Mock<IUnitOfWork>();
+			/// <summary>Lock, commit, discard and audit in the order they happened.</summary>
+			public readonly List<string> Log = new List<string>();
+			/// <summary>Runs when a write takes the department's lock: what other writers committed while this one waited.</summary>
+			public Action OnLock;
 			public readonly ShiftTradeLedgerService Service;
 			public Permission Permission;
 			public bool Enabled = true;
@@ -78,9 +85,19 @@ namespace Resgrid.Tests.Shifts
 					return (entry, true);
 				});
 
+				Entries.Setup(e => e.LockDepartmentAsync(Dept, It.IsAny<CancellationToken>())).Returns(() =>
+				{
+					Log.Add("lock");
+					OnLock?.Invoke();
+					return Task.CompletedTask;
+				});
+				UnitOfWork.Setup(u => u.CommitChanges()).Callback(() => Log.Add("commit"));
+				UnitOfWork.Setup(u => u.DiscardChanges()).Callback(() => Log.Add("discard"));
+				Events.Setup(e => e.SendMessage(It.IsAny<AuditEvent>())).Callback(() => Log.Add("audit"));
+
 				Service = new ShiftTradeLedgerService(Entries.Object, Policies.Object, Mock.Of<IShiftSignupTradeRepository>(), new Lazy<IShiftsService>(() => Shifts.Object),
-					new Lazy<IShiftStaffingService>(() => Mock.Of<IShiftStaffingService>()), Departments.Object, Groups.Object, Roles.Object, Permissions.Object,
-					Flags.Object, Events.Object);
+					new Lazy<IShiftStaffingService>(() => Staffing.Object), Departments.Object, Groups.Object, Roles.Object, Permissions.Object,
+					Flags.Object, Events.Object, UnitOfWork.Object);
 			}
 
 			public ShiftTradeLedgerEntry Debt(string owedBy, string owedTo, decimal hours)
@@ -352,6 +369,238 @@ namespace Resgrid.Tests.Shifts
 
 			f.Enabled = false;
 			(await f.Service.CheckRequestAsync(Dept, Requester, null, 0)).Should().Be(ShiftActionErrors.None);
+		}
+
+		// ---------------------------------------------------------------- serialized writes (one writer per department at a time)
+
+		[Test]
+		public async Task Sync_writes_under_the_departments_lock_and_a_settled_trade_takes_none()
+		{
+			var f = new Fixture();
+			f.Trade(41, Taker);
+
+			await f.Service.SyncTradeAsync(Dept, 41, Admin);
+			await f.Service.SyncTradeAsync(Dept, 41, Admin);
+
+			f.Log.Should().Equal("lock", "commit");
+		}
+
+		[Test]
+		public async Task Sync_decides_from_the_trade_and_its_rows_as_they_are_once_it_holds_the_lock()
+		{
+			// The first look sees no rows and the old taker. While the sync waits for the lock a sweep records the old taker and the trade is
+			// re-picked. Under the lock the sync sees both: it reverses the sweep's row and records the new taker in the next generation.
+			var f = new Fixture();
+			f.Trade(41, Taker);
+			f.OnLock = () =>
+			{
+				f.OnLock = null;
+				f.Rows.Add(new ShiftTradeLedgerEntry
+				{
+					ShiftTradeLedgerEntryId = f.Rows.Count + 1, DepartmentId = Dept, EntryKey = "w:41:1:0", Kind = (int)ShiftTradeLedgerEntryKinds.Worked,
+					ShiftSignupTradeId = 41, Leg = (int)ShiftTradeLedgerLegs.Source, OwedByUserId = Requester, OwedToUserId = Taker,
+					WorkDate = new DateTime(2026, 11, 10), StartsOnUtc = new DateTime(2026, 11, 10, 7, 0, 0), Hours = 24m, OccurredOn = new DateTime(2026, 11, 10)
+				});
+				f.Trade(41, Other);
+			};
+
+			(await f.Service.SyncTradeAsync(Dept, 41, Admin)).Should().Be(2);
+
+			f.Rows.Should().HaveCount(3);
+			f.Rows[1].Kind.Should().Be((int)ShiftTradeLedgerEntryKinds.Reversed);
+			f.Rows[1].RelatedEntryId.Should().Be(1);
+			f.Rows[2].OwedToUserId.Should().Be(Other);
+			f.Rows[2].EntryKey.Should().Be("w:41:1:1");
+			(await f.Service.GetHoursOwedAsync(Dept, Requester)).Should().Be(24m);
+		}
+
+		[Test]
+		public async Task A_write_that_fails_under_the_lock_is_discarded()
+		{
+			var f = new Fixture();
+			f.Trade(41, Taker);
+			f.Entries.Setup(e => e.AppendAsync(It.IsAny<ShiftTradeLedgerEntry>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("boom"));
+
+			Func<Task> sync = () => f.Service.SyncTradeAsync(Dept, 41, Admin);
+
+			await sync.Should().ThrowAsync<InvalidOperationException>();
+			f.Log.Should().Equal("lock", "discard");
+		}
+
+		[Test]
+		public async Task Forgive_checks_the_amount_against_what_is_owed_once_it_holds_the_lock()
+		{
+			// The taker repays the 8 hours (a trade the other way) while the forgiveness waits for the lock: nothing is left to forgive, and no
+			// Forgiven row is written that would leave the taker owing 8 hours that were already repaid.
+			var f = new Fixture();
+			var debt = f.Debt(Requester, Taker, 8m);
+			f.OnLock = () =>
+			{
+				f.OnLock = null;
+				f.Debt(Taker, Requester, 8m);
+			};
+
+			(await f.Service.ForgiveAsync(Dept, debt.ShiftTradeLedgerEntryId, null, Taker)).Error.Should().Be(ShiftTradeLedgerErrors.NothingOwed);
+
+			f.Rows.Should().NotContain(r => r.Kind == (int)ShiftTradeLedgerEntryKinds.Forgiven);
+			(await f.Service.GetHoursOwedAsync(Dept, Taker)).Should().Be(0m);
+			(await f.Service.GetHoursOwedAsync(Dept, Requester)).Should().Be(0m);
+		}
+
+		[Test]
+		public async Task Forgive_whose_key_another_write_took_reports_the_change_and_is_not_audited()
+		{
+			var f = new Fixture();
+			var debt = f.Debt(Requester, Taker, 8m);
+			var theirs = new ShiftTradeLedgerEntry
+			{
+				ShiftTradeLedgerEntryId = 99, DepartmentId = Dept, EntryKey = "f:" + debt.ShiftTradeLedgerEntryId + ":0", Kind = (int)ShiftTradeLedgerEntryKinds.Forgiven,
+				RelatedEntryId = debt.ShiftTradeLedgerEntryId, OwedByUserId = Requester, OwedToUserId = Taker, Hours = 2m
+			};
+			f.Entries.Setup(e => e.AppendAsync(It.Is<ShiftTradeLedgerEntry>(x => x.Kind == (int)ShiftTradeLedgerEntryKinds.Forgiven), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((theirs, false));
+
+			var outcome = await f.Service.ForgiveAsync(Dept, debt.ShiftTradeLedgerEntryId, 3m, Admin);
+
+			outcome.Succeeded.Should().BeFalse();
+			outcome.Error.Should().Be(ShiftTradeLedgerErrors.Changed);
+			outcome.Value.Should().BeNull();
+			f.Events.Verify(e => e.SendMessage(It.IsAny<AuditEvent>()), Times.Never);
+		}
+
+		[Test]
+		public async Task Forgive_on_behalf_is_audited_after_its_row_is_committed()
+		{
+			var f = new Fixture();
+			var debt = f.Debt(Requester, Taker, 8m);
+
+			(await f.Service.ForgiveAsync(Dept, debt.ShiftTradeLedgerEntryId, 2m, Admin)).Succeeded.Should().BeTrue();
+
+			f.Log.Should().Equal("lock", "commit", "audit");
+		}
+
+		[Test]
+		public async Task Adjustments_and_their_reversal_are_written_under_the_lock_and_audited_after_commit()
+		{
+			var f = new Fixture();
+
+			var adjusted = await f.Service.AdjustAsync(Dept, Requester, Taker, 6m, ShiftTradeAdjustmentReasons.CarriedOver, null, Admin);
+			(await f.Service.ReverseAdjustmentAsync(Dept, adjusted.Value.ShiftTradeLedgerEntryId, Admin)).Succeeded.Should().BeTrue();
+
+			f.Log.Should().Equal("lock", "commit", "audit", "lock", "commit", "audit");
+		}
+
+		// ---------------------------------------------------------------- approval projection
+
+		/// <summary>The requester's 8-hour 07:00 shift on 2026-11-10 swapped for the taker's 12-hour 07:00 shift on 2026-11-12: the taker then owes 4.</summary>
+		private static ShiftSignupTrade Swap(Fixture f, int id)
+		{
+			var mine = new Shift { ShiftId = 3, DepartmentId = Dept, StartTime = "07:00", EndTime = "15:00" };
+			var theirs = new Shift { ShiftId = 4, DepartmentId = Dept, StartTime = "07:00", EndTime = "19:00" };
+			var trade = new ShiftSignupTrade
+			{
+				ShiftSignupTradeId = id, DepartmentId = Dept, UserId = Taker, ApprovalPending = true,
+				SourceShiftSignupId = 30, SourceShiftSignup = new ShiftSignup { ShiftSignupId = 30, ShiftId = 3, UserId = Requester, ShiftDay = new DateTime(2026, 11, 10), Shift = mine },
+				TargetShiftSignupId = 31, TargetShiftSignup = new ShiftSignup { ShiftSignupId = 31, ShiftId = 4, UserId = Taker, ShiftDay = new DateTime(2026, 11, 12), Shift = theirs }
+			};
+			f.Shifts.Setup(s => s.GetShiftTradeByIdAsync(id)).ReturnsAsync(trade);
+			return trade;
+		}
+
+		[Test]
+		public async Task Approval_projection_never_offsets_a_debt_to_one_member_with_a_credit_from_another()
+		{
+			// The requester owes Other 8 hours. The swap leaves the taker owing the requester 4. The ledger still has the requester owing 8 (a
+			// credit from the taker does not repay Other), so a 6-hour threshold holds the pick for an approver.
+			var f = new Fixture();
+			f.Policies.Setup(p => p.GetForDepartmentAsync(Dept)).ReturnsAsync(new ShiftTradePolicy { DepartmentId = Dept, ApprovalAboveHoursOwed = 6m });
+			f.Debt(Requester, Other, 8m);
+
+			(await f.Service.NeedsApprovalAsync(Swap(f, 42), false)).Should().BeTrue();
+		}
+
+		[Test]
+		public async Task Approval_projection_offsets_the_swap_against_a_debt_to_the_same_member()
+		{
+			// The requester owes the taker 8 hours; the swap adds 8 owed and 12 back, so the requester owes the taker 4: under the threshold.
+			var f = new Fixture();
+			f.Policies.Setup(p => p.GetForDepartmentAsync(Dept)).ReturnsAsync(new ShiftTradePolicy { DepartmentId = Dept, ApprovalAboveHoursOwed = 6m });
+			f.Debt(Requester, Taker, 8m);
+
+			(await f.Service.NeedsApprovalAsync(Swap(f, 42), false)).Should().BeFalse();
+		}
+
+		[Test]
+		public async Task Approval_projection_counts_an_already_recorded_trade_once()
+		{
+			var f = new Fixture();
+			f.Policies.Setup(p => p.GetForDepartmentAsync(Dept)).ReturnsAsync(new ShiftTradePolicy { DepartmentId = Dept, ApprovalAboveHoursOwed = 30m });
+			var trade = f.Trade(41, Taker);
+			await f.Service.SyncTradeAsync(Dept, 41, Admin);
+
+			// 24 hours owed for this very trade: projecting it again replaces its row (a re-pick reverses it), never adds the same 24 again.
+			(await f.Service.NeedsApprovalAsync(trade, false)).Should().BeFalse();
+		}
+
+		// ---------------------------------------------------------------- reads
+
+		[Test]
+		public async Task Trade_rows_are_shown_row_by_row_so_a_former_taker_never_sees_the_new_pair()
+		{
+			var f = new Fixture();
+			f.Trade(41, Taker);
+			await f.Service.SyncTradeAsync(Dept, 41, Admin);
+			f.Trade(41, Other);
+			await f.Service.SyncTradeAsync(Dept, 41, Admin);
+
+			(await f.Service.GetTradeEntriesAsync(Dept, 41, Taker)).Should().HaveCount(2).And.OnlyContain(r => r.OwedToUserId == Taker);
+			(await f.Service.GetTradeEntriesAsync(Dept, 41, Other)).Should().ContainSingle().Which.OwedToUserId.Should().Be(Other);
+			(await f.Service.GetTradeEntriesAsync(Dept, 41, Requester)).Should().HaveCount(3);
+		}
+
+		[Test]
+		public async Task Export_reads_the_members_rows_while_the_ledger_is_off_and_after_they_left()
+		{
+			var f = new Fixture { Enabled = false };
+			f.Debt(Requester, Taker, 24m);
+			f.Debt(Taker, Other, 5m);
+			f.Departments.Setup(d => d.GetDepartmentMemberAsync(Requester, Dept, false)).ReturnsAsync((DepartmentMember)null);
+
+			(await f.Service.GetMemberLedgerAsync(Dept, Requester, Requester)).Should().BeNull();
+			var export = await f.Service.GetMemberLedgerForExportAsync(Dept, Requester);
+			export.HoursOwed.Should().Be(24m);
+			export.History.Should().ContainSingle().Which.OwedToUserId.Should().Be(Taker);
+			(await f.Service.GetMemberLedgerForExportAsync(Dept, " ")).Should().BeNull();
+
+			var section = new ShiftTradeLedgerGdprExportSection(f.Service);
+			(await section.BuildAsync(Requester, Dept)).Should().NotBeOfType<List<object>>();
+			(await section.BuildAsync("nobody", Dept)).Should().BeOfType<List<object>>().Which.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task A_static_shift_trade_over_the_fall_back_hour_counts_its_real_hours()
+		{
+			// 05:30-06:30 UTC on 2026-11-01 is 01:30 EDT to 01:30 EST: both local ends read the same, but an hour was worked.
+			var f = new Fixture();
+			var eastern = new Department { DepartmentId = Dept, TimeZone = "Eastern Standard Time" };
+			f.Departments.Setup(d => d.GetDepartmentByIdAsync(Dept, false)).ReturnsAsync(eastern);
+			var startUtc = new DateTime(2026, 11, 1, 5, 30, 0, DateTimeKind.Utc);
+			var workshift = new Workshift { WorkshiftId = "ws", DepartmentId = Dept, Name = "Night", Start = startUtc, End = startUtc.AddHours(1) };
+			var staffing = ShiftStaffingService.FromWorkshiftDay(workshift, new WorkshiftDay { WorkshiftDayId = "wsd", WorkshiftId = "ws", Day = startUtc }, null, null,
+				new ShiftStaffingService.UnitLookups(), eastern, null);
+			staffing.Start.Should().Be(staffing.End);
+			f.Staffing.Setup(s => s.GetWorkshiftDayStaffingAsync("wsd")).ReturnsAsync(staffing);
+
+			var legs = await f.Service.GetTradeLegsAsync(new ShiftSignupTrade
+			{
+				ShiftSignupTradeId = 43, DepartmentId = Dept, WorkshiftDayId = "wsd", SourceUserId = Requester, UserId = Taker
+			});
+
+			var leg = legs.Should().ContainSingle().Subject;
+			leg.Hours.Should().Be(1m);
+			leg.StartsOnUtc.Should().Be(startUtc);
+			leg.EndsOnUtc.Should().Be(startUtc.AddHours(1));
+			leg.WorkDate.Should().Be(new DateTime(2026, 11, 1));
 		}
 	}
 }

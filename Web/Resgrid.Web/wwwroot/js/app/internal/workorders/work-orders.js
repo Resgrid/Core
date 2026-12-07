@@ -15,12 +15,15 @@
         }
     });
     config.grant = null; configNode.textContent = '';
-    var concealed = false;
+    // Grant expiry (or conceal) on a page rendered revealed: the protected sections leave the DOM, held in the reveal module's memory only.
+    // A form with unsaved input, or a save still in flight, keeps the page (and the form's RequestId) for a re-verify; otherwise the page
+    // is replaced by the withheld index. A save that completes while concealed still opens its result, withheld (no grant travels with it).
+    var concealed = false, inFlight = 0;
     window.resgridAdpPageConcealed = function () {
         concealed = true;
-        document.querySelectorAll('.work-order-protected').forEach(function (node) { node.replaceChildren(); });
-        window.location.replace(config.index);
+        window.resgridAdpReveal.concealServerContent({ hold: '.work-order-protected', withheldUrl: config.index, isDirty: function () { return inFlight > 0; } });
     };
+    window.resgridAdpPageRenewed = function () { concealed = false; };
     function showError(message) {
         var error = document.querySelector('.work-order-error');
         if (error) { error.textContent = message || config.error; error.hidden = false; error.scrollIntoView({ block: 'nearest' }); }
@@ -34,22 +37,26 @@
             if (form.dataset.busy === 'true') return;
             form.dataset.busy = 'true';
             var buttons = Array.from(form.querySelectorAll('button[type="submit"]'));
+            inFlight++;
             try {
                 buttons.forEach(function (b) { b.disabled = true; });
                 var response = await fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin', cache: 'no-store' });
                 var result = await response.json();
-                if (concealed || !form.isConnected) return;
+                // A held form (concealed) still takes its answer: a refusal shows above the placeholder with the form and its RequestId kept for
+                // the retry, and a completed save opens its result withheld. A form removed any other way has no page left to update.
+                if (!concealed && !form.isConnected) return;
                 var destination = form.dataset.destination || 'Detail';
                 var needsId = destination !== 'Settings' && destination !== 'Policy' && destination !== 'FailureReview';
                 if (!response.ok || needsId && (typeof result.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(result.id))) { showError(result.message); if (result.code === 'ProtectedDataRequired') form.dispatchEvent(new Event('adp:grant-required')); return; }
                 var reopen = document.createElement('form'); reopen.method = 'POST'; reopen.action = config.reopen;
                 hidden(reopen, 'destination', destination); if (needsId) hidden(reopen, 'id', result.id);
                 ['__RequestVerificationToken', '__ResgridProtectedGrant', '__ResgridProtectedGrantExpiresOn'].forEach(function (name) {
+                    if (concealed && name !== '__RequestVerificationToken') return;
                     var field = form.querySelector('input[name="' + name + '"]'); if (field) hidden(reopen, name, field.value);
                 });
                 document.body.appendChild(reopen); reopen.submit();
             } catch (_) { showError(config.error); }
-            finally { form.dataset.busy = 'false'; buttons.forEach(function (b) { b.disabled = false; }); }
+            finally { inFlight--; form.dataset.busy = 'false'; buttons.forEach(function (b) { b.disabled = false; }); }
         });
     });
     });

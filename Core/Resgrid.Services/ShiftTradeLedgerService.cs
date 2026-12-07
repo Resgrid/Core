@@ -10,6 +10,7 @@ using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 
 namespace Resgrid.Services
@@ -19,7 +20,9 @@ namespace Resgrid.Services
 	/// requester's day and, for a swap, the taker's day): who worked for whom, when and how many hours, with the department's due date.
 	/// Rows are only ever appended: a trade that no longer stands is Reversed, a creditor (or a ledger manager, audited) Forgives, a ledger
 	/// manager records an Adjusted row with a reason code (audited), and the sweep marks a debt OverdueNotified once and raises
-	/// TradeLedgerOverdue (337). Balances are computed (<see cref="ShiftTradeLedgerCalculator"/>), never stored.
+	/// TradeLedgerOverdue (337). Balances are computed (<see cref="ShiftTradeLedgerCalculator"/>), never stored. Every write that decides from the
+	/// rows it read (recording or reversing a trade's sides, forgiving, adjusting) reads and appends under the department's lock in one transaction,
+	/// so two writes never decide from the same history.
 	/// </summary>
 	public class ShiftTradeLedgerService : IShiftTradeLedgerService
 	{
@@ -40,10 +43,11 @@ namespace Resgrid.Services
 		private readonly IPermissionsService _permissions;
 		private readonly IFeatureToggleService _flags;
 		private readonly IEventAggregator _events;
+		private readonly IUnitOfWork _unitOfWork;
 
 		public ShiftTradeLedgerService(IShiftTradeLedgerEntriesRepository entries, IShiftTradePoliciesRepository policies, IShiftSignupTradeRepository trades,
 			Lazy<IShiftsService> shifts, Lazy<IShiftStaffingService> staffing, IDepartmentsService departments, IDepartmentGroupsService groups,
-			IPersonnelRolesService roles, IPermissionsService permissions, IFeatureToggleService flags, IEventAggregator events)
+			IPersonnelRolesService roles, IPermissionsService permissions, IFeatureToggleService flags, IEventAggregator events, IUnitOfWork unitOfWork)
 		{
 			_entries = entries;
 			_policies = policies;
@@ -56,6 +60,7 @@ namespace Resgrid.Services
 			_permissions = permissions;
 			_flags = flags;
 			_events = events;
+			_unitOfWork = unitOfWork;
 		}
 
 		#region Flag, rules and access
@@ -184,6 +189,20 @@ namespace Resgrid.Services
 			if (self ? !access.IsMember : !access.CanManageMember(userId))
 				return null;
 
+			return await BuildMemberLedgerAsync(departmentId, userId);
+		}
+
+		public async Task<ShiftTradeMemberLedger> GetMemberLedgerForExportAsync(int departmentId, string userId)
+		{
+			// The GDPR archive is a legal duty and never gated: no feature flag and no membership check (a member who has left still gets the rows
+			// naming them). The export pipeline chose the member and the department; the read is scoped to both and holds only rows naming the member.
+			if (departmentId <= 0 || string.IsNullOrWhiteSpace(userId))
+				return null;
+			return await BuildMemberLedgerAsync(departmentId, userId);
+		}
+
+		private async Task<ShiftTradeMemberLedger> BuildMemberLedgerAsync(int departmentId, string userId)
+		{
 			var rows = await _entries.GetForMemberAsync(departmentId, userId) ?? new List<ShiftTradeLedgerEntry>();
 			var view = ShiftTradeLedgerCalculator.Build(rows, await LocalTodayAsync(departmentId));
 			var debts = view.DebtsFor(userId);
@@ -240,9 +259,9 @@ namespace Resgrid.Services
 			if (!access.Enabled || !access.IsMember)
 				return new List<ShiftTradeLedgerEntry>();
 
+			// Row by row, as the pair and debt reads: a former taker of a re-picked trade sees their own (reversed) row, not the new pair's.
 			var rows = await _entries.GetForTradeAsync(departmentId, shiftSignupTradeId) ?? new List<ShiftTradeLedgerEntry>();
-			var visible = rows.Any(r => Same(r.OwedByUserId, actingUserId) || Same(r.OwedToUserId, actingUserId) || access.CanManagePair(r.OwedByUserId, r.OwedToUserId));
-			return visible ? rows : new List<ShiftTradeLedgerEntry>();
+			return rows.Where(r => Same(r.OwedByUserId, actingUserId) || Same(r.OwedToUserId, actingUserId) || access.CanManagePair(r.OwedByUserId, r.OwedToUserId)).ToList();
 		}
 
 		public async Task<decimal> GetHoursOwedAsync(int departmentId, string userId)
@@ -271,7 +290,10 @@ namespace Resgrid.Services
 				var staffing = await _staffing.Value.GetWorkshiftDayStaffingAsync(trade.WorkshiftDayId);
 				if (staffing == null)
 					return legs;
-				legs.Add(MakeLeg(ShiftTradeLedgerLegs.Source, requester, taker, null, null, trade.WorkshiftDayId, staffing.Day, staffing.Start, staffing.End, department));
+				// The stored UTC window when there is one: two local endpoints in a fall-back hour are the same wall time but not the same instant.
+				legs.Add(staffing.StartUtc.HasValue && staffing.EndUtc.HasValue
+					? UtcLeg(ShiftTradeLedgerLegs.Source, requester, taker, null, null, trade.WorkshiftDayId, staffing.Day, staffing.StartUtc.Value, staffing.EndUtc.Value)
+					: MakeLeg(ShiftTradeLedgerLegs.Source, requester, taker, null, null, trade.WorkshiftDayId, staffing.Day, staffing.Start, staffing.End, department));
 				return legs;
 			}
 
@@ -322,9 +344,7 @@ namespace Resgrid.Services
 			if (shiftSignupTradeId <= 0 || !await IsEnabledAsync(departmentId))
 				return 0;
 
-			var trade = await _shifts.Value.GetShiftTradeByIdAsync(shiftSignupTradeId);
-			if (trade != null && trade.GetDepartmentId() != departmentId)
-				trade = null;
+			var trade = await LoadTradeAsync(departmentId, shiftSignupTradeId);
 			var existing = await _entries.GetForTradeAsync(departmentId, shiftSignupTradeId) ?? new List<ShiftTradeLedgerEntry>();
 
 			// A trade of another department never writes here; a missing one only reverses rows this department already has.
@@ -349,24 +369,35 @@ namespace Resgrid.Services
 			if (!isCreditor && !access.CanManagePair(debt.OwedByUserId, debt.OwedToUserId))
 				return ShiftTradeLedgerOutcome<ShiftTradeLedgerEntry>.Fail(ShiftTradeLedgerErrors.NotAllowed);
 
-			var rows = await _entries.GetForMemberAsync(departmentId, debt.OwedByUserId) ?? new List<ShiftTradeLedgerEntry>();
-			var view = ShiftTradeLedgerCalculator.Build(rows, await LocalTodayAsync(departmentId));
-			var state = view.Debts.FirstOrDefault(d => d.Entry.ShiftTradeLedgerEntryId == debtEntryId);
-			if (state == null || state.RemainingHours <= 0)
-				return ShiftTradeLedgerOutcome<ShiftTradeLedgerEntry>.Fail(ShiftTradeLedgerErrors.NothingOwed);
+			var today = await LocalTodayAsync(departmentId);
+			var outcome = await UnderLedgerLockAsync(departmentId, async () =>
+			{
+				// Read, checked and appended under the lock: a repayment, reversal or other forgiveness that committed first is in these rows, so the
+				// amount is checked against what is owed now and the calculator never forgives hours that were already repaid.
+				var rows = await _entries.GetForMemberAsync(departmentId, debt.OwedByUserId) ?? new List<ShiftTradeLedgerEntry>();
+				var view = ShiftTradeLedgerCalculator.Build(rows, today);
+				var state = view.Debts.FirstOrDefault(d => d.Entry.ShiftTradeLedgerEntryId == debtEntryId);
+				if (state == null || state.RemainingHours <= 0)
+					return ShiftTradeLedgerOutcome<ShiftTradeLedgerEntry>.Fail(ShiftTradeLedgerErrors.NothingOwed);
 
-			var amount = Round(hours ?? state.RemainingHours);
-			if (amount <= 0 || amount > state.RemainingHours)
-				return ShiftTradeLedgerOutcome<ShiftTradeLedgerEntry>.Fail(ShiftTradeLedgerErrors.HoursInvalid);
+				var amount = Round(hours ?? state.RemainingHours);
+				if (amount <= 0 || amount > state.RemainingHours)
+					return ShiftTradeLedgerOutcome<ShiftTradeLedgerEntry>.Fail(ShiftTradeLedgerErrors.HoursInvalid);
 
-			var generation = rows.Count(r => r.Kind == (int)ShiftTradeLedgerEntryKinds.Forgiven && r.RelatedEntryId == debtEntryId);
-			var entry = Derived(debt, ShiftTradeLedgerEntryKinds.Forgiven, "f:" + debtEntryId + ":" + generation, amount, actingUserId, DateTime.UtcNow);
-			var (saved, inserted) = await _entries.AppendAsync(entry, cancellationToken);
+				var generation = rows.Count(r => r.Kind == (int)ShiftTradeLedgerEntryKinds.Forgiven && r.RelatedEntryId == debtEntryId);
+				var entry = Derived(debt, ShiftTradeLedgerEntryKinds.Forgiven, "f:" + debtEntryId + ":" + generation, amount, actingUserId, DateTime.UtcNow);
+				var (saved, inserted) = await _entries.AppendAsync(entry, cancellationToken);
 
-			// The creditor forgiving their own hours is theirs to do; anyone else doing it for them is audited.
-			if (inserted && !isCreditor)
-				Audit(departmentId, actingUserId, AuditLogTypes.ShiftTradeLedgerAdjusted, null, JsonConvert.SerializeObject(EntrySnapshot(saved)));
-			return ShiftTradeLedgerOutcome<ShiftTradeLedgerEntry>.Ok(saved);
+				// Another write holds this key: nothing was recorded, and its row is never reported as this one.
+				return inserted
+					? ShiftTradeLedgerOutcome<ShiftTradeLedgerEntry>.Ok(saved)
+					: ShiftTradeLedgerOutcome<ShiftTradeLedgerEntry>.Fail(ShiftTradeLedgerErrors.Changed);
+			}, cancellationToken);
+
+			// The creditor forgiving their own hours is theirs to do; anyone else doing it for them is audited (after the row is committed).
+			if (outcome.Succeeded && !isCreditor)
+				Audit(departmentId, actingUserId, AuditLogTypes.ShiftTradeLedgerAdjusted, null, JsonConvert.SerializeObject(EntrySnapshot(outcome.Value)));
+			return outcome;
 		}
 
 		public async Task<ShiftTradeLedgerOutcome<ShiftTradeLedgerEntry>> AdjustAsync(int departmentId, string owedByUserId, string owedToUserId, decimal hours,
@@ -412,7 +443,7 @@ namespace Resgrid.Services
 				ActorUserId = actingUserId,
 				OccurredOn = nowUtc
 			};
-			var (saved, _) = await _entries.AppendAsync(entry, cancellationToken);
+			var (saved, _) = await UnderLedgerLockAsync(departmentId, () => _entries.AppendAsync(entry, cancellationToken), cancellationToken);
 			Audit(departmentId, actingUserId, AuditLogTypes.ShiftTradeLedgerAdjusted, null, JsonConvert.SerializeObject(EntrySnapshot(saved)));
 			return ShiftTradeLedgerOutcome<ShiftTradeLedgerEntry>.Ok(saved);
 		}
@@ -432,7 +463,7 @@ namespace Resgrid.Services
 				return ShiftTradeLedgerOutcome<ShiftTradeLedgerEntry>.Fail(ShiftTradeLedgerErrors.NotAllowed);
 
 			var entry = Derived(adjustment, ShiftTradeLedgerEntryKinds.Reversed, "r:" + adjustmentEntryId, 0m, actingUserId, DateTime.UtcNow);
-			var (saved, inserted) = await _entries.AppendAsync(entry, cancellationToken);
+			var (saved, inserted) = await UnderLedgerLockAsync(departmentId, () => _entries.AppendAsync(entry, cancellationToken), cancellationToken);
 			if (inserted)
 				Audit(departmentId, actingUserId, AuditLogTypes.ShiftTradeLedgerAdjusted, JsonConvert.SerializeObject(EntrySnapshot(adjustment)), JsonConvert.SerializeObject(EntrySnapshot(saved)));
 			return ShiftTradeLedgerOutcome<ShiftTradeLedgerEntry>.Ok(saved);
@@ -466,10 +497,45 @@ namespace Resgrid.Services
 				return false;
 
 			var requester = trade.GetSourceUserId();
+			if (string.IsNullOrWhiteSpace(requester))
+				return false;
 			var legs = await GetTradeLegsAsync(trade);
-			var net = legs.Where(l => Same(l.OwedByUserId, requester)).Sum(l => l.Hours) - legs.Where(l => Same(l.OwedToUserId, requester)).Sum(l => l.Hours);
-			var owedAfter = await GetHoursOwedAsync(departmentId.Value, requester) + net;
-			return ShiftTradeRules.NeedsApproval(policy, false, owedAfter);
+			var rows = await ProjectedRowsAsync(departmentId.Value, requester, trade.ShiftSignupTradeId, legs, policy);
+			return ShiftTradeRules.NeedsApproval(policy, false, ShiftTradeLedgerCalculator.Build(rows, await LocalTodayAsync(departmentId.Value)).HoursOwedBy(requester));
+		}
+
+		/// <summary>
+		/// The requester's rows as the ledger would hold them once this trade is recorded: its sides as Worked rows (negative ids, never saved) in
+		/// place of anything the trade recorded before (a re-pick reverses that). The calculator then offsets a credit only against a debt to the
+		/// same member, as the ledger does: a swap leaving B owing the requester never cancels the requester's debt to C.
+		/// </summary>
+		private async Task<List<ShiftTradeLedgerEntry>> ProjectedRowsAsync(int departmentId, string requester, int tradeId, List<ShiftTradeLeg> legs, ShiftTradePolicy policy)
+		{
+			var rows = ((await _entries.GetForMemberAsync(departmentId, requester)) ?? new List<ShiftTradeLedgerEntry>())
+				.Where(r => r.ShiftSignupTradeId != tradeId).ToList();
+			var nowUtc = DateTime.UtcNow;
+			var id = 0;
+			foreach (var leg in legs)
+			{
+				rows.Add(new ShiftTradeLedgerEntry
+				{
+					ShiftTradeLedgerEntryId = --id,
+					DepartmentId = departmentId,
+					EntryKey = "projected:" + tradeId + ":" + (int)leg.Leg,
+					Kind = (int)ShiftTradeLedgerEntryKinds.Worked,
+					ShiftSignupTradeId = tradeId,
+					Leg = (int)leg.Leg,
+					OwedByUserId = leg.OwedByUserId,
+					OwedToUserId = leg.OwedToUserId,
+					WorkDate = leg.WorkDate.Date,
+					StartsOnUtc = leg.StartsOnUtc,
+					EndsOnUtc = leg.EndsOnUtc,
+					Hours = leg.Hours,
+					DueOn = ShiftTradeRules.DueOn(policy, leg.WorkDate),
+					OccurredOn = nowUtc
+				});
+			}
+			return rows;
 		}
 
 		#endregion Trade rules
@@ -543,9 +609,7 @@ namespace Resgrid.Services
 			foreach (var tradeId in orphans)
 			{
 				cancellationToken.ThrowIfCancellationRequested();
-				var trade = await _shifts.Value.GetShiftTradeByIdAsync(tradeId);
-				if (trade != null && trade.GetDepartmentId() != departmentId)
-					trade = null;
+				var trade = await LoadTradeAsync(departmentId, tradeId);
 				result.TradesChecked++;
 				var outcome = await ReconcileAsync(departmentId, tradeId, trade, byTrade[tradeId], null, cancellationToken);
 				result.RowsAdded += outcome.Added;
@@ -602,13 +666,55 @@ namespace Resgrid.Services
 
 		#region Helpers
 
-		/// <summary>Reverses the trade's rows it no longer backs and records the sides it does that have no row yet.</summary>
+		/// <summary>
+		/// Reverses the trade's rows it no longer backs and records the sides it does that have no row yet. <paramref name="trade"/> and
+		/// <paramref name="existing"/> are an unlocked first look: when they agree nothing is written and no lock is taken (a sweep over settled
+		/// trades). Otherwise the trade and its rows are read again under the department's lock and the writes decided from that read, so a sync
+		/// and a sweep (or two syncs) never both decide from the same history: a re-picked trade's new taker is never lost to a stale write of the
+		/// old one, and the call that loses the race sees the winner's rows.
+		/// </summary>
 		private async Task<(int Added, int Reversed)> ReconcileAsync(int departmentId, int tradeId, ShiftSignupTrade trade, List<ShiftTradeLedgerEntry> existing, string actorUserId,
 			CancellationToken cancellationToken)
 		{
-			var desired = trade != null && trade.IsTradeComplete() ? await GetTradeLegsAsync(trade) : new List<ShiftTradeLeg>();
+			if (!NeedsReconcile(existing, await DesiredLegsAsync(trade)))
+				return (0, 0);
+
+			return await UnderLedgerLockAsync(departmentId, async () =>
+			{
+				var current = await LoadTradeAsync(departmentId, tradeId);
+				var rows = await _entries.GetForTradeAsync(departmentId, tradeId) ?? new List<ShiftTradeLedgerEntry>();
+				return await ApplyReconcileAsync(departmentId, tradeId, rows, await DesiredLegsAsync(current), actorUserId, cancellationToken);
+			}, cancellationToken);
+		}
+
+		private async Task<List<ShiftTradeLeg>> DesiredLegsAsync(ShiftSignupTrade trade) =>
+			trade != null && trade.IsTradeComplete() ? await GetTradeLegsAsync(trade) : new List<ShiftTradeLeg>();
+
+		/// <summary>The trade as stored now; null when it is gone or belongs to another department (its rows here are then reversed).</summary>
+		private async Task<ShiftSignupTrade> LoadTradeAsync(int departmentId, int tradeId)
+		{
+			var trade = await _shifts.Value.GetShiftTradeByIdAsync(tradeId);
+			return trade != null && trade.GetDepartmentId() == departmentId ? trade : null;
+		}
+
+		private static List<ShiftTradeLedgerEntry> ActiveWorked(List<ShiftTradeLedgerEntry> existing)
+		{
 			var reversed = new HashSet<int>(existing.Where(e => e.Kind == (int)ShiftTradeLedgerEntryKinds.Reversed && e.RelatedEntryId.HasValue).Select(e => e.RelatedEntryId.Value));
-			var active = existing.Where(e => e.Kind == (int)ShiftTradeLedgerEntryKinds.Worked && !reversed.Contains(e.ShiftTradeLedgerEntryId)).ToList();
+			return existing.Where(e => e.Kind == (int)ShiftTradeLedgerEntryKinds.Worked && !reversed.Contains(e.ShiftTradeLedgerEntryId)).ToList();
+		}
+
+		/// <summary>Whether a row would be reversed or a side recorded.</summary>
+		private static bool NeedsReconcile(List<ShiftTradeLedgerEntry> existing, List<ShiftTradeLeg> desired)
+		{
+			var active = ActiveWorked(existing);
+			return active.Any(row => !desired.Any(l => (int)l.Leg == row.Leg && Matches(row, l)))
+			       || desired.Any(leg => !active.Any(row => row.Leg == (int)leg.Leg && Matches(row, leg)));
+		}
+
+		private async Task<(int Added, int Reversed)> ApplyReconcileAsync(int departmentId, int tradeId, List<ShiftTradeLedgerEntry> existing, List<ShiftTradeLeg> desired,
+			string actorUserId, CancellationToken cancellationToken)
+		{
+			var active = ActiveWorked(existing);
 			var nowUtc = DateTime.UtcNow;
 			int added = 0, reversals = 0;
 
@@ -663,6 +769,31 @@ namespace Resgrid.Services
 			return (added, reversals);
 		}
 
+		/// <summary>
+		/// Runs <paramref name="write"/> in a transaction holding the department's lock (its Departments row, UPDLOCK/HOLDLOCK or FOR UPDATE), so
+		/// ledger writes for a department run one at a time and each reads what the previous one committed. Joins a caller's transaction (which
+		/// then commits or discards it); otherwise commits on success and discards on any failure.
+		/// </summary>
+		private async Task<T> UnderLedgerLockAsync<T>(int departmentId, Func<Task<T>> write, CancellationToken cancellationToken)
+		{
+			var owns = _unitOfWork.Transaction == null;
+			await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+			try
+			{
+				await _entries.LockDepartmentAsync(departmentId, cancellationToken);
+				var result = await write();
+				if (owns)
+					_unitOfWork.CommitChanges();
+				return result;
+			}
+			catch
+			{
+				if (owns)
+					_unitOfWork.DiscardChanges();
+				throw;
+			}
+		}
+
 		private static bool Matches(ShiftTradeLedgerEntry row, ShiftTradeLeg leg) =>
 			Same(row.OwedByUserId, leg.OwedByUserId) && Same(row.OwedToUserId, leg.OwedToUserId) && row.Hours == leg.Hours
 			&& row.StartsOnUtc.HasValue && Math.Abs((row.StartsOnUtc.Value - leg.StartsOnUtc).TotalMinutes) < 1;
@@ -690,15 +821,20 @@ namespace Resgrid.Services
 
 		private static ShiftTradeLeg ShiftLeg(ShiftTradeLedgerLegs side, string owedBy, string owedTo, Shift shift, ShiftSignup signup, Department department)
 		{
-			var window = ShiftTimeWindow.GetWindow(signup.ShiftDay, shift.StartTime, shift.EndTime, shift.Hours);
+			var window = ShiftTimeWindow.GetWindow(signup.ShiftDay, shift);
 			return MakeLeg(side, owedBy, owedTo, shift.ShiftId, signup.ShiftSignupId, null, signup.ShiftDay, window.Start, window.End, department);
 		}
 
 		private static ShiftTradeLeg MakeLeg(ShiftTradeLedgerLegs side, string owedBy, string owedTo, int? shiftId, int? signupId, string workshiftDayId, DateTime day,
-			DateTime localStart, DateTime localEnd, Department department)
+			DateTime localStart, DateTime localEnd, Department department) =>
+			UtcLeg(side, owedBy, owedTo, shiftId, signupId, workshiftDayId, day, ToUtc(localStart, department), ToUtc(localEnd, department));
+
+		/// <summary>A side from its UTC window; <paramref name="day"/> (the department-local start date) is its work date.</summary>
+		private static ShiftTradeLeg UtcLeg(ShiftTradeLedgerLegs side, string owedBy, string owedTo, int? shiftId, int? signupId, string workshiftDayId, DateTime day,
+			DateTime startUtc, DateTime endUtc)
 		{
-			var startUtc = ToUtc(localStart, department);
-			var endUtc = ToUtc(localEnd, department);
+			startUtc = DateTime.SpecifyKind(startUtc, DateTimeKind.Utc);
+			endUtc = DateTime.SpecifyKind(endUtc, DateTimeKind.Utc);
 			return new ShiftTradeLeg
 			{
 				Leg = side,

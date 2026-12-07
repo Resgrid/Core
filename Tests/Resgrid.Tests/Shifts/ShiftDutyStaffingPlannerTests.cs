@@ -568,13 +568,13 @@ namespace Resgrid.Tests.Shifts
 				ShiftDutyStaffingChangeId = 4, SourceKind = window.SourceKind, SourceId = 1, ShiftId = 1, UserId = "crew", WindowStartsOnUtc = window.StartsOnUtc,
 				WindowEndsOnUtc = window.EndsOnUtc, StartDueOnUtc = Monday0700, StartOutcome = (int)ShiftDutyStaffingOutcomes.Pending, UpdatedOnUtc = Monday0700
 			};
-			DutyStaffingPlanInput Input(DateTime staffingOn) => new DutyStaffingPlanInput
+			DutyStaffingPlanInput Input(DateTime staffingOn, string note = "Shift start: A Shift") => new DutyStaffingPlanInput
 			{
 				UtcNow = Monday0700.AddMinutes(10), Config = Config(), StartStaffing = OnShift, EndStaffing = OffDuty, Windows = new[] { window }, Rows = new[] { pending },
 				Members = new Dictionary<string, DutyStaffingMember>
 				{
 					["crew"] = new DutyStaffingMember { UserId = "crew", IsActive = true, StaffingRowId = 77, Staffing = OnShift, StaffingMeaning = (int)StaffingBaseTypes.OnShift,
-						StaffingOnUtc = staffingOn }
+						StaffingOnUtc = staffingOn, StaffingNote = note }
 				}
 			};
 
@@ -587,6 +587,14 @@ namespace Resgrid.Tests.Shifts
 			var own = ShiftDutyStaffingPlanner.Plan(Input(Monday0700.AddHours(-1))).Single();
 			own.Outcome.Should().Be(ShiftDutyStaffingOutcomes.AlreadyAtTarget);
 			own.LinkedStaffingRowId.Should().BeNull();
+
+			// The same staffing at the same moment set by a person (no automation note, or an end's note) is theirs: never adopted.
+			foreach (var note in new[] { null, "", "Back from training", "Shift end: A Shift" })
+			{
+				var manual = ShiftDutyStaffingPlanner.Plan(Input(Monday0700.AddSeconds(5), note)).Single();
+				manual.Outcome.Should().Be(ShiftDutyStaffingOutcomes.AlreadyAtTarget, "row 77 has note '{0}'", note);
+				manual.LinkedStaffingRowId.Should().BeNull();
+			}
 		}
 
 		[Test]
@@ -604,7 +612,7 @@ namespace Resgrid.Tests.Shifts
 				Members = new Dictionary<string, DutyStaffingMember>
 				{
 					["crew"] = new DutyStaffingMember { UserId = "crew", IsActive = true, StaffingRowId = 88, Staffing = OffDuty, StaffingMeaning = (int)StaffingBaseTypes.OffDuty,
-						StaffingOnUtc = end.AddSeconds(5) }
+						StaffingOnUtc = end.AddSeconds(5), StaffingNote = "Shift end: #1" }
 				}
 			};
 
@@ -612,6 +620,13 @@ namespace Resgrid.Tests.Shifts
 			linked.Kind.Should().Be(DutyStaffingActionKinds.End);
 			linked.Outcome.Should().Be(ShiftDutyStaffingOutcomes.Applied);
 			linked.LinkedStaffingRowId.Should().Be(88);
+
+			// A supervisor set (protected) Off Duty after the claim: their row is never recorded as the automation's.
+			input.Members["crew"].StaffingNote = "Sick";
+			var supervisor = ShiftDutyStaffingPlanner.Plan(input).Single();
+			supervisor.Outcome.Should().Be(ShiftDutyStaffingOutcomes.AlreadyAtTarget);
+			supervisor.LinkedStaffingRowId.Should().BeNull();
+			input.Members["crew"].StaffingNote = "Shift end: #1";
 
 			// An end nobody claimed yet: the member set Off Duty themselves.
 			row.EndOutcome = null;

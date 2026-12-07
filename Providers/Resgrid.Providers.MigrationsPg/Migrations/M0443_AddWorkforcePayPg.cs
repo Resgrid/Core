@@ -384,6 +384,12 @@ namespace Resgrid.Providers.MigrationsPg.Migrations
 				Delete.Table("workforcepaycalendars");
 			if (Schema.Table("workforcepaycodes").Exists())
 				Delete.Table("workforcepaycodes");
+			// The flags' overrides, usage, targeting rules and prerequisite edges (either side) reference them: they go first (as M0442/M0444).
+			const string flags = "(SELECT featureflagid FROM featureflags WHERE flagkey IN ('Workforce.Timecards', 'Workforce.TimeClock', 'Workforce.Accruals', 'Workforce.PayrollExport'))";
+			Execute.Sql("DELETE FROM featureflagoverrides WHERE featureflagid IN " + flags + ";");
+			Execute.Sql("DELETE FROM featureflagusages WHERE featureflagid IN " + flags + ";");
+			Execute.Sql("DELETE FROM featureflagtargetingrules WHERE featureflagid IN " + flags + ";");
+			Execute.Sql("DELETE FROM featureflagprerequisites WHERE featureflagid IN " + flags + " OR requiredfeatureflagid IN " + flags + ";");
 			Execute.Sql("DELETE FROM featureflags WHERE flagkey IN ('Workforce.Timecards', 'Workforce.TimeClock', 'Workforce.Accruals', 'Workforce.PayrollExport');");
 		}
 	}

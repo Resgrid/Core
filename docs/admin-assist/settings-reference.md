@@ -481,6 +481,41 @@ Manage Trade Ledger. Allows seeing every member's shift trade balances on the de
 
 Default: No permission row: department and group admins, locked to their own group. Source: PermissionTypes.ManageShiftTradeLedger.
 
+<a id="permission-managerotations"></a>
+## Manage Rotations
+
+Manage Rotations. Allows building rotation patterns, binding a shift to one crew of a pattern and applying it (adding the shift's future days and, when chosen, removing future days the pattern no longer works unless someone signed up), recording day exceptions, setting relief (Kelly day) rules and a shift's positions, and setting which role can fill another role's seat. Past shift days are never rewritten. Pattern, rotation, exception, relief, position and coverage changes are audited. With the group lock a holder manages only shifts that include their own group, and not patterns or role coverage. Members always see crews, rotations and a day's seats. With no saved rule only department admins may. Part of Shifts (free).
+
+Default: No permission row: department admins only. Source: PermissionTypes.ManageRotations.
+
+<a id="permission-managelaborrules"></a>
+## Manage Labor Rules
+
+Manage Labor Rules. Allows adding, changing, activating and retiring labor and rest rule sets (the free safety packs: NWCG work/rest, EU working time, UK working time, Canada federal, fatigue basics, or a custom set), choosing which labor classes each set applies to, and recording or withdrawing a member's working-time opt-out. Activation shows how many members would have a finding in the next 28 days. Rule set changes and opt-outs are audited. Rules are checked at sign-up, assignment, trades and vacancy offers. With no saved rule only department admins may. Part of Shifts (free).
+
+Default: No permission row: department admins only. Source: PermissionTypes.ManageLaborRules.
+
+<a id="permission-overridelaborrules"></a>
+## Override Labor Rules
+
+Override Labor Rules. Allows going ahead with a sign-up, assignment, trade or vacancy fill that a Block labor rule refuses (for example more than 16 hours on, or too little rest), giving a reason. Each override is recorded with the rule, the measure and the reason, audited and raises the Labor rule overridden workflow trigger; the reason is protected under Advanced Data Protection. Rules that only need a reason (RequireReason) do not need this permission. With the group lock a holder overrides only for members of their own group. With no saved rule only department admins may. Part of Shifts (free).
+
+Default: No permission row: department admins only. Source: PermissionTypes.OverrideLaborRules.
+
+<a id="permission-managevacancies"></a>
+## Manage Vacancies
+
+Manage Vacancies. Allows opening vacancies by hand, cancelling them and filling them by hand (with a reason code), starting and stopping callback campaigns (offers go out in waves by push, and by SMS, voice or email when the delivery policy allows; the first valid accept fills the seat), and changing the delivery policy (channels, waves, quiet hours, SMS and voice caps, automatic vacancies). Every offer, answer and fill is written to the department's hash-chained offer log, which cannot be edited. Starting, stopping, manual fills, cancellations and policy changes are audited. With the group lock a holder works only vacancies of their own group. With no saved rule department admins may, and group admins for their own group. Part of Shifts (free; SMS and voice are metered).
+
+Default: No permission row: department admins, and group admins for their own group's vacancies. Source: PermissionTypes.ManageVacancies.
+
+<a id="permission-startrecall"></a>
+## Start Recall
+
+Start Recall. Allows starting and closing an emergency recall, which reaches off-duty members (optionally of one group and with chosen roles) by critical push, and by SMS or voice when the delivery policy allows, and collects a headcount: coming with an ETA, or can't. An emergency recall ignores quiet hours and the per-campaign caps; its SMS and voice still count toward the month. Also allows starting a deployment availability poll, which asks who can go on a deployment and honours quiet hours and caps. Recalls are audited and raise the Recall started and Recall closed workflow triggers. With no saved rule only department admins may. Part of Shifts (free; SMS and voice are metered).
+
+Default: No permission row: department admins only. Source: PermissionTypes.StartRecall.
+
 <a id="setting-contentsetsettings"></a>
 ## Set update time
 
@@ -3191,6 +3226,170 @@ Time off Members ask for time off against their shifts, supervisors or the depar
 ## Trade ledger
 
 Trade ledger Every completed shift trade is recorded: who worked for whom, when and for how many hours, and what is still owed between each pair of members after pay-backs and forgiveness. The ledger is informational (FLSA 7(p)(3) does not require payback) and a trade never changes timecard hours; the department may set a repayment window and see overdue balances. Open Shifts, then Trade Ledger. Every member sees their own ledger and may forgive hours owed to them. Trade Rules (department admins) set when a trade needs an approver, how many open requests and owed hours a member may have, how far ahead a trade must be asked for and the repayment window. The Security page's Manage trade ledger permission lets chosen roles see every member's balances, record adjustments and forgive on a member's behalf.
+
+<a id="setting-shiftrosterpolicy"></a>
+## Roster Settings
+
+Roster Settings. Chooses who counts as on duty and what shift day views check: whether static (unit) shift crews count as on duty, how certification gaps for the roles members fill are shown, and whether overlapping assignments are flagged. Applies to every shift in the department.
+
+Default: missing = static crews on, certification checks warn, overlap checks on. Source: DepartmentSettingTypes.ShiftRosterPolicy.
+
+<a id="field-shiftrosterpolicy-staticcrewsonduty"></a>
+## Roster Settings / Count static crews as on duty
+
+Roster Settings / Count static crews as on duty. On (default): members on a static unit shift count as on duty for shift-based dispatch, nearest unit and on-duty lists. Off: static crews show on their own pages only. Shift-driven staffing follows shift days either way.
+
+Default: true. Source: ShiftRosterPolicy.StaticCrewsOnDuty.
+
+<a id="field-shiftrosterpolicy-qualificationmode"></a>
+## Roster Settings / Certification checks
+
+Roster Settings / Certification checks. Warn (default) flags a member on a shift day who lacks or let lapse a certification required for a role they fill. Off skips the check. Block also keeps such a member out of every shift position seat they would fill.
+
+Default: 0 (Warn). Source: ShiftRosterPolicy.QualificationMode.
+
+<a id="field-shiftrosterpolicy-hideconflicts"></a>
+## Roster Settings / Do not check for overlapping assignments
+
+Roster Settings / Do not check for overlapping assignments. Off (default): shift day views warn when a member is also on another shift, a static crew, a deployment, a calendar item or a class at the same time. On: no overlap warnings.
+
+Default: false. Source: ShiftRosterPolicy.HideConflicts.
+
+<a id="setting-vacancydeliverypolicy"></a>
+## Callback Delivery
+
+Callback Delivery. How callbacks (open shift offers) and recalls reach members. Push and in-app go first and are always used; SMS and voice go only when allowed here and chosen on the callback or recall, and are metered (counted against the per-callback and monthly limits, billed at the existing message rates). Waves offer the seat to a set number of eligible members at a time; the first valid accept fills it. Quiet hours hold SMS and voice for callbacks and deployment polls; an emergency recall ignores quiet hours and the per-callback limits, and its SMS and voice still count toward the month. The policy also chooses which vacancies open by themselves (approved time off, coverage gaps, deployed members' home seats) and when an unfilled vacancy raises an alert. Changes are audited (VacancyDeliveryPolicyChanged). Part of Shifts (free).
+
+Default: missing = push only, SMS and voice off, 10 members per wave every 15 minutes, offers open 60 minutes, quiet hours 22:00-07:00, caps 50/20 per callback and 500/200 per month, open from time off and backfill deployments on, coverage gaps off, unfilled alert 12 hours. Source: DepartmentSettingTypes.VacancyDeliveryPolicy.
+
+<a id="field-vacancydeliverypolicy-defaultchannels"></a>
+## Callback Delivery / Default channels
+
+Callback Delivery / Default channels. Channels a new callback starts with. Push always goes; SMS and voice only when allowed. Push (default) always goes. Email, SMS and voice may be added; SMS and voice are dropped unless Allow SMS / Allow voice calls are on. Whoever starts a callback can change the channels for that callback.
+
+Default: 1 (Push). Source: VacancyDeliveryPolicy.DefaultChannels.
+
+<a id="field-vacancydeliverypolicy-allowsms"></a>
+## Callback Delivery / Allow SMS
+
+Callback Delivery / Allow SMS. Lets callbacks and recalls text members with a verified mobile number. SMS is metered. Off (default): no callback or recall sends SMS. On: SMS may be chosen on a callback or recall. Only verified mobile numbers that have not replied STOP are texted; members can answer by replying (for example Y or N). Each SMS counts toward the per-callback and monthly limits.
+
+Default: false. Source: VacancyDeliveryPolicy.AllowSms.
+
+<a id="field-vacancydeliverypolicy-allowvoice"></a>
+## Callback Delivery / Allow voice calls
+
+Callback Delivery / Allow voice calls. Lets callbacks and recalls phone members, who answer by pressing a key. Voice is metered. Off (default): no callback or recall places voice calls. On: voice may be chosen on a callback or recall; the call reads the offer or recall in the member's language and takes a key press as the answer. Each call counts toward the per-callback and monthly limits.
+
+Default: false. Source: VacancyDeliveryPolicy.AllowVoice.
+
+<a id="field-vacancydeliverypolicy-wavesize"></a>
+## Callback Delivery / Members per wave
+
+Callback Delivery / Members per wave. How many eligible members each wave offers the seat to. 0 offers everyone eligible at once. Default 10, up to 500. Members are taken in list order (qualified, rested, not on leave or already rostered). 0 offers everyone eligible in the first wave.
+
+Default: 10. Source: VacancyDeliveryPolicy.WaveSize.
+
+<a id="field-vacancydeliverypolicy-waveminutes"></a>
+## Callback Delivery / Minutes between waves
+
+Callback Delivery / Minutes between waves. How long to wait before the next wave goes out while the seat is still open. Default 15, from 1 to 1440 minutes. The next wave goes out on this schedule until the seat is filled, the list runs out, a limit is reached or the callback is stopped.
+
+Default: 15. Source: VacancyDeliveryPolicy.WaveMinutes.
+
+<a id="field-vacancydeliverypolicy-offerminutes"></a>
+## Callback Delivery / Offer open for (minutes)
+
+Callback Delivery / Offer open for (minutes). How long a member has to answer an offer before it is marked no answer. Default 60, from 5 minutes to 7 days. An answer after this time is not taken; the offer is recorded as no answer in the offer log.
+
+Default: 60. Source: VacancyDeliveryPolicy.OfferMinutes.
+
+<a id="field-vacancydeliverypolicy-quiethoursenabled"></a>
+## Callback Delivery / Quiet hours
+
+Callback Delivery / Quiet hours. On: SMS and voice for callbacks and deployment polls wait until quiet hours end. Push still goes. Emergency recalls ignore quiet hours. On (default): during quiet hours (department time) a callback wave or deployment poll still sends push and in-app, and holds SMS and voice until the quiet hours end. An emergency recall ignores quiet hours.
+
+Default: true. Source: VacancyDeliveryPolicy.QuietHoursEnabled.
+
+<a id="field-vacancydeliverypolicy-quietstartminute"></a>
+## Callback Delivery / Quiet hours start
+
+Callback Delivery / Quiet hours start. Department-local time quiet hours start. Default 22:00, stored as minutes after midnight (1320) in the department's time zone. A start later than the end spans midnight.
+
+Default: 1320 (22:00). Source: VacancyDeliveryPolicy.QuietStartMinute.
+
+<a id="field-vacancydeliverypolicy-quietendminute"></a>
+## Callback Delivery / Quiet hours end
+
+Callback Delivery / Quiet hours end. Department-local time quiet hours end. Default 07:00, stored as minutes after midnight (420) in the department's time zone. Equal start and end means no quiet hours.
+
+Default: 420 (07:00). Source: VacancyDeliveryPolicy.QuietEndMinute.
+
+<a id="field-vacancydeliverypolicy-campaignsmscap"></a>
+## Callback Delivery / SMS per callback
+
+Callback Delivery / SMS per callback. Most SMS one callback may send. 0: no limit per callback. Default 50. When a callback reaches it, later waves go by push and email only. The starter sees the estimate before starting and may set a lower limit on the callback. Emergency recalls ignore this limit.
+
+Default: 50. Source: VacancyDeliveryPolicy.CampaignSmsCap.
+
+<a id="field-vacancydeliverypolicy-campaignvoicecap"></a>
+## Callback Delivery / Voice calls per callback
+
+Callback Delivery / Voice calls per callback. Most voice calls one callback may place. 0: no limit per callback. Default 20. When a callback reaches it, later waves place no more voice calls. Emergency recalls ignore this limit.
+
+Default: 20. Source: VacancyDeliveryPolicy.CampaignVoiceCap.
+
+<a id="field-vacancydeliverypolicy-monthlysmscap"></a>
+## Callback Delivery / SMS per month
+
+Callback Delivery / SMS per month. Most SMS callbacks and recalls together may send in a month. 0: no monthly limit. Emergency recalls count but are never stopped. Default 500, counted from the start of the department's calendar month. When reached, callbacks and deployment polls send no more SMS that month; an emergency recall still sends and its SMS count toward the total.
+
+Default: 500. Source: VacancyDeliveryPolicy.MonthlySmsCap.
+
+<a id="field-vacancydeliverypolicy-monthlyvoicecap"></a>
+## Callback Delivery / Voice calls per month
+
+Callback Delivery / Voice calls per month. Most voice calls callbacks and recalls together may place in a month. 0: no monthly limit. Emergency recalls count but are never stopped. Default 200, counted from the start of the department's calendar month. When reached, callbacks and deployment polls place no more voice calls that month; an emergency recall still calls and its calls count toward the total.
+
+Default: 200. Source: VacancyDeliveryPolicy.MonthlyVoiceCap.
+
+<a id="field-vacancydeliverypolicy-openfromtimeoff"></a>
+## Callback Delivery / Open vacancies from approved time off
+
+Callback Delivery / Open vacancies from approved time off. Opens a vacancy when time off for a rostered member is approved, and cancels it if the time off is cancelled. On (default): approving time off for a member on a shift day opens a vacancy for their seat (one per shift day, never twice); cancelling the time off cancels it if still open. Off: vacancies are opened by hand.
+
+Default: true. Source: VacancyDeliveryPolicy.OpenFromTimeOff.
+
+<a id="field-vacancydeliverypolicy-openfromanalyzer"></a>
+## Callback Delivery / Open vacancies from coverage gaps
+
+Callback Delivery / Open vacancies from coverage gaps. Opens a vacancy for each new shortfall the hourly coverage look-ahead finds. Off (default). On: each new understaffed position or role need the coverage look-ahead finds opens one vacancy (never twice for the same gap). Needs the Shifts coverage look-ahead.
+
+Default: false. Source: VacancyDeliveryPolicy.OpenFromAnalyzer.
+
+<a id="field-vacancydeliverypolicy-backfilldeployments"></a>
+## Callback Delivery / Backfill deployed members
+
+Callback Delivery / Backfill deployed members. Takes deployed members off their home rosters while deployed and opens their home seats as vacancies. On (default): a member sent on a deployment is held off their home shift days through a deployment leave period, and each home shift day they would have worked opens a vacancy. On return the hold ends and open backfill vacancies are cancelled.
+
+Default: true. Source: VacancyDeliveryPolicy.BackfillDeployments.
+
+<a id="field-vacancydeliverypolicy-unfilledalerthours"></a>
+## Callback Delivery / Unfilled alert (hours before start)
+
+Callback Delivery / Unfilled alert (hours before start). An open vacancy this many hours before its start raises the Vacancy unfilled trigger and notifies schedulers. 0: at start. Default 12, up to 336 hours. Raised once per vacancy. The Admin Assist check for unfilled vacancies uses the same lead.
+
+Default: 12. Source: VacancyDeliveryPolicy.UnfilledAlertHours.
+
+<a id="shift-roster-settings"></a>
+## Roster settings
+
+Roster settings One roster decides who is on duty for dispatch, nearest unit, on-duty lists and staffing automation: shift days with leave, removed members and trades applied. Static crews count for dispatch too, unless the department turns that off. Shift times are a start and a length, so 24, 48 and 72-hour tours and clock changes come out right. Open Shifts, then Roster Settings (department admins). Choose whether static crews count as on duty, how certification gaps show and whether overlapping assignments are flagged. Shift day pages then show the warnings to supervisors and to the member.
+
+<a id="shift-rotations"></a>
+## Rotations and positions
+
+Rotations and positions. Generates shift days from a rotation pattern (24/48, Kelly days, Pitman, DuPont and others) so each shift follows one crew without entering days by hand, gives members relief days every Nth tour, and seats the on-duty roster in each shift day's positions, with acting-up through the role coverage hierarchy. Open Shifts, then Rotations. Start a pattern from a preset, then open each shift's rotation, choose its crew and anchor date, preview and apply. Add relief rules and positions on the shift, and set which role can fill another under Role coverage.
 
 <a id="on-shift-hours-report"></a>
 ## On-Shift Hours report

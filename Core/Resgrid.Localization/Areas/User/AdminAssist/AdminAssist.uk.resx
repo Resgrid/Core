@@ -11042,4 +11042,292 @@
     <value>Увімкніть Облік часу та оплату в Workforce Pro, відкрийте Облік часу та оплата, Налаштування й виберіть шаблон швидкого старту, щоб створити коди оплати, календар виплат і набір правил. Задайте набір правил і ставку кожного учасника на вкладці Учасники, сформуйте табелі періоду на Дошці й додайте профіль експорту, що відповідає формату імпорту вашого постачальника розрахунку зарплати.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
+    <value>Налаштування графіка змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftRosterPolicy" xml:space="preserve">
+    <value>Визначає, хто вважається на чергуванні та що перевіряють перегляди днів змін: чи вважаються екіпажі постійних змін (техніки) на чергуванні, як показуються відсутні сертифікати для ролей учасників і чи позначаються накладання призначень. Діє для всіх змін підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Налаштування графіка змін / Вважати постійні екіпажі на чергуванні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Увімкнено (за замовчуванням): члени постійної зміни підрозділу вважаються на чергуванні для диспетчеризації за змінами, найближчого підрозділу та списків чергових. Вимкнено: постійні екіпажі показано лише на їхніх власних сторінках. Автоматична готовність за змінами в будь-якому разі йде за днями змін.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Налаштування графіка змін / Перевірка сертифікатів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Попереджати (типово) позначає учасника в день зміни, якому бракує або в якого сплив сертифікат, потрібний для ролі, яку він виконує. Вимкнено пропускає перевірку. Блокувати також не допускає такого учасника на жодну посаду зміни, яку він мав би зайняти.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Налаштування графіка змін / Не перевіряти накладання призначень</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Вимкнено (за замовчуванням): перегляди днів змін попереджають, коли учасник одночасно на іншій зміні, у постійному екіпажі, залучений, у події календаря або на занятті. Увімкнено: без попереджень про накладання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-roster-settings" xml:space="preserve">
+    <value>Налаштування графіка змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-roster-settings" xml:space="preserve">
+    <value>Один графік визначає, хто на чергуванні для диспетчеризації, найближчого підрозділу, списків чергових і автоматичної готовності: дні змін із застосованими відпустками, вилученими членами та обмінами. Постійні екіпажі також враховуються для диспетчеризації, якщо підрозділ цього не вимкне. Час зміни — це початок і тривалість, тому чергування на 24, 48 і 72 години та переведення годинника обчислюються правильно.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-roster-settings" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Налаштування графіка змін (адміністратори підрозділу). Оберіть, чи вважати постійні екіпажі на чергуванні, як показувати відсутні сертифікати і чи позначати накладання призначень. Сторінки днів змін тоді показують попередження керівникам і учаснику.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-certification-gaps" xml:space="preserve">
+    <value>Учасникам у найближчі дні змін бракує потрібного сертифіката</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-certification-gaps" xml:space="preserve">
+    <value>Протягом наступних семи днів учасники стоять у днях змін на ролях, потрібного сертифіката для яких у них немає або його прострочено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-certification-gaps" xml:space="preserve">
+    <value>Відкрийте позначені дні змін у календарі змін і замініть учасника або оновіть його сертифікат.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-roster-conflicts" xml:space="preserve">
+    <value>Учасники в найближчі дні змін мають накладання призначень</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-roster-conflicts" xml:space="preserve">
+    <value>Протягом наступних семи днів учасники стоять у днях змін, що накладаються на іншу зміну, постійний екіпаж, залучення, подію календаря або заняття.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-roster-conflicts" xml:space="preserve">
+    <value>Відкрийте позначені дні змін у календарі змін і усуньте кожне накладання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-rotations" xml:space="preserve">
+    <value>Ротації та посади</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
+    <value>Створює дні змін за шаблоном ротації (24/48, дні Келлі, Pitman, DuPont та інші), щоб кожна зміна відповідала одній черговій частині без ручного введення днів, надає учасникам день відпочинку кожне N-не чергування і розставляє черговий склад на посади кожного дня зміни з тимчасовим виконанням обов'язків за ієрархією ролей.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-rotations" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Ротації. Створіть шаблон із готового варіанта, потім відкрийте ротацію кожної зміни, виберіть чергову частину та опорну дату, перегляньте й застосуйте. Додайте правила відпочинку та посади до зміни і вкажіть у Заміщенні ролей, яка роль може заміщати іншу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
+    <value>Шаблон ротації, що використовується, залишає дні без чергової частини</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-pattern-gaps" xml:space="preserve">
+    <value>Шаблон, за яким працюють зміни, має дні циклу, коли не працює жодна чергова частина, тож на ці дні ніхто не запланований. Для шаблону робочих днів це очікувано, але не для цілодобового чергування.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-pattern-gaps" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Ротації, перевірте сітку циклу шаблону та призначте чергову частину кожному виділеному дню, якщо підрозділ чергує щодня.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-generation-behind" xml:space="preserve">
+    <value>Дні ротації не створюються наперед</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-generation-behind" xml:space="preserve">
+    <value>Для зміни з ротацією створено менше ніж 30 днів наперед. Зазвичай її дні подовжуються щоночі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-generation-behind" xml:space="preserve">
+    <value>Відкрийте ротацію зміни та застосуйте її знову; якщо вона знову відстане, попросіть адміністратора перевірити нічне завдання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageRotations" xml:space="preserve">
+    <value>Керування ротаціями та посадами</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageRotations" xml:space="preserve">
+    <value>Хто може створювати шаблони ротації, застосовувати ротацію зміни, записувати винятки днів і дні відпочинку, задавати посади зміни та заміщення ролей. Учасники завжди бачать чергові частини та посади дня. Без налаштування — лише адміністратори підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageLaborRules" xml:space="preserve">
+    <value>Керувати правилами робочого часу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.OverrideLaborRules" xml:space="preserve">
+    <value>Обходити правила робочого часу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageVacancies" xml:space="preserve">
+    <value>Керувати вакансіями та викликами</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.StartRecall" xml:space="preserve">
+    <value>Розпочати виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageLaborRules" xml:space="preserve">
+    <value>Хто може додавати, змінювати, активувати й виводити з дії набори правил роботи та відпочинку і реєструвати відмови членів від обмеження робочого часу. Без налаштування — лише адміністратори підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.OverrideLaborRules" xml:space="preserve">
+    <value>Хто може виконати запис, призначення, обмін або заповнення, які блокує правило, із зазначенням причини, що зберігається. Правилам, які вимагають лише причини, це не потрібно. Без налаштування — лише адміністратори підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageVacancies" xml:space="preserve">
+    <value>Хто може відкривати, скасовувати й заповнювати вакансії, запускати й зупиняти виклики та змінювати спосіб їх доставки. Із груповим обмеженням — лише вакансії власної групи. Без налаштування — адміністратори підрозділу та адміністратори груп для своєї групи.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.StartRecall" xml:space="preserve">
+    <value>Хто може розпочинати й закривати екстрений виклик або опитування доступності для відрядження. Виклики доходять до членів поза службою через критичне push-сповіщення, а якщо дозволено — через SMS або голосовий дзвінок. Без налаштування — лише адміністратори підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Доставка викликів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Як виклики доходять до членів: канали, хвилі, скільки триває пропозиція, тихі години, ліміти SMS і голосових дзвінків та які вакансії відкриваються самі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Канали за замовчуванням</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Канали, з якими починається новий виклик. Push надсилається завжди, SMS і голосові дзвінки — лише якщо дозволено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Дозволити SMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Дозволяє викликам надсилати SMS членам із підтвердженим мобільним номером. SMS обліковуються й оплачуються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Дозволити голосові дзвінки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Дозволяє викликам телефонувати членам, які відповідають натисканням клавіші. Голосові дзвінки обліковуються й оплачуються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>Членів у хвилі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>Скільком відповідним членам кожна хвиля пропонує місце. 0 — пропонує всім відповідним одразу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Хвилин між хвилями</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Скільки чекати перед наступною хвилею, поки місце ще вільне.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Пропозиція відкрита (хвилин)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Скільки часу член має на відповідь, перш ніж пропозицію буде позначено як без відповіді.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Тихі години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Увімкнено: SMS і дзвінки для викликів та опитувань щодо відряджень чекають кінця тихих годин. Push надсилається все одно. Екстрені виклики їх ігнорують.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Початок тихих годин</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Місцевий час підрозділу, коли починаються тихі години.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Кінець тихих годин</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Місцевий час підрозділу, коли закінчуються тихі години.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>SMS на виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>Найбільша кількість SMS на один виклик. 0: без ліміту на виклик.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Голосових дзвінків на виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Найбільша кількість голосових дзвінків на один виклик. 0: без ліміту на виклик.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>SMS на місяць</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>Найбільша кількість SMS, яку виклики та екстрені виклики разом можуть надіслати за місяць. 0: без місячного ліміту. Екстрені виклики враховуються, але ніколи не зупиняються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Голосових дзвінків на місяць</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Найбільша кількість голосових дзвінків, які виклики та екстрені виклики разом можуть здійснити за місяць. 0: без місячного ліміту. Екстрені виклики враховуються, але ніколи не зупиняються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Відкривати вакансії за схваленою відсутністю</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Відкриває вакансію, коли схвалено відсутність члена з графіка, і скасовує її, якщо відсутність скасовано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Відкривати вакансії за прогалинами в покритті</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Відкриває вакансію для кожної нової нестачі, яку знаходить щогодинний прогноз покриття.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Заміщати членів у відрядженні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Знімає членів у відрядженні з домашніх графіків на час відрядження і відкриває їхні місця як вакансії.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Сповіщення про незаповнення (годин до початку)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Вакансія, ще відкрита за стільки годин до початку, запускає тригер «Вакансію не заповнено» і сповіщає планувальників. 0: на початку.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -37,6 +37,9 @@ namespace Resgrid.Model.WorkforcePay
 		public TimeEntrySources Source { get; set; }
 		public bool Excluded { get; set; }
 		public bool SleepInterrupted { get; set; }
+		/// <summary>A line with no hours or units that carries a private amount (an amount-only adjustment), or whose amount could not be read:
+		/// it still gets a zero-hour pay line, so the amount is priced (or its unreadable amount flagged) instead of the line being dropped.</summary>
+		public bool AmountOnly { get; set; }
 
 		public static PayEngineEntry From(WorkforceTimeEntry entry, Func<DateTime, DateTime> toLocal) => new PayEngineEntry
 		{
@@ -91,6 +94,12 @@ namespace Resgrid.Model.WorkforcePay
 		public string CompBankId { get; set; }
 		/// <summary>Comp lines: hours credited per comp hour (the comp rule's multiplier) when the card was priced.</summary>
 		public decimal? CompMultiplier { get; set; }
+		/// <summary>Whether the line's hours were paid when the card was priced (its pay code's IsPaid then; comp lines always): the Business Ops
+		/// copy of a frozen card reads this, not the code as it is later. Null on lines priced before it was kept.</summary>
+		public bool? Paid { get; set; }
+		/// <summary><see cref="Resgrid.Model.Workforce.WorkHoursTypes"/> of the line when the card was priced (the code's costing pay code then). Null on
+		/// lines priced before it was kept.</summary>
+		public int? HoursType { get; set; }
 	}
 
 	/// <summary>A compliance or calculation finding on a timecard, with the rule that raised it.</summary>
@@ -172,7 +181,7 @@ namespace Resgrid.Model.WorkforcePay
 			var rules = (input.Rules ?? new List<PayRuleDefinition>()).Where(r => r != null && r.Enabled).ToList();
 			var codes = input.PayCodes ?? new Dictionary<string, PayEngineCode>(StringComparer.OrdinalIgnoreCase);
 			var overridden = input.OverriddenFindingKeys ?? new HashSet<string>(StringComparer.Ordinal);
-			var entries = (input.Entries ?? new List<PayEngineEntry>()).Where(e => e != null && !e.Excluded && (e.Hours > 0 || e.Units > 0))
+			var entries = (input.Entries ?? new List<PayEngineEntry>()).Where(e => e != null && !e.Excluded && (e.Hours > 0 || e.Units > 0 || e.AmountOnly))
 				.OrderBy(e => e.Start ?? e.WorkDate).ThenBy(e => e.WorkDate).ThenBy(e => e.Id, StringComparer.Ordinal).ToList();
 
 			PayEngineCode CodeOf(string id) => !string.IsNullOrWhiteSpace(id) && codes.TryGetValue(id, out var code) ? code : null;
@@ -215,6 +224,13 @@ namespace Resgrid.Model.WorkforcePay
 				{
 					Find(null, 0, "unknown_pay_code", entry.WorkDate, entry.Hours, 0, (int)PayRuleSeverities.Warn);
 					code = null;
+				}
+				if (entry.AmountOnly && entry.Hours <= 0 && !(entry.Units > 0))
+				{
+					// An amount with no hours (an amount-only adjustment): a zero-hour line carries it to pricing. It counts toward nothing.
+					if (InPeriod(entry.WorkDate))
+						result.Lines.Add(new PayLine { Date = entry.WorkDate, PayCodeId = code?.Id ?? input.RegularPayCodeId, Category = (int)(code?.Category ?? PayCodeCategories.Regular), Kind = (int)PayLineKinds.Coded, Hours = 0, EntryId = entry.Id, Source = (int)entry.Source });
+					continue;
 				}
 				if (code != null && code.Basis == PayCodeBases.FlatPerUnit)
 				{

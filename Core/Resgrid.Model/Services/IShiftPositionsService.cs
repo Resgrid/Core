@@ -1,0 +1,51 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Resgrid.Model.Rotations;
+
+namespace Resgrid.Model.Services
+{
+	/// <summary>
+	/// Shifts SM3 positions (free tier D28, shifts plan SM3: R09, R10, R22, VS16): seats on a shift, the role coverage hierarchy with acting,
+	/// and each shift day's seat fill with qualification in Warn or Block mode (SF-21). Gated by Shifts.Rotations; managing needs Manage
+	/// Rotations (147).
+	/// </summary>
+	public interface IShiftPositionsService
+	{
+		Task<List<ShiftPosition>> GetPositionsAsync(int departmentId, int shiftId);
+
+		Task<RotationOutcome<ShiftPosition>> SavePositionAsync(ShiftPosition position, string userId, CancellationToken cancellationToken = default);
+
+		Task<RotationOutcome<bool>> DeletePositionAsync(int departmentId, int shiftPositionId, string userId, CancellationToken cancellationToken = default);
+
+		Task<List<PersonnelRoleCoverage>> GetCoveragesAsync(int departmentId);
+
+		Task<RotationOutcome<PersonnelRoleCoverage>> SaveCoverageAsync(PersonnelRoleCoverage coverage, string userId, CancellationToken cancellationToken = default);
+
+		Task<RotationOutcome<bool>> DeleteCoverageAsync(int departmentId, int personnelRoleCoverageId, string userId, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Seats the day's on-duty roster in the shift's positions. <paramref name="atUtc"/> picks the time-of-day window (null: the day's
+		/// start). Null when the day is not found or rotations are off.
+		/// </summary>
+		Task<ShiftDayPositions> EvaluateDayAsync(int departmentId, int shiftDayId, DateTime? atUtc = null);
+	}
+
+	/// <summary>A shift day's seats and who fills them.</summary>
+	public sealed class ShiftDayPositions
+	{
+		public int ShiftId { get; set; }
+
+		public int ShiftDayId { get; set; }
+
+		public DateTime StartsOnUtc { get; set; }
+
+		public DateTime EndsOnUtc { get; set; }
+
+		public List<PositionFill> Positions { get; set; } = new List<PositionFill>();
+
+		/// <summary>Seats still empty on required, active positions.</summary>
+		public int RequiredShortfall { get; set; }
+	}
+}

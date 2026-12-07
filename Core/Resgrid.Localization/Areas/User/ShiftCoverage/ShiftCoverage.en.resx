@@ -1,0 +1,178 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Coverage look-ahead</value>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Coverage look-ahead</value>
+  </data>
+  <data name="TabLookAhead" xml:space="preserve">
+    <value>Look-ahead</value>
+  </data>
+  <data name="TabAlerts" xml:space="preserve">
+    <value>Open alerts</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Shortfalls on shifts that have not started: each group's required roles, required positions and minimum complements. Schedulers are told once about each new gap.</value>
+  </data>
+  <data name="AlertsIntro" xml:space="preserve">
+    <value>Gaps the hourly analyzer recorded on the coming days. An alert closes by itself once its need is filled.</value>
+  </data>
+  <data name="DaysLabel" xml:space="preserve">
+    <value>Days ahead</value>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>All groups</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="NoNeeds" xml:space="preserve">
+    <value>No shortfalls on the shifts ahead.</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>{0} short across {1} shift days.</value>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Col.Starts" xml:space="preserve">
+    <value>Starts</value>
+  </data>
+  <data name="Col.Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Col.Need" xml:space="preserve">
+    <value>Need</value>
+  </data>
+  <data name="Col.Required" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="Col.Filled" xml:space="preserve">
+    <value>Filled</value>
+  </data>
+  <data name="Col.Short" xml:space="preserve">
+    <value>Short</value>
+  </data>
+  <data name="Col.Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="Col.Alert" xml:space="preserve">
+    <value>Alert</value>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Col.FirstSeen" xml:space="preserve">
+    <value>First seen</value>
+  </data>
+  <data name="Col.LastSeen" xml:space="preserve">
+    <value>Last seen</value>
+  </data>
+  <data name="Col.Notified" xml:space="preserve">
+    <value>Notified</value>
+  </data>
+  <data name="AvailableHint" xml:space="preserve">
+    <value>Members who said they can work the whole shift and are not on it</value>
+  </data>
+  <data name="Kind.GroupRole" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Kind.Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Kind.Complement" xml:space="preserve">
+    <value>Minimum complement</value>
+  </data>
+  <data name="OpenDay" xml:space="preserve">
+    <value>Open day</value>
+  </data>
+  <data name="OpenSeats" xml:space="preserve">
+    <value>Seats</value>
+  </data>
+  <data name="AlertSince" xml:space="preserve">
+    <value>Since {0}</value>
+  </data>
+  <data name="NotNotified" xml:space="preserve">
+    <value>Not yet</value>
+  </data>
+  <data name="NoAlerts" xml:space="preserve">
+    <value>No open alerts.</value>
+  </data>
+  <data name="UnknownShift" xml:space="preserve">
+    <value>Shift #{0}</value>
+  </data>
+  <data name="UnknownGroup" xml:space="preserve">
+    <value>Group #{0}</value>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Role #{0}</value>
+  </data>
+  <data name="UnknownPosition" xml:space="preserve">
+    <value>Position #{0}</value>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>Whole shift</value>
+  </data>
+</root>

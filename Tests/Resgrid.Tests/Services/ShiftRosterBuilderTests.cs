@@ -110,9 +110,35 @@ namespace Resgrid.Tests.Services
 			var shift = MakeShift(new ShiftPerson { UserId = "alice", GroupId = CrisisTeam });
 			var removed = Signup(1, "alice", Day1);
 			removed.Denied = true;
+			removed.Kind = (int)ShiftSignupKinds.Removal;
 
 			ShiftRosterBuilder.Build(shift, Day1, new[] { removed }, null).Should().BeEmpty();
 			ShiftRosterBuilder.Build(shift, Day2, new[] { removed }, null).Should().ContainSingle(x => x.UserId == "alice");
+		}
+
+		[Test]
+		public void A_denied_request_in_another_group_leaves_the_standing_slot_alone()
+		{
+			// SF-05 / D20: denying an extra-group request used to take the member off their own shift (and off dispatch).
+			var shift = MakeShift(new ShiftPerson { UserId = "alice", GroupId = CrisisTeam });
+			var request = Signup(1, "alice", Day1, PeerTeam);
+			request.Denied = true;
+
+			ShiftRosterBuilder.Build(shift, Day1, new[] { request }, null)
+				.Should().ContainSingle(x => x.UserId == "alice" && x.DepartmentGroupId == CrisisTeam && x.IsOnDuty());
+		}
+
+		[Test]
+		public void A_removal_takes_the_member_off_only_the_removals_group()
+		{
+			var shift = MakeShift(new ShiftPerson { UserId = "alice", GroupId = CrisisTeam }, new ShiftPerson { UserId = "alice", GroupId = PeerTeam });
+			var removed = Signup(1, "alice", Day1, PeerTeam);
+			removed.Denied = true;
+			removed.Kind = (int)ShiftSignupKinds.Removal;
+
+			var roster = ShiftRosterBuilder.Build(shift, Day1, new[] { removed }, null);
+
+			roster.Should().ContainSingle(x => x.UserId == "alice").Which.DepartmentGroupId.Should().Be(CrisisTeam);
 		}
 
 		[Test]
@@ -209,6 +235,7 @@ namespace Resgrid.Tests.Services
 			var shift = MakeShift(new ShiftPerson { UserId = "alice", GroupId = CrisisTeam });
 			var slot = Signup(5, "alice", Day1);
 			slot.Denied = true;
+			slot.Kind = (int)ShiftSignupKinds.Removal;
 			var trade = new ShiftSignupTrade { SourceShiftSignupId = 5, SourceShiftSignup = slot, UserId = "bob" };
 
 			var roster = ShiftRosterBuilder.Build(shift, Day1, new[] { slot }, new[] { trade });

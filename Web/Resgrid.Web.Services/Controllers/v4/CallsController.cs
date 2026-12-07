@@ -1659,6 +1659,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			}
 
 			Call savedCall;
+			List<CallProtocol> storedProtocols = new List<CallProtocol>();
 			if (resuming)
 			{
 				savedCall = await _callsService.GetCallByIdAsync(receipt.EntityId.Value);
@@ -1671,9 +1672,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 					return SavedCallResult(result, receipt.EntityId.Value);
 				}
 
-				// Protocols and contact links too: the first save's cascade writes them after the dispatch rows (so the failure that left
-				// those out left these out as well), and the protected re-save below envelopes only the protocols the call carries.
-				savedCall = await _callsService.PopulateCallData(savedCall, true, false, false, true, true, true, true, false, true);
+				// Contact links too: the first save's cascade writes them after the dispatch rows, so the failure that left those out left
+				// these out as well. Not the protocols: the cascade rewrites every protocol row the call carries in full, so one a dispatcher
+				// removed since this read would come back active. They are read on their own, only the ones the call is still missing ride
+				// the saves below, and a stored row the first attempt left in plaintext is enveloped column by column.
+				savedCall = await _callsService.PopulateCallData(savedCall, true, false, false, true, true, true, false, false, true);
+				storedProtocols = await _callsService.GetCallProtocolsByCallIdAsync(savedCall.CallId) ?? new List<CallProtocol>();
+				savedCall.Protocols = new List<CallProtocol>();
 			}
 			else
 			{
@@ -1704,7 +1709,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				if (resuming && receipt.Has(InboundEmailPendingSteps.DispatchRecords))
 				{
 					var addedRecords = AddMissingDispatchRecords(savedCall, call);
-					var addedLinks = AddMissingContactsAndProtocols(savedCall, call);
+					var addedLinks = AddMissingContactsAndProtocols(savedCall, call, storedProtocols);
 					var addedReferences = await SetMissingCallReferencesAsync(savedCall, call);
 					if (addedRecords || addedLinks || addedReferences)
 						savedCall = await _callsService.SaveCallAsync(savedCall, cancellationToken);
@@ -1746,7 +1751,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 					return ProtectedWriteAfterSaveProblem(protectedWrite, savedCall.CallId, receiptSaved);
 				}
 				if (protectedWrite.IsProtected)
+				{
 					savedCall = await _callsService.SaveCallAsync(savedCall, cancellationToken);
+					if (storedProtocols.Count > 0)
+						await _callsService.ProtectStoredCallProtocolsAsync(savedCall.DepartmentId, storedProtocols, cancellationToken);
+				}
 
 				//OutboundEventProvider handler = new OutboundEventProvider.CallAddedTopicHandler();
 				//OutboundEventProvider..Handle(new CallAddedEvent() { DepartmentId = DepartmentId, Call = savedCall });
@@ -2231,6 +2240,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var receiptSaved = resuming;
 
 			Call savedCall;
+			List<CallProtocol> storedProtocols = new List<CallProtocol>();
 			if (resuming)
 			{
 				savedCall = await _callsService.GetCallByIdAsync(receipt.EntityId.Value);
@@ -2242,9 +2252,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 					return SavedArchivedCallResult(result, receipt.EntityId.Value);
 				}
 
-				// Protocols and contact links too: the first save's cascade writes them after the dispatch rows (so the failure that left
-				// those out left these out as well), and the protected re-save below envelopes only the protocols the call carries.
-				savedCall = await _callsService.PopulateCallData(savedCall, true, false, false, true, true, true, true, false, true);
+				// Contact links too: the first save's cascade writes them after the dispatch rows, so the failure that left those out left
+				// these out as well. Not the protocols: the cascade rewrites every protocol row the call carries in full, so one a dispatcher
+				// removed since this read would come back active. They are read on their own, only the ones the call is still missing ride
+				// the saves below, and a stored row the first attempt left in plaintext is enveloped column by column.
+				savedCall = await _callsService.PopulateCallData(savedCall, true, false, false, true, true, true, false, false, true);
+				storedProtocols = await _callsService.GetCallProtocolsByCallIdAsync(savedCall.CallId) ?? new List<CallProtocol>();
+				savedCall.Protocols = new List<CallProtocol>();
 			}
 			else
 			{
@@ -2275,7 +2289,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					// The protocols, contact links and linked-call reference are written after the dispatch rows, so the same failure left
 					// them out too.
 					var addedRecords = AddMissingDispatchRecords(savedCall, call);
-					var addedLinks = AddMissingContactsAndProtocols(savedCall, call);
+					var addedLinks = AddMissingContactsAndProtocols(savedCall, call, storedProtocols);
 					var addedReferences = await SetMissingCallReferencesAsync(savedCall, call);
 					if (addedRecords || addedLinks || addedReferences)
 						savedCall = await _callsService.SaveCallAsync(savedCall, cancellationToken);
@@ -2295,7 +2309,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 					return ProtectedWriteAfterSaveProblem(protectedWrite, savedCall.CallId, receiptSaved);
 				}
 				if (protectedWrite.IsProtected)
+				{
 					savedCall = await _callsService.SaveCallAsync(savedCall, cancellationToken);
+					if (storedProtocols.Count > 0)
+						await _callsService.ProtectStoredCallProtocolsAsync(savedCall.DepartmentId, storedProtocols, cancellationToken);
+				}
 
 				// Call Added still goes out, as on the web form. Checked off BEFORE it is sent: once it has gone, no retry may send it
 				// again, and a step already recorded cannot be. A saved receipt that cannot record it (the store failing) gives the claim
@@ -2390,14 +2408,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 		}
 
 		/// <summary>
-		/// Adds to <paramref name="saved"/> (its contacts and protocols loaded) the contact links and protocols of
-		/// <paramref name="requested"/> it does not have yet: the save's cascade writes them after the dispatch rows, so a failure that
-		/// left dispatch rows out left these out too. Contacts match by contact and kind, protocols by protocol (a removed one counts as
-		/// there, so a dispatcher's removal stands); the requested primary contact is added only when the call has no primary yet. The new
-		/// rows are unsaved, so saving the call inserts them, and that save's
-		/// protected write covers the protocols. True when any was added.
+		/// Adds to <paramref name="saved"/> (its contacts loaded) the contact links and protocols of <paramref name="requested"/> it does
+		/// not have yet: the save's cascade writes them after the dispatch rows, so a failure that left dispatch rows out left these out
+		/// too. Contacts match by contact and kind, protocols by protocol against <paramref name="storedProtocols"/> (a removed one counts as
+		/// there, so a dispatcher's removal stands); the requested primary contact is added only when the call has no primary yet. Only
+		/// the new protocol rows go on the call, never the stored ones, so the save's cascade inserts them and rewrites nothing a dispatcher
+		/// changed since; that save's protected write covers them. True when any was added.
 		/// </summary>
-		internal static bool AddMissingContactsAndProtocols(Call saved, Call requested)
+		internal static bool AddMissingContactsAndProtocols(Call saved, Call requested, IEnumerable<CallProtocol> storedProtocols)
 		{
 			var added = false;
 
@@ -2417,9 +2435,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 			}
 
 			saved.Protocols ??= new List<CallProtocol>();
+			var stored = (storedProtocols ?? Enumerable.Empty<CallProtocol>()).Where(x => x != null).ToList();
 			foreach (var protocol in requested.Protocols ?? Enumerable.Empty<CallProtocol>())
 			{
-				if (!saved.Protocols.Any(x => x.DispatchProtocolId == protocol.DispatchProtocolId))
+				if (!stored.Any(x => x.DispatchProtocolId == protocol.DispatchProtocolId) &&
+					!saved.Protocols.Any(x => x.DispatchProtocolId == protocol.DispatchProtocolId))
 				{
 					saved.Protocols.Add(protocol);
 					added = true;

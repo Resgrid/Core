@@ -11042,4 +11042,292 @@
     <value>Slå på Tid och lön i Workforce Pro, öppna sedan Tid och lön, Inställningar och välj en snabbstartsmall för att skapa lönearter, en lönekalender och en regeluppsättning. Ange varje medlems regeluppsättning och lönesats på fliken Medlemmar, bygg periodens tidrapporter på Översikten och lägg till en exportprofil som matchar er lönetjänsts importformat.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
+    <value>Inställningar för passlistan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftRosterPolicy" xml:space="preserve">
+    <value>Bestämmer vem som räknas som i tjänst och vad vyerna för passdagar kontrollerar: om besättningar på fasta (enhets-)pass räknas som i tjänst, hur saknade certifieringar för medlemmarnas roller visas och om överlappande uppdrag markeras. Gäller alla pass i organisationen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Inställningar för passlistan / Räkna fasta besättningar som i tjänst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>På (standard): medlemmar på ett fast enhetspass räknas som i tjänst för passbaserat larm, närmaste enhet och tjänstgöringslistor. Av: fasta besättningar visas bara på sina egna sidor. Passstyrd bemanning följer passdagarna i båda fallen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Inställningar för passlistan / Kontroll av certifieringar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Varna (standard) flaggar en medlem på en passdag som saknar eller har en utgången certifiering som krävs för en roll hen fyller. Av hoppar över kontrollen. Blockera håller dessutom en sådan medlem borta från varje passposition hen skulle fylla.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Inställningar för passlistan / Kontrollera inte överlappande uppdrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Av (standard): vyerna för passdagar varnar när en medlem samtidigt är på ett annat pass, en fast besättning, utlånad, på en kalenderpost eller på en kurs. På: inga överlappningsvarningar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-roster-settings" xml:space="preserve">
+    <value>Inställningar för passlistan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-roster-settings" xml:space="preserve">
+    <value>Ett schema avgör vem som är i tjänst för larm, närmaste enhet, tjänstgöringslistor och automatisk bemanning: passdagar med ledighet, borttagna medlemmar och byten tillämpade. Fasta besättningar räknas också för larm, om inte avdelningen stänger av det. Passtider är en start och en längd, så 24-, 48- och 72-timmarspass och tidsomställningar blir rätt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-roster-settings" xml:space="preserve">
+    <value>Öppna Pass och sedan Inställningar för passlistan (organisationsadministratörer). Välj om fasta besättningar räknas som i tjänst, hur saknade certifieringar visas och om överlappande uppdrag markeras. Sidorna för passdagar visar sedan varningarna för arbetsledare och för medlemmen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-certification-gaps" xml:space="preserve">
+    <value>Medlemmar på kommande passdagar saknar en krävd certifiering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-certification-gaps" xml:space="preserve">
+    <value>Under de kommande sju dagarna finns medlemmar på passdagar i roller vars krävda certifiering de saknar eller har låtit gå ut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-certification-gaps" xml:space="preserve">
+    <value>Öppna de markerade passdagarna i passkalendern och byt medlem eller uppdatera certifieringen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-roster-conflicts" xml:space="preserve">
+    <value>Medlemmar på kommande passdagar har överlappande uppdrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-roster-conflicts" xml:space="preserve">
+    <value>Under de kommande sju dagarna finns medlemmar på passdagar som överlappar ett annat pass, en fast besättning, en utlåning, en kalenderpost eller en kurs.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-roster-conflicts" xml:space="preserve">
+    <value>Öppna de markerade passdagarna i passkalendern och lös varje överlappning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-rotations" xml:space="preserve">
+    <value>Rotationer och positioner</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
+    <value>Skapar passdagar från ett rotationsmönster (24/48, Kelly-dagar, Pitman, DuPont med flera) så att varje pass följer ett skiftlag utan att dagar matas in för hand, ger medlemmar en avlösningsdag var N:te pass och placerar de som är i tjänst i varje passdags positioner, med tillförordnande enligt rollhierarkin.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-rotations" xml:space="preserve">
+    <value>Öppna Pass och sedan Rotationer. Skapa ett mönster från en förinställning, öppna sedan varje pass rotation, välj skiftlag och startdatum, förhandsgranska och tillämpa. Lägg till avlösningsregler och positioner på passet och ange under Rolltäckning vilken roll som kan täcka en annan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
+    <value>Ett rotationsmönster som används lämnar dagar utan skiftlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-pattern-gaps" xml:space="preserve">
+    <value>Ett mönster som pass följer har cykeldagar då inget skiftlag arbetar, så ingen är schemalagd de dagarna. Det är väntat för ett vardagsmönster, inte för bemanning dygnet runt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-pattern-gaps" xml:space="preserve">
+    <value>Öppna Pass och sedan Rotationer, kontrollera mönstrets cykelrutnät och ge varje markerad dag ett skiftlag om organisationen bemannar alla dagar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-generation-behind" xml:space="preserve">
+    <value>Rotationsdagar genereras inte i förväg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-generation-behind" xml:space="preserve">
+    <value>Ett pass med rotation har färre än 30 dagar genererade framåt. Dess dagar förlängs normalt varje natt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-generation-behind" xml:space="preserve">
+    <value>Öppna passets rotation och tillämpa den igen; om den hamnar efter igen, be din administratör kontrollera nattjobbet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageRotations" xml:space="preserve">
+    <value>Hantera rotationer och positioner</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageRotations" xml:space="preserve">
+    <value>Vem som kan skapa rotationsmönster, tillämpa ett pass rotation, registrera dagundantag och avlösningsdagar, ange ett pass positioner och rolltäckning. Medlemmar ser alltid skiftlag och dagens positioner. Utan inställning endast organisationens administratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageLaborRules" xml:space="preserve">
+    <value>Hantera arbetstidsregler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.OverrideLaborRules" xml:space="preserve">
+    <value>Åsidosätt arbetstidsregler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageVacancies" xml:space="preserve">
+    <value>Hantera vakanser och inkallningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.StartRecall" xml:space="preserve">
+    <value>Starta inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageLaborRules" xml:space="preserve">
+    <value>Vem som får lägga till, ändra, aktivera och avveckla regeluppsättningar för arbete och vila och registrera medlemmars undantag från arbetstidsgränsen. Utan inställning endast avdelningsadministratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.OverrideLaborRules" xml:space="preserve">
+    <value>Vem som får genomföra en anmälan, tilldelning, ett byte eller en tillsättning som en blockerande regel nekar, med ett skäl som sparas. Regler som bara kräver ett skäl behöver det inte. Utan inställning endast avdelningsadministratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageVacancies" xml:space="preserve">
+    <value>Vem som får öppna, avbryta och tillsätta vakanser, starta och stoppa inkallningar och ändra hur de skickas. Med grupplås endast den egna gruppens vakanser. Utan inställning avdelningsadministratörer och gruppadministratörer för den egna gruppen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.StartRecall" xml:space="preserve">
+    <value>Vem som får starta och avsluta en akut inkallning eller en tillgänglighetsförfrågan för en utlåning. Inkallningar når medlemmar som inte är i tjänst via kritisk push, och via SMS eller röstsamtal när det är tillåtet. Utan inställning endast avdelningsadministratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Utskick av inkallningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Hur inkallningar når medlemmar: kanaler, vågor, hur länge ett erbjudande är öppet, tysta timmar, gränser för SMS och röstsamtal och vilka vakanser som öppnas av sig själva.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Standardkanaler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Kanaler som en ny inkallning börjar med. Push skickas alltid; SMS och röstsamtal bara när de är tillåtna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Tillåt SMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Låter inkallningar skicka SMS till medlemmar med verifierat mobilnummer. SMS räknas och debiteras.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Tillåt röstsamtal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Låter inkallningar ringa medlemmar, som svarar genom att trycka på en knapp. Röstsamtal räknas och debiteras.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>Medlemmar per våg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>Hur många behöriga medlemmar varje våg erbjuder platsen. 0 erbjuder den till alla behöriga på en gång.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Minuter mellan vågor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Hur länge det dröjer innan nästa våg skickas medan platsen fortfarande är öppen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Erbjudandet öppet i (minuter)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Hur länge en medlem har på sig att svara på ett erbjudande innan det markeras som obesvarat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Tysta timmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>På: SMS och röstsamtal för inkallningar och utlåningsförfrågningar väntar tills de tysta timmarna är slut. Push skickas ändå. Akuta inkallningar ignorerar dem.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Tysta timmar börjar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Avdelningens lokala tid då de tysta timmarna börjar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Tysta timmar slutar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Avdelningens lokala tid då de tysta timmarna slutar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>SMS per inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>Högst antal SMS per inkallning. 0: ingen gräns per inkallning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Röstsamtal per inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Högst antal röstsamtal per inkallning. 0: ingen gräns per inkallning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>SMS per månad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>Högst antal SMS som inkallningar och akuta inkallningar tillsammans får skicka per månad. 0: ingen månadsgräns. Akuta inkallningar räknas men stoppas aldrig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Röstsamtal per månad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Högst antal röstsamtal som inkallningar och akuta inkallningar tillsammans får ringa per månad. 0: ingen månadsgräns. Akuta inkallningar räknas men stoppas aldrig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Öppna vakanser vid godkänd ledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Öppnar en vakans när ledighet för en schemalagd medlem godkänns och avbryter den om ledigheten avbryts.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Öppna vakanser vid bemanningsluckor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Öppnar en vakans för varje ny brist som bemanningsprognosen varje timme hittar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Ersätt utlånade medlemmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Tar utlånade medlemmar från hemmaschemat under utlåningen och öppnar deras platser som vakanser.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Varning ej tillsatt (timmar före start)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>En vakans som fortfarande är öppen så många timmar före start utlöser ”Vakans ej tillsatt” och meddelar schemaläggarna. 0: vid start.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -662,6 +662,114 @@ namespace Resgrid.Model.Events
 					V("WorkDate", "datetime", "The date the shift was worked (department local)", SampleDay),
 					V("DueOn", "datetime", "The date the hours were due back by (department local)", SampleDay.AddDays(30)),
 					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			// Shifts SM3 rotations (F2): ids, counts and dates (shifts plan §12.2).
+			new ContentWorkflowFamily("rotation_event", typeof(RotationWorkflowEvent), "ActorUserId",
+				"DaysGenerated or PatternChanged",
+				Map((WorkflowTriggerEventType.RotationDaysGenerated, "DaysGenerated"), (WorkflowTriggerEventType.RotationPatternChanged, "PatternChanged")),
+				new[]
+				{
+					V("PatternId", "int", "Rotation pattern ID", 3),
+					V("PatternVersion", "int", "Pattern version", 2),
+					V("ShiftId", "int", "Shift ID of the crew that gained days (0 for a pattern change)", 12),
+					V("Crew", "string", "Crew label (A, B, C...)", "A"),
+					V("DaysGenerated", "int", "Shift days added", 14),
+					V("GeneratedThrough", "datetime", "Last date generated (department local)", SampleDay.AddDays(400)),
+					V("EffectiveFrom", "datetime", "First date the change applies to (department local)", SampleDay),
+					V("ActorUserId", "string", "Who made the change (empty for the daily worker)", Officer),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			// Shifts SM4 coverage look-ahead (F3): ids, counts and times (shifts plan §12.2).
+			new ContentWorkflowFamily("coverage_event", typeof(ShiftCoverageWorkflowEvent), null,
+				"Understaffed or Restored",
+				Map((WorkflowTriggerEventType.ShiftUnderstaffed, "Understaffed"), (WorkflowTriggerEventType.ShiftCoverageRestored, "Restored")),
+				new[]
+				{
+					V("AlertId", "int", "Coverage alert ID", 41),
+					V("ShiftId", "int", "Shift ID", 12),
+					V("ShiftDayId", "int", "Shift day ID", 9031),
+					V("Kind", "int", "What is short: 0 a group's required role, 1 a position, 2 a minimum complement", 1),
+					V("GroupId", "int", "Group (station) ID, when the need is a group's", 4),
+					V("PositionId", "int", "Shift position ID, when the need is a position", 7),
+					V("RoleId", "int", "Personnel role ID needed, when there is one", 3),
+					V("StartsOn", "datetime", "When the shift day starts (UTC)", SampleDay.AddDays(2)),
+					V("EndsOn", "datetime", "When the shift day ends (UTC)", SampleDay.AddDays(3)),
+					V("Required", "int", "Members required", 2),
+					V("Filled", "int", "Members on the roster for it", 1),
+					V("Shortfall", "int", "Members still needed", 1),
+					V("HoursAhead", "int", "Hours until the day starts", 48),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			// Shifts SM4 availability (F5): member, kind and window (shifts plan §12.2).
+			new ContentWorkflowFamily("availability_event", typeof(AvailabilityWorkflowEvent), "MemberUserId",
+				"Changed",
+				Map((WorkflowTriggerEventType.AvailabilityChanged, "Changed")),
+				new[]
+				{
+					V("AvailabilityId", "int", "Availability window ID", 88),
+					V("MemberUserId", "string", "The member", Member),
+					V("Kind", "int", "0 Available, 1 Unavailable, 2 Preferred, 3 Stand-by", 3),
+					V("StartsOn", "datetime", "Start (UTC) of a one-off window, or the first date a weekly one applies", SampleDay),
+					V("EndsOn", "datetime", "End (UTC) of a one-off window, or the last date a weekly one applies", SampleDay.AddHours(12)),
+					V("IsRecurring", "bool", "Whether the window repeats weekly", false),
+					V("ResponseMinutes", "int", "Stand-by response time in minutes", 15),
+					V("Action", "string", "Added, Changed or Removed", "Added"),
+					V("ChangedBy", "string", "Member, Supervisor, Integration or Converted", "Member"),
+					V("ActorUserId", "string", "Who made the change", Member),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			// Shifts SM4 labor rules (F6): ids, kind, severity and subject; never the override reason (shifts plan §12.2).
+			new ContentWorkflowFamily("labor_rule_event", typeof(LaborRuleWorkflowEvent), "MemberUserId",
+				"Overridden or SetActivated",
+				Map((WorkflowTriggerEventType.LaborRuleOverridden, "Overridden"), (WorkflowTriggerEventType.LaborRuleSetActivated, "SetActivated")),
+				new[]
+				{
+					V("RuleSetId", "int", "Labor rule set ID", 5),
+					V("RuleSetVersion", "int", "Rule set version", 2),
+					V("PackKey", "string", "Rule pack (NWCG-WorkRest, EU-WTD, UK-WTR, CA-Federal, Fatigue-Basics, Custom)", "NWCG-WorkRest"),
+					V("RuleKind", "string", "The rule kind overridden (empty for an activation)", "MaxContinuousHours"),
+					V("Severity", "string", "Block or RequireReason (empty for an activation)", "Block"),
+					V("AppliesAt", "string", "Where it happened: SignUp, Assign, Trade, Offer", "Assign"),
+					V("SubjectKind", "string", "What was being done (ShiftDay, Trade, Offer)", "ShiftDay"),
+					V("SubjectId", "string", "Its ID", "9031"),
+					V("MemberUserId", "string", "The member the rule protects (empty for an activation)", Member),
+					V("ImpactedMembers", "int", "Activation: members with a finding in the next 28 days", 0),
+					V("ActorUserId", "string", "Who did it", Officer),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			// Shifts SM5 open shifts and recall (F8): ids, cause, mode, wave and counts; never a reason or an answer's text (shifts plan §12.2).
+			new ContentWorkflowFamily("vacancy_event", typeof(VacancyWorkflowEvent), "FilledByUserId",
+				"VacancyCreated, OfferAccepted, VacancyFilled, VacancyUnfilled, RecallStarted or RecallClosed",
+				Map((WorkflowTriggerEventType.VacancyCreated, "VacancyCreated"), (WorkflowTriggerEventType.VacancyOfferAccepted, "OfferAccepted"),
+					(WorkflowTriggerEventType.VacancyFilled, "VacancyFilled"), (WorkflowTriggerEventType.VacancyUnfilled, "VacancyUnfilled"),
+					(WorkflowTriggerEventType.RecallStarted, "RecallStarted"), (WorkflowTriggerEventType.RecallClosed, "RecallClosed")),
+				new[]
+				{
+					V("VacancyId", "int", "Vacancy ID (empty for a recall)", 412),
+					V("CampaignId", "int", "Callback campaign ID, when one is running", 88),
+					V("RecallId", "int", "Recall ID (recalls only)", 0),
+					V("ShiftId", "int", "Shift ID", 12),
+					V("ShiftDayId", "int", "Shift day ID", 9031),
+					V("PositionId", "int", "Shift position ID", 7),
+					V("RoleId", "int", "Personnel role ID the seat needs", 3),
+					V("GroupId", "int", "Group (station) ID", 21),
+					V("StartsOn", "datetime", "Seat start (UTC)", SampleDay),
+					V("EndsOn", "datetime", "Seat end (UTC)", SampleDay),
+					V("VacancyCause", "string", "Absence, Understaffed, Deployment, Upstaff or Event (time off and sick calls both read Absence)", "Absence"),
+					V("Mode", "string", "FirstValidAccept or Ranked; for recalls Emergency or DeploymentPoll", "FirstValidAccept"),
+					V("Wave", "int", "Waves sent so far", 1),
+					V("OffersSent", "int", "Offers sent so far", 10),
+					V("FilledByUserId", "string", "The member who accepted or was placed", Member),
+					V("FilledVia", "string", "Offer, Manual or ForcedHire", "Offer"),
+					V("ComingCount", "int", "Recall: members coming", 0),
+					V("CantCount", "int", "Recall: members who can't", 0),
+					V("ActorUserId", "string", "Who did it (empty for the worker)", Officer),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
 				})
 		};
 

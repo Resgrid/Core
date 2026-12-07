@@ -40,6 +40,9 @@ namespace Resgrid.Model.Repositories
 		/// </summary>
 		Task<bool> ClaimStatusAsync(int approvalRequestId, int fromStatus, int toStatus, DateTime utcNow, CancellationToken cancellationToken = default);
 
+		/// <summary>An approved request the owning module applied later: AppliedOn set and ApplyError cleared, only while it is not yet applied.</summary>
+		Task<bool> MarkAppliedAsync(int departmentId, int approvalRequestId, DateTime utcNow, CancellationToken cancellationToken = default);
+
 		/// <summary>Worker 97: pending requests whose signature request is no longer open (completed, declined, expired, voided elsewhere).</summary>
 		Task<List<ApprovalRequest>> GetPendingWithClosedSignatureAsync(int take);
 	}

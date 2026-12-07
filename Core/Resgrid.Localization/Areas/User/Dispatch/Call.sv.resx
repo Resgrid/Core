@@ -1293,4 +1293,10 @@
   <data name="LinkedCallUnavailable" xml:space="preserve">
     <value>Ett länkat ärende är inte längre tillgängligt och har tagits bort från listan. Kontrollera de länkade ärendena och skicka igen.</value>
   </data>
+  <data name="ProtocolsWithheldReloadFailed" xml:space="preserve">
+    <value>Fliken protokoll kunde inte laddas om.</value>
+  </data>
+  <data name="ProtocolsReloadRetry" xml:space="preserve">
+    <value>Försök igen</value>
+  </data>
 </root>

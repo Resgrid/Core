@@ -334,6 +334,8 @@ namespace Resgrid.Model.Academy
 		public static bool TryParsePublishedVideos(string json, string siteBase, out Dictionary<string, string> videos)
 		{
 			videos = new Dictionary<string, string>(StringComparer.Ordinal);
+			// The body is decoded byte for byte, so a UTF-8 byte order mark arrives as a leading U+FEFF that the JSON reader refuses.
+			json = json?.TrimStart('﻿');
 			if (string.IsNullOrWhiteSpace(json))
 				return false;
 			Newtonsoft.Json.Linq.JObject document;

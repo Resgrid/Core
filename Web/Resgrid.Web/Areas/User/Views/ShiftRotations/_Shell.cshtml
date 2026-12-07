@@ -1,0 +1,73 @@
+@using Resgrid.Web.Areas.User.Models
+@using Resgrid.Web.Areas.User.Models.ShiftRotations
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> shiftsLocalizer
+@*
+    Heading, section strip, banners and styles of the rotation pages (Shifts SM3). ViewData["RotationsTitle"] the heading (the module name
+    when absent), ViewData["RotationsSubtitle"] optional, ViewData["RotationsSection"] the current section (Index, Coverage).
+*@
+@{
+    var shell = ViewData["ShiftRotationsShell"] as RotationsShellView ?? new RotationsShellView();
+    var moduleName = text["ModuleTitle"].Value;
+    var title = (string)ViewData["RotationsTitle"] ?? moduleName;
+    var subtitle = (string)ViewData["RotationsSubtitle"];
+    var section = (string)ViewData["RotationsSection"] ?? "Index";
+    var shiftsName = await departmentTerms.NameAsync(DepartmentTerms.Shifts, shiftsLocalizer["ShiftsHeader"].Value);
+    var tabs = new ModuleTabsView { Label = moduleName };
+    tabs.Tabs.Add(new ModuleTab(text["TabOverview"].Value, "fa-refresh", "ShiftRotations", "Index", section == "Index"));
+    if (shell.CanManageDepartment)
+    {
+        tabs.Tabs.Add(new ModuleTab(text["TabCoverage"].Value, "fa-sitemap", "ShiftRotations", "Coverage", section == "Coverage") { RouteValues = { ["id"] = string.Empty } });
+    }
+}
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<style>
+    .rotation-grid { border-collapse: collapse; font-family: monospace; }
+    .rotation-grid th, .rotation-grid td { border: 1px solid #e7eaec; padding: 2px 6px; text-align: center; min-width: 26px; }
+    .rotation-grid td.is-off { color: #c2c2c2; }
+    .rotation-grid td.is-work { background: #e8f5f1; font-weight: bold; }
+    .rotation-grid th.is-gap { background: #fbeaec; color: #ed5565; }
+    .rotation-grid-wrap { overflow-x: auto; max-width: 100%; }
+    .rotation-inline-form { display: inline-flex; gap: 4px; align-items: center; margin: 0; }
+    .rotation-seat-acting { background: #f8ac59; color: #fff; border-radius: 3px; padding: 1px 6px; font-size: 11px; }
+    .rotation-seat-warning { color: #f8ac59; }
+    .rotation-num { text-align: right; white-space: nowrap; }
+    .rotation-preview-days { margin: 0; padding-left: 18px; }
+</style>
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            <li><a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@shiftsName</a></li>
+            @if (title == moduleName)
+            {
+                <li class="active"><strong>@moduleName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="ShiftRotations" asp-action="Index" asp-route-area="User">@moduleName</a></li>
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <small class="text-muted">@subtitle</small>
+        }
+    </div>
+    <div class="col-sm-12 rgw-module-navigation">
+        @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(shell.Message))
+{
+    <div class="alert alert-success alert-dismissable m-t-sm" role="status" id="rotations-message">
+        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+        <i class="fa fa-check" aria-hidden="true"></i> @shell.Message
+    </div>
+}
+@if (!string.IsNullOrEmpty(shell.Error))
+{
+    <div class="alert alert-danger m-t-sm" role="alert" id="rotations-error"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @shell.Error</div>
+}

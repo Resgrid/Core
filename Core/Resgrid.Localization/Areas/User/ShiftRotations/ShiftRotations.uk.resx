@@ -1,0 +1,997 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Ротації</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Ротації</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOverview" xml:space="preserve">
+    <value>Огляд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabCoverage" xml:space="preserve">
+    <value>Заміщення ролей</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Зміни, що несуть службу, чергування, які відпрацьовує кожна зміна, та шаблони, що створюють їхні дні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewsHeader" xml:space="preserve">
+    <value>Зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCrews" xml:space="preserve">
+    <value>Жодне чергування ще не прив'язане до зміни.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDutyNow" xml:space="preserve">
+    <value>Зараз на службі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorksToday" xml:space="preserve">
+    <value>Працює сьогодні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffToday" xml:space="preserve">
+    <value>Вихідний сьогодні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationsHeader" xml:space="preserve">
+    <value>Чергування з ротацією</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationsHelp" xml:space="preserve">
+    <value>Кожне чергування йде за однією зміною шаблону. Його дні створюються наперед щоночі; минулі дні ніколи не перезаписуються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRotations" xml:space="preserve">
+    <value>Жодне чергування ще не має ротації.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Зупинено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Активна</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenRotation" xml:space="preserve">
+    <value>Ротація</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenPositions" xml:space="preserve">
+    <value>Посади</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpRotationLabel" xml:space="preserve">
+    <value>Налаштувати ротацію для</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpRotation" xml:space="preserve">
+    <value>Налаштувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternsHeader" xml:space="preserve">
+    <value>Шаблони</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPattern" xml:space="preserve">
+    <value>Новий шаблон</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPatterns" xml:space="preserve">
+    <value>Шаблонів ще немає. Почніть із готового пресету нижче.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternGapWarning" xml:space="preserve">
+    <value>У {0} дн. циклу жодна зміна не працює.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Редагувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Видалити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeletePattern" xml:space="preserve">
+    <value>Видалити цей шаблон?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetsHeader" xml:space="preserve">
+    <value>Пресети</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetsHelp" xml:space="preserve">
+    <value>Поширені графіки для початку шаблону. Згодом можна перейменувати зміни та змінити будь-який день.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsePreset" xml:space="preserve">
+    <value>Використати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Crew" xml:space="preserve">
+    <value>Зміна</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Crews" xml:space="preserve">
+    <value>Зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Чергування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shifts" xml:space="preserve">
+    <value>Чергування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Pattern" xml:space="preserve">
+    <value>Шаблон</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Now" xml:space="preserve">
+    <value>Зараз</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.NextWorkDay" xml:space="preserve">
+    <value>Наступний робочий день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Members" xml:space="preserve">
+    <value>Учасники</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Code" xml:space="preserve">
+    <value>Код</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Anchor" xml:space="preserve">
+    <value>Опорна дата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.GeneratedThrough" xml:space="preserve">
+    <value>Створено до</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Назва</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.CycleDays" xml:space="preserve">
+    <value>Цикл (днів)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Preset" xml:space="preserve">
+    <value>Пресет</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Description" xml:space="preserve">
+    <value>Опис</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>День</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Тип</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.MovedTo" xml:space="preserve">
+    <value>Перенесено на</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Note" xml:space="preserve">
+    <value>Примітка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EveryNth" xml:space="preserve">
+    <value>Кожне N-те чергування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.AppliedThrough" xml:space="preserve">
+    <value>Застосовано до</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Учасник</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Role" xml:space="preserve">
+    <value>Роль</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Group" xml:space="preserve">
+    <value>Група</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Unit" xml:space="preserve">
+    <value>Підрозділ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Minimum" xml:space="preserve">
+    <value>Мінімум</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Mode" xml:space="preserve">
+    <value>Якщо немає кваліфікації</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Window" xml:space="preserve">
+    <value>Активні години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SortOrder" xml:space="preserve">
+    <value>Порядок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Covers" xml:space="preserve">
+    <value>Може замінити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Acting" xml:space="preserve">
+    <value>Виконувач обов'язків</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.PayCode" xml:space="preserve">
+    <value>Код оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Position" xml:space="preserve">
+    <value>Посада</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Seated" xml:space="preserve">
+    <value>Укомплектовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Short" xml:space="preserve">
+    <value>Не вистачає</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPatternTitle" xml:space="preserve">
+    <value>Новий шаблон ротації</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPatternTitle" xml:space="preserve">
+    <value>Редагувати шаблон ротації</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternSubtitle" xml:space="preserve">
+    <value>Цикл днів, зміни та дні, коли працює кожна з них.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternHelp" xml:space="preserve">
+    <value>Напишіть один рядок на зміну, у тому ж порядку, що й назви змін. Кожен день — це код: W або D для денного чергування, N для нічного, будь-який короткий власний код, а O або - для вихідного. Розділяйте дні пробілами або пишіть по одній літері на день.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternBoundWarning" xml:space="preserve">
+    <value>За цим шаблоном працює {0} чергувань. Збереження зміненої сітки застосує їх повторно із завтрашнього дня; відпрацьовані дні ніколи не змінюються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternNameLabel" xml:space="preserve">
+    <value>Назва</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CycleDaysLabel" xml:space="preserve">
+    <value>Довжина циклу (днів)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CycleDaysHelp" xml:space="preserve">
+    <value>Кількість днів, після яких шаблон повторюється (3 для 24/48, 28 для DuPont).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewsLabel" xml:space="preserve">
+    <value>Назви змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewsHelp" xml:space="preserve">
+    <value>Через кому, наприклад A,B,C.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridLabel" xml:space="preserve">
+    <value>Дні для кожної зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridHelp" xml:space="preserve">
+    <value>Один рядок на зміну; один код на кожен день циклу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckPattern" xml:space="preserve">
+    <value>Перевірити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavePattern" xml:space="preserve">
+    <value>Зберегти шаблон</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridPreviewHeader" xml:space="preserve">
+    <value>Один цикл</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapDaysText" xml:space="preserve">
+    <value>Ніхто не працює в день(дні) циклу {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverlapDaysText" xml:space="preserve">
+    <value>Дві зміни працюють з однаковим кодом у день(дні) циклу {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodesText" xml:space="preserve">
+    <value>Робочі коди: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternSaved" xml:space="preserve">
+    <value>Шаблон {0} збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternDeleted" xml:space="preserve">
+    <value>Шаблон видалено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationTitle" xml:space="preserve">
+    <value>Ротація чергування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationHeading" xml:space="preserve">
+    <value>{0}: ротація</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationSubtitle" xml:space="preserve">
+    <value>Зміна, за якою йде це чергування, винятки днів та компенсаційні дні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BindingHeader" xml:space="preserve">
+    <value>Зміна та шаблон</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BindingHelp" xml:space="preserve">
+    <value>Чергування працює в дні, коли в шаблоні працює його зміна, відлік від опорної дати. Попередній перегляд показує, що зміниться, перш ніж ви застосуєте.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeneratedThroughText" xml:space="preserve">
+    <value>Дні створено до {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPatternsForBinding" xml:space="preserve">
+    <value>Спочатку створіть шаблон.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternLabel" xml:space="preserve">
+    <value>Шаблон</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewLabel" xml:space="preserve">
+    <value>Зміна</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewHelp" xml:space="preserve">
+    <value>Одна зміна на чергування. Створіть по одному чергуванню на кожну зміну.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCodeLabel" xml:space="preserve">
+    <value>Код</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCodeHelp" xml:space="preserve">
+    <value>Лише для шаблонів із кодами дня та ночі (D або N): код, який відпрацьовує це чергування. Залиште порожнім для кожного робочого дня.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnchorLabel" xml:space="preserve">
+    <value>Опорна дата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnchorHelp" xml:space="preserve">
+    <value>Дата, що є 1-м днем циклу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HorizonLabel" xml:space="preserve">
+    <value>Днів наперед</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HorizonHelp" xml:space="preserve">
+    <value>Наскільки наперед створюються дні чергування (до 800).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOffPatternLabel" xml:space="preserve">
+    <value>Видалити майбутні дні, які шаблон більше не відпрацьовує</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOffPatternHelp" xml:space="preserve">
+    <value>Дні, на які хтось записався, зберігаються та перелічуються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewRotation" xml:space="preserve">
+    <value>Попередній перегляд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyRotation" xml:space="preserve">
+    <value>Застосувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmRemoveRotation" xml:space="preserve">
+    <value>Припинити створення днів для цього чергування? Уже створені дні залишаються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveRotation" xml:space="preserve">
+    <value>Зупинити ротацію</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewHeader" xml:space="preserve">
+    <value>Попередній перегляд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewSummary" xml:space="preserve">
+    <value>Додано {0} дн., видалено {1} і збережено {2}, бо хтось записався, до {3}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewFirstDays" xml:space="preserve">
+    <value>Перші додані дні:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewRemovedDays" xml:space="preserve">
+    <value>Видалені дні:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewKeptDays" xml:space="preserve">
+    <value>Збережені дні (хтось записався):</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationApplied" xml:space="preserve">
+    <value>Ротацію застосовано: додано {0} дн., видалено {1}, збережено {2}, записано {3} компенсаційних дн.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationRemoved" xml:space="preserve">
+    <value>Чергування більше не має ротації. Його дні залишаються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionsHeader" xml:space="preserve">
+    <value>Винятки днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionsHelp" xml:space="preserve">
+    <value>Пропустіть день, позначте свято (без чергування) або перенесіть чергування на іншу дату. Лише сьогодні чи пізніше.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddException" xml:space="preserve">
+    <value>Додати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionSaved" xml:space="preserve">
+    <value>Виняток збережено, ротацію застосовано повторно.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionDeleted" xml:space="preserve">
+    <value>Виняток видалено, ротацію застосовано повторно.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionKind.Skip" xml:space="preserve">
+    <value>Пропустити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionKind.Holiday" xml:space="preserve">
+    <value>Свято</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionKind.Moved" xml:space="preserve">
+    <value>Перенести</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefHeader" xml:space="preserve">
+    <value>Компенсаційні дні (Kelly)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefHelp" xml:space="preserve">
+    <value>Кожен учасник правила має вихідне кожне N-не чергування. Учасники різних груп відпочинку відпочивають у різні чергування, тож черговій частині бракує щонайбільше однієї групи за чергування. Дні відпочинку рахуються як відсутність у графіку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultReliefName" xml:space="preserve">
+    <value>Дні Kelly</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EveryNthLabel" xml:space="preserve">
+    <value>Кожне N-те чергування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EveryNthHelp" xml:space="preserve">
+    <value>Наприклад 7: учасник має вихідним одне чергування із семи.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupsLabel" xml:space="preserve">
+    <value>Компенсаційні групи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupsHelp" xml:space="preserve">
+    <value>Призначте кожному учаснику групу від 1 до N; залиште порожнім, щоб виключити. Розподіліть зміну рівномірно по групах.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupFor" xml:space="preserve">
+    <value>Компенсаційна група для {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefMemberGroup" xml:space="preserve">
+    <value>{0} (група {1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveReliefRule" xml:space="preserve">
+    <value>Зберегти правило компенсації</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopReliefRule" xml:space="preserve">
+    <value>Зупинити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeleteRelief" xml:space="preserve">
+    <value>Зупинити це правило компенсації? Компенсаційні дні після сьогодні скасовуються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftMembers" xml:space="preserve">
+    <value>Додайте учасників до чергування, перш ніж задавати компенсаційні дні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDaysHeader" xml:space="preserve">
+    <value>Майбутні компенсаційні дні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Скасовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelReliefDay" xml:space="preserve">
+    <value>Скасувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRuleSaved" xml:space="preserve">
+    <value>Правило компенсації збережено, компенсаційні дні записано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRuleDeleted" xml:space="preserve">
+    <value>Правило компенсації зупинено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDayCancelled" xml:space="preserve">
+    <value>Компенсаційний день скасовано. Учасник повернувся до графіка.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsTitle" xml:space="preserve">
+    <value>Посади чергування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsHeading" xml:space="preserve">
+    <value>{0}: посади</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsSubtitle" xml:space="preserve">
+    <value>Місця, які має заповнити кожен день цього чергування.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsHeader" xml:space="preserve">
+    <value>Посади</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsHelp" xml:space="preserve">
+    <value>Посада — це місце, яке заповнюється зі списку особового складу на службі цього дня: спершу сідають учасники з відповідною роллю, потім учасники, чия роль може її замінити (Заміщення ролей). Посада без ролі — це мінімальний склад, який заповнює будь-хто зі складу на службі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPositions" xml:space="preserve">
+    <value>Посад ще немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>Необов'язково</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPositionHeader" xml:space="preserve">
+    <value>Додати посаду</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPositionHeader" xml:space="preserve">
+    <value>Редагувати посаду</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionRoleHelp" xml:space="preserve">
+    <value>Залиште «Будь-яка роль» для мінімального складу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredLabel" xml:space="preserve">
+    <value>Обов'язково (порожнє місце вважається нестачею)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeHelp" xml:space="preserve">
+    <value>«Попереджати» садовить учасника, чия кваліфікація для ролі втратила чинність, і позначає це; «Блокувати» не допускає його на місце.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowFrom" xml:space="preserve">
+    <value>З</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowTo" xml:space="preserve">
+    <value>До</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowHelp" xml:space="preserve">
+    <value>Залиште порожнім для цілого дня. Час переходить через північ (з 19:00 до 07:00).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavePosition" xml:space="preserve">
+    <value>Зберегти посаду</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeletePosition" xml:space="preserve">
+    <value>Видалити цю посаду?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionSaved" xml:space="preserve">
+    <value>Посаду {0} збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionDeleted" xml:space="preserve">
+    <value>Посаду видалено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpcomingDaysHeader" xml:space="preserve">
+    <value>Місця на найближчі дні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyGroup" xml:space="preserve">
+    <value>Будь-яка група</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyRole" xml:space="preserve">
+    <value>Будь-яка роль</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUnit" xml:space="preserve">
+    <value>Немає підрозділу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDay" xml:space="preserve">
+    <value>Цілий день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Warn" xml:space="preserve">
+    <value>Попереджати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Block" xml:space="preserve">
+    <value>Блокувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageTitle" xml:space="preserve">
+    <value>Заміщення ролей</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageSubtitle" xml:space="preserve">
+    <value>Яка роль може посісти місце іншої ролі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageHeader" xml:space="preserve">
+    <value>Хто яке місце може посісти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageHelp" xml:space="preserve">
+    <value>Ланцюжки заміщення: учасник, який може посісти місце командира відділення, де командир відділення може посісти місце начальника варти, може посісти й місце начальника варти. Позначте зв'язок як «виконувач обов'язків», щоб показати позначку «Виконувач обов'язків» і перенести його код оплати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCoverage" xml:space="preserve">
+    <value>Заміщень ще немає: посаду можуть посісти лише учасники з її роллю.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageNeedsRoles" xml:space="preserve">
+    <value>Спочатку створіть щонайменше дві ролі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Acting" xml:space="preserve">
+    <value>Виконувач обов'язків</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveCoverage" xml:space="preserve">
+    <value>Зберегти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageSaved" xml:space="preserve">
+    <value>Заміщення збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageDeleted" xml:space="preserve">
+    <value>Заміщення видалено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayTitle" xml:space="preserve">
+    <value>Місця чергового дня</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayHeading" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayHeader" xml:space="preserve">
+    <value>Місця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaySeatsLink" xml:space="preserve">
+    <value>Місця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShortfallText" xml:space="preserve">
+    <value>Порожніх обов'язкових місць: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllSeatsFilled" xml:space="preserve">
+    <value>Усі обов'язкові місця заповнені.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideWindow" xml:space="preserve">
+    <value>Поза межами годин</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViaRole" xml:space="preserve">
+    <value>як {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QualificationWarning" xml:space="preserve">
+    <value>Кваліфікація втратила чинність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockedText" xml:space="preserve">
+    <value>Не допущено (немає кваліфікації): {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationButton" xml:space="preserve">
+    <value>Ротація</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Невідомий учасник</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Невідома роль</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownShift" xml:space="preserve">
+    <value>Невідоме чергування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Ротації вимкнено для цього підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>У вас немає дозволу це змінювати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Цього елемента більше не існує.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Введіть назву (до 100 символів).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidGrid" xml:space="preserve">
+    <value>Дні шаблону не відповідають його циклу та змінам.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PatternInUse" xml:space="preserve">
+    <value>За цим шаблоном іде чергування. Спершу зупиніть його ротацію.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCrew" xml:space="preserve">
+    <value>Цієї зміни немає в шаблоні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCode" xml:space="preserve">
+    <value>Цей код не використовується в шаблоні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidAnchor" xml:space="preserve">
+    <value>Введіть дійсну опорну дату.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidHorizon" xml:space="preserve">
+    <value>Днів наперед має бути від 1 до 800.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidException" xml:space="preserve">
+    <value>Введіть дійсну дату (сьогодні чи пізніше); для перенесення потрібна дата, на яку переносять.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRule" xml:space="preserve">
+    <value>Перевірте правило: назва, кожне N-те чергування від 2 до 30 та дійсний вибір ролі, групи й підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidGroups" xml:space="preserve">
+    <value>Компенсаційна група кожного учасника має бути від 1 до N, і в правилі має бути принаймні один учасник.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotARotationShift" xml:space="preserve">
+    <value>Це чергування не має ротації.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyCancelled" xml:space="preserve">
+    <value>Цей компенсаційний день уже скасовано або він розпочався.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidWindow" xml:space="preserve">
+    <value>Введіть обидві активні години як HH:mm або залиште обидві порожніми.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.CycleOutOfRange" xml:space="preserve">
+    <value>Цикл має бути від 1 до 366 днів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.NoCrews" xml:space="preserve">
+    <value>Введіть принаймні одну назву зміни.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.DuplicateCrew" xml:space="preserve">
+    <value>Кожна назва зміни має бути різною.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.RowCountMismatch" xml:space="preserve">
+    <value>Напишіть один рядок днів для кожної назви зміни.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.RowLengthMismatch" xml:space="preserve">
+    <value>Кожен рядок має містити один код на кожен день циклу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.BadToken" xml:space="preserve">
+    <value>Коди днів — літери або цифри, до 4 символів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.NoWorkDays" xml:space="preserve">
+    <value>Жодна зміна не працює в жоден день циклу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.TooManyCrews" xml:space="preserve">
+    <value>Шаблон може мати до 12 змін.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.BadCrewName" xml:space="preserve">
+    <value>Назви змін — літери, цифри, пробіли, - або _, до 16 символів, що починаються з літери або цифри.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-48.Name" xml:space="preserve">
+    <value>24/48</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-48.Help" xml:space="preserve">
+    <value>Три зміни, 24 години служби та 48 вихідних.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-72.Name" xml:space="preserve">
+    <value>24/72</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-72.Help" xml:space="preserve">
+    <value>Чотири зміни, 24 години служби та 72 вихідних.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.48-96.Name" xml:space="preserve">
+    <value>48/96</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.48-96.Help" xml:space="preserve">
+    <value>Три зміни, два чергування по 24 години та чотири дні вихідних.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.california.Name" xml:space="preserve">
+    <value>Каліфорнійський графік</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.california.Help" xml:space="preserve">
+    <value>Три зміни за дев'ять днів: служба, вихідний, служба, вихідний, служба, потім чотири вихідних.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.kelly.Name" xml:space="preserve">
+    <value>24/48 з днями Kelly</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.kelly.Help" xml:space="preserve">
+    <value>24/48 плюс компенсаційний день кожне сьоме чергування для кожного учасника (задайте правило компенсації в чергуванні).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.pitman.Name" xml:space="preserve">
+    <value>Pitman 2-2-3 (12 годин)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.pitman.Help" xml:space="preserve">
+    <value>Чотири зміни з 12-годинними денними (D) та нічними (N) чергуваннями за 14 днів, поширений графік центрів 911.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.dupont.Name" xml:space="preserve">
+    <value>DuPont (12 годин)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.dupont.Help" xml:space="preserve">
+    <value>Чотири зміни за 28 днів: ночі, дні та семиденна перерва, поширений графік у промислових аварійно-рятувальних командах.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.4on4off.Name" xml:space="preserve">
+    <value>4 на службі, 4 вихідних (12 годин)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.4on4off.Help" xml:space="preserve">
+    <value>Чотири зміни, чотири 12-годинні дні або ночі, потім чотири вихідних.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.5-2.Name" xml:space="preserve">
+    <value>5 на службі, 2 вихідних</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.5-2.Help" xml:space="preserve">
+    <value>Одна зміна, що працює в будні.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

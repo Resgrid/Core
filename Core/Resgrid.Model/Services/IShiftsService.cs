@@ -325,10 +325,21 @@ namespace Resgrid.Model.Services
 		Task<Shift> UpdateShiftAsync(Shift shift, CancellationToken cancellationToken = default(CancellationToken));
 
 		/// <summary>
+		/// SM1 (shifts plan §4.2): sets a shift's start minute of the department-local day and its wall-clock duration (up to 14 days). Days that
+		/// have not started take the new times; days that already started keep the times they ran with unless <paramref name="applyToPastDays"/>
+		/// (callers audit that choice, SF-18). Returns the validation error, or None.
+		/// </summary>
+		Task<Resgrid.Model.Roster.ShiftTimeErrors> ChangeShiftTimesAsync(int shiftId, int startMinuteOfDay, int durationMinutes, bool applyToPastDays,
+			CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
 		/// Builds the full schedule (resolved roster, needs, active flag, signups, trades) for one shift day.
 		/// Returns null for an unknown day.
 		/// </summary>
 		Task<ShiftDaySchedule> GetShiftDayScheduleAsync(int shiftDayId);
+
+		/// <summary>One shift day with certification warnings and overlaps on its roster entries (SF-21, SF-22; warn only).</summary>
+		Task<ShiftDaySchedule> GetShiftDayScheduleWithChecksAsync(int shiftDayId);
 
 		/// <summary>
 		/// Schedules for every shift day in the department whose date is within [startDate, endDate] (department-local

@@ -11042,4 +11042,292 @@
     <value>Activez Temps et paie dans Workforce Pro, ouvrez Temps et paie, Paramétrage et choisissez un modèle de démarrage rapide pour créer des codes de paie, un calendrier de paie et un jeu de règles. Définissez le jeu de règles et le taux de chaque membre dans l'onglet Membres, générez les feuilles de temps de la période dans le Tableau et ajoutez un profil d'export correspondant au format d'import de votre prestataire de paie.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
+    <value>Paramètres du tableau de garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftRosterPolicy" xml:space="preserve">
+    <value>Détermine qui compte comme de service et ce que vérifient les vues des jours de garde : si les équipages des gardes fixes (engins) comptent comme de service, comment s'affichent les certifications manquantes pour les rôles tenus, et si les affectations qui se chevauchent sont signalées. S'applique à toutes les gardes du service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Paramètres du tableau de garde / Compter les équipages fixes comme de service</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Activé (par défaut) : les membres d'une équipe fixe d'unité comptent comme en service pour l'alerte par équipe, l'unité la plus proche et les listes de garde. Désactivé : les équipes fixes n'apparaissent que sur leurs propres pages. La disponibilité pilotée par les gardes suit les jours de garde dans les deux cas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Paramètres du tableau de garde / Vérification des certifications</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Avertir (par défaut) signale un membre sur un jour de garde à qui il manque une certification requise pour un rôle qu'il tient, ou dont elle a expiré. Désactivé ignore la vérification. Bloquer exclut aussi ce membre de tout poste de la garde qu'il occuperait.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Paramètres du tableau de garde / Ne pas vérifier les affectations qui se chevauchent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Désactivé (par défaut) : les vues des jours de garde avertissent lorsqu'un membre est aussi sur une autre garde, un équipage fixe, un déploiement, un élément du calendrier ou un cours au même moment. Activé : aucun avertissement de chevauchement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-roster-settings" xml:space="preserve">
+    <value>Paramètres du tableau de garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-roster-settings" xml:space="preserve">
+    <value>Un seul tableau de service décide qui est en service pour l'alerte, l'unité la plus proche, les listes de garde et la disponibilité automatique : les jours de garde avec congés, membres retirés et échanges appliqués. Les équipes fixes comptent aussi pour l'alerte, sauf si le service le désactive. Les horaires sont un début et une durée, donc les gardes de 24, 48 et 72 heures et les changements d'heure sont corrects.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-roster-settings" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Paramètres du tableau de garde (administrateurs du service). Choisissez si les équipages fixes comptent comme de service, comment s'affichent les certifications manquantes et si les affectations qui se chevauchent sont signalées. Les pages des jours de garde montrent alors les avertissements aux superviseurs et au membre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-certification-gaps" xml:space="preserve">
+    <value>Des membres des prochains jours de garde n'ont pas une certification requise</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-certification-gaps" xml:space="preserve">
+    <value>Dans les sept prochains jours, des membres sont sur des jours de garde dans des rôles dont la certification requise leur manque ou a expiré.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-certification-gaps" xml:space="preserve">
+    <value>Ouvrez les jours de garde signalés dans le calendrier des gardes et remplacez le membre ou mettez à jour sa certification.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-roster-conflicts" xml:space="preserve">
+    <value>Des membres des prochains jours de garde ont des affectations qui se chevauchent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-roster-conflicts" xml:space="preserve">
+    <value>Dans les sept prochains jours, des membres sont sur des jours de garde qui chevauchent une autre garde, un équipage fixe, un déploiement, un élément du calendrier ou un cours.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-roster-conflicts" xml:space="preserve">
+    <value>Ouvrez les jours de garde signalés dans le calendrier des gardes et résolvez chaque chevauchement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-rotations" xml:space="preserve">
+    <value>Rotations et postes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
+    <value>Génère les jours de garde à partir d'un cycle de rotation (24/48, jours Kelly, Pitman, DuPont et autres) pour que chaque garde suive une équipe sans saisir les jours à la main, accorde aux membres un jour de repos toutes les N gardes et place l'effectif de service dans les postes de chaque jour de garde, avec remplacement à titre intérimaire selon la hiérarchie des rôles.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-rotations" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Rotations. Créez un cycle à partir d'un modèle, puis ouvrez la rotation de chaque garde, choisissez son équipe et sa date d'ancrage, prévisualisez et appliquez. Ajoutez les règles de repos et les postes sur la garde, et définissez quel rôle peut en remplacer un autre dans Remplacement de rôle.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
+    <value>Un cycle de rotation utilisé laisse des jours sans équipe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-pattern-gaps" xml:space="preserve">
+    <value>Un cycle suivi par des gardes comporte des jours où aucune équipe ne travaille, donc personne n'est planifié ces jours-là. C'est normal pour un cycle de semaine, pas pour une couverture 24 h/24.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-pattern-gaps" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Rotations, vérifiez la grille d'un cycle et attribuez une équipe à chaque jour signalé si le service couvre tous les jours.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-generation-behind" xml:space="preserve">
+    <value>Les jours de rotation ne sont pas générés à l'avance</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-generation-behind" xml:space="preserve">
+    <value>Une garde en rotation a moins de 30 jours générés à l'avance. Ses jours sont normalement prolongés chaque nuit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-generation-behind" xml:space="preserve">
+    <value>Ouvrez la rotation de la garde et appliquez-la à nouveau ; si elle prend encore du retard, demandez à votre administrateur de vérifier la tâche de nuit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageRotations" xml:space="preserve">
+    <value>Gérer les rotations et les postes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageRotations" xml:space="preserve">
+    <value>Qui peut créer des cycles de rotation, appliquer la rotation d'une garde, enregistrer des exceptions de jour et des jours de repos, définir les postes d'une garde et les remplacements de rôle. Les membres voient toujours les équipes et les postes du jour. Sans réglage, seuls les administrateurs du service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageLaborRules" xml:space="preserve">
+    <value>Gérer les règles de temps de travail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.OverrideLaborRules" xml:space="preserve">
+    <value>Passer outre les règles de temps de travail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageVacancies" xml:space="preserve">
+    <value>Gérer les postes vacants et les rappels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.StartRecall" xml:space="preserve">
+    <value>Lancer un rappel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageLaborRules" xml:space="preserve">
+    <value>Qui peut ajouter, modifier, activer et retirer des ensembles de règles de travail et de repos, et enregistrer les renonciations des membres au plafond de temps de travail. Sans paramètre, administrateurs du service uniquement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.OverrideLaborRules" xml:space="preserve">
+    <value>Qui peut effectuer une inscription, une affectation, un échange ou un remplacement refusé par une règle bloquante, en indiquant un motif enregistré. Les règles qui exigent seulement un motif n'en ont pas besoin. Sans paramètre, administrateurs du service uniquement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageVacancies" xml:space="preserve">
+    <value>Qui peut ouvrir, annuler et pourvoir des postes vacants, lancer et arrêter des rappels et modifier leur diffusion. Avec le verrouillage de groupe, uniquement les postes vacants de son groupe. Sans paramètre, administrateurs du service et administrateurs de groupe pour leur groupe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.StartRecall" xml:space="preserve">
+    <value>Qui peut lancer et clôturer un rappel d'urgence ou un sondage de disponibilité pour un déploiement. Les rappels joignent les membres hors service par push critique, et par SMS ou appel vocal si autorisé. Sans paramètre, administrateurs du service uniquement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Diffusion des rappels</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Comment les rappels joignent les membres : canaux, vagues, durée d'ouverture d'une offre, heures calmes, limites SMS et appels vocaux, et quels postes vacants s'ouvrent d'eux-mêmes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Canaux par défaut</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Canaux avec lesquels démarre un nouveau rappel. Le push part toujours ; SMS et appel vocal seulement s'ils sont autorisés.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Autoriser les SMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Permet aux rappels d'envoyer des SMS aux membres ayant un numéro mobile vérifié. Les SMS sont comptés et facturés.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Autoriser les appels vocaux</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Permet aux rappels d'appeler les membres, qui répondent en appuyant sur une touche. Les appels vocaux sont comptés et facturés.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>Membres par vague</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>À combien de membres éligibles chaque vague propose le poste. 0 le propose à tous les membres éligibles en une fois.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Minutes entre les vagues</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Délai avant l'envoi de la vague suivante tant que le poste reste ouvert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Offre ouverte pendant (minutes)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Temps dont dispose un membre pour répondre à une offre avant qu'elle soit marquée sans réponse.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Heures calmes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Activé : les SMS et appels vocaux des rappels et sondages de déploiement attendent la fin des heures calmes. Le push part quand même. Les rappels d'urgence les ignorent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Début des heures calmes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Heure locale du service à laquelle commencent les heures calmes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Fin des heures calmes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Heure locale du service à laquelle finissent les heures calmes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>SMS par rappel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>Nombre maximal de SMS par rappel. 0 : aucune limite par rappel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Appels vocaux par rappel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Nombre maximal d'appels vocaux par rappel. 0 : aucune limite par rappel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>SMS par mois</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>Nombre maximal de SMS que rappels et rappels d'urgence peuvent envoyer ensemble par mois. 0 : aucune limite mensuelle. Les rappels d'urgence comptent mais ne sont jamais bloqués.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Appels vocaux par mois</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Nombre maximal d'appels vocaux que rappels et rappels d'urgence peuvent passer ensemble par mois. 0 : aucune limite mensuelle. Les rappels d'urgence comptent mais ne sont jamais bloqués.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Ouvrir des postes vacants pour les congés approuvés</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Ouvre un poste vacant quand un congé est approuvé pour un membre planifié, et l'annule si le congé est annulé.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Ouvrir des postes vacants pour les manques d'effectif</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Ouvre un poste vacant pour chaque nouveau manque détecté par l'anticipation horaire de la couverture.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Remplacer les membres déployés</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Retire les membres déployés de leurs plannings d'origine pendant le déploiement et ouvre leurs postes comme postes vacants.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Alerte non pourvu (heures avant le début)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Un poste vacant encore ouvert ce nombre d'heures avant son début déclenche « Poste vacant non pourvu » et prévient les planificateurs. 0 : au début.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

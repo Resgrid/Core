@@ -30,6 +30,11 @@
 
 		<div class="error-desc">
 			The resource you requested or operation you tried to perform could not be be completed, due to a lack of permissions or access rights.
+			@* This page has no app menu. Offering Sign In to someone who is still signed in reads as "it logged me out". *@
+			@if (User?.Identity?.IsAuthenticated == true)
+			{
+				<p class="m-t"><b>You are still signed in.</b></p>
+			}
 			<ul class="list-inline">
 				<li>
 					<a class="btn btn-primary m-t" href="javascript:history.back();">Go Back</a>
@@ -37,15 +42,24 @@
 				<li>
 
 				</li>
-				<li>
-					<a class="btn btn-primary m-t" asp-controller="Account" asp-action="LogOn" asp-route-area="">Sign In</a>
-				</li>
-				<li>
+				@if (User?.Identity?.IsAuthenticated == true)
+				{
+					<li>
+						<a class="btn btn-primary m-t" asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Dashboard</a>
+					</li>
+				}
+				else
+				{
+					<li>
+						<a class="btn btn-primary m-t" asp-controller="Account" asp-action="LogOn" asp-route-area="">Sign In</a>
+					</li>
+					<li>
 
-				</li>
-				<li>
-					<a class="btn btn-primary m-t" href="https://resgrid.com">Home</a>
-				</li>
+					</li>
+					<li>
+						<a class="btn btn-primary m-t" href="https://resgrid.com">Home</a>
+					</li>
+				}
 				<li>
 
 				</li>

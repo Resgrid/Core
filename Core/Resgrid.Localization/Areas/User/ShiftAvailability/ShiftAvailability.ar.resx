@@ -1,0 +1,709 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>التوفر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>التوفر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>توفري</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabTeam" xml:space="preserve">
+    <value>الفريق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabLaborClasses" xml:space="preserve">
+    <value>فئات العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineTitle" xml:space="preserve">
+    <value>توفري</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberTitle" xml:space="preserve">
+    <value>توفر {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineSubtitle" xml:space="preserve">
+    <value>متى يمكنك العمل ومتى لا يمكنك، والاستعداد مع الوقت الذي تحتاجه للاستجابة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamTitle" xml:space="preserve">
+    <value>توفر الفريق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamSubtitle" xml:space="preserve">
+    <value>من المتوفر أو غير المتوفر أو المفضل أو في وضع الاستعداد كل يوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassesTitle" xml:space="preserve">
+    <value>فئات العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassesSubtitle" xml:space="preserve">
+    <value>فئة عمل كل عضو (مهني، دوام جزئي، باليومية، متطوع وغيرها) لقواعد العمل والأجور.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsTitle" xml:space="preserve">
+    <value>أجزاء المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsSubtitle" xml:space="preserve">
+    <value>{0}، {1}: مناوبات جزئية وتمديدات وتبديل مبكر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsLink" xml:space="preserve">
+    <value>الأجزاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertHeader" xml:space="preserve">
+    <value>جداول التوظيف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertText" xml:space="preserve">
+    <value>يمكن تحويل {0} من جداول التوظيف النشطة إلى فترات توفر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertHelp" xml:space="preserve">
+    <value>يحوّل التحويل كل جدول توظيف إلى فترة توفر أسبوعية تضبط مستوى التوظيف نفسه في الوقت نفسه، ثم يوقف الجدول. تُحفظ الجداول ولا تُحذف.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertButton" xml:space="preserve">
+    <value>تحويل جداول التوظيف الخاصة بي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertMemberButton" xml:space="preserve">
+    <value>تحويل جداول التوظيف لهذا العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowsHeader" xml:space="preserve">
+    <value>فترات التوفر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowsHelp" xml:space="preserve">
+    <value>تتكرر الفترات الأسبوعية في الأيام المختارة بتوقيت القسم؛ والفترة التي تنتهي عند بدايتها أو قبلها تمتد إلى اليوم التالي. تغطي الفترات المؤرخة مدة واحدة. تتقدم حالة غير متوفر على أي فترة أخرى تتداخل معها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoWindows" xml:space="preserve">
+    <value>لا توجد فترات توفر بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>النوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>متى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Response" xml:space="preserve">
+    <value>الاستجابة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.StaffingLevel" xml:space="preserve">
+    <value>مستوى التوظيف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Source" xml:space="preserve">
+    <value>بواسطة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>تعديل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditWindowHeader" xml:space="preserve">
+    <value>تعديل الفترة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddWindowHeader" xml:space="preserve">
+    <value>إضافة فترة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindLabel" xml:space="preserve">
+    <value>النوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelp" xml:space="preserve">
+    <value>متوفر أو مفضل: يمكن جدولتك أو استدعاؤك. غير متوفر: لا تتم جدولتك أو استدعاؤك. استعداد: في وضع الاستدعاء وجاهز للاستجابة خلال الدقائق التي تحددها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyOption" xml:space="preserve">
+    <value>كل أسبوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OneOffOption" xml:space="preserve">
+    <value>مرة واحدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyLegend" xml:space="preserve">
+    <value>كل أسبوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTimeLabel" xml:space="preserve">
+    <value>من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTimeLabel" xml:space="preserve">
+    <value>إلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTimeHelp" xml:space="preserve">
+    <value>النهاية عند البداية أو قبلها تكون في اليوم التالي.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveFromLabel" xml:space="preserve">
+    <value>ابتداءً من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveToLabel" xml:space="preserve">
+    <value>حتى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OneOffLegend" xml:space="preserve">
+    <value>مرة واحدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartsOnLabel" xml:space="preserve">
+    <value>يبدأ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndsOnLabel" xml:space="preserve">
+    <value>ينتهي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponseLabel" xml:space="preserve">
+    <value>زمن الاستجابة (دقائق)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandbyHelp" xml:space="preserve">
+    <value>للاستعداد فقط: عدد الدقائق التي تحتاجها للاستجابة (حتى 24 ساعة).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevelLabel" xml:space="preserve">
+    <value>مستوى التوظيف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoStaffingLevel" xml:space="preserve">
+    <value>بدون تغيير</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevelHelp" xml:space="preserve">
+    <value>اختياري: اضبط مستوى التوظيف هذا عند بدء الفترة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveWindow" xml:space="preserve">
+    <value>حفظ الفترة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddWindow" xml:space="preserve">
+    <value>إضافة الفترة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinutesFormat" xml:space="preserve">
+    <value>{0} د</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Available" xml:space="preserve">
+    <value>متوفر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Unavailable" xml:space="preserve">
+    <value>غير متوفر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Preferred" xml:space="preserve">
+    <value>مفضل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Standby" xml:space="preserve">
+    <value>استعداد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.Available" xml:space="preserve">
+    <value>متوفر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.Delayed" xml:space="preserve">
+    <value>متأخر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.Unavailable" xml:space="preserve">
+    <value>غير متوفر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.Committed" xml:space="preserve">
+    <value>ملتزم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.OnShift" xml:space="preserve">
+    <value>في المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Member" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Supervisor" xml:space="preserve">
+    <value>المشرف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Integration" xml:space="preserve">
+    <value>تكامل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Converted" xml:space="preserve">
+    <value>جدول التوظيف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownLevel" xml:space="preserve">
+    <value>مستوى غير معروف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>عضو غير معروف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RangeFormat" xml:space="preserve">
+    <value>{0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextDay" xml:space="preserve">
+    <value>(اليوم التالي)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlusDays" xml:space="preserve">
+    <value>(+{0} أيام)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveBetween" xml:space="preserve">
+    <value>من {0} إلى {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveFrom" xml:space="preserve">
+    <value>من {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveUntil" xml:space="preserve">
+    <value>حتى {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowAdded" xml:space="preserve">
+    <value>تمت إضافة الفترة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowSaved" xml:space="preserve">
+    <value>تم حفظ الفترة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowRemoved" xml:space="preserve">
+    <value>تمت إزالة الفترة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Converted" xml:space="preserve">
+    <value>تم إنشاء {0} من فترات التوفر من جداول التوظيف.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromLabel" xml:space="preserve">
+    <value>من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToLabel" xml:space="preserve">
+    <value>إلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>كل مجموعاتي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>عرض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamRangeHelp" xml:space="preserve">
+    <value>حتى {0} يومًا في كل مرة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamDaysHeader" xml:space="preserve">
+    <value>حسب اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTeamDays" xml:space="preserve">
+    <value>لا يوجد ما يُعرض لهذه التواريخ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Who" xml:space="preserve">
+    <value>من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponseFormat" xml:space="preserve">
+    <value>يستجيب خلال {0} د</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamMembersHeader" xml:space="preserve">
+    <value>الأعضاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamMembersHelp" xml:space="preserve">
+    <value>افتح عضوًا لإضافة توفره أو تغييره نيابةً عنه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassesHeader" xml:space="preserve">
+    <value>فئات العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLaborClasses" xml:space="preserve">
+    <value>لم يتم تعيين فئات عمل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.LaborClass" xml:space="preserve">
+    <value>فئة العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EffectiveFrom" xml:space="preserve">
+    <value>من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EffectiveTo" xml:space="preserve">
+    <value>إلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.InEffect" xml:space="preserve">
+    <value>سارية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>لا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddLaborClassHeader" xml:space="preserve">
+    <value>تعيين فئة عمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassLabel" xml:space="preserve">
+    <value>فئة العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomNameLabel" xml:space="preserve">
+    <value>الاسم (فئة يحددها القسم)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomNameHelp" xml:space="preserve">
+    <value>مطلوب لفئة يحددها القسم، حتى 50 حرفًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassHelp" xml:space="preserve">
+    <value>اترك التواريخ فارغة لفئة بلا بداية أو نهاية. يمكن أن يحمل العضو فئات مختلفة بمرور الوقت.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveLaborClass" xml:space="preserve">
+    <value>حفظ فئة العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Career" xml:space="preserve">
+    <value>مهني</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.PartTime" xml:space="preserve">
+    <value>دوام جزئي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.PerDiem" xml:space="preserve">
+    <value>باليومية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Volunteer" xml:space="preserve">
+    <value>متطوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.PaidOnCall" xml:space="preserve">
+    <value>مدفوع عند الاستدعاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Dispatcher" xml:space="preserve">
+    <value>مُرسِل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Contractor" xml:space="preserve">
+    <value>متعاقد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Custom" xml:space="preserve">
+    <value>يحددها القسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassSaved" xml:space="preserve">
+    <value>تم حفظ فئة العمل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassRemoved" xml:space="preserve">
+    <value>تمت إزالة فئة العمل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayRunsFormat" xml:space="preserve">
+    <value>يمتد يوم المناوبة من {0} إلى {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsHelp" xml:space="preserve">
+    <value>جزئي: يعمل العضو جزءًا من اليوم فقط. تمديد: يبقى العضو بعد انتهاء اليوم. تبديل مبكر: يبدأ العضو قبل بداية اليوم. يستخدم التوظيف والتغطية والإرسال الأوقات المعدلة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToShiftDay" xml:space="preserve">
+    <value>العودة إلى يوم المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsHeader" xml:space="preserve">
+    <value>الأجزاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSegments" xml:space="preserve">
+    <value>لا توجد أجزاء لهذا اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Segment" xml:space="preserve">
+    <value>الجزء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Group" xml:space="preserve">
+    <value>المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.From" xml:space="preserve">
+    <value>من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.To" xml:space="preserve">
+    <value>إلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Length" xml:space="preserve">
+    <value>المدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddSegmentHeader" xml:space="preserve">
+    <value>إضافة جزء أو تغييره</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLabel" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentKindLabel" xml:space="preserve">
+    <value>الجزء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentKindHelp" xml:space="preserve">
+    <value>يمكن أن يستمر التمديد أو التبديل المبكر حتى {0} ساعة. جزء واحد من كل نوع لكل عضو ويوم؛ الحفظ مرة أخرى يغيّره.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentTimesHelp" xml:space="preserve">
+    <value>جزئي: الوقتان داخل اليوم. تمديد: تُستخدم النهاية فقط (يبدأ عند انتهاء اليوم). تبديل مبكر: تُستخدم البداية فقط (ينتهي عند بداية اليوم).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSegment" xml:space="preserve">
+    <value>حفظ الجزء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Segment.Partial" xml:space="preserve">
+    <value>جزئي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Segment.Holdover" xml:space="preserve">
+    <value>تمديد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Segment.EarlyRelief" xml:space="preserve">
+    <value>تبديل مبكر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursFormat" xml:space="preserve">
+    <value>{0} س</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentSaved" xml:space="preserve">
+    <value>تم حفظ الجزء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentRemoved" xml:space="preserve">
+    <value>تمت إزالة الجزء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>التوفر غير مفعّل لهذا القسم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>تعذّر العثور على هذا العنصر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>غير مسموح لك بذلك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAMember" xml:space="preserve">
+    <value>هذا الشخص ليس عضوًا حاليًا في القسم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidKind" xml:space="preserve">
+    <value>اختر نوعًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDays" xml:space="preserve">
+    <value>اختر يومًا واحدًا على الأقل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidStartMinute" xml:space="preserve">
+    <value>أدخل وقت بدء صالحًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDuration" xml:space="preserve">
+    <value>يجب أن تستمر الفترة من 15 دقيقة إلى 14 يومًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidEffectiveDates" xml:space="preserve">
+    <value>تحقق من التواريخ: لا يمكن أن يكون التاريخ الأخير قبل الأول.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidWindow" xml:space="preserve">
+    <value>أدخل بداية ونهاية، على أن تكون النهاية بعد البداية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ResponseNotStandby" xml:space="preserve">
+    <value>زمن الاستجابة مخصص للاستعداد فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidResponseMinutes" xml:space="preserve">
+    <value>يجب أن يكون زمن الاستجابة من 0 دقيقة إلى 24 ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidStaffingLevel" xml:space="preserve">
+    <value>اختر أحد مستويات التوظيف في القسم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidLaborClass" xml:space="preserve">
+    <value>اختر فئة عمل وتحقق من تواريخها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCustomName" xml:space="preserve">
+    <value>أدخل اسمًا حتى 50 حرفًا لفئة يحددها القسم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSegmentKind" xml:space="preserve">
+    <value>اختر نوع الجزء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSegmentWindow" xml:space="preserve">
+    <value>تحقق من الأوقات: يجب أن يقع الجزئي داخل يوم المناوبة ولا يغطيه كله؛ ويجب أن ينتهي التمديد بعد انتهاء اليوم؛ ويجب أن يبدأ التبديل المبكر قبل بداية اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.SegmentTooLong" xml:space="preserve">
+    <value>يمكن أن يستمر التمديد أو التبديل المبكر 24 ساعة كحد أقصى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotOnShiftDay" xml:space="preserve">
+    <value>هذا العضو ليس ضمن يوم المناوبة هذا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NothingToConvert" xml:space="preserve">
+    <value>لا توجد جداول توظيف نشطة لتحويلها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRange" xml:space="preserve">
+    <value>تحقق من التواريخ: حتى 62 يومًا، على أن تكون النهاية في البداية أو بعدها.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

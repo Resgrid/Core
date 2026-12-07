@@ -17,7 +17,7 @@ namespace Resgrid.Services.Dashboard.Widgets.Planning
 
 		/// <summary>A signup's department-local window (the shift's start/end times on the signup's day).</summary>
 		internal static (DateTime Start, DateTime End) Window(Shift shift, DateTime shiftDay) =>
-			ShiftTimeWindow.GetWindow(shiftDay, shift?.StartTime, shift?.EndTime, shift?.Hours);
+			ShiftTimeWindow.GetWindow(shiftDay, shift);
 
 		internal static DateTime ToUtc(DateTime local, Department department) =>
 			department != null ? local.DepartmentLocalToUtc(department) : DateTime.SpecifyKind(local, DateTimeKind.Utc);

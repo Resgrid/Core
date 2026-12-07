@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ShiftDefault" xml:space="preserve">
+    <value>Open shift</value>
+  </data>
+  <data name="PushOfferTitle" xml:space="preserve">
+    <value>Open shift offered</value>
+  </data>
+  <data name="PushOfferBody" xml:space="preserve">
+    <value>{0}. Open until {1}. Tap to take it or pass.</value>
+  </data>
+  <data name="PushRecallTitle" xml:space="preserve">
+    <value>Emergency recall</value>
+  </data>
+  <data name="PushRecallBody" xml:space="preserve">
+    <value>{0} Tap to say if you are coming.</value>
+  </data>
+  <data name="PushPollTitle" xml:space="preserve">
+    <value>Deployment availability</value>
+  </data>
+  <data name="PushPollBody" xml:space="preserve">
+    <value>{0} Tap to say if you can go.</value>
+  </data>
+  <data name="PushWonTitle" xml:space="preserve">
+    <value>Shift confirmed</value>
+  </data>
+  <data name="PushWonBody" xml:space="preserve">
+    <value>{0} is yours. Thank you.</value>
+  </data>
+  <data name="PushTakenTitle" xml:space="preserve">
+    <value>Shift taken</value>
+  </data>
+  <data name="PushTakenBody" xml:space="preserve">
+    <value>{0} was taken by someone else. Thank you for answering.</value>
+  </data>
+  <data name="ReportTo" xml:space="preserve">
+    <value>Report to {0}.</value>
+  </data>
+  <data name="RecallDefault" xml:space="preserve">
+    <value>Your department needs you now.</value>
+  </data>
+  <data name="PollDefault" xml:space="preserve">
+    <value>A deployment needs members.</value>
+  </data>
+  <data name="SmsOffer" xml:space="preserve">
+    <value>Resgrid: open shift {0}. Reply YES to take it, NO to pass. Open until {1}.</value>
+  </data>
+  <data name="SmsRecall" xml:space="preserve">
+    <value>Resgrid RECALL: {0} Reply YES (and minutes) if coming, NO if not.</value>
+  </data>
+  <data name="SmsPoll" xml:space="preserve">
+    <value>Resgrid deployment: {0} Reply YES if you can go, NO if not.</value>
+  </data>
+  <data name="SmsWon" xml:space="preserve">
+    <value>Resgrid: shift {0} is yours. Thank you.</value>
+  </data>
+  <data name="SmsTaken" xml:space="preserve">
+    <value>Resgrid: shift {0} was taken by someone else. Thank you for answering.</value>
+  </data>
+  <data name="VoiceOfferIntro" xml:space="preserve">
+    <value>Hello, this is Resgrid with an open shift for you: {0}. The offer is open until {1}.</value>
+  </data>
+  <data name="VoiceOfferMenu" xml:space="preserve">
+    <value>To take this shift, press 1. To pass, press 2. To hear this again, press 9.</value>
+  </data>
+  <data name="VoiceRecallIntro" xml:space="preserve">
+    <value>This is a Resgrid emergency recall. {0}</value>
+  </data>
+  <data name="VoiceRecallMenu" xml:space="preserve">
+    <value>If you are coming, press 1. If you cannot come, press 2. To hear this again, press 9.</value>
+  </data>
+  <data name="VoicePollIntro" xml:space="preserve">
+    <value>This is Resgrid asking who can go on a deployment. {0}</value>
+  </data>
+  <data name="VoicePollMenu" xml:space="preserve">
+    <value>If you can go, press 1. If you cannot, press 2. To hear this again, press 9.</value>
+  </data>
+  <data name="VoiceEta" xml:space="preserve">
+    <value>Enter the minutes until you arrive, then press pound. If you do not know, just press pound.</value>
+  </data>
+  <data name="VoiceInvalid" xml:space="preserve">
+    <value>Sorry, that was not a valid choice.</value>
+  </data>
+  <data name="VoiceNoAnswer" xml:space="preserve">
+    <value>No answer was received. Goodbye.</value>
+  </data>
+  <data name="VoiceNotOpen" xml:space="preserve">
+    <value>This request is no longer open. Goodbye.</value>
+  </data>
+  <data name="VoiceError" xml:space="preserve">
+    <value>Sorry, your answer could not be recorded. Please answer in the Resgrid app. Goodbye.</value>
+  </data>
+  <data name="OfferFilled" xml:space="preserve">
+    <value>The shift is yours. Thank you. Goodbye.</value>
+  </data>
+  <data name="OfferDeclined" xml:space="preserve">
+    <value>You passed on this shift. Thank you. Goodbye.</value>
+  </data>
+  <data name="OfferTooLate" xml:space="preserve">
+    <value>Sorry, someone else already took this shift. Thank you. Goodbye.</value>
+  </data>
+  <data name="OfferExpired" xml:space="preserve">
+    <value>This offer has ended. Goodbye.</value>
+  </data>
+  <data name="OfferAlreadyAnswered" xml:space="preserve">
+    <value>You already answered this offer. Goodbye.</value>
+  </data>
+  <data name="OfferBlocked" xml:space="preserve">
+    <value>You cannot take this shift because of a work-hour rule. Goodbye.</value>
+  </data>
+  <data name="OfferConflict" xml:space="preserve">
+    <value>You cannot take this shift because you are already scheduled or on leave then. Goodbye.</value>
+  </data>
+  <data name="RecallComing" xml:space="preserve">
+    <value>Thank you. You are marked as coming. Goodbye.</value>
+  </data>
+  <data name="RecallComingEta" xml:space="preserve">
+    <value>Thank you. You are marked as coming in {0} minutes. Goodbye.</value>
+  </data>
+  <data name="RecallCant" xml:space="preserve">
+    <value>Thank you. You are marked as not coming. Goodbye.</value>
+  </data>
+  <data name="RecallClosed" xml:space="preserve">
+    <value>This recall is closed. Goodbye.</value>
+  </data>
+  <data name="PollAvailable" xml:space="preserve">
+    <value>Thank you. You are marked as available. Goodbye.</value>
+  </data>
+  <data name="PollUnavailable" xml:space="preserve">
+    <value>Thank you. You are marked as not available. Goodbye.</value>
+  </data>
+  <data name="EmailGreeting" xml:space="preserve">
+    <value>Hello {0},</value>
+  </data>
+  <data name="EmailOfferSubject" xml:space="preserve">
+    <value>Open shift: {0}</value>
+  </data>
+  <data name="EmailOfferIntro" xml:space="preserve">
+    <value>An open shift is offered to you: {0}.</value>
+  </data>
+  <data name="EmailOfferUntil" xml:space="preserve">
+    <value>The offer is open until {0}. The first member to accept gets the shift.</value>
+  </data>
+  <data name="EmailOfferAction" xml:space="preserve">
+    <value>To take it or pass, sign in to Resgrid and open My offers:</value>
+  </data>
+  <data name="EmailRecallIntro" xml:space="preserve">
+    <value>Your department has started an emergency recall.</value>
+  </data>
+  <data name="EmailPollIntro" xml:space="preserve">
+    <value>Your department is asking who can go on a deployment.</value>
+  </data>
+  <data name="EmailRecallAction" xml:space="preserve">
+    <value>To answer, sign in to Resgrid:</value>
+  </data>
+  <data name="EmailWonSubject" xml:space="preserve">
+    <value>Shift confirmed: {0}</value>
+  </data>
+  <data name="EmailTakenSubject" xml:space="preserve">
+    <value>Shift taken: {0}</value>
+  </data>
+  <data name="EmailSignoff" xml:space="preserve">
+    <value>The Resgrid team</value>
+  </data>
+  <data name="EmailAutomated" xml:space="preserve">
+    <value>This is an automated message. Please do not reply to it.</value>
+  </data>
+  <data name="TargetOffer" xml:space="preserve">
+    <value>Open shift {0}</value>
+  </data>
+  <data name="TargetRecall" xml:space="preserve">
+    <value>Emergency recall {0}</value>
+  </data>
+  <data name="TargetPoll" xml:space="preserve">
+    <value>Deployment poll {0}</value>
+  </data>
+</root>

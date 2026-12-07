@@ -20,7 +20,7 @@ namespace Resgrid.Model
 
 			foreach (var day in (days ?? Enumerable.Empty<ShiftDayTimesRow>()).Where(x => x != null))
 			{
-				var (localStart, localEnd) = ShiftTimeWindow.GetWindow(day.Day, day.StartTime, day.EndTime, day.Hours);
+				var (localStart, localEnd) = ShiftTimeWindow.GetWindow(day.Day, day.StartTime, day.EndTime, day.Hours, day.StartMinuteOfDay, day.DurationMinutes);
 				var startUtc = ToUtc(localStart, department);
 				var endUtc = ToUtc(localEnd, department);
 
@@ -54,17 +54,15 @@ namespace Resgrid.Model
 		}
 
 		/// <summary>
-		/// Marks the windows whose dispatcher is on off-duty leave when the window starts, or at <paramref name="utcNow"/> for a window running
-		/// now (the shift roster's rule, ShiftsService MarkOnLeave). Leave that starts part way through a future window does not mark it.
+		/// Marks the windows whose dispatcher is on off-duty leave, by the shift roster's rule (<see cref="MemberLeaveRules.IsOffDutyForWindow"/>,
+		/// also used by <c>RosterResolver.MarkOnLeave</c>): a window not started at <paramref name="utcNow"/> when leave covers any part of it,
+		/// so leave from 14:00 takes the dispatcher off tomorrow's 08:00 window; a running window at its start or now; an ended window at its start.
 		/// </summary>
 		public static void MarkOnLeave(IEnumerable<DispatcherDutyWindow> windows, IEnumerable<MemberLeavePeriod> leave, DateTime utcNow)
 		{
 			var periods = MemberLeaveRules.OffDutyPeriods(leave).ToList();
 			foreach (var window in (windows ?? Enumerable.Empty<DispatcherDutyWindow>()).Where(x => x != null && !string.IsNullOrWhiteSpace(x.UserId)))
-			{
-				window.OnLeave = periods.Count > 0 && (MemberLeaveRules.IsOffDutyAt(periods, window.UserId, window.StartUtc)
-				                                       || (window.StartUtc <= utcNow && window.EndUtc > utcNow && MemberLeaveRules.IsOffDutyAt(periods, window.UserId, utcNow)));
-			}
+				window.OnLeave = MemberLeaveRules.IsOffDutyForWindow(periods, window.UserId, window.StartUtc, window.EndUtc, utcNow);
 		}
 
 		/// <summary>Approved windows covering the instant, one per dispatcher (the one ending last). Dispatchers on leave are not on duty.</summary>

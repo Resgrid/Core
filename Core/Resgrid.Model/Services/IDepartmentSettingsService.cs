@@ -500,6 +500,24 @@ namespace Resgrid.Model.Services
 		Task<(ShiftStaffingAutomationConfig Config, string Revision)> GetShiftStaffingAutomationConfigWithRevisionAsync(int departmentId);
 
 		/// <summary>
+		/// The roster resolver's department options (<see cref="DepartmentSettingTypes.ShiftRosterPolicy"/>, shifts plan §4.3); defaults when
+		/// unset or unreadable.
+		/// </summary>
+		Task<Resgrid.Model.Roster.ShiftRosterPolicy> GetShiftRosterPolicyAsync(int departmentId, bool bypassCache = false);
+
+		/// <summary>Stores the roster options (normalized); the cached value is invalidated.</summary>
+		Task<DepartmentSetting> SetShiftRosterPolicyAsync(int departmentId, Resgrid.Model.Roster.ShiftRosterPolicy policy, CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
+		/// Callback and recall delivery (<see cref="DepartmentSettingTypes.VacancyDeliveryPolicy"/>, shifts plan §4.10, SM5); defaults (push only)
+		/// when unset or unreadable.
+		/// </summary>
+		Task<VacancyDeliveryPolicy> GetVacancyDeliveryPolicyAsync(int departmentId, bool bypassCache = false);
+
+		/// <summary>Stores the delivery policy (normalized); the cached value is invalidated.</summary>
+		Task<DepartmentSetting> SetVacancyDeliveryPolicyAsync(int departmentId, VacancyDeliveryPolicy policy, CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
 		/// Changes shift-driven staffing against the stored value under the department lock, so concurrent changes (two admins, two shifts'
 		/// checkboxes) all keep. <paramref name="change"/> gets the stored setting and its revision and returns the setting to store, or
 		/// null to store nothing. Returns what is stored afterwards.

@@ -547,6 +547,12 @@
   <data name="ErrorPayNotConfigured" xml:space="preserve">
     <value>Pay is not set up yet.</value>
   </data>
+  <data name="ErrorPayoutAmountFixed" xml:space="preserve">
+    <value>A payout line's amount matches its bank debit. Remove the line and post a new payout to change it.</value>
+  </data>
+  <data name="ErrorPayoutReversed" xml:space="preserve">
+    <value>This payout was reversed in its bank. Post a new payout instead.</value>
+  </data>
   <data name="ErrorPayUnavailable" xml:space="preserve">
     <value>Time and pay is not available.</value>
   </data>
@@ -567,6 +573,9 @@
   </data>
   <data name="ErrorPunchNotFound" xml:space="preserve">
     <value>Punch not found.</value>
+  </data>
+  <data name="ErrorQuickStartPayCodeIncompatible" xml:space="preserve">
+    <value>A REG, OT or DT pay code the department already has is not a paid hourly regular, overtime or double time code. Correct it or archive it, then run the quick start again.</value>
   </data>
   <data name="ErrorRosterUnavailable" xml:space="preserve">
     <value>The roster could not be read; try again shortly.</value>
@@ -751,11 +760,17 @@
   <data name="Finding_comp_not_configured" xml:space="preserve">
     <value>Comp time chosen but no comp bank is set up</value>
   </data>
+  <data name="Finding_currency_mismatch" xml:space="preserve">
+    <value>The rate on this day is in another currency than the timecard; its pay was not added</value>
+  </data>
   <data name="Finding_missing_punch" xml:space="preserve">
     <value>Missing punch</value>
   </data>
   <data name="Finding_no_rule_set" xml:space="preserve">
     <value>No rule set applies</value>
+  </data>
+  <data name="Finding_other_card" xml:space="preserve">
+    <value>Time on this day is on the member's timecard for another pay calendar</value>
   </data>
   <data name="Finding_sleep_excluded" xml:space="preserve">
     <value>Sleep time excluded from hours worked</value>

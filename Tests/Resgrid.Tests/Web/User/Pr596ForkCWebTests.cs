@@ -49,8 +49,10 @@ namespace Resgrid.Tests.Web.User
 			script.Should().Contain("parsed.origin !== window.location.origin", "anything that parses to another origin is ignored");
 			script.Should().Contain("value.charAt(1) === '/' || value.charAt(1) === '\\\\'", "protocol-relative forms are refused before parsing");
 			script.Should().Contain("var path = sameOriginPath(page.getAttribute('data-task-conceal'));");
-			script.Should().Contain("window.location.replace(path)");
+			// PR #599 round 2: the reveal module's shared helper follows the path (or holds unsaved input); it gets only the checked path.
+			script.Should().Contain("concealServerContent({ hold: page, withheldUrl: path })");
 			script.Should().NotContain("window.location.replace(url)", "the raw attribute is never navigated to");
+			script.Should().NotContain("withheldUrl: url");
 		}
 
 		[TestCase(nameof(ProfileController.ActivateSchedule))]

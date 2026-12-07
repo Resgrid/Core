@@ -15,12 +15,11 @@
             }
         });
         @* A page rendered from a request carrying the grant shows protected values in plain text (ServerRevealed below). When the grant
-           expires or is concealed they leave the DOM first, so a dirty run form's "leave page?" prompt cannot hold them on screen, and the
-           page is then replaced by the withheld checklists home. *@
+           expires or is concealed the page content leaves the DOM (held in the reveal module's memory only). A run with unsaved answers
+           stays on the page behind a re-verify prompt and comes back as typed with the next grant; otherwise the page is replaced by the
+           withheld checklists home. *@
         window.resgridAdpPageConcealed = function () {
-            var content = document.querySelector('.wrapper-content');
-            if (content) content.replaceChildren();
-            window.location.replace('@Url.Action("Index", "Checklists")');
+            window.resgridAdpReveal.concealServerContent({ hold: document.querySelector('.wrapper-content'), withheldUrl: '@Url.Action("Index", "Checklists")' });
         };
         document.querySelectorAll('a.checklist-evidence').forEach(function (link) {
             link.addEventListener('click', function (event) { event.preventDefault(); window.resgridAdpReveal.download(link.href); });

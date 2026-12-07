@@ -3,8 +3,16 @@
 @using Resgrid.Web.Areas.User.Models.Shifts
 @model Resgrid.Web.Areas.User.Models.Shifts.ShiftDayView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> localizer
+@inject Resgrid.Model.Services.IShiftRotationService rotationService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> rotationsLocalizer
+@inject Resgrid.Model.Services.IMemberAvailabilityService availabilityService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftAvailability.ShiftAvailability> availabilityLocalizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["ViewShiftHeader"];
+	// Shifts SM3: the day's seats (positions filled from the on-duty roster) while the Shifts.Rotations flag is on.
+	var showSeats = await rotationService.IsEnabledAsync(ClaimsAuthorizationHelper.GetDepartmentId());
+	// Shifts SM4: the day's partial, holdover and early-relief segments while the Shifts.Availability flag is on.
+	var showSegments = await availabilityService.IsEnabledAsync(ClaimsAuthorizationHelper.GetDepartmentId());
 	Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
 }
 @functions {
@@ -66,6 +74,19 @@
 			<div class="ibox float-e-margins">
 				<div class="ibox-title">
 					<h5>@localizer["ShiftDayDetail"]</h5>
+					@if (showSeats || showSegments)
+					{
+						<div class="ibox-tools">
+							@if (showSeats)
+							{
+								<a id="shiftDaySeatsLink" class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Day" asp-route-id="@Model.ShiftDayId" asp-route-area="User">@rotationsLocalizer["DaySeatsLink"]</a>
+							}
+							@if (showSegments)
+							{
+								<a id="shiftDaySegmentsLink" class="btn btn-xs btn-default" asp-controller="ShiftAvailability" asp-action="Segments" asp-route-id="@Model.ShiftDayId" asp-route-area="User">@availabilityLocalizer["SegmentsLink"]</a>
+							}
+						</div>
+					}
 				</div>
 				<div class="ibox-content profile-content">
 					<h4><strong>@Model.ShiftName</strong></h4>

@@ -1,0 +1,80 @@
+@using Resgrid.Web.Areas.User.Models.ShiftRotations
+@model RoleCoverageView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> text
+@*
+    Shifts → Rotations → Role coverage (SM3, department-wide managers): which role can fill another role's seat. Coverage is transitive
+    (an engineer who covers a lieutenant who covers a captain can sit as captain); a seat filled through an acting link shows an "Acting"
+    badge and carries its pay code into Workforce Pro time and pay.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["CoverageTitle"];
+    ViewData["RotationsTitle"] = text["CoverageTitle"].Value;
+    ViewData["RotationsSubtitle"] = text["CoverageSubtitle"].Value;
+    ViewData["RotationsSection"] = "Coverage";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @await Html.PartialAsync("_Errors", Model.Errors)
+
+    <div class="ibox" id="rotation-coverage">
+        <div class="ibox-title"><h5>@text["CoverageHeader"]</h5></div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["CoverageHelp"]</p>
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-muted">@text["NoCoverage"]</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead><tr><th>@text["Col.Role"]</th><th>@text["Col.Covers"]</th><th>@text["Col.Acting"]</th><th>@text["Col.PayCode"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row.Role</td>
+                                <td>@row.CoversRole</td>
+                                <td>@if (row.IsActing) { <span class="rotation-seat-acting">@text["Acting"]</span> }</td>
+                                <td>@row.PayCode</td>
+                                <td class="text-right">
+                                    <form asp-controller="ShiftRotations" asp-action="DeleteCoverage" asp-route-area="User" method="post" class="rotation-inline-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@row.Id" />
+                                        <button type="submit" class="btn btn-xs btn-danger">@text["Delete"]</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            @if (Model.Roles.Count < 2)
+            {
+                <p class="text-muted">@text["CoverageNeedsRoles"]</p>
+            }
+            else
+            {
+                <form asp-controller="ShiftRotations" asp-action="Coverage" asp-route-area="User" method="post" class="form-inline" id="rotation-coverage-form">
+                    @Html.AntiForgeryToken()
+                    <label for="coverage-role">@text["Col.Role"]</label>
+                    <select class="form-control" id="coverage-role" name="RoleId">
+                        @foreach (var r in Model.Roles) { <option value="@r.Value" selected="@(r.Value == Model.Input.RoleId.ToString())">@r.Text</option> }
+                    </select>
+                    <label for="coverage-covers">@text["Col.Covers"]</label>
+                    <select class="form-control" id="coverage-covers" name="CoversRoleId">
+                        @foreach (var r in Model.Roles) { <option value="@r.Value" selected="@(r.Value == Model.Input.CoversRoleId.ToString())">@r.Text</option> }
+                    </select>
+                    <div class="checkbox">
+                        <label><input type="checkbox" name="IsActing" value="true" checked="@Model.Input.IsActing" /> @text["Acting"]</label>
+                        <input type="hidden" name="IsActing" value="false" />
+                    </div>
+                    <input type="text" class="form-control" name="PayCode" value="@Model.Input.PayCode" maxlength="32" placeholder="@text["Col.PayCode"]" aria-label="@text["Col.PayCode"]" />
+                    <button type="submit" class="btn btn-primary">@text["SaveCoverage"]</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

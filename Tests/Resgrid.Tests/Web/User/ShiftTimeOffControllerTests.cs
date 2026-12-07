@@ -166,8 +166,8 @@ namespace Resgrid.Tests.Web.User
 		{
 			M<ITimeOffService>().Setup(x => x.GetApprovalQueueAsync(DepartmentId, Me)).ReturnsAsync(new List<TimeOffRequest> { ChainRequest(7, 70), ChainRequest(8, 80) });
 			M<ITimeOffService>().Setup(x => x.GetActorAsync(DepartmentId, Me)).ReturnsAsync(new TimeOffActor { UserId = Me });
-			M<IApprovalChainService>().Setup(x => x.GetViewAsync(DepartmentId, 70, Me, false)).ReturnsAsync((ApprovalView)null);
-			M<IApprovalChainService>().Setup(x => x.GetViewAsync(DepartmentId, 80, Me, false)).ReturnsAsync(new ApprovalView());
+			M<IApprovalChainService>().Setup(x => x.CanViewAsync(DepartmentId, 70, Me, false)).ReturnsAsync(false);
+			M<IApprovalChainService>().Setup(x => x.CanViewAsync(DepartmentId, 80, Me, false)).ReturnsAsync(true);
 			var controller = Build();
 			await PrepareShell(controller);
 
@@ -175,6 +175,8 @@ namespace Resgrid.Tests.Web.User
 
 			rows.Single(r => r.TimeOffRequestId == 7).CanOpenApproval.Should().BeFalse("the approvals engine answers this reader with a 404");
 			rows.Single(r => r.TimeOffRequestId == 8).CanOpenApproval.Should().BeTrue();
+			// The queue asks the visibility check only, never for the full approval page (signature state, subject, steps) per row.
+			M<IApprovalChainService>().Verify(x => x.GetViewAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
 		}
 
 		[Test]
@@ -188,7 +190,7 @@ namespace Resgrid.Tests.Web.User
 			var rows = ((TimeOffApprovalsView)((ViewResult)await controller.Approvals()).Model).Rows;
 
 			rows.Single().CanOpenApproval.Should().BeTrue();
-			M<IApprovalChainService>().Verify(x => x.GetViewAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
+			M<IApprovalChainService>().Verify(x => x.CanViewAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
 		}
 
 		[Test]
@@ -196,7 +198,7 @@ namespace Resgrid.Tests.Web.User
 		{
 			var request = ChainRequest(7, 70);
 			M<ITimeOffService>().Setup(x => x.GetRequestViewAsync(DepartmentId, 7, Me)).ReturnsAsync(new TimeOffRequestView { Request = request, ApprovalRequestId = 70 });
-			M<IApprovalChainService>().Setup(x => x.GetViewAsync(DepartmentId, 70, Me, false)).ReturnsAsync((ApprovalView)null);
+			M<IApprovalChainService>().Setup(x => x.CanViewAsync(DepartmentId, 70, Me, false)).ReturnsAsync(false);
 
 			var model = (TimeOffDetailView)((ViewResult)await Build().Detail(7)).Model;
 

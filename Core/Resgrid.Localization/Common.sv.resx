@@ -876,4 +876,10 @@
     <value>Kamratstödsteam</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AdpHeldDraft" xml:space="preserve">
+    <value>Skyddade värden är dolda eftersom din verifiering har upphört. Verifiera igen för att få tillbaka sidan med dina osparade ändringar.</value>
+  </data>
+  <data name="AdpLeaveWithoutSaving" xml:space="preserve">
+    <value>Lämna utan att spara</value>
+  </data>
 </root>

@@ -1,0 +1,160 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftAvailability
+@model AvailabilityIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftAvailability.ShiftAvailability> text
+@*
+    Shifts → Availability → My availability (SM4), or a member's availability for their supervisor (?userId=). Weekly windows (days, a
+    department-local start and end) and dated windows; stand-by carries the minutes the member needs to respond; a window can set a staffing
+    level when it starts (the staffing worker pass, every 5 minutes). Members with Staffing Schedules can convert them here.
+*@
+@{
+    var editing = Model.Input.Id > 0;
+    ViewBag.Title = "Resgrid | " + text["MineTitle"];
+    ViewData["AvailabilityTitle"] = Model.IsSelf ? text["MineTitle"].Value : string.Format(text["MemberTitle"].Value, Model.SubjectName);
+    ViewData["AvailabilitySubtitle"] = text["MineSubtitle"].Value;
+    ViewData["AvailabilitySection"] = Model.IsSelf ? "Index" : "Team";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (Model.CanConvert && Model.StaffingScheduleCount > 0)
+    {
+        <div class="ibox" id="availability-convert">
+            <div class="ibox-title"><h5>@text["ConvertHeader"]</h5></div>
+            <div class="ibox-content">
+                <p>@string.Format(text["ConvertText"].Value, Model.StaffingScheduleCount)</p>
+                <p class="text-muted">@text["ConvertHelp"]</p>
+                <form asp-controller="ShiftAvailability" asp-action="Convert" asp-route-area="User" method="post" class="availability-inline-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="userId" value="@Model.SubjectUserId" />
+                    <button type="submit" class="btn btn-primary" id="availability-convert-button">@(Model.IsSelf ? text["ConvertButton"] : text["ConvertMemberButton"])</button>
+                </form>
+            </div>
+        </div>
+    }
+
+    <div class="ibox" id="availability-windows">
+        <div class="ibox-title"><h5>@text["WindowsHeader"]</h5></div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["WindowsHelp"]</p>
+            @if (Model.Windows.Count == 0)
+            {
+                <p class="text-muted">@text["NoWindows"]</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>@text["Col.Kind"]</th>
+                            <th>@text["Col.When"]</th>
+                            <th class="availability-num">@text["Col.Response"]</th>
+                            <th>@text["Col.StaffingLevel"]</th>
+                            <th>@text["Col.Source"]</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var w in Model.Windows)
+                        {
+                            <tr>
+                                <td><span class="availability-kind availability-kind-@w.Kind">@w.KindName</span></td>
+                                <td>
+                                    @w.When
+                                    @if (!string.IsNullOrEmpty(w.Effective))
+                                    {
+                                        <div class="text-muted small">@w.Effective</div>
+                                    }
+                                </td>
+                                <td class="availability-num">@(w.ResponseMinutes.HasValue ? string.Format(text["MinutesFormat"].Value, w.ResponseMinutes.Value) : string.Empty)</td>
+                                <td>@w.StaffingLevelName</td>
+                                <td>@w.SourceName</td>
+                                <td class="text-right">
+                                    <a class="btn btn-xs btn-default" asp-controller="ShiftAvailability" asp-action="Index" asp-route-area="User" asp-route-userId="@Model.SubjectUserId" asp-route-edit="@w.Id">@text["Edit"]</a>
+                                    <form asp-controller="ShiftAvailability" asp-action="Delete" asp-route-area="User" method="post" class="availability-inline-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@w.Id" />
+                                        <input type="hidden" name="userId" value="@Model.SubjectUserId" />
+                                        <button type="submit" class="btn btn-xs btn-danger">@text["Delete"]</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="availability-form-box">
+        <div class="ibox-title"><h5>@(editing ? text["EditWindowHeader"] : text["AddWindowHeader"])</h5></div>
+        <div class="ibox-content">
+            @await Html.PartialAsync("_Errors", Model.Errors)
+            <form asp-controller="ShiftAvailability" asp-action="Save" asp-route-area="User" method="post" class="availability-form" id="availability-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@Model.Input.Id" />
+                <input type="hidden" name="UserId" value="@Model.SubjectUserId" />
+                <div class="form-group">
+                    <label for="availability-kind">@text["KindLabel"]</label>
+                    <select class="form-control" id="availability-kind" name="Kind">
+                        @foreach (var k in Model.Kinds) { <option value="@k.Value" selected="@(k.Value == Model.Input.Kind.ToString())">@k.Text</option> }
+                    </select>
+                    <span class="help-block">@text["KindHelp"]</span>
+                </div>
+                <div class="form-group">
+                    <label class="radio-inline"><input type="radio" name="OneOff" value="false" checked="@(!Model.Input.OneOff)" /> @text["WeeklyOption"]</label>
+                    <label class="radio-inline"><input type="radio" name="OneOff" value="true" checked="@Model.Input.OneOff" /> @text["OneOffOption"]</label>
+                </div>
+                <fieldset id="availability-weekly">
+                    <legend>@text["WeeklyLegend"]</legend>
+                    <div class="form-group availability-days">
+                        @foreach (var d in Model.Days)
+                        {
+                            <label><input type="checkbox" name="Days" value="@d.Value" checked="@d.Selected" /> @d.Text</label>
+                        }
+                    </div>
+                    <div class="form-inline">
+                        <label for="availability-start">@text["StartTimeLabel"]</label>
+                        <input type="time" class="form-control" id="availability-start" name="StartTime" value="@Model.Input.StartTime" />
+                        <label for="availability-end">@text["EndTimeLabel"]</label>
+                        <input type="time" class="form-control" id="availability-end" name="EndTime" value="@Model.Input.EndTime" />
+                    </div>
+                    <span class="help-block">@text["EndTimeHelp"]</span>
+                    <div class="form-inline">
+                        <label for="availability-from">@text["EffectiveFromLabel"]</label>
+                        <input type="date" class="form-control" id="availability-from" name="EffectiveFrom" value="@Model.Input.EffectiveFrom" />
+                        <label for="availability-to">@text["EffectiveToLabel"]</label>
+                        <input type="date" class="form-control" id="availability-to" name="EffectiveTo" value="@Model.Input.EffectiveTo" />
+                    </div>
+                </fieldset>
+                <fieldset id="availability-oneoff">
+                    <legend>@text["OneOffLegend"]</legend>
+                    <div class="form-inline">
+                        <label for="availability-starts">@text["StartsOnLabel"]</label>
+                        <input type="datetime-local" class="form-control" id="availability-starts" name="StartsOn" value="@Model.Input.StartsOn" />
+                        <label for="availability-ends">@text["EndsOnLabel"]</label>
+                        <input type="datetime-local" class="form-control" id="availability-ends" name="EndsOn" value="@Model.Input.EndsOn" />
+                    </div>
+                </fieldset>
+                <div class="form-group">
+                    <label for="availability-response">@text["ResponseLabel"]</label>
+                    <input type="number" class="form-control" id="availability-response" name="ResponseMinutes" min="0" max="1440" value="@Model.Input.ResponseMinutes" />
+                    <span class="help-block">@text["StandbyHelp"]</span>
+                </div>
+                <div class="form-group">
+                    <label for="availability-level">@text["StaffingLevelLabel"]</label>
+                    <select class="form-control" id="availability-level" name="StaffingLevel">
+                        <option value="">@text["NoStaffingLevel"]</option>
+                        @foreach (var l in Model.StaffingLevels) { <option value="@l.Value" selected="@(l.Value == Model.Input.StaffingLevel?.ToString())">@l.Text</option> }
+                    </select>
+                    <span class="help-block">@text["StaffingLevelHelp"]</span>
+                </div>
+                <button type="submit" class="btn btn-primary" id="availability-save">@(editing ? text["SaveWindow"] : text["AddWindow"])</button>
+                @if (editing)
+                {
+                    <a class="btn btn-default" asp-controller="ShiftAvailability" asp-action="Index" asp-route-area="User" asp-route-userId="@Model.SubjectUserId">@text["Cancel"]</a>
+                }
+            </form>
+        </div>
+    </div>
+</div>

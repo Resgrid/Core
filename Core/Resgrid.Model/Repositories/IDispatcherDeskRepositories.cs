@@ -28,6 +28,10 @@ namespace Resgrid.Model.Repositories
 		public string StartTime { get; set; }
 		public string EndTime { get; set; }
 		public int? Hours { get; set; }
+
+		/// <summary>The shift's start minute and duration (SM1 time model); NULL on shifts saved before SM1.</summary>
+		public int? StartMinuteOfDay { get; set; }
+		public int? DurationMinutes { get; set; }
 		public int AssignmentType { get; set; }
 		public bool? RequireApproval { get; set; }
 	}

@@ -876,4 +876,10 @@
     <value>Équipe de soutien par les pairs</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AdpHeldDraft" xml:space="preserve">
+    <value>Les valeurs protégées sont masquées car votre vérification a pris fin. Vérifiez à nouveau pour retrouver cette page avec vos modifications non enregistrées.</value>
+  </data>
+  <data name="AdpLeaveWithoutSaving" xml:space="preserve">
+    <value>Quitter sans enregistrer</value>
+  </data>
 </root>

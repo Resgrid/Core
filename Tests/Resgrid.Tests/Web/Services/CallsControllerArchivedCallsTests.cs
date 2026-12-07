@@ -600,8 +600,9 @@ namespace Resgrid.Tests.Web.Services
 			stored.GroupDispatches.Select(x => x.DepartmentGroupId).Should().Equal(5);
 			stored.RoleDispatches.Select(x => x.RoleId).Should().Equal(7);
 			_callsService.Verify(x => x.SaveCallAsync(stored, It.IsAny<CancellationToken>()), Times.Once, "the missing row is written with the call");
-			_callsService.Verify(x => x.PopulateCallData(stored, true, false, false, true, true, true, true, false, true, It.IsAny<bool>()), Times.Once,
-				"the resume loads the protocols (for the protected re-save) and contact links (PR #598 round 4, N3/N4)");
+			_callsService.Verify(x => x.PopulateCallData(stored, true, false, false, true, true, true, false, false, true, It.IsAny<bool>()), Times.Once,
+				"the resume loads the contact links (PR #598 round 4, N3/N4); protocols are read on their own so the cascade never rewrites one (PR #599 round 2)");
+			_callsService.Verify(x => x.GetCallProtocolsByCallIdAsync(900), Times.Once, "the stored protocols are matched without riding the save");
 			_queueService.VerifyNoOtherCalls();
 			_dispatchStatuses.VerifyNoOtherCalls();
 			CallAddedEvents().Should().Be(1);

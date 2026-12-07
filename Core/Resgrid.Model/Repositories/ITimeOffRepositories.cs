@@ -17,6 +17,15 @@ namespace Resgrid.Model.Repositories
 		/// when the department already had types).
 		/// </summary>
 		Task<List<TimeOffType>> InsertDefaultsIfEmptyAsync(int departmentId, IReadOnlyList<TimeOffType> defaults, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// An edit: writes only the fields the type form edits (with UpdatedOn/UpdatedByUserId). IsArchived (archive and restore) and the
+		/// Workforce Pro pay code and accrual bank are left as stored, so an edit read before an archive cannot restore the type.
+		/// </summary>
+		Task<bool> UpdateEditableAsync(TimeOffType type, CancellationToken cancellationToken = default);
+
+		/// <summary>Archives or restores a type: only IsArchived and the update stamps are written.</summary>
+		Task<bool> SetArchivedAsync(int departmentId, int timeOffTypeId, bool archived, string userId, DateTime nowUtc, CancellationToken cancellationToken = default);
 	}
 
 	public interface ITimeOffPoliciesRepository : IRepository<TimeOffPolicy>
@@ -85,6 +94,12 @@ namespace Resgrid.Model.Repositories
 		/// <summary>Sets HasDocument from the files the request has now, in one statement (a file attached meanwhile is never missed).</summary>
 		Task<bool> RefreshHasDocumentAsync(int departmentId, int timeOffRequestId, DateTime nowUtc, CancellationToken cancellationToken = default);
 
+		/// <summary>
+		/// Takes the pending request's row for the caller's transaction (a no-op update while it is Pending): a change to what its approval
+		/// depends on (removing a document) and the approval's own state move then run one after the other. False when it is not pending.
+		/// </summary>
+		Task<bool> LockPendingAsync(int departmentId, int timeOffRequestId, DateTime nowUtc, CancellationToken cancellationToken = default);
+
 		/// <summary>Moves the end of approved time off earlier (end early) with its re-measured hours; only while Approved and only shortening, so a
 		/// caller that read the request before another end early cannot lengthen it again.</summary>
 		Task<bool> SetApprovedEndAsync(int departmentId, int timeOffRequestId, DateTime endsOnUtc, decimal hours, int shiftDays, DateTime nowUtc, CancellationToken cancellationToken = default);
@@ -104,12 +119,18 @@ namespace Resgrid.Model.Repositories
 		Task<TimeOffRequestFile> GetForDepartmentAsync(int departmentId, int timeOffRequestFileId);
 
 		Task<bool> DeleteForDepartmentAsync(int departmentId, int timeOffRequestFileId, CancellationToken cancellationToken = default);
+
+		/// <summary>Whether the request has a completed file (its content stored); an upload still in flight does not count.</summary>
+		Task<bool> HasCompletedFileAsync(int departmentId, int timeOffRequestId, CancellationToken cancellationToken = default);
 	}
 
 	public interface ITimeOffSlotClaimsRepository : IRepository<TimeOffSlotClaim>
 	{
 		/// <summary>Claims per local date for one scope, dates within [fromLocalDate, toLocalDate].</summary>
 		Task<Dictionary<DateTime, int>> CountAsync(int departmentId, string scopeKey, DateTime fromLocalDate, DateTime toLocalDate);
+
+		/// <summary>The places the request holds, by date.</summary>
+		Task<List<TimeOffSlotClaim>> GetForRequestAsync(int departmentId, int timeOffRequestId);
 
 		/// <summary>
 		/// Takes one of <paramref name="limit"/> places for the request on the date (idempotent: true when the request already holds one).

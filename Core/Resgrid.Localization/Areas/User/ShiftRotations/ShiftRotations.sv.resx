@@ -1,0 +1,997 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Rotationer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Rotationer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOverview" xml:space="preserve">
+    <value>Översikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabCoverage" xml:space="preserve">
+    <value>Rollersättning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Skiftlag i tjänst, de pass varje skiftlag arbetar och mönstren som skapar deras dagar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewsHeader" xml:space="preserve">
+    <value>Skiftlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCrews" xml:space="preserve">
+    <value>Inget pass är ännu knutet till ett skiftlag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDutyNow" xml:space="preserve">
+    <value>I tjänst nu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorksToday" xml:space="preserve">
+    <value>Arbetar idag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffToday" xml:space="preserve">
+    <value>Ledig idag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationsHeader" xml:space="preserve">
+    <value>Pass med rotation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationsHelp" xml:space="preserve">
+    <value>Varje pass följer ett skiftlag i ett mönster. Dess dagar skapas i förväg varje natt; tidigare dagar skrivs aldrig över.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRotations" xml:space="preserve">
+    <value>Inget pass följer någon rotation ännu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Stoppad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Aktiv</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenRotation" xml:space="preserve">
+    <value>Rotation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenPositions" xml:space="preserve">
+    <value>Positioner</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpRotationLabel" xml:space="preserve">
+    <value>Ställ in en rotation för</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpRotation" xml:space="preserve">
+    <value>Ställ in</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternsHeader" xml:space="preserve">
+    <value>Mönster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPattern" xml:space="preserve">
+    <value>Nytt mönster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPatterns" xml:space="preserve">
+    <value>Inga mönster ännu. Börja från en mall nedan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternGapWarning" xml:space="preserve">
+    <value>{0} dag(ar) i cykeln saknar arbetande skiftlag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Redigera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Ta bort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Avbryt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeletePattern" xml:space="preserve">
+    <value>Ta bort det här mönstret?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetsHeader" xml:space="preserve">
+    <value>Mallar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetsHelp" xml:space="preserve">
+    <value>Vanliga scheman att utgå från när du skapar ett mönster. Du kan döpa om skiftlagen och ändra vilken dag som helst efteråt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsePreset" xml:space="preserve">
+    <value>Använd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Crew" xml:space="preserve">
+    <value>Skiftlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Crews" xml:space="preserve">
+    <value>Skiftlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Pass</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shifts" xml:space="preserve">
+    <value>Pass</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Pattern" xml:space="preserve">
+    <value>Mönster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Now" xml:space="preserve">
+    <value>Nu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.NextWorkDay" xml:space="preserve">
+    <value>Nästa arbetsdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Members" xml:space="preserve">
+    <value>Medlemmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Code" xml:space="preserve">
+    <value>Kod</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Anchor" xml:space="preserve">
+    <value>Ankardatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.GeneratedThrough" xml:space="preserve">
+    <value>Skapad t.o.m.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Namn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.CycleDays" xml:space="preserve">
+    <value>Cykel (dagar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Preset" xml:space="preserve">
+    <value>Mall</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Description" xml:space="preserve">
+    <value>Beskrivning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Typ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.MovedTo" xml:space="preserve">
+    <value>Flyttad till</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Note" xml:space="preserve">
+    <value>Anteckning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EveryNth" xml:space="preserve">
+    <value>Vart N:e pass</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.AppliedThrough" xml:space="preserve">
+    <value>Tillämpad t.o.m.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Role" xml:space="preserve">
+    <value>Roll</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Group" xml:space="preserve">
+    <value>Grupp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Unit" xml:space="preserve">
+    <value>Enhet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Minimum" xml:space="preserve">
+    <value>Minimum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Mode" xml:space="preserve">
+    <value>Om ej behörig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Window" xml:space="preserve">
+    <value>Aktiva tider</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SortOrder" xml:space="preserve">
+    <value>Ordning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Covers" xml:space="preserve">
+    <value>Kan ersätta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Acting" xml:space="preserve">
+    <value>Tf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.PayCode" xml:space="preserve">
+    <value>Lönekod</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Position" xml:space="preserve">
+    <value>Position</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Seated" xml:space="preserve">
+    <value>Bemannad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Short" xml:space="preserve">
+    <value>Underbemannad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPatternTitle" xml:space="preserve">
+    <value>Nytt rotationsmönster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPatternTitle" xml:space="preserve">
+    <value>Redigera rotationsmönster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternSubtitle" xml:space="preserve">
+    <value>En cykel av dagar, skiftlagen och vilka dagar varje skiftlag arbetar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternHelp" xml:space="preserve">
+    <value>Skriv en rad per skiftlag, i samma ordning som skiftlagsnamnen. Varje dag är en kod: W eller D för ett dagpass, N för ett nattpass, valfri kort kod som du använder, och O eller - för ledig. Separera dagarna med blanksteg, eller skriv en bokstav per dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternBoundWarning" xml:space="preserve">
+    <value>{0} pass följer det här mönstret. Om du sparar ett ändrat rutnät tillämpas det på nytt från i morgon; dagar som redan arbetats ändras aldrig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternNameLabel" xml:space="preserve">
+    <value>Namn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CycleDaysLabel" xml:space="preserve">
+    <value>Cykellängd (dagar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CycleDaysHelp" xml:space="preserve">
+    <value>Antalet dagar innan mönstret upprepas (3 för 24/48, 28 för DuPont).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewsLabel" xml:space="preserve">
+    <value>Skiftlagsnamn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewsHelp" xml:space="preserve">
+    <value>Kommaseparerade, till exempel A,B,C.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridLabel" xml:space="preserve">
+    <value>Dagar per skiftlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridHelp" xml:space="preserve">
+    <value>En rad per skiftlag; en kod per dag i cykeln.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckPattern" xml:space="preserve">
+    <value>Kontrollera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavePattern" xml:space="preserve">
+    <value>Spara mönster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridPreviewHeader" xml:space="preserve">
+    <value>En cykel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapDaysText" xml:space="preserve">
+    <value>Ingen arbetar cykeldag {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverlapDaysText" xml:space="preserve">
+    <value>Två skiftlag arbetar med samma kod cykeldag {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodesText" xml:space="preserve">
+    <value>Arbetskoder: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternSaved" xml:space="preserve">
+    <value>Mönstret {0} har sparats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternDeleted" xml:space="preserve">
+    <value>Mönstret har tagits bort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationTitle" xml:space="preserve">
+    <value>Passrotation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationHeading" xml:space="preserve">
+    <value>{0}: rotation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationSubtitle" xml:space="preserve">
+    <value>Skiftlaget som det här passet följer, dagundantag och kompdagar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BindingHeader" xml:space="preserve">
+    <value>Skiftlag och mönster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BindingHelp" xml:space="preserve">
+    <value>Passet arbetar de dagar som dess skiftlag arbetar i mönstret, räknat från ankardatumet. Förhandsgranskningen visar vad som skulle ändras innan du tillämpar det.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeneratedThroughText" xml:space="preserve">
+    <value>Dagar skapade t.o.m. {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPatternsForBinding" xml:space="preserve">
+    <value>Skapa ett mönster först.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternLabel" xml:space="preserve">
+    <value>Mönster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewLabel" xml:space="preserve">
+    <value>Skiftlag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewHelp" xml:space="preserve">
+    <value>Ett skiftlag per pass. Skapa ett pass per skiftlag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCodeLabel" xml:space="preserve">
+    <value>Kod</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCodeHelp" xml:space="preserve">
+    <value>Endast för mönster med dag- och nattkoder (D eller N): koden som det här passet arbetar. Lämna tomt för varje arbetsdag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnchorLabel" xml:space="preserve">
+    <value>Ankardatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnchorHelp" xml:space="preserve">
+    <value>Ett datum som är dag 1 i cykeln.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HorizonLabel" xml:space="preserve">
+    <value>Dagar framåt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HorizonHelp" xml:space="preserve">
+    <value>Hur långt framåt passets dagar skapas (upp till 800).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOffPatternLabel" xml:space="preserve">
+    <value>Ta bort framtida dagar som mönstret inte längre arbetar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOffPatternHelp" xml:space="preserve">
+    <value>Dagar som någon har anmält sig till behålls och listas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewRotation" xml:space="preserve">
+    <value>Förhandsgranska</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyRotation" xml:space="preserve">
+    <value>Tillämpa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmRemoveRotation" xml:space="preserve">
+    <value>Sluta skapa dagar för det här passet? Redan skapade dagar finns kvar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveRotation" xml:space="preserve">
+    <value>Stoppa rotation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewHeader" xml:space="preserve">
+    <value>Förhandsgranskning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewSummary" xml:space="preserve">
+    <value>{0} dag(ar) tillagda, {1} borttagna och {2} behållna eftersom någon anmält sig, t.o.m. {3}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewFirstDays" xml:space="preserve">
+    <value>Första dagarna som läggs till:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewRemovedDays" xml:space="preserve">
+    <value>Borttagna dagar:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewKeptDays" xml:space="preserve">
+    <value>Behållna dagar (någon har anmält sig):</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationApplied" xml:space="preserve">
+    <value>Rotation tillämpad: {0} dag(ar) tillagda, {1} borttagna, {2} behållna, {3} kompdag(ar) skrivna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationRemoved" xml:space="preserve">
+    <value>Passet följer inte längre någon rotation. Dess dagar finns kvar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionsHeader" xml:space="preserve">
+    <value>Dagundantag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionsHelp" xml:space="preserve">
+    <value>Hoppa över en dag, markera en helgdag (inget pass) eller flytta ett pass till ett annat datum. Endast idag eller senare.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddException" xml:space="preserve">
+    <value>Lägg till</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionSaved" xml:space="preserve">
+    <value>Undantaget sparades och rotationen tillämpades på nytt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionDeleted" xml:space="preserve">
+    <value>Undantaget togs bort och rotationen tillämpades på nytt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionKind.Skip" xml:space="preserve">
+    <value>Hoppa över</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionKind.Holiday" xml:space="preserve">
+    <value>Helgdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionKind.Moved" xml:space="preserve">
+    <value>Flytta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefHeader" xml:space="preserve">
+    <value>Kompdagar (Kelly)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefHelp" xml:space="preserve">
+    <value>Varje medlem i regeln är ledig vart N:te pass. Medlemmar i olika avlösningsgrupper tar sin avlösning på olika pass, så skiftlaget saknar högst en grupp per pass. Avlösningsdagar räknas som frånvaro i passlistan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultReliefName" xml:space="preserve">
+    <value>Kelly-dagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EveryNthLabel" xml:space="preserve">
+    <value>Vart N:e pass</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EveryNthHelp" xml:space="preserve">
+    <value>Till exempel 7: en medlem får ett pass ledigt av sju.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupsLabel" xml:space="preserve">
+    <value>Kompgrupper</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupsHelp" xml:space="preserve">
+    <value>Ge varje medlem en grupp från 1 till N; lämna tomt för att utesluta. Fördela skiftlaget jämnt över grupperna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupFor" xml:space="preserve">
+    <value>Kompgrupp för {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefMemberGroup" xml:space="preserve">
+    <value>{0} (grupp {1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveReliefRule" xml:space="preserve">
+    <value>Spara kompregel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopReliefRule" xml:space="preserve">
+    <value>Stoppa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeleteRelief" xml:space="preserve">
+    <value>Stoppa den här kompregeln? Kompdagar efter idag avbokas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftMembers" xml:space="preserve">
+    <value>Lägg till medlemmar i passet innan du anger kompdagar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDaysHeader" xml:space="preserve">
+    <value>Kommande kompdagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Avbokad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelReliefDay" xml:space="preserve">
+    <value>Avboka</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRuleSaved" xml:space="preserve">
+    <value>Kompregeln sparades och kompdagar skrevs.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRuleDeleted" xml:space="preserve">
+    <value>Kompregeln stoppades.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDayCancelled" xml:space="preserve">
+    <value>Kompdagen avbokades. Medlemmen är tillbaka i bemanningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsTitle" xml:space="preserve">
+    <value>Passpositioner</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsHeading" xml:space="preserve">
+    <value>{0}: positioner</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsSubtitle" xml:space="preserve">
+    <value>Platserna som varje dag i det här passet måste fylla.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsHeader" xml:space="preserve">
+    <value>Positioner</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsHelp" xml:space="preserve">
+    <value>En position är en plats som fylls från dagens lista över personal i tjänst: medlemmar med rollen placeras först, därefter medlemmar vars roll kan ersätta den (Rollersättning). En position utan roll är en miniminivå som vem som helst i tjänst fyller.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPositions" xml:space="preserve">
+    <value>Inga positioner ännu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>Valfri</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPositionHeader" xml:space="preserve">
+    <value>Lägg till en position</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPositionHeader" xml:space="preserve">
+    <value>Redigera position</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionRoleHelp" xml:space="preserve">
+    <value>Låt stå på valfri roll för en miniminivå.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredLabel" xml:space="preserve">
+    <value>Obligatorisk (en tom plats räknas som underbemannad)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeHelp" xml:space="preserve">
+    <value>Varna placerar en medlem vars behörighet för rollen har gått ut och flaggar det; Blockera håller medlemmen utanför platsen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowFrom" xml:space="preserve">
+    <value>Från</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowTo" xml:space="preserve">
+    <value>Till</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowHelp" xml:space="preserve">
+    <value>Lämna tomt för hela dagen. Tider går över midnatt (19:00 till 07:00).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavePosition" xml:space="preserve">
+    <value>Spara position</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeletePosition" xml:space="preserve">
+    <value>Ta bort den här positionen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionSaved" xml:space="preserve">
+    <value>Positionen {0} har sparats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionDeleted" xml:space="preserve">
+    <value>Positionen har tagits bort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpcomingDaysHeader" xml:space="preserve">
+    <value>Platser kommande dagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyGroup" xml:space="preserve">
+    <value>Valfri grupp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyRole" xml:space="preserve">
+    <value>Valfri roll</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUnit" xml:space="preserve">
+    <value>Ingen enhet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDay" xml:space="preserve">
+    <value>Hela dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Warn" xml:space="preserve">
+    <value>Varna</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Block" xml:space="preserve">
+    <value>Blockera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageTitle" xml:space="preserve">
+    <value>Rollersättning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageSubtitle" xml:space="preserve">
+    <value>Vilken roll som kan fylla en annan rolls plats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageHeader" xml:space="preserve">
+    <value>Vem som kan fylla vilken plats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageHelp" xml:space="preserve">
+    <value>Ersättningskedjor: en medlem som kan fylla en styrkeledares plats, där en styrkeledare kan fylla en insatsledares, kan också fylla insatsledarens plats. Markera en länk som tf. för att visa en Tf.-märkning och föra över dess lönekod.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCoverage" xml:space="preserve">
+    <value>Ingen ersättning ännu: bara medlemmar med en positions roll kan fylla den.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageNeedsRoles" xml:space="preserve">
+    <value>Skapa minst två roller först.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Acting" xml:space="preserve">
+    <value>Tf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveCoverage" xml:space="preserve">
+    <value>Spara</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageSaved" xml:space="preserve">
+    <value>Ersättningen sparades.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageDeleted" xml:space="preserve">
+    <value>Ersättningen togs bort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayTitle" xml:space="preserve">
+    <value>Passdagens platser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayHeading" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayHeader" xml:space="preserve">
+    <value>Platser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaySeatsLink" xml:space="preserve">
+    <value>Platser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShortfallText" xml:space="preserve">
+    <value>{0} obligatorisk(a) plats(er) tom(ma).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllSeatsFilled" xml:space="preserve">
+    <value>Varje obligatorisk plats är fylld.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideWindow" xml:space="preserve">
+    <value>Utanför sina tider</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViaRole" xml:space="preserve">
+    <value>som {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QualificationWarning" xml:space="preserve">
+    <value>Behörigheten har gått ut</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockedText" xml:space="preserve">
+    <value>Utesluten (ej behörig): {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationButton" xml:space="preserve">
+    <value>Rotation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Okänd medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Okänd roll</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownShift" xml:space="preserve">
+    <value>Okänt pass</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Rotationer är avstängda för den här avdelningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Du har inte behörighet att ändra detta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Objektet finns inte längre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Ange ett namn (högst 100 tecken).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidGrid" xml:space="preserve">
+    <value>Mönstrets dagar stämmer inte med dess cykel och skiftlag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PatternInUse" xml:space="preserve">
+    <value>Ett pass följer det här mönstret. Stoppa dess rotation först.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCrew" xml:space="preserve">
+    <value>Skiftlaget finns inte i mönstret.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCode" xml:space="preserve">
+    <value>Koden används inte i mönstret.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidAnchor" xml:space="preserve">
+    <value>Ange ett giltigt ankardatum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidHorizon" xml:space="preserve">
+    <value>Dagar framåt måste vara mellan 1 och 800.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidException" xml:space="preserve">
+    <value>Ange ett giltigt datum (idag eller senare); en flytt kräver datumet den flyttas till.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRule" xml:space="preserve">
+    <value>Kontrollera regeln: ett namn, vart N:e pass mellan 2 och 30 samt giltiga val av roll, grupp och enhet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidGroups" xml:space="preserve">
+    <value>Varje medlems kompgrupp måste vara mellan 1 och N, och minst en medlem måste ingå i regeln.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotARotationShift" xml:space="preserve">
+    <value>Det här passet följer ingen rotation.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyCancelled" xml:space="preserve">
+    <value>Kompdagen är redan avbokad eller har börjat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidWindow" xml:space="preserve">
+    <value>Ange båda aktiva tiderna som HH:mm, eller lämna båda tomma.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.CycleOutOfRange" xml:space="preserve">
+    <value>Cykeln måste vara mellan 1 och 366 dagar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.NoCrews" xml:space="preserve">
+    <value>Ange minst ett skiftlagsnamn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.DuplicateCrew" xml:space="preserve">
+    <value>Varje skiftlagsnamn måste vara unikt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.RowCountMismatch" xml:space="preserve">
+    <value>Skriv en rad med dagar för varje skiftlagsnamn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.RowLengthMismatch" xml:space="preserve">
+    <value>Varje rad måste ha en kod för varje dag i cykeln.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.BadToken" xml:space="preserve">
+    <value>Dagkoder är bokstäver eller siffror, högst 4 tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.NoWorkDays" xml:space="preserve">
+    <value>Inget skiftlag arbetar någon dag i cykeln.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.TooManyCrews" xml:space="preserve">
+    <value>Ett mönster kan ha högst 12 skiftlag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.BadCrewName" xml:space="preserve">
+    <value>Skiftlagsnamn består av bokstäver, siffror, blanksteg, - eller _, högst 16 tecken, och börjar med en bokstav eller siffra.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-48.Name" xml:space="preserve">
+    <value>24/48</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-48.Help" xml:space="preserve">
+    <value>Tre skiftlag, 24 timmar i tjänst och 48 lediga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-72.Name" xml:space="preserve">
+    <value>24/72</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-72.Help" xml:space="preserve">
+    <value>Fyra skiftlag, 24 timmar i tjänst och 72 lediga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.48-96.Name" xml:space="preserve">
+    <value>48/96</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.48-96.Help" xml:space="preserve">
+    <value>Tre skiftlag, två pass på 24 timmar och fyra dagar lediga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.california.Name" xml:space="preserve">
+    <value>Kalifornienrotation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.california.Help" xml:space="preserve">
+    <value>Tre skiftlag över nio dagar: i tjänst, ledig, i tjänst, ledig, i tjänst, sedan fyra lediga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.kelly.Name" xml:space="preserve">
+    <value>24/48 med Kelly-dagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.kelly.Help" xml:space="preserve">
+    <value>24/48 plus en kompdag vart sjunde pass för varje medlem (ange kompregeln på passet).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.pitman.Name" xml:space="preserve">
+    <value>Pitman 2-2-3 (12 timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.pitman.Help" xml:space="preserve">
+    <value>Fyra skiftlag med dag- (D) och nattpass (N) på 12 timmar över 14 dagar, ett vanligt schema på larmcentraler.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.dupont.Name" xml:space="preserve">
+    <value>DuPont (12 timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.dupont.Help" xml:space="preserve">
+    <value>Fyra skiftlag över 28 dagar: nätter, dagar och sju dagars ledighet, vanligt för industriella räddningsorganisationer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.4on4off.Name" xml:space="preserve">
+    <value>4 i tjänst, 4 lediga (12 timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.4on4off.Help" xml:space="preserve">
+    <value>Fyra skiftlag, fyra dagar eller nätter på 12 timmar och sedan fyra lediga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.5-2.Name" xml:space="preserve">
+    <value>5 i tjänst, 2 lediga</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.5-2.Help" xml:space="preserve">
+    <value>Ett skiftlag som arbetar på vardagar.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

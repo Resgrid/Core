@@ -10,9 +10,10 @@ namespace Resgrid.Services
 	/// <summary>
 	/// Shifts SM4 trade ledger in a member's GDPR export ("shift_trade_ledger.json"): the ledger rows naming the member (hours they owe and
 	/// are owed from trades, forgiveness, adjustments with their reason code, overdue notices) and their current balance with each other
-	/// member. Read through <see cref="IShiftTradeLedgerService.GetMemberLedgerAsync"/> as the member, so the export shows what the member's
-	/// own ledger page shows. The other member of a row is an id, as on the page; nothing on the ledger is free text. Empty when the ledger
-	/// is off for the department.
+	/// member. Read through <see cref="IShiftTradeLedgerService.GetMemberLedgerForExportAsync"/>: the rows of this department naming the member,
+	/// whether or not the ledger is on now and whether or not they are still an active member (the archive is a legal duty and never gated,
+	/// as the other sections). The other member of a row is an id, as on the ledger page; nothing on the ledger is free text. Empty when no
+	/// row names the member.
 	/// </summary>
 	public class ShiftTradeLedgerGdprExportSection : IGdprExportSection
 	{
@@ -27,8 +28,8 @@ namespace Resgrid.Services
 
 		public async Task<object> BuildAsync(string userId, int departmentId)
 		{
-			var ledger = await _ledger.GetMemberLedgerAsync(departmentId, userId, userId);
-			if (ledger == null)
+			var ledger = await _ledger.GetMemberLedgerForExportAsync(departmentId, userId);
+			if (ledger == null || ledger.History == null || !ledger.History.Any())
 				return new List<object>();
 
 			return new

@@ -674,19 +674,18 @@
         @if (holdsGrant)
         {
             @* EditRevealed (or a save that came back with errors) rendered the sealed columns in plain text. When the grant expires or is
-               concealed the form leaves the DOM first (detached, so a "leave page?" prompt cannot hold the values on screen) and the page is
-               replaced by the withheld GET. The expiry warning before the window closes is the chance to re-verify and keep typing. *@
+               concealed the form leaves the DOM (detached and held in the reveal module's memory only). Unsaved edits stay on the page
+               behind a re-verify prompt and come back as typed with the next grant; with nothing typed the page is replaced by the
+               withheld GET. *@
             <script type="text/javascript">
                 window.resgridAdpPageConcealed = function () {
-                    var form = document.getElementById('incident-edit-form');
-                    if (form) form.remove();
-                    window.location.replace(@Html.ScriptJson(Url.Action("Edit", "IncidentReports", new { area = "User", id = Model.ReportId })));
+                    resgridAdpReveal.concealServerContent({ hold: document.getElementById('incident-edit-form'), withheldUrl: @Html.ScriptJson(Url.Action("Edit", "IncidentReports", new { area = "User", id = Model.ReportId })) });
                 };
             </script>
         }
         @* Always under enforcement: the edit form is bound, so a save without a live grant runs the step-up in
            place and continues with the same submit, and the expiry warning offers a renewal before the window
-           closes. *@
+           closes. Nothing typed is lost either way. *@
         <partial name="_AdpRevealScripts" model="adpReveal" />
     }
 }

@@ -11042,4 +11042,292 @@
     <value>Schalten Sie Zeit und Lohn in Workforce Pro ein, öffnen Sie dann Zeit und Lohn, Einrichtung und wählen Sie eine Schnellstart-Vorlage, um Lohnarten, einen Abrechnungskalender und einen Regelsatz anzulegen. Legen Sie auf der Registerkarte Mitglieder den Regelsatz und den Satz jedes Mitglieds fest, erstellen Sie auf der Übersicht die Stundenzettel des Zeitraums und fügen Sie ein Exportprofil hinzu, das zum Importformat Ihres Lohnabrechnungsanbieters passt.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
+    <value>Dienstplan-Einstellungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftRosterPolicy" xml:space="preserve">
+    <value>Legt fest, wer als im Dienst zählt und was die Schichttag-Ansichten prüfen: ob Besatzungen fester (Fahrzeug-)Schichten als im Dienst zählen, wie fehlende Qualifikationen für die Rollen der Mitglieder angezeigt werden und ob überschneidende Einteilungen markiert werden. Gilt für alle Schichten der Organisation.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Dienstplan-Einstellungen / Feste Besatzungen als im Dienst zählen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Ein (Standard): Mitglieder einer statischen Fahrzeugschicht gelten bei schichtbasierter Alarmierung, nächster Einheit und Dienstlisten als im Dienst. Aus: statische Besatzungen erscheinen nur auf ihren eigenen Seiten. Die schichtgesteuerte Verfügbarkeit folgt in beiden Fällen den Schichttagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Dienstplan-Einstellungen / Qualifikationsprüfung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Warnen (Standard) markiert ein Mitglied an einem Schichttag, dem eine für seine Rolle erforderliche Qualifikation fehlt oder abgelaufen ist. Aus überspringt die Prüfung. Sperren hält ein solches Mitglied zusätzlich von jeder Schichtposition fern, die es besetzen würde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Dienstplan-Einstellungen / Nicht auf überschneidende Einteilungen prüfen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Aus (Standard): Schichttag-Ansichten warnen, wenn ein Mitglied gleichzeitig in einer anderen Schicht, einer festen Besatzung, im Einsatz, bei einem Kalendereintrag oder in einem Kurs ist. An: keine Überschneidungswarnungen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-roster-settings" xml:space="preserve">
+    <value>Dienstplan-Einstellungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-roster-settings" xml:space="preserve">
+    <value>Ein Dienstplan entscheidet, wer für Alarmierung, nächste Einheit, Dienstlisten und Verfügbarkeitsautomatik im Dienst ist: Schichttage mit angewendeten Abwesenheiten, entfernten Mitgliedern und Tauschen. Statische Besatzungen zählen auch für die Alarmierung, sofern die Abteilung das nicht abschaltet. Schichtzeiten sind ein Beginn und eine Dauer, daher stimmen 24-, 48- und 72-Stunden-Dienste und Zeitumstellungen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-roster-settings" xml:space="preserve">
+    <value>Öffnen Sie Schichten, dann Dienstplan-Einstellungen (Organisationsadministratoren). Wählen Sie, ob feste Besatzungen als im Dienst zählen, wie fehlende Qualifikationen angezeigt werden und ob überschneidende Einteilungen markiert werden. Die Schichttag-Seiten zeigen die Warnungen dann Vorgesetzten und dem Mitglied.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-certification-gaps" xml:space="preserve">
+    <value>Mitgliedern an kommenden Schichttagen fehlt eine erforderliche Qualifikation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-certification-gaps" xml:space="preserve">
+    <value>In den nächsten sieben Tagen sind Mitglieder an Schichttagen in Rollen eingeteilt, deren erforderliche Qualifikation ihnen fehlt oder abgelaufen ist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-certification-gaps" xml:space="preserve">
+    <value>Öffnen Sie die markierten Schichttage im Schichtkalender und tauschen Sie das Mitglied oder aktualisieren Sie seine Qualifikation.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-roster-conflicts" xml:space="preserve">
+    <value>Mitglieder an kommenden Schichttagen haben überschneidende Einteilungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-roster-conflicts" xml:space="preserve">
+    <value>In den nächsten sieben Tagen sind Mitglieder an Schichttagen eingeteilt, die sich mit einer anderen Schicht, einer festen Besatzung, einem Einsatz, einem Kalendereintrag oder einem Kurs überschneiden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-roster-conflicts" xml:space="preserve">
+    <value>Öffnen Sie die markierten Schichttage im Schichtkalender und lösen Sie jede Überschneidung auf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-rotations" xml:space="preserve">
+    <value>Rotationen und Positionen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
+    <value>Erzeugt Schichttage aus einem Rotationsmuster (24/48, Kelly-Tage, Pitman, DuPont und andere), sodass jede Schicht einer Wachabteilung folgt, ohne Tage von Hand einzugeben, gibt Mitgliedern jede N-te Tour einen Entlastungstag und setzt die diensthabende Besetzung in die Positionen jedes Schichttags, mit Vertretung über die Rollenhierarchie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-rotations" xml:space="preserve">
+    <value>Öffnen Sie Schichten, dann Rotationen. Beginnen Sie ein Muster mit einer Vorlage, öffnen Sie dann die Rotation jeder Schicht, wählen Sie Wachabteilung und Ankerdatum, prüfen Sie die Vorschau und wenden Sie sie an. Fügen Sie Entlastungsregeln und Positionen an der Schicht hinzu und legen Sie unter Rollenvertretung fest, welche Rolle eine andere besetzen kann.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
+    <value>Ein verwendetes Rotationsmuster lässt Tage ohne Wachabteilung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-pattern-gaps" xml:space="preserve">
+    <value>Ein Muster, dem Schichten folgen, hat Zyklustage, an denen keine Wachabteilung arbeitet, sodass an diesen Tagen niemand eingeplant ist. Bei einem Werktagsmuster ist das zu erwarten, nicht bei einer Rund-um-die-Uhr-Besetzung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-pattern-gaps" xml:space="preserve">
+    <value>Öffnen Sie Schichten, dann Rotationen, prüfen Sie das Zyklusraster des Musters und geben Sie jedem markierten Tag eine Wachabteilung, wenn die Abteilung jeden Tag besetzt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-generation-behind" xml:space="preserve">
+    <value>Rotationstage werden nicht im Voraus erzeugt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-generation-behind" xml:space="preserve">
+    <value>Für eine Schicht mit Rotation sind weniger als 30 Tage im Voraus erzeugt. Ihre Tage werden normalerweise jede Nacht verlängert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-generation-behind" xml:space="preserve">
+    <value>Öffnen Sie die Rotation der Schicht und wenden Sie sie erneut an; fällt sie wieder zurück, bitten Sie Ihren Administrator, den nächtlichen Worker zu prüfen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageRotations" xml:space="preserve">
+    <value>Rotationen und Positionen verwalten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageRotations" xml:space="preserve">
+    <value>Wer Rotationsmuster erstellen, die Rotation einer Schicht anwenden, Tagesausnahmen und Entlastungstage erfassen, die Positionen einer Schicht und die Rollenvertretung festlegen darf. Mitglieder sehen immer Wachabteilungen und die Positionen des Tages. Ohne Einstellung nur Abteilungsadministratoren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageLaborRules" xml:space="preserve">
+    <value>Arbeitszeitregeln verwalten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.OverrideLaborRules" xml:space="preserve">
+    <value>Arbeitszeitregeln übersteuern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageVacancies" xml:space="preserve">
+    <value>Offene Schichten und Rückrufe verwalten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.StartRecall" xml:space="preserve">
+    <value>Rückalarmierung starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageLaborRules" xml:space="preserve">
+    <value>Wer Arbeits- und Ruhezeitregelsätze hinzufügen, ändern, aktivieren und außer Kraft setzen sowie Arbeitszeit-Opt-outs von Mitgliedern erfassen darf. Ohne Einstellung nur Abteilungsadministratoren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.OverrideLaborRules" xml:space="preserve">
+    <value>Wer eine Eintragung, Zuweisung, einen Tausch oder eine Besetzung durchführen darf, die eine blockierende Arbeitszeitregel verweigert, mit einer gespeicherten Begründung. Regeln, die nur eine Begründung verlangen, brauchen sie nicht. Ohne Einstellung nur Abteilungsadministratoren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageVacancies" xml:space="preserve">
+    <value>Wer offene Schichten anlegen, stornieren und besetzen, Rückrufe starten und stoppen und deren Zustellung ändern darf. Mit Gruppensperre nur offene Schichten der eigenen Gruppe. Ohne Einstellung Abteilungsadministratoren und Gruppenadministratoren für die eigene Gruppe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.StartRecall" xml:space="preserve">
+    <value>Wer eine Notfall-Rückalarmierung oder eine Verfügbarkeitsabfrage für einen Einsatz starten und beenden darf. Rückalarmierungen erreichen dienstfreie Mitglieder per kritischer Push-Nachricht und, wenn erlaubt, per SMS oder Sprachanruf. Ohne Einstellung nur Abteilungsadministratoren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Zustellung von Rückrufen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Wie Rückrufe und Rückalarmierungen Mitglieder erreichen: Kanäle, Wellen, wie lange ein Angebot offen bleibt, Ruhezeiten, SMS- und Sprachanruf-Grenzen und welche offenen Schichten automatisch entstehen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Standardkanäle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Kanäle, mit denen ein neuer Rückruf beginnt. Push wird immer genutzt, SMS und Sprachanruf nur, wenn erlaubt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>SMS erlauben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Erlaubt Rückrufen und Rückalarmierungen, Mitgliedern mit bestätigter Mobilnummer SMS zu senden. SMS wird gezählt und abgerechnet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Sprachanrufe erlauben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Erlaubt Rückrufen und Rückalarmierungen, Mitglieder anzurufen; sie antworten per Tastendruck. Sprachanrufe werden gezählt und abgerechnet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>Mitglieder pro Welle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>Wie vielen geeigneten Mitgliedern jede Welle den Platz anbietet. 0 bietet ihn allen geeigneten Mitgliedern auf einmal an.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Minuten zwischen Wellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Wie lange gewartet wird, bevor die nächste Welle rausgeht, solange der Platz noch offen ist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Angebot offen für (Minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Wie lange ein Mitglied Zeit hat, auf ein Angebot zu antworten, bevor es als nicht beantwortet gilt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Ruhezeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>An: SMS und Sprachanrufe für Rückrufe und Einsatzabfragen warten bis zum Ende der Ruhezeit. Push geht trotzdem raus. Notfall-Rückalarmierungen ignorieren Ruhezeiten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Beginn der Ruhezeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Ortszeit der Abteilung, zu der die Ruhezeit beginnt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Ende der Ruhezeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Ortszeit der Abteilung, zu der die Ruhezeit endet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>SMS pro Rückruf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>Höchstzahl an SMS pro Rückruf. 0: keine Grenze pro Rückruf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Sprachanrufe pro Rückruf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Höchstzahl an Sprachanrufen pro Rückruf. 0: keine Grenze pro Rückruf.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>SMS pro Monat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>Höchstzahl an SMS, die Rückrufe und Rückalarmierungen zusammen pro Monat senden dürfen. 0: keine Monatsgrenze. Notfall-Rückalarmierungen zählen mit, werden aber nie gestoppt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Sprachanrufe pro Monat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Höchstzahl an Sprachanrufen, die Rückrufe und Rückalarmierungen zusammen pro Monat tätigen dürfen. 0: keine Monatsgrenze. Notfall-Rückalarmierungen zählen mit, werden aber nie gestoppt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Offene Schichten aus genehmigter Abwesenheit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Legt eine offene Schicht an, wenn Abwesenheit für ein eingeteiltes Mitglied genehmigt wird, und storniert sie, wenn die Abwesenheit storniert wird.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Offene Schichten aus Besetzungslücken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Legt für jede neue Unterbesetzung, die die stündliche Besetzungsvorschau findet, eine offene Schicht an.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Eingesetzte Mitglieder ersetzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Nimmt eingesetzte Mitglieder für die Dauer des Einsatzes aus ihren Heimatdienstplänen und legt ihre Plätze als offene Schichten an.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Warnung bei Nichtbesetzung (Stunden vor Beginn)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Eine offene Schicht, die so viele Stunden vor Beginn noch offen ist, löst den Auslöser „Offene Schicht nicht besetzt“ aus und benachrichtigt die Planer. 0: bei Beginn.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

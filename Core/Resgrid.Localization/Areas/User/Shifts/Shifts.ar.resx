@@ -519,4 +519,128 @@
     <value>لديك إجازة معتمدة في يوم المناوبة هذا.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>تعذر تحميل جدول المناوبات. حاول مرة أخرى بعد قليل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>دور غير معروف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterCertificationGapFormat" xml:space="preserve">
+    <value>شهادة مفقودة أو منتهية للدور {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictShiftFormat" xml:space="preserve">
+    <value>مسجل أيضًا في {0} من {1} إلى {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictDeploymentFormat" xml:space="preserve">
+    <value>منتشر في {0} من {1} إلى {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictCalendarFormat" xml:space="preserve">
+    <value>التقويم: {0} من {1} إلى {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictTrainingFormat" xml:space="preserve">
+    <value>دورة تدريبية: {0} من {1} إلى {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadge" xml:space="preserve">
+    <value>مخفي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadgeTitle" xml:space="preserve">
+    <value>هذا العضو مخفي من قوائم الأفراد. لا يزال يُحتسب في الخدمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthLabel" xml:space="preserve">
+    <value>المدة (ساعات)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthHelp" xml:space="preserve">
+    <value>مدة كل يوم من هذه المناوبة، حتى 336 ساعة. اتركه فارغًا لاستخدام وقت الانتهاء؛ إذا تساوى وقت الانتهاء مع وقت البدء تكون المدة 24 ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysLabel" xml:space="preserve">
+    <value>نقل الأيام التي بدأت بالفعل أيضًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysHelp" xml:space="preserve">
+    <value>عند الإيقاف: تحتفظ الأيام التي بدأت بأوقاتها، فتبقى الجداول والساعات السابقة كما هي. عند التشغيل: تنتقل كل أيام هذه المناوبة إلى الأوقات الجديدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeStartInvalid" xml:space="preserve">
+    <value>أدخل وقت بدء صالحًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeEndInvalid" xml:space="preserve">
+    <value>أدخل وقت انتهاء صالحًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeLengthOutOfRange" xml:space="preserve">
+    <value>يجب أن تكون مدة المناوبة أكثر من 0 وبحد أقصى 336 ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsTitle" xml:space="preserve">
+    <value>إعدادات جدول المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsHelp" xml:space="preserve">
+    <value>تغيّر هذه الإعدادات من يُحتسب في الخدمة وما تتحقق منه عروض أيام المناوبات. تنطبق على كل مناوبات القسم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsLabel" xml:space="preserve">
+    <value>احتساب طواقم المناوبات الثابتة (الوحدات) في الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsHelp" xml:space="preserve">
+    <value>مفعّل (الافتراضي): يُحتسب أعضاء المناوبة الثابتة للوحدة في الخدمة لأغراض الإرسال حسب المناوبة وأقرب وحدة وقوائم المناوبين. معطّل: تظهر الطواقم الثابتة في صفحاتها الخاصة فقط. تتبع الجاهزية الآلية للمناوبات أيام المناوبة في الحالتين.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationLabel" xml:space="preserve">
+    <value>التحقق من الشهادات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationHelp" xml:space="preserve">
+    <value>يتحقق من كل عضو مقابل الشهادات المطلوبة للأدوار التي يشغلها في يوم المناوبة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationWarn" xml:space="preserve">
+    <value>تحذير في يوم المناوبة (افتراضي)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationOff" xml:space="preserve">
+    <value>إيقاف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationBlock" xml:space="preserve">
+    <value>حظر (يبقي الأعضاء غير المؤهلين خارج مقاعد المواقع)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsLabel" xml:space="preserve">
+    <value>عدم التحقق من التعيينات المتداخلة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsHelp" xml:space="preserve">
+    <value>عند إيقاف هذا الخيار، تحذّر عروض أيام المناوبات عندما يكون العضو أيضًا في مناوبة أخرى أو في انتشار أو في عنصر تقويم أو في دورة في الوقت نفسه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsSaved" xml:space="preserve">
+    <value>تم حفظ إعدادات جدول المناوبات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsQualificationInvalid" xml:space="preserve">
+    <value>اختر خيارًا للتحقق من الشهادات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCreateSignupOnly" xml:space="preserve">
+    <value>يمكنك إنشاء مناوبات بالتسجيل فقط. اطلب من مسؤول الإدارة إنشاء المناوبات المُعيَّنة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupShiftsOnlyHelp" xml:space="preserve">
+    <value>تسمح إدارتك لكل عضو بإنشاء مناوبات بالتسجيل. أما المناوبات المُعيَّنة والموافقة على المناوبات أو تزويدها بالأفراد فتتطلب مشرف مناوبة.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

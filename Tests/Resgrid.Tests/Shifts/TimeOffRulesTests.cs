@@ -58,6 +58,17 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		[Test]
+		public void A_shift_day_scope_names_its_shift_day_and_no_other_scope_does()
+		{
+			TimeOffRules.TryParseShiftDayScope(TimeOffRules.ShiftDayScope(55, null), out var id).Should().BeTrue();
+			id.Should().Be(55);
+			TimeOffRules.TryParseShiftDayScope(TimeOffRules.ShiftDayScope(1234, 7), out id).Should().BeTrue();
+			id.Should().Be(1234);
+			foreach (var other in new[] { TimeOffRules.DayScope(null), TimeOffRules.DayScope(7), "shiftday:", "shiftday::0", "shiftday:x:0", "shiftday:-5:0", "shiftday:55", null, "" })
+				TimeOffRules.TryParseShiftDayScope(other, out _).Should().BeFalse(other ?? "null");
+		}
+
+		[Test]
 		public void A_backwards_range_or_an_empty_partial_day_is_no_window()
 		{
 			TimeOffRules.WholeDays(new DateTime(2027, 3, 12), new DateTime(2027, 3, 10), Department).Should().BeNull();

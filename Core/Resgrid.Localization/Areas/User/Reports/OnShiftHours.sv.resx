@@ -259,4 +259,7 @@
   <data name="UnknownPerson" xml:space="preserve">
     <value>Okänd</value>
   </data>
+  <data name="TradedFromHidden" xml:space="preserve">
+    <value>en annan medlem</value>
+  </data>
 </root>

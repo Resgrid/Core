@@ -497,7 +497,7 @@ namespace Resgrid.Tests.Shifts
 			});
 			_userStates.Setup(x => x.GetLatestStatesForDepartmentAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new List<UserState>
 			{
-				new UserState { UserStateId = 50, UserId = "a", DepartmentId = DepartmentId, State = OnShift, Timestamp = Monday0700.AddSeconds(2) },
+				new UserState { UserStateId = 50, UserId = "a", DepartmentId = DepartmentId, State = OnShift, Timestamp = Monday0700.AddSeconds(2), Note = "Shift start: A Shift" },
 				new UserState { UserStateId = 11, UserId = "b", DepartmentId = DepartmentId, State = 0, Timestamp = Monday0700.AddDays(-1) }
 			});
 			var now = Monday0700.AddMinutes(10);
@@ -523,7 +523,7 @@ namespace Resgrid.Tests.Shifts
 			});
 			_userStates.Setup(x => x.GetLatestStatesForDepartmentAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new List<UserState>
 			{
-				new UserState { UserStateId = 60, UserId = "a", DepartmentId = DepartmentId, State = OffDuty, Timestamp = end.AddSeconds(3) }
+				new UserState { UserStateId = 60, UserId = "a", DepartmentId = DepartmentId, State = OffDuty, Timestamp = end.AddSeconds(3), Note = "Shift end: #1" }
 			});
 			var now = end.AddMinutes(10);
 
@@ -534,6 +534,33 @@ namespace Resgrid.Tests.Shifts
 				It.IsAny<bool>()), Times.Never);
 			_changes.Verify(x => x.CompleteEndAsync(DepartmentId, 7, (int)ShiftDutyStaffingOutcomes.Applied, end.AddSeconds(3), 60, now, It.IsAny<CancellationToken>()),
 				Times.Once);
+		}
+
+		[Test]
+		public async Task A_supervisors_staffing_after_a_stopped_end_is_never_recorded_as_the_automations()
+		{
+			// The pass claimed "a"'s end and stopped before writing; a supervisor then set Off Duty (row 61) themselves.
+			_schedules.Clear();
+			var end = Monday0700.AddHours(12);
+			_rows.Add(new ShiftDutyStaffingChange
+			{
+				ShiftDutyStaffingChangeId = 7, DepartmentId = DepartmentId, SourceKind = 1, SourceId = 9, ShiftId = 1, UserId = "a", WindowStartsOnUtc = Monday0700,
+				WindowEndsOnUtc = end, StartOutcome = (int)ShiftDutyStaffingOutcomes.Applied, StartUserStateId = 10,
+				EndOutcome = (int)ShiftDutyStaffingOutcomes.Pending, EndDueOnUtc = end, UpdatedOnUtc = end
+			});
+			_userStates.Setup(x => x.GetLatestStatesForDepartmentAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new List<UserState>
+			{
+				new UserState { UserStateId = 61, UserId = "a", DepartmentId = DepartmentId, State = OffDuty, Timestamp = end.AddSeconds(3), Note = "Sick, sent home" }
+			});
+			var now = end.AddMinutes(10);
+
+			var result = await Service().RunDepartmentAsync(DepartmentId, now);
+
+			result.Applied.Should().Be(0);
+			_changes.Verify(x => x.CompleteEndAsync(DepartmentId, 7, (int)ShiftDutyStaffingOutcomes.AlreadyAtTarget, now, null, now, It.IsAny<CancellationToken>()),
+				Times.Once);
+			_changes.Verify(x => x.CompleteEndAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<DateTime?>(), 61, It.IsAny<DateTime>(),
+				It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]

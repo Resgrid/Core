@@ -40,6 +40,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IDepartmentSettingsService _departmentSettingsService;
 		private readonly IUnitsService _unitsService;
 		private readonly ICertificationService _certificationService;
+		private readonly IRosterService _rosterService;
 
 		public ShiftsController(
 			IShiftsService shiftsService,
@@ -51,7 +52,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			IWorkShiftsService workShiftsService,
 			IDepartmentSettingsService departmentSettingsService,
 			IUnitsService unitsService,
-			ICertificationService certificationService
+			ICertificationService certificationService,
+			IRosterService rosterService
 		)
 		{
 			_shiftsService = shiftsService;
@@ -64,6 +66,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			_departmentSettingsService = departmentSettingsService;
 			_unitsService = unitsService;
 			_certificationService = certificationService;
+			_rosterService = rosterService;
 		}
 		#endregion Members and Constructors
 
@@ -221,6 +224,86 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			ResponseHelper.PopulateV4ResponseData(result);
 
+			return result;
+		}
+
+		/// <summary>
+		/// Gets the resolved roster (one segment per member per shift day, and static crews when the department counts them as on duty)
+		/// running at some moment between the start of the first day and the end of the last day in the department's zone, with UTC
+		/// instants and the department's time zone id. At most 62 days; default today.
+		/// </summary>
+		/// <param name="start">First day, yyyy-MM-dd (department local)</param>
+		/// <param name="end">Last day, yyyy-MM-dd (department local)</param>
+		[HttpGet("GetRoster")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[Authorize(Policy = ResgridResources.Shift_View)]
+		public async Task<ActionResult<RosterResult>> GetRoster(string start = null, string end = null, CancellationToken cancellationToken = default)
+		{
+			var result = new RosterResult();
+			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
+			var localToday = department != null ? DateTime.UtcNow.TimeConverter(department).Date : DateTime.UtcNow.Date;
+
+			if (department == null || !TryGetRange(start, end, localToday, 0, out var startDate, out var endDate))
+			{
+				result.Status = ResponseHelper.Failure;
+				ResponseHelper.PopulateV4ResponseData(result);
+				return result;
+			}
+
+			var fromUtc = DateTime.SpecifyKind(startDate.Date, DateTimeKind.Unspecified).DepartmentLocalToUtc(department);
+			var toUtc = DateTime.SpecifyKind(endDate.Date.AddDays(1), DateTimeKind.Unspecified).DepartmentLocalToUtc(department);
+
+			Resgrid.Model.Roster.RosterWindow window;
+			try
+			{
+				window = await _rosterService.ResolveAsync(DepartmentId, fromUtc, toUtc, null, cancellationToken);
+			}
+			catch (Resgrid.Model.Roster.RosterUnavailableException)
+			{
+				// SF-13: a failed read is never an empty roster.
+				result.Status = ResponseHelper.Failure;
+				ResponseHelper.PopulateV4ResponseData(result);
+				return result;
+			}
+
+			var scope = await _authorizationService.GetShiftManagementScopeAsync(UserId, DepartmentId);
+			var names = (await _departmentsService.GetAllPersonnelNamesForDepartmentAsync(DepartmentId) ?? new List<PersonName>())
+				.Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId))
+				.GroupBy(x => x.UserId, StringComparer.OrdinalIgnoreCase)
+				.ToDictionary(x => x.Key, x => x.First().Name, StringComparer.OrdinalIgnoreCase);
+
+			result.Data.TimeZone = department.TimeZone;
+			result.Data.FromUtc = DateTime.SpecifyKind(window.FromUtc, DateTimeKind.Utc).ToString("O", CultureInfo.InvariantCulture);
+			result.Data.ToUtc = DateTime.SpecifyKind(window.ToUtc, DateTimeKind.Utc).ToString("O", CultureInfo.InvariantCulture);
+			result.Data.StaticCrewsOnDuty = (window.Policy ?? new Resgrid.Model.Roster.ShiftRosterPolicy()).StaticCrewsOnDuty;
+
+			foreach (var segment in window.Segments.OrderBy(x => x.StartsOnUtc).ThenBy(x => x.UserId, StringComparer.OrdinalIgnoreCase))
+			{
+				result.Data.Segments.Add(new RosterSegmentResultData
+				{
+					UserId = segment.UserId,
+					Name = segment.UserId != null && names.TryGetValue(segment.UserId, out var name) ? name : null,
+					ShiftId = segment.ShiftId?.ToString(CultureInfo.InvariantCulture),
+					ShiftDayId = segment.ShiftDayId?.ToString(CultureInfo.InvariantCulture),
+					ShiftName = segment.ShiftName,
+					WorkshiftId = segment.WorkshiftId,
+					GroupId = segment.GroupId?.ToString(CultureInfo.InvariantCulture),
+					RoleId = segment.RoleId?.ToString(CultureInfo.InvariantCulture),
+					UnitId = segment.UnitId?.ToString(CultureInfo.InvariantCulture),
+					StartsOnUtc = DateTime.SpecifyKind(segment.StartsOnUtc, DateTimeKind.Utc).ToString("O", CultureInfo.InvariantCulture),
+					EndsOnUtc = DateTime.SpecifyKind(segment.EndsOnUtc, DateTimeKind.Utc).ToString("O", CultureInfo.InvariantCulture),
+					Hours = segment.Hours,
+					Source = (int)segment.Source,
+					State = (int)segment.State,
+					OnDuty = segment.IsOnDuty,
+					OnLeave = segment.OnLeave,
+					IsHiddenMember = scope != null && scope.IsSupervisor && segment.IsHiddenMember
+				});
+			}
+
+			result.PageSize = result.Data.Segments.Count;
+			result.Status = result.Data.Segments.Any() ? ResponseHelper.Success : ResponseHelper.NotFound;
+			ResponseHelper.PopulateV4ResponseData(result);
 			return result;
 		}
 

@@ -170,6 +170,41 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		[Test]
+		public async Task A_trade_worked_for_a_member_the_caller_may_not_see_does_not_name_them()
+		{
+			// Visible worked a trade for Hidden, and Second (visible) worked one for Visible: Hidden's name never reaches the page or its CSV.
+			const string second = "second";
+			var day = new DateTime(2026, 10, 1);
+			var occurrences = new List<ShiftDayStaffing>
+			{
+				new ShiftDayStaffing
+				{
+					ShiftType = StaffedShiftTypes.Signup, Source = ShiftStaffingSources.Manual, ShiftId = 5, Name = "A Shift", Day = day,
+					Start = day.AddHours(7), End = day.AddHours(19), SetByUserId = Visible, SetOn = day,
+					Personnel = new List<ShiftDayStaffingPerson> { new ShiftDayStaffingPerson { UserId = Visible, TradedFromUserId = Hidden } }
+				},
+				new ShiftDayStaffing
+				{
+					ShiftType = StaffedShiftTypes.Signup, Source = ShiftStaffingSources.Manual, ShiftId = 5, Name = "A Shift", Day = day.AddDays(1),
+					Start = day.AddDays(1).AddHours(7), End = day.AddDays(1).AddHours(19), SetByUserId = Visible, SetOn = day,
+					Personnel = new List<ShiftDayStaffingPerson> { new ShiftDayStaffingPerson { UserId = second, TradedFromUserId = Visible } }
+				}
+			};
+			var report = new OnShiftHoursReport
+			{
+				Start = day, End = day.AddDays(7), Occurrences = occurrences, People = OnShiftHoursCalculator.Calculate(occurrences, day, day.AddDays(7))
+			};
+			var controller = Controller(report);
+			_authorization.Setup(x => x.CanUserViewPersonViaMatrixAsync(second, Caller, DepartmentId)).ReturnsAsync(true);
+
+			var model = (OnShiftHoursView)((ViewResult)await controller.OnShiftHoursReport(day, new DateTime(2026, 10, 7, 23, 59, 59))).Model;
+
+			model.People.Single(x => x.UserId == Visible).Entries.Single().TradedFromName.Should().Be("TradedFromHidden");
+			model.People.Single(x => x.UserId == second).Entries.Single().TradedFromName.Should().Be("Vis Ible");
+			model.People.SelectMany(x => x.Entries).Select(x => x.TradedFromName).Should().NotContain("Hid Den");
+		}
+
+		[Test]
 		public async Task A_group_or_shift_from_another_department_is_not_found()
 		{
 			var controller = Controller(Report());

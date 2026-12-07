@@ -56,7 +56,8 @@ namespace Resgrid.Services
 		private async Task<ExportData> ExportRowsAsync(Ctx ctx, WorkforcePayrollExportProfile profile, WorkforcePayCalendar calendar, PayPeriod period)
 		{
 			var data = new ExportData();
-			var all = await _rows.ListAsync<WorkforceTimecard>(ctx.DepartmentId, new { PayCalendarId = calendar.Id, PeriodStart = period.Start }, 0, 5000);
+			// Every page: a period with more cards than one page would otherwise export (and mark exported) only the first.
+			var all = await ListEveryPageAsync<WorkforceTimecard>(ctx.DepartmentId, new { PayCalendarId = calendar.Id, PeriodStart = period.Start });
 			data.Cards.AddRange(all.Where(c => c.State == (int)TimecardStates.Locked || c.State == (int)TimecardStates.Exported));
 			data.NotLocked = all.Count(c => c.State < (int)TimecardStates.Locked);
 			data.AlreadyExported = data.Cards.Count(c => c.State == (int)TimecardStates.Exported);
@@ -68,7 +69,7 @@ namespace Resgrid.Services
 			var map = Decode<Dictionary<string, string>>(profile.PayCodeMapJson) ?? new Dictionary<string, string>();
 			var map2 = new Dictionary<string, string>(map, StringComparer.OrdinalIgnoreCase);
 			var userIds = data.Cards.Select(c => c.UserId).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-			var payMembers = (await _rows.ListAsync<WorkforcePayMember>(ctx.DepartmentId, null, 0, 5000)).Where(m => userIds.Contains(m.UserId, StringComparer.OrdinalIgnoreCase)).ToList();
+			var payMembers = (await ListEveryPageAsync<WorkforcePayMember>(ctx.DepartmentId, null)).Where(m => userIds.Contains(m.UserId, StringComparer.OrdinalIgnoreCase)).ToList();
 			if (!await RevealForWorkloadAsync(ctx.DepartmentId, payMembers)) data.Warnings.Add("employee_ids_withheld");
 			var pays = payMembers.GroupBy(m => m.UserId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
 			if (profile.IncludeAmounts)
@@ -91,12 +92,13 @@ namespace Resgrid.Services
 				for (var index = 0; index < lines.Count; index++)
 				{
 					var line = lines[index];
-					if (line.Hours == 0 && (line.Units ?? 0m) == 0) continue;
+					priced.TryGetValue(index, out var lineMoney);
+					// A line with no hours or units is only exported for the amount it carries (an amount-only adjustment), when amounts are.
+					if (line.Hours == 0 && (line.Units ?? 0m) == 0 && !(profile.IncludeAmounts && lineMoney != null && lineMoney.Amount != 0m)) continue;
 					codes.TryGetValue(line.PayCodeId ?? string.Empty, out var code);
 					// The profile's map is keyed by the Resgrid pay code (or its id); then the code's own payroll code; then the code itself.
 					var payrollCode = code != null && (map2.TryGetValue(code.Id, out var mapped) || map2.TryGetValue(code.Code ?? string.Empty, out mapped)) && !string.IsNullOrWhiteSpace(mapped) ? mapped
 						: !string.IsNullOrWhiteSpace(code?.ExternalCode) ? code.ExternalCode : code?.Code ?? line.PayCodeId;
-					priced.TryGetValue(index, out var lineMoney);
 					data.Rows.Add(new PayrollExportRow
 					{
 						EmployeeId = employeeId, FirstName = person?.FirstName, LastName = person?.LastName, Email = person?.MembershipEmail, CostCenter = pay?.CostCenter,
@@ -229,10 +231,17 @@ namespace Resgrid.Services
 				.Where(c => c.PeriodStart.Date <= to && c.PeriodEnd.Date >= from)
 				.Where(c => wide || ctx.GroupId.HasValue && groups.TryGetValue(c.UserId, out var g) && g.Id == ctx.GroupId.Value).ToList();
 			report.TimecardCount = cards.Count;
-			report.CostsIncluded = ctx.HoldsManagePay && await RevealForWorkloadAsync(ctx.DepartmentId, cards.Where(c => !string.IsNullOrEmpty(c.Content)).ToList());
+			// Pay amounts in a report are a person reading pay: they resolve under the reader's own grant (never the costing workload lane), and a
+			// card that stays withheld leaves every amount out (a total missing some members would read as the whole) with CostsWithheld set.
+			if (ctx.HoldsManagePay)
+			{
+				var withheld = await RevealAsync(ctx.Actor, cards.Where(c => !string.IsNullOrEmpty(c.Content)).ToList());
+				report.CostsWithheld = withheld.Count > 0;
+				report.CostsIncluded = !report.CostsWithheld;
+			}
 			var codes = (await SetupAsync(ctx.DepartmentId)).CodesById;
 			var names = await NamesAsync(ctx.DepartmentId);
-			var pays = (await _rows.ListAsync<WorkforcePayMember>(ctx.DepartmentId, null, 0, 5000)).GroupBy(m => m.UserId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+			var pays = (await ListEveryPageAsync<WorkforcePayMember>(ctx.DepartmentId, null)).GroupBy(m => m.UserId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
 			var rows = new Dictionary<string, (WorkforceLaborCostRow Row, HashSet<string> Members)>(StringComparer.OrdinalIgnoreCase);
 			var allMembers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			string currency = null;
@@ -402,8 +411,10 @@ namespace Resgrid.Services
 					var key = AccrualCalculator.GrantKey(rule, bank, today);
 					if (key == null) continue;
 					var effectiveOn = rule.Method == (int)AccrualMethods.Annual ? AccrualCalculator.FiscalYearStart(bank, today) : new DateTime(today.Year, today.Month, 1);
-					// The cap reads the balance as of today: a future-dated credit (an opening balance, an adjustment) is not yet in the bank.
-					var earned = AccrualCalculator.Capped(bank, Balance(today.AddDays(1)), rule.RateHours);
+					// The grant is dated on the period's start, so the cap reads the highest balance from that date through today (usage since then
+					// does not make room the backdated grant would overflow on an earlier day). A future-dated credit (an opening balance, an
+					// adjustment) is not yet in the bank and takes no part.
+					var earned = AccrualCalculator.Capped(bank, AccrualCalculator.HighestBalanceBetween(ledger.Where(e => Same(e.BankId, bank.Id)), effectiveOn, today), rule.RateHours);
 					if (await Post(AccrualEntryKinds.Accrual, AccrualSourceKinds.Grant, earned, effectiveOn, $"grant:{rule.Id}:{key}")) grants++;
 				}
 			}

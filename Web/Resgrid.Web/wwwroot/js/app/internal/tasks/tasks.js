@@ -1,6 +1,7 @@
 // Workforce Pro Tasks (shifts plan §11.4). The pages are plain Razor forms; this only adds two conveniences:
 // - opening an action (block, complete, send back, cancel, reopen, reassign) moves focus to its first field;
-// - after the protected-data grant is concealed, a page rendered revealed from a POST is replaced by its plain GET page.
+// - after the protected-data grant is concealed, a page rendered revealed from a POST takes its content out of the DOM: with nothing
+//   typed it is replaced by its plain GET page, and unsaved edits wait (in the reveal module's memory) for a re-verify.
 (function (window, document) {
 	'use strict';
 
@@ -42,7 +43,7 @@
 		if (page && !window.resgridAdpPageConcealed) {
 			var path = sameOriginPath(page.getAttribute('data-task-conceal'));
 			if (path)
-				window.resgridAdpPageConcealed = function () { window.location.replace(path); };
+				window.resgridAdpPageConcealed = function () { window.resgridAdpReveal.concealServerContent({ hold: page, withheldUrl: path }); };
 		}
 	}
 

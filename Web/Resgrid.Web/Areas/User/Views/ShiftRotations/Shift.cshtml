@@ -1,0 +1,300 @@
+@using Resgrid.Web.Areas.User.Models.ShiftRotations
+@model ShiftRotationView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> text
+@*
+    Shifts → Rotations → a shift's rotation (SM3): bind the shift to one crew of a pattern (D8) with an anchor date and a horizon, preview
+    what applying changes on its future days and apply it; day exceptions (skip, holiday, move); the relief (Kelly day) rule with each
+    member's relief group; the relief days ahead, each cancellable before it starts. Past days are never rewritten.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ShiftRotationTitle"];
+    ViewData["RotationsTitle"] = string.Format(text["ShiftRotationHeading"].Value, Model.ShiftName);
+    ViewData["RotationsSubtitle"] = text["ShiftRotationSubtitle"].Value;
+    ViewData["RotationsSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @await Html.PartialAsync("_Errors", Model.Errors)
+
+    <div class="ibox" id="rotation-binding">
+        <div class="ibox-title">
+            <h5>@text["BindingHeader"]</h5>
+            <div class="ibox-tools"><a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Positions" asp-route-id="@Model.ShiftId" asp-route-area="User">@text["OpenPositions"]</a></div>
+        </div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["BindingHelp"]</p>
+            @if (Model.IsBound)
+            {
+                <p id="rotation-binding-state">
+                    @if (Model.IsActive)
+                    {
+                        <span class="label label-primary">@text["Active"]</span>
+                    }
+                    else
+                    {
+                        <span class="label">@text["Stopped"]</span>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.GeneratedThrough))
+                    {
+                        @string.Format(text["GeneratedThroughText"].Value, Model.GeneratedThrough)
+                    }
+                </p>
+            }
+            @if (Model.Patterns.Count == 0)
+            {
+                <p class="text-muted">@text["NoPatternsForBinding"]</p>
+            }
+            else
+            {
+                <form asp-controller="ShiftRotations" asp-action="Shift" asp-route-area="User" method="post" class="form-horizontal" id="rotation-binding-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ShiftId" value="@Model.ShiftId" />
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="binding-pattern">@text["PatternLabel"]</label>
+                        <div class="col-sm-5">
+                            <select class="form-control" id="binding-pattern" name="RotationPatternId">
+                                @foreach (var p in Model.Patterns)
+                                {
+                                    <option value="@p.Value" selected="@p.Selected">@p.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="binding-crew">@text["CrewLabel"]</label>
+                        <div class="col-sm-2">
+                            <input type="text" class="form-control" id="binding-crew" name="Crew" value="@Model.Input.Crew" list="binding-crew-list" required />
+                            <datalist id="binding-crew-list">
+                                @foreach (var crew in Model.CrewLabels)
+                                {
+                                    <option value="@crew"></option>
+                                }
+                            </datalist>
+                        </div>
+                        <div class="col-sm-6"><span class="help-block m-b-none">@text["CrewHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="binding-code">@text["ShiftCodeLabel"]</label>
+                        <div class="col-sm-2"><input type="text" class="form-control" id="binding-code" name="ShiftCode" value="@Model.Input.ShiftCode" maxlength="4" /></div>
+                        <div class="col-sm-6"><span class="help-block m-b-none">@text["ShiftCodeHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="binding-anchor">@text["AnchorLabel"]</label>
+                        <div class="col-sm-3"><input type="date" class="form-control" id="binding-anchor" name="AnchorDate" value="@Model.Input.AnchorDate" required /></div>
+                        <div class="col-sm-6"><span class="help-block m-b-none">@text["AnchorHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="binding-horizon">@text["HorizonLabel"]</label>
+                        <div class="col-sm-2"><input type="number" min="1" max="800" class="form-control" id="binding-horizon" name="GenerateDaysAhead" value="@Model.Input.GenerateDaysAhead" required /></div>
+                        <div class="col-sm-6"><span class="help-block m-b-none">@text["HorizonHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-sm-offset-3 col-sm-9">
+                            <div class="checkbox">
+                                <label><input type="checkbox" name="RemoveOffPatternDays" value="true" checked="@Model.Input.RemoveOffPatternDays" /> @text["RemoveOffPatternLabel"]</label>
+                                <input type="hidden" name="RemoveOffPatternDays" value="false" />
+                            </div>
+                            <span class="help-block m-b-none">@text["RemoveOffPatternHelp"]</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-sm-offset-3 col-sm-9">
+                            <button type="submit" name="Submit" value="preview" class="btn btn-default">@text["PreviewRotation"]</button>
+                            <button type="submit" name="Submit" value="apply" class="btn btn-primary">@text["ApplyRotation"]</button>
+                        </div>
+                    </div>
+                </form>
+                @if (Model.IsBound && Model.IsActive)
+                {
+                    <form asp-controller="ShiftRotations" asp-action="RemoveRotation" asp-route-area="User" method="post" class="rotation-inline-form" onsubmit="return confirm('@JsEncoder.Encode(text["ConfirmRemoveRotation"].Value)');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="shiftId" value="@Model.ShiftId" />
+                        <button type="submit" class="btn btn-xs btn-danger">@text["RemoveRotation"]</button>
+                    </form>
+                }
+            }
+
+            @if (Model.Preview != null)
+            {
+                <div class="alert alert-info m-t-sm" id="rotation-preview">
+                    <strong>@text["PreviewHeader"]</strong>
+                    <p>@string.Format(text["PreviewSummary"].Value, Model.Preview.DaysToAdd, Model.Preview.DaysToRemove, Model.Preview.DaysKept, Model.Preview.GenerateThrough)</p>
+                    @if (Model.Preview.FirstDays.Count > 0)
+                    {
+                        <p class="m-b-none">@text["PreviewFirstDays"]</p>
+                        <ul class="rotation-preview-days">@foreach (var d in Model.Preview.FirstDays) { <li>@d</li> }</ul>
+                    }
+                    @if (Model.Preview.RemovedDays.Count > 0)
+                    {
+                        <p class="m-b-none">@text["PreviewRemovedDays"]</p>
+                        <ul class="rotation-preview-days">@foreach (var d in Model.Preview.RemovedDays) { <li>@d</li> }</ul>
+                    }
+                    @if (Model.Preview.KeptDays.Count > 0)
+                    {
+                        <p class="m-b-none">@text["PreviewKeptDays"]</p>
+                        <ul class="rotation-preview-days">@foreach (var d in Model.Preview.KeptDays) { <li>@d</li> }</ul>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (Model.IsBound)
+    {
+        <div class="ibox" id="rotation-exceptions">
+            <div class="ibox-title"><h5>@text["ExceptionsHeader"]</h5></div>
+            <div class="ibox-content">
+                <p class="text-muted">@text["ExceptionsHelp"]</p>
+                @if (Model.Exceptions.Count > 0)
+                {
+                    <table class="table table-striped">
+                        <thead><tr><th>@text["Col.Day"]</th><th>@text["Col.Kind"]</th><th>@text["Col.MovedTo"]</th><th>@text["Col.Note"]</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var e in Model.Exceptions)
+                            {
+                                <tr>
+                                    <td>@e.Day</td>
+                                    <td>@e.Kind</td>
+                                    <td>@e.MovedTo</td>
+                                    <td>@e.Note</td>
+                                    <td class="text-right">
+                                        <form asp-controller="ShiftRotations" asp-action="DeleteException" asp-route-area="User" method="post" class="rotation-inline-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@e.Id" />
+                                            <input type="hidden" name="shiftId" value="@Model.ShiftId" />
+                                            <button type="submit" class="btn btn-xs btn-default">@text["Delete"]</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                <form asp-controller="ShiftRotations" asp-action="SaveException" asp-route-area="User" method="post" class="form-inline" id="rotation-exception-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ShiftId" value="@Model.ShiftId" />
+                    <label for="exception-day">@text["Col.Day"]</label>
+                    <input type="date" class="form-control" id="exception-day" name="Day" min="@Model.Today" required />
+                    <label for="exception-kind">@text["Col.Kind"]</label>
+                    <select class="form-control" id="exception-kind" name="Kind">
+                        @foreach (var kind in Model.ExceptionKinds)
+                        {
+                            <option value="@kind.Value">@kind.Text</option>
+                        }
+                    </select>
+                    <label for="exception-moved">@text["Col.MovedTo"]</label>
+                    <input type="date" class="form-control" id="exception-moved" name="MovedToDay" min="@Model.Today" />
+                    <input type="text" class="form-control" name="Note" maxlength="500" placeholder="@text["Col.Note"]" aria-label="@text["Col.Note"]" />
+                    <button type="submit" class="btn btn-primary">@text["AddException"]</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="ibox" id="rotation-relief">
+            <div class="ibox-title"><h5>@text["ReliefHeader"]</h5></div>
+            <div class="ibox-content">
+                <p class="text-muted">@text["ReliefHelp"]</p>
+                @if (Model.ReliefRules.Count > 0)
+                {
+                    <table class="table table-striped">
+                        <thead><tr><th>@text["Col.Name"]</th><th class="rotation-num">@text["Col.EveryNth"]</th><th>@text["Col.Members"]</th><th>@text["Col.AppliedThrough"]</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var rule in Model.ReliefRules)
+                            {
+                                <tr>
+                                    <td>@rule.Name @if (!rule.IsActive) { <span class="label">@text["Stopped"]</span> }</td>
+                                    <td class="rotation-num">@rule.EveryNthTour</td>
+                                    <td>@string.Join("; ", rule.Members)</td>
+                                    <td>@rule.AppliedThrough</td>
+                                    <td class="text-right">
+                                        @if (rule.IsActive)
+                                        {
+                                            <form asp-controller="ShiftRotations" asp-action="DeleteReliefRule" asp-route-area="User" method="post" class="rotation-inline-form" onsubmit="return confirm('@JsEncoder.Encode(text["ConfirmDeleteRelief"].Value)');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@rule.Id" />
+                                                <input type="hidden" name="shiftId" value="@Model.ShiftId" />
+                                                <button type="submit" class="btn btn-xs btn-danger">@text["StopReliefRule"]</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+
+                @if (Model.Members.Count == 0)
+                {
+                    <p class="text-muted">@text["NoShiftMembers"]</p>
+                }
+                else
+                {
+                    <form asp-controller="ShiftRotations" asp-action="SaveReliefRule" asp-route-area="User" method="post" class="form-horizontal" id="rotation-relief-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ShiftId" value="@Model.ShiftId" />
+                        <input type="hidden" name="ReliefRuleId" value="@Model.ReliefInput.ReliefRuleId" />
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" for="relief-name">@text["Col.Name"]</label>
+                            <div class="col-sm-5"><input type="text" class="form-control" id="relief-name" name="Name" value="@Model.ReliefInput.Name" maxlength="100" required /></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" for="relief-every">@text["EveryNthLabel"]</label>
+                            <div class="col-sm-2"><input type="number" min="2" max="30" class="form-control" id="relief-every" name="EveryNthTour" value="@Model.ReliefInput.EveryNthTour" required /></div>
+                            <div class="col-sm-7"><span class="help-block m-b-none">@text["EveryNthHelp"]</span></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">@text["ReliefGroupsLabel"]</label>
+                            <div class="col-sm-9">
+                                <span class="help-block">@text["ReliefGroupsHelp"]</span>
+                                <table class="table table-condensed">
+                                    <tbody>
+                                        @foreach (var member in Model.Members)
+                                        {
+                                            <tr>
+                                                <td>@member.Name</td>
+                                                <td style="width: 110px"><input type="number" min="0" max="30" class="form-control input-sm" name="Groups[@member.UserId]" value="@(member.Group > 0 ? member.Group.ToString() : string.Empty)" aria-label="@string.Format(text["ReliefGroupFor"].Value, member.Name)" /></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-sm-offset-3 col-sm-9"><button type="submit" class="btn btn-primary">@text["SaveReliefRule"]</button></div>
+                        </div>
+                    </form>
+                }
+
+                @if (Model.ReliefDays.Count > 0)
+                {
+                    <h4>@text["ReliefDaysHeader"]</h4>
+                    <table class="table table-striped" id="rotation-relief-days">
+                        <thead><tr><th>@text["Col.Day"]</th><th>@text["Col.Member"]</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var day in Model.ReliefDays)
+                            {
+                                <tr class="@(day.Cancelled ? "text-muted" : null)">
+                                    <td>@day.Day</td>
+                                    <td>@day.Member @if (day.Cancelled) { <span class="label">@text["Cancelled"]</span> }</td>
+                                    <td class="text-right">
+                                        @if (!day.Cancelled && !day.Past)
+                                        {
+                                            <form asp-controller="ShiftRotations" asp-action="CancelReliefDay" asp-route-area="User" method="post" class="rotation-inline-form">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@day.Id" />
+                                                <input type="hidden" name="shiftId" value="@Model.ShiftId" />
+                                                <button type="submit" class="btn btn-xs btn-default">@text["CancelReliefDay"]</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    }
+</div>

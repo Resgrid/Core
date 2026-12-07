@@ -341,6 +341,13 @@ namespace Resgrid.Model.Services
 		Task<List<CallProtocol>> GetCallProtocolsByCallIdAsync(int callId);
 
 		/// <summary>
+		/// ADP catalog 39 for stored protocol rows that still hold plaintext (a save that failed between its cascade and its protected
+		/// write): envelopes them for a department that encrypts new writes and writes back only the protected columns, so nothing else on
+		/// the row is rewritten. A no-op for rows already enveloped and for departments that do not encrypt.
+		/// </summary>
+		Task ProtectStoredCallProtocolsAsync(int departmentId, IEnumerable<CallProtocol> rows, CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
 		/// Gets all the years that contain calls for department asynchronous.
 		/// </summary>
 		/// <param name="departmentId">The department identifier.</param>

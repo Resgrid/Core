@@ -3733,4 +3733,156 @@
   <data name="AuditLogTypeShiftTradeRulesChanged" xml:space="preserve">
     <value>Regler för passbyten ändrade</value>
   </data>
+  <data name="AuditLogTypeShiftTimesChanged" xml:space="preserve">
+    <value>Passtider ändrade</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftRosterPolicyChanged" xml:space="preserve">
+    <value>Inställningar för passlistan ändrade</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRotationsSectionHeader" xml:space="preserve">
+    <value>Pass: rotationer och positioner</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageRotationsLabel" xml:space="preserve">
+    <value>Hantera rotationer och positioner</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageRotationsNote" xml:space="preserve">
+    <value>Skapa rotationsmönster, koppla ett pass till ett skiftlag i ett mönster och tillämpa det, registrera dagundantag, ange avlösningsregler (Kelly-dagar) och ett pass positioner, samt ange vilken roll som kan täcka en annan. Med grupplåset endast för pass som omfattar den egna gruppen, och inte för mönster eller rolltäckning. Medlemmar ser alltid rotationen, sitt skiftlag och dagens positioner.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftPatternChanged" xml:space="preserve">
+    <value>Rotationsmönster ändrat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftPatternRegenerated" xml:space="preserve">
+    <value>Passrotation tillämpad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftDayExceptionChanged" xml:space="preserve">
+    <value>Dagundantag i rotation ändrat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeReliefRuleChanged" xml:space="preserve">
+    <value>Avlösningsregel ändrad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftPositionChanged" xml:space="preserve">
+    <value>Passposition ändrad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRoleCoverageChanged" xml:space="preserve">
+    <value>Rolltäckning ändrad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeSeatQualificationModeChanged" xml:space="preserve">
+    <value>Kvalifikationsläge för position ändrat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermLaborRulesSectionHeader" xml:space="preserve">
+    <value>Skift: arbetstidsregler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageLaborRulesLabel" xml:space="preserve">
+    <value>Hantera arbetstidsregler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageLaborRulesNote" xml:space="preserve">
+    <value>Lägg till, ändra, aktivera och avveckla regeluppsättningar för arbete och vila (paket som NWCG arbete/vila eller EU:s arbetstid) och registrera eller återkalla medlemmars undantag från arbetstidsgränsen. Gäller hela avdelningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsOverrideLaborRulesLabel" xml:space="preserve">
+    <value>Åsidosätt arbetstidsregler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsOverrideLaborRulesNote" xml:space="preserve">
+    <value>Genomför en anmälan, tilldelning eller ett byte som en blockerande arbetstidsregel nekar, med ett skäl som sparas. Med grupplås endast för medlemmar i den egna gruppen. Regler som bara kräver ett skäl behöver inte denna behörighet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeMemberLaborClassChanged" xml:space="preserve">
+    <value>Medlemmens anställningsform ändrad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeAvailabilitySetBySupervisor" xml:space="preserve">
+    <value>Tillgänglighet satt av arbetsledare</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftSegmentAdjusted" xml:space="preserve">
+    <value>Skiftsegment justerat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborRuleSetActivated" xml:space="preserve">
+    <value>Regeluppsättning för arbetstid aktiverad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborRuleSetChanged" xml:space="preserve">
+    <value>Regeluppsättning för arbetstid ändrad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborRuleOverridden" xml:space="preserve">
+    <value>Arbetstidsregel åsidosatt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkingTimeOptOutRecorded" xml:space="preserve">
+    <value>Undantag från arbetstidsgräns registrerat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkingTimeOptOutWithdrawn" xml:space="preserve">
+    <value>Undantag från arbetstidsgräns återkallat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermVacanciesSectionHeader" xml:space="preserve">
+    <value>Skift: vakanser och inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageVacanciesLabel" xml:space="preserve">
+    <value>Hantera vakanser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageVacanciesNote" xml:space="preserve">
+    <value>Öppna, avbryt och tillsätt vakanser manuellt, starta och stoppa inkallningskampanjer och ändra hur de skickas (kanaler, vågor, tysta timmar, tak för SMS och röstsamtal). Med grupplås endast för vakanser i den egna gruppen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsStartRecallLabel" xml:space="preserve">
+    <value>Starta inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsStartRecallNote" xml:space="preserve">
+    <value>Starta och avsluta en akut inkallning eller en tillgänglighetsförfrågan för en utlåning, som når medlemmar som inte är i tjänst via kritisk push (och SMS eller röstsamtal när det är tillåtet). Gäller hela avdelningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeVacancyCreatedManually" xml:space="preserve">
+    <value>Vakans skapad manuellt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeVacancyCancelled" xml:space="preserve">
+    <value>Vakans avbruten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeVacancyFilledManually" xml:space="preserve">
+    <value>Vakans tillsatt manuellt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeCampaignStarted" xml:space="preserve">
+    <value>Inkallningskampanj startad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeCampaignStopped" xml:space="preserve">
+    <value>Inkallningskampanj stoppad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRecallStarted" xml:space="preserve">
+    <value>Inkallning startad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRecallClosed" xml:space="preserve">
+    <value>Inkallning avslutad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeVacancyDeliveryPolicyChanged" xml:space="preserve">
+    <value>Leveransregler för vakanser ändrade</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

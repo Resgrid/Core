@@ -31,6 +31,8 @@ namespace Resgrid.Services
 		private static string EmailLabeledFieldsCacheKey = "DSetEmailLabeledFields_{0}";
 		private static string EmailCallUnitDispatchCacheKey = "DSetEmailCallUnitDispatch_{0}";
 		private static string ShiftStaffingAutomationCacheKey = "DSetShiftStaffingAutomation_{0}";
+		private static string ShiftRosterPolicyCacheKey = "DSetShiftRosterPolicy_{0}";
+		private static string VacancyDeliveryPolicyCacheKey = "DSetVacancyDeliveryPolicy_{0}";
 		private static string TrainingRecordSettingsCacheKey = "DSetTrainingRecords_{0}";
 		private static string RequirePasswordResetViaEmailCacheKey = "DSetRequirePasswordResetViaEmail_{0}";
 		private static string ForceChatbotSecurityPinCacheKey = "DSetForceChatbotSecurityPin_{0}";
@@ -2072,6 +2074,82 @@ namespace Resgrid.Services
 			return result;
 		}
 
+		public async Task<Resgrid.Model.Roster.ShiftRosterPolicy> GetShiftRosterPolicyAsync(int departmentId, bool bypassCache = false)
+		{
+			async Task<string> getSetting()
+			{
+				var setting = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.ShiftRosterPolicy);
+				return setting?.Setting ?? string.Empty;
+			}
+
+			var value = Config.SystemBehaviorConfig.CacheEnabled && !bypassCache
+				? await _cacheProvider.RetrieveAsync<string>(string.Format(ShiftRosterPolicyCacheKey, departmentId), getSetting, LongCacheLength)
+				: await getSetting();
+
+			if (!String.IsNullOrWhiteSpace(value))
+			{
+				try
+				{
+					var policy = ObjectSerialization.Deserialize<Resgrid.Model.Roster.ShiftRosterPolicy>(value);
+					if (policy != null)
+						return policy.Normalized();
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Unreadable shift roster policy for department {departmentId}");
+				}
+			}
+
+			return new Resgrid.Model.Roster.ShiftRosterPolicy();
+		}
+
+		public async Task<DepartmentSetting> SetShiftRosterPolicyAsync(int departmentId, Resgrid.Model.Roster.ShiftRosterPolicy policy,
+			CancellationToken cancellationToken = default(CancellationToken))
+		{
+			var stored = (policy ?? new Resgrid.Model.Roster.ShiftRosterPolicy()).Normalized();
+
+			// SaveOrUpdateSettingAsync invalidates the cached value (the ShiftRosterPolicy case in its cache switch).
+			return await SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(stored), DepartmentSettingTypes.ShiftRosterPolicy, cancellationToken);
+		}
+
+		public async Task<VacancyDeliveryPolicy> GetVacancyDeliveryPolicyAsync(int departmentId, bool bypassCache = false)
+		{
+			async Task<string> getSetting()
+			{
+				var setting = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.VacancyDeliveryPolicy);
+				return setting?.Setting ?? string.Empty;
+			}
+
+			var value = Config.SystemBehaviorConfig.CacheEnabled && !bypassCache
+				? await _cacheProvider.RetrieveAsync<string>(string.Format(VacancyDeliveryPolicyCacheKey, departmentId), getSetting, LongCacheLength)
+				: await getSetting();
+
+			if (!String.IsNullOrWhiteSpace(value))
+			{
+				try
+				{
+					var policy = ObjectSerialization.Deserialize<VacancyDeliveryPolicy>(value);
+					if (policy != null)
+						return policy.Normalized();
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Unreadable vacancy delivery policy for department {departmentId}");
+				}
+			}
+
+			return new VacancyDeliveryPolicy().Normalized();
+		}
+
+		public async Task<DepartmentSetting> SetVacancyDeliveryPolicyAsync(int departmentId, VacancyDeliveryPolicy policy,
+			CancellationToken cancellationToken = default(CancellationToken))
+		{
+			var stored = (policy ?? new VacancyDeliveryPolicy()).Normalized();
+
+			// SaveOrUpdateSettingAsync invalidates the cached value (the VacancyDeliveryPolicy case in its cache switch).
+			return await SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(stored), DepartmentSettingTypes.VacancyDeliveryPolicy, cancellationToken);
+		}
+
 		private static ShiftStaffingAutomationConfig ReadShiftStaffingAutomationConfig(int departmentId, string value)
 		{
 			if (!String.IsNullOrWhiteSpace(value))
@@ -2342,6 +2420,12 @@ namespace Resgrid.Services
 					break;
 				case DepartmentSettingTypes.ShiftStaffingAutomation:
 					cacheKey = string.Format(ShiftStaffingAutomationCacheKey, departmentId);
+					break;
+				case DepartmentSettingTypes.ShiftRosterPolicy:
+					cacheKey = string.Format(ShiftRosterPolicyCacheKey, departmentId);
+					break;
+				case DepartmentSettingTypes.VacancyDeliveryPolicy:
+					cacheKey = string.Format(VacancyDeliveryPolicyCacheKey, departmentId);
 					break;
 				case DepartmentSettingTypes.TrainingRecordSettings:
 					cacheKey = string.Format(TrainingRecordSettingsCacheKey, departmentId);

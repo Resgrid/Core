@@ -450,4 +450,10 @@
     <value>فريق دعم الأقران</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AdpHeldDraft" xml:space="preserve">
+    <value>القيم المحمية مخفية لأن التحقق الخاص بك انتهى. أعد التحقق لاستعادة هذه الصفحة مع التغييرات غير المحفوظة.</value>
+  </data>
+  <data name="AdpLeaveWithoutSaving" xml:space="preserve">
+    <value>المغادرة دون حفظ</value>
+  </data>
 </root>

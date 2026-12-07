@@ -1,0 +1,187 @@
+@using Resgrid.Web.Areas.User.Models.ShiftRotations
+@model RotationsIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> text
+@*
+    Shifts → Rotations (SM3): crews on duty now, the shifts bound to a crew, the patterns and the presets to start one from. Members read it;
+    managers open a shift's rotation, positions or a pattern from here.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["RotationsSubtitle"] = text["IndexSubtitle"].Value;
+    ViewData["RotationsSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="rotations-crews">
+        <div class="ibox-title"><h5>@text["CrewsHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Crews.Count == 0)
+            {
+                <p class="text-muted">@text["NoCrews"]</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead><tr><th>@text["Col.Crew"]</th><th>@text["Col.Shift"]</th><th>@text["Col.Pattern"]</th><th>@text["Col.Now"]</th><th>@text["Col.NextWorkDay"]</th><th class="rotation-num">@text["Col.Members"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var crew in Model.Crews)
+                        {
+                            <tr>
+                                <td><strong>@crew.Crew</strong></td>
+                                <td>@crew.ShiftName</td>
+                                <td>@crew.PatternName</td>
+                                <td>
+                                    @if (crew.OnDutyNow)
+                                    {
+                                        <span class="label label-primary">@text["OnDutyNow"]</span>
+                                    }
+                                    else if (crew.WorksToday)
+                                    {
+                                        <span class="label label-info">@text["WorksToday"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">@text["OffToday"]</span>
+                                    }
+                                </td>
+                                <td>@crew.NextWorkDay</td>
+                                <td class="rotation-num">@crew.Members</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="rotations-shifts">
+        <div class="ibox-title"><h5>@text["RotationsHeader"]</h5></div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["RotationsHelp"]</p>
+            @if (Model.Rotations.Count == 0)
+            {
+                <p class="text-muted">@text["NoRotations"]</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead><tr><th>@text["Col.Shift"]</th><th>@text["Col.Pattern"]</th><th>@text["Col.Crew"]</th><th>@text["Col.Code"]</th><th>@text["Col.Anchor"]</th><th>@text["Col.GeneratedThrough"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var row in Model.Rotations)
+                        {
+                            <tr>
+                                <td>@row.ShiftName @if (!row.IsActive) { <span class="label">@text["Stopped"]</span> }</td>
+                                <td>@row.PatternName</td>
+                                <td><strong>@row.Crew</strong></td>
+                                <td>@row.ShiftCode</td>
+                                <td>@row.AnchorDate</td>
+                                <td>@row.GeneratedThrough</td>
+                                <td class="text-right">
+                                    @if (row.CanManage)
+                                    {
+                                        <a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Shift" asp-route-id="@row.ShiftId" asp-route-area="User">@text["OpenRotation"]</a>
+                                        <a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Positions" asp-route-id="@row.ShiftId" asp-route-area="User">@text["OpenPositions"]</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            @if (Model.UnboundShifts.Count > 0)
+            {
+                <form method="get" asp-controller="ShiftRotations" asp-action="Shift" asp-route-area="User" class="form-inline" id="rotations-setup-form">
+                    <label for="rotations-setup-shift">@text["SetUpRotationLabel"]</label>
+                    <select class="form-control" id="rotations-setup-shift" name="id">
+                        @foreach (var shift in Model.UnboundShifts)
+                        {
+                            <option value="@shift.Id">@shift.Name</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-primary">@text["SetUpRotation"]</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="rotations-patterns">
+        <div class="ibox-title">
+            <h5>@text["PatternsHeader"]</h5>
+            @if (Model.CanManageDepartment)
+            {
+                <div class="ibox-tools"><a class="btn btn-xs btn-primary" asp-controller="ShiftRotations" asp-action="Pattern" asp-route-area="User">@text["NewPattern"]</a></div>
+            }
+        </div>
+        <div class="ibox-content">
+            @if (Model.Patterns.Count == 0)
+            {
+                <p class="text-muted">@text["NoPatterns"]</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead><tr><th>@text["Col.Name"]</th><th class="rotation-num">@text["Col.CycleDays"]</th><th>@text["Col.Crews"]</th><th>@text["Col.Preset"]</th><th class="rotation-num">@text["Col.Shifts"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.Patterns)
+                        {
+                            <tr>
+                                <td>
+                                    @p.Name <small class="text-muted">v@(p.Version)</small>
+                                    @if (p.GapDays > 0)
+                                    {
+                                        <br /><small class="text-warning"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @string.Format(text["PatternGapWarning"].Value, p.GapDays)</small>
+                                    }
+                                </td>
+                                <td class="rotation-num">@p.CycleDays</td>
+                                <td>@p.Crews</td>
+                                <td>@p.PresetName</td>
+                                <td class="rotation-num">@p.BoundShifts</td>
+                                <td class="text-right">
+                                    @if (Model.CanManageDepartment)
+                                    {
+                                        <a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Pattern" asp-route-id="@p.Id" asp-route-area="User">@text["Edit"]</a>
+                                        @if (p.BoundShifts == 0)
+                                        {
+                                            <form method="post" asp-controller="ShiftRotations" asp-action="DeletePattern" asp-route-area="User" class="rotation-inline-form" onsubmit="return confirm('@JsEncoder.Encode(text["ConfirmDeletePattern"].Value)');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@p.Id" />
+                                                <button type="submit" class="btn btn-xs btn-danger">@text["Delete"]</button>
+                                            </form>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    @if (Model.CanManageDepartment)
+    {
+        <div class="ibox" id="rotations-presets">
+            <div class="ibox-title"><h5>@text["PresetsHeader"]</h5></div>
+            <div class="ibox-content">
+                <p class="text-muted">@text["PresetsHelp"]</p>
+                <table class="table table-striped">
+                    <thead><tr><th>@text["Col.Preset"]</th><th>@text["Col.Description"]</th><th class="rotation-num">@text["Col.CycleDays"]</th><th>@text["Col.Crews"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var preset in Model.Presets)
+                        {
+                            <tr>
+                                <td><strong>@preset.Name</strong></td>
+                                <td>@preset.Description</td>
+                                <td class="rotation-num">@preset.CycleDays</td>
+                                <td>@preset.Crews</td>
+                                <td class="text-right"><a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Pattern" asp-route-preset="@preset.Key" asp-route-area="User">@text["UsePreset"]</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

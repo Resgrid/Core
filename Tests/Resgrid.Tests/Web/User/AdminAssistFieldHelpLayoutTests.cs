@@ -169,6 +169,7 @@ namespace Resgrid.Tests.Web.User
 		[TestCase("Records/Settings", "Resgrid.Web.Areas.User.Models.Records.RecordsSettingsView")]
 		[TestCase("Security/SecurityPolicy", "Resgrid.Web.Areas.User.Models.Security.SecurityPolicyEditView")]
 		[TestCase("ShiftStaffingAutomation/Index", "Resgrid.Web.Areas.User.Models.Shifts.ShiftStaffingAutomationView")]
+		[TestCase("ShiftRosterSettings/Index", "Resgrid.Web.Areas.User.Models.Shifts.RosterSettingsView")]
 		[TestCase("Wellness/Settings", "Resgrid.Web.Areas.User.Models.Wellness.WellnessSettingsView")]
 		public async Task Field_help_lands_where_it_reads(string screen, string model)
 		{

@@ -1,0 +1,997 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Rotationen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Rotationen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOverview" xml:space="preserve">
+    <value>Übersicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabCoverage" xml:space="preserve">
+    <value>Rollenvertretung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Diensthabende Wachabteilungen, die Dienste jeder Wachabteilung und die Muster, die ihre Tage erzeugen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewsHeader" xml:space="preserve">
+    <value>Wachabteilungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCrews" xml:space="preserve">
+    <value>Noch kein Dienst ist an eine Wachabteilung gebunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDutyNow" xml:space="preserve">
+    <value>Jetzt im Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorksToday" xml:space="preserve">
+    <value>Arbeitet heute</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffToday" xml:space="preserve">
+    <value>Heute frei</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationsHeader" xml:space="preserve">
+    <value>Dienste mit Rotation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationsHelp" xml:space="preserve">
+    <value>Jeder Dienst folgt einer Wachabteilung eines Musters. Seine Tage werden jede Nacht im Voraus erzeugt; vergangene Tage werden nie überschrieben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRotations" xml:space="preserve">
+    <value>Noch kein Dienst folgt einer Rotation.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Gestoppt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Aktiv</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenRotation" xml:space="preserve">
+    <value>Rotation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenPositions" xml:space="preserve">
+    <value>Positionen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpRotationLabel" xml:space="preserve">
+    <value>Rotation einrichten für</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpRotation" xml:space="preserve">
+    <value>Einrichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternsHeader" xml:space="preserve">
+    <value>Muster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPattern" xml:space="preserve">
+    <value>Neues Muster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPatterns" xml:space="preserve">
+    <value>Noch keine Muster. Beginnen Sie mit einer Vorlage unten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternGapWarning" xml:space="preserve">
+    <value>Bei {0} Tag(en) des Zyklus arbeitet keine Wachabteilung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bearbeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Löschen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeletePattern" xml:space="preserve">
+    <value>Dieses Muster löschen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetsHeader" xml:space="preserve">
+    <value>Vorlagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetsHelp" xml:space="preserve">
+    <value>Gängige Dienstpläne als Ausgangspunkt für ein Muster. Sie können die Wachabteilungen danach umbenennen und jeden Tag ändern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsePreset" xml:space="preserve">
+    <value>Verwenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Crew" xml:space="preserve">
+    <value>Wachabteilung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Crews" xml:space="preserve">
+    <value>Wachabteilungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shifts" xml:space="preserve">
+    <value>Dienste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Pattern" xml:space="preserve">
+    <value>Muster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Now" xml:space="preserve">
+    <value>Jetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.NextWorkDay" xml:space="preserve">
+    <value>Nächster Arbeitstag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Members" xml:space="preserve">
+    <value>Mitglieder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Anchor" xml:space="preserve">
+    <value>Ankerdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.GeneratedThrough" xml:space="preserve">
+    <value>Erzeugt bis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.CycleDays" xml:space="preserve">
+    <value>Zyklus (Tage)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Preset" xml:space="preserve">
+    <value>Vorlage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Description" xml:space="preserve">
+    <value>Beschreibung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Art</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.MovedTo" xml:space="preserve">
+    <value>Verschoben auf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Note" xml:space="preserve">
+    <value>Notiz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EveryNth" xml:space="preserve">
+    <value>Jeder N-te Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.AppliedThrough" xml:space="preserve">
+    <value>Angewendet bis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Role" xml:space="preserve">
+    <value>Rolle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Group" xml:space="preserve">
+    <value>Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Unit" xml:space="preserve">
+    <value>Einheit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Minimum" xml:space="preserve">
+    <value>Minimum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Mode" xml:space="preserve">
+    <value>Bei fehlender Qualifikation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Window" xml:space="preserve">
+    <value>Aktive Zeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SortOrder" xml:space="preserve">
+    <value>Reihenfolge</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Covers" xml:space="preserve">
+    <value>Kann besetzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Acting" xml:space="preserve">
+    <value>Kommissarisch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.PayCode" xml:space="preserve">
+    <value>Zulagencode</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Position" xml:space="preserve">
+    <value>Position</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Seated" xml:space="preserve">
+    <value>Besetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Short" xml:space="preserve">
+    <value>Fehlend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPatternTitle" xml:space="preserve">
+    <value>Neues Rotationsmuster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPatternTitle" xml:space="preserve">
+    <value>Rotationsmuster bearbeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternSubtitle" xml:space="preserve">
+    <value>Ein Zyklus aus Tagen, die Wachabteilungen und die Tage, an denen jede arbeitet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternHelp" xml:space="preserve">
+    <value>Schreiben Sie eine Zeile pro Wachabteilung, in der Reihenfolge der Bezeichnungen. Jeder Tag ist ein Code: W oder D für einen Tagdienst, N für einen Nachtdienst, ein beliebiger kurzer eigener Code und O oder - für frei. Trennen Sie die Tage mit Leerzeichen oder schreiben Sie einen Buchstaben pro Tag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternBoundWarning" xml:space="preserve">
+    <value>{0} Dienst(e) folgen diesem Muster. Das Speichern eines geänderten Rasters wendet sie ab morgen neu an; bereits geleistete Tage ändern sich nie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternNameLabel" xml:space="preserve">
+    <value>Name</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CycleDaysLabel" xml:space="preserve">
+    <value>Zykluslänge (Tage)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CycleDaysHelp" xml:space="preserve">
+    <value>Anzahl der Tage, bis sich das Muster wiederholt (3 bei 24/48, 28 bei DuPont).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewsLabel" xml:space="preserve">
+    <value>Bezeichnungen der Wachabteilungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewsHelp" xml:space="preserve">
+    <value>Durch Komma getrennt, zum Beispiel A,B,C.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridLabel" xml:space="preserve">
+    <value>Tage je Wachabteilung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridHelp" xml:space="preserve">
+    <value>Eine Zeile pro Wachabteilung; ein Code pro Zyklustag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckPattern" xml:space="preserve">
+    <value>Prüfen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavePattern" xml:space="preserve">
+    <value>Muster speichern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridPreviewHeader" xml:space="preserve">
+    <value>Ein Zyklus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapDaysText" xml:space="preserve">
+    <value>An Zyklustag(en) {0} arbeitet niemand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverlapDaysText" xml:space="preserve">
+    <value>An Zyklustag(en) {0} arbeiten zwei Wachabteilungen mit demselben Code.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodesText" xml:space="preserve">
+    <value>Arbeitscodes: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternSaved" xml:space="preserve">
+    <value>Muster {0} gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternDeleted" xml:space="preserve">
+    <value>Muster gelöscht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationTitle" xml:space="preserve">
+    <value>Dienstrotation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationHeading" xml:space="preserve">
+    <value>{0}: Rotation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationSubtitle" xml:space="preserve">
+    <value>Die Wachabteilung, der dieser Dienst folgt, Tagesausnahmen und Ausgleichstage.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BindingHeader" xml:space="preserve">
+    <value>Wachabteilung und Muster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BindingHelp" xml:space="preserve">
+    <value>Der Dienst arbeitet die Tage, an denen seine Wachabteilung im Muster arbeitet, ab dem Ankerdatum gezählt. Die Vorschau zeigt, was sich ändern würde, bevor Sie es anwenden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeneratedThroughText" xml:space="preserve">
+    <value>Tage erzeugt bis {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPatternsForBinding" xml:space="preserve">
+    <value>Legen Sie zuerst ein Muster an.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternLabel" xml:space="preserve">
+    <value>Muster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewLabel" xml:space="preserve">
+    <value>Wachabteilung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewHelp" xml:space="preserve">
+    <value>Eine Wachabteilung pro Dienst. Legen Sie pro Wachabteilung einen Dienst an.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCodeLabel" xml:space="preserve">
+    <value>Code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCodeHelp" xml:space="preserve">
+    <value>Nur für Muster mit Tag- und Nachtcodes (D oder N): der Code, den dieser Dienst arbeitet. Leer lassen für jeden Arbeitstag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnchorLabel" xml:space="preserve">
+    <value>Ankerdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnchorHelp" xml:space="preserve">
+    <value>Ein Datum, das Tag 1 des Zyklus ist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HorizonLabel" xml:space="preserve">
+    <value>Tage im Voraus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HorizonHelp" xml:space="preserve">
+    <value>Wie weit im Voraus die Tage des Dienstes erzeugt werden (bis zu 800).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOffPatternLabel" xml:space="preserve">
+    <value>Künftige Tage entfernen, die das Muster nicht mehr arbeitet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOffPatternHelp" xml:space="preserve">
+    <value>Tage, für die sich jemand eingetragen hat, bleiben erhalten und werden aufgelistet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewRotation" xml:space="preserve">
+    <value>Vorschau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyRotation" xml:space="preserve">
+    <value>Anwenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmRemoveRotation" xml:space="preserve">
+    <value>Erzeugung von Tagen für diesen Dienst beenden? Bereits erzeugte Tage bleiben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveRotation" xml:space="preserve">
+    <value>Rotation beenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewHeader" xml:space="preserve">
+    <value>Vorschau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewSummary" xml:space="preserve">
+    <value>{0} Tag(e) hinzugefügt, {1} entfernt und {2} behalten, weil sich jemand eingetragen hat, bis {3}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewFirstDays" xml:space="preserve">
+    <value>Erste hinzugefügte Tage:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewRemovedDays" xml:space="preserve">
+    <value>Entfernte Tage:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewKeptDays" xml:space="preserve">
+    <value>Behaltene Tage (jemand hat sich eingetragen):</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationApplied" xml:space="preserve">
+    <value>Rotation angewendet: {0} Tag(e) hinzugefügt, {1} entfernt, {2} behalten, {3} Ausgleichstag(e) geschrieben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationRemoved" xml:space="preserve">
+    <value>Der Dienst folgt keiner Rotation mehr. Seine Tage bleiben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionsHeader" xml:space="preserve">
+    <value>Tagesausnahmen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionsHelp" xml:space="preserve">
+    <value>Einen Tag überspringen, einen Feiertag markieren (kein Dienst) oder einen Dienst auf ein anderes Datum verschieben. Nur heute oder später.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddException" xml:space="preserve">
+    <value>Hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionSaved" xml:space="preserve">
+    <value>Ausnahme gespeichert und Rotation neu angewendet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionDeleted" xml:space="preserve">
+    <value>Ausnahme entfernt und Rotation neu angewendet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionKind.Skip" xml:space="preserve">
+    <value>Überspringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionKind.Holiday" xml:space="preserve">
+    <value>Feiertag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionKind.Moved" xml:space="preserve">
+    <value>Verschieben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefHeader" xml:space="preserve">
+    <value>Ausgleichstage (Kelly)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefHelp" xml:space="preserve">
+    <value>Jedes Mitglied der Regel hat jede N-te Tour frei. Mitglieder in verschiedenen Entlastungsgruppen nehmen ihre Entlastung an verschiedenen Touren, sodass der Wachabteilung pro Tour höchstens eine Gruppe fehlt. Entlastungstage zählen im Dienstplan als Abwesenheit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultReliefName" xml:space="preserve">
+    <value>Kelly-Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EveryNthLabel" xml:space="preserve">
+    <value>Jeder N-te Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EveryNthHelp" xml:space="preserve">
+    <value>Beispiel 7: Ein Mitglied hat einen von sieben Diensten frei.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupsLabel" xml:space="preserve">
+    <value>Ausgleichsgruppen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupsHelp" xml:space="preserve">
+    <value>Weisen Sie jedem Mitglied eine Gruppe von 1 bis N zu; leer lassen, um es auszunehmen. Verteilen Sie die Wachabteilung gleichmäßig auf die Gruppen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupFor" xml:space="preserve">
+    <value>Ausgleichsgruppe für {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefMemberGroup" xml:space="preserve">
+    <value>{0} (Gruppe {1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveReliefRule" xml:space="preserve">
+    <value>Ausgleichsregel speichern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopReliefRule" xml:space="preserve">
+    <value>Beenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeleteRelief" xml:space="preserve">
+    <value>Diese Ausgleichsregel beenden? Ausgleichstage nach heute werden storniert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftMembers" xml:space="preserve">
+    <value>Fügen Sie dem Dienst Mitglieder hinzu, bevor Sie Ausgleichstage festlegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDaysHeader" xml:space="preserve">
+    <value>Kommende Ausgleichstage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Storniert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelReliefDay" xml:space="preserve">
+    <value>Stornieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRuleSaved" xml:space="preserve">
+    <value>Ausgleichsregel gespeichert und Ausgleichstage geschrieben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRuleDeleted" xml:space="preserve">
+    <value>Ausgleichsregel beendet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDayCancelled" xml:space="preserve">
+    <value>Ausgleichstag storniert. Das Mitglied steht wieder im Dienstplan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsTitle" xml:space="preserve">
+    <value>Dienstpositionen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsHeading" xml:space="preserve">
+    <value>{0}: Positionen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsSubtitle" xml:space="preserve">
+    <value>Die Plätze, die jeder Tag dieses Dienstes besetzen muss.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsHeader" xml:space="preserve">
+    <value>Positionen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsHelp" xml:space="preserve">
+    <value>Eine Position ist ein Platz, der aus der Dienstliste des Tages besetzt wird: Zuerst werden Mitglieder mit der Rolle gesetzt, dann Mitglieder, deren Rolle sie besetzen kann (Rollenvertretung). Eine Position ohne Rolle ist eine Mindestbesetzung, die jeder Diensthabende füllt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPositions" xml:space="preserve">
+    <value>Noch keine Positionen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>Optional</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPositionHeader" xml:space="preserve">
+    <value>Position hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPositionHeader" xml:space="preserve">
+    <value>Position bearbeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionRoleHelp" xml:space="preserve">
+    <value>Für eine Mindestbesetzung auf „Beliebige Rolle“ lassen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredLabel" xml:space="preserve">
+    <value>Erforderlich (ein leerer Platz gilt als fehlend)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeHelp" xml:space="preserve">
+    <value>„Warnen“ setzt ein Mitglied, dessen Qualifikation für die Rolle abgelaufen ist, und kennzeichnet es; „Sperren“ hält es vom Platz fern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowFrom" xml:space="preserve">
+    <value>Von</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowTo" xml:space="preserve">
+    <value>Bis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowHelp" xml:space="preserve">
+    <value>Leer lassen für den ganzen Tag. Zeiten gelten über Mitternacht hinaus (19:00 bis 07:00).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavePosition" xml:space="preserve">
+    <value>Position speichern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeletePosition" xml:space="preserve">
+    <value>Diese Position löschen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionSaved" xml:space="preserve">
+    <value>Position {0} gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionDeleted" xml:space="preserve">
+    <value>Position gelöscht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpcomingDaysHeader" xml:space="preserve">
+    <value>Plätze an kommenden Tagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyGroup" xml:space="preserve">
+    <value>Beliebige Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyRole" xml:space="preserve">
+    <value>Beliebige Rolle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUnit" xml:space="preserve">
+    <value>Keine Einheit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDay" xml:space="preserve">
+    <value>Ganzer Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Warn" xml:space="preserve">
+    <value>Warnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Block" xml:space="preserve">
+    <value>Sperren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageTitle" xml:space="preserve">
+    <value>Rollenvertretung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageSubtitle" xml:space="preserve">
+    <value>Welche Rolle den Platz einer anderen Rolle besetzen kann.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageHeader" xml:space="preserve">
+    <value>Wer welchen Platz besetzen kann</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageHelp" xml:space="preserve">
+    <value>Vertretungsketten: Ein Mitglied, das den Platz eines Gruppenführers besetzen kann, wobei ein Gruppenführer den eines Zugführers besetzen kann, kann auch den Platz des Zugführers besetzen. Markieren Sie eine Verknüpfung als kommissarisch, um das Abzeichen „Kommissarisch“ anzuzeigen und den Zulagencode zu übernehmen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCoverage" xml:space="preserve">
+    <value>Noch keine Vertretung: Nur Mitglieder mit der Rolle einer Position können sie besetzen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageNeedsRoles" xml:space="preserve">
+    <value>Legen Sie zuerst mindestens zwei Rollen an.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Acting" xml:space="preserve">
+    <value>Kommissarisch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveCoverage" xml:space="preserve">
+    <value>Speichern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageSaved" xml:space="preserve">
+    <value>Vertretung gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageDeleted" xml:space="preserve">
+    <value>Vertretung entfernt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayTitle" xml:space="preserve">
+    <value>Plätze des Diensttags</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayHeading" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayHeader" xml:space="preserve">
+    <value>Plätze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaySeatsLink" xml:space="preserve">
+    <value>Plätze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShortfallText" xml:space="preserve">
+    <value>{0} erforderliche(r) Platz/Plätze unbesetzt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllSeatsFilled" xml:space="preserve">
+    <value>Jeder erforderliche Platz ist besetzt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideWindow" xml:space="preserve">
+    <value>Außerhalb der Zeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViaRole" xml:space="preserve">
+    <value>als {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QualificationWarning" xml:space="preserve">
+    <value>Qualifikation abgelaufen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockedText" xml:space="preserve">
+    <value>Ferngehalten (nicht qualifiziert): {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationButton" xml:space="preserve">
+    <value>Rotation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Unbekanntes Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Unbekannte Rolle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownShift" xml:space="preserve">
+    <value>Unbekannter Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Rotationen sind für diese Abteilung ausgeschaltet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Sie haben keine Berechtigung, dies zu ändern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Dieses Element existiert nicht mehr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Geben Sie einen Namen ein (bis zu 100 Zeichen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidGrid" xml:space="preserve">
+    <value>Die Tage des Musters passen nicht zu Zyklus und Wachabteilungen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PatternInUse" xml:space="preserve">
+    <value>Ein Dienst folgt diesem Muster. Beenden Sie zuerst dessen Rotation.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCrew" xml:space="preserve">
+    <value>Diese Wachabteilung gehört nicht zum Muster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCode" xml:space="preserve">
+    <value>Dieser Code wird im Muster nicht verwendet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidAnchor" xml:space="preserve">
+    <value>Geben Sie ein gültiges Ankerdatum ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidHorizon" xml:space="preserve">
+    <value>Tage im Voraus muss zwischen 1 und 800 liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidException" xml:space="preserve">
+    <value>Geben Sie ein gültiges Datum ein (heute oder später); eine Verschiebung braucht das Zieldatum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRule" xml:space="preserve">
+    <value>Prüfen Sie die Regel: ein Name, jeder N-te Dienst zwischen 2 und 30 sowie gültige Rollen-, Gruppen- und Einheitenauswahl.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidGroups" xml:space="preserve">
+    <value>Die Ausgleichsgruppe jedes Mitglieds muss zwischen 1 und dem N-ten Dienst liegen, und mindestens ein Mitglied muss in der Regel sein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotARotationShift" xml:space="preserve">
+    <value>Dieser Dienst folgt keiner Rotation.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyCancelled" xml:space="preserve">
+    <value>Dieser Ausgleichstag ist bereits storniert oder hat begonnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidWindow" xml:space="preserve">
+    <value>Geben Sie beide aktiven Zeiten als HH:mm ein oder lassen Sie beide leer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.CycleOutOfRange" xml:space="preserve">
+    <value>Der Zyklus muss zwischen 1 und 366 Tagen liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.NoCrews" xml:space="preserve">
+    <value>Geben Sie mindestens eine Bezeichnung einer Wachabteilung ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.DuplicateCrew" xml:space="preserve">
+    <value>Jede Bezeichnung muss unterschiedlich sein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.RowCountMismatch" xml:space="preserve">
+    <value>Schreiben Sie für jede Bezeichnung eine Tageszeile.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.RowLengthMismatch" xml:space="preserve">
+    <value>Jede Zeile braucht einen Code für jeden Tag des Zyklus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.BadToken" xml:space="preserve">
+    <value>Tagescodes bestehen aus Buchstaben oder Ziffern, bis zu 4 Zeichen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.NoWorkDays" xml:space="preserve">
+    <value>Keine Wachabteilung arbeitet an einem Tag des Zyklus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.TooManyCrews" xml:space="preserve">
+    <value>Ein Muster kann bis zu 12 Wachabteilungen haben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.BadCrewName" xml:space="preserve">
+    <value>Bezeichnungen bestehen aus Buchstaben, Ziffern, Leerzeichen, - oder _, bis zu 16 Zeichen, beginnend mit einem Buchstaben oder einer Ziffer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-48.Name" xml:space="preserve">
+    <value>24/48</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-48.Help" xml:space="preserve">
+    <value>Drei Wachabteilungen, 24 Stunden Dienst und 48 frei.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-72.Name" xml:space="preserve">
+    <value>24/72</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-72.Help" xml:space="preserve">
+    <value>Vier Wachabteilungen, 24 Stunden Dienst und 72 frei.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.48-96.Name" xml:space="preserve">
+    <value>48/96</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.48-96.Help" xml:space="preserve">
+    <value>Drei Wachabteilungen, zwei 24-Stunden-Dienste und vier Tage frei.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.california.Name" xml:space="preserve">
+    <value>Kalifornien-Wechsel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.california.Help" xml:space="preserve">
+    <value>Drei Wachabteilungen über neun Tage: Dienst, frei, Dienst, frei, Dienst, dann vier frei.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.kelly.Name" xml:space="preserve">
+    <value>24/48 mit Kelly-Tagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.kelly.Help" xml:space="preserve">
+    <value>24/48 plus ein Ausgleichstag jeden siebten Dienst für jedes Mitglied (Ausgleichsregel am Dienst festlegen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.pitman.Name" xml:space="preserve">
+    <value>Pitman 2-2-3 (12 Stunden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.pitman.Help" xml:space="preserve">
+    <value>Vier Wachabteilungen mit 12-Stunden-Tag- (D) und Nachtdiensten (N) über 14 Tage, ein gängiger Dienstplan für Leitstellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.dupont.Name" xml:space="preserve">
+    <value>DuPont (12 Stunden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.dupont.Help" xml:space="preserve">
+    <value>Vier Wachabteilungen über 28 Tage: Nächte, Tage und sieben Tage Pause, üblich bei betrieblichen Einsatzteams.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.4on4off.Name" xml:space="preserve">
+    <value>4 Dienst, 4 frei (12 Stunden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.4on4off.Help" xml:space="preserve">
+    <value>Vier Wachabteilungen, vier 12-Stunden-Tage oder -Nächte, dann vier frei.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.5-2.Name" xml:space="preserve">
+    <value>5 Dienst, 2 frei</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.5-2.Help" xml:space="preserve">
+    <value>Eine Wachabteilung, die an Wochentagen arbeitet.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

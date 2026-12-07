@@ -11042,4 +11042,292 @@
     <value>Active Tiempo y pago en Workforce Pro, abra Tiempo y pago, Configuración y elija una plantilla de inicio rápido para crear códigos de pago, un calendario de pago y un conjunto de reglas. Defina el conjunto de reglas y la tarifa de cada miembro en la pestaña Miembros, genere las hojas de horas del periodo en el Tablero y añada un perfil de exportación que coincida con el formato de importación de su proveedor de nómina.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
+    <value>Configuración de la plantilla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftRosterPolicy" xml:space="preserve">
+    <value>Decide quién cuenta como de servicio y qué revisan las vistas de días de turno: si las dotaciones de turnos fijos (unidades) cuentan como de servicio, cómo se muestran las certificaciones que faltan para los roles que cubren los miembros y si se marcan las asignaciones superpuestas. Se aplica a todos los turnos del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Configuración de la plantilla / Contar las dotaciones fijas como de servicio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Activado (predeterminado): los miembros de un turno fijo de unidad cuentan como de servicio para el despacho por turnos, la unidad más cercana y las listas de servicio. Desactivado: las dotaciones fijas solo aparecen en sus propias páginas. La disponibilidad automática por turnos sigue los días de turno en ambos casos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Configuración de la plantilla / Comprobación de certificaciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Advertir (predeterminado) marca a un miembro en un día de turno al que le falta o se le venció una certificación requerida para un rol que cubre. Desactivado omite la comprobación. Bloquear además deja a ese miembro fuera de todo puesto del turno que ocuparía.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Configuración de la plantilla / No comprobar asignaciones superpuestas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Desactivado (predeterminado): las vistas de días de turno avisan cuando un miembro también está en otro turno, en una dotación fija, desplegado, en un elemento del calendario o en una clase al mismo tiempo. Activado: sin avisos de superposición.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-roster-settings" xml:space="preserve">
+    <value>Configuración de la plantilla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-roster-settings" xml:space="preserve">
+    <value>Un único cuadrante decide quién está de servicio para el despacho, la unidad más cercana, las listas de servicio y la disponibilidad automática: días de turno con ausencias, miembros retirados e intercambios aplicados. Las dotaciones fijas también cuentan para el despacho, salvo que el departamento lo desactive. Los horarios son un inicio y una duración, así que los turnos de 24, 48 y 72 horas y los cambios de hora salen bien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-roster-settings" xml:space="preserve">
+    <value>Abra Turnos y luego Configuración de la plantilla (administradores del departamento). Elija si las dotaciones fijas cuentan como de servicio, cómo se muestran las certificaciones que faltan y si se marcan las asignaciones superpuestas. Las páginas de días de turno muestran entonces los avisos a los supervisores y al miembro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-certification-gaps" xml:space="preserve">
+    <value>A miembros de próximos días de turno les falta una certificación requerida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-certification-gaps" xml:space="preserve">
+    <value>En los próximos siete días, hay miembros en días de turno en roles cuya certificación requerida no tienen o tienen vencida.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-certification-gaps" xml:space="preserve">
+    <value>Abra los días de turno marcados en el calendario de Turnos y cambie al miembro o actualice su certificación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-roster-conflicts" xml:space="preserve">
+    <value>Miembros de próximos días de turno tienen asignaciones superpuestas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-roster-conflicts" xml:space="preserve">
+    <value>En los próximos siete días, hay miembros en días de turno que se superponen con otro turno, una dotación fija, un despliegue, un elemento del calendario o una clase.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-roster-conflicts" xml:space="preserve">
+    <value>Abra los días de turno marcados en el calendario de Turnos y resuelva cada superposición.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-rotations" xml:space="preserve">
+    <value>Rotaciones y puestos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
+    <value>Genera los días de turno a partir de un patrón de rotación (24/48, días Kelly, Pitman, DuPont y otros) para que cada turno siga a una dotación sin introducir días a mano, da a los miembros un día de relevo cada N guardias y asigna la plantilla de servicio a los puestos de cada día de turno, con ascenso interino según la jerarquía de roles.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-rotations" xml:space="preserve">
+    <value>Abra Turnos y luego Rotaciones. Cree un patrón a partir de una plantilla, abra la rotación de cada turno, elija su dotación y fecha de anclaje, previsualice y aplique. Añada reglas de relevo y puestos en el turno, y defina qué rol puede cubrir a otro en Cobertura de roles.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
+    <value>Un patrón de rotación en uso deja días sin dotación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-pattern-gaps" xml:space="preserve">
+    <value>Un patrón que siguen los turnos tiene días del ciclo en los que no trabaja ninguna dotación, por lo que nadie está programado esos días. Es lo esperado en un patrón de días laborables, no en una cobertura 24 horas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-pattern-gaps" xml:space="preserve">
+    <value>Abra Turnos y luego Rotaciones, revise la cuadrícula de un ciclo del patrón y asigne una dotación a cada día resaltado si el departamento cubre todos los días.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-generation-behind" xml:space="preserve">
+    <value>Los días de rotación no se generan por adelantado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-generation-behind" xml:space="preserve">
+    <value>Un turno con rotación tiene menos de 30 días generados por adelantado. Sus días se amplían normalmente cada noche.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-generation-behind" xml:space="preserve">
+    <value>Abra la rotación del turno y aplíquela de nuevo; si vuelve a retrasarse, pida a su administrador que revise el proceso nocturno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageRotations" xml:space="preserve">
+    <value>Gestionar rotaciones y puestos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageRotations" xml:space="preserve">
+    <value>Quién puede crear patrones de rotación, aplicar la rotación de un turno, registrar excepciones de días y días de relevo, definir los puestos de un turno y la cobertura de roles. Los miembros siempre ven las dotaciones y los puestos del día. Sin configuración, solo los administradores del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageLaborRules" xml:space="preserve">
+    <value>Gestionar reglas laborales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.OverrideLaborRules" xml:space="preserve">
+    <value>Anular reglas laborales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageVacancies" xml:space="preserve">
+    <value>Gestionar vacantes y llamadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.StartRecall" xml:space="preserve">
+    <value>Iniciar llamada de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageLaborRules" xml:space="preserve">
+    <value>Quién puede añadir, cambiar, activar y retirar conjuntos de reglas de trabajo y descanso y registrar las renuncias de los miembros al límite de jornada. Sin ajuste, solo administradores del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.OverrideLaborRules" xml:space="preserve">
+    <value>Quién puede seguir adelante con una inscripción, asignación, intercambio o cobertura que una regla de bloqueo rechaza, indicando un motivo que queda registrado. Las reglas que solo piden un motivo no lo necesitan. Sin ajuste, solo administradores del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageVacancies" xml:space="preserve">
+    <value>Quién puede abrir, cancelar y cubrir vacantes, iniciar y detener llamadas y cambiar cómo se envían. Con el bloqueo de grupo, solo las vacantes de su grupo. Sin ajuste, administradores del departamento y administradores de grupo para su grupo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.StartRecall" xml:space="preserve">
+    <value>Quién puede iniciar y cerrar una llamada de refuerzo de emergencia o una consulta de disponibilidad para un despliegue. Llegan a los miembros fuera de servicio por push crítico, y por SMS o voz si está permitido. Sin ajuste, solo administradores del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Envío de llamadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Cómo llegan las llamadas a los miembros: canales, oleadas, cuánto tiempo sigue abierta una oferta, horas de silencio, límites de SMS y voz, y qué vacantes se abren solas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Canales predeterminados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Canales con los que empieza una nueva llamada. El push siempre se envía; SMS y voz solo si están permitidos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Permitir SMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Permite que las llamadas envíen SMS a miembros con un móvil verificado. Los SMS se cuentan y se cobran.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Permitir llamadas de voz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Permite que las llamadas telefoneen a los miembros, que responden pulsando una tecla. La voz se cuenta y se cobra.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>Miembros por oleada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>A cuántos miembros elegibles ofrece el puesto cada oleada. 0 lo ofrece a todos los elegibles a la vez.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Minutos entre oleadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Cuánto esperar antes de enviar la siguiente oleada mientras el puesto siga abierto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Oferta abierta durante (minutos)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Cuánto tiempo tiene un miembro para responder a una oferta antes de marcarse sin respuesta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Horas de silencio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Activado: los SMS y la voz de las llamadas y consultas de despliegue esperan al final de las horas de silencio. El push se envía igual. Las llamadas de emergencia las ignoran.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Inicio de las horas de silencio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Hora local del departamento en que empiezan las horas de silencio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Fin de las horas de silencio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Hora local del departamento en que terminan las horas de silencio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>SMS por llamada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>Máximo de SMS que puede enviar una llamada. 0: sin límite por llamada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Llamadas de voz por llamada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Máximo de llamadas de voz por llamada. 0: sin límite por llamada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>SMS por mes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>Máximo de SMS que llamadas y llamadas de emergencia pueden enviar juntas en un mes. 0: sin límite mensual. Las de emergencia cuentan pero nunca se detienen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Llamadas de voz por mes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Máximo de llamadas de voz que llamadas y llamadas de emergencia pueden hacer juntas en un mes. 0: sin límite mensual. Las de emergencia cuentan pero nunca se detienen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Abrir vacantes por ausencias aprobadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Abre una vacante cuando se aprueba una ausencia de un miembro programado y la cancela si se cancela la ausencia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Abrir vacantes por huecos de cobertura</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Abre una vacante por cada nuevo déficit que encuentra la previsión horaria de cobertura.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Cubrir a los miembros desplegados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Retira a los miembros desplegados de sus turnos de origen mientras dure el despliegue y abre sus puestos como vacantes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Aviso sin cubrir (horas antes del inicio)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Una vacante aún abierta este número de horas antes de su inicio activa «Vacante sin cubrir» y avisa a los planificadores. 0: al inicio.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

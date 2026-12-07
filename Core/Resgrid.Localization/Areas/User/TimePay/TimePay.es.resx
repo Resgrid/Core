@@ -710,6 +710,14 @@
     <value>Los pagos aún no están configurados.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ErrorPayoutAmountFixed" xml:space="preserve">
+    <value>El importe de una línea de pago coincide con su cargo en la bolsa. Elimine la línea y registre un nuevo pago para cambiarlo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayoutReversed" xml:space="preserve">
+    <value>Este pago se revirtió en su bolsa. Registre un nuevo pago en su lugar.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ErrorPayUnavailable" xml:space="preserve">
     <value>Tiempo y pago no está disponible.</value>
     <comment>machine-translated</comment>
@@ -737,6 +745,9 @@
   <data name="ErrorPunchNotFound" xml:space="preserve">
     <value>Fichaje no encontrado.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorQuickStartPayCodeIncompatible" xml:space="preserve">
+    <value>Un código de pago REG, OT o DT que ya tiene el departamento no es un código pagado por horas de pago ordinario, horas extra o tiempo doble. Corríjalo o archívelo y vuelva a ejecutar el inicio rápido.</value>
   </data>
   <data name="ErrorRosterUnavailable" xml:space="preserve">
     <value>No se pudo leer el roster; inténtelo de nuevo en breve.</value>
@@ -980,12 +991,20 @@
     <value>Se eligió tiempo compensatorio pero no hay bolsa compensatoria configurada</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Finding_currency_mismatch" xml:space="preserve">
+    <value>La tarifa de este día está en otra moneda distinta de la hoja de horas; su pago no se sumó</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Finding_missing_punch" xml:space="preserve">
     <value>Fichaje omitido</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Finding_no_rule_set" xml:space="preserve">
     <value>No se aplica ningún conjunto de reglas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_other_card" xml:space="preserve">
+    <value>El tiempo de este día está en la hoja de horas del miembro para otro calendario de pagos</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Finding_sleep_excluded" xml:space="preserve">

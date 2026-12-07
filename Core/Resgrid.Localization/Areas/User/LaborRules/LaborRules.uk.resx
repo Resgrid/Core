@@ -1,0 +1,777 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Правила праці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Правила праці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRuleSets" xml:space="preserve">
+    <value>Набори правил</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOptOuts" xml:space="preserve">
+    <value>Відмови</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOverrides" xml:space="preserve">
+    <value>Перевизначення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Правила праці перевіряють записи, призначення та обміни на відповідність межам роботи й відпочинку. Правило може інформувати, попереджати, вимагати причину або блокувати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.NWCG-WorkRest.Name" xml:space="preserve">
+    <value>NWCG робота/відпочинок (лісові пожежі)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.NWCG-WorkRest.Description" xml:space="preserve">
+    <value>Стандарти NWCG з міжвідомчого управління інцидентами (PMS 902), робота/відпочинок: 2 години роботи на 1 годину відпочинку, зміни по 16 годин, ніколи понад 24 години служби поспіль і 2 вихідні після 14 днів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.EU-WTD.Name" xml:space="preserve">
+    <value>Директива ЄС про робочий час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.EU-WTD.Description" xml:space="preserve">
+    <value>Директива 2003/88/ЄС: 11 годин щоденного відпочинку, 24 години щотижневого відпочинку, середній 48-годинний тиждень за 17 тижнів (члени можуть відмовитися), нічна робота в середньому 8 годин і перерва після 6 годин.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.UK-WTR.Name" xml:space="preserve">
+    <value>Британські правила про робочий час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.UK-WTR.Description" xml:space="preserve">
+    <value>Working Time Regulations 1998: 11 годин щоденного відпочинку, 24 години щотижневого відпочинку, середній 48-годинний тиждень за 17 тижнів (члени можуть письмово відмовитися), нічна робота в середньому 8 годин і перерва після 6 годин.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-Federal.Name" xml:space="preserve">
+    <value>Трудовий кодекс Канади (федеральний)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-Federal.Description" xml:space="preserve">
+    <value>Трудовий кодекс Канади, частина III: 8 годин відпочинку між змінами та щонайменше один повний день відпочинку на тиждень; їх перевищення потребує причини (кодекс дозволяє винятки в надзвичайній ситуації).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Fatigue-Basics.Name" xml:space="preserve">
+    <value>Втома: основи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Fatigue-Basics.Description" xml:space="preserve">
+    <value>Загальні попередження про втому для будь-якої служби: зміна понад 24 години, менше 8 годин відпочинку між змінами, понад 7 днів поспіль.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Custom.Name" xml:space="preserve">
+    <value>Власний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Custom.Description" xml:space="preserve">
+    <value>Порожній набір для власних правил.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackSourceNote" xml:space="preserve">
+    <value>Значення пакетів — це відправні точки з опублікованих правил. Перевірте їх на відповідність вашим угодам і місцевому законодавству перед активацією набору.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxContinuousHours" xml:space="preserve">
+    <value>Максимальна безперервна робота</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MinRestBetweenShifts" xml:space="preserve">
+    <value>Мінімальний відпочинок між змінами</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxShiftLength" xml:space="preserve">
+    <value>Максимальна тривалість зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.RollingWindowWorkRest" xml:space="preserve">
+    <value>Співвідношення роботи й відпочинку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxConsecutiveDays" xml:space="preserve">
+    <value>Максимум днів поспіль</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MinDaysOffAfter" xml:space="preserve">
+    <value>Вихідні після низки робочих днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.WeeklyRest" xml:space="preserve">
+    <value>Щотижневий відпочинок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.NightWorkAverage" xml:space="preserve">
+    <value>Середня нічна робота</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.BreakAfterHours" xml:space="preserve">
+    <value>Перерва після відпрацьованих годин</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.RollingAverageHours" xml:space="preserve">
+    <value>Середня кількість годин на тиждень</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxContinuousHours" xml:space="preserve">
+    <value>{0} год безперервної роботи; межа — {1} год.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MinRestBetweenShifts" xml:space="preserve">
+    <value>Лише {0} год відпочинку між змінами; потрібно щонайменше {1} год.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxShiftLength" xml:space="preserve">
+    <value>Зміна тривалістю {0} год; дозволено не більше {1} год.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.RollingWindowWorkRest" xml:space="preserve">
+    <value>{0} год роботи у вікні; не більше {1} год зберігає співвідношення роботи й відпочинку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxConsecutiveDays" xml:space="preserve">
+    <value>{0} робочих днів поспіль; межа — {1} днів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MinDaysOffAfter" xml:space="preserve">
+    <value>Лише {0} вихідних після низки робочих днів; потрібно {1} вихідних.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.WeeklyRest" xml:space="preserve">
+    <value>Найдовший відпочинок у періоді — {0} год; потрібно щонайменше {1} год.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.NightWorkAverage" xml:space="preserve">
+    <value>Нічна робота в середньому становить {0} год на добу; межа — {1} год.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.BreakAfterHours" xml:space="preserve">
+    <value>Зміна тривалістю {0} год потребує перерви після {1} год.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.RollingAverageHours" xml:space="preserve">
+    <value>Робота в середньому становить {0} год на тиждень за обліковий період; межа — {1} год.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Hours" xml:space="preserve">
+    <value>Години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Ratio" xml:space="preserve">
+    <value>Годин роботи на годину відпочинку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.WindowHours" xml:space="preserve">
+    <value>Вікно (години)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Days" xml:space="preserve">
+    <value>Дні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.DaysOff" xml:space="preserve">
+    <value>Вихідні дні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.WindowDays" xml:space="preserve">
+    <value>Період (дні)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.ReferenceWeeks" xml:space="preserve">
+    <value>Обліковий період (тижні)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.JoinGapMinutes" xml:space="preserve">
+    <value>Коротші перерви вважаються роботою (хвилини)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.NightStartMinute" xml:space="preserve">
+    <value>Початок ночі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.NightEndMinute" xml:space="preserve">
+    <value>Кінець ночі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.MinNightHours" xml:space="preserve">
+    <value>Нічні години, з яких зміна вважається нічною</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Info" xml:space="preserve">
+    <value>Інформація</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Warn" xml:space="preserve">
+    <value>Попередження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Block" xml:space="preserve">
+    <value>Блокування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.RequireReason" xml:space="preserve">
+    <value>Потрібна причина</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.SignUp" xml:space="preserve">
+    <value>Запис</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Assign" xml:space="preserve">
+    <value>Призначення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Trade" xml:space="preserve">
+    <value>Обмін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Offer" xml:space="preserve">
+    <value>Пропозиція</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.TimeOff" xml:space="preserve">
+    <value>Відгул</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Timecard" xml:space="preserve">
+    <value>Табель</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Career" xml:space="preserve">
+    <value>Кадровий</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PartTime" xml:space="preserve">
+    <value>Неповний час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PerDiem" xml:space="preserve">
+    <value>Поденний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Volunteer" xml:space="preserve">
+    <value>Волонтер</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PaidOnCall" xml:space="preserve">
+    <value>Оплачуване чергування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Dispatcher" xml:space="preserve">
+    <value>Диспетчер</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Contractor" xml:space="preserve">
+    <value>Підрядник</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Custom" xml:space="preserve">
+    <value>Інше</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRuleSets" xml:space="preserve">
+    <value>Наборів правил ще немає. Додайте набір із пакета.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Назва</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Pack" xml:space="preserve">
+    <value>Пакет</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Version" xml:space="preserve">
+    <value>Версія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EffectiveFrom" xml:space="preserve">
+    <value>Діє з</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.AppliesTo" xml:space="preserve">
+    <value>Застосовується до</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Rules" xml:space="preserve">
+    <value>Правила</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Стан</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Активний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusInactive" xml:space="preserve">
+    <value>Неактивний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Усі члени</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddFromPack" xml:space="preserve">
+    <value>Додати набір правил із пакета</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddButton" xml:space="preserve">
+    <value>Додати набір</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Редагувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewActivate" xml:space="preserve">
+    <value>Попередній перегляд і активація</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deactivate" xml:space="preserve">
+    <value>Деактивувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Retire" xml:space="preserve">
+    <value>Вивести з ужитку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetireConfirm" xml:space="preserve">
+    <value>Вивести цей набір правил? Він одразу припинить перевірки, і його не можна буде повернути.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetHeading" xml:space="preserve">
+    <value>Набір правил: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionNote" xml:space="preserve">
+    <value>Версія {0}. Кожна зміна підвищує версію; перевизначення фіксує версію, за якої його надано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesToHelp" xml:space="preserve">
+    <value>Не позначайте нічого, щоб набір застосовувався до всіх членів. Член без категорії зайнятості підпадає лише під набори для всіх.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSet" xml:space="preserve">
+    <value>Зберегти набір</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Правило</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Limits" xml:space="preserve">
+    <value>Межі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Severity" xml:space="preserve">
+    <value>Важливість</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Points" xml:space="preserve">
+    <value>Перевіряється під час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.On" xml:space="preserve">
+    <value>Увімкнено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveRule" xml:space="preserve">
+    <value>Зберегти правило</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRuleHeading" xml:space="preserve">
+    <value>Додати правило</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Далі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Виберіть…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRules" xml:space="preserve">
+    <value>У цьому наборі ще немає правил.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakNote" xml:space="preserve">
+    <value>Правило перерв може лише інформувати або попереджати: дані змін не показують, коли брали перерви.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutNote" xml:space="preserve">
+    <value>Члени з підписаною відмовою не перевіряються за цим правилом.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewHeading" xml:space="preserve">
+    <value>Попередній перегляд активації: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewIntro" xml:space="preserve">
+    <value>Розклад на наступні {0} днів перевірено за цим набором: перевірено {1} членів, {2} із зауваженнями.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewRosterUnavailable" xml:space="preserve">
+    <value>Не вдалося прочитати розклад, тому попереднього перегляду немає. Ви все одно можете активувати набір.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewNoImpact" xml:space="preserve">
+    <value>Майбутні зміни жодного члена не порушують цих правил.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Член</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Findings" xml:space="preserve">
+    <value>Зауваження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActivateButton" xml:space="preserve">
+    <value>Активувати набір</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlreadyActive" xml:space="preserve">
+    <value>Цей набір правил активний.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutsHeading" xml:space="preserve">
+    <value>Відмови від обмеження робочого часу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutsIntro" xml:space="preserve">
+    <value>Член, який підписав відмову від середнього 48-годинного тижня, не перевіряється за ним, доки відмова чинна. Зберігайте підписану угоду; член може її відкликати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOptOuts" xml:space="preserve">
+    <value>Відмов не зареєстровано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SignedOn" xml:space="preserve">
+    <value>Підписано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.WithdrawnOn" xml:space="preserve">
+    <value>Відкликано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.RecordedBy" xml:space="preserve">
+    <value>Зареєстрував</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InForce" xml:space="preserve">
+    <value>Чинна</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordOptOut" xml:space="preserve">
+    <value>Зареєструвати відмову</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordButton" xml:space="preserve">
+    <value>Зареєструвати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Відкликати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutKindNote" xml:space="preserve">
+    <value>Відмовитися можна лише від середнього 48-годинного тижня.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverridesIntro" xml:space="preserve">
+    <value>Зауваження правил праці, пропущені з причиною за останні {0} днів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOverrides" xml:space="preserve">
+    <value>Перевизначень за останні {0} днів немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Коли</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Measure" xml:space="preserve">
+    <value>Виміряно / межа</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Set" xml:space="preserve">
+    <value>Набір правил</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Subject" xml:space="preserve">
+    <value>Для</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.By" xml:space="preserve">
+    <value>Ким</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Причина</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonWithheld" xml:space="preserve">
+    <value>Захищено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoReasonKept" xml:space="preserve">
+    <value>Не збережено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectShiftDay" xml:space="preserve">
+    <value>День зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpBannerTitle" xml:space="preserve">
+    <value>Захищені причини</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsHeading" xml:space="preserve">
+    <value>Зауваження правил праці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>Перевірка правил праці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmReasonRequired" xml:space="preserve">
+    <value>Ця зміна порушує правило праці. Вкажіть причину, щоб продовжити; її буде збережено, захищеною, разом із перевизначенням.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmBlocked" xml:space="preserve">
+    <value>Ця зміна порушує правило праці, яке її блокує.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmBlockedHelp" xml:space="preserve">
+    <value>Той, хто має дозвіл «Перевизначати правила праці» для цього члена, може внести її з причиною. Ніхто не може перевизначити правило для себе.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmOverride" xml:space="preserve">
+    <value>Ця зміна порушує блокувальне правило праці. Ви можете перевизначити його для цього члена з причиною.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GoAhead" xml:space="preserve">
+    <value>Продовжити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlashWarnings" xml:space="preserve">
+    <value>Правила праці: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlashOverride" xml:space="preserve">
+    <value>Перевизначення правила праці зареєстровано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>Набір додано. Перевірте його правила, потім перегляньте й активуйте.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Activated" xml:space="preserve">
+    <value>Набір правил активовано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deactivated" xml:space="preserve">
+    <value>Набір правил деактивовано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Retired" xml:space="preserve">
+    <value>Набір правил виведено з ужитку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutRecorded" xml:space="preserve">
+    <value>Відмову зареєстровано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutWithdrawn" xml:space="preserve">
+    <value>Відмову відкликано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Правила праці не ввімкнено для цього підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>У вас немає дозволу на це.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Елемент не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Введіть назву до 100 символів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidPack" xml:space="preserve">
+    <value>Виберіть пакет.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidEffectiveDate" xml:space="preserve">
+    <value>Введіть дійсну дату набрання чинності.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidClasses" xml:space="preserve">
+    <value>Виберіть категорії зайнятості зі списку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidKind" xml:space="preserve">
+    <value>Виберіть правило.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidParameters" xml:space="preserve">
+    <value>Межі правила недійсні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSeverity" xml:space="preserve">
+    <value>Виберіть важливість.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidPoints" xml:space="preserve">
+    <value>Виберіть, де перевіряється правило.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>Виберіть активного члена підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidOptOutKind" xml:space="preserve">
+    <value>Відмовитися можна лише від середнього 48-годинного тижня.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.OptOutExists" xml:space="preserve">
+    <value>У члена вже є чинна відмова.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDate" xml:space="preserve">
+    <value>Введіть дійсну дату (відкликання не може бути раніше за підписання).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyWithdrawn" xml:space="preserve">
+    <value>Цю відмову вже відкликано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.Unreadable" xml:space="preserve">
+    <value>Не вдалося прочитати межі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.HoursOutOfRange" xml:space="preserve">
+    <value>Години поза допустимим діапазоном для цього правила.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.RatioOutOfRange" xml:space="preserve">
+    <value>Співвідношення має бути від 0,25 до 10.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.WindowHoursOutOfRange" xml:space="preserve">
+    <value>Вікно має бути від 4 до 168 годин.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.DaysOutOfRange" xml:space="preserve">
+    <value>Кількість днів має бути від 1 до 60.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.DaysOffOutOfRange" xml:space="preserve">
+    <value>Кількість вихідних має бути від 1 до 14.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.WindowDaysOutOfRange" xml:space="preserve">
+    <value>Період має бути від 1 до 28 днів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.ReferenceWeeksOutOfRange" xml:space="preserve">
+    <value>Обліковий період має бути від 1 до 17 тижнів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.JoinGapOutOfRange" xml:space="preserve">
+    <value>Тривалість перерви має бути від 0 до 240 хвилин.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.NightWindowInvalid" xml:space="preserve">
+    <value>Ніч має починатися й закінчуватися в різний час.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.MinNightHoursOutOfRange" xml:space="preserve">
+    <value>Нічні години мають бути від 0,5 до 12 і вміщатися в ніч.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.RestLongerThanWindow" xml:space="preserve">
+    <value>Відпочинок має бути коротшим за період.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.TooLong" xml:space="preserve">
+    <value>Межі задовгі.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

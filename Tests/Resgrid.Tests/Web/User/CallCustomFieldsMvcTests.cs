@@ -681,6 +681,45 @@ namespace Resgrid.Tests.Web.User
 			_saved.HasBeenDispatched.Should().BeFalse("nothing sent it, so the worker still owes the page");
 		}
 
+		[TestCase(true, TestName = "An_edit_that_meets_an_outstanding_dispatch_claim_keeps_the_dispatch_once_the_worker_completes_it")]
+		[TestCase(false, TestName = "An_edit_that_meets_an_outstanding_dispatch_claim_leaves_the_call_waiting_when_the_worker_gives_it_back")]
+		public async Task An_edit_waits_out_an_outstanding_dispatch_claim(bool completed)
+		{
+			// PR #599 round 2: the worker can claim the call after the edit read it and then give the claim back when the queue refuses
+			// the page. Copying HasBeenDispatched from the outstanding claim would leave the call marked sent and never paged.
+			Stored();
+			var dueUtc = DateTime.SpecifyKind(DateTime.UtcNow.AddMinutes(-2), DateTimeKind.Utc);
+			dueUtc = dueUtc.AddTicks(-(dueUtc.Ticks % TimeSpan.TicksPerMinute));
+			_stored.DispatchOn = dueUtc;
+			_stored.HasBeenDispatched = false;
+			var workerClaimed = false;
+			var populates = 0;
+			var reloads = 0;
+			M<ICallsService>().Setup(x => x.GetCallByIdAsync(CallId, It.IsAny<bool>())).ReturnsAsync(() =>
+			{
+				if (!workerClaimed)
+					return _stored;
+				// The first reload meets the live claim; the next one sees how the worker ended it.
+				return reloads++ == 0
+					? new Call { CallId = CallId, DepartmentId = DepartmentId, State = (int)CallStates.Active, DispatchOn = dueUtc, HasBeenDispatched = true, DispatchClaimedOn = DateTime.UtcNow }
+					: new Call { CallId = CallId, DepartmentId = DepartmentId, State = (int)CallStates.Active, DispatchOn = dueUtc, HasBeenDispatched = completed };
+			});
+			M<ICallsService>().Setup(x => x.PopulateCallData(It.IsAny<Call>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(),
+					It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
+				// The posted model is populated first, then the call the edit saves: the worker claims after that read.
+				.Callback(() => workerClaimed = ++populates >= 2)
+				.ReturnsAsync((Call c, bool _, bool __, bool ___, bool ____, bool _____, bool ______, bool _______, bool ________, bool _________, bool __________) => c);
+			var department = await M<IDepartmentsService>().Object.GetDepartmentByIdAsync(DepartmentId, false);
+			var model = UpdateCallForm();
+			model.ScheduleDispatchDate = Resgrid.Framework.DateTimeHelpers.GetLocalDateTime(dueUtc, department.TimeZone);
+
+			var result = await Build().UpdateCall(model, Form(), CancellationToken.None);
+
+			result.Should().BeOfType<RedirectToActionResult>();
+			reloads.Should().Be(2, "the edit re-read the call until the claim ended");
+			_saved.HasBeenDispatched.Should().Be(completed, completed ? "the worker paged the call" : "the worker gave the claim back, so it still owes the page");
+		}
+
 		#endregion Linked calls on New Call and Update Call
 
 		#region Custom fields markup

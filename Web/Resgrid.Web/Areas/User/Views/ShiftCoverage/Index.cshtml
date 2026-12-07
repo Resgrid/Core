@@ -1,0 +1,110 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftCoverage
+@model CoverageIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCoverage.ShiftCoverage> text
+@*
+    Shifts → Coverage look-ahead (SM4): the needs short on the shift days ahead, grouped by day. Each group's required roles, required
+    positions and minimum complements; required, filled and short; how many members said they can work the whole shift and are not on it;
+    the open alert's first seen and notified moments. Group roles link to the shift day, seats to the day's seats page.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["CoverageSection"] = "Index";
+    ViewData["CoverageSubtitle"] = text["Intro"].Value;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="coverage-lookahead">
+        <div class="ibox-content">
+            <form method="get" asp-controller="ShiftCoverage" asp-action="Index" asp-route-area="User" class="coverage-filters" id="coverage-filters">
+                <div class="form-group">
+                    <label for="coverage-days">@text["DaysLabel"]</label>
+                    <select id="coverage-days" name="days" class="form-control input-sm">
+                        @foreach (var option in Model.DayOptions)
+                        {
+                            <option value="@option" selected="@(option == Model.Days ? "selected" : null)">@option</option>
+                        }
+                    </select>
+                </div>
+                @if (Model.Groups.Count > 1)
+                {
+                    <div class="form-group">
+                        <label for="coverage-group">@text["GroupLabel"]</label>
+                        <select id="coverage-group" name="groupId" class="form-control input-sm">
+                            <option value="">@text["AllGroups"]</option>
+                            @foreach (var group in Model.Groups)
+                            {
+                                <option value="@group.Key" selected="@(group.Key == Model.GroupId ? "selected" : null)">@group.Value</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <button type="submit" class="btn btn-sm btn-primary">@text["Show"]</button>
+            </form>
+
+            @if (Model.DaysAhead.Count == 0)
+            {
+                <div class="alert alert-success" id="coverage-none"><i class="fa fa-check" aria-hidden="true"></i> @text["NoNeeds"]</div>
+            }
+            else
+            {
+                <div class="alert alert-warning" id="coverage-summary"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @string.Format(text["Summary"].Value, Model.TotalShort, Model.ShiftDays)</div>
+                @foreach (var day in Model.DaysAhead)
+                {
+                    <h3 class="coverage-day">@day.DayText</h3>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>@text["Col.Shift"]</th>
+                                    <th>@text["Col.Starts"]</th>
+                                    <th>@text["Col.Group"]</th>
+                                    <th>@text["Col.Need"]</th>
+                                    <th class="coverage-num">@text["Col.Required"]</th>
+                                    <th class="coverage-num">@text["Col.Filled"]</th>
+                                    <th class="coverage-num">@text["Col.Short"]</th>
+                                    <th class="coverage-num"><span title="@text["AvailableHint"]">@text["Col.Available"]</span></th>
+                                    <th>@text["Col.Alert"]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in day.Rows)
+                                {
+                                    <tr>
+                                        <td>@row.ShiftName</td>
+                                        <td>@row.Starts</td>
+                                        <td>@row.GroupName</td>
+                                        <td><span class="label coverage-kind">@row.KindText</span> @row.NeedName</td>
+                                        <td class="coverage-num">@row.Required</td>
+                                        <td class="coverage-num">@row.Filled</td>
+                                        <td class="coverage-num"><span class="coverage-short">@row.Shortfall</span></td>
+                                        <td class="coverage-num">@row.Available</td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(row.AlertFirstSeen))
+                                            {
+                                                <div><small>@string.Format(text["AlertSince"].Value, row.AlertFirstSeen)</small></div>
+                                                <div><small class="text-muted">@text["Col.Notified"]: @(row.AlertNotified ?? text["NotNotified"].Value)</small></div>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (row.IsSeat)
+                                            {
+                                                <a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Day" asp-route-id="@row.ShiftDayId" asp-route-area="User">@text["OpenSeats"]</a>
+                                            }
+                                            else
+                                            {
+                                                <a class="btn btn-xs btn-default" asp-controller="Shifts" asp-action="ViewShift" asp-route-shiftDayId="@row.ShiftDayId" asp-route-area="User">@text["OpenDay"]</a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

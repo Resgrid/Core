@@ -104,11 +104,12 @@
         }
         @if (Model.ProtectedGrant != null)
         {
-            @* MemberRevealed rendered the employee id, rate and base amount in plain text: when the grant expires (or is concealed) the page is
-               replaced by the withheld GET so they leave the DOM. *@
+            @* MemberRevealed rendered the employee id, rate and base amount in plain text: when the grant expires (or is concealed) the page
+               content leaves the DOM (held in the reveal module's memory only, never on screen). An unsaved edit (a cost center, say) stays
+               behind a re-verify prompt and comes back as typed with the next grant; otherwise the page is replaced by the withheld GET. *@
             <script type="text/javascript">
                 window.resgridAdpPageConcealed = function () {
-                    window.location.replace(@Html.ScriptJson(Url.Action("Member", "TimePay", new { area = "User", userId = member.UserId })));
+                    resgridAdpReveal.concealServerContent({ hold: document.querySelector('.wrapper-content'), withheldUrl: @Html.ScriptJson(Url.Action("Member", "TimePay", new { area = "User", userId = member.UserId })) });
                 };
             </script>
         }

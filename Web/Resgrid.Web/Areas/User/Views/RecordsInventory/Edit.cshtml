@@ -133,10 +133,11 @@
             window.resgridAdpPageRevealed = function () {
                 if (window.resgridAdpReveal) window.resgridAdpReveal.submitWithGrant(document.getElementById('record-inventory-reopen'));
             };
+            // The protected section leaves the DOM at expiry (held in the reveal module's memory only): unsaved input waits for a re-verify,
+            // otherwise the page is replaced by the withheld GET.
             window.resgridAdpPageConcealed = function () {
-                document.getElementById('record-inventory-protected').replaceChildren();
                 document.querySelectorAll('input[name="@HttpProtectedGrantContext.FormFieldName"]').forEach(function (field) { field.value = ''; });
-                window.location.replace(@Html.Raw(JsonConvert.SerializeObject(Url.Action("Edit", "RecordsInventory", new { area = "User", recordId = Model.RecordId, kind = Model.Kind }), new JsonSerializerSettings { StringEscapeHandling = StringEscapeHandling.EscapeHtml })));
+                resgridAdpReveal.concealServerContent({ hold: document.getElementById('record-inventory-protected'), withheldUrl: @Html.Raw(JsonConvert.SerializeObject(Url.Action("Edit", "RecordsInventory", new { area = "User", recordId = Model.RecordId, kind = Model.Kind }), new JsonSerializerSettings { StringEscapeHandling = StringEscapeHandling.EscapeHtml })) });
             };
         </script>
         @await Html.PartialAsync("_AdpRevealScripts", new AdpRevealView {

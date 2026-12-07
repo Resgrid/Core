@@ -876,4 +876,10 @@
     <value>Team di supporto tra pari</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AdpHeldDraft" xml:space="preserve">
+    <value>I valori protetti sono nascosti perché la verifica è terminata. Verifica di nuovo per ripristinare questa pagina con le modifiche non salvate.</value>
+  </data>
+  <data name="AdpLeaveWithoutSaving" xml:space="preserve">
+    <value>Esci senza salvare</value>
+  </data>
 </root>

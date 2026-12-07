@@ -452,6 +452,59 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public void A_manual_row_carries_a_trade_only_for_the_slot_the_trade_was_for()
+		{
+			// The taker took the requester's slot in group 10. Listed by a supervisor in group 20 they are there for themselves: no trade, so
+			// On-Shift Hours and scheduled pay never credit that row to the requester. Listed in group 10 the row is still the traded slot.
+			var day = new DateTime(2026, 10, 1);
+			var shift = new Shift { ShiftId = 5, DepartmentId = DepartmentId, Name = "A Shift", StartTime = "07:00", EndTime = "19:00" };
+			var schedule = new ShiftDaySchedule
+			{
+				Shift = shift,
+				Day = new ShiftDay { ShiftDayId = 1, ShiftId = 5, Day = day, Shift = shift },
+				Roster = new List<ShiftDayRosterEntry>
+				{
+					new ShiftDayRosterEntry { UserId = "taker", DepartmentGroupId = 10, Source = ShiftRosterSources.Trade, TradedFromUserId = "requester", ShiftSignupTradeId = 41 }
+				}
+			};
+			ShiftStaffing Manual(int? group) => new ShiftStaffing
+			{
+				ShiftStaffingId = 3, ShiftId = 5, ShiftDay = day, AddedByUserId = "supervisor", AddedOn = day,
+				Personnel = new List<ShiftStaffingPerson> { new ShiftStaffingPerson { UserId = "taker", GroupId = group } }
+			};
+
+			var moved = ShiftStaffingService.FromSchedule(schedule, Manual(20), null).Personnel.Single();
+			moved.DepartmentGroupId.Should().Be(20);
+			moved.TradedFromUserId.Should().BeNull();
+			moved.ShiftSignupTradeId.Should().BeNull();
+			moved.RosterSource.Should().Be(ShiftRosterSources.Trade);
+
+			var kept = ShiftStaffingService.FromSchedule(schedule, Manual(10), null).Personnel.Single();
+			kept.DepartmentGroupId.Should().Be(10);
+			kept.TradedFromUserId.Should().Be("requester");
+			kept.ShiftSignupTradeId.Should().Be(41);
+		}
+
+		[Test]
+		public void A_static_shift_day_keeps_its_stored_utc_window_beside_the_local_one()
+		{
+			// 05:30-06:30 UTC on 2026-11-01 runs 01:30 EDT to 01:30 EST: the local ends read the same, the UTC ends keep the hour worked.
+			var startUtc = new DateTime(2026, 11, 1, 5, 30, 0, DateTimeKind.Utc);
+			var workshift = new Workshift { WorkshiftId = "ws", Name = "Night", Start = startUtc, End = startUtc.AddHours(1) };
+			var day = new WorkshiftDay { WorkshiftDayId = "d1", WorkshiftId = "ws", Day = startUtc };
+			var eastern = new Department { DepartmentId = DepartmentId, TimeZone = "Eastern Standard Time" };
+
+			var staffing = ShiftStaffingService.FromWorkshiftDay(workshift, day, null, null, new ShiftStaffingService.UnitLookups(), eastern, null);
+
+			staffing.Start.Should().Be(new DateTime(2026, 11, 1, 1, 30, 0));
+			staffing.End.Should().Be(staffing.Start);
+			staffing.StartUtc.Should().Be(startUtc);
+			staffing.EndUtc.Should().Be(startUtc.AddHours(1));
+			staffing.StartUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
+			staffing.EndUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
+		}
+
+		[Test]
 		public void A_static_shift_day_runs_24_hours_from_its_day_cut_short_by_the_static_shifts_end()
 		{
 			var day = new DateTime(2026, 10, 1, 7, 0, 0);

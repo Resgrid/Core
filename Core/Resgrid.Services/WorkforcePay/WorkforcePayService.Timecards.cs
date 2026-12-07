@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Resgrid.Model;
@@ -166,11 +167,13 @@ namespace Resgrid.Services
 			return requests;
 		}
 
-		/// <summary>The member's punches in force with a punched time in the window. Corrections are resolved over every punch read before the
-		/// window filter, so a punch moved out of (or into) the window replaces its original instead of leaving it to pair.</summary>
+		/// <summary>The member's punches in force with a punched time in the window. Every punch of the member is read (page by page, oldest
+		/// first, so a punch recorded meanwhile cannot shift a page) and corrections are resolved over all of them before the window filter: an
+		/// older period is never cut off by a page of newer punches, and a punch moved out of (or into) the window replaces its original instead
+		/// of leaving it to pair. The store filters by equality only, so the window cannot be sent to it.</summary>
 		private async Task<List<WorkforceTimePunch>> PunchesAsync(Book book, string userId, DateTime fromLocal, DateTime toLocalExclusive)
 		{
-			var rows = EffectivePunches(await _rows.ListAsync<WorkforceTimePunch>(book.DepartmentId, new { UserId = userId }, 0, 2000, true));
+			var rows = EffectivePunches(await ListEveryPageAsync<WorkforceTimePunch>(book.DepartmentId, new { UserId = userId }));
 			return rows.Where(p => { var local = book.ToLocal(p.PunchedOn); return local >= fromLocal && local < toLocalExclusive; }).ToList();
 		}
 
@@ -232,54 +235,59 @@ namespace Resgrid.Services
 			// Slots keep local times (work dates, punch matching) and UTC times: leave is measured against roster hours in elapsed (UTC) time, so a
 			// daylight-saving day removes and pays the same hours.
 			var slots = new List<(string Ref, DateTime Start, DateTime End, DateTime WorkDate, DateTime StartUtc, DateTime EndUtc)>();
-			if (mode != TimeClockModes.PunchesOnly)
+			// Punch-only mode: the slots the member worked for someone else in a trade (local times). Their punches measure the time, and the part
+			// of a punch on such a slot is traded time (TradeWorked), so the traded-time rule treats it as it does in the roster modes.
+			var tradeSlots = new List<(string Ref, DateTime Start, DateTime End)>();
+			foreach (var shift in roster.Where(e => e.End > e.Start).OrderBy(e => e.Start))
 			{
-				foreach (var shift in roster.Where(e => e.End > e.Start).OrderBy(e => e.Start))
+				var staffing = shift.Staffing;
+				var occurrence = staffing?.ShiftDayId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftDayId ?? "x";
+				var source = staffing?.ShiftId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftId ?? "x";
+				var reference = $"roster:{source}:{occurrence}:{shift.Start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture)}";
+				if (mode == TimeClockModes.PunchesOnly)
+				{
+					if (shift.IsTrade) tradeSlots.Add((reference, shift.Start, shift.End));
+					continue;
+				}
+				var workDate = (staffing?.Start ?? shift.Start).Date;
+				var startUtc = book.ToUtc(shift.Start);
+				var endUtc = book.ToUtc(shift.End);
+				slots.Add((reference, shift.Start, shift.End, workDate, startUtc, endUtc));
+				var hours = Round((decimal)(endUtc - startUtc).TotalHours);
+				var off = Round((decimal)Math.Min((double)hours, offs.Sum(o => Overlap(startUtc, endUtc, o.Request.StartsOnUtc, o.Request.EndsOnUtc))));
+				var paid = hours - off;
+				if (paid <= 0.01m) continue;
+				// Worked for someone else in a trade: the reference stays the slot's, so a line already built keeps its id and only its source moves.
+				desired.Add(new WorkforceTimeEntry
+				{
+					WorkDate = workDate, StartsOnUtc = startUtc, EndsOnUtc = endUtc, Hours = paid,
+					Source = (int)(shift.IsTrade ? TimeEntrySources.TradeWorked : TimeEntrySources.Roster), SourceRef = reference, IsSystem = true,
+					ShiftId = staffing?.ShiftId
+				});
+			}
+
+			// Traded away under the "scheduled" mode, in every time clock mode: the scheduled member is paid as if they worked the slot (less their
+			// own approved leave). Not a slot for punches or leave pay: the member was not there, so there is nothing to measure.
+			if (TradedTimeModes.CreditsScheduledMember(rules))
+			{
+				foreach (var shift in (tradedAway ?? new List<OnShiftHoursEntry>()).Where(e => e.End > e.Start).OrderBy(e => e.Start))
 				{
 					var staffing = shift.Staffing;
 					var occurrence = staffing?.ShiftDayId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftDayId ?? "x";
 					var source = staffing?.ShiftId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftId ?? "x";
-					var reference = $"roster:{source}:{occurrence}:{shift.Start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture)}";
-					var workDate = (staffing?.Start ?? shift.Start).Date;
+					var trade = shift.ShiftSignupTradeId?.ToString(CultureInfo.InvariantCulture) ?? "x";
+					var reference = $"trade:{trade}:{source}:{occurrence}:{shift.Start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture)}";
 					var startUtc = book.ToUtc(shift.Start);
 					var endUtc = book.ToUtc(shift.End);
-					slots.Add((reference, shift.Start, shift.End, workDate, startUtc, endUtc));
 					var hours = Round((decimal)(endUtc - startUtc).TotalHours);
 					var off = Round((decimal)Math.Min((double)hours, offs.Sum(o => Overlap(startUtc, endUtc, o.Request.StartsOnUtc, o.Request.EndsOnUtc))));
-					var paid = hours - off;
-					if (paid <= 0.01m) continue;
-					// Worked for someone else in a trade: the reference stays the slot's, so a line already built keeps its id and only its source moves.
+					var credited = hours - off;
+					if (credited <= 0.01m) continue;
 					desired.Add(new WorkforceTimeEntry
 					{
-						WorkDate = workDate, StartsOnUtc = startUtc, EndsOnUtc = endUtc, Hours = paid,
-						Source = (int)(shift.IsTrade ? TimeEntrySources.TradeWorked : TimeEntrySources.Roster), SourceRef = reference, IsSystem = true,
-						ShiftId = staffing?.ShiftId
+						WorkDate = (staffing?.Start ?? shift.Start).Date, StartsOnUtc = startUtc, EndsOnUtc = endUtc, Hours = credited,
+						Source = (int)TimeEntrySources.TradeCredit, SourceRef = reference, IsSystem = true, ShiftId = staffing?.ShiftId
 					});
-				}
-
-				// Traded away under the "scheduled" mode: the scheduled member is paid as if they worked the slot (less their own approved leave).
-				// Not a slot for punches or leave pay: the member was not there.
-				if (TradedTimeModes.CreditsScheduledMember(rules))
-				{
-					foreach (var shift in (tradedAway ?? new List<OnShiftHoursEntry>()).Where(e => e.End > e.Start).OrderBy(e => e.Start))
-					{
-						var staffing = shift.Staffing;
-						var occurrence = staffing?.ShiftDayId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftDayId ?? "x";
-						var source = staffing?.ShiftId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftId ?? "x";
-						var trade = shift.ShiftSignupTradeId?.ToString(CultureInfo.InvariantCulture) ?? "x";
-						var reference = $"trade:{trade}:{source}:{occurrence}:{shift.Start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture)}";
-						var startUtc = book.ToUtc(shift.Start);
-						var endUtc = book.ToUtc(shift.End);
-						var hours = Round((decimal)(endUtc - startUtc).TotalHours);
-						var off = Round((decimal)Math.Min((double)hours, offs.Sum(o => Overlap(startUtc, endUtc, o.Request.StartsOnUtc, o.Request.EndsOnUtc))));
-						var credited = hours - off;
-						if (credited <= 0.01m) continue;
-						desired.Add(new WorkforceTimeEntry
-						{
-							WorkDate = (staffing?.Start ?? shift.Start).Date, StartsOnUtc = startUtc, EndsOnUtc = endUtc, Hours = credited,
-							Source = (int)TimeEntrySources.TradeCredit, SourceRef = reference, IsSystem = true, ShiftId = staffing?.ShiftId
-						});
-					}
 				}
 			}
 
@@ -338,8 +346,33 @@ namespace Resgrid.Services
 				var start = Rounded(book.ToLocal(pair.Start));
 				var end = Rounded(book.ToLocal(pair.End));
 				if (end <= start || !period.Contains(start)) continue;
+				if (mode == TimeClockModes.PunchesOnly)
+				{
+					var traded = tradeSlots.Where(s => Overlap(s.Start, s.End, start, end) > 0).OrderBy(s => s.Start).ToList();
+					if (traded.Count == 0)
+					{
+						desired.Add(Punched(book, start, end, null, TimeEntrySources.TimeClock, $"punch:{pair.In.Id}"));
+						continue;
+					}
+					// The punched time on a slot worked for someone else is traded time; the rest is the member's own time clock time.
+					var cursor = start;
+					foreach (var slot in traded)
+					{
+						var from = slot.Start > cursor ? slot.Start : cursor;
+						var to = slot.End < end ? slot.End : end;
+						if ((to - from).TotalMinutes >= 1)
+							desired.Add(Punched(book, from, to, null, TimeEntrySources.TradeWorked, $"punch:{pair.In.Id}:trade:{slot.Ref}"));
+						if (to > cursor) cursor = to;
+					}
+					foreach (var gap in PunchCoverage.Uncovered(start, end, traded.Select(s => (s.Start, s.End))))
+					{
+						if ((gap.End - gap.Start).TotalMinutes < 1) continue;
+						desired.Add(Punched(book, gap.Start, gap.End, null, TimeEntrySources.TimeClock, $"punch:{pair.In.Id}:{gap.Start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture)}"));
+					}
+					continue;
+				}
 				var covering = slots.Where(s => Overlap(s.Start, s.End, start, end) > 0).ToList();
-				if (mode == TimeClockModes.PunchesOnly || covering.Count == 0)
+				if (covering.Count == 0)
 				{
 					desired.Add(Punched(book, start, end, null, TimeEntrySources.TimeClock, $"punch:{pair.In.Id}"));
 					continue;
@@ -450,9 +483,10 @@ namespace Resgrid.Services
 		/// <summary>
 		/// Rebuilds (Open cards, when asked) and prices a card: system lines from the sources, the pay engine over the card and the earlier lines
 		/// its work period and compliance windows reach, supervisor overrides kept, and the money (rates from the shared compensation store through
-		/// the workload lane) sealed into Content. Mutates <paramref name="card"/>; the caller stamps and updates it in its transaction.
+		/// the workload lane) sealed into Content. Mutates <paramref name="card"/>; the caller stamps and updates it in its transaction. Returns the
+		/// money as calculated (plaintext; the card holds it sealed).
 		/// </summary>
-		private async Task RecalculateAsync(Book book, WorkforceTimecard card, string actorUserId, bool rebuild)
+		private async Task<TimecardContent> RecalculateAsync(Book book, WorkforceTimecard card, string actorUserId, bool rebuild)
 		{
 			var departmentId = book.DepartmentId;
 			var period = new PayPeriod(card.PeriodStart, card.PeriodEnd);
@@ -469,10 +503,26 @@ namespace Resgrid.Services
 				var punches = await PunchesAsync(book, card.UserId, period.Start.AddDays(-1), period.EndExclusive.AddDays(1));
 				var desired = DesiredEntries(book, card, period, ruleSet, rules, await RosterAsync(book, period, card.UserId), await TimeOffAsync(book, period), punches, notes,
 					await TradedAwayAsync(book, period, card.UserId));
+				// A work date is paid on one card: a date that belongs to another of the member's cards (another pay calendar) builds no system lines here.
+				var foreign = await ForeignDatesAsync(book, card, period);
+				if (foreign.Count > 0)
+				{
+					foreach (var date in desired.Where(d => foreign.Contains(d.WorkDate.Date)).Select(d => d.WorkDate.Date).Distinct().OrderBy(d => d))
+						notes.Add(new PayFinding
+						{
+							Key = $"{OtherCard}:{date.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}", Code = OtherCard, Severity = (int)PayRuleSeverities.Info, Date = date,
+							RuleSetVersion = ruleSet.Version
+						});
+					desired = desired.Where(d => !foreign.Contains(d.WorkDate.Date)).ToList();
+				}
 				await ReconcileAsync(card, entries, desired, actorUserId);
 				entries = await _rows.ListAsync<WorkforceTimeEntry>(departmentId, new { TimecardId = card.Id }, 0, 5000);
 			}
-			else notes.AddRange(previous.Where(f => f.Code == MissingPunch));
+			else notes.AddRange(previous.Where(f => f.Code == MissingPunch || f.Code == OtherCard));
+
+			// The lines' private amounts, read before the engine runs: a line with no hours that carries an amount (or whose amount cannot be read)
+			// still needs a pay line, or the amount would be dropped without a trace.
+			var (overrides, unreadable) = await EntryAmountsAsync(departmentId, entries);
 
 			var anchor = ruleSet.WorkPeriodAnchor == default ? CalendarFor(book.Setup, ruleSet)?.AnchorDate ?? period.Start : ruleSet.WorkPeriodAnchor;
 			var earlier = await EarlierEntriesAsync(departmentId, card, LookbackStart(rules, anchor, ruleSet.WorkPeriodDays, period));
@@ -484,7 +534,12 @@ namespace Resgrid.Services
 				Period = period, WorkPeriodAnchor = anchor, WorkPeriodDays = ruleSet.WorkPeriodDays, RuleSetVersion = ruleSet.Version, Rules = rules,
 				RegularPayCodeId = ruleSet.RegularPayCodeId, OvertimePayCodeId = ruleSet.OvertimePayCodeId, DoubleTimePayCodeId = ruleSet.DoubleTimePayCodeId,
 				PayCodes = book.Setup.PayCodes.ToDictionary(c => c.Id, PayEngineCode.From, StringComparer.OrdinalIgnoreCase),
-				Entries = entries.Concat(earlier).Select(e => PayEngineEntry.From(e, book.ToLocal)).ToList(),
+				Entries = entries.Select(e =>
+				{
+					var line = PayEngineEntry.From(e, book.ToLocal);
+					line.AmountOnly = e.Hours <= 0 && !(e.Units > 0) && (overrides.ContainsKey(e.Id) || unreadable.Contains(e.Id));
+					return line;
+				}).Concat(earlier.Select(e => PayEngineEntry.From(e, book.ToLocal))).ToList(),
 				CompElectionHours = card.CompElectionHours,
 				// As of the period's end, the date the comp it earns takes effect: a later-dated entry is not part of the balance yet.
 				CompBalanceHours = compBank == null ? 0m : AccrualCalculator.Balance((await LedgerAsync(departmentId, card.UserId))
@@ -492,7 +547,16 @@ namespace Resgrid.Services
 				CompCapHours = compBank?.MaxBalanceHours, OverriddenFindingKeys = new HashSet<string>(overridden.Keys, StringComparer.Ordinal)
 			};
 			var result = TimecardPayEngine.Calculate(input);
-			var content = await PriceAsync(book, card, result.Lines, entries, roles, period, ruleSet.Version, notes);
+			// What the Business Ops copy needs rides on each line as priced (paid, hours type), so a pay code edited after approval never changes
+			// the copy of the hours that were approved.
+			var codes = book.Setup.CodesById;
+			foreach (var line in result.Lines)
+			{
+				codes.TryGetValue(line.PayCodeId ?? string.Empty, out var code);
+				var facts = CopyFacts(code, line.Kind);
+				line.Paid = facts.Paid; line.HoursType = (int)facts.Type;
+			}
+			var content = await PriceAsync(book, card, result.Lines, overrides, unreadable, roles, period, ruleSet.Version, notes);
 			var findings = result.Findings.Concat(notes).ToList();
 			foreach (var finding in findings)
 				if (finding.Key != null && overridden.TryGetValue(finding.Key, out var was))
@@ -510,9 +574,63 @@ namespace Resgrid.Services
 			card.Content = Encode(content);
 			card.IsProtected = false;
 			await SealAsync<WorkforceTimecard>(null, card, true);
+			return content;
+		}
+
+		/// <summary>The Business Ops copy facts of a pay line: paid (the code's IsPaid; comp lines always) and the hours type (comp is overtime,
+		/// else the code's costing pay code, else regular).</summary>
+		private static (bool Paid, WorkHoursTypes Type) CopyFacts(WorkforcePayCode code, int kind)
+		{
+			if (kind == (int)PayLineKinds.Comp) return (true, WorkHoursTypes.Overtime);
+			var type = code != null && Enum.IsDefined(typeof(WorkHoursTypes), code.CostingPayCode) ? (WorkHoursTypes)code.CostingPayCode : WorkHoursTypes.Regular;
+			return (code?.IsPaid != false, type);
+		}
+
+		/// <summary>
+		/// The work dates of <paramref name="card"/>'s period that belong to another of the member's cards: a date whose rule set in force puts the
+		/// member on another pay calendar (a rule set or calendar change inside the period), or a date with lines on an overlapping card of another
+		/// calendar that has already left Open (its time is frozen there). Without this both cards would rebuild the shared dates and pay them twice.
+		/// </summary>
+		private async Task<HashSet<DateTime>> ForeignDatesAsync(Book book, WorkforceTimecard card, PayPeriod period)
+		{
+			var foreign = new HashSet<DateTime>();
+			var pay = book.PayOf(card.UserId);
+			var roles = book.RolesOf(card.UserId);
+			for (var date = period.Start.Date; date <= period.End.Date; date = date.AddDays(1))
+			{
+				var calendarId = CalendarFor(book.Setup, RuleSetFor(book.Setup, pay, roles, date))?.Id;
+				if (calendarId != null && !Same(calendarId, card.PayCalendarId)) foreign.Add(date);
+			}
+			var others = (await _rows.ListAsync<WorkforceTimecard>(book.DepartmentId, new { UserId = card.UserId }, 0, 200, true))
+				.Where(c => !Same(c.Id, card.Id) && !Same(c.PayCalendarId, card.PayCalendarId) && c.State != (int)TimecardStates.Open
+					&& c.PeriodStart.Date <= period.End.Date && c.PeriodEnd.Date >= period.Start.Date);
+			foreach (var other in others)
+				foreach (var line in Decode<List<PayLine>>(other.PayLinesJson) ?? new List<PayLine>())
+					if (period.Contains(line.Date)) foreign.Add(line.Date.Date);
+			return foreign;
+		}
+
+		/// <summary>The private amounts of a card's lines (workload lane) and the lines whose sealed amount could not be read (unknown, not absent).</summary>
+		private async Task<(Dictionary<string, decimal> Overrides, HashSet<string> Unreadable)> EntryAmountsAsync(int departmentId, List<WorkforceTimeEntry> entries)
+		{
+			var overrides = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+			var unreadable = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			var priced = entries.Where(e => !string.IsNullOrEmpty(e.Content)).ToList();
+			if (priced.Count == 0) return (overrides, unreadable);
+			// A failed workload read blanks the sealed values it could not resolve; those entries' amounts are unknown, not absent.
+			await RevealForWorkloadAsync(departmentId, priced);
+			foreach (var entry in priced)
+			{
+				if (string.IsNullOrEmpty(entry.Content)) { unreadable.Add(entry.Id); continue; }
+				var amount = Decode<TimeEntryContent>(entry.Content)?.Amount;
+				if (amount.HasValue) overrides[entry.Id] = amount.Value;
+			}
+			return (overrides, unreadable);
 		}
 
 		private const string AmountUnreadable = "amount_unreadable";
+		private const string CurrencyMismatch = "currency_mismatch";
+		private const string OtherCard = "other_card";
 
 		/// <summary>The member's compensation in force on <paramref name="asOf"/> (null when none resolves or the store fails, logged).</summary>
 		private async Task<MemberCompensation> CompensationOnAsync(int departmentId, string userId, IReadOnlyCollection<int> roles, DateTime asOf)
@@ -530,42 +648,64 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
+		/// The dates inside <paramref name="period"/> (after its first day) on which a compensation profile that can price the member starts or
+		/// stops: the member's own profiles and the department's defaults (role and department scope). Between two such dates the set of profiles
+		/// in force is the same, so the resolution on a change date holds until the next one. Null when the dates cannot be read (then every work
+		/// date is resolved on its own). Reads dates only (plaintext), never rates.
+		/// </summary>
+		private async Task<List<DateTime>> RateChangeDatesAsync(int departmentId, string userId, PayPeriod period)
+		{
+			try
+			{
+				var candidates = ((await _profileRows.GetMemberProfilesAsync(departmentId, userId)) ?? Enumerable.Empty<EmployeeCompensationProfile>())
+					.Where(p => string.Equals(p.UserId, userId, StringComparison.OrdinalIgnoreCase))
+					.Concat((await _profileRows.GetDefaultsForDepartmentAsync(departmentId)) ?? Enumerable.Empty<EmployeeCompensationProfile>())
+					.Where(p => p != null && !p.IsDeleted && p.DepartmentId == departmentId);
+				var dates = new SortedSet<DateTime>();
+				foreach (var profile in candidates)
+				{
+					dates.Add(profile.EffectiveOn.Date);
+					if (profile.ExpiresOn.HasValue && profile.ExpiresOn.Value.Date < DateTime.MaxValue.Date) dates.Add(profile.ExpiresOn.Value.Date.AddDays(1));
+				}
+				return dates.Where(d => d > period.Start.Date && d <= period.End.Date).ToList();
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex);
+				return null;
+			}
+		}
+
+		/// <summary>
 		/// The money of a card's pay lines: hourly codes priced by the Business Ops labor calculator (rate × the code's multiplier, plus pay and
 		/// employer components) at the compensation in force on each line's work date, flat codes by units × amount, an entry's amount override
 		/// in place of either, comp and unpaid lines at zero. A line whose entry's private amount cannot be read is not silently priced as if it
-		/// had none: it raises a blocking finding in <paramref name="notes"/>.
+		/// had none: it raises a blocking finding in <paramref name="notes"/>. A line whose rate is in another currency than the card's is not
+		/// added into the card's totals (there is no conversion policy): it is priced at zero with a blocking finding.
 		/// </summary>
-		private async Task<TimecardContent> PriceAsync(Book book, WorkforceTimecard card, List<PayLine> lines, List<WorkforceTimeEntry> entries, IReadOnlyCollection<int> roles, PayPeriod period,
-			int ruleSetVersion, List<PayFinding> notes)
+		private async Task<TimecardContent> PriceAsync(Book book, WorkforceTimecard card, List<PayLine> lines, Dictionary<string, decimal> overrides, HashSet<string> unreadable,
+			IReadOnlyCollection<int> roles, PayPeriod period, int ruleSetVersion, List<PayFinding> notes)
 		{
 			var codes = book.Setup.CodesById;
-			// One profile prices the whole period when the period start and end resolve the same one; a change inside the period (a raise, a
-			// member rate that ended) resolves each work date, so no line is priced at a rate that took effect after it was worked.
+			// The rate of each work date is the one in force on it. A profile can start or end inside the period (a raise, a member rate for two
+			// days), and one that covers neither the period's start nor its end still wins on its own days, so the endpoints alone are not enough:
+			// each date resolves at the latest rate change on or before it (one resolution per change, not per date).
 			var compensation = await CompensationOnAsync(book.DepartmentId, card.UserId, roles, period.End);
 			var atStart = await CompensationOnAsync(book.DepartmentId, card.UserId, roles, period.Start);
-			var changed = !string.Equals(compensation?.Profile?.EmployeeCompensationProfileId, atStart?.Profile?.EmployeeCompensationProfileId, StringComparison.OrdinalIgnoreCase);
+			var dates = lines.Where(l => codes.TryGetValue(l.PayCodeId ?? string.Empty, out var c) && c.IsPaid && c.Basis != (int)PayCodeBases.FlatPerUnit && l.Kind != (int)PayLineKinds.Comp)
+				.Select(l => l.Date.Date).Distinct().OrderBy(d => d).ToList();
+			var changes = dates.Count == 0 ? new List<DateTime>() : await RateChangeDatesAsync(book.DepartmentId, card.UserId, period);
+			var resolved = new Dictionary<DateTime, MemberCompensation> { [period.Start.Date] = atStart };
 			var byDate = new Dictionary<DateTime, MemberCompensation>();
-			foreach (var date in lines.Where(l => codes.TryGetValue(l.PayCodeId ?? string.Empty, out var c) && c.IsPaid && c.Basis != (int)PayCodeBases.FlatPerUnit && l.Kind != (int)PayLineKinds.Comp)
-				.Select(l => l.Date.Date).Distinct())
-				byDate[date] = changed || compensation?.Profile != null && !compensation.Profile.Covers(date)
-					? await CompensationOnAsync(book.DepartmentId, card.UserId, roles, date)
-					: compensation;
-			MemberCompensation CompensationFor(DateTime date) => byDate.TryGetValue(date.Date, out var found) ? found : compensation;
-
-			var overrides = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
-			var unreadable = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-			var priced = entries.Where(e => !string.IsNullOrEmpty(e.Content)).ToList();
-			if (priced.Count > 0)
+			foreach (var date in dates)
 			{
-				// A failed workload read blanks the sealed values it could not resolve; those entries' amounts are unknown, not absent.
-				await RevealForWorkloadAsync(book.DepartmentId, priced);
-				foreach (var entry in priced)
-				{
-					if (string.IsNullOrEmpty(entry.Content)) { unreadable.Add(entry.Id); continue; }
-					var amount = Decode<TimeEntryContent>(entry.Content)?.Amount;
-					if (amount.HasValue) overrides[entry.Id] = amount.Value;
-				}
+				var point = changes == null ? date : changes.Where(d => d <= date).DefaultIfEmpty(period.Start.Date).Max();
+				if (point < period.Start.Date) point = period.Start.Date;
+				if (!resolved.TryGetValue(point, out var found))
+					resolved[point] = found = point == period.End.Date ? compensation : await CompensationOnAsync(book.DepartmentId, card.UserId, roles, point);
+				byDate[date] = found;
 			}
+			MemberCompensation CompensationFor(DateTime date) => byDate.TryGetValue(date.Date, out var found) ? found : compensation;
 
 			var header = compensation ?? byDate.Values.FirstOrDefault(c => c?.Profile != null);
 			var profile = header?.Profile;
@@ -600,6 +740,16 @@ namespace Resgrid.Services
 				}
 				else if (lineCompensation?.Profile == null)
 					missingProfile = true;
+				else if (!string.IsNullOrWhiteSpace(lineCompensation.Profile.Currency) && !string.Equals(lineCompensation.Profile.Currency, money.Currency, StringComparison.OrdinalIgnoreCase))
+				{
+					// The rate is in another currency than the card (a profile change inside the period). No conversion policy exists, so the amount
+					// is not added into totals labelled in the card's currency: the line stays unpriced and blocks approval until the rates agree.
+					var key = $"{CurrencyMismatch}:{line.Date.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}";
+					if (notes.All(f => f.Key != key))
+						notes.Add(new PayFinding { Key = key, Code = CurrencyMismatch, Severity = (int)PayRuleSeverities.Block, Date = line.Date.Date, RuleSetVersion = ruleSetVersion });
+					money.NeedsReview = true;
+					if (!money.ReviewReasons.Contains(LaborReviewReasons.CurrencyMismatch)) money.ReviewReasons.Add(LaborReviewReasons.CurrencyMismatch);
+				}
 				else
 				{
 					var labor = FieldCostCalculator.CalculateLabor(new LaborCostInput
@@ -659,6 +809,11 @@ namespace Resgrid.Services
 			if (created && !create) return (null, false);
 			if (created)
 			{
+				// Under the lock that card insertion and the calendar's in-use check share: the caller read the calendar and cut the period before
+				// it. A calendar edit that committed in between saw no card and was allowed, so a card cut to the old boundaries is refused here;
+				// the caller's next attempt reads the calendar as it now is (and an edit after this insert sees the card: CalendarInUse).
+				var stored = await _rows.GetAsync<WorkforcePayCalendar>(book.DepartmentId, calendar.Id);
+				if (stored == null || stored.IsArchived || !PayPeriodCalculator.For(stored, period.Start).Equals(period)) throw Fail(409, "Conflict");
 				card = new WorkforceTimecard
 				{
 					Id = NewId(), DepartmentId = book.DepartmentId, CreatedOn = Now, CreatedBy = actorUserId ?? SystemUserId, UserId = userId, PayCalendarId = calendar.Id,
@@ -1005,9 +1160,13 @@ namespace Resgrid.Services
 				// Private note and amount. A sealed value the reader cannot see is kept as it is, and cannot be half-replaced. Only pay setup
 				// managers set the amount; anyone else's edit keeps the amount already there.
 				if (existingWithheld && (note != null || input.Amount.HasValue)) throw Fail(403, "ProtectedDataRequired");
+				// A payout line's amount is its bank debit's: a note edit keeps it, and a different amount is refused here (the line is excluded, which
+				// reverses the debit, and a new payout posted), so the card and the ledger cannot disagree.
+				var payout = row != null && row.Source == (int)TimeEntrySources.Payout;
+				if (payout && input.Amount.HasValue && input.Amount != existing?.Amount) throw Fail(409, "PayoutAmountFixed");
 				if (!existingWithheld)
 				{
-					var amount = ctx.HoldsManagePay ? input.Amount : existing?.Amount;
+					var amount = payout || !ctx.HoldsManagePay ? existing?.Amount : input.Amount;
 					row.Content = note == null && !amount.HasValue ? null : Encode(new TimeEntryContent { Note = note, Amount = amount });
 					row.IsProtected = false;
 					await SealAsync(ctx.Actor, row);
@@ -1027,6 +1186,13 @@ namespace Resgrid.Services
 				var row = string.IsNullOrWhiteSpace(entryId) ? null : await _rows.GetAsync<WorkforceTimeEntry>(ctx.DepartmentId, entryId);
 				if (row == null || !Same(row.TimecardId, card.Id)) throw Fail(404, "EntryNotFound");
 				if (row.IsExcluded == excluded) return;
+				// A payout line pays a leave bank debit: removing it reverses the debit in this transaction (a pay setup manager's change, as the
+				// payout was), so the hours are not taken from the bank without being paid. A reversed payout is not put back (post a new one).
+				if (row.Source == (int)TimeEntrySources.Payout)
+				{
+					if (!ctx.HoldsManagePay) throw Fail(403, "PermissionRequired");
+					await ReversePayoutDebitAsync(ctx, row, excluded);
+				}
 				var revision = row.Revision;
 				row.IsExcluded = excluded;
 				Stamp(row, ctx.UserId, revision);
@@ -1034,6 +1200,36 @@ namespace Resgrid.Services
 				await EventAsync(ctx.Actor, card, excluded ? TimecardEventKinds.EntryRemoved : TimecardEventKinds.EntryChanged, ctx.UserId, entryId: row.Id, note: note);
 				await SaveRepricedAsync(ctx, card, after);
 			});
+
+		/// <summary>
+		/// The leave bank side of excluding (or restoring) a payout line, in the caller's transaction. Excluding reverses the line's debit
+		/// ("payout:{debit}") unless it is reversed already, with an audit record; restoring is refused once the debit is reversed (409 PayoutReversed),
+		/// since the line would pay hours the bank no longer gave up. A line whose debit is missing changes the card only.
+		/// </summary>
+		private async Task ReversePayoutDebitAsync(Ctx ctx, WorkforceTimeEntry row, bool excluding)
+		{
+			const string prefix = "payout:";
+			var debitId = row.SourceRef != null && row.SourceRef.StartsWith(prefix, StringComparison.Ordinal) ? row.SourceRef.Substring(prefix.Length) : null;
+			if (string.IsNullOrWhiteSpace(debitId)) return;
+			var ledger = await LedgerAsync(ctx.DepartmentId, row.UserId);
+			var debit = ledger.FirstOrDefault(e => Same(e.Id, debitId) && e.Kind == (int)AccrualEntryKinds.Payout);
+			if (debit == null) return;
+			var reversed = ledger.Any(e => Same(e.ReversesEntryId, debit.Id));
+			if (!excluding)
+			{
+				if (reversed) throw Fail(409, "PayoutReversed");
+				return;
+			}
+			if (reversed) return;
+			var reversal = new WorkforceAccrualEntry
+			{
+				Id = NewId(), DepartmentId = ctx.DepartmentId, CreatedOn = Now, CreatedBy = ctx.UserId, BankId = debit.BankId, UserId = debit.UserId, Kind = (int)AccrualEntryKinds.Reversal,
+				Hours = -debit.Hours, EffectiveOn = debit.EffectiveOn, SourceKind = (int)AccrualSourceKinds.Manual, SourceRef = $"rev:{debit.Id}", ReversesEntryId = debit.Id
+			};
+			await _rows.InsertAsync(reversal);
+			await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforceAccrualAdjusted, reversal.Id,
+				new { debit.UserId, debit.BankId, Kind = AccrualEntryKinds.Reversal.ToString(), reversal.Hours, reversal.EffectiveOn, ReversesEntryId = debit.Id, TimeEntryId = row.Id });
+		}
 
 		public Task<WorkforceTimecardDetailView> SetCompElectionAsync(WorkforcePayActor actor, string timecardId, decimal hours) =>
 			CardCommandAsync(actor, timecardId, async (ctx, card, after) =>
@@ -1085,9 +1281,50 @@ namespace Resgrid.Services
 			after.Add(async () => Publish(ctx.Access, Workflow(snapshot, change, ctx.UserId, await GroupIdOfAsync(snapshot.DepartmentId, snapshot.UserId))));
 		}
 
-		/// <summary>What a member or approver reviewed on an Open card: its lines, findings and totals.</summary>
-		private static string ReviewedFingerprint(WorkforceTimecard card) => string.Join("\u001f", card.PayLinesJson ?? string.Empty, card.FindingsJson ?? string.Empty,
-			card.TotalHours.ToString(CultureInfo.InvariantCulture), card.BlockingCount.ToString(CultureInfo.InvariantCulture));
+		/// <summary>What a member or approver reviewed on an Open card: its lines, findings and totals. The lines are compared on what they pay
+		/// (the Business Ops copy facts priced with them are left out, so a card priced before they were kept does not read as changed); the money
+		/// is compared on its own (<see cref="SameMoney"/>).</summary>
+		private static string ReviewedFingerprint(WorkforceTimecard card)
+		{
+			var lines = Decode<List<PayLine>>(card.PayLinesJson);
+			var linesJson = card.PayLinesJson ?? string.Empty;
+			if (lines != null)
+			{
+				foreach (var line in lines) { line.Paid = null; line.HoursType = null; }
+				linesJson = JsonConvert.SerializeObject(lines);
+			}
+			return string.Join("\u001f", linesJson, card.FindingsJson ?? string.Empty, card.TotalHours.ToString(CultureInfo.InvariantCulture), card.BlockingCount.ToString(CultureInfo.InvariantCulture));
+		}
+
+		/// <summary>The money a card showed when it was reviewed (its Content decrypted through the workload lane, on a copy so the card keeps its
+		/// sealed value). Null when it cannot be read: the comparison is then skipped (logged) rather than failing the submit.</summary>
+		private async Task<TimecardContent> ReviewedMoneyAsync(WorkforceTimecard card)
+		{
+			if (string.IsNullOrEmpty(card.Content)) return new TimecardContent();
+			var copy = new WorkforceTimecard { Id = card.Id, DepartmentId = card.DepartmentId, UserId = card.UserId, Content = card.Content };
+			if (!await RevealForWorkloadAsync(card.DepartmentId, new[] { copy }) || string.IsNullOrEmpty(copy.Content))
+			{
+				Framework.Logging.LogError($"The reviewed money of timecard {card.Id} could not be read; the pre-freeze money comparison was skipped.");
+				return null;
+			}
+			return Decode<TimecardContent>(copy.Content) ?? new TimecardContent();
+		}
+
+		/// <summary>Whether two calculations pay the same (decoded values, never ciphertext): currency, totals, and each line's rate and amount.</summary>
+		private static bool SameMoney(TimecardContent a, TimecardContent b)
+		{
+			var x = a?.Money; var y = b?.Money;
+			if (x == null || y == null) return x == null && y == null;
+			if (!string.Equals(x.Currency, y.Currency, StringComparison.OrdinalIgnoreCase) || x.GrossPay != y.GrossPay || x.PayComponents != y.PayComponents
+				|| x.EmployerCost != y.EmployerCost || x.LoadedCost != y.LoadedCost)
+				return false;
+			var left = (a.Lines ?? new List<TimecardLineMoney>()).OrderBy(l => l.Index).ToList();
+			var right = (b.Lines ?? new List<TimecardLineMoney>()).OrderBy(l => l.Index).ToList();
+			if (left.Count != right.Count) return false;
+			for (var i = 0; i < left.Count; i++)
+				if (left[i].Index != right[i].Index || left[i].Rate != right[i].Rate || left[i].Amount != right[i].Amount) return false;
+			return true;
+		}
 
 		/// <summary>
 		/// Before an Open card is frozen (submit, direct approval): checks the caller's revision, then rebuilds the card from its sources under the
@@ -1101,13 +1338,15 @@ namespace Resgrid.Services
 			if (revision > 0 && revision != card.Revision) throw Fail(409, "Conflict");
 			var book = await BookAsync(ctx.DepartmentId, ctx.Access, ctx.Department);
 			var reviewed = ReviewedFingerprint(card);
+			// A rate change moves the money without moving the lines, findings or hours: the money reviewed is compared too.
+			var reviewedMoney = await ReviewedMoneyAsync(card);
 			var before = card.BlockingCount;
 			var expected = card.Revision;
-			await RecalculateAsync(book, card, ctx.UserId, true);
+			var money = await RecalculateAsync(book, card, ctx.UserId, true);
 			Stamp(card, ctx.UserId, expected);
 			if (!await _rows.UpdateAsync(card, expected)) throw Fail(409, "Conflict");
 			if (before == 0 && card.BlockingCount > 0) PublishFlagged(ctx.Access, card, ctx.UserId, after);
-			return !string.Equals(reviewed, ReviewedFingerprint(card), StringComparison.Ordinal);
+			return !string.Equals(reviewed, ReviewedFingerprint(card), StringComparison.Ordinal) || reviewedMoney != null && !SameMoney(reviewedMoney, money);
 		}
 
 		public async Task<WorkforceTimecardDetailView> SubmitTimecardAsync(WorkforcePayActor actor, string timecardId, int revision)
@@ -1178,8 +1417,7 @@ namespace Resgrid.Services
 					// The ledger key is this lock's own card revision: a retry of the lock posts nothing twice, and a later lock (after a reopen,
 					// however soon) posts afresh.
 					await PostTimecardLedgerAsync(book, card, "r" + card.Revision.ToString(CultureInfo.InvariantCulture), ctx.UserId);
-					var lockedId = card.Id;
-					after.Add(() => SyncBusinessOpsHoursAsync(book, lockedId, ctx.Actor));
+					await QueueBusinessOpsSyncAsync(card, ctx.UserId, after);
 					return true;
 				});
 				if (done) locked++;
@@ -1194,12 +1432,10 @@ namespace Resgrid.Services
 				if (card.State == (int)TimecardStates.Exported) throw Fail(409, "TimecardExported");
 				if (card.State != (int)TimecardStates.Locked) throw Fail(409, "TimecardNotLocked");
 				var note = Text(reason, MaxText, true);
-				var book = await BookAsync(ctx.DepartmentId, ctx.Access, ctx.Department);
 				await ReverseTimecardLedgerAsync(card, ctx.UserId);
 				await TransitionAsync(ctx, card, 0, TimecardStates.Open, TimecardEventKinds.Reopened, TimecardWorkflowChanges.Reopened, note, after,
 					c => { c.LockedOn = null; c.LockedByUserId = null; c.ApprovedOn = null; c.ApprovedByUserId = null; });
-				var reopenedId = card.Id;
-				after.Add(() => SyncBusinessOpsHoursAsync(book, reopenedId, ctx.Actor));
+				await QueueBusinessOpsSyncAsync(card, ctx.UserId, after);
 			});
 
 		// ---------------------------------------------------------------- Business Ops costing (no double entry)
@@ -1216,10 +1452,11 @@ namespace Resgrid.Services
 			var buckets = lines.Where(l => l.Hours > 0 && l.Kind != (int)PayLineKinds.Premium)
 				.Select(l =>
 				{
+					// The facts the line was priced (and approved) with; a line priced before they were kept falls back to its code as it is now.
 					codes.TryGetValue(l.PayCodeId ?? string.Empty, out var code);
-					var type = l.Kind == (int)PayLineKinds.Comp ? WorkHoursTypes.Overtime
-						: code != null && Enum.IsDefined(typeof(WorkHoursTypes), code.CostingPayCode) ? (WorkHoursTypes)code.CostingPayCode : WorkHoursTypes.Regular;
-					return (Date: l.Date.Date, Type: type, Hours: l.Hours, Paid: code?.IsPaid != false || l.Kind == (int)PayLineKinds.Comp);
+					var now = CopyFacts(code, l.Kind);
+					var type = l.HoursType.HasValue && Enum.IsDefined(typeof(WorkHoursTypes), l.HoursType.Value) ? (WorkHoursTypes)l.HoursType.Value : now.Type;
+					return (Date: l.Date.Date, Type: type, Hours: l.Hours, Paid: l.Paid ?? now.Paid);
 				})
 				.Where(b => b.Paid)
 				.GroupBy(b => (b.Date, b.Type))
@@ -1244,25 +1481,48 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// Brings a card's Business Ops copy to the card as it stands now: a Locked or Exported card's paid hours approved, and every other copy row
-		/// of the card (found by the card's key, never by classifying the lines again against today's pay codes) zeroed and unapproved. Queued after
-		/// a lock or reopen commits; runs in its own transaction under the department lock and reads the card afresh, so the copy always ends at
-		/// the card's latest state, whatever order the syncs of a lock and a reopen run in.
+		/// Records, in the lock's or reopen's own transaction, that the card's Business Ops copy must be brought to the card: a domain event
+		/// outbox row (<see cref="WorkforcePayOutboxListener"/>), dispatched once the transaction commits and, when that dispatch does not happen
+		/// or the sync throws, again by the outbox sweep with backoff. A failed sync is therefore retried until the copy matches the card.
 		/// </summary>
-		private async Task SyncBusinessOpsHoursAsync(Book book, string timecardId, WorkforcePayActor actor)
+		private async Task QueueBusinessOpsSyncAsync(WorkforceTimecard card, string actorUserId, List<Func<Task>> after)
 		{
-			if (!await _businessOps.Value.CanUseWorkforceAsync(book.DepartmentId)) return;
-			await WriteAsync(book.DepartmentId, async after =>
+			var entry = await _outbox.EnqueueAsync(card.DepartmentId, WorkforcePayOutboxListener.ProducerSubsystem, new DomainEventEnvelope
 			{
-				var card = await _rows.GetAsync<WorkforceTimecard>(book.DepartmentId, timecardId);
+				EventName = WorkforcePayOutboxListener.BusinessOpsSyncEventName, AggregateType = WorkforcePayOutboxListener.TimecardAggregateType, AggregateId = card.Id,
+				AggregateVersion = card.Revision, Payload = new WorkforcePayOutboxListener.SyncPayload { TimecardId = card.Id, ActorUserId = actorUserId },
+				OriginClient = RmsOriginClient.System, OccurredOn = Now
+			}, CancellationToken.None);
+			if (entry != null) after.Add(() => _outbox.DispatchAfterCommitAsync(new[] { entry.DomainEventOutboxId }, CancellationToken.None));
+		}
+
+		public async Task SyncBusinessOpsCopyAsync(int departmentId, string timecardId, string actorUserId = null)
+		{
+			if (departmentId <= 0 || string.IsNullOrWhiteSpace(timecardId)) return;
+			if (!await _businessOps.Value.CanUseWorkforceAsync(departmentId)) return;
+			await SyncBusinessOpsHoursAsync(departmentId, await SetupAsync(departmentId), timecardId.Trim(), actorUserId);
+		}
+
+		/// <summary>
+		/// Brings a card's Business Ops copy to the card as it stands now: a Locked or Exported card's paid hours approved, and every other copy row
+		/// of the card (found by the card's key, never by classifying the lines again against today's pay codes) zeroed and unapproved. Run from
+		/// the outbox after a lock or reopen commits (and retried by it until it succeeds); runs in its own transaction under the department lock
+		/// and reads the card afresh, so the copy always ends at the card's latest state, whatever order the syncs of a lock and a reopen run in.
+		/// Throws on failure, so the outbox retries.
+		/// </summary>
+		private async Task SyncBusinessOpsHoursAsync(int departmentId, Setup setup, string timecardId, string actorUserId)
+		{
+			await WriteAsync(departmentId, async after =>
+			{
+				var card = await _rows.GetAsync<WorkforceTimecard>(departmentId, timecardId);
 				if (card == null) return false;
 				var frozen = card.State == (int)TimecardStates.Locked || card.State == (int)TimecardStates.Exported;
-				var desired = frozen ? BusinessOpsCopy(book.Setup, card) : new List<WorkforceWorkEntry>();
-				var actorUserId = actor?.UserId ?? SystemUserId;
-				var worker = await _workforce.Value.GetOrCreateWorkerForUserAsync(book.DepartmentId, card.UserId, actorUserId);
+				var desired = frozen ? BusinessOpsCopy(setup, card) : new List<WorkforceWorkEntry>();
+				var actor = actorUserId ?? SystemUserId;
+				var worker = await _workforce.Value.GetOrCreateWorkerForUserAsync(departmentId, card.UserId, actor);
 				if (worker == null) return false;
 				var prefix = card.Id + ":";
-				var existing = ((await _workforce.Value.GetWorkEntriesForWorkerAsync(book.DepartmentId, worker.WorkforceWorkerId, card.PeriodStart.Date.AddDays(-1), card.PeriodEnd.Date.AddDays(1)))
+				var existing = ((await _workforce.Value.GetWorkEntriesForWorkerAsync(departmentId, worker.WorkforceWorkerId, card.PeriodStart.Date.AddDays(-1), card.PeriodEnd.Date.AddDays(1)))
 						?? new List<WorkforceWorkEntry>())
 					.Where(e => string.Equals(e.ExternalSource, BusinessOpsSource, StringComparison.Ordinal) && e.ExternalId != null && e.ExternalId.StartsWith(prefix, StringComparison.Ordinal))
 					.GroupBy(e => e.ExternalId, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
@@ -1273,8 +1533,8 @@ namespace Resgrid.Services
 					if (existing.TryGetValue(row.ExternalId, out var have) && have.WorkDate.Date == row.WorkDate.Date && Money2(have.Hours) == Money2(row.Hours) && have.HoursType == row.HoursType
 						&& have.IsApproved == row.IsApproved)
 						continue;
-					row.DepartmentId = book.DepartmentId; row.WorkforceWorkerId = worker.WorkforceWorkerId; row.ExternalSource = BusinessOpsSource;
-					await _workforce.Value.SaveWorkEntryAsync(row, actorUserId, actor?.IpAddress, actor?.UserAgent);
+					row.DepartmentId = departmentId; row.WorkforceWorkerId = worker.WorkforceWorkerId; row.ExternalSource = BusinessOpsSource;
+					await _workforce.Value.SaveWorkEntryAsync(row, actor, null, null);
 				}
 				return true;
 			});

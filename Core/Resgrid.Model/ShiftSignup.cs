@@ -58,6 +58,15 @@ namespace Resgrid.Model
 
 		public string ReviewNote { get; set; }
 
+		/// <summary>
+		/// What the row is (<see cref="ShiftSignupKinds"/>, D20/SF-05, M0446). A <see cref="ShiftSignupKinds.Removal"/> takes the person off
+		/// this day in its group only; a denied request (<see cref="ShiftSignupKinds.Signup"/> with <see cref="Denied"/>) affects only that
+		/// request. Removals keep <see cref="Denied"/> set so older clients still show them as not on.
+		/// </summary>
+		public int Kind { get; set; }
+
+		public bool IsRemoval() => Kind == (int)ShiftSignupKinds.Removal;
+
 		[NotMapped]
 		public virtual ShiftSignupTrade Trade { get; set; }
 

@@ -15,7 +15,9 @@
 	Every page that renders this block gets the expiry warning: a fixed toast shown
 	DataProtectionConfig.StepUpExpiryWarningSeconds before the grant window closes, with a
 	re-verify button that renews the grant without leaving the page (revealed fields and typed
-	work stay). Model.BindForms names the forms whose submit must carry the grant; Model.GrantExpiresOnUtc
+	work stay). A page a *Revealed action rendered in plain text (Model.ServerRevealed) hands that content
+	to resgridAdpReveal.concealServerContent from its conceal hook: it leaves the DOM at expiry and typed work comes
+	back with the next grant. Model.BindForms names the forms whose submit must carry the grant; Model.GrantExpiresOnUtc
 	is set when the page was rendered by a *Revealed action and already holds the grant in that form.
 *@
 <div class="modal fade" tabindex="-1" role="dialog" aria-hidden="true" id="adpStepUpModal">
@@ -97,6 +99,8 @@
                 expiring: @Html.ScriptJson(commonLocalizer["AdpExpiringWarning"].Value),
                 expired: @Html.ScriptJson(commonLocalizer["AdpExpiredWarning"].Value),
                 renew: @Html.ScriptJson(commonLocalizer["AdpReverify"].Value),
+                held: @Html.ScriptJson(commonLocalizer["AdpHeldDraft"].Value),
+                discard: @Html.ScriptJson(commonLocalizer["AdpLeaveWithoutSaving"].Value),
                 passkey_cancelled: @Html.ScriptJson(commonLocalizer["AdpPasskeyCancelled"].Value),
                 passkey_failed: @Html.ScriptJson(commonLocalizer["AdpPasskeyFailed"].Value),
                 approval_waiting: @Html.ScriptJson(commonLocalizer["AdpApprovalWaiting"].Value),

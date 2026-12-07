@@ -1,0 +1,709 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Διαθεσιμότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Διαθεσιμότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>Η διαθεσιμότητά μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabTeam" xml:space="preserve">
+    <value>Ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabLaborClasses" xml:space="preserve">
+    <value>Κατηγορίες απασχόλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineTitle" xml:space="preserve">
+    <value>Η διαθεσιμότητά μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberTitle" xml:space="preserve">
+    <value>Διαθεσιμότητα του/της {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineSubtitle" xml:space="preserve">
+    <value>Πότε μπορείτε να εργαστείτε, πότε όχι, και ετοιμότητα με τον χρόνο που χρειάζεστε για να ανταποκριθείτε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamTitle" xml:space="preserve">
+    <value>Διαθεσιμότητα ομάδας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamSubtitle" xml:space="preserve">
+    <value>Ποιος είναι διαθέσιμος, μη διαθέσιμος, προτιμά ή είναι σε ετοιμότητα κάθε μέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassesTitle" xml:space="preserve">
+    <value>Κατηγορίες απασχόλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassesSubtitle" xml:space="preserve">
+    <value>Η κατηγορία απασχόλησης κάθε μέλους (μόνιμος, μερική απασχόληση, ημερομίσθιος, εθελοντής και άλλες) για κανόνες εργασίας και αμοιβές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsTitle" xml:space="preserve">
+    <value>Τμήματα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsSubtitle" xml:space="preserve">
+    <value>{0}, {1}: μερικές βάρδιες, παρατάσεις και πρόωρες αλλαγές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsLink" xml:space="preserve">
+    <value>Τμήματα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertHeader" xml:space="preserve">
+    <value>Χρονοδιαγράμματα στελέχωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertText" xml:space="preserve">
+    <value>{0} ενεργά χρονοδιαγράμματα στελέχωσης μπορούν να μετατραπούν σε παράθυρα διαθεσιμότητας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertHelp" xml:space="preserve">
+    <value>Η μετατροπή κάνει κάθε χρονοδιάγραμμα στελέχωσης εβδομαδιαίο παράθυρο διαθεσιμότητας που ορίζει το ίδιο επίπεδο στελέχωσης την ίδια ώρα και μετά απενεργοποιεί το χρονοδιάγραμμα. Τα χρονοδιαγράμματα διατηρούνται, δεν διαγράφονται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertButton" xml:space="preserve">
+    <value>Μετατροπή των χρονοδιαγραμμάτων στελέχωσής μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertMemberButton" xml:space="preserve">
+    <value>Μετατροπή των χρονοδιαγραμμάτων στελέχωσης αυτού του μέλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowsHeader" xml:space="preserve">
+    <value>Παράθυρα διαθεσιμότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowsHelp" xml:space="preserve">
+    <value>Τα εβδομαδιαία παράθυρα επαναλαμβάνονται τις επιλεγμένες ημέρες στην ώρα του τμήματος· ένα παράθυρο που λήγει την ώρα έναρξής του ή νωρίτερα συνεχίζεται στην επόμενη μέρα. Τα παράθυρα με ημερομηνία καλύπτουν ένα μόνο διάστημα. Το «Μη διαθέσιμος» υπερισχύει κάθε άλλου παραθύρου με το οποίο επικαλύπτεται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoWindows" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη παράθυρα διαθεσιμότητας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Είδος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Πότε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Response" xml:space="preserve">
+    <value>Απόκριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.StaffingLevel" xml:space="preserve">
+    <value>Επίπεδο στελέχωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Source" xml:space="preserve">
+    <value>Ορίστηκε από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Επεξεργασία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Διαγραφή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditWindowHeader" xml:space="preserve">
+    <value>Επεξεργασία παραθύρου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddWindowHeader" xml:space="preserve">
+    <value>Προσθήκη παραθύρου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindLabel" xml:space="preserve">
+    <value>Είδος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelp" xml:space="preserve">
+    <value>Διαθέσιμος ή προτίμηση: μπορείτε να προγραμματιστείτε ή να κληθείτε. Μη διαθέσιμος: δεν προγραμματίζεστε ούτε καλείστε. Ετοιμότητα: σε επιφυλακή, έτοιμος να ανταποκριθείτε μέσα στα λεπτά που δίνετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyOption" xml:space="preserve">
+    <value>Κάθε εβδομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OneOffOption" xml:space="preserve">
+    <value>Μία φορά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyLegend" xml:space="preserve">
+    <value>Κάθε εβδομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTimeLabel" xml:space="preserve">
+    <value>Από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTimeLabel" xml:space="preserve">
+    <value>Έως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTimeHelp" xml:space="preserve">
+    <value>Λήξη την ώρα έναρξης ή νωρίτερα σημαίνει την επόμενη μέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveFromLabel" xml:space="preserve">
+    <value>Ισχύει από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveToLabel" xml:space="preserve">
+    <value>Ισχύει έως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OneOffLegend" xml:space="preserve">
+    <value>Μία φορά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartsOnLabel" xml:space="preserve">
+    <value>Αρχίζει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndsOnLabel" xml:space="preserve">
+    <value>Λήγει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponseLabel" xml:space="preserve">
+    <value>Χρόνος απόκρισης (λεπτά)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandbyHelp" xml:space="preserve">
+    <value>Μόνο για ετοιμότητα: πόσα λεπτά χρειάζεστε για να ανταποκριθείτε (έως 24 ώρες).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevelLabel" xml:space="preserve">
+    <value>Επίπεδο στελέχωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoStaffingLevel" xml:space="preserve">
+    <value>Χωρίς αλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevelHelp" xml:space="preserve">
+    <value>Προαιρετικό: ορισμός αυτού του επιπέδου στελέχωσης όταν αρχίζει το παράθυρο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveWindow" xml:space="preserve">
+    <value>Αποθήκευση παραθύρου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddWindow" xml:space="preserve">
+    <value>Προσθήκη παραθύρου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinutesFormat" xml:space="preserve">
+    <value>{0} λεπ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Available" xml:space="preserve">
+    <value>Διαθέσιμος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Unavailable" xml:space="preserve">
+    <value>Μη διαθέσιμος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Preferred" xml:space="preserve">
+    <value>Προτίμηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Standby" xml:space="preserve">
+    <value>Ετοιμότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.Available" xml:space="preserve">
+    <value>Διαθέσιμος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.Delayed" xml:space="preserve">
+    <value>Καθυστέρηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.Unavailable" xml:space="preserve">
+    <value>Μη διαθέσιμος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.Committed" xml:space="preserve">
+    <value>Δεσμευμένος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.OnShift" xml:space="preserve">
+    <value>Σε βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Member" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Supervisor" xml:space="preserve">
+    <value>Επόπτης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Integration" xml:space="preserve">
+    <value>Ενσωμάτωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Converted" xml:space="preserve">
+    <value>Χρονοδιάγραμμα στελέχωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownLevel" xml:space="preserve">
+    <value>Άγνωστο επίπεδο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Άγνωστο μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RangeFormat" xml:space="preserve">
+    <value>{0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextDay" xml:space="preserve">
+    <value>(επόμενη μέρα)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlusDays" xml:space="preserve">
+    <value>(+{0} ημέρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveBetween" xml:space="preserve">
+    <value>Από {0} έως {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveFrom" xml:space="preserve">
+    <value>Από {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveUntil" xml:space="preserve">
+    <value>Έως {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowAdded" xml:space="preserve">
+    <value>Το παράθυρο προστέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowSaved" xml:space="preserve">
+    <value>Το παράθυρο αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowRemoved" xml:space="preserve">
+    <value>Το παράθυρο αφαιρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Converted" xml:space="preserve">
+    <value>Δημιουργήθηκαν {0} παράθυρα διαθεσιμότητας από χρονοδιαγράμματα στελέχωσης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromLabel" xml:space="preserve">
+    <value>Από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToLabel" xml:space="preserve">
+    <value>Έως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Όλες οι ομάδες μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Εμφάνιση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamRangeHelp" xml:space="preserve">
+    <value>Έως {0} ημέρες κάθε φορά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamDaysHeader" xml:space="preserve">
+    <value>Ανά ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTeamDays" xml:space="preserve">
+    <value>Τίποτα για εμφάνιση για αυτές τις ημερομηνίες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>Ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Who" xml:space="preserve">
+    <value>Ποιος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponseFormat" xml:space="preserve">
+    <value>ανταποκρίνεται σε {0} λεπ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamMembersHeader" xml:space="preserve">
+    <value>Μέλη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamMembersHelp" xml:space="preserve">
+    <value>Ανοίξτε ένα μέλος για να προσθέσετε ή να αλλάξετε τη διαθεσιμότητά του για λογαριασμό του.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassesHeader" xml:space="preserve">
+    <value>Κατηγορίες απασχόλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLaborClasses" xml:space="preserve">
+    <value>Δεν έχουν οριστεί κατηγορίες απασχόλησης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.LaborClass" xml:space="preserve">
+    <value>Κατηγορία απασχόλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EffectiveFrom" xml:space="preserve">
+    <value>Από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EffectiveTo" xml:space="preserve">
+    <value>Έως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.InEffect" xml:space="preserve">
+    <value>Σε ισχύ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ναι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Όχι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddLaborClassHeader" xml:space="preserve">
+    <value>Ορισμός κατηγορίας απασχόλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassLabel" xml:space="preserve">
+    <value>Κατηγορία απασχόλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomNameLabel" xml:space="preserve">
+    <value>Όνομα (κατηγορία που ορίζει το τμήμα)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomNameHelp" xml:space="preserve">
+    <value>Απαιτείται για κατηγορία που ορίζει το τμήμα, έως 50 χαρακτήρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassHelp" xml:space="preserve">
+    <value>Αφήστε τις ημερομηνίες κενές για κατηγορία χωρίς αρχή ή τέλος. Ένα μέλος μπορεί να έχει διαφορετικές κατηγορίες με τον χρόνο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveLaborClass" xml:space="preserve">
+    <value>Αποθήκευση κατηγορίας απασχόλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Career" xml:space="preserve">
+    <value>Μόνιμος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.PartTime" xml:space="preserve">
+    <value>Μερική απασχόληση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.PerDiem" xml:space="preserve">
+    <value>Ημερομίσθιος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Volunteer" xml:space="preserve">
+    <value>Εθελοντής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.PaidOnCall" xml:space="preserve">
+    <value>Αμειβόμενος ανά κλήση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Dispatcher" xml:space="preserve">
+    <value>Συντονιστής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Contractor" xml:space="preserve">
+    <value>Εργολάβος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Custom" xml:space="preserve">
+    <value>Ορίζεται από το τμήμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassSaved" xml:space="preserve">
+    <value>Η κατηγορία απασχόλησης αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassRemoved" xml:space="preserve">
+    <value>Η κατηγορία απασχόλησης αφαιρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayRunsFormat" xml:space="preserve">
+    <value>Η ημέρα βάρδιας διαρκεί από {0} έως {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsHelp" xml:space="preserve">
+    <value>Μερική: το μέλος εργάζεται μόνο μέρος της ημέρας. Παράταση: το μέλος μένει μετά το τέλος της ημέρας. Πρόωρη αλλαγή: το μέλος ξεκινά πριν αρχίσει η ημέρα. Η στελέχωση, η κάλυψη και η αποστολή χρησιμοποιούν τους προσαρμοσμένους χρόνους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToShiftDay" xml:space="preserve">
+    <value>Επιστροφή στην ημέρα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsHeader" xml:space="preserve">
+    <value>Τμήματα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSegments" xml:space="preserve">
+    <value>Δεν υπάρχουν τμήματα για αυτή την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Segment" xml:space="preserve">
+    <value>Τμήμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Group" xml:space="preserve">
+    <value>Ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.From" xml:space="preserve">
+    <value>Από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.To" xml:space="preserve">
+    <value>Έως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Length" xml:space="preserve">
+    <value>Διάρκεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddSegmentHeader" xml:space="preserve">
+    <value>Προσθήκη ή αλλαγή τμήματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLabel" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentKindLabel" xml:space="preserve">
+    <value>Τμήμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentKindHelp" xml:space="preserve">
+    <value>Μια παράταση ή πρόωρη αλλαγή μπορεί να διαρκέσει έως {0} ώρες. Ένα τμήμα κάθε είδους ανά μέλος και ημέρα· η εκ νέου αποθήκευση το αλλάζει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentTimesHelp" xml:space="preserve">
+    <value>Μερική: και οι δύο χρόνοι μέσα στην ημέρα. Παράταση: χρησιμοποιείται μόνο το τέλος (αρχίζει όταν λήγει η ημέρα). Πρόωρη αλλαγή: χρησιμοποιείται μόνο η αρχή (λήγει όταν αρχίζει η ημέρα).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSegment" xml:space="preserve">
+    <value>Αποθήκευση τμήματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Segment.Partial" xml:space="preserve">
+    <value>Μερική</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Segment.Holdover" xml:space="preserve">
+    <value>Παράταση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Segment.EarlyRelief" xml:space="preserve">
+    <value>Πρόωρη αλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursFormat" xml:space="preserve">
+    <value>{0} ώ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentSaved" xml:space="preserve">
+    <value>Το τμήμα αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentRemoved" xml:space="preserve">
+    <value>Το τμήμα αφαιρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Η διαθεσιμότητα δεν είναι ενεργή για αυτό το τμήμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Το στοιχείο δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Δεν επιτρέπεται να το κάνετε αυτό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAMember" xml:space="preserve">
+    <value>Αυτό το άτομο δεν είναι τρέχον μέλος του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidKind" xml:space="preserve">
+    <value>Επιλέξτε είδος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDays" xml:space="preserve">
+    <value>Επιλέξτε τουλάχιστον μία ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidStartMinute" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρη ώρα έναρξης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDuration" xml:space="preserve">
+    <value>Ένα παράθυρο πρέπει να διαρκεί από 15 λεπτά έως 14 ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidEffectiveDates" xml:space="preserve">
+    <value>Ελέγξτε τις ημερομηνίες: η τελευταία δεν μπορεί να είναι πριν από την πρώτη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidWindow" xml:space="preserve">
+    <value>Εισαγάγετε αρχή και τέλος, με το τέλος μετά την αρχή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ResponseNotStandby" xml:space="preserve">
+    <value>Ο χρόνος απόκρισης ισχύει μόνο για ετοιμότητα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidResponseMinutes" xml:space="preserve">
+    <value>Ο χρόνος απόκρισης πρέπει να είναι από 0 λεπτά έως 24 ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidStaffingLevel" xml:space="preserve">
+    <value>Επιλέξτε ένα από τα επίπεδα στελέχωσης του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidLaborClass" xml:space="preserve">
+    <value>Επιλέξτε κατηγορία απασχόλησης και ελέγξτε τις ημερομηνίες της.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCustomName" xml:space="preserve">
+    <value>Εισαγάγετε όνομα έως 50 χαρακτήρες για κατηγορία που ορίζει το τμήμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSegmentKind" xml:space="preserve">
+    <value>Επιλέξτε είδος τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSegmentWindow" xml:space="preserve">
+    <value>Ελέγξτε τους χρόνους: μια μερική πρέπει να είναι μέσα στην ημέρα βάρδιας και να μην την καλύπτει ολόκληρη· μια παράταση πρέπει να λήγει μετά το τέλος της ημέρας· μια πρόωρη αλλαγή πρέπει να αρχίζει πριν από την αρχή της ημέρας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.SegmentTooLong" xml:space="preserve">
+    <value>Μια παράταση ή πρόωρη αλλαγή μπορεί να διαρκέσει το πολύ 24 ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotOnShiftDay" xml:space="preserve">
+    <value>Αυτό το μέλος δεν είναι σε αυτή την ημέρα βάρδιας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NothingToConvert" xml:space="preserve">
+    <value>Δεν υπάρχουν ενεργά χρονοδιαγράμματα στελέχωσης για μετατροπή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRange" xml:space="preserve">
+    <value>Ελέγξτε τις ημερομηνίες: έως 62 ημέρες, με το τέλος την ίδια ή μετά την αρχή.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

@@ -86,6 +86,23 @@
 							</div>
 						</div>
 						<div class="form-group">
+							<label class="col-sm-2 control-label">@localizer["ShiftLengthLabel"]</label>
+							<div class="col-sm-3">
+								<input type="number" class="form-control" asp-for="LengthHours" min="0.25" max="336" step="0.25">
+							</div>
+							<div class="col-sm-offset-2 col-sm-10">
+								<span class="help-block m-b-none">@localizer["ShiftLengthHelp"]</span>
+							</div>
+						</div>
+						<div class="form-group">
+							<div class="col-sm-offset-2 col-sm-10">
+								<div class="checkbox">
+									<label><input type="checkbox" asp-for="ApplyTimesToPastDays" /> @localizer["ApplyTimesToPastDaysLabel"]</label>
+								</div>
+								<span class="help-block m-b-none">@localizer["ApplyTimesToPastDaysHelp"]</span>
+							</div>
+						</div>
+						<div class="form-group">
 							<div class="col-sm-offset-2 col-sm-10">
 								<div class="checkbox">
 									<label><input type="checkbox" asp-for="RequireApproval" /> @localizer["RequireApprovalLabel"]</label>

@@ -256,6 +256,16 @@ namespace Resgrid.Tests.Academy
 		}
 
 		[Test]
+		public void A_site_manifest_with_a_byte_order_mark_is_still_a_manifest()
+		{
+			const string site = "https://academy.resgrid.com/";
+
+			AcademyManifests.TryParsePublishedVideos("﻿{ \"format_version\": 3, \"media\": [] }", site, out var videos).Should().BeTrue("the body is decoded without stripping the UTF-8 preamble");
+			videos.Should().BeEmpty();
+			AcademyManifests.TryParsePublishedVideos("﻿", site, out _).Should().BeFalse("a byte order mark alone is an empty body");
+		}
+
+		[Test]
 		public void The_academy_site_manifest_maps_media_paths_to_their_published_release_urls()
 		{
 			// The live site's shape (format 3): the Pages site holds no video files, each is a hash-named Release asset.

@@ -33,6 +33,15 @@ else
 							{
 								<span class="label label-info">@localizer["YouBadge"]</span>
 							}
+							@if (row.IsHiddenMember)
+							{
+								<span class="label label-default" title="@localizer["HiddenMemberBadgeTitle"]">@localizer["HiddenMemberBadge"]</span>
+							}
+							@* SM1 roster checks (warn only): certification gaps and overlaps. *@
+							@foreach (var warning in row.Warnings)
+							{
+								<div class="text-warning small"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @warning</div>
+							}
 						</td>
 						@if (Model.ShowGroup)
 						{

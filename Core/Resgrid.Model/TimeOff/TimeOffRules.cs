@@ -174,6 +174,19 @@ namespace Resgrid.Model
 		/// <summary>The start every <see cref="ShiftDayScope"/> of one shift day shares, whatever the policy group.</summary>
 		public static string ShiftDayScopePrefix(int shiftDayId) => "shiftday:" + shiftDayId + ":";
 
+		/// <summary>The shift day a <see cref="ShiftDayScope"/> key names; false for any other scope (a <see cref="DayScope"/>).</summary>
+		public static bool TryParseShiftDayScope(string scopeKey, out int shiftDayId)
+		{
+			shiftDayId = 0;
+			const string prefix = "shiftday:";
+			if (string.IsNullOrEmpty(scopeKey) || !scopeKey.StartsWith(prefix, StringComparison.Ordinal))
+				return false;
+			var rest = scopeKey.Substring(prefix.Length);
+			var colon = rest.IndexOf(':');
+			return colon > 0 && int.TryParse(rest.Substring(0, colon), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out shiftDayId)
+				&& shiftDayId > 0;
+		}
+
 		/// <summary>Checks a submission. Slot limits are checked by the service against the claims (they need counts).</summary>
 		public static TimeOffRefusals Validate(TimeOffSubmitCheck c)
 		{

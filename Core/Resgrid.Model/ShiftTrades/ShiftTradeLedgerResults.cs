@@ -14,6 +14,9 @@ namespace Resgrid.Model
 		public const string ReasonInvalid = "reason_invalid";
 		public const string MembersInvalid = "members_invalid";
 		public const string NothingOwed = "nothing_owed";
+
+		/// <summary>Another write recorded the row this one would have (nothing was recorded); the caller reads the ledger again and retries.</summary>
+		public const string Changed = "ledger_changed";
 	}
 
 	/// <summary>The outcome of a trade ledger call: a value, or an error code from <see cref="ShiftTradeLedgerErrors"/> or <see cref="ShiftTradeRules.Validate"/>.</summary>

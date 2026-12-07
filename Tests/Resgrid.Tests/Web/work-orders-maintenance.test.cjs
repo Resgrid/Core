@@ -16,9 +16,12 @@ const launch = require('./browser-launch.cjs');
         <script id="work-order-page" type="application/json">{"protectedData":true,"grant":"synthetic-grant","expiry":"2030-01-01T00:00:00Z","index":"about:blank#concealed","reopen":"/reopen","error":"Erreur"}</script>`);
         await page.evaluate(() => {
             window.$ = f => f(); window.requests = []; window.navigations = [];
-            window.resgridAdpReveal = { bindForm() {}, applyGrantHeader(h) { h.set('X-Test-Grant', 'synthetic-grant'); } };
+            // concealServerContent stands in for the reveal module's hold: the protected section leaves the DOM and the options are kept.
+            window.resgridAdpReveal = { bindForm() {}, applyGrantHeader(h) { h.set('X-Test-Grant', 'synthetic-grant'); },
+                concealServerContent(options) { window.held = options; document.querySelectorAll(options.hold).forEach(n => n.remove()); return true; } };
             window.fetch = async (url, options) => {
                 const data = Object.fromEntries(options.body); requests.push({data, cache:options.cache, credentials:options.credentials, grant:options.headers?.get('X-Test-Grant')});
+                if (url.endsWith('/save') && window.saveDeferred) return new Promise(resolve => { window.completeSave = () => resolve({ok:true,json:async()=>({id:"00000000-0000-0000-0000-000000000043"})}); });
                 if (url.endsWith('/save')) return {ok:true,json:async()=>({id:"00000000-0000-0000-0000-000000000042"})};
                 if (data.kind === 'asset') return new Promise(resolve => { window.completeChoices = () => resolve({ok:true,json:async()=>({items:[{id:'late',name:'Private late result'}],hasMore:false})}); });
                 return {ok:true,json:async()=>({items:[{id:'item-'+data.page,name:'<img src=x onerror="window.xss=true">'}],hasMore:data.page==='0'})};
@@ -49,9 +52,20 @@ const launch = require('./browser-launch.cjs');
         assert.equal(await page.evaluate(()=>navigations[0].destination),'Recurrence');
         await page.click('button[data-kind=asset]');
         await page.waitForFunction(()=>typeof completeChoices==='function');
+        // A save still in flight when the grant expires: the page is held (no jump to the index), and the completed save opens its result
+        // withheld - the CSRF token travels, the expired grant does not.
+        await page.evaluate(()=>{window.saveDeferred=true;});
+        await page.click('button[type=submit]'); await page.waitForFunction(()=>typeof completeSave==='function');
         await page.evaluate(()=>{window.resgridAdpPageConcealed();window.completeChoices();});
         assert.equal(await page.locator('.work-order-protected option').count(),0);
+        assert.equal(await page.evaluate(()=>held.hold),'.work-order-protected'); assert.equal(await page.evaluate(()=>held.withheldUrl),'about:blank#concealed');
+        assert.equal(await page.evaluate(()=>held.isDirty()),true,'a save in flight keeps the page');
+        await page.evaluate(()=>completeSave()); await page.waitForFunction(()=>navigations.length===2);
+        const withheld = await page.evaluate(()=>navigations[1]);
+        assert.equal(withheld.destination,'Recurrence'); assert.equal(withheld.id,'00000000-0000-0000-0000-000000000043');
+        assert.equal(withheld.__RequestVerificationToken,'synthetic-csrf'); assert.equal(withheld.__ResgridProtectedGrant,undefined);
+        assert.equal(await page.evaluate(()=>held.isDirty()),false);
         assert.deepEqual(errors,[]);
-        console.log('PASS: PM field prefixes, weekday mask, paged inventory choices, grant/CSRF propagation, safe labels, dependent resets and expiry concealment.');
+        console.log('PASS: PM field prefixes, weekday mask, paged inventory choices, grant/CSRF propagation, safe labels, dependent resets, expiry concealment and in-flight saves held across it.');
     } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

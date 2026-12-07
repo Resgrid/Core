@@ -128,7 +128,7 @@ namespace Resgrid.Tests.Repositories
 				await setup.ExecuteAsync($"CREATE TABLE {Table("Shifts")} ({Table("ShiftId")} int PRIMARY KEY, {Table("DepartmentId")} int NOT NULL)");
 				await setup.ExecuteAsync($"CREATE TABLE {Table("ShiftSignups")} ({Table("ShiftSignupId")} int PRIMARY KEY, {Table("ShiftId")} int NOT NULL, {Table("ShiftDay")} {timestamp} NOT NULL)");
 				await setup.ExecuteAsync($"CREATE TABLE {Table("ShiftSignupTrades")} ({Table("ShiftSignupTradeId")} {identity}, {Table("SourceShiftSignupId")} int NULL, " +
-					$"{Table("DepartmentId")} int NULL, {Table("SourceDay")} {timestamp} NULL)");
+					$"{Table("TargetShiftSignupId")} int NULL, {Table("DepartmentId")} int NULL, {Table("SourceDay")} {timestamp} NULL)");
 			}
 
 			var source = new Mock<IMigrationSource>();
@@ -283,15 +283,20 @@ namespace Resgrid.Tests.Repositories
 			await using (var database = Connect(_connection))
 			{
 				await database.ExecuteAsync($"INSERT INTO {Table("Shifts")} ({Table("ShiftId")}, {Table("DepartmentId")}) VALUES (1, {OtherDepartmentId}), (2, {ThirdDepartmentId})");
-				await database.ExecuteAsync($"INSERT INTO {Table("ShiftSignups")} ({Table("ShiftSignupId")}, {Table("ShiftId")}, {Table("ShiftDay")}) VALUES (10, 1, @In), (11, 2, @Out)",
+				await database.ExecuteAsync($"INSERT INTO {Table("ShiftSignups")} ({Table("ShiftSignupId")}, {Table("ShiftId")}, {Table("ShiftDay")}) VALUES (10, 1, @In), (11, 2, @Out), (12, 2, @In)",
 					new { In = new DateTime(2026, 11, 5), Out = new DateTime(2026, 10, 5) });
-				// Department 7 through its own columns; department 8 through an older trade's signup; department 9's signup is before the window.
-				await database.ExecuteAsync($"INSERT INTO {Table("ShiftSignupTrades")} ({Table("SourceShiftSignupId")}, {Table("DepartmentId")}, {Table("SourceDay")}) " +
-					"VALUES (NULL, @Dept, @In), (10, NULL, NULL), (11, NULL, NULL), (NULL, @Third, @Out)",
+				// Department 7 through its own columns; department 8 through an older trade's signup; department 9's own day and source signup are
+				// before the window, so it is found only by its swap-back signup inside it (a trade that carries its department too).
+				await database.ExecuteAsync($"INSERT INTO {Table("ShiftSignupTrades")} ({Table("SourceShiftSignupId")}, {Table("TargetShiftSignupId")}, {Table("DepartmentId")}, {Table("SourceDay")}) " +
+					"VALUES (NULL, NULL, @Dept, @In), (10, NULL, NULL, NULL), (11, NULL, NULL, NULL), (NULL, NULL, @Third, @Out)",
 					new { Dept = DepartmentId, Third = ThirdDepartmentId, In = new DateTime(2026, 11, 2), Out = new DateTime(2026, 10, 30) });
+				(await Policies().GetDepartmentsWithTradesSinceAsync(from)).Should().BeEquivalentTo(new[] { DepartmentId, OtherDepartmentId });
+
+				await database.ExecuteAsync($"INSERT INTO {Table("ShiftSignupTrades")} ({Table("SourceShiftSignupId")}, {Table("TargetShiftSignupId")}, {Table("DepartmentId")}, {Table("SourceDay")}) " +
+					"VALUES (11, 12, @Third, @Out)", new { Third = ThirdDepartmentId, Out = new DateTime(2026, 10, 30) });
 			}
 
-			(await Policies().GetDepartmentsWithTradesSinceAsync(from)).Should().BeEquivalentTo(new[] { DepartmentId, OtherDepartmentId });
+			(await Policies().GetDepartmentsWithTradesSinceAsync(from)).Should().BeEquivalentTo(new[] { DepartmentId, OtherDepartmentId, ThirdDepartmentId });
 		}
 
 		[Test]

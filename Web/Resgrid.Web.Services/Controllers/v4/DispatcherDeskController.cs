@@ -1619,7 +1619,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private async Task<bool> IsShiftDayOverAsync(ShiftDay day, Shift shift)
 		{
 			_department ??= await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
-			var (_, endLocal) = ShiftTimeWindow.GetWindow(day.Day, shift.StartTime, shift.EndTime, shift.Hours);
+			var (_, endLocal) = ShiftTimeWindow.GetWindow(day.Day, shift);
 
 			return DispatcherDutyCalculator.ToUtc(endLocal, _department) <= DateTime.UtcNow;
 		}

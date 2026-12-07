@@ -82,5 +82,7 @@
         });
     });
     window.resgridAdpPageRevealed = () => { if (window.resgridAdpReveal) window.resgridAdpReveal.submitWithGrant(document.getElementById('inventory-page')); };
-    window.resgridAdpPageConcealed = () => { document.querySelector('.wrapper-content').replaceChildren(); window.location.replace(settings.index); };
+    // Grant expiry on a page rendered revealed: the content leaves the DOM (held in the reveal module's memory only); unsaved input waits for a
+    // re-verify, otherwise the page is replaced by the withheld index.
+    window.resgridAdpPageConcealed = () => { window.resgridAdpReveal.concealServerContent({ hold: document.querySelector('.wrapper-content'), withheldUrl: settings.index }); };
 })();

@@ -1,0 +1,85 @@
+@using Resgrid.Web.Areas.User.Models.ShiftRotations
+@model DayPositionsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> text
+@*
+    Shifts → Rotations → a shift day's seats (SM3): the day's on-duty roster seated in the shift's positions, holders first, then through
+    the role coverage hierarchy. A seat filled up the hierarchy shows "Acting" with its pay code; a lapsed qualification shows a warning
+    (Warn) or keeps the member out (Block). Members can read it.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["DayTitle"];
+    ViewData["RotationsTitle"] = string.Format(text["DayHeading"].Value, Model.ShiftName, Model.Day);
+    ViewData["RotationsSubtitle"] = Model.Window;
+    ViewData["RotationsSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="rotation-day">
+        <div class="ibox-title">
+            <h5>@text["DayHeader"]</h5>
+            @if (Model.CanManage)
+            {
+                <div class="ibox-tools"><a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Positions" asp-route-id="@Model.ShiftId" asp-route-area="User">@text["OpenPositions"]</a></div>
+            }
+        </div>
+        <div class="ibox-content">
+            @if (Model.Positions.Count == 0)
+            {
+                <p class="text-muted">@text["NoPositions"]</p>
+            }
+            else
+            {
+                @if (Model.RequiredShortfall > 0)
+                {
+                    <div class="alert alert-warning" id="rotation-day-shortfall"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @string.Format(text["ShortfallText"].Value, Model.RequiredShortfall)</div>
+                }
+                else
+                {
+                    <div class="alert alert-success" id="rotation-day-filled"><i class="fa fa-check" aria-hidden="true"></i> @text["AllSeatsFilled"]</div>
+                }
+                <table class="table table-striped">
+                    <thead><tr><th>@text["Col.Position"]</th><th>@text["Col.Seated"]</th><th class="rotation-num">@text["Col.Short"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.Positions)
+                        {
+                            <tr class="@(p.Active ? null : "text-muted")">
+                                <td>
+                                    <strong>@p.Name</strong>
+                                    @if (!p.IsRequired) { <span class="label">@text["Optional"]</span> }
+                                    @if (!p.Active) { <span class="label">@text["OutsideWindow"]</span> }
+                                </td>
+                                <td>
+                                    @foreach (var seat in p.Seats)
+                                    {
+                                        <div>
+                                            @seat.Name
+                                            @if (seat.Acting)
+                                            {
+                                                <span class="rotation-seat-acting" title="@seat.ViaRole">@text["Acting"]@(string.IsNullOrEmpty(seat.PayCode) ? null : " · " + seat.PayCode)</span>
+                                            }
+                                            else if (!string.IsNullOrEmpty(seat.ViaRole))
+                                            {
+                                                <small class="text-muted">@string.Format(text["ViaRole"].Value, seat.ViaRole)</small>
+                                            }
+                                            @if (seat.QualificationWarning)
+                                            {
+                                                <i class="fa fa-exclamation-triangle rotation-seat-warning" aria-hidden="true"></i> <small class="rotation-seat-warning">@text["QualificationWarning"]</small>
+                                            }
+                                        </div>
+                                    }
+                                    @if (p.Blocked.Count > 0)
+                                    {
+                                        <small class="text-danger">@string.Format(text["BlockedText"].Value, string.Join(", ", p.Blocked))</small>
+                                    }
+                                </td>
+                                <td class="rotation-num">@if (p.Shortfall > 0) { <span class="text-danger">@p.Shortfall</span> } else { <span>0</span> }</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

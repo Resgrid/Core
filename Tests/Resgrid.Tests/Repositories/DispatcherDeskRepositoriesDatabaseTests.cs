@@ -118,7 +118,9 @@ namespace Resgrid.Tests.Repositories
 			}
 
 			var source = new Mock<IMigrationSource>();
-			source.Setup(s => s.GetMigrations()).Returns(IsPostgres ? new IMigration[] { new M0324_AddDispatcherDeskPg() } : new IMigration[] { new M0324_AddDispatcherDesk() });
+			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
+				? new IMigration[] { new M0324_AddDispatcherDeskPg(), new M0445_AddShiftTimeModelPg() }
+				: new IMigration[] { new M0324_AddDispatcherDesk(), new M0445_AddShiftTimeModel() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();

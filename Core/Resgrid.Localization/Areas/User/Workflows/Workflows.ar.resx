@@ -1873,4 +1873,56 @@
     <value>تأخر سداد تبادل الوردية</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.RotationDaysGenerated" xml:space="preserve">
+    <value>تم إنشاء أيام التناوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RotationPatternChanged" xml:space="preserve">
+    <value>تم تغيير نمط التناوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftUnderstaffed" xml:space="preserve">
+    <value>نقص في طاقم المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftCoverageRestored" xml:space="preserve">
+    <value>تمت استعادة تغطية المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AvailabilityChanged" xml:space="preserve">
+    <value>تم تغيير التوفر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LaborRuleOverridden" xml:space="preserve">
+    <value>تم تجاوز قاعدة العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LaborRuleSetActivated" xml:space="preserve">
+    <value>تم تفعيل مجموعة قواعد العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyCreated" xml:space="preserve">
+    <value>تم إنشاء شاغر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyOfferAccepted" xml:space="preserve">
+    <value>تم قبول عرض الشاغر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyFilled" xml:space="preserve">
+    <value>تم شغل الشاغر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyUnfilled" xml:space="preserve">
+    <value>لم يتم شغل الشاغر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecallStarted" xml:space="preserve">
+    <value>تم بدء الاستدعاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecallClosed" xml:space="preserve">
+    <value>تم إغلاق الاستدعاء</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

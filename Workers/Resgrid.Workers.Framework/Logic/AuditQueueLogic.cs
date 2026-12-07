@@ -895,6 +895,76 @@ namespace Resgrid.Workers.Framework.Logic
 					auditLog.Data = GetSnapshotAuditData(auditEvent, "ShiftTradePolicyId");
 					break;
 
+				// Shifts SM1: the sender's record is the shift's times (ids, start minute, length, the apply-to-started-days choice) or the
+				// department roster options (flags only).
+				case AuditLogTypes.ShiftTimesChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "ShiftId");
+					break;
+				case AuditLogTypes.ShiftRosterPolicyChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "DepartmentId");
+					break;
+
+				// Shifts SM3: the sender's record is the pattern, the shift's rotation binding (with days added, removed and kept), the day
+				// exception, the relief rule with its member groups (or one relief day), the position or the coverage row. Operational data only.
+				case AuditLogTypes.ShiftPatternChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "RotationPatternId");
+					break;
+				case AuditLogTypes.ShiftPatternRegenerated:
+				case AuditLogTypes.ShiftDayExceptionChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "ShiftId");
+					break;
+				case AuditLogTypes.ReliefRuleChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "ReliefRuleId");
+					break;
+				case AuditLogTypes.ShiftPositionChanged:
+				case AuditLogTypes.SeatQualificationModeChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "ShiftPositionId");
+					break;
+				case AuditLogTypes.RoleCoverageChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "PersonnelRoleCoverageId");
+					break;
+
+				// Shifts SM4 (§12.3): the sender's record is the labor class, availability window, segment adjustment, rule set (with its
+				// rules), override (never the reason) or opt-out. Operational data only.
+				case AuditLogTypes.MemberLaborClassChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "MemberLaborClassId");
+					break;
+				case AuditLogTypes.AvailabilitySetBySupervisor:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "MemberAvailabilityId");
+					break;
+				case AuditLogTypes.ShiftSegmentAdjusted:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "ShiftSegmentAdjustmentId");
+					break;
+				case AuditLogTypes.LaborRuleSetActivated:
+				case AuditLogTypes.LaborRuleSetChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "LaborRuleSetId");
+					break;
+				case AuditLogTypes.LaborRuleOverridden:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "LaborRuleOverrideId");
+					break;
+				case AuditLogTypes.WorkingTimeOptOutRecorded:
+				case AuditLogTypes.WorkingTimeOptOutWithdrawn:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "LaborRuleOptOutId");
+					break;
+
+				// Shifts SM5 (§12.3): vacancy, campaign and recall snapshots carry ids, codes and counts only (no free text is stored).
+				case AuditLogTypes.VacancyCreatedManually:
+				case AuditLogTypes.VacancyCancelled:
+				case AuditLogTypes.VacancyFilledManually:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "StaffingVacancyId");
+					break;
+				case AuditLogTypes.CampaignStarted:
+				case AuditLogTypes.CampaignStopped:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "VacancyCampaignId");
+					break;
+				case AuditLogTypes.RecallStarted:
+				case AuditLogTypes.RecallClosed:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "RecallId");
+					break;
+				case AuditLogTypes.VacancyDeliveryPolicyChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "DepartmentId");
+					break;
+
 				// Shifts SM4 (§12.4): a decision outside the approver chain. The sender's record holds ids, dates, states and the outcome, never
 				// the reason or a note; the member the time off is for becomes the row's subject.
 				case AuditLogTypes.TimeOffDecidedOutsideChain:

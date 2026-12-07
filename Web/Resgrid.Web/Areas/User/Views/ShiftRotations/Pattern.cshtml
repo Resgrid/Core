@@ -1,0 +1,105 @@
+@using Resgrid.Web.Areas.User.Models.ShiftRotations
+@model RotationPatternEditView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> text
+@*
+    Shifts → Rotations → Pattern (SM3, department-wide managers): the cycle length, the crew labels and one line of day codes per crew. "Check"
+    redraws the grid without saving; saving a changed grid bumps the version and re-applies every shift bound to it from tomorrow.
+*@
+@{
+    var heading = Model.IsNew ? text["NewPatternTitle"].Value : text["EditPatternTitle"].Value;
+    ViewBag.Title = "Resgrid | " + heading;
+    ViewData["RotationsTitle"] = heading;
+    ViewData["RotationsSubtitle"] = text["PatternSubtitle"].Value;
+    ViewData["RotationsSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @await Html.PartialAsync("_Errors", Model.Errors)
+
+    <div class="ibox" id="rotation-pattern">
+        <div class="ibox-title"><h5>@heading</h5></div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["PatternHelp"]</p>
+            @if (Model.BoundShifts > 0)
+            {
+                <div class="alert alert-warning" id="rotation-pattern-bound">@string.Format(text["PatternBoundWarning"].Value, Model.BoundShifts)</div>
+            }
+            <form asp-controller="ShiftRotations" asp-action="Pattern" asp-route-area="User" method="post" class="form-horizontal" id="rotation-pattern-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@Model.Input.Id" />
+                <input type="hidden" name="PresetKey" value="@Model.Input.PresetKey" />
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="pattern-name">@text["PatternNameLabel"]</label>
+                    <div class="col-sm-6"><input type="text" class="form-control" id="pattern-name" name="Name" value="@Model.Input.Name" maxlength="100" required /></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="pattern-cycle">@text["CycleDaysLabel"]</label>
+                    <div class="col-sm-2"><input type="number" min="1" max="366" class="form-control" id="pattern-cycle" name="CycleDays" value="@Model.Input.CycleDays" required /></div>
+                    <div class="col-sm-5"><span class="help-block m-b-none">@text["CycleDaysHelp"]</span></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="pattern-crews">@text["CrewsLabel"]</label>
+                    <div class="col-sm-4"><input type="text" class="form-control" id="pattern-crews" name="Crews" value="@Model.Input.Crews" required /></div>
+                    <div class="col-sm-5"><span class="help-block m-b-none">@text["CrewsHelp"]</span></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="pattern-grid">@text["GridLabel"]</label>
+                    <div class="col-sm-6"><textarea class="form-control" id="pattern-grid" name="GridText" rows="@Math.Max(3, Model.Grid.Count + 1)" spellcheck="false" style="font-family: monospace">@Model.Input.GridText</textarea></div>
+                    <div class="col-sm-3"><span class="help-block m-b-none">@text["GridHelp"]</span></div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-9">
+                        <button type="submit" name="submit" value="check" class="btn btn-default">@text["CheckPattern"]</button>
+                        <button type="submit" name="submit" value="save" class="btn btn-primary">@text["SavePattern"]</button>
+                        <a class="btn btn-white" asp-controller="ShiftRotations" asp-action="Index" asp-route-area="User">@text["Cancel"]</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Grid.Count > 0)
+    {
+        <div class="ibox" id="rotation-pattern-preview">
+            <div class="ibox-title"><h5>@text["GridPreviewHeader"]</h5></div>
+            <div class="ibox-content">
+                @if (Model.GapDays.Count > 0)
+                {
+                    <p class="text-warning" id="rotation-pattern-gaps"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @string.Format(text["GapDaysText"].Value, string.Join(", ", Model.GapDays))</p>
+                }
+                @if (Model.OverlapDays.Count > 0)
+                {
+                    <p class="text-muted" id="rotation-pattern-overlaps">@string.Format(text["OverlapDaysText"].Value, string.Join(", ", Model.OverlapDays))</p>
+                }
+                <p class="text-muted">@string.Format(text["CodesText"].Value, string.Join(", ", Model.Codes))</p>
+                <div class="rotation-grid-wrap">
+                    <table class="rotation-grid">
+                        <thead>
+                            <tr>
+                                <th>@text["Col.Crew"]</th>
+                                @for (var i = 1; i <= Model.Input.CycleDays && i <= (Model.Grid.FirstOrDefault().Value?.Count ?? 0); i++)
+                                {
+                                    <th class="@(Model.GapDays.Contains(i) ? "is-gap" : null)">@i</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Grid)
+                            {
+                                <tr>
+                                    <th>@row.Key</th>
+                                    @foreach (var token in row.Value)
+                                    {
+                                        <td class="@(token == "O" ? "is-off" : "is-work")">@token</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

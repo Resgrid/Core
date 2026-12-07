@@ -549,6 +549,54 @@ namespace Resgrid.Tests.Approvals
 			_sigRequests.Single().Status.Should().Be((int)SignatureRequestStatuses.Voided);
 		}
 
+		[Test]
+		public async Task The_visibility_check_admits_exactly_whom_the_page_admits()
+		{
+			await DefineAsync(Step(1, ApprovalApproverKinds.Role, role: FinanceRole), Step(2, ApprovalApproverKinds.NamedMember, user: Chief, above: 5000m));
+			_subject.Amount = 7500m;
+			var id = (await SubmitAsync()).Request.ApprovalRequestId;
+
+			foreach (var user in new[] { Requester, Officer, Chief, Medic })
+				(await _service.CanViewAsync(Dept, id, user, false)).Should().Be(await _service.GetViewAsync(Dept, id, user, false) != null, user);
+			(await _service.CanViewAsync(Dept, id, Requester, false)).Should().BeTrue("the submitter");
+			(await _service.CanViewAsync(Dept, id, Officer, false)).Should().BeTrue("the first step's approver");
+			(await _service.CanViewAsync(Dept, id, Medic, true)).Should().BeTrue("a department admin");
+			(await _service.CanViewAsync(Dept, id + 100, Requester, true)).Should().BeFalse("no such request");
+		}
+
+		[Test]
+		public async Task A_request_is_complete_only_with_a_step_row_for_every_approver()
+		{
+			await DefineAsync(Step(1, ApprovalApproverKinds.Role, role: FinanceRole), Step(2, ApprovalApproverKinds.NamedMember, user: Chief, above: 5000m));
+			_subject.Amount = 7500m;
+			var id = (await SubmitAsync()).Request.ApprovalRequestId;
+
+			(await _service.HasAllStepsAsync(Dept, id)).Should().BeTrue();
+
+			// A submission that stopped after its first step row: the second approver would never be told it is their turn.
+			_steps.RemoveAll(s => s.ApprovalRequestId == id && s.StepOrder == 2);
+			(await _service.HasAllStepsAsync(Dept, id)).Should().BeFalse();
+			(await _service.HasAllStepsAsync(Dept, id + 100)).Should().BeFalse();
+		}
+
+		[Test]
+		public async Task An_approved_requests_decider_is_read_the_way_the_completion_hook_records_it()
+		{
+			await DefineAsync(Step(1, ApprovalApproverKinds.Role, role: FinanceRole));
+			var id = (await SubmitAsync()).Request.ApprovalRequestId;
+			(await _service.GetDeciderUserIdAsync(Dept, id)).Should().BeNull("not approved yet");
+
+			(await ApproveAsync(id, Officer)).Succeeded.Should().BeTrue();
+			var approval = _approvals.Single(a => a.ApprovalRequestId == id);
+			approval.DecidedByUserId.Should().Be(Officer);
+
+			// The window between the status claim and the decider write: the last signer is the decider.
+			approval.DecidedByUserId = null;
+			(await _service.GetDeciderUserIdAsync(Dept, id)).Should().Be(Officer);
+			approval.DecidedByUserId = Chief;
+			(await _service.GetDeciderUserIdAsync(Dept, id)).Should().Be(Chief, "a recorded decider is used as recorded");
+		}
+
 		#endregion
 
 		#region Gates, availability and payloads

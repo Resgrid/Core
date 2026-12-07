@@ -44,6 +44,8 @@ namespace Resgrid.Services
 		private readonly IMemberLeaveService _memberLeaveService;
 		// Lazy: the trade ledger reads trades and signups through this service.
 		private readonly Lazy<IShiftTradeLedgerService> _tradeLedger;
+		// Lazy: the roster reads static crews and desk rows through services that read shifts through this one.
+		private readonly Lazy<IRosterService> _roster;
 
 		public ShiftsService(IShiftsRepository shiftsRepository, IShiftPersonRepository shiftPersonRepository,
 			IShiftDaysRepository shiftDaysRepository, IShiftGroupsRepository shiftGroupsRepository,
@@ -54,8 +56,9 @@ namespace Resgrid.Services
 			IEventAggregator eventAggregator, IDepartmentSettingsService departmentSettingsService, Lazy<ISearchProjectionService> searchProjections = null,
 			Lazy<IShiftStaffingService> shiftStaffingService = null, Lazy<IWorkShiftsService> workShiftsService = null,
 			Lazy<IShiftDispatchersService> shiftDispatchers = null, IUnitOfWork unitOfWork = null, IContentAudienceChangeQueue audienceChanges = null,
-			IMemberLeaveService memberLeaveService = null, Lazy<IShiftTradeLedgerService> tradeLedger = null)
+			IMemberLeaveService memberLeaveService = null, Lazy<IShiftTradeLedgerService> tradeLedger = null, Lazy<IRosterService> roster = null)
 		{
+			_roster = roster;
 			_tradeLedger = tradeLedger;
 			_audienceChanges = audienceChanges;
 			_memberLeaveService = memberLeaveService;
@@ -140,6 +143,16 @@ namespace Resgrid.Services
 			if (shift != null && shift.ShiftId == 0)
 				shift.ScheduleType = (int)ShiftScheduleTypes.Manual;
 
+			// SM1 time model: every saved shift carries its start minute and duration, and each day its instants in the department's zone.
+			if (shift != null)
+			{
+				NormalizeTimes(shift);
+				var department = await DepartmentOfAsync(shift);
+				if (department != null)
+					foreach (var day in (shift.Days ?? new List<ShiftDay>()).Where(x => x != null && !x.StartsOnUtc.HasValue))
+						Resgrid.Model.Roster.ShiftTimes.Stamp(day, shift, department);
+			}
+
 			var saved = await _shiftsRepository.SaveOrUpdateAsync(shift, cancellationToken);
 
 			// The repository cascades one level: a new shift's Groups are written, but each group's Roles are a level
@@ -157,6 +170,7 @@ namespace Resgrid.Services
 			}
 
 			if (_searchProjections != null && saved != null) await _searchProjections.Value.ProjectShiftAsync(saved, cancellationToken);
+			if (saved != null) await InvalidateRosterAsync(saved.DepartmentId);
 			return saved;
 		}
 
@@ -165,10 +179,102 @@ namespace Resgrid.Services
 			if (shift == null)
 				return null;
 
+			// A caller that changed only the StartTime/EndTime text (older pages and clients) gets columns read from the new text.
+			var stored = shift.ShiftId > 0 ? await _shiftsRepository.GetByIdAsync(shift.ShiftId) : null;
+			if (stored != null && (stored.StartTime != shift.StartTime || stored.EndTime != shift.EndTime || stored.Hours != shift.Hours) &&
+			    stored.StartMinuteOfDay == shift.StartMinuteOfDay && stored.DurationMinutes == shift.DurationMinutes)
+			{
+				shift.StartMinuteOfDay = null;
+				shift.DurationMinutes = null;
+			}
+
+			NormalizeTimes(shift);
+
 			var saved = await _shiftsRepository.SaveOrUpdateAsync(shift, cancellationToken, true);
 			if (_searchProjections != null && saved != null) await _searchProjections.Value.ProjectShiftAsync(saved, cancellationToken);
+
+			// Changed times move future days only; days already started keep the times they ran with (SF-18).
+			if (saved != null && stored != null && Resgrid.Model.Roster.ShiftTimes.Resolve(stored) != Resgrid.Model.Roster.ShiftTimes.Resolve(saved))
+				await ApplyTimesToDaysAsync(saved, stored, false, cancellationToken);
+
+			if (saved != null) await InvalidateRosterAsync(saved.DepartmentId);
 			return saved;
 		}
+
+		public async Task<Resgrid.Model.Roster.ShiftTimeErrors> ChangeShiftTimesAsync(int shiftId, int startMinuteOfDay, int durationMinutes, bool applyToPastDays,
+			CancellationToken cancellationToken = default(CancellationToken))
+		{
+			if (!Resgrid.Model.Roster.ShiftTimes.IsValidStartMinute(startMinuteOfDay))
+				return Resgrid.Model.Roster.ShiftTimeErrors.StartTimeInvalid;
+			if (!Resgrid.Model.Roster.ShiftTimes.IsValidDuration(durationMinutes))
+				return Resgrid.Model.Roster.ShiftTimeErrors.DurationOutOfRange;
+
+			var stored = await _shiftsRepository.GetByIdAsync(shiftId);
+			if (stored == null)
+				return Resgrid.Model.Roster.ShiftTimeErrors.StartTimeInvalid;
+
+			var department = await DepartmentOfAsync(stored);
+			var previous = new Shift
+			{
+				ShiftId = stored.ShiftId, DepartmentId = stored.DepartmentId, StartTime = stored.StartTime, EndTime = stored.EndTime, Hours = stored.Hours,
+				StartMinuteOfDay = stored.StartMinuteOfDay, DurationMinutes = stored.DurationMinutes
+			};
+
+			Resgrid.Model.Roster.ShiftTimes.Apply(stored, startMinuteOfDay, durationMinutes, department?.Use24HourTime ?? false);
+			await _shiftsRepository.SaveOrUpdateAsync(stored, cancellationToken, true);
+			await ApplyTimesToDaysAsync(stored, previous, applyToPastDays, cancellationToken);
+			await InvalidateRosterAsync(stored.DepartmentId);
+			return Resgrid.Model.Roster.ShiftTimeErrors.None;
+		}
+
+		/// <summary>Fills the start minute and duration columns from the StartTime/EndTime text when they are not set (or not valid).</summary>
+		private static void NormalizeTimes(Shift shift)
+		{
+			var (startMinute, duration) = Resgrid.Model.Roster.ShiftTimes.Resolve(shift);
+			shift.StartMinuteOfDay = startMinute;
+			shift.DurationMinutes = duration;
+		}
+
+		private async Task<Department> DepartmentOfAsync(Shift shift)
+		{
+			if (shift == null)
+				return null;
+
+			return shift.Department ?? await _departmentsService.GetDepartmentByIdAsync(shift.DepartmentId, false);
+		}
+
+		/// <summary>
+		/// After a time change: days that have not started take the new times; days that already started (by the times they had) keep them,
+		/// stamped so they stay put, unless <paramref name="applyToPastDays"/> (an admin's explicit, audited choice, SF-18).
+		/// </summary>
+		private async Task ApplyTimesToDaysAsync(Shift current, Shift previous, bool applyToPastDays, CancellationToken cancellationToken)
+		{
+			var department = await DepartmentOfAsync(current);
+			if (department == null)
+				return;
+
+			var nowUtc = DateTime.UtcNow;
+			foreach (var day in (await _shiftDaysRepository.GetAllShiftDaysByShiftIdAsync(current.ShiftId) ?? Enumerable.Empty<ShiftDay>()).Where(x => x != null))
+			{
+				var (oldStartUtc, oldEndUtc) = day.StartsOnUtc.HasValue && day.EndsOnUtc.HasValue && day.EndsOnUtc > day.StartsOnUtc
+					? (DateTime.SpecifyKind(day.StartsOnUtc.Value, DateTimeKind.Utc), DateTime.SpecifyKind(day.EndsOnUtc.Value, DateTimeKind.Utc))
+					: Resgrid.Model.Roster.ShiftTimes.ComputeUtcWindow(day.Day, previous, department);
+
+				var (startUtc, endUtc) = oldStartUtc <= nowUtc && !applyToPastDays
+					? (oldStartUtc, oldEndUtc)
+					: Resgrid.Model.Roster.ShiftTimes.ComputeUtcWindow(day.Day, current, department);
+
+				if (day.StartsOnUtc == startUtc && day.EndsOnUtc == endUtc)
+					continue;
+
+				day.StartsOnUtc = startUtc;
+				day.EndsOnUtc = endUtc;
+				day.Shift = null;
+				await _shiftDaysRepository.SaveOrUpdateAsync(day, cancellationToken, true);
+			}
+		}
+
+		private Task InvalidateRosterAsync(int departmentId) => _roster == null ? Task.CompletedTask : _roster.Value.InvalidateAsync(departmentId);
 
 		public async Task<Shift> UpdateShiftStartDayAsync(Shift shift, DateTime startDay, CancellationToken cancellationToken = default(CancellationToken))
 		{
@@ -228,6 +334,7 @@ namespace Resgrid.Services
 				await _audienceChanges.EnqueueManyAsync(dbShift.DepartmentId, (dbShift.Personnel ?? new List<ShiftPerson>()).Select(p => p.UserId).Concat(newPersonnel.Select(p => p.UserId)),
 					ContentAudienceChangeSources.Shift, cancellationToken);
 
+			await InvalidateRosterAsync(dbShift.DepartmentId);
 			return true;
 		}
 
@@ -240,6 +347,7 @@ namespace Resgrid.Services
 			// which is the normal state the first time days are added to a shift.
 			var existingDays = shift.Days ?? new List<ShiftDay>();
 			days = days ?? new List<ShiftDay>();
+			var department = await DepartmentOfAsync(shift);
 
 			// Adding Days
 			foreach (var day in days)
@@ -248,6 +356,9 @@ namespace Resgrid.Services
 				if (!existingDays.Any(x => x.Day.Day == day.Day.Day && x.Day.Month == day.Day.Month && x.Day.Year == day.Day.Year))
 				{
 					day.ShiftId = shift.ShiftId;
+					// SM1: a new day carries its instants from the shift's current times.
+					if (department != null && !day.StartsOnUtc.HasValue)
+						Resgrid.Model.Roster.ShiftTimes.Stamp(day, shift, department);
 					await _shiftDaysRepository.SaveOrUpdateAsync(day, cancellationToken);
 				}
 			}
@@ -284,6 +395,7 @@ namespace Resgrid.Services
 				await _shiftGroupsRepository.InsertAsync(group, cancellationToken);
 			}
 
+			await InvalidateRosterAsync(shift.DepartmentId);
 			return true;
 		}
 
@@ -327,6 +439,8 @@ namespace Resgrid.Services
 			// After the commit, outside the transaction (the projection is the search index's copy, not the shift).
 			if (deleted && _searchProjections != null)
 				await _searchProjections.Value.RemoveAsync(shift.DepartmentId, SearchEntityTypes.Shift, shift.ShiftId.ToString(), cancellationToken);
+			if (deleted)
+				await InvalidateRosterAsync(shift.DepartmentId);
 			return deleted;
 		}
 
@@ -516,7 +630,7 @@ namespace Resgrid.Services
 					day.Shift = shift;
 
 					if (day.Day.Date == localDate ||
-					    (day.Day.Date < localDate && ShiftTimeWindow.IsActive(localNow, day.Day, shift.StartTime, shift.EndTime, shift.Hours)))
+					    (day.Day.Date < localDate && ShiftTimeWindow.IsActive(localNow, day.Day, shift)))
 						shiftDays.Add(day);
 				}
 			}
@@ -616,12 +730,15 @@ namespace Resgrid.Services
 			// 0 is how callers say "no group"; storing it breaks the DepartmentGroups foreign key.
 			signup.DepartmentGroupId = departmentGroupId > 0 ? departmentGroupId : (int?)null;
 			signup.Denied = false;
+			signup.Kind = (int)ShiftSignupKinds.Signup;
 			signup.ApprovalPending = shift?.RequireApproval == true;
 
 			var saved = await _shiftSignupRepository.SaveOrUpdateAsync(signup, cancellationToken, true);
 
 			if (saved != null && saved.ApprovalPending && shift != null)
 				await PublishRosterChangeAsync(shift.DepartmentId, ShiftQueueTypes.SignupPendingApproval, shift.ShiftId, saved.ShiftSignupId, 0, userId);
+			else if (saved != null && shift != null)
+				await InvalidateRosterAsync(shift.DepartmentId);
 
 			return saved;
 		}
@@ -753,7 +870,11 @@ namespace Resgrid.Services
 			// put it up, would otherwise block the delete on a non-cascading foreign key.
 			await ReleaseTradeReferencesToSignupAsync(signup.ShiftSignupId, cancellationToken);
 
-			return await _shiftSignupRepository.DeleteAsync(signup, cancellationToken);
+			var deleted = await _shiftSignupRepository.DeleteAsync(signup, cancellationToken);
+			var shift = signup.Shift ?? (_roster != null ? await _shiftsRepository.GetByIdAsync(signup.ShiftId) : null);
+			if (shift != null)
+				await InvalidateRosterAsync(shift.DepartmentId);
+			return deleted;
 		}
 
 		public async Task<ShiftSignupTrade> SaveTradeAsync(ShiftSignupTrade trade, CancellationToken cancellationToken = default(CancellationToken))
@@ -866,23 +987,34 @@ namespace Resgrid.Services
 		{
 			var onShift = new List<OnShiftAssignment>();
 
-			// Built on the resolved roster, so denied and pending signups, single-day removals and completed trades
-			// are all applied. One entry per person per running shift.
-			foreach (var schedule in await GetActiveShiftDaySchedulesAsync(departmentId, utcNow))
+			// Built on the resolver's segments that count for dispatch, so denied and pending signups, single-day removals, completed trades,
+			// leave and removed members are all applied, and static crews count when the department chose it (D6, ShiftId 0). One entry per
+			// person per running shift (or static shift).
+			List<Resgrid.Model.Roster.RosterSegment> segments;
+			try
 			{
-				foreach (var entry in schedule.Roster.Where(x => x.IsOnDuty()))
-				{
-					if (onShift.Any(x => x.ShiftId == schedule.Shift.ShiftId && String.Equals(x.UserId, entry.UserId, StringComparison.OrdinalIgnoreCase)))
-						continue;
+				segments = await Roster.GetOnDutyAtAsync(departmentId, utcNow);
+			}
+			catch (Resgrid.Model.Roster.RosterUnavailableException ex)
+			{
+				Logging.LogException(ex, $"On shift for department {departmentId}: the roster could not be read.");
+				return null;
+			}
 
-					onShift.Add(new OnShiftAssignment
-					{
-						UserId = entry.UserId,
-						ShiftId = schedule.Shift.ShiftId,
-						ShiftName = schedule.Shift.Name,
-						DepartmentGroupId = entry.DepartmentGroupId
-					});
-				}
+			foreach (var segment in segments)
+			{
+				var shiftId = segment.ShiftId ?? 0;
+				if (onShift.Any(x => x.ShiftId == shiftId && String.Equals(x.ShiftName, segment.ShiftName, StringComparison.Ordinal) &&
+				                     String.Equals(x.UserId, segment.UserId, StringComparison.OrdinalIgnoreCase)))
+					continue;
+
+				onShift.Add(new OnShiftAssignment
+				{
+					UserId = segment.UserId,
+					ShiftId = shiftId,
+					ShiftName = segment.ShiftName,
+					DepartmentGroupId = segment.GroupId
+				});
 			}
 
 			return onShift;

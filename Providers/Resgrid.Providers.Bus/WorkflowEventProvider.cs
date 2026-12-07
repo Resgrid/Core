@@ -206,6 +206,12 @@ namespace Resgrid.Providers.Bus
 			_eventAggregator.AddListener<TimecardWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 			// Shifts SM4 trade ledger F7 trade_ledger_event (337): ids, hours and dates; never the trade note.
 			_eventAggregator.AddListener<ShiftTradeLedgerWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// Shifts SM3 rotations rotation_event (338-339): ids, the crew label, counts and dates only.
+			_eventAggregator.AddListener<RotationWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			_eventAggregator.AddListener<ShiftCoverageWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			_eventAggregator.AddListener<AvailabilityWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			_eventAggregator.AddListener<LaborRuleWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			_eventAggregator.AddListener<VacancyWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 
 			// Records (RMS) lifecycle triggers 100-107 arrive through the DomainEventOutbox dispatcher (post-commit in
 			// the producing process, or worker command 40's sweep), never straight from the Records transaction

@@ -127,7 +127,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Shift = new Shift();
 
 			await SetNewShiftScopeAsync(model, await GetScopeAsync());
-			ViewBag.ShiftAssignmentTypes = model.AssignmentType.ToSelectList();
+			if (model.SignupShiftsOnly)
+				model.AssignmentType = ShiftAssignmentTypes.Signup;
+			ViewBag.ShiftAssignmentTypes = AssignmentTypeChoices(model);
 			model.Dispatch = await BuildDispatchSectionAsync(null, null, true, null);
 			(model.ShowStaffingAutomation, model.StaffingAutomationCovered) = await GetStaffingAutomationChoiceAsync(0);
 
@@ -162,16 +164,35 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Shift.EndTime = form["Shift_EndTime"];
 			model.Shift.RequireApproval = model.RequireApproval;
 
+			// SM1 time model: a start minute and a length, validated on the server (SF-16).
+			var timeError = Resgrid.Model.Roster.ShiftTimes.TryNormalize(model.Shift.StartTime, model.Shift.EndTime, LengthMinutes(model.LengthHours),
+				out var newStartMinute, out var newDuration);
+			if (timeError != Resgrid.Model.Roster.ShiftTimeErrors.None)
+				ModelState.AddModelError("", ShiftTimeErrorText(timeError));
+			else
+				Resgrid.Model.Roster.ShiftTimes.Apply(model.Shift, newStartMinute, newDuration,
+					(await _departmentService.GetDepartmentByIdAsync(DepartmentId, false))?.Use24HourTime ?? false);
+
 			var scope = await GetScopeAsync();
 			await SetNewShiftScopeAsync(model, scope);
-			ViewBag.ShiftAssignmentTypes = model.AssignmentType.ToSelectList();
+			ViewBag.ShiftAssignmentTypes = AssignmentTypeChoices(model);
 
 			var groups = ReadShiftGroups(form, null);
 			var personnel = model.AssignmentType == ShiftAssignmentTypes.Assigned ? ReadPersonnel(form) : new List<ShiftPerson>();
 
+			if (scope.SignupShiftsOnly)
+			{
+				// D21 (SF-12): Create Shift set to "Everyone" lets a member create sign-up shifts, for any of the department's groups, and
+				// nothing else. They do not supervise the shift afterwards.
+				var departmentGroupIds = new HashSet<int>((model.Groups ?? new List<DepartmentGroup>()).Where(x => x != null).Select(x => x.DepartmentGroupId));
+				if (model.AssignmentType != ShiftAssignmentTypes.Signup)
+					ModelState.AddModelError("", _localizer["ShiftCreateSignupOnly"]);
+				else if (groups.Any(x => !departmentGroupIds.Contains(x.DepartmentGroupId)))
+					ModelState.AddModelError("", _localizer["ShiftGroupsOutsideScope"]);
+			}
 			// A group-scoped supervisor (a contracted provider) builds shifts for their own groups only, and needs at least
 			// one of them on the shift to be able to manage it afterwards.
-			if (!scope.AllGroups)
+			else if (!scope.AllGroups)
 			{
 				if (!groups.Any() || groups.Any(x => !scope.GroupIds.Contains(x.DepartmentGroupId)) ||
 				    personnel.Any(x => x.GroupId.HasValue && !scope.GroupIds.Contains(x.GroupId.Value)))
@@ -247,6 +268,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Shift = await _shiftsService.PopulateShiftData(shift, true, true, true, false, false);
 			model.AssignmentType = (ShiftAssignmentTypes)shift.AssignmentType;
 			model.RequireApproval = shift.RequireApproval == true;
+			model.LengthHours = LengthHoursForEditor(shift);
 			await SetEditShiftScopeAsync(model, scope);
 			model.Dispatch = await BuildDispatchSectionAsync(shift, null, shift.AssignmentType == (int)ShiftAssignmentTypes.Assigned, null);
 			(model.ShowStaffingAutomation, model.StaffingAutomationCovered) = await GetStaffingAutomationChoiceAsync(shift.ShiftId);
@@ -275,18 +297,41 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!scope.CanManageShift(shift))
 				return Unauthorized();
 
+			// SM1 time model: validated on the server (SF-16); a change goes through ChangeShiftTimesAsync, which keeps started days as they ran
+			// unless the editor chose otherwise (SF-18).
+			var (oldStartMinute, oldDuration) = Resgrid.Model.Roster.ShiftTimes.Resolve(shift);
+			var editTimeError = Resgrid.Model.Roster.ShiftTimes.TryNormalize(model.Shift.StartTime, model.Shift.EndTime, LengthMinutes(model.LengthHours),
+				out var startMinute, out var duration);
+			if (editTimeError != Resgrid.Model.Roster.ShiftTimeErrors.None)
+				ModelState.AddModelError("", ShiftTimeErrorText(editTimeError));
+
 			if (ModelState.IsValid)
 			{
 				shift.Name = model.Shift.Name;
 				shift.Code = model.Shift.Code;
 				shift.Color = model.Shift.Color;
-				shift.StartTime = model.Shift.StartTime;
-				shift.EndTime = model.Shift.EndTime;
 				shift.RequireApproval = model.RequireApproval;
 
 				// Only the shift row: days, groups, personnel and signups have their own screens, and a cascading save of
 				// this loaded instance would re-sync them.
 				await _shiftsService.UpdateShiftAsync(shift, cancellationToken);
+
+				if (startMinute != oldStartMinute || duration != oldDuration)
+				{
+					await _shiftsService.ChangeShiftTimesAsync(shift.ShiftId, startMinute, duration, model.ApplyTimesToPastDays, cancellationToken);
+					_eventAggregator.SendMessage<AuditEvent>(new AuditEvent
+					{
+						DepartmentId = DepartmentId,
+						UserId = UserId,
+						Type = AuditLogTypes.ShiftTimesChanged,
+						Before = Newtonsoft.Json.JsonConvert.SerializeObject(new { shift.ShiftId, StartMinuteOfDay = oldStartMinute, DurationMinutes = oldDuration }),
+						After = Newtonsoft.Json.JsonConvert.SerializeObject(new
+						{
+							shift.ShiftId, StartMinuteOfDay = startMinute, DurationMinutes = duration, model.ApplyTimesToPastDays
+						}),
+						Successful = true
+					});
+				}
 
 				// The assignment type comes from the database (the form never posts it). Only an Assigned shift has a
 				// standing roster, and only once the page has loaded it into the pickers: saving before they finished
@@ -567,7 +612,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Shift_View)]
 		public async Task<IActionResult> ViewShift(int shiftDayId)
 		{
-			var schedule = await _shiftsService.GetShiftDayScheduleAsync(shiftDayId);
+			ShiftDaySchedule schedule;
+			try
+			{
+				// SM1: the day with certification gaps and overlaps on its roster rows (warn only).
+				schedule = await _shiftsService.GetShiftDayScheduleWithChecksAsync(shiftDayId);
+			}
+			catch (Resgrid.Model.Roster.RosterUnavailableException)
+			{
+				// A failed read is an error, never an empty roster (SF-13).
+				SetMessage(_localizer["RosterUnavailable"], "danger");
+				return RedirectToAction("Index");
+			}
 
 			if (schedule?.Shift == null || schedule.Day == null)
 				return RedirectToAction("Index");
@@ -907,7 +963,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			foreach (var signup in pending.Signups)
 			{
 				var day = FindDay(signup.Shift, signup.ShiftDay);
-				var window = ShiftTimeWindow.GetWindow(signup.ShiftDay, signup.Shift.StartTime, signup.Shift.EndTime, signup.Shift.Hours);
+				var window = ShiftTimeWindow.GetWindow(signup.ShiftDay, signup.Shift);
 
 				model.Signups.Add(new PendingSignupRow
 				{
@@ -927,7 +983,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				var source = trade.SourceShiftSignup;
 				var day = FindDay(source.Shift, source.ShiftDay);
-				var window = ShiftTimeWindow.GetWindow(source.ShiftDay, source.Shift.StartTime, source.Shift.EndTime, source.Shift.Hours);
+				var window = ShiftTimeWindow.GetWindow(source.ShiftDay, source.Shift);
 				var takerId = !String.IsNullOrWhiteSpace(trade.UserId) ? trade.UserId : trade.TargetShiftSignup?.UserId;
 
 				model.Trades.Add(new PendingTradeRow
@@ -1071,7 +1127,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return null;
 
 			var day = FindDay(shift, source.ShiftDay);
-			var window = ShiftTimeWindow.GetWindow(source.ShiftDay, shift.StartTime, shift.EndTime, shift.Hours);
+			var window = ShiftTimeWindow.GetWindow(source.ShiftDay, shift);
 
 			if (lookups.Department != null && DateTime.UtcNow.TimeConverter(lookups.Department) >= window.End)
 				return null;
@@ -2366,7 +2422,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (IsTradeLocked(signup))
 					continue;
 
-				if (ShiftTimeWindow.GetWindow(signup.ShiftDay, signup.Shift.StartTime, signup.Shift.EndTime, signup.Shift.Hours).End <= localNow)
+				if (ShiftTimeWindow.GetWindow(signup.ShiftDay, signup.Shift).End <= localNow)
 					continue;
 
 				shiftDayJson.Add(new ShiftDayJson
@@ -2381,6 +2437,58 @@ namespace Resgrid.Web.Areas.User.Controllers
 		#endregion Async Calls
 
 		#region Helpers
+
+		/// <summary>Posted hours to minutes (blank stays blank; the time model validates the range).</summary>
+		private static int? LengthMinutes(decimal? hours) => hours.HasValue ? (int)Math.Round(hours.Value * 60m) : (int?)null;
+
+		/// <summary>
+		/// The editor's length box: filled only when the end time cannot say it (over 24 hours, or columns that disagree with the text), so
+		/// changing the end time of an ordinary shift is not overridden by a stale length.
+		/// </summary>
+		private static decimal? LengthHoursForEditor(Shift shift)
+		{
+			var (startMinute, duration) = Resgrid.Model.Roster.ShiftTimes.Resolve(shift);
+			var fromText = Resgrid.Model.Roster.ShiftTimes.FromText(shift.StartTime, shift.EndTime, null);
+			if (duration <= Resgrid.Model.Roster.ShiftTimes.MinutesPerDay && fromText == (startMinute, duration))
+				return null;
+
+			return Math.Round(duration / 60m, 2);
+		}
+
+		private string ShiftTimeErrorText(Resgrid.Model.Roster.ShiftTimeErrors error) => error switch
+		{
+			Resgrid.Model.Roster.ShiftTimeErrors.StartTimeInvalid => _localizer["ShiftTimeStartInvalid"].Value,
+			Resgrid.Model.Roster.ShiftTimeErrors.EndTimeInvalid => _localizer["ShiftTimeEndInvalid"].Value,
+			_ => _localizer["ShiftTimeLengthOutOfRange"].Value
+		};
+
+		/// <summary>An entry's SM1 roster checks as text (SF-21 certification gaps, SF-22 overlaps), in the viewer's language.</summary>
+		private List<string> RosterWarnings(ShiftDayRosterEntry entry, ShiftLookups lookups)
+		{
+			var warnings = new List<string>();
+
+			foreach (var gap in entry.CertificationWarnings ?? new List<Resgrid.Model.Roster.RosterCertificationWarning>())
+			{
+				var role = lookups.RoleNames.TryGetValue(gap.RoleId, out var roleName) ? roleName : _localizer["UnknownRole"].Value;
+				warnings.Add(String.Format(_localizer["RosterCertificationGapFormat"].Value, role, gap.Reason));
+			}
+
+			foreach (var conflict in entry.Conflicts ?? new List<Resgrid.Model.Roster.RosterConflict>())
+			{
+				var key = conflict.Kind switch
+				{
+					Resgrid.Model.Roster.RosterConflictKinds.Deployment => "RosterConflictDeploymentFormat",
+					Resgrid.Model.Roster.RosterConflictKinds.CalendarItem => "RosterConflictCalendarFormat",
+					Resgrid.Model.Roster.RosterConflictKinds.TrainingSession => "RosterConflictTrainingFormat",
+					_ => "RosterConflictShiftFormat"
+				};
+				var start = lookups.Department != null ? conflict.StartsOnUtc.TimeConverter(lookups.Department) : conflict.StartsOnUtc;
+				var end = lookups.Department != null ? conflict.EndsOnUtc.TimeConverter(lookups.Department) : conflict.EndsOnUtc;
+				warnings.Add(String.Format(_localizer[key].Value, conflict.Label ?? conflict.SubjectId, start.ToString("g"), end.ToString("g")));
+			}
+
+			return warnings;
+		}
 
 		private sealed class ShiftLookups
 		{
@@ -2522,6 +2630,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 					TradedFromName = entry.TradedFromUserId != null ? lookups.NameFor(entry.TradedFromUserId) : null,
 					ApprovalPending = entry.ApprovalPending,
 					OnLeave = entry.OnLeave,
+					IsHiddenMember = entry.IsHiddenMember && scope.CanSuperviseShift(shift),
+					Warnings = scope.CanSuperviseShift(shift) || SameUser(entry.UserId, UserId) ? RosterWarnings(entry, lookups) : new List<string>(),
 					ShiftSignupId = entry.ShiftSignupId,
 					IsYou = SameUser(entry.UserId, UserId),
 					CanManage = scope.CanManageShiftGroup(shift, entry.DepartmentGroupId),
@@ -2761,7 +2871,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var lookups = await GetLookupsAsync(includeScope: false);
 			var source = trade.SourceShiftSignup;
 			var shift = source.Shift;
-			var window = ShiftTimeWindow.GetWindow(source.ShiftDay, shift?.StartTime, shift?.EndTime, shift?.Hours);
+			var window = ShiftTimeWindow.GetWindow(source.ShiftDay, shift);
 
 			return new ProcessTradeView
 			{
@@ -3087,9 +3197,21 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId) ?? new List<DepartmentGroup>();
 
-			model.CanManageAllGroups = scope.AllGroups;
-			model.ManageableGroupIds = scope.AllGroups ? new List<int>() : scope.GroupIds.ToList();
-			model.Groups = scope.AllGroups ? groups : groups.Where(x => x != null && scope.GroupIds.Contains(x.DepartmentGroupId)).ToList();
+			// D21: a sign-up-only creator may put any of the department's groups on a sign-up shift.
+			model.SignupShiftsOnly = scope.SignupShiftsOnly;
+			model.CanManageAllGroups = scope.AllGroups || scope.SignupShiftsOnly;
+			model.ManageableGroupIds = model.CanManageAllGroups ? new List<int>() : scope.GroupIds.ToList();
+			model.Groups = model.CanManageAllGroups ? groups : groups.Where(x => x != null && scope.GroupIds.Contains(x.DepartmentGroupId)).ToList();
+		}
+
+		/// <summary>The assignment types the New Shift form offers: sign-up only for a sign-up-only creator (D21).</summary>
+		private static Microsoft.AspNetCore.Mvc.Rendering.SelectList AssignmentTypeChoices(NewShiftView model)
+		{
+			if (!model.SignupShiftsOnly)
+				return model.AssignmentType.ToSelectList();
+
+			var signup = ShiftAssignmentTypes.Signup.ToSelectList().Where(x => x.Text == ShiftAssignmentTypes.Signup.ToString()).ToList();
+			return new Microsoft.AspNetCore.Mvc.Rendering.SelectList(signup, "Value", "Text", signup.FirstOrDefault()?.Value);
 		}
 
 		private async Task SetEditShiftScopeAsync(EditShiftView model, ShiftManagementScope scope)

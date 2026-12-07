@@ -27,13 +27,23 @@ namespace Resgrid.Model
 		public bool? Processed { get; set; }
 
 		/// <summary>
+		/// The day's start instant (UTC) in the department's zone (shifts plan §4.2). Written when the day is added and recomputed for future
+		/// days when the shift's times change; a past day keeps its value, so editing a shift never rewrites history. NULL on rows saved before
+		/// SM1: <see cref="Resgrid.Model.Roster.ShiftTimes.UtcWindow(ShiftDay, Shift, Department)"/> then computes it from the shift.
+		/// </summary>
+		public DateTime? StartsOnUtc { get; set; }
+
+		/// <summary>The day's end instant (UTC); see <see cref="StartsOnUtc"/>.</summary>
+		public DateTime? EndsOnUtc { get; set; }
+
+		/// <summary>
 		/// Department-local wall-clock start of this day's shift (Day plus the shift's StartTime; midnight when the shift has
 		/// no start time). Needs <see cref="Shift"/> loaded.
 		/// </summary>
 		[NotMapped]
 		public DateTime Start
 		{
-			get { return ShiftTimeWindow.GetWindow(Day, Shift?.StartTime, Shift?.EndTime, Shift?.Hours).Start; }
+			get { return LocalWindow().Start; }
 		}
 
 		/// <summary>
@@ -43,7 +53,20 @@ namespace Resgrid.Model
 		[NotMapped]
 		public DateTime End
 		{
-			get { return ShiftTimeWindow.GetWindow(Day, Shift?.StartTime, Shift?.EndTime, Shift?.Hours).End; }
+			get { return LocalWindow().End; }
+		}
+
+		/// <summary>
+		/// The local window: the stored instants converted with the department's zone when the day has them and the shift's department is
+		/// loaded (a frozen past day keeps the times it ran with), else computed from the shift's current times.
+		/// </summary>
+		private (DateTime Start, DateTime End) LocalWindow()
+		{
+			if (StartsOnUtc.HasValue && EndsOnUtc.HasValue && EndsOnUtc.Value > StartsOnUtc.Value && Shift?.Department != null)
+				return (DateTime.SpecifyKind(StartsOnUtc.Value, DateTimeKind.Utc).TimeConverter(Shift.Department),
+					DateTime.SpecifyKind(EndsOnUtc.Value, DateTimeKind.Utc).TimeConverter(Shift.Department));
+
+			return ShiftTimeWindow.GetWindow(Day, Shift);
 		}
 
 		[NotMapped]

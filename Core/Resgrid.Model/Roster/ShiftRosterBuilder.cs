@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Resgrid.Model;
 
-namespace Resgrid.Services
+namespace Resgrid.Model
 {
 	/// <summary>
 	/// Works out who is on a shift day from data that is already loaded, with no I/O, so every caller (day views,
@@ -39,13 +38,16 @@ namespace Resgrid.Services
 
 			var replacements = GetTradeReplacements(trades);
 
-			// People on the standing roster who are off for this day.
+			// People whose slot on this day was traded away: off the standing roster for the day.
 			var standingExclusions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			// D20 (SF-05): standing slots a supervisor removed for this day, in the removal's group only. A denied request is not a
+			// removal and affects only that request.
+			var removedSlots = new HashSet<(string UserId, int? GroupId)>();
 			// Group slots already filled, on duty, by the person's own signup for the day.
 			var onDutySignupSlots = new HashSet<(string UserId, int? GroupId)>();
 
-			foreach (var signup in daySignups.Where(x => x.Denied))
-				standingExclusions.Add(signup.UserId);
+			foreach (var signup in daySignups.Where(x => x.Denied && x.IsRemoval()))
+				removedSlots.Add(SlotKey(signup.UserId, signup.DepartmentGroupId));
 
 			var standingRoster = new HashSet<string>((shift.Personnel ?? Enumerable.Empty<ShiftPerson>())
 				.Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId)).Select(x => x.UserId), StringComparer.OrdinalIgnoreCase);
@@ -87,7 +89,8 @@ namespace Resgrid.Services
 			{
 				foreach (var person in shift.Personnel.Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId)))
 				{
-					if (standingExclusions.Contains(person.UserId) || onDutySignupSlots.Contains(SlotKey(person.UserId, person.GroupId)))
+					if (standingExclusions.Contains(person.UserId) || removedSlots.Contains(SlotKey(person.UserId, person.GroupId)) ||
+					    onDutySignupSlots.Contains(SlotKey(person.UserId, person.GroupId)))
 						continue;
 
 					AddEntry(entries, new ShiftDayRosterEntry

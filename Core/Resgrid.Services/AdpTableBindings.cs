@@ -601,6 +601,11 @@ namespace Resgrid.Services
 			bindings.AddRange(Resgrid.Model.TimeOffProtectedFields.All().GroupBy(f => f.Table).Select(table =>
 				AdpTableBinding.Direct(table.Key, Resgrid.Model.TimeOffProtectedFields.KeyColumn(table.Key), true, "DepartmentId",
 					table.Select(f => Text(table.Key, f.Column)).ToArray()) with { ProtectedMarkerColumn = "IsProtected" }));
+			// Shifts SM4 labor rules (ADP catalog 43, M0450): an override's reason, keyed by the int identity id. Rule, member, subject and
+			// measure stay plaintext.
+			bindings.AddRange(Resgrid.Model.LaborRuleProtectedFields.All().GroupBy(f => f.Table).Select(table =>
+				AdpTableBinding.Direct(table.Key, Resgrid.Model.LaborRuleProtectedFields.KeyColumn(table.Key), true, "DepartmentId",
+					table.Select(f => Text(table.Key, f.Column)).ToArray()) with { ProtectedMarkerColumn = "IsProtected" }));
 			// Protocols + Training/LMS under ADP (catalog 39, round 8). A call's case content derives its department through the call (like
 			// CallReferences); the signature tables are scoped through their request, and only requests on a Records-owned subject
 			// (RecordsInspection, CustodyTransfer) are swept: a customer's, vendor's or outside evaluator's name is never encrypted.

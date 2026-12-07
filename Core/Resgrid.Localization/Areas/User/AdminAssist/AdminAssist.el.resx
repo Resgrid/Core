@@ -11042,4 +11042,292 @@
     <value>Ενεργοποιήστε τον Χρόνο και αμοιβές στο Workforce Pro, ανοίξτε Χρόνος και αμοιβές, Ρυθμίσεις και επιλέξτε ένα πρότυπο γρήγορης εκκίνησης για να δημιουργήσετε κωδικούς αμοιβής, ένα ημερολόγιο μισθοδοσίας και ένα σύνολο κανόνων. Ορίστε το σύνολο κανόνων και την αμοιβή κάθε μέλους στην καρτέλα Μέλη, δημιουργήστε τα δελτία χρόνου της περιόδου στον Πίνακα και προσθέστε ένα προφίλ εξαγωγής που ταιριάζει με τη μορφή εισαγωγής του παρόχου μισθοδοσίας σας.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
+    <value>Ρυθμίσεις προγράμματος βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftRosterPolicy" xml:space="preserve">
+    <value>Ορίζει ποιος μετρά ως σε υπηρεσία και τι ελέγχουν οι προβολές ημερών βάρδιας: αν τα πληρώματα σταθερών βαρδιών (μονάδων) μετρούν ως σε υπηρεσία, πώς εμφανίζονται τα κενά πιστοποιήσεων για τους ρόλους των μελών και αν σημειώνονται επικαλυπτόμενες αναθέσεις. Ισχύει για κάθε βάρδια του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Ρυθμίσεις προγράμματος βαρδιών / Μέτρηση σταθερών πληρωμάτων ως σε υπηρεσία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Ενεργό (προεπιλογή): τα μέλη μιας σταθερής βάρδιας μονάδας μετρούν ως σε υπηρεσία για την κινητοποίηση βάσει βάρδιας, την πλησιέστερη μονάδα και τις λίστες υπηρεσίας. Ανενεργό: τα σταθερά πληρώματα εμφανίζονται μόνο στις δικές τους σελίδες. Η αυτόματη διαθεσιμότητα από βάρδιες ακολουθεί τις ημέρες βάρδιας σε κάθε περίπτωση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Ρυθμίσεις προγράμματος βαρδιών / Έλεγχοι πιστοποιήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Η Προειδοποίηση (προεπιλογή) επισημαίνει μέλος σε ημέρα βάρδιας που δεν έχει ή έχει λήξει πιστοποίηση απαιτούμενη για ρόλο που καλύπτει. Η Απενεργοποίηση παραλείπει τον έλεγχο. Ο Αποκλεισμός κρατά επίσης αυτό το μέλος εκτός κάθε θέσης βάρδιας που θα κάλυπτε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Ρυθμίσεις προγράμματος βαρδιών / Χωρίς έλεγχο επικαλυπτόμενων αναθέσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Ανενεργό (προεπιλογή): οι προβολές ημερών βάρδιας προειδοποιούν όταν ένα μέλος βρίσκεται ταυτόχρονα σε άλλη βάρδια, σε σταθερό πλήρωμα, σε αποστολή, σε στοιχείο ημερολογίου ή σε μάθημα. Ενεργό: χωρίς προειδοποιήσεις επικάλυψης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-roster-settings" xml:space="preserve">
+    <value>Ρυθμίσεις προγράμματος βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-roster-settings" xml:space="preserve">
+    <value>Ένα πρόγραμμα αποφασίζει ποιος είναι σε υπηρεσία για την κινητοποίηση, την πλησιέστερη μονάδα, τις λίστες υπηρεσίας και την αυτόματη διαθεσιμότητα: ημέρες βάρδιας με εφαρμοσμένες άδειες, αφαιρέσεις μελών και ανταλλαγές. Τα σταθερά πληρώματα μετρούν επίσης για την κινητοποίηση, εκτός αν το τμήμα το απενεργοποιήσει. Οι ώρες βάρδιας είναι έναρξη και διάρκεια, οπότε οι βάρδιες 24, 48 και 72 ωρών και οι αλλαγές ώρας υπολογίζονται σωστά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-roster-settings" xml:space="preserve">
+    <value>Ανοίξτε Βάρδιες και μετά Ρυθμίσεις προγράμματος βαρδιών (διαχειριστές τμήματος). Επιλέξτε αν τα σταθερά πληρώματα μετρούν ως σε υπηρεσία, πώς εμφανίζονται τα κενά πιστοποιήσεων και αν σημειώνονται επικαλυπτόμενες αναθέσεις. Οι σελίδες ημερών βάρδιας δείχνουν στη συνέχεια τις προειδοποιήσεις στους επόπτες και στο μέλος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-certification-gaps" xml:space="preserve">
+    <value>Μέλη σε επερχόμενες ημέρες βάρδιας δεν έχουν απαιτούμενη πιστοποίηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-certification-gaps" xml:space="preserve">
+    <value>Τις επόμενες επτά ημέρες, μέλη βρίσκονται σε ημέρες βάρδιας σε ρόλους των οποίων την απαιτούμενη πιστοποίηση δεν έχουν ή τους έληξε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-certification-gaps" xml:space="preserve">
+    <value>Ανοίξτε τις σημειωμένες ημέρες βάρδιας στο ημερολόγιο βαρδιών και αντικαταστήστε το μέλος ή ενημερώστε την πιστοποίησή του.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-roster-conflicts" xml:space="preserve">
+    <value>Μέλη σε επερχόμενες ημέρες βάρδιας έχουν επικαλυπτόμενες αναθέσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-roster-conflicts" xml:space="preserve">
+    <value>Τις επόμενες επτά ημέρες, μέλη βρίσκονται σε ημέρες βάρδιας που επικαλύπτονται με άλλη βάρδια, σταθερό πλήρωμα, αποστολή, στοιχείο ημερολογίου ή μάθημα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-roster-conflicts" xml:space="preserve">
+    <value>Ανοίξτε τις σημειωμένες ημέρες βάρδιας στο ημερολόγιο βαρδιών και επιλύστε κάθε επικάλυψη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-rotations" xml:space="preserve">
+    <value>Εναλλαγές και θέσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
+    <value>Δημιουργεί ημέρες βάρδιας από ένα μοτίβο εναλλαγής (24/48, ημέρες Kelly, Pitman, DuPont και άλλα) ώστε κάθε βάρδια να ακολουθεί μία ομάδα χωρίς χειροκίνητη καταχώριση ημερών, δίνει στα μέλη ημέρα ανάπαυσης κάθε Ν-οστή βάρδια και τοποθετεί το προσωπικό υπηρεσίας στις θέσεις κάθε ημέρας βάρδιας, με αναπλήρωση σύμφωνα με την ιεραρχία ρόλων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-rotations" xml:space="preserve">
+    <value>Ανοίξτε Βάρδιες και μετά Εναλλαγές. Ξεκινήστε ένα μοτίβο από πρότυπο, ανοίξτε την εναλλαγή κάθε βάρδιας, επιλέξτε ομάδα και ημερομηνία αναφοράς, κάντε προεπισκόπηση και εφαρμόστε. Προσθέστε κανόνες ανάπαυσης και θέσεις στη βάρδια και ορίστε στην Κάλυψη ρόλων ποιος ρόλος μπορεί να καλύψει άλλον.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
+    <value>Ένα μοτίβο εναλλαγής σε χρήση αφήνει ημέρες χωρίς ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-pattern-gaps" xml:space="preserve">
+    <value>Ένα μοτίβο που ακολουθούν βάρδιες έχει ημέρες κύκλου όπου δεν εργάζεται καμία ομάδα, οπότε κανείς δεν είναι προγραμματισμένος εκείνες τις ημέρες. Αυτό είναι αναμενόμενο για μοτίβο εργάσιμων ημερών, όχι για 24ωρη κάλυψη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-pattern-gaps" xml:space="preserve">
+    <value>Ανοίξτε Βάρδιες και μετά Εναλλαγές, ελέγξτε το πλέγμα ενός κύκλου του μοτίβου και δώστε ομάδα σε κάθε επισημασμένη ημέρα αν η υπηρεσία καλύπτει κάθε ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-generation-behind" xml:space="preserve">
+    <value>Οι ημέρες εναλλαγής δεν δημιουργούνται εκ των προτέρων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-generation-behind" xml:space="preserve">
+    <value>Μια βάρδια με εναλλαγή έχει λιγότερες από 30 ημέρες δημιουργημένες εκ των προτέρων. Οι ημέρες της κανονικά επεκτείνονται κάθε νύχτα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-generation-behind" xml:space="preserve">
+    <value>Ανοίξτε την εναλλαγή της βάρδιας και εφαρμόστε την ξανά· αν καθυστερήσει πάλι, ζητήστε από τον διαχειριστή να ελέγξει τη νυχτερινή εργασία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageRotations" xml:space="preserve">
+    <value>Διαχείριση εναλλαγών και θέσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageRotations" xml:space="preserve">
+    <value>Ποιος μπορεί να δημιουργεί μοτίβα εναλλαγής, να εφαρμόζει την εναλλαγή μιας βάρδιας, να καταγράφει εξαιρέσεις ημερών και ημέρες ανάπαυσης, να ορίζει θέσεις βάρδιας και κάλυψη ρόλων. Τα μέλη βλέπουν πάντα τις ομάδες και τις θέσεις της ημέρας. Χωρίς ρύθμιση, μόνο οι διαχειριστές της υπηρεσίας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageLaborRules" xml:space="preserve">
+    <value>Διαχείριση κανόνων χρόνου εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.OverrideLaborRules" xml:space="preserve">
+    <value>Παράκαμψη κανόνων χρόνου εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageVacancies" xml:space="preserve">
+    <value>Διαχείριση κενών θέσεων και κλήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.StartRecall" xml:space="preserve">
+    <value>Έναρξη ανάκλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageLaborRules" xml:space="preserve">
+    <value>Ποιος μπορεί να προσθέτει, να αλλάζει, να ενεργοποιεί και να αποσύρει σύνολα κανόνων εργασίας και ανάπαυσης και να καταγράφει εξαιρέσεις μελών από το όριο χρόνου εργασίας. Χωρίς ρύθμιση, μόνο οι διαχειριστές του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.OverrideLaborRules" xml:space="preserve">
+    <value>Ποιος μπορεί να προχωρήσει σε εγγραφή, ανάθεση, ανταλλαγή ή κάλυψη που απορρίπτει ένας κανόνας αποκλεισμού, με αιτιολογία που καταγράφεται. Οι κανόνες που απαιτούν μόνο αιτιολογία δεν το χρειάζονται. Χωρίς ρύθμιση, μόνο οι διαχειριστές του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageVacancies" xml:space="preserve">
+    <value>Ποιος μπορεί να ανοίγει, να ακυρώνει και να καλύπτει κενές θέσεις, να ξεκινά και να σταματά κλήσεις και να αλλάζει τον τρόπο αποστολής τους. Με κλείδωμα ομάδας, μόνο κενές θέσεις της δικής του ομάδας. Χωρίς ρύθμιση, διαχειριστές τμήματος και διαχειριστές ομάδας για τη δική τους ομάδα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.StartRecall" xml:space="preserve">
+    <value>Ποιος μπορεί να ξεκινά και να κλείνει έκτακτη ανάκληση ή δημοσκόπηση διαθεσιμότητας για αποστολή. Οι ανακλήσεις φτάνουν στα μέλη εκτός υπηρεσίας με κρίσιμο push, και με SMS ή φωνητική κλήση όταν επιτρέπεται. Χωρίς ρύθμιση, μόνο οι διαχειριστές του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Αποστολή κλήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Πώς οι κλήσεις φτάνουν στα μέλη: κανάλια, κύματα, πόσο μένει ανοιχτή μια προσφορά, ώρες ησυχίας, όρια SMS και φωνητικών κλήσεων και ποιες κενές θέσεις ανοίγουν αυτόματα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Προεπιλεγμένα κανάλια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Κανάλια με τα οποία ξεκινά μια νέα κλήση. Το push στέλνεται πάντα· SMS και φωνή μόνο όταν επιτρέπονται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Να επιτρέπονται SMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Επιτρέπει στις κλήσεις να στέλνουν SMS σε μέλη με επαληθευμένο κινητό. Τα SMS μετρώνται και χρεώνονται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Να επιτρέπονται φωνητικές κλήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Επιτρέπει στις κλήσεις να τηλεφωνούν στα μέλη, που απαντούν πατώντας ένα πλήκτρο. Οι φωνητικές κλήσεις μετρώνται και χρεώνονται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>Μέλη ανά κύμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>Σε πόσα κατάλληλα μέλη προσφέρει τη θέση κάθε κύμα. 0 την προσφέρει σε όλα τα κατάλληλα μέλη μαζί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Λεπτά μεταξύ κυμάτων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Πόσο αναμονή πριν σταλεί το επόμενο κύμα όσο η θέση παραμένει ανοιχτή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Η προσφορά ανοιχτή για (λεπτά)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Πόσο χρόνο έχει ένα μέλος να απαντήσει σε μια προσφορά πριν σημειωθεί ως αναπάντητη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Ώρες ησυχίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Ενεργό: SMS και φωνή για κλήσεις και δημοσκοπήσεις αποστολής περιμένουν το τέλος των ωρών ησυχίας. Το push στέλνεται κανονικά. Οι έκτακτες ανακλήσεις τις αγνοούν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Έναρξη ωρών ησυχίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Τοπική ώρα του τμήματος όπου αρχίζουν οι ώρες ησυχίας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Λήξη ωρών ησυχίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Τοπική ώρα του τμήματος όπου λήγουν οι ώρες ησυχίας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>SMS ανά κλήση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>Μέγιστος αριθμός SMS ανά κλήση. 0: χωρίς όριο ανά κλήση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Φωνητικές κλήσεις ανά κλήση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Μέγιστος αριθμός φωνητικών κλήσεων ανά κλήση. 0: χωρίς όριο ανά κλήση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>SMS ανά μήνα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>Μέγιστος αριθμός SMS που μπορούν να στείλουν μαζί οι κλήσεις και οι ανακλήσεις σε έναν μήνα. 0: χωρίς μηνιαίο όριο. Οι έκτακτες ανακλήσεις μετρώνται αλλά δεν σταματούν ποτέ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Φωνητικές κλήσεις ανά μήνα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Μέγιστος αριθμός φωνητικών κλήσεων που μπορούν να κάνουν μαζί οι κλήσεις και οι ανακλήσεις σε έναν μήνα. 0: χωρίς μηνιαίο όριο. Οι έκτακτες ανακλήσεις μετρώνται αλλά δεν σταματούν ποτέ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Άνοιγμα κενών θέσεων από εγκεκριμένες άδειες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Ανοίγει κενή θέση όταν εγκρίνεται άδεια για μέλος της βάρδιας και την ακυρώνει αν ακυρωθεί η άδεια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Άνοιγμα κενών θέσεων από κενά κάλυψης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Ανοίγει κενή θέση για κάθε νέο έλλειμμα που βρίσκει η ωριαία πρόβλεψη κάλυψης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Αναπλήρωση μελών σε αποστολή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Αφαιρεί τα μέλη σε αποστολή από τις βάρδιες της βάσης τους για όσο διαρκεί και ανοίγει τις θέσεις τους ως κενές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Ειδοποίηση μη κάλυψης (ώρες πριν την έναρξη)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Μια κενή θέση ακόμη ανοιχτή τόσες ώρες πριν την έναρξη ενεργοποιεί το «Κενή θέση δεν καλύφθηκε» και ειδοποιεί τους προγραμματιστές. 0: στην έναρξη.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

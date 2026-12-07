@@ -102,6 +102,18 @@ namespace Resgrid.Tests.Web
 			navbar.Should().NotContain("style=\"height: 50px;\"", "a fixed-height bar pushed its wrapped links over the page heading");
 		}
 
+		[Test]
+		public void The_help_menu_items_are_text_only()
+		{
+			var navbar = File.ReadAllText(RepositoryFile("Web/Resgrid.Web/Areas/User/Views/Shared/_TopNavbar.cshtml"));
+
+			// The toggle keeps its question-mark icon for narrow screens; the items under it do not carry icons.
+			var menu = Regex.Match(navbar, @"id=""menu-help"".*?<ul class=""dropdown-menu"">(?<items>.*?)</ul>", RegexOptions.Singleline);
+
+			menu.Success.Should().BeTrue();
+			menu.Groups["items"].Value.Should().NotMatchRegex(@"<i\s+class=""(fa|glyphicon)\b", "Help menu items are text only");
+		}
+
 		private static IEnumerable<string> Views()
 		{
 			var web = RepositoryFile("Web/Resgrid.Web");

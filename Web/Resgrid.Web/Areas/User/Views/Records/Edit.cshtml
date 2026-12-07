@@ -361,20 +361,19 @@
         @if (holdsGrant)
         {
             @* EditRevealed/NewRevealed (or a save that came back with errors) rendered the sealed columns in plain text. When the grant
-               expires or is concealed the form leaves the DOM first, so record-authoring's "leave page?" prompt cannot hold the values on
-               screen (the form is detached, not emptied, so a pending autosave never posts a blank draft), and the page is replaced by
-               the withheld GET. The expiry warning before the window closes is the chance to re-verify and keep typing. *@
+               expires or is concealed the form leaves the DOM: it is detached and held in the reveal module's memory only (not emptied, so
+               a pending autosave never posts a blank draft). Unsaved input - a new record has no server copy at all - stays on the page
+               behind a re-verify prompt and comes back as typed with the next grant, while record-authoring's "leave page?" prompt still
+               guards it; a draft with nothing unsaved is replaced by the withheld GET. *@
             <script type="text/javascript">
                 window.resgridAdpPageConcealed = function () {
-                    var form = document.getElementById('record-edit-form');
-                    if (form) form.remove();
-                    window.location.replace(@Html.ScriptJson(Model.IsNew ? Url.Action("New", "Records", new { area = "User", definitionKey = Model.DefinitionKey, callId = Model.CallId }) : Url.Action("Edit", "Records", new { area = "User", id = Model.RecordId })));
+                    resgridAdpReveal.concealServerContent({ hold: document.getElementById('record-edit-form'), withheldUrl: @Html.ScriptJson(Model.IsNew ? Url.Action("New", "Records", new { area = "User", definitionKey = Model.DefinitionKey, callId = Model.CallId }) : Url.Action("Edit", "Records", new { area = "User", id = Model.RecordId })) });
                 };
             </script>
         }
         @* Always under enforcement: the edit form is bound, so a save without a live grant runs the step-up in
            place and continues with the same submit, and the expiry warning offers a renewal before the window
-           closes. *@
+           closes. Nothing typed is lost either way. *@
         <partial name="_AdpRevealScripts" model="adpReveal" />
     }
 }

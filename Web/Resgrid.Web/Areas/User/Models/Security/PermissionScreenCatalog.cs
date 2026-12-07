@@ -161,6 +161,15 @@ namespace Resgrid.Web.Areas.User.Models.Security
 			// Shifts trade ledger (146 Manage trade ledger, SM4, free tier): offered 0, 1, 2, 4 with the group lock; no row means department
 			// and group admins, locked to group.
 			ShiftTradePermissionCatalog.All,
+			// Shifts rotations and positions (147 Manage rotations, SM3, free tier): offered 0, 1, 2, 4 with the group lock; no row means
+			// department admins.
+			RotationPermissionCatalog.All,
+			// Shifts labor rules (148 Manage labor rules, 149 Override labor rules with the group lock; SM4, free tier): offered 0, 1, 2, 4; no
+			// row means department admins.
+			LaborRulePermissionCatalog.All,
+			// Shifts open shifts and recall (150 Manage vacancies with the group lock, no row department and group admins locked to group;
+			// 151 Start recall, no row department admins; SM5, free tier): Everyone is never offered.
+			VacancyPermissionCatalog.All,
 			// Workforce Pro (139 Manage tasks, SM10): offered 0, 1, 2, 4 with the group lock; no row means department and group admins.
 			WorkforceProPermissionCatalog.All,
 			// Workforce Pro time and pay (143 Manage pay setup, 144 Approve timecards with the group lock, 145 Export payroll; SM7).

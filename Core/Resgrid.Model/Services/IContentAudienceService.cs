@@ -71,6 +71,27 @@ namespace Resgrid.Model.Services
 
 		/// <summary>Removes the period of a time-off request that was cancelled, withdrawn or reversed. True when one was removed.</summary>
 		Task<bool> RemoveTimeOffAsync(int departmentId, int timeOffRequestId, string actingUserId, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Writes the off-duty period of a relief (Kelly) day (SM3): off duty, never pausing training, no kind or note. Not audited one by one
+		/// (the relief ledger and the rule change are). Null when the member is not a current member of the department.
+		/// </summary>
+		Task<MemberLeavePeriod> SaveReliefAsync(int departmentId, string userId, DateTime startsOnUtc, DateTime endsOnUtc, string actingUserId,
+			CancellationToken cancellationToken = default);
+
+		/// <summary>Removes a relief day's period. False when it is not a relief period of the department.</summary>
+		Task<bool> RemoveReliefAsync(int departmentId, int memberLeavePeriodId, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Writes or moves the off-duty period of a deployment hold (SM5, VS45): off duty, never pausing training, no kind or note. Updates the
+		/// hold's period when <paramref name="memberLeavePeriodId"/> names a Deployment period of the department, else writes a new one. Not
+		/// audited one by one (the hold is the record). Null when the member is not a current member of the department.
+		/// </summary>
+		Task<MemberLeavePeriod> SyncDeploymentAsync(int departmentId, int? memberLeavePeriodId, string userId, DateTime startsOnUtc, DateTime endsOnUtc,
+			string actingUserId, CancellationToken cancellationToken = default);
+
+		/// <summary>Removes a deployment hold's period. False when it is not a deployment period of the department.</summary>
+		Task<bool> RemoveDeploymentAsync(int departmentId, int memberLeavePeriodId, CancellationToken cancellationToken = default);
 	}
 
 	/// <summary>The member's My Training page (web and v4): assignments by state, the catalog and certifications due.</summary>

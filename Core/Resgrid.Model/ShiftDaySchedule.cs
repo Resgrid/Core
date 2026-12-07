@@ -28,6 +28,18 @@ namespace Resgrid.Model
 		/// <summary>Department-local now falls inside the day's start/end window.</summary>
 		public bool IsActive { get; set; }
 
+		/// <summary>The day's start instant in UTC (stored for frozen days, else computed in the department's zone; SM1 time model).</summary>
+		public System.DateTime StartsOnUtc { get; set; }
+
+		/// <summary>The day's end instant in UTC.</summary>
+		public System.DateTime EndsOnUtc { get; set; }
+
+		/// <summary>
+		/// Off-duty leave could not be read when the schedule was built: nobody on <see cref="Roster"/> is marked OnLeave, so someone on leave
+		/// may show as on duty. Callers that act on who is on duty can warn or fall back.
+		/// </summary>
+		public bool LeaveUnavailable { get; set; }
+
 		public bool IsFilled()
 		{
 			return Needs == null || Needs.Values.All(x => x.Values.All(v => v <= 0));

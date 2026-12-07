@@ -4,7 +4,12 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> localizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> desk
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.ShiftStaffingAutomation> automation
+@inject Resgrid.Model.Services.IShiftRotationService rotationService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> rotationsLocalizer
 @{
+	// Shifts SM3: a shift's rotation and positions, for Manage Rotations holders (the rotation page re-checks the shift's groups).
+	var rotationAccess = await rotationService.GetAccessAsync(ClaimsAuthorizationHelper.GetDepartmentId(), ClaimsAuthorizationHelper.GetUserId());
+	var showRotationButtons = rotationAccess != null && rotationAccess.Enabled && (rotationAccess.IsDepartmentAdmin || rotationAccess.CanManage);
 	var moduleTitle = await departmentTerms.NameAsync(DepartmentTerms.Shifts, localizer["ShiftsHeader"]);
 	ViewBag.Title = "Resgrid | " + moduleTitle;
 	Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
@@ -64,6 +69,8 @@
 				@if (Model.ShowStaffingAutomation)
 				{
 					<a id="staffingAutomationButton" class="btn btn-white top-button" title="@automation["PageTitle"]" asp-controller="ShiftStaffingAutomation" asp-action="Index" asp-route-area="User">@automation["PageTitle"]</a>
+					@* Roster settings (SM1): department admins, the same rule as staffing automation. *@
+					<a id="rosterSettingsButton" class="btn btn-white top-button" title="@localizer["RosterSettingsTitle"]" asp-controller="ShiftRosterSettings" asp-action="Index" asp-route-area="User">@localizer["RosterSettingsTitle"]</a>
 				}
 				@* Time off (SM4): only while the Shifts.TimeOff flag is on. *@
 				@await Component.InvokeAsync("ShiftTimeOffButton")
@@ -171,6 +178,10 @@
 													<a asp-controller="Shifts" asp-action="EditShiftDetails" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-primary'>@localizer["EditDetailsButton"]</a>
 													<a asp-controller="Shifts" asp-action="EditShiftDays" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-success'>@localizer["EditCalendarButton"]</a>
 													<a asp-controller="Shifts" asp-action="EditShiftGroups" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-info'>@localizer["EditGroupsButton"]</a>
+												}
+												@if (showRotationButtons)
+												{
+													<a asp-controller="ShiftRotations" asp-action="Shift" asp-route-area="User" asp-route-id="@g.ShiftId" class='btn btn-xs btn-default'>@rotationsLocalizer["ShiftRotationButton"]</a>
 												}
 												@if (Model.CanDeleteShifts)
 												{

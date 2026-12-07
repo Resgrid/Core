@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ShiftDefault" xml:space="preserve">
+    <value>Ανοιχτή βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushOfferTitle" xml:space="preserve">
+    <value>Προσφορά ανοιχτής βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushOfferBody" xml:space="preserve">
+    <value>{0}. Ανοιχτή έως {1}. Πατήστε για να την αναλάβετε ή να την αρνηθείτε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushRecallTitle" xml:space="preserve">
+    <value>Έκτακτη ανάκληση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushRecallBody" xml:space="preserve">
+    <value>{0} Πατήστε για να δηλώσετε αν έρχεστε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushPollTitle" xml:space="preserve">
+    <value>Διαθεσιμότητα για αποστολή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushPollBody" xml:space="preserve">
+    <value>{0} Πατήστε για να δηλώσετε αν μπορείτε να πάτε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushWonTitle" xml:space="preserve">
+    <value>Η βάρδια επιβεβαιώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushWonBody" xml:space="preserve">
+    <value>Η βάρδια {0} είναι δική σας. Ευχαριστούμε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushTakenTitle" xml:space="preserve">
+    <value>Η βάρδια καλύφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PushTakenBody" xml:space="preserve">
+    <value>Τη βάρδια {0} την ανέλαβε κάποιος άλλος. Ευχαριστούμε για την απάντηση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTo" xml:space="preserve">
+    <value>Παρουσιαστείτε στο {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallDefault" xml:space="preserve">
+    <value>Η υπηρεσία σας σας χρειάζεται τώρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollDefault" xml:space="preserve">
+    <value>Μια αποστολή χρειάζεται μέλη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsOffer" xml:space="preserve">
+    <value>Resgrid: ανοιχτή βάρδια {0}. Απαντήστε ΝΑΙ για να την αναλάβετε, ΟΧΙ για να την αρνηθείτε. Ανοιχτή έως {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsRecall" xml:space="preserve">
+    <value>Resgrid ΑΝΑΚΛΗΣΗ: {0} Απαντήστε ΝΑΙ (και λεπτά) αν έρχεστε, ΟΧΙ αν όχι.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsPoll" xml:space="preserve">
+    <value>Resgrid αποστολή: {0} Απαντήστε ΝΑΙ αν μπορείτε να πάτε, ΟΧΙ αν όχι.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsWon" xml:space="preserve">
+    <value>Resgrid: η βάρδια {0} είναι δική σας. Ευχαριστούμε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsTaken" xml:space="preserve">
+    <value>Resgrid: τη βάρδια {0} την ανέλαβε κάποιος άλλος. Ευχαριστούμε για την απάντηση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceOfferIntro" xml:space="preserve">
+    <value>Γεια σας, εδώ Resgrid με μια ανοιχτή βάρδια για εσάς: {0}. Η προσφορά ισχύει έως {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceOfferMenu" xml:space="preserve">
+    <value>Για να αναλάβετε αυτή τη βάρδια, πατήστε 1. Για να την αρνηθείτε, πατήστε 2. Για να το ακούσετε ξανά, πατήστε 9.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceRecallIntro" xml:space="preserve">
+    <value>Αυτή είναι έκτακτη ανάκληση από το Resgrid. {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceRecallMenu" xml:space="preserve">
+    <value>Αν έρχεστε, πατήστε 1. Αν δεν μπορείτε να έρθετε, πατήστε 2. Για να το ακούσετε ξανά, πατήστε 9.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoicePollIntro" xml:space="preserve">
+    <value>Εδώ Resgrid: ρωτάμε ποιος μπορεί να πάει σε αποστολή. {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoicePollMenu" xml:space="preserve">
+    <value>Αν μπορείτε να πάτε, πατήστε 1. Αν δεν μπορείτε, πατήστε 2. Για να το ακούσετε ξανά, πατήστε 9.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceEta" xml:space="preserve">
+    <value>Πληκτρολογήστε τα λεπτά μέχρι να φτάσετε και πατήστε δίεση. Αν δεν ξέρετε, πατήστε απλώς δίεση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceInvalid" xml:space="preserve">
+    <value>Λυπούμαστε, αυτή δεν ήταν έγκυρη επιλογή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceNoAnswer" xml:space="preserve">
+    <value>Δεν λάβαμε απάντηση. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceNotOpen" xml:space="preserve">
+    <value>Αυτό το αίτημα δεν είναι πλέον ανοιχτό. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceError" xml:space="preserve">
+    <value>Λυπούμαστε, η απάντησή σας δεν καταγράφηκε. Απαντήστε στην εφαρμογή Resgrid. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferFilled" xml:space="preserve">
+    <value>Η βάρδια είναι δική σας. Ευχαριστούμε. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferDeclined" xml:space="preserve">
+    <value>Αρνηθήκατε αυτή τη βάρδια. Ευχαριστούμε. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferTooLate" xml:space="preserve">
+    <value>Λυπούμαστε, κάποιος άλλος ανέλαβε ήδη αυτή τη βάρδια. Ευχαριστούμε. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferExpired" xml:space="preserve">
+    <value>Αυτή η προσφορά έληξε. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferAlreadyAnswered" xml:space="preserve">
+    <value>Έχετε ήδη απαντήσει σε αυτή την προσφορά. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferBlocked" xml:space="preserve">
+    <value>Δεν μπορείτε να αναλάβετε αυτή τη βάρδια λόγω κανόνα ωραρίου εργασίας. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferConflict" xml:space="preserve">
+    <value>Δεν μπορείτε να αναλάβετε αυτή τη βάρδια επειδή είστε ήδη προγραμματισμένοι ή σε άδεια τότε. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallComing" xml:space="preserve">
+    <value>Ευχαριστούμε. Δηλώθηκε ότι έρχεστε. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallComingEta" xml:space="preserve">
+    <value>Ευχαριστούμε. Δηλώθηκε ότι έρχεστε σε {0} λεπτά. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallCant" xml:space="preserve">
+    <value>Ευχαριστούμε. Δηλώθηκε ότι δεν έρχεστε. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallClosed" xml:space="preserve">
+    <value>Αυτή η ανάκληση έχει κλείσει. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollAvailable" xml:space="preserve">
+    <value>Ευχαριστούμε. Δηλώθηκε ότι είστε διαθέσιμοι. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollUnavailable" xml:space="preserve">
+    <value>Ευχαριστούμε. Δηλώθηκε ότι δεν είστε διαθέσιμοι. Αντίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailGreeting" xml:space="preserve">
+    <value>Γεια σας {0},</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailOfferSubject" xml:space="preserve">
+    <value>Ανοιχτή βάρδια: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailOfferIntro" xml:space="preserve">
+    <value>Σας προσφέρεται μια ανοιχτή βάρδια: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailOfferUntil" xml:space="preserve">
+    <value>Η προσφορά ισχύει έως {0}. Το πρώτο μέλος που θα αποδεχτεί παίρνει τη βάρδια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailOfferAction" xml:space="preserve">
+    <value>Για να την αναλάβετε ή να την αρνηθείτε, συνδεθείτε στο Resgrid και ανοίξτε τις Προσφορές μου:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailRecallIntro" xml:space="preserve">
+    <value>Η υπηρεσία σας ξεκίνησε έκτακτη ανάκληση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailPollIntro" xml:space="preserve">
+    <value>Η υπηρεσία σας ρωτά ποιος μπορεί να πάει σε αποστολή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailRecallAction" xml:space="preserve">
+    <value>Για να απαντήσετε, συνδεθείτε στο Resgrid:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailWonSubject" xml:space="preserve">
+    <value>Η βάρδια επιβεβαιώθηκε: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailTakenSubject" xml:space="preserve">
+    <value>Η βάρδια καλύφθηκε: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailSignoff" xml:space="preserve">
+    <value>Η ομάδα του Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmailAutomated" xml:space="preserve">
+    <value>Αυτό είναι αυτοματοποιημένο μήνυμα. Παρακαλούμε μην απαντήσετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetOffer" xml:space="preserve">
+    <value>Ανοιχτή βάρδια {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetRecall" xml:space="preserve">
+    <value>Έκτακτη ανάκληση {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetPoll" xml:space="preserve">
+    <value>Ερώτηση αποστολής {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

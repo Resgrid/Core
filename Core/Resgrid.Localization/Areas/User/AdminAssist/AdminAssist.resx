@@ -9759,4 +9759,220 @@
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
     <value>Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout.</value>
   </data>
+  <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
+    <value>Roster Settings</value>
+  </data>
+  <data name="SettingHelp.ShiftRosterPolicy" xml:space="preserve">
+    <value>Chooses who counts as on duty and what shift day views check: whether static (unit) shift crews count as on duty, how certification gaps for the roles members fill are shown, and whether overlapping assignments are flagged. Applies to every shift in the department.</value>
+  </data>
+  <data name="Field.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Roster Settings / Count static crews as on duty</value>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>On (default): members on a static unit shift count as on duty for shift-based dispatch, nearest unit and on-duty lists. Off: static crews show on their own pages only. Shift-driven staffing follows shift days either way.</value>
+  </data>
+  <data name="Field.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Roster Settings / Certification checks</value>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Warn (default) flags a member on a shift day who lacks or let lapse a certification required for a role they fill. Off skips the check. Block also keeps such a member out of every shift position seat they would fill.</value>
+  </data>
+  <data name="Field.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Roster Settings / Do not check for overlapping assignments</value>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Off (default): shift day views warn when a member is also on another shift, a static crew, a deployment, a calendar item or a class at the same time. On: no overlap warnings.</value>
+  </data>
+  <data name="Feature.shift-roster-settings" xml:space="preserve">
+    <value>Roster settings</value>
+  </data>
+  <data name="FeaturePurpose.shift-roster-settings" xml:space="preserve">
+    <value>One roster decides who is on duty for dispatch, nearest unit, on-duty lists and staffing automation: shift days with leave, removed members and trades applied. Static crews count for dispatch too, unless the department turns that off. Shift times are a start and a length, so 24, 48 and 72-hour tours and clock changes come out right.</value>
+  </data>
+  <data name="FeatureSetup.shift-roster-settings" xml:space="preserve">
+    <value>Open Shifts, then Roster Settings (department admins). Choose whether static crews count as on duty, how certification gaps show and whether overlapping assignments are flagged. Shift day pages then show the warnings to supervisors and to the member.</value>
+  </data>
+  <data name="Rule.shift-certification-gaps" xml:space="preserve">
+    <value>Members on upcoming shift days lack a required certification</value>
+  </data>
+  <data name="RuleWhy.shift-certification-gaps" xml:space="preserve">
+    <value>In the next seven days, members are on shift days in roles whose required certification they lack or let lapse.</value>
+  </data>
+  <data name="RuleNext.shift-certification-gaps" xml:space="preserve">
+    <value>Open the shift days flagged on the Shifts calendar and swap the member or update their certification.</value>
+  </data>
+  <data name="Rule.shift-roster-conflicts" xml:space="preserve">
+    <value>Members on upcoming shift days have overlapping assignments</value>
+  </data>
+  <data name="RuleWhy.shift-roster-conflicts" xml:space="preserve">
+    <value>In the next seven days, members are on shift days that overlap another shift, a static crew, a deployment, a calendar item or a class.</value>
+  </data>
+  <data name="RuleNext.shift-roster-conflicts" xml:space="preserve">
+    <value>Open the shift days flagged on the Shifts calendar and resolve each overlap.</value>
+  </data>
+  <data name="Feature.shift-rotations" xml:space="preserve">
+    <value>Rotations and positions</value>
+  </data>
+  <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
+    <value>Generates shift days from a rotation pattern (24/48, Kelly days, Pitman, DuPont and others) so each shift follows one crew without entering days by hand, gives members relief days every Nth tour, and seats the on-duty roster in each shift day's positions, with acting-up through the role coverage hierarchy.</value>
+  </data>
+  <data name="FeatureSetup.shift-rotations" xml:space="preserve">
+    <value>Open Shifts, then Rotations. Start a pattern from a preset, then open each shift's rotation, choose its crew and anchor date, preview and apply. Add relief rules and positions on the shift, and set which role can fill another under Role coverage.</value>
+  </data>
+  <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
+    <value>A rotation pattern in use leaves days with no crew</value>
+  </data>
+  <data name="RuleWhy.rotation-pattern-gaps" xml:space="preserve">
+    <value>A pattern that shifts follow has cycle days no crew works, so nobody is scheduled on those days. That is expected for a weekday pattern, not for round-the-clock cover.</value>
+  </data>
+  <data name="RuleNext.rotation-pattern-gaps" xml:space="preserve">
+    <value>Open Shifts, then Rotations, check the pattern's one-cycle grid and give every highlighted day a crew if the department covers every day.</value>
+  </data>
+  <data name="Rule.rotation-generation-behind" xml:space="preserve">
+    <value>Rotation days are not being generated ahead</value>
+  </data>
+  <data name="RuleWhy.rotation-generation-behind" xml:space="preserve">
+    <value>A shift on a rotation has fewer than 30 days generated ahead. Its days are normally extended every night.</value>
+  </data>
+  <data name="RuleNext.rotation-generation-behind" xml:space="preserve">
+    <value>Open the shift's rotation and apply it again; if it falls behind again, ask your administrator to check the nightly worker.</value>
+  </data>
+  <data name="Permission.ManageRotations" xml:space="preserve">
+    <value>Manage rotations and positions</value>
+  </data>
+  <data name="PermissionHelp.ManageRotations" xml:space="preserve">
+    <value>Who can build rotation patterns, apply a shift's rotation, record day exceptions and relief days, set a shift's positions and set role coverage. Members always see crews and a day's seats. With no setting, department admins only.</value>
+  </data>
+  <data name="Permission.ManageLaborRules" xml:space="preserve">
+    <value>Manage labor rules</value>
+  </data>
+  <data name="Permission.OverrideLaborRules" xml:space="preserve">
+    <value>Override labor rules</value>
+  </data>
+  <data name="Permission.ManageVacancies" xml:space="preserve">
+    <value>Manage vacancies and callbacks</value>
+  </data>
+  <data name="Permission.StartRecall" xml:space="preserve">
+    <value>Start recall</value>
+  </data>
+  <data name="PermissionHelp.ManageLaborRules" xml:space="preserve">
+    <value>Who can add, change, activate and retire labor and rest rule sets and record members' working-time opt-outs. With no setting, department admins only.</value>
+  </data>
+  <data name="PermissionHelp.OverrideLaborRules" xml:space="preserve">
+    <value>Who can go ahead with a sign-up, assignment, trade or fill that a Block labor rule refuses, giving a reason that is recorded. Rules that only need a reason do not need it. With no setting, department admins only.</value>
+  </data>
+  <data name="PermissionHelp.ManageVacancies" xml:space="preserve">
+    <value>Who can open, cancel and fill vacancies, start and stop callbacks and change how callbacks are delivered. With the group lock, only their own group's vacancies. With no setting, department admins and group admins for their own group.</value>
+  </data>
+  <data name="PermissionHelp.StartRecall" xml:space="preserve">
+    <value>Who can start and close an emergency recall or a deployment availability poll. Recalls reach off-duty members by critical push, and by SMS or voice when allowed. With no setting, department admins only.</value>
+  </data>
+  <data name="Setting.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Callback delivery</value>
+  </data>
+  <data name="SettingHelp.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>How callbacks and recalls reach members: channels, waves, how long an offer stays open, quiet hours, SMS and voice limits, and which vacancies open by themselves.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Default channels</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Channels a new callback starts with. Push always goes; SMS and voice only when allowed.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Allow SMS</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Lets callbacks and recalls text members with a verified mobile number. SMS is metered.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Allow voice calls</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Lets callbacks and recalls phone members, who answer by pressing a key. Voice is metered.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>Members per wave</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>How many eligible members each wave offers the seat to. 0 offers everyone eligible at once.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Minutes between waves</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>How long to wait before the next wave goes out while the seat is still open.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Offer open for (minutes)</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>How long a member has to answer an offer before it is marked no answer.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Quiet hours</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>On: SMS and voice for callbacks and deployment polls wait until quiet hours end. Push still goes. Emergency recalls ignore quiet hours.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Quiet hours start</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Department-local time quiet hours start.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Quiet hours end</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Department-local time quiet hours end.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>SMS per callback</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>Most SMS one callback may send. 0: no limit per callback.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Voice calls per callback</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Most voice calls one callback may place. 0: no limit per callback.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>SMS per month</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>Most SMS callbacks and recalls together may send in a month. 0: no monthly limit. Emergency recalls count but are never stopped.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Voice calls per month</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Most voice calls callbacks and recalls together may place in a month. 0: no monthly limit. Emergency recalls count but are never stopped.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Open vacancies from approved time off</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Opens a vacancy when time off for a rostered member is approved, and cancels it if the time off is cancelled.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Open vacancies from coverage gaps</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Opens a vacancy for each new shortfall the hourly coverage look-ahead finds.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Backfill deployed members</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Takes deployed members off their home rosters while deployed and opens their home seats as vacancies.</value>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Unfilled alert (hours before start)</value>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>An open vacancy this many hours before its start raises the Vacancy unfilled trigger and notifies schedulers. 0: at start.</value>
+  </data>
 </root>

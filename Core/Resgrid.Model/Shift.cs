@@ -32,6 +32,20 @@ namespace Resgrid.Model
 		public string StartTime { get; set; }
 		public string EndTime { get; set; }
 		public int? Hours { get; set; }
+
+		/// <summary>
+		/// Start of the shift as minutes after department-local midnight (0–1439; shifts plan §4.2). NULL on rows saved before SM1, which
+		/// read <see cref="StartTime"/>; <see cref="Resgrid.Model.Roster.ShiftTimes.Resolve"/> gives the effective value either way.
+		/// </summary>
+		public int? StartMinuteOfDay { get; set; }
+
+		/// <summary>
+		/// Length of each day of the shift in wall-clock minutes (1 minute to 14 days), so a shift can run longer than 24 hours (a 48 is one
+		/// day of 2880 minutes). Elapsed hours come from the day's instants, so a 24-hour tour over the spring clock change is 23 hours.
+		/// NULL on rows saved before SM1, which read <see cref="EndTime"/> (and <see cref="Hours"/>).
+		/// </summary>
+		public int? DurationMinutes { get; set; }
+
 		public bool? AllowPartials { get; set; }
 		public bool? RequireApproval { get; set; }
 		public virtual ICollection<ShiftGroup> Groups { get; set; }

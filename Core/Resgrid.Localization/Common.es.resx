@@ -934,4 +934,10 @@
     <value>Equipo de apoyo entre compañeros</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AdpHeldDraft" xml:space="preserve">
+    <value>Los valores protegidos están ocultos porque su verificación terminó. Vuelva a verificar para recuperar esta página con sus cambios sin guardar.</value>
+  </data>
+  <data name="AdpLeaveWithoutSaving" xml:space="preserve">
+    <value>Salir sin guardar</value>
+  </data>
 </root>

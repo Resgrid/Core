@@ -79,6 +79,15 @@ namespace Resgrid.Model
 		/// <summary>Department-local end of the occurrence.</summary>
 		public DateTime End { get; set; }
 
+		/// <summary>
+		/// The occurrence's start as stored (UTC), for a static shift day (whose window is kept in UTC); null for a shift day, whose window is
+		/// local. Elapsed hours come from these: two local times an hour apart can name one instant on the night clocks go back.
+		/// </summary>
+		public DateTime? StartUtc { get; set; }
+
+		/// <summary>The occurrence's end as stored (UTC), for a static shift day; null for a shift day.</summary>
+		public DateTime? EndUtc { get; set; }
+
 		public ShiftStaffingSources Source { get; set; }
 
 		/// <summary>Who is staffing the occurrence: the manual staffing when one is set, otherwise <see cref="AutomaticPersonnel"/>.</summary>

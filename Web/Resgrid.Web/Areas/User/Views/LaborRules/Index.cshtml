@@ -1,0 +1,116 @@
+@using Resgrid.Web.Areas.User.Models.LaborRules
+@model LaborRuleSetsIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborRules.LaborRules> text
+@*
+    Shifts → Labor Rules (SM4): the department's rule sets (active first) and the packs to add one from. Manage Labor Rules (148) only.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["LaborRulesSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="laborrules-sets">
+        <div class="ibox-title"><h5>@text["TabRuleSets"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Sets.Count == 0)
+            {
+                <p class="text-muted">@text["NoRuleSets"]</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>@text["Col.Name"]</th><th>@text["Col.Pack"]</th><th class="labor-num">@text["Col.Version"]</th><th>@text["Col.EffectiveFrom"]</th>
+                            <th>@text["Col.AppliesTo"]</th><th class="labor-num">@text["Col.Rules"]</th><th>@text["Col.Status"]</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Sets)
+                        {
+                            <tr>
+                                <td><a asp-controller="LaborRules" asp-action="Set" asp-route-id="@row.Set.LaborRuleSetId" asp-route-area="User"><strong>@row.Set.Name</strong></a></td>
+                                <td>@row.PackName</td>
+                                <td class="labor-num">@row.Set.Version</td>
+                                <td>@row.Set.EffectiveFrom.ToString("d")</td>
+                                <td>@row.AppliesTo</td>
+                                <td class="labor-num">@row.RuleCount</td>
+                                <td>
+                                    @if (row.Set.IsActive)
+                                    {
+                                        <span class="label label-primary">@text["StatusActive"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="label">@text["StatusInactive"]</span>
+                                    }
+                                </td>
+                                <td class="text-right">
+                                    <a class="btn btn-xs btn-default" asp-controller="LaborRules" asp-action="Set" asp-route-id="@row.Set.LaborRuleSetId" asp-route-area="User">@text["Edit"]</a>
+                                    @if (row.Set.IsActive)
+                                    {
+                                        <form class="labor-inline-form" method="post" asp-controller="LaborRules" asp-action="Deactivate" asp-route-area="User">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@row.Set.LaborRuleSetId" />
+                                            <button type="submit" class="btn btn-xs btn-warning">@text["Deactivate"]</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <a class="btn btn-xs btn-primary" asp-controller="LaborRules" asp-action="Preview" asp-route-id="@row.Set.LaborRuleSetId" asp-route-area="User">@text["PreviewActivate"]</a>
+                                    }
+                                    <form class="labor-inline-form" method="post" asp-controller="LaborRules" asp-action="Retire" asp-route-area="User"
+                                          onsubmit="return confirm('@JsEncoder.Encode(text["RetireConfirm"].Value)');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@row.Set.LaborRuleSetId" />
+                                        <button type="submit" class="btn btn-xs btn-danger">@text["Retire"]</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="laborrules-add">
+        <div class="ibox-title"><h5>@text["AddFromPack"]</h5></div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["PackSourceNote"]</p>
+            <form method="post" asp-controller="LaborRules" asp-action="AddPack" asp-route-area="User">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label>@text["Col.Pack"]</label>
+                    @foreach (var pack in Model.Packs)
+                    {
+                        <div class="radio">
+                            <label>
+                                <input type="radio" name="packKey" value="@pack.Key" required="required" />
+                                <strong>@pack.Name</strong>
+                                @if (!string.IsNullOrEmpty(pack.Description))
+                                {
+                                    <br /><small class="text-muted">@pack.Description</small>
+                                }
+                            </label>
+                        </div>
+                    }
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 form-group">
+                        <label for="laborrules-new-name">@text["Col.Name"]</label>
+                        <input type="text" class="form-control" id="laborrules-new-name" name="name" maxlength="@Resgrid.Model.LaborRuleSet.MaxNameLength" />
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label for="laborrules-new-effective">@text["Col.EffectiveFrom"]</label>
+                        <input type="date" class="form-control" id="laborrules-new-effective" name="effectiveFrom" value="@Model.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" required="required" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">@text["AddButton"]</button>
+            </form>
+        </div>
+    </div>
+</div>

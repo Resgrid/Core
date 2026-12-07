@@ -41,6 +41,8 @@ namespace Resgrid.Services
 			builder.RegisterType<AdminAssist.StaffingEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			// Shift-driven staffing (shifts plan §13.8): the shift-staffing-conflicts and shift-staffing-targets rules.
 			builder.RegisterType<AdminAssist.ShiftStaffingAutomationEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
+			builder.RegisterType<AdminAssist.RosterChecksEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
+			builder.RegisterType<AdminAssist.RotationsEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.SetupInventoryEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.VoiceEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.AdminAssistAskService>().As<Resgrid.Model.AdminAssist.IAdminAssistAskService>().InstancePerLifetimeScope();
@@ -285,6 +287,7 @@ namespace Resgrid.Services
 			builder.RegisterType<TextCommandService>().As<ITextCommandService>().InstancePerLifetimeScope();
 			builder.RegisterType<NotificationService>().As<INotificationService>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftsService>().As<IShiftsService>().InstancePerLifetimeScope();
+			builder.RegisterType<RosterService>().As<IRosterService>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftStaffingAutomationService>().As<IShiftStaffingAutomationService>().InstancePerLifetimeScope();
 			builder.RegisterType<TrainingService>().As<ITrainingService>().InstancePerLifetimeScope();
 			builder.RegisterType<TrainingAssignmentService>().As<ITrainingAssignmentService>().InstancePerLifetimeScope();
@@ -293,8 +296,18 @@ namespace Resgrid.Services
 			builder.RegisterType<TimeOffService>().As<ITimeOffService>().InstancePerLifetimeScope();
 			// Shifts SM4 trade ledger (hours owed between members, trade rules, overdue sweep).
 			builder.RegisterType<ShiftTradeLedgerService>().As<IShiftTradeLedgerService>().InstancePerLifetimeScope();
+			// Shifts SM3 rotations, relief and positions (free tier D28)
+			builder.RegisterType<ShiftRotationService>().As<IShiftRotationService>().InstancePerLifetimeScope();
+			builder.RegisterType<LaborRulesService>().As<ILaborRulesService>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftPositionsService>().As<IShiftPositionsService>().InstancePerLifetimeScope();
+			// Shifts SM4 availability, stand-by, labor classes, staffing schedule conversion and segment adjustments (free).
+			builder.RegisterType<MemberAvailabilityService>().As<IMemberAvailabilityService>().InstancePerLifetimeScope();
+			// Shifts SM4 look-ahead coverage analyzer and shortfall alerts (worker 105).
+			builder.RegisterType<ShiftCoverageService>().As<IShiftCoverageService>().InstancePerLifetimeScope();
 			// Workforce Pro SM7 time and pay (timecards, time clock, leave banks, payroll export).
 			builder.RegisterType<WorkforcePayService>().As<IWorkforcePayService>().InstancePerLifetimeScope();
+			// A lock's or reopen's Business Ops hours sync is an outbox row written with it; this runs it (post-commit, then worker command 40's retries).
+			builder.RegisterType<WorkforcePayOutboxListener>().AsSelf().SingleInstance().AutoActivate();
 			builder.RegisterType<ContentAudienceService>().As<IContentAudienceService>().InstancePerLifetimeScope();
 			builder.RegisterType<ContentAudienceChangeQueue>().As<IContentAudienceChangeQueue>().InstancePerLifetimeScope();
 			builder.RegisterType<LearningRecordWriter>().As<ILearningRecordWriter>().InstancePerLifetimeScope();
@@ -403,6 +416,8 @@ namespace Resgrid.Services
 			// the post-class course quiz and the class reports
 			builder.RegisterType<LmsClassNotifier>().As<ILmsClassNotifier>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsClassService>().As<ILmsClassService>().InstancePerLifetimeScope();
+			// Shifts SM1: the roster's class-session port (SF-22), implemented in the LMS layer so the roster never references LMS types.
+			builder.RegisterType<LmsRosterTrainingBookings>().As<Resgrid.Model.Roster.IRosterTrainingBookings>().InstancePerLifetimeScope();
 			// Training T5 item 2 (round 6E): external learners, the learner portal and paid public classes
 			builder.RegisterType<LmsExternalLearnerService>().As<ILmsExternalLearnerService>().InstancePerLifetimeScope();
 			// Round 7B: learner class e-mails (claimed once, learner's language), recorded LMS course completions and their void target

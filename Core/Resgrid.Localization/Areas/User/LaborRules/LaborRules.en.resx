@@ -1,0 +1,598 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Labor Rules</value>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Labor Rules</value>
+  </data>
+  <data name="TabRuleSets" xml:space="preserve">
+    <value>Rule sets</value>
+  </data>
+  <data name="TabOptOuts" xml:space="preserve">
+    <value>Opt-outs</value>
+  </data>
+  <data name="TabOverrides" xml:space="preserve">
+    <value>Overrides</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Labor rules check sign-ups, assignments and trades against work and rest limits. A rule can inform, warn, need a reason, or block.</value>
+  </data>
+  <data name="Pack.NWCG-WorkRest.Name" xml:space="preserve">
+    <value>NWCG work/rest (wildland fire)</value>
+  </data>
+  <data name="Pack.NWCG-WorkRest.Description" xml:space="preserve">
+    <value>NWCG Standards for Interagency Incident Business Management (PMS 902) work/rest: 2 hours of work to 1 hour of rest, 16-hour shifts, never more than 24 hours on duty in a row, and 2 days off after 14 days.</value>
+  </data>
+  <data name="Pack.EU-WTD.Name" xml:space="preserve">
+    <value>EU Working Time Directive</value>
+  </data>
+  <data name="Pack.EU-WTD.Description" xml:space="preserve">
+    <value>Directive 2003/88/EC: 11 hours of daily rest, 24 hours of weekly rest, a 48-hour average week over 17 weeks (members may opt out), night work of 8 hours on average and a break after 6 hours.</value>
+  </data>
+  <data name="Pack.UK-WTR.Name" xml:space="preserve">
+    <value>UK Working Time Regulations</value>
+  </data>
+  <data name="Pack.UK-WTR.Description" xml:space="preserve">
+    <value>Working Time Regulations 1998: 11 hours of daily rest, 24 hours of weekly rest, a 48-hour average week over 17 weeks (members may opt out in writing), night work of 8 hours on average and a break after 6 hours.</value>
+  </data>
+  <data name="Pack.CA-Federal.Name" xml:space="preserve">
+    <value>Canada Labour Code (federal)</value>
+  </data>
+  <data name="Pack.CA-Federal.Description" xml:space="preserve">
+    <value>Canada Labour Code Part III: 8 hours of rest between shifts and at least one full day of rest a week; going past them needs a reason (the Code allows exceptions in an emergency).</value>
+  </data>
+  <data name="Pack.Fatigue-Basics.Name" xml:space="preserve">
+    <value>Fatigue basics</value>
+  </data>
+  <data name="Pack.Fatigue-Basics.Description" xml:space="preserve">
+    <value>General fatigue warnings for any service: a shift over 24 hours, less than 8 hours of rest between shifts, more than 7 days in a row.</value>
+  </data>
+  <data name="Pack.Custom.Name" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Pack.Custom.Description" xml:space="preserve">
+    <value>An empty rule set for your own rules.</value>
+  </data>
+  <data name="PackSourceNote" xml:space="preserve">
+    <value>Pack values are starting points from the published rules. Check them against your agreements and local law before you activate a set.</value>
+  </data>
+  <data name="Kind.MaxContinuousHours" xml:space="preserve">
+    <value>Maximum continuous work</value>
+  </data>
+  <data name="Kind.MinRestBetweenShifts" xml:space="preserve">
+    <value>Minimum rest between shifts</value>
+  </data>
+  <data name="Kind.MaxShiftLength" xml:space="preserve">
+    <value>Maximum shift length</value>
+  </data>
+  <data name="Kind.RollingWindowWorkRest" xml:space="preserve">
+    <value>Work-to-rest ratio</value>
+  </data>
+  <data name="Kind.MaxConsecutiveDays" xml:space="preserve">
+    <value>Maximum days in a row</value>
+  </data>
+  <data name="Kind.MinDaysOffAfter" xml:space="preserve">
+    <value>Days off after a run of work days</value>
+  </data>
+  <data name="Kind.WeeklyRest" xml:space="preserve">
+    <value>Weekly rest</value>
+  </data>
+  <data name="Kind.NightWorkAverage" xml:space="preserve">
+    <value>Night work average</value>
+  </data>
+  <data name="Kind.BreakAfterHours" xml:space="preserve">
+    <value>Break after hours worked</value>
+  </data>
+  <data name="Kind.RollingAverageHours" xml:space="preserve">
+    <value>Average weekly hours</value>
+  </data>
+  <data name="Explain.MaxContinuousHours" xml:space="preserve">
+    <value>{0} hours of continuous work; the limit is {1} hours.</value>
+  </data>
+  <data name="Explain.MinRestBetweenShifts" xml:space="preserve">
+    <value>Only {0} hours of rest between shifts; at least {1} hours are needed.</value>
+  </data>
+  <data name="Explain.MaxShiftLength" xml:space="preserve">
+    <value>A shift of {0} hours; the longest allowed is {1} hours.</value>
+  </data>
+  <data name="Explain.RollingWindowWorkRest" xml:space="preserve">
+    <value>{0} hours worked in the window; at most {1} hours keep the work-to-rest ratio.</value>
+  </data>
+  <data name="Explain.MaxConsecutiveDays" xml:space="preserve">
+    <value>{0} days worked in a row; the limit is {1} days.</value>
+  </data>
+  <data name="Explain.MinDaysOffAfter" xml:space="preserve">
+    <value>Only {0} days off after the run of work days; {1} days off are needed.</value>
+  </data>
+  <data name="Explain.WeeklyRest" xml:space="preserve">
+    <value>The longest rest in the period is {0} hours; at least {1} hours are needed.</value>
+  </data>
+  <data name="Explain.NightWorkAverage" xml:space="preserve">
+    <value>Night work averages {0} hours a day; the limit is {1} hours.</value>
+  </data>
+  <data name="Explain.BreakAfterHours" xml:space="preserve">
+    <value>A shift of {0} hours needs a break after {1} hours.</value>
+  </data>
+  <data name="Explain.RollingAverageHours" xml:space="preserve">
+    <value>Work averages {0} hours a week over the reference period; the limit is {1} hours.</value>
+  </data>
+  <data name="Param.Hours" xml:space="preserve">
+    <value>Hours</value>
+  </data>
+  <data name="Param.Ratio" xml:space="preserve">
+    <value>Work hours per rest hour</value>
+  </data>
+  <data name="Param.WindowHours" xml:space="preserve">
+    <value>Window (hours)</value>
+  </data>
+  <data name="Param.Days" xml:space="preserve">
+    <value>Days</value>
+  </data>
+  <data name="Param.DaysOff" xml:space="preserve">
+    <value>Days off</value>
+  </data>
+  <data name="Param.WindowDays" xml:space="preserve">
+    <value>Period (days)</value>
+  </data>
+  <data name="Param.ReferenceWeeks" xml:space="preserve">
+    <value>Reference period (weeks)</value>
+  </data>
+  <data name="Param.JoinGapMinutes" xml:space="preserve">
+    <value>Breaks shorter than this count as work (minutes)</value>
+  </data>
+  <data name="Param.NightStartMinute" xml:space="preserve">
+    <value>Night starts</value>
+  </data>
+  <data name="Param.NightEndMinute" xml:space="preserve">
+    <value>Night ends</value>
+  </data>
+  <data name="Param.MinNightHours" xml:space="preserve">
+    <value>Night hours that make a night shift</value>
+  </data>
+  <data name="Severity.Info" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="Severity.Warn" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Severity.Block" xml:space="preserve">
+    <value>Block</value>
+  </data>
+  <data name="Severity.RequireReason" xml:space="preserve">
+    <value>Reason required</value>
+  </data>
+  <data name="Point.SignUp" xml:space="preserve">
+    <value>Sign-up</value>
+  </data>
+  <data name="Point.Assign" xml:space="preserve">
+    <value>Assignment</value>
+  </data>
+  <data name="Point.Trade" xml:space="preserve">
+    <value>Trade</value>
+  </data>
+  <data name="Point.Offer" xml:space="preserve">
+    <value>Offer</value>
+  </data>
+  <data name="Point.TimeOff" xml:space="preserve">
+    <value>Time off</value>
+  </data>
+  <data name="Point.Timecard" xml:space="preserve">
+    <value>Timecard</value>
+  </data>
+  <data name="Class.Career" xml:space="preserve">
+    <value>Career</value>
+  </data>
+  <data name="Class.PartTime" xml:space="preserve">
+    <value>Part-time</value>
+  </data>
+  <data name="Class.PerDiem" xml:space="preserve">
+    <value>Per diem</value>
+  </data>
+  <data name="Class.Volunteer" xml:space="preserve">
+    <value>Volunteer</value>
+  </data>
+  <data name="Class.PaidOnCall" xml:space="preserve">
+    <value>Paid on-call</value>
+  </data>
+  <data name="Class.Dispatcher" xml:space="preserve">
+    <value>Dispatcher</value>
+  </data>
+  <data name="Class.Contractor" xml:space="preserve">
+    <value>Contractor</value>
+  </data>
+  <data name="Class.Custom" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="NoRuleSets" xml:space="preserve">
+    <value>No rule sets yet. Add one from a pack.</value>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Col.Pack" xml:space="preserve">
+    <value>Pack</value>
+  </data>
+  <data name="Col.Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="Col.EffectiveFrom" xml:space="preserve">
+    <value>Effective from</value>
+  </data>
+  <data name="Col.AppliesTo" xml:space="preserve">
+    <value>Applies to</value>
+  </data>
+  <data name="Col.Rules" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="StatusInactive" xml:space="preserve">
+    <value>Not active</value>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>All members</value>
+  </data>
+  <data name="AddFromPack" xml:space="preserve">
+    <value>Add a rule set from a pack</value>
+  </data>
+  <data name="AddButton" xml:space="preserve">
+    <value>Add rule set</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="PreviewActivate" xml:space="preserve">
+    <value>Preview and activate</value>
+  </data>
+  <data name="Deactivate" xml:space="preserve">
+    <value>Deactivate</value>
+  </data>
+  <data name="Retire" xml:space="preserve">
+    <value>Retire</value>
+  </data>
+  <data name="RetireConfirm" xml:space="preserve">
+    <value>Retire this rule set? It stops checking at once and cannot be brought back.</value>
+  </data>
+  <data name="SetHeading" xml:space="preserve">
+    <value>Rule set: {0}</value>
+  </data>
+  <data name="VersionNote" xml:space="preserve">
+    <value>Version {0}. Every change raises the version; an override records the version it was given under.</value>
+  </data>
+  <data name="AppliesToHelp" xml:space="preserve">
+    <value>Tick none to apply the set to every member. A member with no labor class matches only sets for every member.</value>
+  </data>
+  <data name="SaveSet" xml:space="preserve">
+    <value>Save rule set</value>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Rule</value>
+  </data>
+  <data name="Col.Limits" xml:space="preserve">
+    <value>Limits</value>
+  </data>
+  <data name="Col.Severity" xml:space="preserve">
+    <value>Severity</value>
+  </data>
+  <data name="Col.Points" xml:space="preserve">
+    <value>Checked at</value>
+  </data>
+  <data name="Col.On" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="SaveRule" xml:space="preserve">
+    <value>Save rule</value>
+  </data>
+  <data name="AddRuleHeading" xml:space="preserve">
+    <value>Add a rule</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Choose…</value>
+  </data>
+  <data name="NoRules" xml:space="preserve">
+    <value>This set has no rules yet.</value>
+  </data>
+  <data name="BreakNote" xml:space="preserve">
+    <value>A break rule can only inform or warn: shift records do not show when breaks were taken.</value>
+  </data>
+  <data name="OptOutNote" xml:space="preserve">
+    <value>Members with a signed opt-out are not checked against this rule.</value>
+  </data>
+  <data name="PreviewHeading" xml:space="preserve">
+    <value>Activation preview: {0}</value>
+  </data>
+  <data name="PreviewIntro" xml:space="preserve">
+    <value>The roster of the next {0} days was checked against this set: {1} members checked, {2} with findings.</value>
+  </data>
+  <data name="PreviewRosterUnavailable" xml:space="preserve">
+    <value>The roster could not be read, so there is no preview. You can still activate the set.</value>
+  </data>
+  <data name="PreviewNoImpact" xml:space="preserve">
+    <value>No member's upcoming shifts break these rules.</value>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Col.Findings" xml:space="preserve">
+    <value>Findings</value>
+  </data>
+  <data name="ActivateButton" xml:space="preserve">
+    <value>Activate rule set</value>
+  </data>
+  <data name="AlreadyActive" xml:space="preserve">
+    <value>This rule set is active.</value>
+  </data>
+  <data name="OptOutsHeading" xml:space="preserve">
+    <value>Working time opt-outs</value>
+  </data>
+  <data name="OptOutsIntro" xml:space="preserve">
+    <value>A member who has signed an opt-out of the 48-hour average week is not checked against it while the opt-out is in force. Keep the signed agreement on file; the member may withdraw it.</value>
+  </data>
+  <data name="NoOptOuts" xml:space="preserve">
+    <value>No opt-outs recorded.</value>
+  </data>
+  <data name="Col.SignedOn" xml:space="preserve">
+    <value>Signed on</value>
+  </data>
+  <data name="Col.WithdrawnOn" xml:space="preserve">
+    <value>Withdrawn on</value>
+  </data>
+  <data name="Col.RecordedBy" xml:space="preserve">
+    <value>Recorded by</value>
+  </data>
+  <data name="InForce" xml:space="preserve">
+    <value>In force</value>
+  </data>
+  <data name="RecordOptOut" xml:space="preserve">
+    <value>Record an opt-out</value>
+  </data>
+  <data name="RecordButton" xml:space="preserve">
+    <value>Record opt-out</value>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="OptOutKindNote" xml:space="preserve">
+    <value>Only the 48-hour average week can be opted out of.</value>
+  </data>
+  <data name="OverridesIntro" xml:space="preserve">
+    <value>Labor rule findings gone past with a reason in the last {0} days.</value>
+  </data>
+  <data name="NoOverrides" xml:space="preserve">
+    <value>No overrides in the last {0} days.</value>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="Col.Measure" xml:space="preserve">
+    <value>Measured / limit</value>
+  </data>
+  <data name="Col.Set" xml:space="preserve">
+    <value>Rule set</value>
+  </data>
+  <data name="Col.Subject" xml:space="preserve">
+    <value>For</value>
+  </data>
+  <data name="Col.By" xml:space="preserve">
+    <value>By</value>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="ReasonWithheld" xml:space="preserve">
+    <value>Protected</value>
+  </data>
+  <data name="NoReasonKept" xml:space="preserve">
+    <value>Not kept</value>
+  </data>
+  <data name="SubjectShiftDay" xml:space="preserve">
+    <value>Shift day</value>
+  </data>
+  <data name="AdpBannerTitle" xml:space="preserve">
+    <value>Protected override reasons</value>
+  </data>
+  <data name="FindingsHeading" xml:space="preserve">
+    <value>Labor rule findings</value>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>Labor rule check</value>
+  </data>
+  <data name="ConfirmReasonRequired" xml:space="preserve">
+    <value>This change breaks a labor rule. Give a reason to go ahead; the reason is kept, protected, with the override.</value>
+  </data>
+  <data name="ConfirmBlocked" xml:space="preserve">
+    <value>This change breaks a labor rule that blocks it.</value>
+  </data>
+  <data name="ConfirmBlockedHelp" xml:space="preserve">
+    <value>Someone who holds Override Labor Rules for the member can make it with a reason. Nobody can override a rule for themself.</value>
+  </data>
+  <data name="ConfirmOverride" xml:space="preserve">
+    <value>This change breaks a labor rule that blocks it. You can override it for this member with a reason.</value>
+  </data>
+  <data name="GoAhead" xml:space="preserve">
+    <value>Go ahead</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="FlashWarnings" xml:space="preserve">
+    <value>Labor rules: {0}</value>
+  </data>
+  <data name="FlashOverride" xml:space="preserve">
+    <value>Labor rule override recorded.</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>Rule set added. Check its rules, then preview and activate it.</value>
+  </data>
+  <data name="Activated" xml:space="preserve">
+    <value>Rule set activated.</value>
+  </data>
+  <data name="Deactivated" xml:space="preserve">
+    <value>Rule set deactivated.</value>
+  </data>
+  <data name="Retired" xml:space="preserve">
+    <value>Rule set retired.</value>
+  </data>
+  <data name="OptOutRecorded" xml:space="preserve">
+    <value>Opt-out recorded.</value>
+  </data>
+  <data name="OptOutWithdrawn" xml:space="preserve">
+    <value>Opt-out withdrawn.</value>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Labor rules are not turned on for this department.</value>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>You do not have permission to do that.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>That item could not be found.</value>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Enter a name of up to 100 characters.</value>
+  </data>
+  <data name="Error.InvalidPack" xml:space="preserve">
+    <value>Choose a pack.</value>
+  </data>
+  <data name="Error.InvalidEffectiveDate" xml:space="preserve">
+    <value>Enter a valid effective date.</value>
+  </data>
+  <data name="Error.InvalidClasses" xml:space="preserve">
+    <value>Choose labor classes from the list.</value>
+  </data>
+  <data name="Error.InvalidKind" xml:space="preserve">
+    <value>Choose a rule.</value>
+  </data>
+  <data name="Error.InvalidParameters" xml:space="preserve">
+    <value>The rule's limits are not valid.</value>
+  </data>
+  <data name="Error.InvalidSeverity" xml:space="preserve">
+    <value>Choose a severity.</value>
+  </data>
+  <data name="Error.InvalidPoints" xml:space="preserve">
+    <value>Choose where the rule is checked.</value>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>Choose an active member of the department.</value>
+  </data>
+  <data name="Error.InvalidOptOutKind" xml:space="preserve">
+    <value>Only the 48-hour average week can be opted out of.</value>
+  </data>
+  <data name="Error.OptOutExists" xml:space="preserve">
+    <value>The member already has an opt-out in force.</value>
+  </data>
+  <data name="Error.InvalidDate" xml:space="preserve">
+    <value>Enter a valid date (a withdrawal cannot be before the signing).</value>
+  </data>
+  <data name="Error.AlreadyWithdrawn" xml:space="preserve">
+    <value>That opt-out is already withdrawn.</value>
+  </data>
+  <data name="ParamError.Unreadable" xml:space="preserve">
+    <value>The limits could not be read.</value>
+  </data>
+  <data name="ParamError.HoursOutOfRange" xml:space="preserve">
+    <value>The hours are out of range for this rule.</value>
+  </data>
+  <data name="ParamError.RatioOutOfRange" xml:space="preserve">
+    <value>The ratio must be between 0.25 and 10.</value>
+  </data>
+  <data name="ParamError.WindowHoursOutOfRange" xml:space="preserve">
+    <value>The window must be between 4 and 168 hours.</value>
+  </data>
+  <data name="ParamError.DaysOutOfRange" xml:space="preserve">
+    <value>The days must be between 1 and 60.</value>
+  </data>
+  <data name="ParamError.DaysOffOutOfRange" xml:space="preserve">
+    <value>The days off must be between 1 and 14.</value>
+  </data>
+  <data name="ParamError.WindowDaysOutOfRange" xml:space="preserve">
+    <value>The period must be between 1 and 28 days.</value>
+  </data>
+  <data name="ParamError.ReferenceWeeksOutOfRange" xml:space="preserve">
+    <value>The reference period must be between 1 and 17 weeks.</value>
+  </data>
+  <data name="ParamError.JoinGapOutOfRange" xml:space="preserve">
+    <value>The break length must be between 0 and 240 minutes.</value>
+  </data>
+  <data name="ParamError.NightWindowInvalid" xml:space="preserve">
+    <value>Night must start and end at different times.</value>
+  </data>
+  <data name="ParamError.MinNightHoursOutOfRange" xml:space="preserve">
+    <value>The night hours must be between 0.5 and 12 and fit in the night.</value>
+  </data>
+  <data name="ParamError.RestLongerThanWindow" xml:space="preserve">
+    <value>The rest must be shorter than the period.</value>
+  </data>
+  <data name="ParamError.TooLong" xml:space="preserve">
+    <value>The limits are too long.</value>
+  </data>
+</root>

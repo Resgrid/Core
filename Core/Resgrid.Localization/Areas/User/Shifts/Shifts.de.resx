@@ -1121,4 +1121,128 @@
     <value>Sie haben an diesem Schichttag genehmigte Abwesenheit.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>Der Dienstplan konnte nicht geladen werden. Versuchen Sie es gleich noch einmal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Unbekannte Rolle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterCertificationGapFormat" xml:space="preserve">
+    <value>Qualifikation fehlt oder abgelaufen für {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictShiftFormat" xml:space="preserve">
+    <value>Auch in {0} von {1} bis {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictDeploymentFormat" xml:space="preserve">
+    <value>Im Einsatz bei {0} von {1} bis {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictCalendarFormat" xml:space="preserve">
+    <value>Kalender: {0} von {1} bis {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictTrainingFormat" xml:space="preserve">
+    <value>Kurs: {0} von {1} bis {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadge" xml:space="preserve">
+    <value>Ausgeblendet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadgeTitle" xml:space="preserve">
+    <value>Dieses Mitglied ist in Personallisten ausgeblendet. Es zählt weiterhin als im Dienst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthLabel" xml:space="preserve">
+    <value>Dauer (Stunden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthHelp" xml:space="preserve">
+    <value>Wie lange jeder Tag dieser Schicht dauert, bis zu 336 Stunden. Leer lassen, um die Endzeit zu verwenden; ist die Endzeit gleich der Startzeit, dauert der Tag 24 Stunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysLabel" xml:space="preserve">
+    <value>Auch bereits begonnene Tage verschieben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysHelp" xml:space="preserve">
+    <value>Aus: Bereits begonnene Tage behalten ihre Zeiten, vergangene Dienstpläne und Stunden bleiben unverändert. An: Alle Tage dieser Schicht erhalten die neuen Zeiten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeStartInvalid" xml:space="preserve">
+    <value>Geben Sie eine gültige Startzeit ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeEndInvalid" xml:space="preserve">
+    <value>Geben Sie eine gültige Endzeit ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeLengthOutOfRange" xml:space="preserve">
+    <value>Die Schichtdauer muss größer als 0 und höchstens 336 Stunden sein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsTitle" xml:space="preserve">
+    <value>Dienstplan-Einstellungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsHelp" xml:space="preserve">
+    <value>Diese Einstellungen bestimmen, wer als im Dienst zählt und was die Schichttag-Ansichten prüfen. Sie gelten für alle Schichten der Organisation.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsLabel" xml:space="preserve">
+    <value>Besatzungen fester (Fahrzeug-)Schichten als im Dienst zählen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsHelp" xml:space="preserve">
+    <value>Ein (Standard): Mitglieder einer statischen Fahrzeugschicht gelten bei schichtbasierter Alarmierung, nächster Einheit und Dienstlisten als im Dienst. Aus: statische Besatzungen erscheinen nur auf ihren eigenen Seiten. Die schichtgesteuerte Verfügbarkeit folgt in beiden Fällen den Schichttagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationLabel" xml:space="preserve">
+    <value>Qualifikationsprüfung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationHelp" xml:space="preserve">
+    <value>Prüft jedes Mitglied gegen die Qualifikationen, die für seine Rollen am Schichttag erforderlich sind.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationWarn" xml:space="preserve">
+    <value>Am Schichttag warnen (Standard)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationOff" xml:space="preserve">
+    <value>Aus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationBlock" xml:space="preserve">
+    <value>Sperren (hält nicht qualifizierte Mitglieder von Positionen fern)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsLabel" xml:space="preserve">
+    <value>Nicht auf überschneidende Einteilungen prüfen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsHelp" xml:space="preserve">
+    <value>Wenn dies aus ist, warnen Schichttag-Ansichten, wenn ein Mitglied gleichzeitig in einer anderen Schicht, im Einsatz, bei einem Kalendereintrag oder in einem Kurs ist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsSaved" xml:space="preserve">
+    <value>Dienstplan-Einstellungen gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsQualificationInvalid" xml:space="preserve">
+    <value>Wählen Sie eine Option für die Qualifikationsprüfung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCreateSignupOnly" xml:space="preserve">
+    <value>Sie können nur Eintragungsschichten erstellen. Bitten Sie einen Abteilungsadministrator, zugewiesene Schichten zu erstellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupShiftsOnlyHelp" xml:space="preserve">
+    <value>Ihre Abteilung erlaubt jedem Mitglied, Eintragungsschichten zu erstellen. Zugewiesene Schichten sowie das Genehmigen oder Besetzen von Schichten erfordern einen Schichtverantwortlichen.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

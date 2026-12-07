@@ -69,7 +69,7 @@
                                         {
                                             <p class="text-warning m-b-xs"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> <small>@text["OutsideChainShort"]</small></p>
                                         }
-                                        @if (row.ApprovalRequestId.HasValue)
+                                        @if (row.CanOpenApproval && row.ApprovalRequestId.HasValue)
                                         {
                                             <p class="m-b-xs"><small><i class="fa fa-sitemap" aria-hidden="true"></i>
                                                 <a asp-controller="Approvals" asp-action="Detail" asp-route-area="User" asp-route-id="@row.ApprovalRequestId.Value">@text["OpenApprovalLink"]</a></small></p>

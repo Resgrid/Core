@@ -87,6 +87,10 @@ namespace Resgrid.Model.WorkforcePay
 		public string EntryId { get; set; }
 		/// <summary><see cref="TimeEntrySources"/> of the input line.</summary>
 		public int Source { get; set; }
+		/// <summary>Comp lines: the bank credited when the card was priced (the lock posts what was approved, not the rule as it is later).</summary>
+		public string CompBankId { get; set; }
+		/// <summary>Comp lines: hours credited per comp hour (the comp rule's multiplier) when the card was priced.</summary>
+		public decimal? CompMultiplier { get; set; }
 	}
 
 	/// <summary>A compliance or calculation finding on a timecard, with the rule that raised it.</summary>
@@ -96,7 +100,7 @@ namespace Resgrid.Model.WorkforcePay
 		public string Key { get; set; }
 		/// <summary><see cref="PayRuleKinds"/>, or 0 for a calculation note (<see cref="Code"/>).</summary>
 		public int RuleKind { get; set; }
-		/// <summary>Calculation notes: "sleep_excluded", "comp_cap", "unknown_pay_code", "missing_punch", "no_rule_set".</summary>
+		/// <summary>Calculation notes: "sleep_excluded", "comp_cap", "unknown_pay_code", "missing_punch", "no_rule_set", "trade_excluded".</summary>
 		public string Code { get; set; }
 		/// <summary><see cref="PayRuleSeverities"/>.</summary>
 		public int Severity { get; set; }
@@ -188,10 +192,24 @@ namespace Resgrid.Model.WorkforcePay
 				});
 			}
 
+			// ---- traded time (SM4 trade ledger): under "scheduled" (the default) the scheduled member's TradeCredit line is paid as worked and the
+			// substitute's TradeWorked line is on duty but not hours worked (29 CFR 553.31); under "worker" the worked line pays and credits do not.
+			var tradeRule = rules.FirstOrDefault(r => r.Kind == (int)PayRuleKinds.TradedTime);
+			var creditsScheduled = TradedTimeModes.CreditsScheduledMember(rules);
+			// Time on duty that is not hours worked (a substitute's traded shift): the compliance checks still count it.
+			var presenceOnly = new List<Segment>();
+
 			// ---- classify the input lines
 			var segments = new List<Segment>();
 			foreach (var entry in entries)
 			{
+				if (entry.Source == TimeEntrySources.TradeWorked && creditsScheduled)
+				{
+					presenceOnly.Add(new Segment { Entry = entry, SortKey = entry.Start ?? entry.WorkDate, CountedHours = entry.Hours });
+					continue;
+				}
+				if (entry.Source == TimeEntrySources.TradeCredit && !creditsScheduled)
+					continue;
 				var code = CodeOf(entry.PayCodeId);
 				if (!string.IsNullOrWhiteSpace(entry.PayCodeId) && code == null)
 				{
@@ -218,18 +236,26 @@ namespace Resgrid.Model.WorkforcePay
 				segments.Add(new Segment { Entry = entry, Code = worked ? null : code, SortKey = entry.Start ?? entry.WorkDate, CountedHours = entry.Hours });
 			}
 
+			foreach (var day in presenceOnly.GroupBy(s => s.Entry.WorkDate.Date))
+				Find(tradeRule, 0, "trade_excluded", day.Key, day.Sum(s => s.Entry.Hours), 0, (int)PayRuleSeverities.Info);
+
+			// The time each member was actually on duty, for the compliance checks: worked lines except credits for a shift someone else worked,
+			// plus traded shifts worked for someone else. Same segment objects, so sleep exclusion below applies to both.
+			var presence = segments.Where(s => s.Entry.Source != TimeEntrySources.TradeCredit).Concat(presenceOnly).ToList();
+
 			// ---- sleep exclusion (29 CFR 785.22 / 553.222): tours of 24 hours or more, not interrupted
 			var sleep = rules.FirstOrDefault(r => r.Kind == (int)PayRuleKinds.SleepExclusion);
 			if (sleep != null)
 			{
 				var minTour = sleep.MinTourHours ?? 24m;
 				var perDay = Math.Min(8m, sleep.SleepHours ?? 8m);
-				foreach (var seg in segments.Where(s => s.Code == null && !s.Entry.SleepInterrupted && s.Entry.Hours >= minTour))
+				foreach (var seg in segments.Concat(presenceOnly).Where(s => s.Code == null && !s.Entry.SleepInterrupted && s.Entry.Hours >= minTour))
 				{
 					var excluded = Math.Min(seg.CountedHours, perDay * Math.Floor(seg.Entry.Hours / 24m));
 					if (excluded <= 0) continue;
 					seg.CountedHours -= excluded;
-					if (InPeriod(seg.Entry.WorkDate))
+					// A substitute's traded tour is not paid here, so its sleep time is neither paid nor noted.
+					if (InPeriod(seg.Entry.WorkDate) && !presenceOnly.Contains(seg))
 					{
 						if (sleep.PaySleepHours)
 							result.Lines.Add(new PayLine { Date = seg.Entry.WorkDate, PayCodeId = input.RegularPayCodeId, Category = (int)PayCodeCategories.Regular, Kind = (int)PayLineKinds.Sleep, Hours = Round(excluded), EntryId = seg.Entry.Id, Source = (int)seg.Entry.Source });
@@ -284,13 +310,11 @@ namespace Resgrid.Model.WorkforcePay
 			foreach (var wp in segments.GroupBy(s => PayPeriodCalculator.Cycle(anchor, wpDays, s.Entry.WorkDate)))
 			{
 				var running = 0m;
-				var total = 0m;
 				foreach (var seg in wp.OrderBy(s => s.SortKey).ThenBy(s => s.Entry.Id, StringComparer.Ordinal))
 				{
 					var rebuilt = new List<Portion>();
 					foreach (var portion in seg.Portions)
 					{
-						total += portion.Hours;
 						if (portion.Class != PayLineKinds.Worked)
 						{
 							if (dailyCounts) running += portion.Hours;
@@ -309,8 +333,17 @@ namespace Resgrid.Model.WorkforcePay
 					}
 					seg.Portions = rebuilt;
 				}
-				if (maxInPeriod?.Hours > 0 && total > maxInPeriod.Hours.Value)
-					Find(maxInPeriod, maxInPeriod.Kind, null, wp.Key.End > period.End ? period.End : wp.Key.End, total, maxInPeriod.Hours.Value, maxInPeriod.Severity);
+			}
+
+			// The work-period hours limit is a compliance check: hours on duty (a substitute's traded shift counts, a credit does not).
+			if (maxInPeriod?.Hours > 0)
+			{
+				foreach (var wp in presence.GroupBy(s => PayPeriodCalculator.Cycle(anchor, wpDays, s.Entry.WorkDate)))
+				{
+					var total = wp.Sum(s => s.CountedHours);
+					if (total > maxInPeriod.Hours.Value)
+						Find(maxInPeriod, maxInPeriod.Kind, null, wp.Key.End > period.End ? period.End : wp.Key.End, total, maxInPeriod.Hours.Value, maxInPeriod.Severity);
+				}
 			}
 
 			// ---- pay lines of the period's worked time; an hour's own premium and overtime never stack (the higher multiplier wins)
@@ -372,7 +405,8 @@ namespace Resgrid.Model.WorkforcePay
 						if (wanted <= 0) break;
 						var take = Math.Min(wanted, line.Hours);
 						line.Hours = Round(line.Hours - take);
-						result.Lines.Add(new PayLine { Date = line.Date, PayCodeId = compCode.Id, Category = (int)PayCodeCategories.CompEarned, Kind = (int)PayLineKinds.Comp, Hours = Round(take), Counted = true, EntryId = line.EntryId, Source = line.Source });
+						result.Lines.Add(new PayLine { Date = line.Date, PayCodeId = compCode.Id, Category = (int)PayCodeCategories.CompEarned, Kind = (int)PayLineKinds.Comp, Hours = Round(take), Counted = true, EntryId = line.EntryId, Source = line.Source,
+							CompBankId = comp.BankId ?? compCode.AccrualBankId, CompMultiplier = multiplier });
 						result.CompEarnedHours += take;
 						wanted -= take;
 					}
@@ -391,8 +425,9 @@ namespace Resgrid.Model.WorkforcePay
 					result.Lines.Add(new PayLine { Date = group.Key.Item1, PayCodeId = holiday.PayCodeId, Category = (int)(premium?.Category ?? PayCodeCategories.HolidayPremium), Kind = (int)PayLineKinds.Premium, Hours = Round(group.Sum(l => l.Hours)), EntryId = group.Key.EntryId, Source = group.First().Source });
 			}
 
-			// ---- compliance checks over the worked time (spans as scheduled or punched: sleep time is still on duty)
-			var spans = segments.Where(s => s.Entry.Start.HasValue && s.Entry.End.HasValue && s.Entry.End > s.Entry.Start)
+			// ---- compliance checks over the time on duty (spans as scheduled or punched: sleep time is still on duty; traded shifts count for
+			// whoever worked them)
+			var spans = presence.Where(s => s.Entry.Start.HasValue && s.Entry.End.HasValue && s.Entry.End > s.Entry.Start)
 				.Select(s => (Start: s.Entry.Start.Value, End: s.Entry.End.Value, Date: s.Entry.WorkDate.Date)).OrderBy(s => s.Start).ToList();
 			foreach (var rule in rules.Where(r => r.Kind > 100))
 			{
@@ -427,7 +462,7 @@ namespace Resgrid.Model.WorkforcePay
 					case PayRuleKinds.MaxHoursInRollingDays:
 					{
 						var days = Math.Max(1, rule.Days ?? 7);
-						var byDate = segments.GroupBy(s => s.Entry.WorkDate.Date).ToDictionary(g => g.Key, g => g.Sum(s => s.CountedHours));
+						var byDate = presence.GroupBy(s => s.Entry.WorkDate.Date).ToDictionary(g => g.Key, g => g.Sum(s => s.CountedHours));
 						var previous = false;
 						for (var d = period.Start; d <= period.End; d = d.AddDays(1))
 						{
@@ -441,7 +476,7 @@ namespace Resgrid.Model.WorkforcePay
 					case PayRuleKinds.MaxConsecutiveDays:
 					{
 						var max = Math.Max(1, rule.Days ?? 6);
-						var dates = new SortedSet<DateTime>(segments.Where(s => s.CountedHours > 0).Select(s => s.Entry.WorkDate.Date));
+						var dates = new SortedSet<DateTime>(presence.Where(s => s.CountedHours > 0).Select(s => s.Entry.WorkDate.Date));
 						var run = 0; DateTime? last = null;
 						foreach (var date in dates)
 						{
@@ -455,7 +490,7 @@ namespace Resgrid.Model.WorkforcePay
 					{
 						var weeks = Math.Max(1, rule.Weeks ?? 17);
 						var from = period.End.AddDays(-(weeks * 7) + 1);
-						var sum = segments.Where(s => s.Entry.WorkDate.Date >= from && s.Entry.WorkDate.Date <= period.End).Sum(s => s.CountedHours);
+						var sum = presence.Where(s => s.Entry.WorkDate.Date >= from && s.Entry.WorkDate.Date <= period.End).Sum(s => s.CountedHours);
 						var average = sum / weeks;
 						if (average > limit) Find(rule, rule.Kind, null, period.End, average, limit, rule.Severity);
 						break;

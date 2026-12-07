@@ -167,6 +167,13 @@ namespace Resgrid.Web.Services.Models.v4.Security
 		public bool CanApproveTimeOff { get; set; }
 
 		/// <summary>
+		/// The user may see every member's shift trade balances, record adjustments and forgive on a member's behalf (Shifts SM4): they hold
+		/// Manage Trade Ledger or are a department admin, and the department's Shifts.TradeLedger flag is on. Navigation only (the Department
+		/// ledger); the server checks every call. False when it could not be read.
+		/// </summary>
+		public bool CanManageTradeLedger { get; set; }
+
+		/// <summary>
 		/// Groups in the department the user is a member of
 		/// </summary>
 		public List<GroupRightData> Groups { get; set; }

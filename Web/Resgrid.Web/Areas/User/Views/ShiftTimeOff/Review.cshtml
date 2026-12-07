@@ -136,7 +136,11 @@
                         <div class="ibox-content">
                             <div class="form-group">
                                 <label for="time-off-document">@text["DocumentLabel"] <i class="fa fa-lock text-muted" aria-hidden="true"></i></label>
-                                <input type="file" id="time-off-document" name="document" class="form-control" />
+                                <input type="file" id="time-off-document" name="document" class="form-control" aria-describedby="@(Model.UploadError != null ? "time-off-upload-error" : null)" />
+                                @if (Model.UploadError != null)
+                                {
+                                    <span class="help-block text-danger" id="time-off-upload-error" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @Model.UploadError</span>
+                                }
                                 <span class="help-block m-b-none time-off-private">@string.Format(CultureInfo.CurrentCulture, text["DocumentHelp"].Value, Model.MaxFileMegabytes)</span>
                             </div>
                         </div>

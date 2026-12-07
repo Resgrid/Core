@@ -399,10 +399,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 				startDay = DateTime.UtcNow.TimeConverter(await _departmentService.GetDepartmentByIdAsync(DepartmentId, false));
 			}
 
-			// SF-03 guard (D44): started or processed days are never removed here (the picker leaves them out), and removing every
-			// upcoming day needs the page's confirmation, so an empty or still-loading picker cannot wipe the schedule.
+			// SF-03 guard (D44): started or processed days are never removed here (the picker leaves them out), removing every
+			// upcoming day needs the page's confirmation, so an empty or still-loading picker cannot wipe the schedule, and an upcoming
+			// day the page never showed (added by someone else since it loaded) is never removed: the save is refused instead.
+			var loadedDates = String.IsNullOrWhiteSpace(model.LoadedDates)
+				? new List<DateTime>()
+				: model.LoadedDates.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(x => DateTimeHelpers.ConvertKendoCalDate(x.Trim())).ToList();
 			var department = await _departmentService.GetDepartmentByIdAsync(DepartmentId, false);
-			var guard = ShiftDayEditGuard.Plan(shift, shift.Days, days, DateTime.UtcNow.TimeConverter(department), model.ConfirmRemoveAll);
+			var guard = ShiftDayEditGuard.Plan(shift, shift.Days, days, DateTime.UtcNow.TimeConverter(department), model.ConfirmRemoveAll, loadedDates);
+
+			if (guard.ChangedSinceLoaded)
+			{
+				ModelState.AddModelError(nameof(model.Dates), _localizer["ShiftDaysChangedSinceLoaded"]);
+				model.Shift = shift;
+				model.ConfirmRemoveAll = false;
+				return View(model);
+			}
 
 			if (guard.NeedsConfirmation)
 			{
@@ -2211,11 +2223,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (shift.DepartmentId != DepartmentId)
 					return Unauthorized();
 
+				var localNow = DateTime.UtcNow.TimeConverter(await _departmentService.GetDepartmentByIdAsync(DepartmentId, false));
+
 				foreach (var day in shift.Days.Where(x => x != null))
 				{
 					days.Add(new
 					{
 						Processed = day.Processed.GetValueOrDefault(),
+						// Running or over: Edit Shift Days keeps it on save, so it does not count as an upcoming day there (SF-03).
+						Started = ShiftDayEditGuard.HasStarted(shift, day, localNow),
 						// The date pickers read mm/dd/yyyy; the server culture's short date (24.09.2026) broke them.
 						Day = day.Day.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture)
 					});
@@ -3126,9 +3142,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!choice.Show || choice.Covered == covered)
 				return;
 
-			var config = await _departmentSettingsService.GetShiftStaffingAutomationConfigAsync(DepartmentId, true);
-			if (config.SetShiftCovered(shiftId, covered))
-				await _departmentSettingsService.SetShiftStaffingAutomationConfigAsync(DepartmentId, config.Normalized(), cancellationToken);
+			// Applied to the stored setting under the department lock, so two shifts (or this one and the settings page) changed at once
+			// both keep.
+			await _departmentSettingsService.UpdateShiftStaffingAutomationConfigAsync(DepartmentId,
+				(config, revision) => config.SelectedShiftsOnly && config.SetShiftCovered(shiftId, covered) ? config : null, cancellationToken);
 		}
 
 		private void SetMessage(string message, string type = "success")

@@ -10986,6 +10986,18 @@
     <value>Öffnen Sie Schichten, dann Abwesenheiten. Unter Einstellungen stehen die Abwesenheitstypen (zu Beginn Urlaub, Krankheit und Persönlich): legen Sie fest, welche eine Genehmigung, Vorlauf, einen Grund oder ein Dokument brauchen und welche die Ausbildung pausieren. Richtlinien legen fest, wer genehmigt, die Eskalation an Ersatzgenehmiger, wie viele pro Tag oder Schichttag fehlen dürfen, Sperrtermine und wie lange Mitglieder stornieren dürfen. Die Berechtigung Abwesenheiten genehmigen auf der Sicherheitsseite lässt ausgewählte Rollen außerhalb der Richtlinie entscheiden.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Feature.shift-trade-ledger" xml:space="preserve">
+    <value>Tauschkonto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
+    <value>Jeder abgeschlossene Schichttausch wird erfasst: wer für wen wann und wie viele Stunden gearbeitet hat und was zwischen zwei Mitgliedern nach Rückgaben und Erlassen noch geschuldet wird. Das Konto dient nur der Information (FLSA 7(p)(3) verlangt keine Rückgabe), und ein Tausch ändert nie die Stunden auf dem Stundenzettel; die Abteilung kann eine Rückgabefrist festlegen und überfällige Salden sehen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
+    <value>Öffnen Sie Schichten, dann Tauschkonto. Jedes Mitglied sieht sein eigenes Konto und kann ihm geschuldete Stunden erlassen. Die Tauschregeln (Abteilungsadministratoren) legen fest, wann ein Tausch eine Genehmigung braucht, wie viele offene Anfragen und geschuldete Stunden ein Mitglied haben darf, wie früh ein Tausch angefragt werden muss und die Rückgabefrist. Mit der Berechtigung „Schichttausch-Konto verwalten“ auf der Sicherheitsseite sehen ausgewählte Rollen die Salden aller Mitglieder, erfassen Korrekturen und erlassen Stunden im Namen eines Mitglieds.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Permission.ManagePaySetup" xml:space="preserve">
     <value>Vergütungseinrichtung verwalten</value>
     <comment>machine-translated</comment>
@@ -11008,6 +11020,14 @@
   </data>
   <data name="PermissionHelp.ExportPayroll" xml:space="preserve">
     <value>Wer die genehmigten Stundenzettel eines Abrechnungszeitraums sperren, einen gesperrten, nicht exportierten Stundenzettel wieder öffnen sowie Exportstapel für die Lohnabrechnung erstellen und herunterladen darf. Ohne Einstellung nur Abteilungsadministratoren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageShiftTradeLedger" xml:space="preserve">
+    <value>Schichttausch-Konto verwalten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageShiftTradeLedger" xml:space="preserve">
+    <value>Wer die Schichttausch-Salden aller Mitglieder sehen, Korrekturen erfassen und stornieren sowie geschuldete Stunden im Namen eines Mitglieds erlassen darf. Mitglieder sehen ihr eigenes Konto immer. Ohne Einstellung Abteilungs- und Gruppenadministratoren (nur eigene Gruppe).</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.workforce-time-pay" xml:space="preserve">

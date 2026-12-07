@@ -37,6 +37,7 @@ namespace Resgrid.Tests.Shifts
 		private Mock<ICustomStateService> _customStates;
 		private Mock<IScheduledTasksService> _scheduledTasks;
 		private Mock<IMemberLeaveService> _leave;
+		private Mock<IDepartmentLockService> _locks;
 		private List<MemberLeavePeriod> _leavePeriods;
 		private ShiftStaffingAutomationConfig _config;
 		private List<ShiftDutyStaffingChange> _rows;
@@ -44,7 +45,7 @@ namespace Resgrid.Tests.Shifts
 		private int _nextRowId;
 
 		private ShiftStaffingAutomationService Service() => new ShiftStaffingAutomationService(_settings.Object, _changes.Object, _shifts.Object,
-			_departments.Object, _userStates.Object, _actionLogs.Object, _customStates.Object, _scheduledTasks.Object, _leave.Object);
+			_departments.Object, _userStates.Object, _actionLogs.Object, _customStates.Object, _scheduledTasks.Object, _leave.Object, _locks.Object);
 
 		[SetUp]
 		public void SetUp()
@@ -80,7 +81,7 @@ namespace Resgrid.Tests.Shifts
 			_changes.Setup(x => x.CloseAsync(DepartmentId, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
 			_shifts = new Mock<IShiftsService>();
-			_shifts.Setup(x => x.GetActiveShiftDaySchedulesAsync(DepartmentId, It.IsAny<IReadOnlyCollection<DateTime>>())).ReturnsAsync(() => _schedules);
+			_shifts.Setup(x => x.GetShiftDaySchedulesOverlappingAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>())).ReturnsAsync(() => _schedules);
 
 			_departments = new Mock<IDepartmentsService>();
 			_departments.Setup(x => x.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>()))
@@ -110,6 +111,8 @@ namespace Resgrid.Tests.Shifts
 			_leave = new Mock<IMemberLeaveService>();
 			_leave.Setup(x => x.GetOffDutyOverlappingAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
 				.ReturnsAsync((int _, DateTime from, DateTime to) => _leavePeriods.Where(l => l.OffDuty && l.StartsOn < to && l.EndsOn > from).ToList());
+
+			_locks = new Mock<IDepartmentLockService>();
 		}
 
 		[Test]
@@ -214,7 +217,7 @@ namespace Resgrid.Tests.Shifts
 
 			result.Applied.Should().Be(0);
 			_departments.Verify(x => x.GetDepartmentByIdAsync(It.IsAny<int>(), It.IsAny<bool>()), Times.Never);
-			_shifts.Verify(x => x.GetActiveShiftDaySchedulesAsync(It.IsAny<int>(), It.IsAny<IReadOnlyCollection<DateTime>>()), Times.Never);
+			_shifts.Verify(x => x.GetShiftDaySchedulesOverlappingAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()), Times.Never);
 		}
 
 		[Test]
@@ -231,7 +234,7 @@ namespace Resgrid.Tests.Shifts
 
 			result.Skipped.Should().Be(1);
 			_changes.Verify(x => x.CloseAsync(DepartmentId, 7, (int)ShiftDutyStaffingOutcomes.Disabled, Monday0700.AddHours(2), It.IsAny<CancellationToken>()), Times.Once);
-			_shifts.Verify(x => x.GetActiveShiftDaySchedulesAsync(It.IsAny<int>(), It.IsAny<IReadOnlyCollection<DateTime>>()), Times.Never);
+			_shifts.Verify(x => x.GetShiftDaySchedulesOverlappingAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()), Times.Never);
 			_userStates.Verify(x => x.CreateUserState(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>(),
 				It.IsAny<bool>()), Times.Never);
 		}
@@ -396,6 +399,209 @@ namespace Resgrid.Tests.Shifts
 
 			items.Where(x => x.UserId == "a").Select(x => (x.IsStart, x.DueUtc, x.ExpectedOutcome)).Should().Equal(
 				(false, Monday0700.AddHours(12), ShiftDutyStaffingOutcomes.Applied), (true, Monday0700.AddDays(1), ShiftDutyStaffingOutcomes.Applied));
+		}
+
+		[Test]
+		public async Task The_roster_is_read_for_every_moment_of_the_look_ahead()
+		{
+			await Service().RunDepartmentAsync(DepartmentId, Monday0700);
+
+			// Not just now and now + 30 minutes: a day that starts and ends between the two is on duty too.
+			_shifts.Verify(x => x.GetShiftDaySchedulesOverlappingAsync(DepartmentId, Monday0700, Monday0700.AddMinutes(30)), Times.Once);
+		}
+
+		[Test]
+		public async Task A_lock_taken_during_the_pass_stops_it_before_the_next_write()
+		{
+			_locks.SetupSequence(x => x.IsDepartmentLockedAsync(DepartmentId)).ReturnsAsync(false).ReturnsAsync(true);
+
+			var result = await Service().RunDepartmentAsync(DepartmentId, Monday0700);
+
+			result.Locked.Should().BeTrue();
+			result.Applied.Should().Be(1);
+			VerifyStartWrites("a", Times.Once());
+			VerifyStartWrites("b", Times.Never());
+			_changes.Verify(x => x.TryInsertAsync(It.Is<ShiftDutyStaffingChange>(r => r.UserId == "b"), It.IsAny<CancellationToken>()), Times.Never,
+				"nothing is claimed for the member the lock stopped");
+		}
+
+		[Test]
+		public async Task A_failed_write_holds_the_members_other_changes_until_the_next_pass()
+		{
+			// "a" is also on a second shift starting at 07:00: planned as already at the target because the first start was to set it.
+			_schedules.Add(new ShiftDaySchedule
+			{
+				Shift = new Shift { ShiftId = 2, DepartmentId = DepartmentId, Name = "B Shift", StartTime = "07:00", EndTime = "11:00" },
+				Day = new ShiftDay { ShiftDayId = 12, ShiftId = 2, Day = new DateTime(2026, 12, 7) },
+				Roster = new List<ShiftDayRosterEntry> { new ShiftDayRosterEntry { UserId = "a" } }
+			});
+			_userStates.Setup(x => x.CreateUserState("a", DepartmentId, It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.ThrowsAsync(new InvalidOperationException("write failed"));
+
+			var result = await Service().RunDepartmentAsync(DepartmentId, Monday0700);
+
+			result.Failed.Should().Be(1);
+			result.Applied.Should().Be(1);
+			_changes.Verify(x => x.TryInsertAsync(It.Is<ShiftDutyStaffingChange>(r => r.UserId == "a" && r.ShiftId == 2), It.IsAny<CancellationToken>()), Times.Never,
+				"the second start is decided again on the next pass, not settled on a write that failed");
+			VerifyStartWrites("b", Times.Once());
+		}
+
+		[Test]
+		public async Task Staffing_changed_since_the_pass_read_it_is_decided_again_on_the_next_pass()
+		{
+			// "a" set their own staffing (row 12) after the pass read row 10; "b"'s newest row is in another department.
+			_userStates.Setup(x => x.GetLastUserStateByUserIdAsync("a"))
+				.ReturnsAsync(new UserState { UserStateId = 12, UserId = "a", DepartmentId = DepartmentId, State = 2, Timestamp = Monday0700 });
+			_userStates.Setup(x => x.GetLastUserStateByUserIdAsync("b"))
+				.ReturnsAsync(new UserState { UserStateId = 99, UserId = "b", DepartmentId = 2, State = 2, Timestamp = Monday0700 });
+
+			var result = await Service().RunDepartmentAsync(DepartmentId, Monday0700);
+
+			result.Applied.Should().Be(1);
+			VerifyStartWrites("a", Times.Never());
+			VerifyStartWrites("b", Times.Once());
+			_changes.Verify(x => x.UpdateStartAsync(DepartmentId, 40, (int)ShiftDutyStaffingOutcomes.Pending, null, null, 0, Monday0700, It.IsAny<CancellationToken>()),
+				Times.Once, "left pending without counting an attempt");
+		}
+
+		[Test]
+		public async Task A_stale_end_is_given_back_without_counting_an_attempt()
+		{
+			_schedules.Clear();
+			_rows.Add(new ShiftDutyStaffingChange
+			{
+				ShiftDutyStaffingChangeId = 7, DepartmentId = DepartmentId, SourceKind = 1, SourceId = 9, ShiftId = 1, UserId = "a", WindowStartsOnUtc = Monday0700,
+				WindowEndsOnUtc = Monday0700.AddHours(12), StartOutcome = (int)ShiftDutyStaffingOutcomes.Applied, Attempts = 1, UpdatedOnUtc = Monday0700
+			});
+			_userStates.Setup(x => x.GetLastUserStateByUserIdAsync("a"))
+				.ReturnsAsync(new UserState { UserStateId = 30, UserId = "a", DepartmentId = DepartmentId, State = 2, Timestamp = Monday0700.AddHours(12) });
+			var end = Monday0700.AddHours(12);
+
+			await Service().RunDepartmentAsync(DepartmentId, end);
+
+			_changes.Verify(x => x.ReleaseEndAsync(DepartmentId, 7, 1, end, It.IsAny<CancellationToken>()), Times.Once);
+			_userStates.Verify(x => x.CreateUserState(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>(),
+				It.IsAny<bool>()), Times.Never);
+		}
+
+		[Test]
+		public async Task A_start_a_stopped_pass_wrote_is_linked_not_written_again()
+		{
+			// The pass that claimed "a"'s start wrote On Shift (row 50) and stopped before recording it.
+			_rows.Add(new ShiftDutyStaffingChange
+			{
+				ShiftDutyStaffingChangeId = 8, DepartmentId = DepartmentId, SourceKind = (int)DutyWindowSourceKinds.ShiftDay, SourceId = 9, ShiftId = 1, UserId = "a",
+				WindowStartsOnUtc = Monday0700, WindowEndsOnUtc = Monday0700.AddHours(12), StartDueOnUtc = Monday0700,
+				StartOutcome = (int)ShiftDutyStaffingOutcomes.Pending, UpdatedOnUtc = Monday0700
+			});
+			_userStates.Setup(x => x.GetLatestStatesForDepartmentAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new List<UserState>
+			{
+				new UserState { UserStateId = 50, UserId = "a", DepartmentId = DepartmentId, State = OnShift, Timestamp = Monday0700.AddSeconds(2) },
+				new UserState { UserStateId = 11, UserId = "b", DepartmentId = DepartmentId, State = 0, Timestamp = Monday0700.AddDays(-1) }
+			});
+			var now = Monday0700.AddMinutes(10);
+
+			var result = await Service().RunDepartmentAsync(DepartmentId, now);
+
+			result.Applied.Should().Be(2);
+			VerifyStartWrites("a", Times.Never());
+			_changes.Verify(x => x.UpdateStartAsync(DepartmentId, 8, (int)ShiftDutyStaffingOutcomes.Applied, Monday0700.AddSeconds(2), 50, 0, now,
+				It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task An_end_a_stopped_pass_wrote_is_linked_not_written_again()
+		{
+			_schedules.Clear();
+			var end = Monday0700.AddHours(12);
+			_rows.Add(new ShiftDutyStaffingChange
+			{
+				ShiftDutyStaffingChangeId = 7, DepartmentId = DepartmentId, SourceKind = 1, SourceId = 9, ShiftId = 1, UserId = "a", WindowStartsOnUtc = Monday0700,
+				WindowEndsOnUtc = end, StartOutcome = (int)ShiftDutyStaffingOutcomes.Applied, StartUserStateId = 10,
+				EndOutcome = (int)ShiftDutyStaffingOutcomes.Pending, EndDueOnUtc = end, UpdatedOnUtc = end
+			});
+			_userStates.Setup(x => x.GetLatestStatesForDepartmentAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new List<UserState>
+			{
+				new UserState { UserStateId = 60, UserId = "a", DepartmentId = DepartmentId, State = OffDuty, Timestamp = end.AddSeconds(3) }
+			});
+			var now = end.AddMinutes(10);
+
+			var result = await Service().RunDepartmentAsync(DepartmentId, now);
+
+			result.Applied.Should().Be(1);
+			_userStates.Verify(x => x.CreateUserState(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>(),
+				It.IsAny<bool>()), Times.Never);
+			_changes.Verify(x => x.CompleteEndAsync(DepartmentId, 7, (int)ShiftDutyStaffingOutcomes.Applied, end.AddSeconds(3), 60, now, It.IsAny<CancellationToken>()),
+				Times.Once);
+		}
+
+		[Test]
+		public async Task Pruning_deletes_batches_until_one_comes_back_short()
+		{
+			_changes.SetupSequence(x => x.DeleteClosedBeforeAsync(It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(5000).ReturnsAsync(5000).ReturnsAsync(12);
+
+			var pruned = await Service().PruneAsync(Monday0700);
+
+			pruned.Should().Be(10012);
+			_changes.Verify(x => x.DeleteClosedBeforeAsync(Monday0700.AddDays(-ShiftStaffingAutomationService.RetentionDays), 5000, It.IsAny<CancellationToken>()),
+				Times.Exactly(3));
+		}
+
+		[Test]
+		public async Task Saving_is_refused_when_the_setting_changed_since_it_was_read()
+		{
+			var stored = new ShiftStaffingAutomationConfig { Enabled = true, SelectedShiftsOnly = true, ShiftIds = new List<int> { 2 } };
+			ShiftStaffingAutomationConfig written = null;
+			_settings.Setup(x => x.UpdateShiftStaffingAutomationConfigAsync(DepartmentId, It.IsAny<Func<ShiftStaffingAutomationConfig, string, ShiftStaffingAutomationConfig>>(),
+					It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int _, Func<ShiftStaffingAutomationConfig, string, ShiftStaffingAutomationConfig> change, CancellationToken _) =>
+				{
+					written = change(stored, "rev-2");
+					return written ?? stored;
+				});
+
+			(await Service().SaveConfigAsync(DepartmentId, new ShiftStaffingAutomationConfig { Enabled = false }, "rev-1")).Should().BeNull();
+			written.Should().BeNull("the newer setting is kept");
+
+			var saved = await Service().SaveConfigAsync(DepartmentId, new ShiftStaffingAutomationConfig { Enabled = false }, "rev-2");
+			saved.Should().NotBeNull();
+			written.Enabled.Should().BeFalse();
+		}
+
+		[Test]
+		public async Task Preview_reads_through_the_date_a_start_lead_reaches_past_the_horizon()
+		{
+			_config.StartLeadMinutes = 120;
+			_shifts.Setup(x => x.GetShiftDaySchedulesForDateRangeAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int?>())).ReturnsAsync(() => _schedules);
+
+			// 23:00 Monday in New York; the preview ends 23:00 Tuesday, and a 01:00 Wednesday start is due inside it.
+			await Service().PreviewAsync(DepartmentId, Monday0700.AddHours(16), TimeSpan.FromDays(1));
+
+			_shifts.Verify(x => x.GetShiftDaySchedulesForDateRangeAsync(DepartmentId, It.IsAny<DateTime>(), new DateTime(2026, 12, 9), It.IsAny<int?>()), Times.Once);
+		}
+
+		[Test]
+		public async Task Preview_ends_follow_the_start_the_pass_recorded()
+		{
+			_shifts.Setup(x => x.GetShiftDaySchedulesForDateRangeAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int?>())).ReturnsAsync(() => _schedules);
+			// "a"'s start was recorded on leave (leave since cancelled); "b"'s window was already closed.
+			_rows.Add(new ShiftDutyStaffingChange
+			{
+				ShiftDutyStaffingChangeId = 7, DepartmentId = DepartmentId, SourceKind = (int)DutyWindowSourceKinds.ShiftDay, SourceId = 9, ShiftId = 1, UserId = "a",
+				WindowStartsOnUtc = Monday0700, WindowEndsOnUtc = Monday0700.AddHours(12), StartOutcome = (int)ShiftDutyStaffingOutcomes.OnLeave, UpdatedOnUtc = Monday0700
+			});
+			_rows.Add(new ShiftDutyStaffingChange
+			{
+				ShiftDutyStaffingChangeId = 8, DepartmentId = DepartmentId, SourceKind = (int)DutyWindowSourceKinds.ShiftDay, SourceId = 9, ShiftId = 1, UserId = "b",
+				WindowStartsOnUtc = Monday0700, WindowEndsOnUtc = Monday0700.AddHours(12), StartOutcome = (int)ShiftDutyStaffingOutcomes.Applied,
+				EndOutcome = (int)ShiftDutyStaffingOutcomes.Applied, UpdatedOnUtc = Monday0700.AddHours(3)
+			});
+
+			var items = await Service().PreviewAsync(DepartmentId, Monday0700.AddHours(4), TimeSpan.FromHours(12));
+
+			items.Where(x => !x.IsStart).Select(x => (x.UserId, x.ExpectedOutcome)).Should().Equal(("a", ShiftDutyStaffingOutcomes.OnLeave));
 		}
 	}
 }

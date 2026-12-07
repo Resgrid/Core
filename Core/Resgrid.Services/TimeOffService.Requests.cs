@@ -16,6 +16,9 @@ namespace Resgrid.Services
 	{
 		private static readonly int[] LiveStates = { (int)TimeOffRequestStates.Pending, (int)TimeOffRequestStates.Approved };
 
+		/// <summary>One rostered shift day the member works inside a window: its UTC span (hours, overlap) and its department-local span (display, slot date).</summary>
+		private sealed record RosteredShift(int ShiftDayId, DateTime LocalDate, DateTime StartUtc, DateTime EndUtc, string ShiftName, DateTime LocalStart, DateTime LocalEnd);
+
 		/// <summary>A submission evaluated against everything it is checked against.</summary>
 		private sealed class Evaluation
 		{
@@ -26,8 +29,7 @@ namespace Resgrid.Services
 			public TimeOffWindow Window;
 			public int? MemberGroupId;
 			public bool RecordedBySupervisor;
-			public List<(int ShiftDayId, DateTime LocalDate, DateTime StartUtc, DateTime EndUtc, string ShiftName, DateTime LocalStart, DateTime LocalEnd)> Rostered =
-				new List<(int, DateTime, DateTime, DateTime, string, DateTime, DateTime)>();
+			public List<RosteredShift> Rostered = new List<RosteredShift>();
 			public TimeOffPreview Preview = new TimeOffPreview();
 		}
 
@@ -180,8 +182,18 @@ namespace Resgrid.Services
 			if (p.AutoApproves)
 			{
 				var outside = e.RecordedBySupervisor && TimeOffAuthority.DecideRights(e.Actor, request, e.Policy, e.MemberGroupId) == TimeOffDecideRights.OutsideChain;
-				var approved = await ApproveInternalAsync(e.Context, request, e.Type, e.Policy, acting, e.RecordedBySupervisor ? TimeOffDecisionOutcomes.Approved : TimeOffDecisionOutcomes.AutoApproved,
-					outside, null, publishDecided: false, cancellationToken);
+				TimeOffResult approved;
+				try
+				{
+					approved = await ApproveInternalAsync(e.Context, request, e.Type, e.Policy, acting, e.RecordedBySupervisor ? TimeOffDecisionOutcomes.Approved : TimeOffDecisionOutcomes.AutoApproved,
+						outside, null, publishDecided: false, cancellationToken);
+				}
+				catch (Exception ex) when (!(ex is OperationCanceledException))
+				{
+					// The approval rolled back (the roster or a write failed): the request is still pending and waits for an approver instead.
+					Logging.LogException(ex, "Shifts time off: a request could not be approved at once; it waits for an approver.");
+					approved = TimeOffResult.Refused(TimeOffRefusals.NotPending);
+				}
 				if (approved.Success)
 				{
 					Publish(request, TimeOffWorkflowChanges.Requested, acting, e.MemberGroupId, outside, now);
@@ -218,34 +230,76 @@ namespace Resgrid.Services
 
 		private async Task<bool> SendToChainAsync(TimeOffRequest request, CancellationToken cancellationToken)
 		{
+			var subjectId = request.TimeOffRequestId.ToString(CultureInfo.InvariantCulture);
+			ApprovalRequest accepted = null;
 			try
 			{
 				var result = await _chains.Value.SubmitAsync(new ApprovalSubmitInput
 				{
 					DepartmentId = request.DepartmentId,
 					Kind = SignatureSubjectKinds.TimeOffRequestApproval,
-					SubjectId = request.TimeOffRequestId.ToString(CultureInfo.InvariantCulture),
+					SubjectId = subjectId,
 					UserId = request.UserId,
 					IsDepartmentAdmin = false,
 					IpAddress = "time-off",
 					UserAgent = "Resgrid.TimeOff"
 				}, cancellationToken);
-				if (result == null || !result.Succeeded || result.Request == null)
-				{
-					await _requests.SetApprovalRoutingAsync(request.DepartmentId, request.TimeOffRequestId, (int)TimeOffApprovalModes.Supervisors, null, DateTime.UtcNow, cancellationToken);
-					return false;
-				}
+				if (result != null && result.Succeeded)
+					accepted = result.Request;
+			}
+			catch (Exception ex) when (!(ex is OperationCanceledException))
+			{
+				// The chain may have taken the request before the failure: it is looked up rather than assumed lost.
+				Logging.LogException(ex, "Shifts time off: the request could not be sent to the approval chain.");
+				accepted = await PendingChainRequestAsync(request.DepartmentId, subjectId, request.UserId);
+			}
 
-				request.ApprovalRequestId = result.Request.ApprovalRequestId;
-				await _requests.SetApprovalRoutingAsync(request.DepartmentId, request.TimeOffRequestId, (int)TimeOffApprovalModes.ApprovalChain, request.ApprovalRequestId, DateTime.UtcNow, cancellationToken);
-				await AddDecisionAsync(request, TimeOffDecisionOutcomes.SentToChain, request.UserId, false, null, DateTime.UtcNow, cancellationToken);
-				return true;
+			if (accepted == null)
+			{
+				await _requests.SetApprovalRoutingAsync(request.DepartmentId, request.TimeOffRequestId, (int)TimeOffApprovalModes.Supervisors, null, DateTime.UtcNow, CancellationToken.None);
+				return false;
+			}
+
+			try
+			{
+				await _requests.SetApprovalRoutingAsync(request.DepartmentId, request.TimeOffRequestId, (int)TimeOffApprovalModes.ApprovalChain, accepted.ApprovalRequestId, DateTime.UtcNow,
+					CancellationToken.None);
 			}
 			catch (Exception ex)
 			{
-				Logging.LogException(ex, "Shifts time off: the request could not be sent to the approval chain; it goes to supervisors.");
-				await _requests.SetApprovalRoutingAsync(request.DepartmentId, request.TimeOffRequestId, (int)TimeOffApprovalModes.Supervisors, null, DateTime.UtcNow, cancellationToken);
+				// The chain holds a request the time off is not linked to: it is withdrawn so it cannot decide, and supervisors decide instead.
+				Logging.LogException(ex, "Shifts time off: the approval chain request could not be linked; it is withdrawn and the request goes to supervisors.");
+				try { await _chains.Value.WithdrawAsync(request.DepartmentId, accepted.ApprovalRequestId, request.UserId, true, CancellationToken.None); }
+				catch (Exception withdrawEx) { Logging.LogException(withdrawEx, "Shifts time off: an unlinked approval chain request could not be withdrawn."); }
+				await _requests.SetApprovalRoutingAsync(request.DepartmentId, request.TimeOffRequestId, (int)TimeOffApprovalModes.Supervisors, null, DateTime.UtcNow, CancellationToken.None);
 				return false;
+			}
+
+			// Linked: the chain decides. The history entry is bookkeeping only; its failure does not send the request to supervisors as well.
+			request.ApprovalRequestId = accepted.ApprovalRequestId;
+			try
+			{
+				await AddDecisionAsync(request, TimeOffDecisionOutcomes.SentToChain, request.UserId, false, null, DateTime.UtcNow, CancellationToken.None);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Shifts time off: the sent-to-chain history entry could not be written.");
+			}
+			return true;
+		}
+
+		/// <summary>The chain's pending request for the subject, if a failed submission left one; null when there is none or it cannot be read.</summary>
+		private async Task<ApprovalRequest> PendingChainRequestAsync(int departmentId, string subjectId, string userId)
+		{
+			try
+			{
+				var status = await _chains.Value.GetSubjectStatusAsync(departmentId, SignatureSubjectKinds.TimeOffRequestApproval, subjectId, userId, true);
+				return (status?.History ?? new List<ApprovalRequest>()).FirstOrDefault(a => a != null && a.IsPending);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Shifts time off: the approval chain could not be read after a failed submission.");
+				return null;
 			}
 		}
 
@@ -297,23 +351,44 @@ namespace Resgrid.Services
 			TimeOffDecisionOutcomes outcome, bool outsideChain, string note, bool publishDecided, CancellationToken cancellationToken)
 		{
 			var now = DateTime.UtcNow;
-			if (!await _requests.TryMoveStateAsync(request.DepartmentId, request.TimeOffRequestId, (int)TimeOffRequestStates.Pending, (int)TimeOffRequestStates.Approved, actorUserId, now, cancellationToken))
-				return TimeOffResult.Refused(TimeOffRefusals.NotPending);
+			// Read before any write: a per-shift-day limit claims against the member's rostered shifts, and a roster that cannot be read stops
+			// the approval (it throws) rather than approving without those claims.
+			var rostered = ClaimsShiftDays(type, policy)
+				? await RosteredAsync(request.DepartmentId, request.UserId, TimeOffRules.Of(request, context.Department), context.Department, strict: true)
+				: new List<RosteredShift>();
 
-			var full = await ClaimSlotsAsync(context, request, type, policy, now, cancellationToken);
-			if (full.Count > 0)
+			// The state, the slot claims and the shared leave period commit together: the sweep and a cancellation never see an approval that
+			// is half written (a cancellation's state move waits on this row until the approval commits), and a refusal or a failure leaves the
+			// request Pending with nothing claimed and no leave written.
+			var refused = await InTransactionAsync(async () =>
 			{
-				await _slots.ReleaseAsync(request.DepartmentId, request.TimeOffRequestId, null, CancellationToken.None);
-				await _requests.TryMoveStateAsync(request.DepartmentId, request.TimeOffRequestId, (int)TimeOffRequestStates.Approved, (int)TimeOffRequestStates.Pending, actorUserId, now, CancellationToken.None);
-				return new TimeOffResult { Refusal = TimeOffRefusals.SlotsFull, FullDates = full };
-			}
+				if (!await _requests.TryMoveStateAsync(request.DepartmentId, request.TimeOffRequestId, (int)TimeOffRequestStates.Pending, (int)TimeOffRequestStates.Approved, actorUserId, now,
+						cancellationToken))
+					return TimeOffResult.Refused(TimeOffRefusals.NotPending);
+
+				var full = await ClaimSlotsAsync(context, request, type, policy, rostered, now, cancellationToken);
+				var refusal = full.Count > 0 ? new TimeOffResult { Refusal = TimeOffRefusals.SlotsFull, FullDates = full } : null;
+				// No leave period can be written for someone who is no longer a current member: the approval does not complete without it.
+				if (refusal == null && await _leave.SyncTimeOffAsync(request.DepartmentId, request.TimeOffRequestId, request.UserId, request.StartsOnUtc, request.EndsOnUtc,
+						PausesTraining(request, type), actorUserId, cancellationToken) == null)
+					refusal = TimeOffResult.Refused(TimeOffRefusals.NotAMember);
+				if (refusal != null)
+				{
+					// Undone in the same transaction (also when it is a caller's): nothing claimed, back to Pending.
+					await _slots.ReleaseAsync(request.DepartmentId, request.TimeOffRequestId, null, CancellationToken.None);
+					await _requests.TryMoveStateAsync(request.DepartmentId, request.TimeOffRequestId, (int)TimeOffRequestStates.Approved, (int)TimeOffRequestStates.Pending, actorUserId, now,
+						CancellationToken.None);
+				}
+				return refusal;
+			}, cancellationToken);
+			if (refused != null)
+				return refused;
 
 			request.State = (int)TimeOffRequestStates.Approved;
 			request.DecidedOn = now;
 			request.DecidedByUserId = actorUserId;
 			request.AwaitingStep = null;
 			await AddDecisionAsync(request, outcome, actorUserId, outsideChain, note, now, CancellationToken.None);
-			await SyncLeaveAsync(request, type, actorUserId);
 			if (outsideChain)
 				AuditOutsideChain(request, actorUserId, outcome);
 
@@ -417,14 +492,23 @@ namespace Resgrid.Services
 		private async Task<TimeOffResult> CancelApprovedAsync(TimeOffContext context, TimeOffRequest request, string actingUserId, bool outside, string note, bool notifyMember,
 			DateTime now, CancellationToken cancellationToken)
 		{
-			if (!await _requests.TryMoveStateAsync(request.DepartmentId, request.TimeOffRequestId, (int)TimeOffRequestStates.Approved, (int)TimeOffRequestStates.Cancelled, actingUserId, now, cancellationToken))
+			// The state, the released places and the removed leave period commit together; an approval still committing holds the row, so the
+			// cancellation removes the period after the approval wrote it, never before.
+			var cancelled = await InTransactionAsync(async () =>
+			{
+				if (!await _requests.TryMoveStateAsync(request.DepartmentId, request.TimeOffRequestId, (int)TimeOffRequestStates.Approved, (int)TimeOffRequestStates.Cancelled, actingUserId, now,
+						cancellationToken))
+					return false;
+				await _slots.ReleaseAsync(request.DepartmentId, request.TimeOffRequestId, null, cancellationToken);
+				await _leave.RemoveTimeOffAsync(request.DepartmentId, request.TimeOffRequestId, actingUserId, cancellationToken);
+				return true;
+			}, cancellationToken);
+			if (!cancelled)
 				return TimeOffResult.Refused(TimeOffRefusals.NotPending);
 
 			request.State = (int)TimeOffRequestStates.Cancelled;
 			request.CancelledOn = now;
 			request.CancelledByUserId = actingUserId;
-			await _slots.ReleaseAsync(request.DepartmentId, request.TimeOffRequestId, null, CancellationToken.None);
-			await RemoveLeaveAsync(request, actingUserId);
 			await AddDecisionAsync(request, TimeOffDecisionOutcomes.Cancelled, actingUserId, outside, note, now, CancellationToken.None);
 			if (outside)
 				AuditOutsideChain(request, actingUserId, TimeOffDecisionOutcomes.Cancelled);
@@ -465,19 +549,36 @@ namespace Resgrid.Services
 			var end = new DateTime(now.Ticks - now.Ticks % TimeSpan.TicksPerMinute + TimeSpan.TicksPerMinute, DateTimeKind.Utc);
 			if (end > request.EndsOnUtc)
 				end = request.EndsOnUtc;
+			var type = await GetTypeAsync(departmentId, request.TimeOffTypeId);
 			var window = new TimeOffWindow { StartsOnUtc = request.StartsOnUtc, EndsOnUtc = end, IsPartial = request.IsPartial };
-			var rostered = await RosteredAsync(departmentId, request.UserId, TimeOffRules.Of(request, context.Department), context.Department);
+			// With a per-shift-day limit the roster decides which places to give back, so a roster that cannot be read stops the edit.
+			var rostered = await RosteredAsync(departmentId, request.UserId, TimeOffRules.Of(request, context.Department), context.Department, strict: ClaimsShiftDays(type, policy));
 			var (hours, shiftDays) = TimeOffRules.MeasureHours(window, rostered.Select(r => (r.StartUtc, r.EndUtc)));
-			if (!await _requests.SetApprovedEndAsync(departmentId, timeOffRequestId, end, hours, shiftDays, now, cancellationToken))
+			var tomorrow = TrainingDueDates.LocalDate(now, context.Department).AddDays(1);
+			// Places from tomorrow on go by date; a shift day before that keeps its place only while the shortened leave still reaches the shift.
+			var droppedShiftDays = rostered.Where(r => r.LocalDate < tomorrow && !TimeOffRules.Overlaps(r.StartUtc, r.EndUtc, request.StartsOnUtc, end))
+				.Select(r => r.ShiftDayId).Distinct().ToList();
+
+			// The new end (only ever earlier: a stale read cannot lengthen it again), the released places and the leave period commit together.
+			var moved = await InTransactionAsync(async () =>
+			{
+				if (!await _requests.SetApprovedEndAsync(departmentId, timeOffRequestId, end, hours, shiftDays, now, cancellationToken))
+					return false;
+				await _slots.ReleaseAsync(departmentId, timeOffRequestId, tomorrow, cancellationToken);
+				if (droppedShiftDays.Count > 0)
+					await _slots.ReleaseShiftDaysAsync(departmentId, timeOffRequestId, droppedShiftDays, cancellationToken);
+				// Null only for someone no longer a current member: they are not rostered, so their period is left as it is.
+				if (await _leave.SyncTimeOffAsync(departmentId, timeOffRequestId, request.UserId, request.StartsOnUtc, end, PausesTraining(request, type), actingUserId,
+						cancellationToken) == null)
+					Logging.LogInfo($"Shifts time off: request {timeOffRequestId} ended early for someone no longer a member; the leave record was left as it was.");
+				return true;
+			}, cancellationToken);
+			if (!moved)
 				return TimeOffResult.Refused(TimeOffRefusals.NotPending);
 
 			request.EndsOnUtc = end;
 			request.Hours = hours;
 			request.ShiftDays = shiftDays;
-			var tomorrow = TrainingDueDates.LocalDate(now, context.Department).AddDays(1);
-			await _slots.ReleaseAsync(departmentId, timeOffRequestId, tomorrow, CancellationToken.None);
-			var type = await GetTypeAsync(departmentId, request.TimeOffTypeId);
-			await SyncLeaveAsync(request, type, actingUserId);
 			await AddDecisionAsync(request, TimeOffDecisionOutcomes.Edited, actingUserId, outside, null, now, CancellationToken.None);
 			if (outside)
 				AuditOutsideChain(request, actingUserId, TimeOffDecisionOutcomes.Edited);
@@ -497,9 +598,21 @@ namespace Resgrid.Services
 			if (departmentId <= 0 || string.IsNullOrWhiteSpace(viewerUserId) || !await IsEnabledAsync(departmentId))
 				return null;
 			var request = await _requests.GetForDepartmentAsync(departmentId, timeOffRequestId);
-			if (request == null)
-				return null;
+			return request == null ? null : await BuildViewAsync(departmentId, request, viewerUserId);
+		}
 
+		public async Task<TimeOffRequestView> GetMemberExportViewAsync(int departmentId, int timeOffRequestId, string userId)
+		{
+			// No feature gate: the export covers what the department holds. Only the member's own request, through the same view (and redaction).
+			if (departmentId <= 0 || string.IsNullOrWhiteSpace(userId))
+				return null;
+			var request = await _requests.GetForDepartmentAsync(departmentId, timeOffRequestId);
+			return request == null || !Same(request.UserId, userId) ? null : await BuildViewAsync(departmentId, request, userId);
+		}
+
+		private async Task<TimeOffRequestView> BuildViewAsync(int departmentId, TimeOffRequest request, string viewerUserId)
+		{
+			var timeOffRequestId = request.TimeOffRequestId;
 			var now = DateTime.UtcNow;
 			var context = await LoadContextAsync(departmentId);
 			var viewer = await context.ActorAsync(viewerUserId);
@@ -727,9 +840,8 @@ namespace Resgrid.Services
 				return false;
 			if (!await _files.DeleteForDepartmentAsync(departmentId, timeOffRequestFileId, cancellationToken))
 				return false;
-			var left = await _files.GetHeadersForRequestAsync(departmentId, request.TimeOffRequestId) ?? new List<TimeOffRequestFile>();
-			if (left.Count == 0)
-				await _requests.SetHasDocumentAsync(departmentId, request.TimeOffRequestId, false, DateTime.UtcNow, cancellationToken);
+			// Set from the files the request has at the moment of the update, not from an earlier read: an upload meanwhile keeps it true.
+			await _requests.RefreshHasDocumentAsync(departmentId, request.TimeOffRequestId, DateTime.UtcNow, cancellationToken);
 			return true;
 		}
 
@@ -746,11 +858,13 @@ namespace Resgrid.Services
 
 		#region Shared
 
-		/// <summary>The member's rostered shift days that overlap the window (standing roster, signups, trades; not pending signups).</summary>
-		private async Task<List<(int ShiftDayId, DateTime LocalDate, DateTime StartUtc, DateTime EndUtc, string ShiftName, DateTime LocalStart, DateTime LocalEnd)>> RosteredAsync(
-			int departmentId, string userId, TimeOffWindow window, Department department)
+		/// <summary>
+		/// The member's rostered shift days that overlap the window (standing roster, signups, trades; not pending signups). A roster that cannot
+		/// be read is empty (hours then use the window's length) unless <paramref name="strict"/>: slot claims need it, so it throws then.
+		/// </summary>
+		private async Task<List<RosteredShift>> RosteredAsync(int departmentId, string userId, TimeOffWindow window, Department department, bool strict = false)
 		{
-			var result = new List<(int, DateTime, DateTime, DateTime, string, DateTime, DateTime)>();
+			var result = new List<RosteredShift>();
 			if (window == null || department == null)
 				return result;
 			try
@@ -766,16 +880,23 @@ namespace Resgrid.Services
 					var endUtc = DateTime.SpecifyKind(localEnd.DepartmentLocalToUtc(department), DateTimeKind.Utc);
 					if (!TimeOffRules.Overlaps(startUtc, endUtc, window.StartsOnUtc, window.EndsOnUtc))
 						continue;
-					result.Add((s.Day.ShiftDayId, localStart.Date, startUtc, endUtc, s.Shift?.Name ?? s.Day.Shift?.Name, localStart, localEnd));
+					result.Add(new RosteredShift(s.Day.ShiftDayId, localStart.Date, startUtc, endUtc, s.Shift?.Name ?? s.Day.Shift?.Name, localStart, localEnd));
 				}
 			}
-			catch (Exception ex)
+			catch (Exception ex) when (!strict && !(ex is OperationCanceledException))
 			{
 				Logging.LogException(ex, "Shifts time off: the member's rostered shifts could not be read; hours use the window's length.");
 			}
 
-			return result.GroupBy(r => r.Item1).Select(g => g.First()).OrderBy(r => r.Item3).ToList();
+			return result.GroupBy(r => r.ShiftDayId).Select(g => g.First()).OrderBy(r => r.StartUtc).ToList();
 		}
+
+		/// <summary>The approval claims per-shift-day places (and so needs the member's roster).</summary>
+		private static bool ClaimsShiftDays(TimeOffType type, TimeOffPolicy policy) =>
+			type != null && !type.ExemptFromLimits && policy?.MaxOffPerShiftDay is int perShiftDay && perShiftDay > 0;
+
+		/// <summary>Training pauses only for whole days of a pausing type.</summary>
+		private static bool PausesTraining(TimeOffRequest request, TimeOffType type) => type?.PausesTraining == true && !request.IsPartial;
 
 		private async Task CheckSlotsAsync(int departmentId, Evaluation e, TimeOffPreview p)
 		{
@@ -810,8 +931,12 @@ namespace Resgrid.Services
 			p.FullDates.Sort();
 		}
 
-		/// <summary>Claims every place the approval needs; returns the dates that were full (nothing is kept then: the caller releases).</summary>
-		private async Task<List<DateTime>> ClaimSlotsAsync(TimeOffContext context, TimeOffRequest request, TimeOffType type, TimeOffPolicy policy, DateTime nowUtc, CancellationToken cancellationToken)
+		/// <summary>
+		/// Claims every place the approval needs (per-shift-day places on <paramref name="rostered"/>, read before the transaction); returns the
+		/// dates that were full (nothing is kept then: the caller releases).
+		/// </summary>
+		private async Task<List<DateTime>> ClaimSlotsAsync(TimeOffContext context, TimeOffRequest request, TimeOffType type, TimeOffPolicy policy,
+			IReadOnlyList<RosteredShift> rostered, DateTime nowUtc, CancellationToken cancellationToken)
 		{
 			var full = new List<DateTime>();
 			if (type == null || type.ExemptFromLimits || policy == null)
@@ -827,7 +952,7 @@ namespace Resgrid.Services
 
 			if (policy.MaxOffPerShiftDay is int perShiftDay && perShiftDay > 0)
 			{
-				foreach (var day in await RosteredAsync(request.DepartmentId, request.UserId, window, context.Department))
+				foreach (var day in rostered ?? new List<RosteredShift>())
 					if (!await _slots.TryClaimAsync(request.DepartmentId, request.TimeOffRequestId, TimeOffRules.ShiftDayScope(day.ShiftDayId, policy.DepartmentGroupId), day.LocalDate, perShiftDay, nowUtc, cancellationToken)
 						&& !full.Contains(day.LocalDate))
 						full.Add(day.LocalDate);
@@ -835,31 +960,6 @@ namespace Resgrid.Services
 
 			full.Sort();
 			return full;
-		}
-
-		private async Task SyncLeaveAsync(TimeOffRequest request, TimeOffType type, string actingUserId)
-		{
-			try
-			{
-				await _leave.SyncTimeOffAsync(request.DepartmentId, request.TimeOffRequestId, request.UserId, request.StartsOnUtc, request.EndsOnUtc,
-					type?.PausesTraining == true && !request.IsPartial, actingUserId, CancellationToken.None);
-			}
-			catch (Exception ex)
-			{
-				Logging.LogException(ex, "Shifts time off: approved time off could not be written to the leave record.");
-			}
-		}
-
-		private async Task RemoveLeaveAsync(TimeOffRequest request, string actingUserId)
-		{
-			try
-			{
-				await _leave.RemoveTimeOffAsync(request.DepartmentId, request.TimeOffRequestId, actingUserId, CancellationToken.None);
-			}
-			catch (Exception ex)
-			{
-				Logging.LogException(ex, "Shifts time off: cancelled time off could not be removed from the leave record.");
-			}
 		}
 
 		private async Task AddDecisionAsync(TimeOffRequest request, TimeOffDecisionOutcomes outcome, string actorUserId, bool outsideChain, string note, DateTime nowUtc,

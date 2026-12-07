@@ -288,8 +288,12 @@ namespace Resgrid.Services.Workforce
 				// The member's own rate from Workforce Pro pay setup comes first: a department with both add-ons enters a rate once.
 				var member = await MemberProfileForEmploymentAsync(employmentId, departmentId, asOf);
 				if (member != null) candidates.Add((member, false));
-				var employee = (await _profiles.GetByEmploymentAsync(employmentId))?.Where(p => p.DepartmentId == departmentId && !p.IsDeleted && p.Scope == (int)CompensationScopes.Employee && p.Covers(asOf)).OrderByDescending(p => p.EffectiveOn).FirstOrDefault();
-				if (employee != null && candidates.Count == 0) candidates.Add((employee, false));
+				else
+				{
+					// The employee profile is only the fallback: no query when the member's own rate already covers the date.
+					var employee = (await _profiles.GetByEmploymentAsync(employmentId))?.Where(p => p.DepartmentId == departmentId && !p.IsDeleted && p.Scope == (int)CompensationScopes.Employee && p.Covers(asOf)).OrderByDescending(p => p.EffectiveOn).FirstOrDefault();
+					if (employee != null) candidates.Add((employee, false));
+				}
 				if (!personnelRoleId.HasValue)
 				{
 					var employment = await _employments.GetByIdForDepartmentAsync(employmentId, departmentId);
@@ -343,7 +347,15 @@ namespace Resgrid.Services.Workforce
 			return rows;
 		}
 
-		public async Task<Dictionary<string, MemberCompensation>> ResolveMemberProfilesAsync(int departmentId, IEnumerable<(string UserId, IReadOnlyCollection<int> RoleIds)> members, DateTime asOf)
+		public Task<Dictionary<string, MemberCompensation>> ResolveMemberProfilesAsync(int departmentId, IEnumerable<(string UserId, IReadOnlyCollection<int> RoleIds)> members, DateTime asOf) =>
+			ResolveMembersAsync(departmentId, members, asOf, WorkforceProtectedFields.CostingWorkloadPurpose);
+
+		public Task<Dictionary<string, MemberCompensation>> ResolveMemberProfilesForReadAsync(int departmentId, IEnumerable<(string UserId, IReadOnlyCollection<int> RoleIds)> members, DateTime asOf) =>
+			ResolveMembersAsync(departmentId, members, asOf, null);
+
+		/// <summary>Picks each member's rate (own, else the highest role default, else the department default). <paramref name="workloadPurpose"/> decrypts for
+		/// the engine and blanks what stays sealed; null resolves under the reader's grant and leaves withheld values for the caller to detect.</summary>
+		private async Task<Dictionary<string, MemberCompensation>> ResolveMembersAsync(int departmentId, IEnumerable<(string UserId, IReadOnlyCollection<int> RoleIds)> members, DateTime asOf, string workloadPurpose)
 		{
 			var result = new Dictionary<string, MemberCompensation>(StringComparer.OrdinalIgnoreCase);
 			var list = (members ?? Enumerable.Empty<(string UserId, IReadOnlyCollection<int> RoleIds)>()).Where(m => !string.IsNullOrWhiteSpace(m.UserId))
@@ -352,29 +364,38 @@ namespace Resgrid.Services.Workforce
 			var own = (await _profiles.GetMemberProfilesAsync(departmentId))?.Where(p => !p.IsDeleted && p.DepartmentId == departmentId && p.Covers(asOf)).ToList() ?? new List<EmployeeCompensationProfile>();
 			var defaults = (await _profiles.GetDefaultsForDepartmentAsync(departmentId))?.Where(p => !p.IsDeleted && p.DepartmentId == departmentId && p.Covers(asOf)).ToList() ?? new List<EmployeeCompensationProfile>();
 			var department = defaults.Where(p => p.Scope == (int)CompensationScopes.DepartmentDefault).OrderByDescending(p => p.EffectiveOn).FirstOrDefault();
-			var chosen = new Dictionary<string, (EmployeeCompensationProfile Profile, string Source)>(StringComparer.OrdinalIgnoreCase);
+			var picks = new Dictionary<string, (EmployeeCompensationProfile Member, List<EmployeeCompensationProfile> Roles)>(StringComparer.OrdinalIgnoreCase);
 			foreach (var (userId, roleIds) in list)
 			{
 				var member = own.Where(p => string.Equals(p.UserId, userId, StringComparison.OrdinalIgnoreCase)).OrderByDescending(p => p.EffectiveOn).FirstOrDefault();
-				// Role default: the highest rate among the member's roles that have one (a member in two roles is costed at the senior one).
 				var role = member == null && roleIds?.Count > 0
 					? defaults.Where(p => p.Scope == (int)CompensationScopes.RoleDefault && p.PersonnelRoleId.HasValue && roleIds.Contains(p.PersonnelRoleId.Value))
 						.GroupBy(p => p.PersonnelRoleId).Select(g => g.OrderByDescending(p => p.EffectiveOn).First()).ToList()
 					: new List<EmployeeCompensationProfile>();
-				if (member != null) chosen[userId] = (member, MemberCompensation.SourceMember);
-				else if (role.Count > 0) chosen[userId] = (role[0], MemberCompensation.SourceRole);
-				else if (department != null) chosen[userId] = (department, MemberCompensation.SourceDepartment);
-				if (role.Count > 1) chosen[userId] = (role.OrderByDescending(p => FieldCostCalculator.HourlyRate(p) ?? 0m).First(), MemberCompensation.SourceRole);
+				picks[userId] = (member, role);
 			}
-			// One workload decrypt for the distinct profiles (the engine never guesses: an unresolvable rate is blanked and flagged NoRate).
-			var distinct = chosen.Values.Select(v => v.Profile).GroupBy(p => p.EmployeeCompensationProfileId).Select(g => g.First()).ToList();
-			var resolved = await LoadComponentsAsync(distinct, departmentId, WorkforceProtectedFields.CostingWorkloadPurpose);
-			foreach (var profile in distinct)
+			// One decrypt for every profile that can be picked: the role candidates too, so the tie-break below compares resolved rates, not envelopes.
+			var candidates = picks.Values.SelectMany(p => p.Member != null ? new[] { p.Member } : p.Roles.Count > 0 ? p.Roles.ToArray() : department != null ? new[] { department } : Array.Empty<EmployeeCompensationProfile>())
+				.GroupBy(p => p.EmployeeCompensationProfileId).Select(g => g.First()).ToList();
+			var resolved = await LoadComponentsAsync(candidates, departmentId, workloadPurpose);
+			var chosen = new Dictionary<string, (EmployeeCompensationProfile Profile, string Source)>(StringComparer.OrdinalIgnoreCase);
+			foreach (var pair in picks)
 			{
-				if (resolved && !WorkforceProtectionSeam.IsUnavailable(profile.BaseAmount) && !WorkforceProtectionSeam.IsUnavailable(profile.RegularHourlyEquivalent)) continue;
-				profile.BaseAmount = null; profile.RegularHourlyEquivalent = null; profile.RateMultipliersJson = null;
-				foreach (var c in profile.PayComponents) c.Amount = null;
-				foreach (var c in profile.CostComponents) { c.RateAmount = null; c.Cap = null; }
+				// Role default: the highest rate among the member's roles that have one (a member in two roles is costed at the senior one).
+				if (pair.Value.Member != null) chosen[pair.Key] = (pair.Value.Member, MemberCompensation.SourceMember);
+				else if (pair.Value.Roles.Count > 0) chosen[pair.Key] = (pair.Value.Roles.OrderByDescending(p => FieldCostCalculator.HourlyRate(p) ?? 0m).First(), MemberCompensation.SourceRole);
+				else if (department != null) chosen[pair.Key] = (department, MemberCompensation.SourceDepartment);
+			}
+			if (workloadPurpose != null)
+			{
+				// The engine never guesses: an unresolvable rate is blanked and flagged NoRate.
+				foreach (var profile in chosen.Values.Select(v => v.Profile).Distinct())
+				{
+					if (resolved && !WorkforceProtectionSeam.IsUnavailable(profile.BaseAmount) && !WorkforceProtectionSeam.IsUnavailable(profile.RegularHourlyEquivalent)) continue;
+					profile.BaseAmount = null; profile.RegularHourlyEquivalent = null; profile.RateMultipliersJson = null;
+					foreach (var c in profile.PayComponents) c.Amount = null;
+					foreach (var c in profile.CostComponents) { c.RateAmount = null; c.Cap = null; }
+				}
 			}
 			foreach (var pair in chosen)
 				result[pair.Key] = new MemberCompensation { Profile = pair.Value.Profile, Source = pair.Value.Source, IsFallback = pair.Value.Source != MemberCompensation.SourceMember };

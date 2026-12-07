@@ -118,9 +118,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var first = today.AddDays(-MyTimeOffDefaultDaysBack);
 			var last = today.AddDays(MyTimeOffDefaultDaysAhead);
 			if (!String.IsNullOrWhiteSpace(from) && !TryParseLocalDate(from, out first))
-				return BadRequest("from must be a date, yyyy-MM-dd.");
+				return BadRequest("from must be a date, yyyy-MM-dd, from 1900-01-01 to 9998-12-31.");
 			if (!String.IsNullOrWhiteSpace(to) && !TryParseLocalDate(to, out last))
-				return BadRequest("to must be a date, yyyy-MM-dd.");
+				return BadRequest("to must be a date, yyyy-MM-dd, from 1900-01-01 to 9998-12-31.");
 			if (last < first)
 				return BadRequest("to must not be before from.");
 			if ((last - first).TotalDays + 1 > MyTimeOffMaxRangeDays)
@@ -202,9 +202,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 		}
 
 		/// <summary>
-		/// Sends the request. It is approved at once when the type needs no approval or it is within the policy's auto-approve hours;
-		/// otherwise it waits for the approvers (State 1 Pending). A supervisor recording time off for another member (<c>ForUserId</c>)
-		/// records and approves it. Refused requests come back with Success false and the refusal (SlotsFull lists the full dates).
+		/// Sends the request. It is approved at once when the type needs no approval or it is within the policy's auto-approve hours,
+		/// unless the type requires documentation: then a member's own request waits for the approvers (State 1 Pending) so the document
+		/// can be checked, whatever the approval settings. Otherwise it waits for the approvers. A supervisor recording time off for
+		/// another member (<c>ForUserId</c>) records and approves it. Read the outcome from the returned <c>State</c> (or the preview's
+		/// <c>AutoApproves</c>), not from the type's <c>RequiresApproval</c>. Refused requests come back with Success false and the refusal
+		/// (SlotsFull lists the full dates).
 		/// </summary>
 		[HttpPost("SubmitTimeOff")]
 		[Consumes(MediaTypeNames.Application.Json)]
@@ -470,11 +473,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var department = await GetDepartmentAsync();
 			var first = LocalToday(department);
 			if (!String.IsNullOrWhiteSpace(from) && !TryParseLocalDate(from, out first))
-				return BadRequest("from must be a date, yyyy-MM-dd.");
+				return BadRequest("from must be a date, yyyy-MM-dd, from 1900-01-01 to 9998-12-31.");
 
-			var last = first.AddDays(EmployeesOffDefaultDays);
-			if (!String.IsNullOrWhiteSpace(to) && !TryParseLocalDate(to, out last))
-				return BadRequest("to must be a date, yyyy-MM-dd.");
+			DateTime last;
+			if (String.IsNullOrWhiteSpace(to))
+				last = first.AddDays(EmployeesOffDefaultDays);
+			else if (!TryParseLocalDate(to, out last))
+				return BadRequest("to must be a date, yyyy-MM-dd, from 1900-01-01 to 9998-12-31.");
 			if (last < first)
 				return BadRequest("to must not be before from.");
 			if ((last - first).TotalDays + 1 > TimeOffRules.MaxRangeDays)
@@ -544,11 +549,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return (null, "The request is required.");
 
 			if (!TryParseLocalDate(input.StartDate, out var startDate))
-				return (null, "StartDate must be a date, yyyy-MM-dd.");
+				return (null, "StartDate must be a date, yyyy-MM-dd, from 1900-01-01 to 9998-12-31.");
 
 			var endDate = startDate;
 			if (!input.IsPartial && !String.IsNullOrWhiteSpace(input.EndDate) && !TryParseLocalDate(input.EndDate, out endDate))
-				return (null, "EndDate must be a date, yyyy-MM-dd.");
+				return (null, "EndDate must be a date, yyyy-MM-dd, from 1900-01-01 to 9998-12-31.");
 
 			TimeSpan? fromTime = null;
 			TimeSpan? toTime = null;
@@ -650,21 +655,22 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private static DateTime StartOfLocalDayUtc(DateTime localDate, Department department) =>
 			department != null ? TrainingDueDates.StartOfLocalDayUtc(localDate, department) : DateTime.SpecifyKind(localDate.Date, DateTimeKind.Utc);
 
+		/// <summary>
+		/// A yyyy-MM-dd department-local date within <see cref="TimeOffRules.EarliestLocalDate"/>..<see cref="TimeOffRules.LatestLocalDate"/>:
+		/// the end-exclusive next day, the default windows and the shift to UTC are then always representable (9999-12-31 would overflow).
+		/// </summary>
 		private static bool TryParseLocalDate(string value, out DateTime date)
 		{
 			date = default;
 			if (String.IsNullOrWhiteSpace(value))
 				return false;
 
-			try
-			{
-				date = DateTime.ParseExact(value.Trim(), DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None).Date;
-				return true;
-			}
-			catch (FormatException)
-			{
+			if (!DateTime.TryParseExact(value.Trim(), DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed) ||
+			    !TimeOffRules.IsSupportedLocalDate(parsed))
 				return false;
-			}
+
+			date = parsed.Date;
+			return true;
 		}
 
 		/// <summary>HH:mm (or H:mm); 24:00 is the end of the day.</summary>

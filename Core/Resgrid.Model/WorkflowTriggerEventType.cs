@@ -508,7 +508,11 @@ RecordPermitExpiring = 163,
 		TimecardLocked = 333,
 		TimecardReopened = 334,
 		TimecardComplianceFlagged = 335,
-		PayrollExported = 336
+		PayrollExported = 336,
+
+		// Shifts SM4 trade ledger (free tier, §12.2 family F7 "trade_ledger_event"): hours owed for a trade passed the department's
+		// repayment window. Payload ShiftTradeLedgerWorkflowEvent: ids, hours and dates; never the trade note (D38).
+		TradeLedgerOverdue = 337
 	}
 
 	public static class WorkflowTriggerEventTypes

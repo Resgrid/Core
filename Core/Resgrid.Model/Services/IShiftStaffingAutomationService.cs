@@ -21,6 +21,9 @@ namespace Resgrid.Model.Services
 
 		/// <summary>Changes that failed this pass (retried on later passes).</summary>
 		public int Failed { get; set; }
+
+		/// <summary>The pass stopped before a staffing write because an ADP department lock was taken during it (caught up later).</summary>
+		public bool Locked { get; set; }
 	}
 
 	/// <summary>One change the next hours will bring (the Preview tab).</summary>
@@ -65,8 +68,18 @@ namespace Resgrid.Model.Services
 	{
 		Task<ShiftStaffingAutomationConfig> GetConfigAsync(int departmentId, bool bypassCache = false);
 
-		/// <summary>Stores the department's choices (normalised) and returns what was stored.</summary>
-		Task<ShiftStaffingAutomationConfig> SaveConfigAsync(int departmentId, ShiftStaffingAutomationConfig config, CancellationToken cancellationToken = default);
+		/// <summary>
+		/// The stored setting (uncached) with its revision (<see cref="ShiftStaffingAutomationConfig.RevisionOf"/>); the revision is null
+		/// when the department has never saved one.
+		/// </summary>
+		Task<(ShiftStaffingAutomationConfig Config, string Revision)> GetConfigWithRevisionAsync(int departmentId);
+
+		/// <summary>
+		/// Stores the department's choices (normalised) when the stored setting is still at <paramref name="expectedRevision"/> (null: none
+		/// stored yet) and returns what was stored; null, storing nothing, when it changed since it was read.
+		/// </summary>
+		Task<ShiftStaffingAutomationConfig> SaveConfigAsync(int departmentId, ShiftStaffingAutomationConfig config, string expectedRevision,
+			CancellationToken cancellationToken = default);
 
 		/// <summary>Adds or removes one shift from the chosen shifts (the New / Edit Shift checkbox); the rest of the setting is kept.</summary>
 		Task<ShiftStaffingAutomationConfig> SetShiftCoveredAsync(int departmentId, int shiftId, bool covered, CancellationToken cancellationToken = default);
@@ -74,14 +87,24 @@ namespace Resgrid.Model.Services
 		/// <summary>Departments with a saved setting (on or off: an off department still closes its open windows).</summary>
 		Task<List<int>> GetDepartmentIdsToRunAsync(CancellationToken cancellationToken = default);
 
-		/// <summary>One pass for one department at <paramref name="utcNow"/>. The caller checks the ADP department lock first.</summary>
+		/// <summary>
+		/// One pass for one department at <paramref name="utcNow"/>. The caller checks the ADP department lock first; the pass checks it
+		/// again before each staffing write and stops (<see cref="ShiftStaffingAutomationRunResult.Locked"/>) when it was taken meanwhile.
+		/// </summary>
 		Task<ShiftStaffingAutomationRunResult> RunDepartmentAsync(int departmentId, DateTime utcNow, CancellationToken cancellationToken = default);
 
 		/// <summary>The starts and ends due in the next <paramref name="horizon"/>, as the member's staffing now would decide them.</summary>
 		Task<List<ShiftStaffingPreviewItem>> PreviewAsync(int departmentId, DateTime utcNow, TimeSpan horizon);
 
-		/// <summary>The department's duty windows that started in [<paramref name="fromUtc"/>, <paramref name="toUtc"/>), newest first.</summary>
-		Task<List<ShiftDutyStaffingChange>> GetHistoryAsync(int departmentId, DateTime fromUtc, DateTime toUtc, int take = 500);
+		/// <summary>
+		/// The department's duty windows that started in [<paramref name="fromUtc"/>, <paramref name="toUtc"/>), newest first, at most
+		/// <paramref name="take"/>; the member and shift filters apply before the limit.
+		/// </summary>
+		Task<List<ShiftDutyStaffingChange>> GetHistoryAsync(int departmentId, DateTime fromUtc, DateTime toUtc, int take = 500, string userId = null,
+			int? shiftId = null);
+
+		/// <summary>Every member and every shift with a duty window that started in [<paramref name="fromUtc"/>, <paramref name="toUtc"/>) (the History filters).</summary>
+		Task<(List<string> UserIds, List<int> ShiftIds)> GetHistoryFiltersAsync(int departmentId, DateTime fromUtc, DateTime toUtc);
 
 		Task<ShiftStaffingAutomationConflicts> GetConflictsAsync(int departmentId);
 

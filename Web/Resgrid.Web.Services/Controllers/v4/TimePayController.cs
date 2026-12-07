@@ -66,6 +66,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		private static int RequiredRevision(TimecardCommandApiInput input) => Required(input).Revision ?? throw new WorkforcePayException(400, "InvalidInput");
 
+		/// <summary>An omitted period date would bind as DateTime.MinValue and reach the period calculator; it is refused instead.</summary>
+		private static DateTime RequiredDate(DateTime? date) => date ?? throw new WorkforcePayException(400, "InvalidInput");
+
+		/// <summary>Where a punch came from: a correction is always the supervisor's; the member's own punch is Mobile when the Resgrid apps say so,
+		/// otherwise Api (an integration cannot claim Web, Kiosk or Supervisor).</summary>
+		private static int PunchSource(bool correction, int? requested) =>
+			correction ? (int)TimePunchSources.Supervisor : requested == (int)TimePunchSources.Mobile ? (int)TimePunchSources.Mobile : (int)TimePunchSources.Api;
+
 		[NonAction]
 		public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
 		{
@@ -122,7 +130,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[HttpPost("GenerateTimecards")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<TimePayApiResult<int>>> GenerateTimecards([FromBody] TimecardPeriodApiInput input) =>
-			Reply(await _pay.GenerateTimecardsAsync(Actor, NullIfEmpty(Required(input).PayCalendarId), input.PeriodDate));
+			Reply(await _pay.GenerateTimecardsAsync(Actor, NullIfEmpty(Required(input).PayCalendarId), RequiredDate(input.PeriodDate)));
 
 		/// <summary>Rebuilds an open card from the roster, approved time off and punches.</summary>
 		[HttpPost("RefreshTimecard/{id}")]
@@ -134,6 +142,24 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<TimePayApiResult<WorkforceTimecardDetailView>>> SaveEntry([FromBody] TimeEntryApiInput input) =>
 			Reply(await _pay.SaveEntryAsync(Actor, RequiredId(Required(input).TimecardId), Required(input.Entry)));
+
+		/// <summary>Takes a line off an open card (kept for the record, not paid; a reason is required) or puts it back.</summary>
+		[HttpPost("ExcludeEntry")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		public async Task<ActionResult<TimePayApiResult<WorkforceTimecardDetailView>>> ExcludeEntry([FromBody] TimeEntryExcludeApiInput input) =>
+			Reply(await _pay.ExcludeEntryAsync(Actor, RequiredId(Required(input).TimecardId), RequiredId(input.EntryId), input.Excluded, input.Reason));
+
+		/// <summary>The overtime hours the member takes as comp time (409 CompTimeUnavailable when the card's rule set has no comp time).</summary>
+		[HttpPost("SetCompElection")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		public async Task<ActionResult<TimePayApiResult<WorkforceTimecardDetailView>>> SetCompElection([FromBody] CompElectionApiInput input) =>
+			Reply(await _pay.SetCompElectionAsync(Actor, RequiredId(Required(input).TimecardId), input.Hours ?? throw new WorkforcePayException(400, "InvalidInput")));
+
+		/// <summary>A supervisor overrides a compliance finding with a reason, so a card it blocked can be approved.</summary>
+		[HttpPost("OverrideFinding")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		public async Task<ActionResult<TimePayApiResult<WorkforceTimecardDetailView>>> OverrideFinding([FromBody] FindingOverrideApiInput input) =>
+			Reply(await _pay.OverrideFindingAsync(Actor, RequiredId(Required(input).TimecardId), RequiredId(input.FindingKey), input.Reason));
 
 		/// <summary>The member signs their own card (Open to Submitted).</summary>
 		[HttpPost("SubmitTimecard")]
@@ -157,7 +183,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[HttpPost("LockPeriod")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<TimePayApiResult<int>>> LockPeriod([FromBody] TimecardPeriodApiInput input) =>
-			Reply(await _pay.LockPeriodAsync(Actor, NullIfEmpty(Required(input).PayCalendarId), input.PeriodDate));
+			Reply(await _pay.LockPeriodAsync(Actor, NullIfEmpty(Required(input).PayCalendarId), RequiredDate(input.PeriodDate)));
 
 		/// <summary>Reopens a locked card that was not exported, with a reason.</summary>
 		[HttpPost("ReopenTimecard")]
@@ -177,10 +203,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			Required(input);
 			var correction = !string.IsNullOrWhiteSpace(input.UserId);
+			// A correction without its time would be stamped now by the service; only a void stands without one.
+			if (correction && !input.Void && !input.PunchedOnLocal.HasValue) throw new WorkforcePayException(400, "InvalidInput");
 			return Reply(await _pay.PunchAsync(Actor, new WorkforcePunchInput
 			{
 				UserId = NullIfEmpty(input.UserId), Kind = input.Kind, PunchedOnLocal = correction ? input.PunchedOnLocal : null,
-				Source = correction ? (int)TimePunchSources.Supervisor : (int)TimePunchSources.Api,
+				Source = PunchSource(correction, input.Source),
 				Latitude = input.Latitude, Longitude = input.Longitude, AccuracyMeters = input.AccuracyMeters,
 				ReplacesPunchId = NullIfEmpty(input.ReplacesPunchId), Void = input.Void, Reason = input.Reason
 			}));
@@ -220,7 +248,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[HttpPost("CreateExportBatch")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<TimePayApiResult<WorkforcePayrollExportBatch>>> CreateExportBatch([FromBody] ExportBatchApiInput input) =>
-			Reply(await _pay.CreateExportBatchAsync(Actor, RequiredId(Required(input).ProfileId), NullIfEmpty(input.PayCalendarId), input.PeriodDate));
+			Reply(await _pay.CreateExportBatchAsync(Actor, RequiredId(Required(input).ProfileId), NullIfEmpty(input.PayCalendarId), RequiredDate(input.PeriodDate)));
 
 		/// <summary>A batch's file, checked against its stored checksum (every download is audited).</summary>
 		[HttpGet("DownloadExportBatch/{id}")]

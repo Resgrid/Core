@@ -337,4 +337,7 @@
   <data name="Preview.OnLeave" xml:space="preserve">
     <value>Will be skipped (member on leave)</value>
   </data>
+  <data name="ChangedSinceLoaded" xml:space="preserve">
+    <value>Staffing Automation was changed by someone else after this page was opened, so nothing was saved. Reload the page to see the current settings, then make your changes again.</value>
+  </data>
 </root>

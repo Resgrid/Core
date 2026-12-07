@@ -3,9 +3,11 @@
 @*
     Tasks page scripts. Under Advanced Data Protection the forms marked task-protected (the unlock form, the note forms, the task form)
     are bound by the reveal module: a submit without a live grant runs the step-up in place and is re-sent with the grant.
+    A page rendered from a request carrying the grant (Reopen) is ServerRevealed: when the grant expires or is concealed, tasks.js replaces
+    each page that shows protected text (data-task-conceal: the task, its editor, a recurrence) with its withheld GET.
 *@
 <script src="~/js/app/internal/tasks/tasks.js" asp-append-version="true"></script>
 @if (ViewBag.ProtectionEnforced == true)
 {
-    @await Html.PartialAsync("_AdpRevealScripts", new AdpRevealView { BannerTitle = localizer["Protected"].Value, GrantExpiresOnUtc = (DateTime?)ViewBag.GrantExpiresOn, BindForms = new System.Collections.Generic.List<string> { "form.task-protected" } })
+    @await Html.PartialAsync("_AdpRevealScripts", new AdpRevealView { BannerTitle = localizer["Protected"].Value, GrantExpiresOnUtc = (DateTime?)ViewBag.GrantExpiresOn, ServerRevealed = !string.IsNullOrWhiteSpace((string)ViewBag.ProtectedGrant), BindForms = new System.Collections.Generic.List<string> { "form.task-protected" } })
 }

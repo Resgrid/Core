@@ -1,0 +1,73 @@
+@using System.Globalization
+@using Resgrid.Web.Areas.User.Models.ShiftTradeLedger
+@model TradeLedgerDebtTable
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTradeLedger.ShiftTradeLedger> text
+@*
+    Debts (Worked or Adjusted rows) and where each stands: paid back (hours the other member later worked for this one, oldest first),
+    forgiven and still owed, the due date and the forgive form where the reader may forgive (the member owed, or a ledger manager).
+*@
+@{
+    string N(decimal value) => value.ToString("0.##", CultureInfo.CurrentCulture);
+}
+<div class="table-responsive">
+    <table class="table table-striped table-hover" id="@Model.TableId">
+        <thead>
+            <tr>
+                <th scope="col">@text["Col.WorkDate"]</th>
+                <th scope="col">@text["Col.Kind"]</th>
+                <th scope="col">@text["Col.OwedBy"]</th>
+                <th scope="col">@text["Col.OwedTo"]</th>
+                <th scope="col" class="trade-ledger-num">@text["Col.Hours"]</th>
+                <th scope="col" class="trade-ledger-num">@text["Col.Repaid"]</th>
+                <th scope="col" class="trade-ledger-num">@text["Col.Forgiven"]</th>
+                <th scope="col" class="trade-ledger-num">@text["Col.Remaining"]</th>
+                <th scope="col">@text["Col.State"]</th>
+                <th scope="col">@text["Col.DueOn"]</th>
+                <th scope="col">@text["Col.Actions"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var debt in Model.Rows)
+            {
+                <tr data-entry-id="@debt.EntryId">
+                    <td>@debt.WorkDate</td>
+                    <td>
+                        @debt.KindText
+                        @if (debt.TradeId.HasValue)
+                        {
+                            <span class="text-muted small">#@debt.TradeId</span>
+                        }
+                    </td>
+                    <td>@debt.OwedByName</td>
+                    <td>@debt.OwedToName</td>
+                    <td class="trade-ledger-num">@N(debt.Hours)</td>
+                    <td class="trade-ledger-num">@N(debt.RepaidHours)</td>
+                    <td class="trade-ledger-num">@N(debt.ForgivenHours)</td>
+                    <td class="trade-ledger-num"><strong>@N(debt.RemainingHours)</strong></td>
+                    <td>
+                        <span class="label @debt.StateCss">@debt.StateText</span>
+                        @if (debt.DaysOverdue > 0)
+                        {
+                            <div class="small text-danger">@string.Format(CultureInfo.CurrentCulture, text["DaysOverdueFormat"].Value, debt.DaysOverdue)</div>
+                        }
+                    </td>
+                    <td>@debt.DueOn</td>
+                    <td>
+                        @if (debt.CanForgive)
+                        {
+                            <form class="trade-ledger-inline-form" asp-controller="ShiftTradeLedger" asp-action="Forgive" asp-route-area="User" method="post"
+                                  onsubmit="return confirm('@JsEncoder.Encode(text["ForgiveConfirm"].Value)');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@debt.EntryId" />
+                                <input type="hidden" name="member" value="@Model.ReturnTo" />
+                                <label class="sr-only" for="forgive-hours-@debt.EntryId">@text["ForgiveHoursLabel"]</label>
+                                <input type="text" inputmode="decimal" class="form-control input-sm" id="forgive-hours-@debt.EntryId" name="hours" placeholder="@text["ForgiveAllPlaceholder"]" autocomplete="off" />
+                                <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-handshake-o" aria-hidden="true"></i> @text["ForgiveButton"]</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

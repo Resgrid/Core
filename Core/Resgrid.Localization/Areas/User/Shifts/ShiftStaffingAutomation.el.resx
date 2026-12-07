@@ -430,4 +430,8 @@
     <value>Θα παραλειφθεί (μέλος σε άδεια)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ChangedSinceLoaded" xml:space="preserve">
+    <value>Η αυτοματοποίηση στελέχωσης άλλαξε από κάποιον άλλο αφού ανοίξατε αυτή τη σελίδα, οπότε δεν αποθηκεύτηκε τίποτα. Φορτώστε ξανά τη σελίδα για να δείτε τις τρέχουσες ρυθμίσεις και, στη συνέχεια, κάντε ξανά τις αλλαγές σας.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

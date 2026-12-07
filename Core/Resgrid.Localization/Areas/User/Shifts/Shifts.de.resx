@@ -1076,6 +1076,15 @@
   <data name="ShiftErrorRoleRequired" xml:space="preserve">
     <value>Sie benötigen eine der Rollen, die diese Gruppe verlangt, um sich anzumelden.</value>
   </data>
+  <data name="ShiftErrorTradeLeadTime" xml:space="preserve">
+    <value>Diese Schicht beginnt laut den Tauschregeln Ihrer Abteilung zu bald für einen Tausch.</value>
+  </data>
+  <data name="ShiftErrorTradeLimitReached" xml:space="preserve">
+    <value>Sie haben bereits so viele offene Tauschanfragen, wie Ihre Abteilung erlaubt.</value>
+  </data>
+  <data name="ShiftErrorTradeHoursOwedLimit" xml:space="preserve">
+    <value>Sie schulden mehr Tauschstunden, als Ihre Abteilung erlaubt; gleichen Sie einige aus, bevor Sie einen weiteren Tausch anfragen.</value>
+  </data>
   <data name="ShiftDaysLoading" xml:space="preserve">
     <value>Die Tage der Schicht werden geladen ...</value>
     <comment>machine-translated</comment>
@@ -1094,6 +1103,10 @@
   </data>
   <data name="ShiftDaysStartedKept" xml:space="preserve">
     <value>{0} Tag(e), die bereits begonnen hatten, wurden beibehalten. Begonnene Tage können hier nicht entfernt werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysChangedSinceLoaded" xml:space="preserve">
+    <value>Die Tage dieser Schicht wurden nach dem Öffnen dieser Seite von jemand anderem geändert, daher wurde nichts gespeichert. Prüfen Sie die Tage und speichern Sie erneut.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="OnLeaveBadge" xml:space="preserve">

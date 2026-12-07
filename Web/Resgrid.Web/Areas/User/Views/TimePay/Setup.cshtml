@@ -10,7 +10,9 @@
 @{
     ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
     var access = Model.Access ?? new WorkforcePayModuleAccess();
-    var canEdit = access.CanManagePay && access.Writable;
+    // The service also needs a seat to save setup (RequireManagePay): a pay manager without one reads the setup and is told why.
+    var canEdit = access.CanManagePay && access.Writable && access.HoldsSeat;
+    var seatMissing = access.CanManagePay && access.Writable && !access.HoldsSeat;
     string Preset(string key) => L["Preset_" + (key ?? "custom").Replace('-', '_')].Value;
     string ExportPreset(string key) => L["ExportPreset_" + (key ?? "").Replace('-', '_')].Value;
     string Category(int value) => Enum.IsDefined(typeof(PayCodeCategories), value) ? L["Category" + ((PayCodeCategories)value)].Value : value.ToString();
@@ -26,6 +28,10 @@
 @await Html.PartialAsync("_Shell")
 
 <div class="wrapper wrapper-content rgw-page">
+    @if (seatMissing)
+    {
+        <div class="alert alert-info" role="status" id="time-pay-setup-seat"><i class="fa fa-info-circle" aria-hidden="true"></i> @L["ErrorSeatRequired"]</div>
+    }
     @if (!Model.IsConfigured)
     {
         <div class="ibox" id="time-pay-quick-start">

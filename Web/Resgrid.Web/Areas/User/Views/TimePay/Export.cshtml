@@ -76,42 +76,43 @@
                 </div>
             </div>
         }
-
-        <div class="ibox" id="export-batches">
-            <div class="ibox-title"><h3 class="h5"><i class="fa fa-archive" aria-hidden="true"></i> @L["Batches"]</h3></div>
-            <div class="ibox-content">
-                @if (Model.Batches.Count == 0)
-                {
-                    <p class="text-muted">@L["NoBatches"]</p>
-                }
-                else
-                {
-                    <table class="table table-striped table-condensed">
-                        <caption class="sr-only">@L["Batches"]</caption>
-                        <thead><tr><th>@L["Created"]</th><th>@L["Period"]</th><th>@L["ExportProfile"]</th><th class="text-right">@L["Timecards"]</th><th class="text-right">@L["TotalHours"]</th><th>@L["FileName"]</th><th></th></tr></thead>
-                        <tbody>
-                            @foreach (var batch in Model.Batches)
-                            {
-                                var superseded = Model.Batches.Any(b => b.SupersedesBatchId == batch.Id);
-                                <tr class="@(superseded ? "text-muted" : null)" data-batch-id="@batch.Id">
-                                    <td>@time.Format(batch.CreatedOn)</td>
-                                    <td>@Date(batch.PeriodStart) – @Date(batch.PeriodEnd)</td>
-                                    <td>@batch.ProfileName <small class="text-muted">v@(batch.ProfileVersion)</small></td>
-                                    <td class="text-right">@batch.TimecardCount</td>
-                                    <td class="text-right">@TimePayForm.Hours(batch.TotalHours)</td>
-                                    <td><code>@batch.FileName</code> @if (superseded) { <span class="label label-default">@L["Superseded"]</span> }</td>
-                                    <td class="text-right">
-                                        <form asp-action="Download" method="post">
-                                            @Html.AntiForgeryToken()<input type="hidden" name="batchId" value="@batch.Id" />
-                                            <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-download" aria-hidden="true"></i> @L["Download"]</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                }
-            </div>
-        </div>
     }
+
+    @* The batch history stays reachable without an active calendar or export profile: a download needs only the batch. *@
+    <div class="ibox" id="export-batches">
+        <div class="ibox-title"><h3 class="h5"><i class="fa fa-archive" aria-hidden="true"></i> @L["Batches"]</h3></div>
+        <div class="ibox-content">
+            @if (Model.Batches.Count == 0)
+            {
+                <p class="text-muted">@L["NoBatches"]</p>
+            }
+            else
+            {
+                <table class="table table-striped table-condensed">
+                    <caption class="sr-only">@L["Batches"]</caption>
+                    <thead><tr><th>@L["Created"]</th><th>@L["Period"]</th><th>@L["ExportProfile"]</th><th class="text-right">@L["Timecards"]</th><th class="text-right">@L["TotalHours"]</th><th>@L["FileName"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var batch in Model.Batches)
+                        {
+                            var superseded = Model.Batches.Any(b => b.SupersedesBatchId == batch.Id);
+                            <tr class="@(superseded ? "text-muted" : null)" data-batch-id="@batch.Id">
+                                <td>@time.Format(batch.CreatedOn)</td>
+                                <td>@Date(batch.PeriodStart) – @Date(batch.PeriodEnd)</td>
+                                <td>@batch.ProfileName <small class="text-muted">v@(batch.ProfileVersion)</small></td>
+                                <td class="text-right">@batch.TimecardCount</td>
+                                <td class="text-right">@TimePayForm.Hours(batch.TotalHours)</td>
+                                <td><code>@batch.FileName</code> @if (superseded) { <span class="label label-default">@L["Superseded"]</span> }</td>
+                                <td class="text-right">
+                                    <form asp-action="Download" method="post">
+                                        @Html.AntiForgeryToken()<input type="hidden" name="batchId" value="@batch.Id" />
+                                        <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-download" aria-hidden="true"></i> @L["Download"]</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
 </div>

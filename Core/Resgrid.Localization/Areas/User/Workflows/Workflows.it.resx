@@ -1870,4 +1870,8 @@
     <value>Paghe esportate</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>Restituzione dello scambio di turno scaduta</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

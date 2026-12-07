@@ -48,6 +48,10 @@ namespace Resgrid.Model.WorkforcePay
 		SleepExclusion = 6,
 		HolidayPremium = 7,
 		CompTime = 8,
+		/// <summary>How shift-trade time is paid (SM4 trade ledger): Mode "scheduled" (the default, also with no rule) pays the scheduled member as
+		/// if they worked and leaves the substitute's hours out of hours worked and overtime (29 CFR 553.31, FLSA 7(p)(3)); Mode "worker" pays
+		/// the member who worked. Compliance checks always use the time each member was actually on duty.</summary>
+		TradedTime = 9,
 		MaxContinuousHours = 101,
 		MinRestBetweenShifts = 102,
 		MaxHoursInWorkPeriod = 103,
@@ -77,7 +81,11 @@ namespace Resgrid.Model.WorkforcePay
 		CallResponse = 7,
 		Stipend = 8,
 		Adjustment = 9,
-		Payout = 10
+		Payout = 10,
+		/// <summary>A shift the member was scheduled for and traded away: paid as if worked under the "scheduled" traded-time mode.</summary>
+		TradeCredit = 11,
+		/// <summary>A shift the member worked for someone else in a trade: left out of hours worked and overtime under the "scheduled" mode.</summary>
+		TradeWorked = 12
 	}
 
 	/// <summary>The append-only timecard history (WorkforceTimecardEvents).</summary>
@@ -126,7 +134,9 @@ namespace Resgrid.Model.WorkforcePay
 
 	public enum AccrualSourceKinds { Manual = 0, Timecard = 1, Grant = 2, YearEnd = 3, Import = 4 }
 
-	public enum PayrollExportFormats { Csv = 0, Tsv = 1, FixedWidth = 2, Json = 3 }
+	/// <summary>Semicolon: the delimited text most continental European payroll packages import. Pipe: "|" delimited text.</summary>
+	public enum PayrollExportFormats { Csv = 0, Tsv = 1, FixedWidth = 2, Json = 3, Semicolon = 4, Pipe = 5 }
 
-	public enum PayrollExportGroupings { PerLine = 0, PerDay = 1, PerPeriod = 2 }
+	/// <summary>PerMember: one row per member and period, each pay code's hours in the columns that pick it (<see cref="PayrollExportColumn.PayCodes"/>).</summary>
+	public enum PayrollExportGroupings { PerLine = 0, PerDay = 1, PerPeriod = 2, PerMember = 3 }
 }

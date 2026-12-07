@@ -540,13 +540,13 @@
 }
 
 @section Scripts {
-    <script id="inventory-settings" type="application/json">@Html.Raw(JsonConvert.SerializeObject(new { protectedData, grant = (string)ViewBag.ProtectedGrant, expiry = (DateTime?)ViewBag.GrantExpiresOn, index = Url.Action("Operations", new { tab = Model.Tab, id = Model.Id, page = Model.Page }), failed = localizer["UnableToComplete"].Value, witness = localizer["WitnessPending"].Value }, new JsonSerializerSettings { StringEscapeHandling = StringEscapeHandling.EscapeHtml }))</script>
+    <script id="inventory-settings" type="application/json">@Html.Raw(JsonConvert.SerializeObject(new { protectedData, grant = (string)ViewBag.ProtectedGrant, expiry = (DateTime?)ViewBag.GrantExpiresOn, index = Url.Action("Operations", new { tab = Model.Tab, id = Model.Id, page = Model.Page, itemId = Model.ItemId, locationId = Model.LocationId, kind = (int)Model.ReportKind }), failed = localizer["UnableToComplete"].Value, witness = localizer["WitnessPending"].Value }, new JsonSerializerSettings { StringEscapeHandling = StringEscapeHandling.EscapeHtml }))</script>
     <script id="workspace-settings" type="application/json">@Html.Raw(JsonConvert.SerializeObject(new { required = localizer["RequiredFieldsMissing"].Value, nothingEntered = localizer["NoRows"].Value, yes = localizer["Yes"].Value, no = localizer["No"].Value }, new JsonSerializerSettings { StringEscapeHandling = StringEscapeHandling.EscapeHtml }))</script>
     <script src="~/js/app/internal/inventory/inventory-modern.js" asp-append-version="true"></script>
     <script src="~/js/app/internal/inventory/inventory-operations.js" asp-append-version="true"></script>
     <script src="~/js/app/common/workspace/resgrid.common.workspace.js" asp-append-version="true"></script>
     @if (protectedData)
     {
-        @await Html.PartialAsync("_AdpRevealScripts", new AdpRevealView { BannerTitle = localizer["ProtectedDataRequired"].Value, GrantExpiresOnUtc = (DateTime?)ViewBag.GrantExpiresOn, BindForms = new List<string> { "form.inventory-navigation", "form.inventory-command" } })
+        @await Html.PartialAsync("_AdpRevealScripts", new AdpRevealView { BannerTitle = localizer["ProtectedDataRequired"].Value, GrantExpiresOnUtc = (DateTime?)ViewBag.GrantExpiresOn, ServerRevealed = !string.IsNullOrWhiteSpace((string)ViewBag.ProtectedGrant), BindForms = new List<string> { "form.inventory-navigation", "form.inventory-command" } })
     }
 }

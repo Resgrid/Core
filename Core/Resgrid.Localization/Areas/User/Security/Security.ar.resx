@@ -2257,6 +2257,15 @@
     <value>الموافقة على إجازة أي عضو أو رفضها، حتى عندما يقررها معتمدو السياسة أو سلسلة الموافقات (تُسجَّل كل قرار من هذا النوع في التدقيق)، وتسجيل إجازة لعضو، وإلغاء الإجازة المعتمدة قبل بدئها. مع قفل المجموعة، لأعضاء مجموعتهم فقط. يقرر معتمدو السياسة الطلبات ضمن سياستهم دون هذا الإذن.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PermShiftTradesSectionHeader" xml:space="preserve">
+    <value>المناوبات: سجل المبادلات</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerLabel" xml:space="preserve">
+    <value>إدارة سجل المبادلات</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerNote" xml:space="preserve">
+    <value>الاطلاع على أرصدة المبادلات وسجلها لكل عضو، وتسجيل تعديل مع سبب، والتنازل عن الساعات المستحقة نيابةً عن العضو (وكلاهما يُدقَّق). مع قفل المجموعة، فقط للمبادلات التي تشمل عضوًا من مجموعته. يرى الأعضاء دائمًا سجلهم ويمكنهم التنازل عن الساعات المستحقة لهم. تبقى قواعد المبادلة بيد مسؤولي الإدارة.</value>
+  </data>
   <data name="PermWorkforcePaySectionHeader" xml:space="preserve">
     <value>Workforce Pro: الوقت والأجور</value>
     <comment>machine-translated</comment>
@@ -2312,5 +2321,11 @@
   <data name="AuditLogTypeWorkforcePayrollExported" xml:space="preserve">
     <value>تصدير الرواتب</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
+    <value>تم تعديل سجل مبادلات المناوبات</value>
+  </data>
+  <data name="AuditLogTypeShiftTradeRulesChanged" xml:space="preserve">
+    <value>تم تغيير قواعد مبادلة المناوبات</value>
   </data>
 </root>

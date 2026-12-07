@@ -113,7 +113,17 @@ namespace Resgrid.Model
 		/// <summary>Refresh: the window's current end.</summary>
 		public DateTime? WindowEndsOnUtc { get; set; }
 
-		public bool WritesStaffing => (Kind == DutyStaffingActionKinds.Start || Kind == DutyStaffingActionKinds.End) && Outcome == ShiftDutyStaffingOutcomes.Applied;
+		/// <summary>
+		/// An Applied start or end a stopped pass already wrote (the staffing row is in place, its link is not): the row records this
+		/// staffing row instead of writing another one.
+		/// </summary>
+		public int? LinkedStaffingRowId { get; set; }
+
+		/// <summary>When the linked staffing row was written.</summary>
+		public DateTime? LinkedStaffingOnUtc { get; set; }
+
+		public bool WritesStaffing => (Kind == DutyStaffingActionKinds.Start || Kind == DutyStaffingActionKinds.End) && Outcome == ShiftDutyStaffingOutcomes.Applied
+			&& !LinkedStaffingRowId.HasValue;
 
 		public string UserId => Window?.UserId ?? Row?.UserId;
 	}
@@ -300,6 +310,9 @@ namespace Resgrid.Model
 				}
 
 				var end = new DutyStaffingAction { Kind = DutyStaffingActionKinds.End, Row = row, Outcome = outcome, TargetStaffing = input.EndStaffing, DueUtc = endDue };
+				// A pass that claimed this end may have written it and stopped before recording it.
+				if (row.EndOutcome == (int)ShiftDutyStaffingOutcomes.Pending)
+					LinkUnrecordedWrite(end, MemberOf(row.UserId));
 				actions.Add(end);
 				if (end.WritesStaffing)
 					Wrote(row.UserId, input.EndStaffing.Value);
@@ -326,6 +339,9 @@ namespace Resgrid.Model
 					: DecideStart(config, input.StartStaffing, MemberOf(window.UserId), due, window.StartsOnUtc);
 
 				var start = new DutyStaffingAction { Kind = DutyStaffingActionKinds.Start, Window = window, Row = row, Outcome = outcome, TargetStaffing = input.StartStaffing, DueUtc = due };
+				// A pass that claimed this start may have written it and stopped before recording it.
+				if (row != null)
+					LinkUnrecordedWrite(start, MemberOf(window.UserId));
 				actions.Add(start);
 				if (start.WritesStaffing)
 					Wrote(window.UserId, input.StartStaffing.Value);
@@ -444,6 +460,25 @@ namespace Resgrid.Model
 			}
 
 			return ShiftDutyStaffingOutcomes.Applied;
+		}
+
+		/// <summary>
+		/// A claimed start or end decided again (the pass that claimed it stopped): when the member's latest staffing is the target,
+		/// written at or after the due moment and not linked to any window, it is the write that pass made before it could record it.
+		/// The action records that staffing row (Applied) instead of settling as AlreadyAtTarget, so later decisions still know the
+		/// automation wrote it.
+		/// </summary>
+		private static void LinkUnrecordedWrite(DutyStaffingAction action, DutyStaffingMember member)
+		{
+			if (action.Outcome != ShiftDutyStaffingOutcomes.AlreadyAtTarget || member?.StaffingRowId == null || member.StaffingRowId.Value <= 0
+				|| member.StaffingWrittenByAutomation || !member.StaffingOnUtc.HasValue || member.StaffingOnUtc.Value < action.DueUtc
+				|| !action.TargetStaffing.HasValue || member.Staffing != action.TargetStaffing)
+				return;
+
+			action.Outcome = ShiftDutyStaffingOutcomes.Applied;
+			action.LinkedStaffingRowId = member.StaffingRowId;
+			action.LinkedStaffingOnUtc = member.StaffingOnUtc;
+			member.StaffingWrittenByAutomation = true;
 		}
 
 		private static DutyStaffingMember Copy(DutyStaffingMember member) => new DutyStaffingMember

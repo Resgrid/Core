@@ -188,12 +188,22 @@ namespace Resgrid.Providers.Migrations.Migrations
 
 		public override void Down()
 		{
+			// The leave periods approved time off wrote (D45) go while their requests can still be told apart; manual leave stays.
+			Execute.Sql("IF COL_LENGTH('dbo.MemberLeavePeriods', 'TimeOffRequestId') IS NOT NULL " +
+				"EXEC('DELETE FROM [dbo].[MemberLeavePeriods] WHERE [Source] = 1 OR [TimeOffRequestId] IS NOT NULL');");
+
 			foreach (var table in new[] { "TimeOffSlotClaims", "TimeOffRequestFiles", "TimeOffDecisions", "TimeOffRequests", "TimeOffBlackouts", "TimeOffPolicies", "TimeOffTypes" })
 			{
 				if (Schema.Table(table).Exists())
 					Delete.Table(table);
 			}
 
+			// The flag's overrides, usage, targeting rules and prerequisite edges (either side) reference it: they go first.
+			const string flag = "(SELECT [FeatureFlagId] FROM [FeatureFlags] WHERE [FlagKey] = '" + FlagKey + "')";
+			Execute.Sql("DELETE FROM [FeatureFlagOverrides] WHERE [FeatureFlagId] IN " + flag + ";");
+			Execute.Sql("DELETE FROM [FeatureFlagUsages] WHERE [FeatureFlagId] IN " + flag + ";");
+			Execute.Sql("DELETE FROM [FeatureFlagTargetingRules] WHERE [FeatureFlagId] IN " + flag + ";");
+			Execute.Sql("DELETE FROM [FeatureFlagPrerequisites] WHERE [FeatureFlagId] IN " + flag + " OR [RequiredFeatureFlagId] IN " + flag + ";");
 			Execute.Sql("DELETE FROM [FeatureFlags] WHERE [FlagKey] = '" + FlagKey + "';");
 		}
 	}

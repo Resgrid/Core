@@ -179,13 +179,24 @@
             var radios = form.querySelectorAll('input[name="IsPartial"]');
             for (var r = 0; r < radios.length; r++) { radios[r].addEventListener('change', applyLength); }
 
-            // A single day by default: the end date follows the start until it is changed.
+            // A single day by default: the end date (and the partial-day date) follow the start until the member changes them; after
+            // that the end only moves forward when the start passes it.
             var start = document.getElementById('time-off-start');
             var end = document.getElementById('time-off-end');
             var partialDate = document.getElementById('time-off-partial-date');
+            var endEdited = !!end.value && end.value !== start.value;
+            var partialEdited = !!(partialDate && partialDate.value) && partialDate.value !== start.value;
+            function markEnd() { endEdited = !!end.value; }
+            function markPartial() { partialEdited = !!partialDate.value; }
+            end.addEventListener('input', markEnd);
+            end.addEventListener('change', markEnd);
+            if (partialDate) {
+                partialDate.addEventListener('input', markPartial);
+                partialDate.addEventListener('change', markPartial);
+            }
             start.addEventListener('change', function () {
-                if (!end.value || end.value < start.value) { end.value = start.value; }
-                if (partialDate && !partialDate.value) { partialDate.value = start.value; }
+                if (!endEdited || !end.value || end.value < start.value) { end.value = start.value; }
+                if (partialDate && (!partialEdited || !partialDate.value)) { partialDate.value = start.value; }
             });
 
             applyType();

@@ -48,8 +48,19 @@ namespace Resgrid.Workers.Console.Tasks
 				// Second phase (shifts plan §13.6): staffing that follows the shift roster. Its own failures never stop the first phase.
 				await RunShiftStaffingAsync(cancellationToken);
 
+				// A cancelled pass stops here (the worker is stopping); the time-off phase runs on the next pass. A failure that was not a
+				// cancellation still lets it run.
+				if (cancellationToken.IsCancellationRequested)
+					return;
+
 				// Third phase (shifts plan §4.7, SM4): time-off leave and return staffing, and escalation of waiting requests.
 				await RunTimeOffAsync(cancellationToken);
+
+				if (cancellationToken.IsCancellationRequested)
+					return;
+
+				// Fourth phase (shifts plan §4.9, SM4): the trade ledger's reconciliation and overdue notices, at most hourly.
+				await RunTradeLedgerAsync(cancellationToken);
 
 				progress.Report(100, $"Finishing the {Name} Task");
 			}
@@ -150,6 +161,26 @@ namespace Resgrid.Workers.Console.Tasks
 			catch (Exception ex)
 			{
 				Resgrid.Framework.Logging.LogException(ex, "Time off sweep pass failed");
+				_logger.LogError(ex.ToString());
+			}
+		}
+
+		private async Task RunTradeLedgerAsync(CancellationToken cancellationToken)
+		{
+			try
+			{
+				var result = await new ShiftTradeLedgerSweepLogic().ProcessAsync(DateTime.UtcNow, cancellationToken);
+				if (result != null && (result.RowsAdded > 0 || result.Errors > 0))
+					_logger.LogInformation($"StaffingSchedule::Trade ledger: {result.Departments} departments, {result.TradesChecked} trades checked, " +
+						$"{result.RowsAdded} rows added ({result.Reversed} reversed, {result.OverdueNotices} overdue notices), {result.Errors} errors.");
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				_logger.LogInformation("StaffingSchedule::Trade ledger pass cancelled.");
+			}
+			catch (Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Trade ledger sweep pass failed");
 				_logger.LogError(ex.ToString());
 			}
 		}

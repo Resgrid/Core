@@ -34,6 +34,31 @@ namespace Resgrid.Repositories.DataRepository
 			}
 			catch { if (owns) UnitOfWork.DiscardChanges(); throw; }
 		}
+
+		public async Task<DepartmentSetting> UpdateSettingLockedAsync(int departmentId, DepartmentSettingTypes type, Func<string, string> change,
+			System.Threading.CancellationToken cancellationToken = default)
+		{
+			var owns = UnitOfWork.Transaction == null;
+			UnitOfWork.CreateOrGetConnection();
+			try
+			{
+				// Same lock as the retention policy above: a second save waits here and then reads what the first one stored.
+				await LockRecordsDepartmentAsync(departmentId, cancellationToken);
+				var existing = await GetDepartmentSettingByIdTypeAsync(departmentId, type);
+				var setting = change?.Invoke(existing?.Setting);
+				var result = existing;
+				if (setting != null)
+				{
+					var row = existing ?? new DepartmentSetting { DepartmentId = departmentId, SettingType = (int)type };
+					row.Setting = setting;
+					result = existing == null ? await InsertAsync(row, cancellationToken, true) : await UpdateAsync(row, cancellationToken, true);
+				}
+				if (owns) UnitOfWork.CommitChanges();
+				return result;
+			}
+			catch { if (owns) UnitOfWork.DiscardChanges(); throw; }
+		}
+
 		private readonly IConnectionProvider _connectionProvider;
 		private readonly SqlConfiguration _sqlConfiguration;
 		private readonly IQueryFactory _queryFactory;

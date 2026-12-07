@@ -160,7 +160,8 @@ namespace Resgrid.Web.Areas.User.Models.TimePay
 
 		public static string Number(decimal? value, int places = 2) => value?.ToString("0." + new string('#', Math.Max(places, 1)), CultureInfo.InvariantCulture);
 		public static string DateInput(DateTime? value) => value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-		public static string DateTimeInput(DateTime? value) => value?.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture);
+		/// <summary>A datetime-local value to the second (the input needs <c>step="1"</c>), so a save that did not touch the time keeps it.</summary>
+		public static string DateTimeInput(DateTime? value) => value?.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
 		public static string Hours(decimal value) => value.ToString("0.##", CultureInfo.CurrentCulture);
 		public static string Money(decimal? value, string currency)
 		{

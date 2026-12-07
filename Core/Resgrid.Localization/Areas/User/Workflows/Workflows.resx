@@ -1709,5 +1709,8 @@
   <data name="Trigger.PayrollExported" xml:space="preserve">
     <value>Payroll exported</value>
   </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>Shift trade payback overdue</value>
+  </data>
 </root>
 

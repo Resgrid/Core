@@ -10986,6 +10986,18 @@
     <value>Abra Turnos y luego Tiempo libre. Configuración muestra los tipos de tiempo libre (Vacaciones, Enfermedad y Personal para empezar): indique cuáles necesitan aprobación, preaviso, un motivo o un documento, y cuáles pausan la formación. Las políticas fijan quién aprueba, la escalada a aprobadores suplentes, cuántos pueden faltar por día o por día de turno, las fechas bloqueadas y hasta cuándo pueden cancelar los miembros. El permiso Aprobar tiempo libre de la página Seguridad permite a roles elegidos decidir fuera de la política.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Feature.shift-trade-ledger" xml:space="preserve">
+    <value>Registro de cambios</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
+    <value>Cada cambio de turno completado queda registrado: quién trabajó por quién, cuándo y cuántas horas, y lo que aún se debe entre cada par de miembros tras devoluciones y condonaciones. El registro es informativo (la FLSA 7(p)(3) no exige devolución) y un cambio nunca modifica las horas de la hoja de horas; el departamento puede fijar un plazo de devolución y ver los saldos vencidos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
+    <value>Abra Turnos y luego Registro de cambios. Cada miembro ve su propio registro y puede condonar las horas que se le deben. Las reglas de cambio (administradores del departamento) fijan cuándo un cambio necesita aprobador, cuántas solicitudes abiertas y horas adeudadas puede tener un miembro, con cuánta antelación debe pedirse un cambio y el plazo de devolución. El permiso «Gestionar el registro de cambios de turno» de la página Seguridad permite a los roles elegidos ver los saldos de todos los miembros, registrar ajustes y condonar en nombre de un miembro.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Permission.ManagePaySetup" xml:space="preserve">
     <value>Gestionar la configuración de pago</value>
     <comment>machine-translated</comment>
@@ -11008,6 +11020,14 @@
   </data>
   <data name="PermissionHelp.ExportPayroll" xml:space="preserve">
     <value>Quién puede bloquear las hojas de horas aprobadas de un periodo de pago, reabrir una hoja bloqueada que no se exportó y crear y descargar lotes de exportación de nómina. Sin configuración, solo los administradores del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageShiftTradeLedger" xml:space="preserve">
+    <value>Gestionar el registro de cambios de turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageShiftTradeLedger" xml:space="preserve">
+    <value>Quién puede ver los saldos de cambios de turno de todos los miembros, registrar y revertir ajustes y condonar horas adeudadas en nombre de un miembro. Los miembros siempre ven su propio registro. Sin configuración, administradores del departamento y de grupo (solo su grupo).</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.workforce-time-pay" xml:space="preserve">

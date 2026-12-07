@@ -91,6 +91,19 @@ namespace Resgrid.Model.WorkforcePay
 
 		public static decimal Balance(IEnumerable<WorkforceAccrualEntry> entries) => Round((entries ?? Enumerable.Empty<WorkforceAccrualEntry>()).Sum(e => e.Hours));
 
+		/// <summary>
+		/// The lowest balance a change of <paramref name="hours"/> effective on <paramref name="effectiveOn"/> leaves: on that date (entries effective
+		/// on or before it, the same day's credits included) and on every later date an entry is effective, so a credit dated later never covers
+		/// the change and a debit already dated later still counts against it.
+		/// </summary>
+		public static decimal LowestBalanceFrom(IEnumerable<WorkforceAccrualEntry> entries, DateTime effectiveOn, decimal hours)
+		{
+			var list = (entries ?? Enumerable.Empty<WorkforceAccrualEntry>()).ToList();
+			var day = effectiveOn.Date;
+			return list.Select(e => e.EffectiveOn.Date).Where(d => d > day).Append(day).Distinct()
+				.Min(d => Round(Balance(list.Where(e => e.EffectiveOn.Date <= d)) + hours));
+		}
+
 		public static decimal Round(decimal value) => Math.Round(value, 4, MidpointRounding.AwayFromZero);
 	}
 }

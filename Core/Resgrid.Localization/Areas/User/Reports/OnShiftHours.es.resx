@@ -238,6 +238,15 @@
   <data name="PartialHelp" xml:space="preserve">
     <value>Solo se cuenta la parte del turno dentro del periodo del informe.</value>
   </data>
+  <data name="WorkedForHeader" xml:space="preserve">
+    <value>Trabajado por</value>
+  </data>
+  <data name="WorkedForFormat" xml:space="preserve">
+    <value>Por {0}</value>
+  </data>
+  <data name="TradeHelp" xml:space="preserve">
+    <value>Trabajado en un cambio por este miembro: las horas cuentan para quien las trabajó.</value>
+  </data>
   <data name="TypeAssigned" xml:space="preserve">
     <value>Asignado</value>
   </data>

@@ -1870,4 +1870,8 @@
     <value>Lön exporterad</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>Återbetalning av passbyte försenad</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

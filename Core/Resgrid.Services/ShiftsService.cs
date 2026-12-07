@@ -42,6 +42,8 @@ namespace Resgrid.Services
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IContentAudienceChangeQueue _audienceChanges;
 		private readonly IMemberLeaveService _memberLeaveService;
+		// Lazy: the trade ledger reads trades and signups through this service.
+		private readonly Lazy<IShiftTradeLedgerService> _tradeLedger;
 
 		public ShiftsService(IShiftsRepository shiftsRepository, IShiftPersonRepository shiftPersonRepository,
 			IShiftDaysRepository shiftDaysRepository, IShiftGroupsRepository shiftGroupsRepository,
@@ -52,8 +54,9 @@ namespace Resgrid.Services
 			IEventAggregator eventAggregator, IDepartmentSettingsService departmentSettingsService, Lazy<ISearchProjectionService> searchProjections = null,
 			Lazy<IShiftStaffingService> shiftStaffingService = null, Lazy<IWorkShiftsService> workShiftsService = null,
 			Lazy<IShiftDispatchersService> shiftDispatchers = null, IUnitOfWork unitOfWork = null, IContentAudienceChangeQueue audienceChanges = null,
-			IMemberLeaveService memberLeaveService = null)
+			IMemberLeaveService memberLeaveService = null, Lazy<IShiftTradeLedgerService> tradeLedger = null)
 		{
+			_tradeLedger = tradeLedger;
 			_audienceChanges = audienceChanges;
 			_memberLeaveService = memberLeaveService;
 			_searchProjections = searchProjections;

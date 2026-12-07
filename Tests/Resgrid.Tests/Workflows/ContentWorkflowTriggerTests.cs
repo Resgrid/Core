@@ -44,7 +44,9 @@ namespace Resgrid.Tests.Workflows
 			// Shifts SM4 time off (free tier): time_off_event 327-329.
 			.Concat(Enumerable.Range(327, 3))
 			// Workforce Pro SM7 time and pay: F10 timecard_event 330-336.
-			.Concat(Enumerable.Range(330, 7)).ToArray();
+			.Concat(Enumerable.Range(330, 7))
+			// Shifts SM4 trade ledger (free tier): F7 trade_ledger_event 337.
+			.Concat(Enumerable.Range(337, 1)).ToArray();
 
 		private static IEnumerable<WorkflowTriggerEventType> Triggers() => ContentWorkflowTriggers.Triggers.OrderBy(t => (int)t);
 

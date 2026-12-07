@@ -671,6 +671,38 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 		}
 
 		[Test]
+		public async Task A_re_plan_when_everyone_on_the_day_is_on_leave_cancels_the_breaks_still_to_come()
+		{
+			var h = new Harness(withUnitOfWork: true);
+			h.OnDuty("ann");
+			h.Duty.ForEach(x => x.OnLeave = true);
+			OneBreakPlan(h);
+			var old = h.Planned("ann", h.Now.AddHours(2));
+
+			var result = await h.Breaks.PlanBreaksAsync(Dept, 100, true, "sup");
+
+			result.Success.Should().BeTrue();
+			result.Value.Should().BeEmpty("nobody on duty is planned a break");
+			h.Stored(old.DispatcherBreakId).State.Should().Be((int)DispatcherBreakStates.Cancelled, "the old plan would still remind a dispatcher who is off");
+		}
+
+		[Test]
+		public async Task Planning_without_replace_when_everyone_on_the_day_is_on_leave_writes_nothing()
+		{
+			var h = new Harness(withUnitOfWork: true);
+			h.OnDuty("ann");
+			h.Duty.ForEach(x => x.OnLeave = true);
+			OneBreakPlan(h);
+			var old = h.Planned("ann", h.Now.AddHours(2));
+
+			var result = await h.Breaks.PlanBreaksAsync(Dept, 100, false, "sup");
+
+			result.Success.Should().BeFalse();
+			result.Error.Should().Be(DispatcherDeskErrors.ShiftNotFound);
+			h.Stored(old.DispatcherBreakId).State.Should().Be((int)DispatcherBreakStates.Scheduled);
+		}
+
+		[Test]
 		public async Task A_re_plan_that_fails_inside_a_callers_transaction_dooms_that_transaction()
 		{
 			var h = new Harness(withUnitOfWork: true);

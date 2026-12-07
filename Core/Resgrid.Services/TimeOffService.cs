@@ -10,6 +10,7 @@ using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 
 namespace Resgrid.Services
@@ -26,6 +27,9 @@ namespace Resgrid.Services
 		public static readonly TimeSpan SweepLookback = TimeSpan.FromDays(14);
 
 		public const int SweepBatch = 200;
+
+		/// <summary>Pages one sweep pass reads at most (each after the last id of the one before), so skipped rows cannot hold back later ones.</summary>
+		public const int SweepPages = 50;
 
 		private readonly ITimeOffTypesRepository _types;
 		private readonly ITimeOffPoliciesRepository _policies;
@@ -52,13 +56,14 @@ namespace Resgrid.Services
 		private readonly IUserProfileService _profiles;
 		private readonly IEventAggregator _events;
 		private readonly Lazy<IAuthorizationService> _authorization;
+		private readonly IUnitOfWork _unitOfWork;
 
 		public TimeOffService(ITimeOffTypesRepository types, ITimeOffPoliciesRepository policies, ITimeOffBlackoutsRepository blackouts, ITimeOffRequestsRepository requests,
 			ITimeOffDecisionsRepository decisions, ITimeOffRequestFilesRepository files, ITimeOffSlotClaimsRepository slots, IDepartmentsService departments,
 			IDepartmentGroupsService groups, IPersonnelRolesService roles, IPermissionsService permissions, IShiftsService shifts, IMemberLeaveService leave,
 			IUserStateService userStates, IFeatureToggleService flags, IApprovalGateService gate, Lazy<IApprovalChainService> chains,
 			Lazy<IProtectedWriteService> protectedWrite, Lazy<IProtectedReadService> protectedRead, IProtectedGrantContext grant, Lazy<ICommunicationService> communication,
-			IDepartmentSettingsService settings, IUserProfileService profiles, IEventAggregator events, Lazy<IAuthorizationService> authorization)
+			IDepartmentSettingsService settings, IUserProfileService profiles, IEventAggregator events, Lazy<IAuthorizationService> authorization, IUnitOfWork unitOfWork)
 		{
 			_types = types;
 			_policies = policies;
@@ -85,6 +90,30 @@ namespace Resgrid.Services
 			_profiles = profiles;
 			_events = events;
 			_authorization = authorization;
+			_unitOfWork = unitOfWork;
+		}
+
+		/// <summary>
+		/// Runs <paramref name="work"/> in the unit of work's transaction (joining the caller's, or owning one): the repositories enlist in it,
+		/// so the writes inside commit together. An exception rolls an owned transaction back and is rethrown.
+		/// </summary>
+		private async Task<T> InTransactionAsync<T>(Func<Task<T>> work, CancellationToken cancellationToken)
+		{
+			var owns = _unitOfWork.Transaction == null;
+			await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+			try
+			{
+				var result = await work();
+				if (owns)
+					_unitOfWork.CommitChanges();
+				return result;
+			}
+			catch
+			{
+				if (owns)
+					_unitOfWork.DiscardChanges();
+				throw;
+			}
 		}
 
 		public async Task<bool> IsEnabledAsync(int departmentId)
@@ -147,7 +176,9 @@ namespace Resgrid.Services
 			row.StaffingLevel = type.StaffingLevel;
 			row.ReturnStaffingLevel = type.ReturnStaffingLevel;
 			row.SortOrder = type.SortOrder;
-			row.IsArchived = type.IsArchived;
+			// Archive and restore belong to SetTypeArchivedAsync: an edit keeps the stored state (a stale form cannot restore an archived type).
+			if (existing == null)
+				row.IsArchived = type.IsArchived;
 			// PayCodeId and AccrualBankTypeId belong to Workforce Pro SM7: kept as stored here.
 			if (existing != null)
 			{
@@ -182,18 +213,31 @@ namespace Resgrid.Services
 			if (all.Count > 0)
 				return all.Where(t => !t.IsArchived).ToList();
 
+			if (departmentId <= 0)
+				return new List<TimeOffType>();
+
 			var seeds = new[] { (TimeOffCategories.Vacation, "Vacation", "VAC", "#2e86de"), (TimeOffCategories.Sick, "Sick", "SICK", "#e17055"), (TimeOffCategories.Personal, "Personal", "PERS", "#6c5ce7") };
+			var now = DateTime.UtcNow;
 			var order = 0;
+			var defaults = new List<TimeOffType>();
 			foreach (var (category, name, code, color) in seeds)
 			{
 				var type = TimeOffType.Defaults(category);
 				type.DepartmentId = departmentId;
 				type.Name = name;
 				type.Code = code;
-				type.Color = color;
+				type.Color = NormalizeColor(color);
 				type.SortOrder = order++;
-				await SaveTypeAsync(type, userId, cancellationToken);
+				type.CreatedOn = now;
+				type.CreatedByUserId = userId;
+				defaults.Add(type);
 			}
+
+			// The whole set in one transaction under the department's lock, and only into a department with no type at all: two first visits
+			// at once seed one set, and a failure part way seeds none (the next visit seeds again).
+			var inserted = await _types.InsertDefaultsIfEmptyAsync(departmentId, defaults, cancellationToken) ?? new List<TimeOffType>();
+			foreach (var row in inserted)
+				Audit(departmentId, userId, AuditLogTypes.TimeOffTypeChanged, null, JsonConvert.SerializeObject(row));
 
 			return await GetTypesAsync(departmentId);
 		}
@@ -221,19 +265,24 @@ namespace Resgrid.Services
 			if (policy.TimeOffPolicyId > 0 && existing == null)
 				return null;
 
-			// One policy per (department, group): saving a second for the same scope edits the first.
-			existing ??= all.FirstOrDefault(p => p.DepartmentGroupId == policy.DepartmentGroupId);
-			if (policy.DepartmentGroupId.HasValue)
+			// One policy per (department, group), and a saved policy keeps its scope: a new policy for a scope another policy already holds is
+			// refused (the unique index refuses a racing insert the same way, below), never turned into an edit of that policy.
+			if (existing == null)
 			{
-				var group = await _groups.GetGroupByIdAsync(policy.DepartmentGroupId.Value, false);
-				if (group == null || group.DepartmentId != policy.DepartmentId)
+				if (all.Any(p => p.DepartmentGroupId == policy.DepartmentGroupId))
 					return null;
+				if (policy.DepartmentGroupId.HasValue)
+				{
+					var group = await _groups.GetGroupByIdAsync(policy.DepartmentGroupId.Value, false);
+					if (group == null || group.DepartmentId != policy.DepartmentId)
+						return null;
+				}
 			}
 
 			var now = DateTime.UtcNow;
 			var before = existing == null ? null : JsonConvert.SerializeObject(existing);
 			var row = existing ?? new TimeOffPolicy { DepartmentId = policy.DepartmentId, CreatedOn = now, CreatedByUserId = userId };
-			row.DepartmentGroupId = policy.DepartmentGroupId;
+			row.DepartmentGroupId = existing != null ? existing.DepartmentGroupId : policy.DepartmentGroupId;
 			row.ApprovalMode = Enum.IsDefined(typeof(TimeOffApprovalModes), policy.ApprovalMode) ? policy.ApprovalMode : (int)TimeOffApprovalModes.Supervisors;
 			row.GroupAdminsApprove = policy.GroupAdminsApprove;
 			row.SetApproverRoleIds(policy.GetApproverRoleIds());
@@ -250,7 +299,16 @@ namespace Resgrid.Services
 				row.UpdatedByUserId = userId;
 			}
 
-			var saved = await _policies.SaveOrUpdateAsync(row, cancellationToken);
+			TimeOffPolicy saved;
+			try
+			{
+				saved = await _policies.SaveOrUpdateAsync(row, cancellationToken);
+			}
+			catch (Exception ex) when (existing == null && IsUniqueViolation(ex))
+			{
+				// UX_TimeOffPolicies_Department_Group / _Default: another save created the scope's policy first.
+				return null;
+			}
 			Audit(policy.DepartmentId, userId, AuditLogTypes.TimeOffPolicyChanged, before, JsonConvert.SerializeObject(saved));
 			return saved;
 		}
@@ -426,6 +484,19 @@ namespace Resgrid.Services
 		}
 
 		private static int? Positive(int? value) => value.HasValue && value.Value > 0 ? value : null;
+
+		/// <summary>PostgreSQL 23505 or SQL Server 2601/2627 (also when wrapped).</summary>
+		private static bool IsUniqueViolation(Exception ex)
+		{
+			for (var e = ex; e != null; e = e.InnerException)
+			{
+				if (e is Npgsql.PostgresException postgres && postgres.SqlState == "23505")
+					return true;
+				if (e is Microsoft.Data.SqlClient.SqlException sql && (sql.Number == 2601 || sql.Number == 2627))
+					return true;
+			}
+			return false;
+		}
 
 		private static string NormalizeColor(string color)
 		{

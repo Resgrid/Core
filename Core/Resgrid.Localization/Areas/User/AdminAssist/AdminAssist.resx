@@ -9717,6 +9717,15 @@
   <data name="FeatureSetup.shift-time-off" xml:space="preserve">
     <value>Open Shifts, then Time Off. Settings lists the time-off types (Vacation, Sick and Personal to start): set which need approval, notice, a reason or a document, and which pause training. Policies set who approves, escalation to backup approvers, how many may be off per day or per shift day, blackout dates and how long members may cancel. The Security page's Approve time off permission lets chosen roles decide outside the policy.</value>
   </data>
+  <data name="Feature.shift-trade-ledger" xml:space="preserve">
+    <value>Trade ledger</value>
+  </data>
+  <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
+    <value>Every completed shift trade is recorded: who worked for whom, when and for how many hours, and what is still owed between each pair of members after pay-backs and forgiveness. The ledger is informational (FLSA 7(p)(3) does not require payback) and a trade never changes timecard hours; the department may set a repayment window and see overdue balances.</value>
+  </data>
+  <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
+    <value>Open Shifts, then Trade Ledger. Every member sees their own ledger and may forgive hours owed to them. Trade Rules (department admins) set when a trade needs an approver, how many open requests and owed hours a member may have, how far ahead a trade must be asked for and the repayment window. The Security page's Manage trade ledger permission lets chosen roles see every member's balances, record adjustments and forgive on a member's behalf.</value>
+  </data>
   <data name="Permission.ManagePaySetup" xml:space="preserve">
     <value>Manage pay setup</value>
   </data>
@@ -9734,6 +9743,12 @@
   </data>
   <data name="PermissionHelp.ExportPayroll" xml:space="preserve">
     <value>Who can lock a pay period's approved timecards, reopen a locked card that was not exported and create and download payroll export batches. With no setting, department admins only.</value>
+  </data>
+  <data name="Permission.ManageShiftTradeLedger" xml:space="preserve">
+    <value>Manage shift trade ledger</value>
+  </data>
+  <data name="PermissionHelp.ManageShiftTradeLedger" xml:space="preserve">
+    <value>Who can see every member's shift trade balances, record and reverse adjustments, and forgive hours owed on a member's behalf. Members always see their own ledger. With no setting, department and group admins (their own group).</value>
   </data>
   <data name="Feature.workforce-time-pay" xml:space="preserve">
     <value>Time and pay</value>

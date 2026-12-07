@@ -474,6 +474,13 @@ Export Payroll. Allows locking a pay period's approved timecards, reopening a lo
 
 Default: No permission row: department admins only. Source: PermissionTypes.ExportPayroll.
 
+<a id="permission-manageshifttradeledger"></a>
+## Manage Trade Ledger
+
+Manage Trade Ledger. Allows seeing every member's shift trade balances on the department ledger, recording adjustments (opening balances and corrections, with a reason code) and reversing them, and forgiving hours owed on a member's behalf; each of these is audited. Every member always sees their own ledger and may forgive hours owed to them. The ledger is informational: FLSA 7(p)(3) does not require trade time to be paid back, and a trade never changes timecard hours. Trade rules (approval, open requests, hours owed, lead time and repayment window) stay with department admins. With no saved rule department and group admins may, each for debts where either member is in their own group (group lock on). Part of Shifts (free).
+
+Default: No permission row: department and group admins, locked to their own group. Source: PermissionTypes.ManageShiftTradeLedger.
+
 <a id="setting-contentsetsettings"></a>
 ## Set update time
 
@@ -3179,6 +3186,11 @@ Staffing from the shift schedule Sets each member's staffing when a shift day th
 ## Time off
 
 Time off Members ask for time off against their shifts, supervisors or the department's approval chain decide, and approved time off takes them off the roster, out of staffing automation and approvals, and pauses their training due dates where the type says so. Open Shifts, then Time Off. Settings lists the time-off types (Vacation, Sick and Personal to start): set which need approval, notice, a reason or a document, and which pause training. Policies set who approves, escalation to backup approvers, how many may be off per day or per shift day, blackout dates and how long members may cancel. The Security page's Approve time off permission lets chosen roles decide outside the policy.
+
+<a id="shift-trade-ledger"></a>
+## Trade ledger
+
+Trade ledger Every completed shift trade is recorded: who worked for whom, when and for how many hours, and what is still owed between each pair of members after pay-backs and forgiveness. The ledger is informational (FLSA 7(p)(3) does not require payback) and a trade never changes timecard hours; the department may set a repayment window and see overdue balances. Open Shifts, then Trade Ledger. Every member sees their own ledger and may forgive hours owed to them. Trade Rules (department admins) set when a trade needs an approver, how many open requests and owed hours a member may have, how far ahead a trade must be asked for and the repayment window. The Security page's Manage trade ledger permission lets chosen roles see every member's balances, record adjustments and forgive on a member's behalf.
 
 <a id="on-shift-hours-report"></a>
 ## On-Shift Hours report

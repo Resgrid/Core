@@ -99,6 +99,18 @@ namespace Resgrid.Model
 		/// <summary>The most days the employees-off view and the calendar read at once.</summary>
 		public const int MaxRangeDays = 93;
 
+		/// <summary>The earliest department-local date a page or the API accepts.</summary>
+		public static readonly DateTime EarliestLocalDate = new DateTime(1900, 1, 1);
+
+		/// <summary>
+		/// The latest department-local date a page or the API accepts: a year short of <see cref="DateTime.MaxValue"/>, so the end-exclusive
+		/// next day, the default windows (two weeks, a year ahead) and the time-zone shift to UTC never overflow.
+		/// </summary>
+		public static readonly DateTime LatestLocalDate = new DateTime(9998, 12, 31);
+
+		/// <summary>Whether <paramref name="localDate"/> is within <see cref="EarliestLocalDate"/>..<see cref="LatestLocalDate"/>.</summary>
+		public static bool IsSupportedLocalDate(DateTime localDate) => localDate.Date >= EarliestLocalDate && localDate.Date <= LatestLocalDate;
+
 		/// <summary>Whole local days <paramref name="firstLocalDate"/>..<paramref name="lastLocalDate"/>; null when the range is backwards.</summary>
 		public static TimeOffWindow WholeDays(DateTime firstLocalDate, DateTime lastLocalDate, Department department)
 		{
@@ -158,6 +170,9 @@ namespace Resgrid.Model
 		/// <summary>The slot scope for <see cref="TimeOffPolicy.MaxOffPerShiftDay"/>: one shift day within the policy's group (0 for the
 		/// department default), so each policy's limit counts only its own members, as <see cref="DayScope"/> does.</summary>
 		public static string ShiftDayScope(int shiftDayId, int? departmentGroupId) => "shiftday:" + shiftDayId + ":" + (departmentGroupId ?? 0);
+
+		/// <summary>The start every <see cref="ShiftDayScope"/> of one shift day shares, whatever the policy group.</summary>
+		public static string ShiftDayScopePrefix(int shiftDayId) => "shiftday:" + shiftDayId + ":";
 
 		/// <summary>Checks a submission. Slot limits are checked by the service against the claims (they need counts).</summary>
 		public static TimeOffRefusals Validate(TimeOffSubmitCheck c)

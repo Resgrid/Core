@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model.Academy;
@@ -21,6 +23,7 @@ namespace Resgrid.Services
 		private static readonly TimeSpan Fresh = TimeSpan.FromHours(1);
 		private static readonly TimeSpan RetryAfterFailure = TimeSpan.FromMinutes(5);
 		private const long MaxManifestBytes = 4 * 1024 * 1024;
+		private static readonly TimeSpan BodyReadTimeout = TimeSpan.FromSeconds(10);
 
 		private static readonly Lazy<HttpClient> Client = new Lazy<HttpClient>(() =>
 		{
@@ -91,8 +94,10 @@ namespace Resgrid.Services
 				{
 					videos = await FetchAsync(site, cancellationToken);
 				}
-				catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException || ex is InvalidOperationException)
+				catch (Exception ex) when ((ex is HttpRequestException || ex is OperationCanceledException || ex is InvalidOperationException)
+					&& !cancellationToken.IsCancellationRequested)
 				{
+					// A caller that gave up is not an outage: its cancellation propagates and the list is not marked for the retry interval.
 					// Unreachable for now: keep the list read before (or stay unknown) and try again shortly.
 					Framework.Logging.LogInfo($"Reading the Academy media list from {site}{AcademyManifests.SiteManifestFile} failed: {ex.Message}");
 					videos = previous?.Videos;
@@ -117,10 +122,33 @@ namespace Resgrid.Services
 			response.EnsureSuccessStatusCode();
 			if (response.Content.Headers.ContentLength > MaxManifestBytes)
 				throw new InvalidOperationException("The Academy site manifest is larger than expected.");
-			var json = await response.Content.ReadAsStringAsync(cancellationToken);
-			if (json.Length > MaxManifestBytes)
-				throw new InvalidOperationException("The Academy site manifest is larger than expected.");
-			return AcademyManifests.ParsePublishedVideos(json, site);
+
+			// HttpClient.Timeout ends once the headers arrive (ResponseHeadersRead), so the body gets its own deadline: a stalled body must
+			// not hold FetchLock for callers that passed no token (the background refresh passes none).
+			using var bodyDeadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+			bodyDeadline.CancelAfter(BodyReadTimeout);
+			var json = await ReadBoundedAsync(response.Content, bodyDeadline.Token);
+
+			// A 200 that is not a site manifest (an error or login page) keeps the list read before instead of replacing it.
+			if (!AcademyManifests.TryParsePublishedVideos(json, site, out var videos))
+				throw new InvalidOperationException("The Academy answered with something that is not a site manifest.");
+			return videos;
+		}
+
+		/// <summary>The body as UTF-8 text, refusing it once it passes <see cref="MaxManifestBytes"/> bytes (a missing Content-Length included).</summary>
+		private static async Task<string> ReadBoundedAsync(HttpContent content, CancellationToken cancellationToken)
+		{
+			await using var stream = await content.ReadAsStreamAsync(cancellationToken);
+			using var buffer = new MemoryStream();
+			var chunk = new byte[81920];
+			int read;
+			while ((read = await stream.ReadAsync(chunk.AsMemory(0, chunk.Length), cancellationToken)) > 0)
+			{
+				if (buffer.Length + read > MaxManifestBytes)
+					throw new InvalidOperationException("The Academy site manifest is larger than expected.");
+				buffer.Write(chunk, 0, read);
+			}
+			return Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
 		}
 	}
 }

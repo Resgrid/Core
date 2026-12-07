@@ -442,7 +442,16 @@ ViewChecklistResults = 113,
 		/// Workforce Pro SM7: lock pay periods, reopen locked cards and create and download payroll export batches. No-row default:
 		/// department admins only; offered Department admins, Department and group admins, Select roles.
 		/// </summary>
-		ExportPayroll = 145
+		ExportPayroll = 145,
+
+		/// <summary>
+		/// Shifts SM4 trade ledger (free tier, shifts plan §4.9, §12.4): see every member's trade balances and ledger history, record an
+		/// adjustment with a reason code and forgive hours owed on a member's behalf (both audited as ShiftTradeLedgerAdjusted). Members always
+		/// see their own ledger and forgive what they are owed without it; the department trade rules stay with department admins. No-row
+		/// default: department and group admins, locked to group (a group admin works only with trades involving a member of their own group);
+		/// offered Department admins, Department and group admins, Select roles; lock to group supported.
+		/// </summary>
+		ManageShiftTradeLedger = 146
 	}
 
 }

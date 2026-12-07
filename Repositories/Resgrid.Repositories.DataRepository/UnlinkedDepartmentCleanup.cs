@@ -54,7 +54,8 @@ namespace Resgrid.Repositories.DataRepository
 			"ExchangeRatings", "ExchangeComments", "ExchangeImports", "ExchangeListings", "ProtocolFlashcards", "CallProtocolStepNotes",
 			"PublicConditionChanges", "PublicConditionNotices", "PublicConditionLocations", "PublicConditionBoards", "MarineConditionSources",
 			"PeopleCountReadings", "PeopleCountHours", "PeopleCountAreas", "ShiftDutyStaffingChanges",
-			"TimeOffSlotClaims", "TimeOffRequestFiles", "TimeOffDecisions", "TimeOffRequests", "TimeOffBlackouts", "TimeOffPolicies", "TimeOffTypes"
+			"TimeOffSlotClaims", "TimeOffRequestFiles", "TimeOffDecisions", "TimeOffRequests", "TimeOffBlackouts", "TimeOffPolicies", "TimeOffTypes",
+			"ShiftTradeLedgerEntries", "ShiftTradePolicies"
 		};
 
 		public static async Task DeleteWithinTransactionAsync(DbConnection connection, DbTransaction transaction, int departmentId, DatabaseTypes type, CancellationToken ct = default)
@@ -141,6 +142,8 @@ namespace Resgrid.Repositories.DataRepository
 			await Delete("ShiftDutyStaffingChanges");
 			// Shifts SM4 time off (M0442): claims, files and decisions before their requests, blackouts before their policies; no keys.
 			await Delete("TimeOffSlotClaims", "TimeOffRequestFiles", "TimeOffDecisions", "TimeOffRequests", "TimeOffBlackouts", "TimeOffPolicies", "TimeOffTypes");
+			// Shifts SM4 trade ledger (M0444): the append-only ledger and the trade rules; no foreign keys.
+			await Delete("ShiftTradeLedgerEntries", "ShiftTradePolicies");
 
 			// Intake channels and their message audit, voice intake sessions, AI destination advice and review requests, dedicated
 			// numbers and their billing accounts (M0323); no foreign keys. The department deletion flow reads the numbers still held at the

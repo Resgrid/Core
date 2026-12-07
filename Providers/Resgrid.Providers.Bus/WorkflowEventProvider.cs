@@ -204,6 +204,8 @@ namespace Resgrid.Providers.Bus
 			_eventAggregator.AddListener<TimeOffWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 			// Workforce Pro SM7 time and pay F10 timecard_event (330-336): ids, states, dates, hours and counts; never notes, rates or amounts.
 			_eventAggregator.AddListener<TimecardWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// Shifts SM4 trade ledger F7 trade_ledger_event (337): ids, hours and dates; never the trade note.
+			_eventAggregator.AddListener<ShiftTradeLedgerWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 
 			// Records (RMS) lifecycle triggers 100-107 arrive through the DomainEventOutbox dispatcher (post-commit in
 			// the producing process, or worker command 40's sweep), never straight from the Records transaction

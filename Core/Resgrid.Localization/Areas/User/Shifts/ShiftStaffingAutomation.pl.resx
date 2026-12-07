@@ -430,4 +430,8 @@
     <value>Zostanie pominięty (członek na urlopie)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ChangedSinceLoaded" xml:space="preserve">
+    <value>Automatyzacja dostępności została zmieniona przez kogoś innego po otwarciu tej strony, więc nic nie zostało zapisane. Odśwież stronę, aby zobaczyć bieżące ustawienia, a następnie wprowadź zmiany ponownie.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

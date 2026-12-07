@@ -10986,6 +10986,18 @@
     <value>افتح المناوبات ثم الإجازات. تعرض الإعدادات أنواع الإجازات (إجازة سنوية ومرضية وشخصية للبداية): حدد ما يحتاج إلى موافقة أو إشعار مسبق أو سبب أو مستند، وما يوقف التدريب. تحدد السياسات من يوافق، والتصعيد إلى المعتمدين الاحتياطيين، وعدد من يمكن أن يغيبوا في اليوم أو في يوم المناوبة، وتواريخ المنع، ومدة إمكانية إلغاء الأعضاء. يتيح إذن الموافقة على الإجازات في صفحة الأمان لأدوار مختارة اتخاذ القرار خارج السياسة.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Feature.shift-trade-ledger" xml:space="preserve">
+    <value>سجل التبادلات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
+    <value>يُسجَّل كل تبادل ورديات مكتمل: من عمل بدلًا من من، ومتى، وكم ساعة، وما يبقى مستحقًا بين كل عضوين بعد الرد والتنازل. السجل للعلم فقط (لا يشترط القسم 7(p)(3) من FLSA الرد) ولا يغيّر التبادل أبدًا ساعات بطاقة الوقت؛ ويمكن للقسم تحديد مهلة رد ورؤية الأرصدة المتأخرة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
+    <value>افتح الورديات ثم سجل التبادلات. يرى كل عضو سجله الخاص ويمكنه التنازل عن الساعات المستحقة له. تحدد قواعد التبادل (مسؤولو القسم) متى يحتاج التبادل إلى موافق، وعدد الطلبات المفتوحة والساعات المستحقة المسموح بها للعضو، ومدى الإبكار المطلوب لطلب التبادل، ومهلة الرد. يتيح إذن «إدارة سجل تبادل الورديات» في صفحة الأمان للأدوار المختارة رؤية أرصدة جميع الأعضاء وتسجيل التعديلات والتنازل نيابة عن عضو.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Permission.ManagePaySetup" xml:space="preserve">
     <value>إدارة إعداد الأجور</value>
     <comment>machine-translated</comment>
@@ -11008,6 +11020,14 @@
   </data>
   <data name="PermissionHelp.ExportPayroll" xml:space="preserve">
     <value>من يمكنه قفل بطاقات الدوام المعتمدة لفترة رواتب، وإعادة فتح بطاقة مقفلة لم تُصدَّر، وإنشاء دفعات تصدير الرواتب وتنزيلها. من دون إعداد، مسؤولو الإدارة فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageShiftTradeLedger" xml:space="preserve">
+    <value>إدارة سجل تبادل الورديات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageShiftTradeLedger" xml:space="preserve">
+    <value>من يمكنه رؤية أرصدة تبادل الورديات لكل عضو، وتسجيل التعديلات وعكسها، والتنازل عن الساعات المستحقة نيابة عن عضو. يرى الأعضاء دائمًا سجلهم الخاص. بدون إعداد، مسؤولو القسم والمجموعة (مجموعتهم فقط).</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.workforce-time-pay" xml:space="preserve">

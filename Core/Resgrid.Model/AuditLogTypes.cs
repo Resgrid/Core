@@ -763,6 +763,11 @@ ChecklistReminderSettingsUpdated,
 		WorkforceTimecardDecided,
 		WorkforceTimePunchCorrected,
 		WorkforceAccrualAdjusted,
-		WorkforcePayrollExported
+		WorkforcePayrollExported,
+		// Shifts SM4 trade ledger (§12.3): a ledger row was added by someone other than the members of the trade (an adjustment, or a debt
+		// forgiven on the creditor's behalf), or the department trade rules changed (ids, kinds, members, hours and reason codes; there is no
+		// free text on the ledger, D38).
+		ShiftTradeLedgerAdjusted,
+		ShiftTradeRulesChanged
 	}
 }

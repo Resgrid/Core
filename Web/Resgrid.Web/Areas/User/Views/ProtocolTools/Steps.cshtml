@@ -20,7 +20,14 @@
     // ADP catalog 39 (M0403): a step note sealed for a protected department reads REDACTED on a page load; the reveal flow (step-up, then
     // StepsRevealed with the grant) renders the page again with the notes as written.
     var notesWithheld = log?.Entries != null && log.Entries.Any(e => e != null && e.Note == Resgrid.Model.ProtectedDataEnvelope.RedactionValue);
-    var adpReveal = new Resgrid.Web.Areas.User.Models.AdpRevealView { BannerTitle = commonLocalizer["AdpProtectedCall"] };
+    // StepsRevealed with a grant the notes resolved under: they are plain text until the grant expires, when the page goes back to the GET.
+    var serverRevealed = Model.Revealed && !notesWithheld;
+    var adpReveal = new Resgrid.Web.Areas.User.Models.AdpRevealView
+    {
+        BannerTitle = commonLocalizer["AdpProtectedCall"],
+        GrantExpiresOnUtc = serverRevealed ? Model.ProtectedGrantExpiresOnUtc : null,
+        ServerRevealed = serverRevealed
+    };
     var canWrite = Model.CanEdit && !completed;
     string Who(string userId) => string.IsNullOrWhiteSpace(userId) ? "" : (Model.Names.TryGetValue(userId, out var n) && !string.IsNullOrWhiteSpace(n) ? n : userId);
     string StateText(ProtocolStepStates state) => state switch
@@ -181,6 +188,16 @@
             // The reveal module holds the grant in its closure; on reveal it posts it with the hidden form above and the page comes back with the notes.
             window.resgridAdpPageRevealed = function () {
                 resgridAdpReveal.submitWithGrant(document.getElementById('adp-steps-reveal-form'));
+            };
+        </script>
+        <partial name="_AdpRevealScripts" model="adpReveal" />
+    }
+    else if (serverRevealed)
+    {
+        <script type="text/javascript">
+            // StepsRevealed rendered the step notes in plain text: when the grant expires (or is concealed) the page is replaced by the withheld GET.
+            window.resgridAdpPageConcealed = function () {
+                window.location.replace(@Html.ScriptJson(Url.Action("Steps", "ProtocolTools", new { area = "User", callId = Model.Call.CallId, callProtocolId = checklist.Row.CallProtocolId })));
             };
         </script>
         <partial name="_AdpRevealScripts" model="adpReveal" />

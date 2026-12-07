@@ -370,6 +370,10 @@
     <value>Color en pantalla</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ColumnOptionsHelp" xml:space="preserve">
+    <value>Opcional por columna: PayCodes o ExceptPayCodes (listas de códigos de nómina: la columna se rellena solo para esos códigos o para todos los demás; con una fila por miembro los suma), DateFormat, Decimals, DecimalSeparator ("," para coma decimal), Quote (siempre entre comillas) y Sort (orden en el archivo). Una entrada fileLine escribe su Constant como línea propia encima del encabezado.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Columns" xml:space="preserve">
     <value>Columnas (JSON)</value>
     <comment>machine-translated</comment>
@@ -762,6 +766,9 @@
     <value>No se pudieron leer las ausencias; inténtelo de nuevo en breve.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ErrorTimecardChanged" xml:space="preserve">
+    <value>Esta hoja de horas se actualizó con nuevos datos de fichaje, turnos o ausencias. Revísela y vuelva a intentarlo.</value>
+  </data>
   <data name="ErrorTimecardExported" xml:space="preserve">
     <value>La hoja de horas se exportó; corríjala con una línea de ajuste en la hoja de horas siguiente.</value>
     <comment>machine-translated</comment>
@@ -862,6 +869,26 @@
     <value>Configure primero un calendario de pagos y un perfil de exportación.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExportPresetSource" xml:space="preserve">
+    <value>Formato de importación publicado por el proveedor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPresetVerify" xml:space="preserve">
+    <value>Este formato sigue el formato de importación que publica el proveedor. Los proveedores cambian sus formatos y cada cuenta tiene su propia configuración: sustituya cada valor SET-ME, asigne sus códigos de pago a los códigos de devengo del proveedor y compruebe una importación de prueba con su proveedor antes de confiar en él. Resgrid exporta las horas; su departamento y su proveedor de nóminas procesan la nómina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_adp_run_time_sheet" xml:space="preserve">
+    <value>Formato de importación ADP RUN Time Sheet (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_adp_wfn_paydata" xml:space="preserve">
+    <value>Formato de importación ADP Workforce Now Paydata (EPI) (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_brightpay_uk_hourly" xml:space="preserve">
+    <value>Formato de importación BrightPay (UK) Hourly Payments (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ExportPreset_csv_per_day" xml:space="preserve">
     <value>CSV, una fila por miembro, día y código de pago</value>
     <comment>machine-translated</comment>
@@ -870,12 +897,52 @@
     <value>CSV, una fila por miembro y código de pago</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExportPreset_datev_lodas" xml:space="preserve">
+    <value>Formato de importación DATEV LODAS Bewegungsdaten (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_earnings_per_period_csv" xml:space="preserve">
+    <value>CSV, una fila por miembro y código de pago, con tarifa e importe</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ExportPreset_fixed_width_per_period" xml:space="preserve">
     <value>Ancho fijo, una fila por miembro y código de pago</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExportPreset_hours_by_code_per_member_csv" xml:space="preserve">
+    <value>CSV, una fila por miembro, horas normales, extra, dobles y otras en columnas propias</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_iris_clockin_csv" xml:space="preserve">
+    <value>Formato de importación del archivo CLOCKIN de IRIS Payroll (CSV) (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ExportPreset_json_per_line" xml:space="preserve">
     <value>JSON, cada línea de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_lexware_lohn_gehalt" xml:space="preserve">
+    <value>Formato de importación Lexware lohn+gehalt Lohndaten (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_loket_variabele_gegevens" xml:space="preserve">
+    <value>Formato de importación Loket.nl Variabele gegevens (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_paychex_flex_spi" xml:space="preserve">
+    <value>Formato de importación Paychex Flex SPI (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_semicolon_per_period" xml:space="preserve">
+    <value>Separado por punto y coma con coma decimal, una fila por miembro y código de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_staffology_payments" xml:space="preserve">
+    <value>Formato de importación Staffology Payroll (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_timesheet_per_day_tsv" xml:space="preserve">
+    <value>Hoja de horas separada por tabulaciones, una fila por miembro, día y código de pago</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ExportProfile" xml:space="preserve">
@@ -902,6 +969,9 @@
     <value>Hallazgo anulado.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Finding_amount_unreadable" xml:space="preserve">
+    <value>No se pudo leer un importe protegido de esta línea</value>
+  </data>
   <data name="Finding_comp_cap" xml:space="preserve">
     <value>Se alcanzó el límite de la bolsa compensatoria; el resto se paga como horas extra</value>
     <comment>machine-translated</comment>
@@ -920,6 +990,10 @@
   </data>
   <data name="Finding_sleep_excluded" xml:space="preserve">
     <value>Tiempo de sueño excluido de las horas trabajadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_trade_excluded" xml:space="preserve">
+    <value>Turno cambiado excluido de las horas trabajadas (se acredita al miembro programado)</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Finding_unknown_pay_code" xml:space="preserve">
@@ -960,6 +1034,14 @@
   </data>
   <data name="FormatJson" xml:space="preserve">
     <value>Documento JSON</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatPipe" xml:space="preserve">
+    <value>Separado por barra vertical (|)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatSemicolon" xml:space="preserve">
+    <value>Separado por punto y coma</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FormatTsv" xml:space="preserve">
@@ -1040,6 +1122,10 @@
   </data>
   <data name="GroupingPerLine" xml:space="preserve">
     <value>Una fila por línea de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupingPerMember" xml:space="preserve">
+    <value>Una fila por miembro y período (códigos de pago en columnas)</value>
     <comment>machine-translated</comment>
   </data>
   <data name="GroupingPerPeriod" xml:space="preserve">
@@ -1618,6 +1704,10 @@
     <value>De {0} hojas de horas.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ReportMixedCurrencies" xml:space="preserve">
+    <value>Las hojas de horas seleccionadas se valoraron en más de una moneda, por lo que no se muestran importes de pago. Las horas se siguen mostrando.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Restore" xml:space="preserve">
     <value>Restituir</value>
     <comment>machine-translated</comment>
@@ -1732,6 +1822,10 @@
   </data>
   <data name="RuleKindSleepExclusion" xml:space="preserve">
     <value>Exclusión del tiempo de sueño</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindTradedTime" xml:space="preserve">
+    <value>Tiempo de cambio de turno</value>
     <comment>machine-translated</comment>
   </data>
   <data name="RuleKindWorkPeriodOvertime" xml:space="preserve">
@@ -1882,6 +1976,14 @@
     <value>Ausencia</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SourceTradeCredit" xml:space="preserve">
+    <value>Crédito por cambio (miembro programado)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTradeWorked" xml:space="preserve">
+    <value>Cambio trabajado (por otro miembro)</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="SourceTraining" xml:space="preserve">
     <value>Formación</value>
     <comment>machine-translated</comment>
@@ -2028,6 +2130,10 @@
   </data>
   <data name="Warning_employee_ids_withheld" xml:space="preserve">
     <value>No se pudieron leer los ids de empleado de nómina; revise la configuración de datos protegidos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
+    <value>Algunos códigos de pago no tienen columna de horas en este formato, así que sus horas no están en el archivo. Añada los códigos a los PayCodes de una columna o asígnelos a un código que recoja una columna.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="When" xml:space="preserve">

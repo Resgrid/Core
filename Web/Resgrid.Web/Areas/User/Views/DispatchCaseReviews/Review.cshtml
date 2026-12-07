@@ -44,6 +44,7 @@
     {
         BannerTitle = commonLocalizer["AdpProtectedCall"],
         GrantExpiresOnUtc = Model.ProtectedGrantExpiresOnUtc,
+        ServerRevealed = Model.ProtectedGrant != null,
         BindForms = detail.CanScore ? new List<string> { "#review-score-form" } : new List<string>()
     };
 }
@@ -383,6 +384,16 @@
             <script type="text/javascript">
                 window.resgridAdpPageRevealed = function () {
                     resgridAdpReveal.submitWithGrant(document.getElementById('adp-review-reveal-form'));
+                };
+            </script>
+        }
+        @if (Model.ProtectedGrant != null)
+        {
+            @* ReviewRevealed rendered the case answers and reasons in plain text: when the grant expires (or is concealed) the page is replaced
+               by the withheld GET so they leave the DOM. *@
+            <script type="text/javascript">
+                window.resgridAdpPageConcealed = function () {
+                    window.location.replace(@Html.ScriptJson(Url.Action("Review", "DispatchCaseReviews", new { area = "User", id = review.DispatchCaseReviewId })));
                 };
             </script>
         }

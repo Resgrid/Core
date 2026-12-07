@@ -430,4 +430,8 @@
     <value>Wird übersprungen (Mitglied abwesend)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ChangedSinceLoaded" xml:space="preserve">
+    <value>Die Verfügbarkeits-Automatisierung wurde nach dem Öffnen dieser Seite von jemand anderem geändert, daher wurde nichts gespeichert. Laden Sie die Seite neu, um die aktuellen Einstellungen zu sehen, und nehmen Sie Ihre Änderungen dann erneut vor.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

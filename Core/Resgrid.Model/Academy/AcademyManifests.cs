@@ -321,9 +321,21 @@ namespace Resgrid.Model.Academy
 		/// </summary>
 		public static Dictionary<string, string> ParsePublishedVideos(string json, string siteBase)
 		{
-			var videos = new Dictionary<string, string>(StringComparer.Ordinal);
+			TryParsePublishedVideos(json, siteBase, out var videos);
+			return videos;
+		}
+
+		/// <summary>
+		/// <see cref="ParsePublishedVideos"/>, telling a site manifest apart from anything else a server can answer 200 with (an error or
+		/// login page, a truncated body). False when <paramref name="json"/> is not a JSON object, carries a <c>media</c> member that is not
+		/// a list, or has neither <c>media</c> nor the manifest's own <c>format_version</c> / <c>lessons</c> members; the list is then empty
+		/// and the caller should keep what it read before. A format 1 manifest (no <c>media</c>) is a manifest with no published videos.
+		/// </summary>
+		public static bool TryParsePublishedVideos(string json, string siteBase, out Dictionary<string, string> videos)
+		{
+			videos = new Dictionary<string, string>(StringComparer.Ordinal);
 			if (string.IsNullOrWhiteSpace(json))
-				return videos;
+				return false;
 			Newtonsoft.Json.Linq.JObject document;
 			try
 			{
@@ -331,10 +343,13 @@ namespace Resgrid.Model.Academy
 			}
 			catch (JsonException)
 			{
-				return videos;
+				return false;
 			}
-			if (!(document["media"] is Newtonsoft.Json.Linq.JArray media))
-				return videos;
+			var mediaToken = document["media"];
+			if (mediaToken == null)
+				return document["format_version"] != null || document["lessons"] != null;
+			if (!(mediaToken is Newtonsoft.Json.Linq.JArray media))
+				return false;
 			var root = AcademyCatalog.HomeUrl(siteBase);
 			foreach (var item in media.OfType<Newtonsoft.Json.Linq.JObject>())
 			{
@@ -351,7 +366,7 @@ namespace Resgrid.Model.Academy
 					continue;
 				videos[path.TrimStart('/')] = absolute.AbsoluteUri;
 			}
-			return videos;
+			return true;
 		}
 
 		/// <summary>

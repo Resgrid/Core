@@ -26,11 +26,39 @@ namespace Resgrid.Web.Services.Models.v4.TimePay
 		public WorkforceTimeEntryInput Entry { get; set; }
 	}
 
-	/// <summary>The member's own punch (UserId empty), or a supervisor's correction (UserId, PunchedOnLocal, ReplacesPunchId or Void, Reason).</summary>
+	/// <summary>Takes one line off a timecard (kept for the record, not paid) or puts it back; leaving a line out needs a reason.</summary>
+	public sealed class TimeEntryExcludeApiInput
+	{
+		public string TimecardId { get; set; }
+		public string EntryId { get; set; }
+		public bool Excluded { get; set; } = true;
+		public string Reason { get; set; }
+	}
+
+	/// <summary>The overtime hours the member takes as comp time on a card (0 takes none), where the card's rule set offers comp time.</summary>
+	public sealed class CompElectionApiInput
+	{
+		public string TimecardId { get; set; }
+		public decimal? Hours { get; set; }
+	}
+
+	/// <summary>A supervisor's override of one compliance finding (PayFinding.Key) on a card, with the reason (required).</summary>
+	public sealed class FindingOverrideApiInput
+	{
+		public string TimecardId { get; set; }
+		public string FindingKey { get; set; }
+		public string Reason { get; set; }
+	}
+
+	/// <summary>The member's own punch (UserId empty), or a supervisor's correction (UserId, PunchedOnLocal, ReplacesPunchId or Void, Reason).
+	/// A correction needs PunchedOnLocal unless it only voids a punch.</summary>
 	public sealed class PunchApiInput
 	{
 		public string UserId { get; set; }
 		public int Kind { get; set; }
+		/// <summary>The member's own punch only: <c>TimePunchSources.Mobile</c> (1) from the Resgrid apps; anything else, or none, records an Api
+		/// punch. A supervisor's correction is always a Supervisor punch.</summary>
+		public int? Source { get; set; }
 		public DateTime? PunchedOnLocal { get; set; }
 		public decimal? Latitude { get; set; }
 		public decimal? Longitude { get; set; }
@@ -40,18 +68,18 @@ namespace Resgrid.Web.Services.Models.v4.TimePay
 		public string Reason { get; set; }
 	}
 
-	/// <summary>Builds or locks the cards of the pay period containing PeriodDate (department local) on a calendar (empty: the default).</summary>
+	/// <summary>Builds or locks the cards of the pay period containing PeriodDate (department local; required) on a calendar (empty: the default).</summary>
 	public sealed class TimecardPeriodApiInput
 	{
 		public string PayCalendarId { get; set; }
-		public DateTime PeriodDate { get; set; }
+		public DateTime? PeriodDate { get; set; }
 	}
 
-	/// <summary>Writes a payroll export batch of the period's locked cards with an export profile.</summary>
+	/// <summary>Writes a payroll export batch of the locked cards of the pay period containing PeriodDate (department local; required) with an export profile.</summary>
 	public sealed class ExportBatchApiInput
 	{
 		public string ProfileId { get; set; }
 		public string PayCalendarId { get; set; }
-		public DateTime PeriodDate { get; set; }
+		public DateTime? PeriodDate { get; set; }
 	}
 }

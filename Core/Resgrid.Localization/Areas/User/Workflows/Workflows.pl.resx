@@ -1870,4 +1870,8 @@
     <value>Płace wyeksportowane</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>Zaległy zwrot zamiany zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

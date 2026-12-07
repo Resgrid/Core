@@ -24,6 +24,9 @@ namespace Resgrid.Web.Areas.User.Models.Shifts
 		public bool HoldoverOn { get; set; }
 		public int HoldoverMaxMinutes { get; set; } = ShiftStaffingAutomationConfig.SuggestedHoldoverMinutes;
 
+		/// <summary>The stored setting's revision when the page loaded (null: none stored); a save is refused when it has changed since.</summary>
+		public string Revision { get; set; }
+
 		// What the page shows.
 		public string Message { get; set; }
 		public string Tab { get; set; } = SettingsTab;
@@ -60,13 +63,6 @@ namespace Resgrid.Web.Areas.User.Models.Shifts
 				HoldoverMaxMinutes = config.HoldoverMaxMinutes > 0 ? config.HoldoverMaxMinutes : ShiftStaffingAutomationConfig.SuggestedHoldoverMinutes
 			};
 		}
-
-		/// <summary>A setting never changed from its defaults: the page suggests protecting Unavailable and a 4 hour holdover (§13.4).</summary>
-		public static bool IsUntouched(ShiftStaffingAutomationConfig config) =>
-			config == null || (!config.Enabled && !config.SelectedShiftsOnly && (config.ShiftIds == null || !config.ShiftIds.Any())
-				&& string.IsNullOrWhiteSpace(config.StartTarget) && string.IsNullOrWhiteSpace(config.EndTarget)
-				&& config.StartLeadMinutes == 0 && config.EndLagMinutes == 0
-				&& (config.ProtectedMeanings == null || !config.ProtectedMeanings.Any()) && config.HoldoverMaxMinutes == 0);
 
 		public ShiftStaffingAutomationConfig ToConfig()
 		{

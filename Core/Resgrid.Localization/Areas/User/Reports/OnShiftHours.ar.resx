@@ -238,6 +238,15 @@
   <data name="PartialHelp" xml:space="preserve">
     <value>يُحتسب فقط جزء الوردية الواقع ضمن فترة التقرير.</value>
   </data>
+  <data name="WorkedForHeader" xml:space="preserve">
+    <value>عمل بدلًا من</value>
+  </data>
+  <data name="WorkedForFormat" xml:space="preserve">
+    <value>بدلًا من {0}</value>
+  </data>
+  <data name="TradeHelp" xml:space="preserve">
+    <value>عمل في مبادلة بدلًا من هذا العضو: تُحتسب الساعات لمن عملها.</value>
+  </data>
   <data name="TypeAssigned" xml:space="preserve">
     <value>مُكلَّفة</value>
   </data>

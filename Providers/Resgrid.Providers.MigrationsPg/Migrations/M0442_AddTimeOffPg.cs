@@ -165,6 +165,14 @@ CREATE INDEX IF NOT EXISTS ix_timeoffslotclaims_request ON public.timeoffslotcla
 
 		public override void Down()
 		{
+			// The leave periods approved time off wrote (D45) go while their requests can still be told apart; manual leave stays.
+			Execute.Sql(@"
+DO $$
+BEGIN
+	IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'memberleaveperiods' AND column_name = 'timeoffrequestid') THEN
+		DELETE FROM public.memberleaveperiods WHERE source = 1 OR timeoffrequestid IS NOT NULL;
+	END IF;
+END $$;");
 			Execute.Sql(@"
 DROP TABLE IF EXISTS public.timeoffslotclaims;
 DROP TABLE IF EXISTS public.timeoffrequestfiles;
@@ -173,6 +181,13 @@ DROP TABLE IF EXISTS public.timeoffrequests;
 DROP TABLE IF EXISTS public.timeoffblackouts;
 DROP TABLE IF EXISTS public.timeoffpolicies;
 DROP TABLE IF EXISTS public.timeofftypes;");
+
+			// The flag's overrides, usage, targeting rules and prerequisite edges (either side) reference it: they go first.
+			const string flag = "(SELECT featureflagid FROM featureflags WHERE flagkey = '" + FlagKey + "')";
+			Execute.Sql("DELETE FROM featureflagoverrides WHERE featureflagid IN " + flag + ";");
+			Execute.Sql("DELETE FROM featureflagusages WHERE featureflagid IN " + flag + ";");
+			Execute.Sql("DELETE FROM featureflagtargetingrules WHERE featureflagid IN " + flag + ";");
+			Execute.Sql("DELETE FROM featureflagprerequisites WHERE featureflagid IN " + flag + " OR requiredfeatureflagid IN " + flag + ";");
 			Execute.Sql("DELETE FROM featureflags WHERE flagkey = '" + FlagKey + "';");
 		}
 	}

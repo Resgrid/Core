@@ -291,6 +291,8 @@ namespace Resgrid.Services
 			builder.RegisterType<MyTrainingService>().As<IMyTrainingService>().InstancePerLifetimeScope();
 			builder.RegisterType<MemberLeaveService>().As<IMemberLeaveService>().InstancePerLifetimeScope();
 			builder.RegisterType<TimeOffService>().As<ITimeOffService>().InstancePerLifetimeScope();
+			// Shifts SM4 trade ledger (hours owed between members, trade rules, overdue sweep).
+			builder.RegisterType<ShiftTradeLedgerService>().As<IShiftTradeLedgerService>().InstancePerLifetimeScope();
 			// Workforce Pro SM7 time and pay (timecards, time clock, leave banks, payroll export).
 			builder.RegisterType<WorkforcePayService>().As<IWorkforcePayService>().InstancePerLifetimeScope();
 			builder.RegisterType<ContentAudienceService>().As<IContentAudienceService>().InstancePerLifetimeScope();
@@ -817,6 +819,7 @@ namespace Resgrid.Services
 			builder.RegisterType<LmsCertificationIssuanceGdprSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
 			// Shifts SM4: the member's own time off requests, reasons as they see them, decision history and file names (never file contents).
 			builder.RegisterType<TimeOffGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftTradeLedgerGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
 
 			// Communication Test Services
 			builder.RegisterType<CommunicationTestService>().As<ICommunicationTestService>().InstancePerLifetimeScope();

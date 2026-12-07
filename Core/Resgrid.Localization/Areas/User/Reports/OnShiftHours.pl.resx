@@ -238,6 +238,15 @@
   <data name="PartialHelp" xml:space="preserve">
     <value>Liczona jest tylko część zmiany mieszcząca się w okresie raportu.</value>
   </data>
+  <data name="WorkedForHeader" xml:space="preserve">
+    <value>Za kogo</value>
+  </data>
+  <data name="WorkedForFormat" xml:space="preserve">
+    <value>Za: {0}</value>
+  </data>
+  <data name="TradeHelp" xml:space="preserve">
+    <value>Przepracowane w zamianie za tego członka: godziny liczą się osobie, która je przepracowała.</value>
+  </data>
   <data name="TypeAssigned" xml:space="preserve">
     <value>Przypisana</value>
   </data>

@@ -5,5 +5,5 @@
 <script src="~/js/app/internal/workorders/work-orders.js" asp-append-version="true"></script>
 @if (ViewBag.ProtectionEnforced == true)
 {
-    @await Html.PartialAsync("_AdpRevealScripts", new AdpRevealView { BannerTitle = localizer["ProtectedDataRequired"].Value, GrantExpiresOnUtc = (DateTime?)ViewBag.GrantExpiresOn, BindForms = new System.Collections.Generic.List<string> { "form.work-order-form" } })
+    @await Html.PartialAsync("_AdpRevealScripts", new AdpRevealView { BannerTitle = localizer["ProtectedDataRequired"].Value, GrantExpiresOnUtc = (DateTime?)ViewBag.GrantExpiresOn, ServerRevealed = !string.IsNullOrWhiteSpace((string)ViewBag.ProtectedGrant), BindForms = new System.Collections.Generic.List<string> { "form.work-order-form" } })
 }

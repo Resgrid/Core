@@ -559,6 +559,68 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		[Test]
+		public void A_start_a_stopped_pass_wrote_is_linked_instead_of_written_again()
+		{
+			// The pass that claimed the start wrote On Shift (row 77) a moment after it was due, then stopped before recording it.
+			var window = Window(1, "crew", Monday0700, 12);
+			var pending = new ShiftDutyStaffingChange
+			{
+				ShiftDutyStaffingChangeId = 4, SourceKind = window.SourceKind, SourceId = 1, ShiftId = 1, UserId = "crew", WindowStartsOnUtc = window.StartsOnUtc,
+				WindowEndsOnUtc = window.EndsOnUtc, StartDueOnUtc = Monday0700, StartOutcome = (int)ShiftDutyStaffingOutcomes.Pending, UpdatedOnUtc = Monday0700
+			};
+			DutyStaffingPlanInput Input(DateTime staffingOn) => new DutyStaffingPlanInput
+			{
+				UtcNow = Monday0700.AddMinutes(10), Config = Config(), StartStaffing = OnShift, EndStaffing = OffDuty, Windows = new[] { window }, Rows = new[] { pending },
+				Members = new Dictionary<string, DutyStaffingMember>
+				{
+					["crew"] = new DutyStaffingMember { UserId = "crew", IsActive = true, StaffingRowId = 77, Staffing = OnShift, StaffingMeaning = (int)StaffingBaseTypes.OnShift,
+						StaffingOnUtc = staffingOn }
+				}
+			};
+
+			var linked = ShiftDutyStaffingPlanner.Plan(Input(Monday0700.AddSeconds(5))).Single();
+			linked.Outcome.Should().Be(ShiftDutyStaffingOutcomes.Applied);
+			linked.LinkedStaffingRowId.Should().Be(77);
+			linked.WritesStaffing.Should().BeFalse("the staffing is already written");
+
+			// On Shift set before the start was due is the member's own: already at the target, nothing linked.
+			var own = ShiftDutyStaffingPlanner.Plan(Input(Monday0700.AddHours(-1))).Single();
+			own.Outcome.Should().Be(ShiftDutyStaffingOutcomes.AlreadyAtTarget);
+			own.LinkedStaffingRowId.Should().BeNull();
+		}
+
+		[Test]
+		public void An_end_a_stopped_pass_wrote_is_linked_and_a_fresh_end_is_not()
+		{
+			var end = Monday0700.AddHours(12);
+			var row = new ShiftDutyStaffingChange
+			{
+				ShiftDutyStaffingChangeId = 4, SourceKind = 1, SourceId = 1, ShiftId = 1, UserId = "crew", WindowStartsOnUtc = Monday0700, WindowEndsOnUtc = end,
+				StartOutcome = (int)ShiftDutyStaffingOutcomes.Applied, EndOutcome = (int)ShiftDutyStaffingOutcomes.Pending, UpdatedOnUtc = end
+			};
+			var input = new DutyStaffingPlanInput
+			{
+				UtcNow = end.AddMinutes(10), Config = Config(), StartStaffing = OnShift, EndStaffing = OffDuty, Rows = new[] { row },
+				Members = new Dictionary<string, DutyStaffingMember>
+				{
+					["crew"] = new DutyStaffingMember { UserId = "crew", IsActive = true, StaffingRowId = 88, Staffing = OffDuty, StaffingMeaning = (int)StaffingBaseTypes.OffDuty,
+						StaffingOnUtc = end.AddSeconds(5) }
+				}
+			};
+
+			var linked = ShiftDutyStaffingPlanner.Plan(input).Single();
+			linked.Kind.Should().Be(DutyStaffingActionKinds.End);
+			linked.Outcome.Should().Be(ShiftDutyStaffingOutcomes.Applied);
+			linked.LinkedStaffingRowId.Should().Be(88);
+
+			// An end nobody claimed yet: the member set Off Duty themselves.
+			row.EndOutcome = null;
+			var fresh = ShiftDutyStaffingPlanner.Plan(input).Single();
+			fresh.Outcome.Should().Be(ShiftDutyStaffingOutcomes.AlreadyAtTarget);
+			fresh.LinkedStaffingRowId.Should().BeNull();
+		}
+
+		[Test]
 		public void A_stale_pending_start_whose_day_is_gone_is_given_up()
 		{
 			var pending = new ShiftDutyStaffingChange

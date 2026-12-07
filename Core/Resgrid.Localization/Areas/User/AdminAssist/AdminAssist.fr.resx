@@ -10986,6 +10986,18 @@
     <value>Ouvrez Gardes, puis Congés. Les Paramètres listent les types de congé (Vacances, Maladie et Personnel pour commencer) : indiquez lesquels exigent une approbation, un préavis, un motif ou un document, et lesquels suspendent la formation. Les Politiques définissent qui approuve, l'escalade vers les approbateurs suppléants, combien peuvent être absents par jour ou par jour de garde, les dates bloquées et jusqu'à quand les membres peuvent annuler. La permission Approuver les congés de la page Sécurité permet à des rôles choisis de décider hors politique.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Feature.shift-trade-ledger" xml:space="preserve">
+    <value>Registre des échanges</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
+    <value>Chaque échange de garde terminé est enregistré : qui a travaillé pour qui, quand et pendant combien d'heures, et ce qui reste dû entre chaque paire de membres après remboursements et remises. Le registre est informatif (le FLSA 7(p)(3) n'exige aucun remboursement) et un échange ne modifie jamais les heures de la feuille de temps ; le service peut fixer un délai de remboursement et voir les soldes en retard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Registre des échanges. Chaque membre voit son propre registre et peut remettre les heures qui lui sont dues. Les règles d'échange (administrateurs du service) fixent quand un échange doit être approuvé, combien de demandes ouvertes et d'heures dues un membre peut avoir, combien de temps à l'avance un échange doit être demandé et le délai de remboursement. La permission « Gérer le registre des échanges » de la page Sécurité permet aux rôles choisis de voir les soldes de chaque membre, de saisir des ajustements et de remettre des heures au nom d'un membre.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Permission.ManagePaySetup" xml:space="preserve">
     <value>Gérer le paramétrage de la paie</value>
     <comment>machine-translated</comment>
@@ -11008,6 +11020,14 @@
   </data>
   <data name="PermissionHelp.ExportPayroll" xml:space="preserve">
     <value>Qui peut verrouiller les feuilles de temps approuvées d'une période de paie, rouvrir une feuille verrouillée non exportée et créer et télécharger des lots d'export de paie. Sans réglage, administrateurs du service uniquement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageShiftTradeLedger" xml:space="preserve">
+    <value>Gérer le registre des échanges de garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageShiftTradeLedger" xml:space="preserve">
+    <value>Qui peut voir les soldes d'échanges de garde de chaque membre, saisir et annuler des ajustements et remettre des heures dues au nom d'un membre. Les membres voient toujours leur propre registre. Sans paramètre, administrateurs du service et de groupe (leur groupe uniquement).</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.workforce-time-pay" xml:space="preserve">

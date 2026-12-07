@@ -3662,6 +3662,15 @@
     <value>Approuver ou refuser les congés de tout membre, même lorsque les approbateurs de la politique ou la chaîne d'approbation en décideraient (chaque décision de ce type est auditée), enregistrer des congés pour un membre et annuler des congés approuvés avant leur début. Avec le verrouillage de groupe, uniquement pour les membres de son propre groupe. Les approbateurs d'une politique décident des demandes de leur politique sans cette permission.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PermShiftTradesSectionHeader" xml:space="preserve">
+    <value>Gardes : registre des échanges</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerLabel" xml:space="preserve">
+    <value>Gérer le registre des échanges</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerNote" xml:space="preserve">
+    <value>Voir les soldes et l'historique des échanges de chaque membre, enregistrer un ajustement avec un motif et remettre des heures dues au nom d'un membre (tous deux audités). Avec le verrouillage de groupe, uniquement pour les échanges impliquant un membre de son groupe. Les membres voient toujours leur propre registre et peuvent remettre les heures qui leur sont dues. Les règles d'échange restent aux administrateurs du service.</value>
+  </data>
   <data name="PermWorkforcePaySectionHeader" xml:space="preserve">
     <value>Workforce Pro : temps et paie</value>
     <comment>machine-translated</comment>
@@ -3717,5 +3726,11 @@
   <data name="AuditLogTypeWorkforcePayrollExported" xml:space="preserve">
     <value>Paie exportée</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
+    <value>Registre des échanges de garde ajusté</value>
+  </data>
+  <data name="AuditLogTypeShiftTradeRulesChanged" xml:space="preserve">
+    <value>Règles d'échange de garde modifiées</value>
   </data>
 </root>

@@ -3662,6 +3662,15 @@
     <value>Approvare o respingere le assenze di qualsiasi membro, anche quando deciderebbero gli approvatori della politica o la catena di approvazione (ogni decisione di questo tipo viene registrata), registrare assenze per un membro e annullare assenze approvate prima che inizino. Con il blocco di gruppo, solo per i membri del proprio gruppo. Gli approvatori della politica decidono le richieste della loro politica senza questo permesso.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PermShiftTradesSectionHeader" xml:space="preserve">
+    <value>Turni: registro scambi</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerLabel" xml:space="preserve">
+    <value>Gestire il registro scambi</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerNote" xml:space="preserve">
+    <value>Vedere saldi e storico degli scambi di ogni membro, registrare una rettifica con un motivo e condonare ore dovute per conto di un membro (entrambe tracciate). Con il blocco di gruppo, solo per scambi che coinvolgono un membro del proprio gruppo. I membri vedono sempre il proprio registro e possono condonare le ore loro dovute. Le regole di scambio restano agli amministratori del reparto.</value>
+  </data>
   <data name="PermWorkforcePaySectionHeader" xml:space="preserve">
     <value>Workforce Pro: tempo e retribuzione</value>
     <comment>machine-translated</comment>
@@ -3717,5 +3726,11 @@
   <data name="AuditLogTypeWorkforcePayrollExported" xml:space="preserve">
     <value>Paghe esportate</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
+    <value>Registro scambi turno rettificato</value>
+  </data>
+  <data name="AuditLogTypeShiftTradeRulesChanged" xml:space="preserve">
+    <value>Regole scambio turno modificate</value>
   </data>
 </root>

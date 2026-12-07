@@ -752,5 +752,50 @@ namespace Resgrid.Tests.Web.Services
 			stored.Protocols.Should().ContainSingle("a removed protocol stays removed").Which.CallProtocolId.Should().Be(5);
 			stored.Contacts.Should().ContainSingle().Which.CallContactId.Should().Be("cc-1");
 		}
+
+		[Test]
+		public async Task A_resume_keeps_the_primary_contact_a_dispatcher_set_instead_of_adding_a_second_primary()
+		{
+			_contacts.Setup(x => x.GetContactByIdAsync("contact-1")).ReturnsAsync(new Contact { ContactId = "contact-1", DepartmentId = DepartmentId });
+			var failChildRows = true;
+			Call stored = null;
+			_callsService.Setup(x => x.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((Call call, CancellationToken _) =>
+				{
+					if (call.CallId <= 0)
+					{
+						call.CallId = 700 + _saved.Count;
+						if (failChildRows)
+						{
+							// The unit dispatch row was not written; a dispatcher has since replaced the primary contact.
+							failChildRows = false;
+							stored = new Call
+							{
+								CallId = call.CallId, DepartmentId = call.DepartmentId, State = call.State,
+								Dispatches = call.Dispatches.ToList(), GroupDispatches = new List<CallDispatchGroup>(),
+								RoleDispatches = new List<CallDispatchRole>(), UnitDispatches = new List<CallDispatchUnit>(),
+								Protocols = new List<CallProtocol>(),
+								Contacts = new List<CallContact> { new CallContact { CallContactId = "cc-2", ContactId = "contact-2", CallContactType = 0 } }
+							};
+							_saved.Add(stored);
+							throw new TimeoutException("A child row could not be written.");
+						}
+
+						_saved.Add(call);
+					}
+
+					return call;
+				});
+
+			var input = Input();
+			input.ContactId = "contact-1";
+			await Controller("msg-1@cad.example").Awaiting(c => c.SaveCall(input, CancellationToken.None)).Should().ThrowAsync<TimeoutException>();
+
+			await Controller("msg-1@cad.example").SaveCall(input, CancellationToken.None);
+
+			stored.Contacts.Where(x => x.CallContactType == 0).Should().ContainSingle("a call has one primary contact")
+				.Which.ContactId.Should().Be("contact-2", "the dispatcher's replacement stands");
+			_saved.Should().ContainSingle("the retry finished the call instead of adding another");
+		}
 	}
 }

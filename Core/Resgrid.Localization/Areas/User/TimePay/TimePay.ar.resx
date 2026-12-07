@@ -370,6 +370,10 @@
     <value>اللون</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ColumnOptionsHelp" xml:space="preserve">
+    <value>اختياري لكل عمود: PayCodes أو ExceptPayCodes (قوائم رموز الرواتب: يُملأ العمود لهذه الرموز فقط أو لكل ما عداها؛ ومع صف واحد لكل عضو يجمعها)، وDateFormat وDecimals وDecimalSeparator ("," للفاصلة العشرية) وQuote (دائمًا بين علامتي اقتباس) وSort (الترتيب في الملف). يكتب إدخال fileLine قيمة Constant الخاصة به في سطر مستقل فوق صف العناوين.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Columns" xml:space="preserve">
     <value>الأعمدة (JSON)</value>
     <comment>machine-translated</comment>
@@ -762,6 +766,9 @@
     <value>تعذّرت قراءة الإجازات؛ حاول مرة أخرى بعد قليل.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ErrorTimecardChanged" xml:space="preserve">
+    <value>تم تحديث بطاقة الوقت هذه ببيانات جديدة من ساعة الحضور أو جدول المناوبات أو الإجازات. راجعها ثم حاول مرة أخرى.</value>
+  </data>
   <data name="ErrorTimecardExported" xml:space="preserve">
     <value>تم تصدير بطاقة الوقت؛ صحّحها بسطر تعديل في بطاقة الوقت التالية.</value>
     <comment>machine-translated</comment>
@@ -862,6 +869,26 @@
     <value>أعدّ تقويم أجور وملف تصدير أولًا.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExportPresetSource" xml:space="preserve">
+    <value>تنسيق الاستيراد الذي ينشره المزود</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPresetVerify" xml:space="preserve">
+    <value>يتبع هذا التخطيط تنسيق الاستيراد الذي ينشره المزود. يغيّر المزودون تنسيقاتهم ولكل حساب إعداداته الخاصة: استبدل كل قيمة SET-ME، وطابق رموز الأجر لديك مع رموز الاستحقاق لدى المزود، وتحقق من استيراد تجريبي مع مزودك قبل الاعتماد عليه. يصدّر Resgrid الساعات؛ أما الرواتب فتشغّلها إدارتك ومزود الرواتب لديك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_adp_run_time_sheet" xml:space="preserve">
+    <value>تخطيط استيراد ADP RUN Time Sheet (تحقق منه مع مزودك)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_adp_wfn_paydata" xml:space="preserve">
+    <value>تخطيط استيراد ADP Workforce Now Paydata (EPI) (تحقق منه مع مزودك)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_brightpay_uk_hourly" xml:space="preserve">
+    <value>تخطيط استيراد BrightPay (UK) Hourly Payments (تحقق منه مع مزودك)</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ExportPreset_csv_per_day" xml:space="preserve">
     <value>CSV، صف واحد لكل عضو ويوم ورمز أجر</value>
     <comment>machine-translated</comment>
@@ -870,12 +897,52 @@
     <value>CSV، صف واحد لكل عضو ورمز أجر</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExportPreset_datev_lodas" xml:space="preserve">
+    <value>تخطيط استيراد DATEV LODAS Bewegungsdaten (تحقق منه مع مزودك)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_earnings_per_period_csv" xml:space="preserve">
+    <value>CSV، صف واحد لكل عضو ورمز أجر، مع المعدل والمبلغ</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ExportPreset_fixed_width_per_period" xml:space="preserve">
     <value>عرض ثابت، صف واحد لكل عضو ورمز أجر</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExportPreset_hours_by_code_per_member_csv" xml:space="preserve">
+    <value>CSV، صف واحد لكل عضو، الساعات العادية والإضافية والمضاعفة والأخرى في أعمدة خاصة بها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_iris_clockin_csv" xml:space="preserve">
+    <value>تخطيط استيراد ملف CLOCKIN من IRIS Payroll (CSV) (تحقق منه مع مزودك)</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ExportPreset_json_per_line" xml:space="preserve">
     <value>JSON، كل سطر أجر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_lexware_lohn_gehalt" xml:space="preserve">
+    <value>تخطيط استيراد Lexware lohn+gehalt Lohndaten (تحقق منه مع مزودك)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_loket_variabele_gegevens" xml:space="preserve">
+    <value>تخطيط استيراد Loket.nl Variabele gegevens (تحقق منه مع مزودك)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_paychex_flex_spi" xml:space="preserve">
+    <value>تخطيط استيراد Paychex Flex SPI (تحقق منه مع مزودك)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_semicolon_per_period" xml:space="preserve">
+    <value>مفصول بفواصل منقوطة مع فاصلة عشرية، صف واحد لكل عضو ورمز أجر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_staffology_payments" xml:space="preserve">
+    <value>تخطيط استيراد Staffology Payroll (تحقق منه مع مزودك)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_timesheet_per_day_tsv" xml:space="preserve">
+    <value>كشف ساعات مفصول بعلامات جدولة، صف واحد لكل عضو ويوم ورمز أجر</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ExportProfile" xml:space="preserve">
@@ -902,6 +969,9 @@
     <value>تم تجاوز الملاحظة.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Finding_amount_unreadable" xml:space="preserve">
+    <value>تعذّرت قراءة مبلغ محمي في هذا السطر</value>
+  </data>
   <data name="Finding_comp_cap" xml:space="preserve">
     <value>تم بلوغ حد رصيد الوقت التعويضي؛ ويُدفع الباقي كعمل إضافي</value>
     <comment>machine-translated</comment>
@@ -920,6 +990,10 @@
   </data>
   <data name="Finding_sleep_excluded" xml:space="preserve">
     <value>استُبعد وقت النوم من ساعات العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_trade_excluded" xml:space="preserve">
+    <value>الوردية المتبادلة مستبعدة من ساعات العمل (يُحتسب للعضو المجدول)</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Finding_unknown_pay_code" xml:space="preserve">
@@ -960,6 +1034,14 @@
   </data>
   <data name="FormatJson" xml:space="preserve">
     <value>مستند JSON</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatPipe" xml:space="preserve">
+    <value>مفصول بخط عمودي (|)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatSemicolon" xml:space="preserve">
+    <value>مفصول بفواصل منقوطة</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FormatTsv" xml:space="preserve">
@@ -1040,6 +1122,10 @@
   </data>
   <data name="GroupingPerLine" xml:space="preserve">
     <value>صف واحد لكل سطر أجر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupingPerMember" xml:space="preserve">
+    <value>صف واحد لكل عضو وفترة (رموز الأجر في أعمدة)</value>
     <comment>machine-translated</comment>
   </data>
   <data name="GroupingPerPeriod" xml:space="preserve">
@@ -1618,6 +1704,10 @@
     <value>من {0} بطاقة وقت.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ReportMixedCurrencies" xml:space="preserve">
+    <value>تم تسعير بطاقات الوقت المحددة بأكثر من عملة، لذلك لا تُعرض مبالغ الأجور. لا تزال الساعات معروضة.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Restore" xml:space="preserve">
     <value>استعادة</value>
     <comment>machine-translated</comment>
@@ -1732,6 +1822,10 @@
   </data>
   <data name="RuleKindSleepExclusion" xml:space="preserve">
     <value>استبعاد وقت النوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindTradedTime" xml:space="preserve">
+    <value>الوقت المتبادل</value>
     <comment>machine-translated</comment>
   </data>
   <data name="RuleKindWorkPeriodOvertime" xml:space="preserve">
@@ -1882,6 +1976,14 @@
     <value>إجازة</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SourceTradeCredit" xml:space="preserve">
+    <value>رصيد تبادل (العضو المجدول)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTradeWorked" xml:space="preserve">
+    <value>تبادل تم العمل به (عن عضو آخر)</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="SourceTraining" xml:space="preserve">
     <value>تدريب</value>
     <comment>machine-translated</comment>
@@ -2028,6 +2130,10 @@
   </data>
   <data name="Warning_employee_ids_withheld" xml:space="preserve">
     <value>تعذّرت قراءة أرقام موظفي الرواتب؛ تحقق من إعدادات البيانات المحمية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
+    <value>بعض رموز الأجر ليس لها عمود ساعات في هذا التخطيط، لذا فإن ساعاتها غير موجودة في الملف. أضف الرموز إلى PayCodes لأحد الأعمدة أو طابقها مع رمز يأخذه أحد الأعمدة.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="When" xml:space="preserve">

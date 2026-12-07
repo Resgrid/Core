@@ -74,10 +74,23 @@ namespace Resgrid.Services
 			var effectiveOn = (input.EffectiveOn ?? TodayLocal(ctx.Department)).Date;
 			var hours = AccrualCalculator.Round(kind == AccrualEntryKinds.Payout ? -Math.Abs(input.Hours) : input.Hours);
 			var book = kind == AccrualEntryKinds.Payout && !string.IsNullOrWhiteSpace(bank.PayoutPayCodeId) ? await BookAsync(ctx.DepartmentId, ctx.Access, ctx.Department) : null;
-			var entryId = await WriteAsync(ctx.DepartmentId, async after =>
+			await WriteAsync(ctx.DepartmentId, async after =>
 			{
-				var balance = AccrualCalculator.Balance((await LedgerAsync(ctx.DepartmentId, member.UserId)).Where(e => Same(e.BankId, bank.Id)));
-				if (hours < 0 && balance + hours < 0 && !bank.AllowNegative) throw Fail(409, "InsufficientBalance");
+				// The balance on the debit's effective date and every later ledger date: a credit dated later never covers it, and a debit
+				// already dated later still counts against it.
+				var ledger = (await LedgerAsync(ctx.DepartmentId, member.UserId)).Where(e => Same(e.BankId, bank.Id)).ToList();
+				if (hours < 0 && !bank.AllowNegative && AccrualCalculator.LowestBalanceFrom(ledger, effectiveOn, hours) < 0) throw Fail(409, "InsufficientBalance");
+
+				// A payout (buyback) is paid on the member's open card for that date, as the bank's payout code: without an open card the
+				// debit is refused rather than recorded with nothing paid.
+				WorkforceTimecard card = null;
+				if (book != null)
+				{
+					var (calendar, period, _) = PeriodFor(book, member.UserId, effectiveOn);
+					card = await FindCardAsync(ctx.DepartmentId, member.UserId, calendar.Id, period.Start);
+					if (card == null || card.State != (int)TimecardStates.Open) throw Fail(409, "TimecardNotOpen");
+				}
+
 				var entry = new WorkforceAccrualEntry
 				{
 					Id = NewId(), DepartmentId = ctx.DepartmentId, CreatedOn = Now, CreatedBy = ctx.UserId, BankId = bank.Id, UserId = member.UserId, Kind = (int)kind, Hours = hours,
@@ -87,29 +100,26 @@ namespace Resgrid.Services
 				await SealAsync(ctx.Actor, entry);
 				await _rows.InsertAsync(entry);
 
-				// A payout (buyback) is paid on the member's open card for that date, as the bank's payout code.
-				if (book != null)
+				if (card != null)
 				{
-					var (calendar, period, _) = PeriodFor(book, member.UserId, effectiveOn);
-					var card = await FindCardAsync(ctx.DepartmentId, member.UserId, calendar.Id, period.Start);
-					if (card != null && card.State == (int)TimecardStates.Open)
+					var line = new WorkforceTimeEntry
 					{
-						var line = new WorkforceTimeEntry
-						{
-							Id = NewId(), DepartmentId = ctx.DepartmentId, CreatedOn = Now, CreatedBy = ctx.UserId, TimecardId = card.Id, UserId = member.UserId, WorkDate = effectiveOn,
-							Hours = Math.Abs(hours), PayCodeId = bank.PayoutPayCodeId, Source = (int)TimeEntrySources.Payout, SourceRef = $"payout:{entry.Id}",
-							Content = Encode(new TimeEntryContent { Note = reason, Amount = input.PayoutAmount })
-						};
-						await SealAsync(ctx.Actor, line);
-						Stamp(line, ctx.UserId, null);
-						await _rows.InsertAsync(line);
-						await EventAsync(ctx.Actor, card, TimecardEventKinds.EntryAdded, ctx.UserId, entryId: line.Id, note: reason);
-						await SaveRepricedAsync(ctx, card, after, book);
-					}
+						Id = NewId(), DepartmentId = ctx.DepartmentId, CreatedOn = Now, CreatedBy = ctx.UserId, TimecardId = card.Id, UserId = member.UserId, WorkDate = effectiveOn,
+						Hours = Math.Abs(hours), PayCodeId = bank.PayoutPayCodeId, Source = (int)TimeEntrySources.Payout, SourceRef = $"payout:{entry.Id}",
+						Content = Encode(new TimeEntryContent { Note = reason, Amount = input.PayoutAmount })
+					};
+					await SealAsync(ctx.Actor, line);
+					Stamp(line, ctx.UserId, null);
+					await _rows.InsertAsync(line);
+					await EventAsync(ctx.Actor, card, TimecardEventKinds.EntryAdded, ctx.UserId, entryId: line.Id, note: reason);
+					await SaveRepricedAsync(ctx, card, after, book);
 				}
+
+				// The audit record commits with the entry: an audit failure rolls the adjustment back instead of reporting a committed
+				// change as failed (and a retry appending a second entry).
+				await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforceAccrualAdjusted, entry.Id, new { member.UserId, BankId = bank.Id, Kind = kind.ToString(), Hours = hours, EffectiveOn = effectiveOn });
 				return entry.Id;
 			});
-			await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforceAccrualAdjusted, entryId, new { member.UserId, BankId = bank.Id, Kind = kind.ToString(), Hours = hours, EffectiveOn = effectiveOn });
 			return await GetLedgerAsync(actor, member.UserId, bank.Id);
 		}
 
@@ -146,17 +156,23 @@ namespace Resgrid.Services
 			var result = new WorkforceImportResult { DryRun = dryRun };
 			var banks = (await _rows.ListAsync<WorkforceAccrualBank>(ctx.DepartmentId, null, 0, 200)).Where(b => !b.IsArchived).ToList();
 
-			// Members by payroll employee id (workload decrypt of the pay members) and by e-mail.
-			var byKey = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			// Members by payroll employee id (workload decrypt of the pay members) and by e-mail. Every match is kept: a key that names more
+			// than one member is refused per row, never credited to whichever member came last.
+			var byKey = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+			void AddKey(string key, string userId)
+			{
+				if (!byKey.TryGetValue(key, out var users)) byKey[key] = users = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+				users.Add(userId);
+			}
 			var active = new HashSet<string>((await ActiveMembersAsync(ctx.DepartmentId)).Select(m => m.UserId), StringComparer.OrdinalIgnoreCase);
 			foreach (var pair in (await _profiles.GetAllProfilesForDepartmentAsync(ctx.DepartmentId)) ?? new Dictionary<string, UserProfile>())
-				if (active.Contains(pair.Key) && !string.IsNullOrWhiteSpace(pair.Value?.MembershipEmail)) byKey[pair.Value.MembershipEmail.Trim()] = pair.Key;
+				if (active.Contains(pair.Key) && !string.IsNullOrWhiteSpace(pair.Value?.MembershipEmail)) AddKey(pair.Value.MembershipEmail.Trim(), pair.Key);
 			var payMembers = (await _rows.ListAsync<WorkforcePayMember>(ctx.DepartmentId, null, 0, 5000)).Where(m => active.Contains(m.UserId) && !string.IsNullOrEmpty(m.Content)).ToList();
 			await RevealForWorkloadAsync(ctx.DepartmentId, payMembers);
 			foreach (var pay in payMembers)
 			{
 				var external = Decode<WorkforcePayMemberContent>(pay.Content)?.ExternalEmployeeId;
-				if (!string.IsNullOrWhiteSpace(external)) byKey[external.Trim()] = pay.UserId;
+				if (!string.IsNullOrWhiteSpace(external)) AddKey(external.Trim(), pay.UserId);
 			}
 
 			var rows = new List<WorkforceAccrualEntry>();
@@ -169,10 +185,12 @@ namespace Resgrid.Services
 				if (cells.Count < 3) { result.Errors.Add($"row {n + 1}: columns_missing"); continue; }
 				if (!decimal.TryParse(cells[2], NumberStyles.Number, CultureInfo.InvariantCulture, out var hours))
 				{
-					if (n == 0) continue; // header
+					if (n == 0 && IsBalanceImportHeader(cells, byKey, banks)) continue;
 					result.Errors.Add($"row {n + 1}: hours_invalid"); continue;
 				}
-				if (!byKey.TryGetValue(cells[0], out var userId)) { result.Errors.Add($"row {n + 1}: member_not_found"); continue; }
+				if (!byKey.TryGetValue(cells[0], out var matches)) { result.Errors.Add($"row {n + 1}: member_not_found"); continue; }
+				if (matches.Count > 1) { result.Errors.Add($"row {n + 1}: member_ambiguous"); continue; }
+				var userId = matches.First();
 				var bank = banks.FirstOrDefault(b => string.Equals(b.Code, cells[1], StringComparison.OrdinalIgnoreCase));
 				if (bank == null) { result.Errors.Add($"row {n + 1}: bank_not_found"); continue; }
 				var asOf = today;
@@ -201,11 +219,19 @@ namespace Resgrid.Services
 
 			Task<bool> ImportRowsAsync() => WriteAsync(ctx.DepartmentId, async after =>
 			{
-				var ledgers = new Dictionary<string, List<WorkforceAccrualEntry>>(StringComparer.OrdinalIgnoreCase);
+				// What an earlier import already posted: one read by the rows' import keys (paged), not one ledger read per member.
+				var posted = new HashSet<(string UserId, string BankId, string SourceRef)>();
+				var refs = rows.Select(r => r.SourceRef).Distinct(StringComparer.Ordinal).ToArray();
+				const int page = 5000;
+				for (var skip = 0; refs.Length > 0; skip += page)
+				{
+					var entries = await _rows.ListAsync<WorkforceAccrualEntry>(ctx.DepartmentId, new { SourceRef = refs }, skip, page);
+					foreach (var e in entries) posted.Add((e.UserId?.ToLowerInvariant(), e.BankId?.ToLowerInvariant(), e.SourceRef));
+					if (entries.Count < page) break;
+				}
 				foreach (var row in rows)
 				{
-					if (!ledgers.TryGetValue(row.UserId, out var ledger)) ledgers[row.UserId] = ledger = await LedgerAsync(ctx.DepartmentId, row.UserId);
-					if (ledger.Any(e => Same(e.BankId, row.BankId) && string.Equals(e.SourceRef, row.SourceRef, StringComparison.Ordinal))) { result.Skipped++; continue; }
+					if (posted.Contains((row.UserId.ToLowerInvariant(), row.BankId.ToLowerInvariant(), row.SourceRef))) { result.Skipped++; continue; }
 					if (!dryRun) await _rows.InsertAsync(row);
 					result.Imported++;
 				}
@@ -213,6 +239,15 @@ namespace Resgrid.Services
 				return true;
 			});
 		}
+
+		/// <summary>
+		/// A first line is a header only when nothing in it reads as data: no known member key, no bank code and no digit in the hours column.
+		/// Any other first line with bad hours is reported like every other row (a file without a header never loses its first member silently).
+		/// </summary>
+		public static bool IsBalanceImportHeader(IReadOnlyList<string> cells, IReadOnlyDictionary<string, HashSet<string>> memberKeys, IEnumerable<WorkforceAccrualBank> banks) =>
+			cells != null && cells.Count >= 3 && !(memberKeys?.ContainsKey(cells[0] ?? string.Empty) ?? false)
+			&& !(banks ?? Enumerable.Empty<WorkforceAccrualBank>()).Any(b => string.Equals(b.Code, cells[1], StringComparison.OrdinalIgnoreCase))
+			&& !(cells[2] ?? string.Empty).Any(char.IsDigit);
 
 		/// <summary>Rolls a dry-run import's transaction back after counting.</summary>
 		private sealed class DryRunComplete : Exception { }
@@ -228,7 +263,9 @@ namespace Resgrid.Services
 			var lines = Decode<List<PayLine>>(card.PayLinesJson) ?? new List<PayLine>();
 			var ledger = await LedgerAsync(departmentId, card.UserId);
 			var banks = book.Setup.Banks.Where(b => !b.IsArchived).ToDictionary(b => b.Id, StringComparer.OrdinalIgnoreCase);
-			decimal BalanceOf(string bankId) => AccrualCalculator.Balance(ledger.Where(e => Same(e.BankId, bankId)));
+			// The cap applies to the balance on the date the entries take effect (the period's end): an entry dated later (a payout, an
+			// adjustment, a later period locked first) is not part of it yet.
+			decimal BalanceOf(string bankId) => AccrualCalculator.Balance(ledger.Where(e => Same(e.BankId, bankId) && e.EffectiveOn.Date <= card.PeriodEnd.Date));
 			async Task Post(WorkforceAccrualBank bank, AccrualEntryKinds kind, decimal hours, string sourceRef)
 			{
 				hours = AccrualCalculator.Round(hours);
@@ -242,11 +279,20 @@ namespace Resgrid.Services
 				ledger.Add(entry);
 			}
 
-			var ruleSet = book.Setup.RuleSets.FirstOrDefault(r => Same(r.Id, card.RuleSetId));
-			var compRule = PayRuleJson.Parse(ruleSet?.RulesJson).FirstOrDefault(r => r.Enabled && r.Kind == (int)PayRuleKinds.CompTime);
-			var compHours = lines.Where(l => l.Kind == (int)PayLineKinds.Comp).Sum(l => l.Hours);
-			if (compRule != null && compHours > 0 && banks.TryGetValue(compRule.BankId ?? string.Empty, out var compBank))
-				await Post(compBank, AccrualEntryKinds.CompEarned, AccrualCalculator.Capped(compBank, BalanceOf(compBank.Id), compHours * (compRule.Multiplier ?? 1.5m)), $"comp:{card.Id}:{lockKey}");
+			// Comp time earned as approved: the bank and multiplier the card was priced with ride on its comp lines, so a rule change between
+			// approval and lock never re-rates it. Lines priced before they carried them fall back to the card's rule set as it is now.
+			var compLines = lines.Where(l => l.Kind == (int)PayLineKinds.Comp && l.Hours > 0).ToList();
+			if (compLines.Count > 0)
+			{
+				var ruleSet = book.Setup.RuleSets.FirstOrDefault(r => Same(r.Id, card.RuleSetId));
+				var compRule = PayRuleJson.Parse(ruleSet?.RulesJson).FirstOrDefault(r => r.Enabled && r.Kind == (int)PayRuleKinds.CompTime);
+				foreach (var group in compLines.GroupBy(l => l.CompBankId ?? compRule?.BankId ?? string.Empty, StringComparer.OrdinalIgnoreCase))
+				{
+					if (!banks.TryGetValue(group.Key, out var compBank)) continue;
+					var credit = group.Sum(l => l.Hours * (l.CompMultiplier ?? compRule?.Multiplier ?? 1.5m));
+					await Post(compBank, AccrualEntryKinds.CompEarned, AccrualCalculator.Capped(compBank, BalanceOf(compBank.Id), credit), $"comp:{card.Id}:{lockKey}");
+				}
+			}
 
 			var leave = lines.Where(l => l.Kind == (int)PayLineKinds.Leave && l.Hours > 0).ToList();
 			if (leave.Count > 0)
@@ -300,12 +346,15 @@ namespace Resgrid.Services
 
 		// ---------------------------------------------------------------- time clock
 
-		public async Task<WorkforcePunchStatus> GetPunchStatusAsync(WorkforcePayActor actor)
+		public async Task<WorkforcePunchStatus> GetPunchStatusAsync(WorkforcePayActor actor) => await PunchStatusAsync(await ReadGateAsync(actor), null);
+
+		/// <summary>The clock status of <paramref name="userId"/> (null: the acting member); the caller has already authorized the read.</summary>
+		private async Task<WorkforcePunchStatus> PunchStatusAsync(Ctx ctx, string userId)
 		{
-			var ctx = await ReadGateAsync(actor);
-			var status = new WorkforcePunchStatus { Enabled = ctx.TimeClock && ctx.Licensed && ctx.Seated };
+			var subject = string.IsNullOrWhiteSpace(userId) ? ctx.UserId : userId;
+			var status = new WorkforcePunchStatus { Enabled = ctx.TimeClock && ctx.Licensed && (Same(subject, ctx.UserId) ? ctx.Seated : ctx.Access.HoldsSeat(subject)) };
 			if (!ctx.TimeClock) return status;
-			var punches = EffectivePunches(await _rows.ListAsync<WorkforceTimePunch>(ctx.DepartmentId, new { UserId = ctx.UserId }, 0, 200, true));
+			var punches = EffectivePunches(await _rows.ListAsync<WorkforceTimePunch>(ctx.DepartmentId, new { UserId = subject }, 0, 200, true));
 			foreach (var punch in punches) punch.Content = null;
 			var last = punches.LastOrDefault();
 			var today = TodayLocal(ctx.Department);
@@ -370,7 +419,8 @@ namespace Resgrid.Services
 			if (correction)
 				await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforceTimePunchCorrected, punchId,
 					new { UserId = subject, Kind = ((TimePunchKinds)input.Kind).ToString(), input.ReplacesPunchId, input.Void, PunchedOn = punchedOn });
-			return await GetPunchStatusAsync(actor);
+			// The punched member's status (a supervisor's correction answers with the corrected member's clock, not the supervisor's).
+			return await PunchStatusAsync(ctx, subject);
 		}
 
 		public async Task<List<WorkforceTimePunch>> GetPunchesAsync(WorkforcePayActor actor, string userId, DateTime fromLocal, DateTime toLocal)

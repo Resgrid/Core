@@ -167,7 +167,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return (grant, grant == null ? null : HttpProtectedGrantContext.ReadExpiry(Request));
 		}
 
-		private static DateTime? ParseDate(string value) => TimePayForm.Date(value)?.Date;
+		/// <summary>A posted date, or null when it is blank, unreadable or outside 1900-2200: the defaults and range arithmetic that follow
+		/// (the clock's two-week window, a range's end of day, the pay period around a date) cannot overflow DateTime.</summary>
+		private static DateTime? ParseDate(string value) => TimePayForm.Date(value)?.Date is { Year: >= 1900 and <= 2200 } date ? date : null;
 
 		/// <summary>The members the acting supervisor may pick (their scope on the board), for the clock and balances pickers.</summary>
 		private async Task<List<SelectListItem>> MemberItemsAsync(string selected)
@@ -177,11 +179,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return items;
 			try
 			{
-				var board = await _pay.GetBoardAsync(Actor, null, null);
-				items.AddRange(board.Rows.OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
-					.Select(r => new SelectListItem(r.Name, r.UserId, string.Equals(r.UserId, selected, StringComparison.Ordinal))));
+				// The scope's names only: no period cards are read and no pay total is unsealed for a picker.
+				var members = await _pay.GetScopedMembersAsync(Actor);
+				items.AddRange(members.OrderBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase)
+					.Select(m => new SelectListItem(m.Name, m.UserId, string.Equals(m.UserId, selected, StringComparison.Ordinal))));
 			}
-			catch (WorkforcePayException) { }
+			catch (WorkforcePayException) { } // the picker is optional: a refused read (module off, no permission) leaves the page on the caller's own data
 			return items;
 		}
 
@@ -193,11 +196,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			Section("Mine", L("MyTimecard"));
 			var periodDate = ParseDate(date) ?? Today;
 			var view = new TimePayHomeView { PeriodDate = periodDate };
-			if (!Access.HoldsSeat)
-			{
-				view.Notice = "SeatRequired";
-				return View(view);
-			}
+			// No seat check here: the service still returns a card the member already has (a seat is needed to build one, not to read it)
+			// and answers SeatRequired only when there is none.
 			try
 			{
 				view.Card = new TimecardPageView { Detail = await _pay.GetMyTimecardAsync(Actor, periodDate) };
@@ -237,7 +237,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				page.EntryForm = new TimeEntryForm
 				{
 					Id = line.Entry.Id, WorkDate = TimePayForm.DateInput(line.Entry.WorkDate), StartsOn = TimePayForm.DateTimeInput(line.StartsOnLocal),
-					EndsOn = TimePayForm.DateTimeInput(line.EndsOnLocal), Hours = TimePayForm.Number(line.Entry.Hours), Units = TimePayForm.Number(line.Entry.Units),
+					EndsOn = TimePayForm.DateTimeInput(line.EndsOnLocal), Hours = TimePayForm.Number(line.Entry.Hours, 4), Units = TimePayForm.Number(line.Entry.Units, 4),
 					PayCodeId = line.Entry.PayCodeId, Source = line.Entry.Source, SleepInterrupted = line.Entry.SleepInterrupted, CallId = line.Entry.CallId,
 					Note = line.Note, Amount = TimePayForm.Number(line.Amount), Revision = line.Entry.Revision
 				};
@@ -262,8 +262,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return ToCard(id, L("Refreshed"));
 		}
 
+		/// <summary>The card comes from the route only: the line form posts its own entry <c>Id</c>, which form binding would otherwise
+		/// read first.</summary>
 		[HttpPost, ValidateAntiForgeryToken]
-		public async Task<IActionResult> SaveEntry(string id, TimeEntryForm form)
+		public async Task<IActionResult> SaveEntry([FromRoute] string id, TimeEntryForm form)
 		{
 			form ??= new TimeEntryForm();
 			var workDate = ParseDate(form.WorkDate);
@@ -292,7 +294,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpPost, ValidateAntiForgeryToken]
 		public async Task<IActionResult> CompElection(string id, string hours)
 		{
-			await _pay.SetCompElectionAsync(Actor, id, TimePayForm.Decimal(hours) ?? 0m);
+			// A blank or unreadable field is not an election of zero; an explicit 0 still clears the election.
+			var elected = TimePayForm.Decimal(hours);
+			if (!elected.HasValue)
+			{
+				Flash(error: Message("InvalidInput"));
+				return RedirectToAction("Timecard", new { id });
+			}
+			await _pay.SetCompElectionAsync(Actor, id, elected.Value);
 			return ToCard(id, L("CompElectionSaved"));
 		}
 
@@ -366,16 +375,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			Section("Clock", L("TimeClock"));
 			if (!Access.TimeClockEnabled) return NotFound();
-			var view = new TimePayClockView
-			{
-				CanCorrect = Access.Writable && (Access.CanApproveTimecards || Access.CanManagePay),
-				To = ParseDate(to) ?? Today
-			};
+			var view = new TimePayClockView { To = ParseDate(to) ?? Today };
 			view.From = ParseDate(from) ?? view.To.AddDays(-13);
 			if (Access.HoldsSeat)
 				view.Status = await _pay.GetPunchStatusAsync(Actor);
 			view.Members = await MemberItemsAsync(userId);
 			view.UserId = string.IsNullOrWhiteSpace(userId) ? null : userId;
+			// As the service decides: approvers and pay setup managers correct a selected member, never themselves unless a department admin.
+			view.CanCorrect = Access.Writable && (Access.CanApproveTimecards || Access.CanManagePay) && view.UserId != null
+				&& (!string.Equals(view.UserId, UserId, StringComparison.OrdinalIgnoreCase) || Access.IsDepartmentAdmin);
 			view.MemberName = view.UserId == null ? null : view.Members.FirstOrDefault(m => m.Value == view.UserId)?.Text;
 			if (view.UserId != null || Access.HoldsSeat)
 				view.Punches = await _pay.GetPunchesAsync(Actor, view.UserId ?? UserId, view.From, view.To.AddDays(1).AddTicks(-1));
@@ -397,9 +405,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpPost, ValidateAntiForgeryToken]
 		public async Task<IActionResult> CorrectPunch(string userId, int kind, string punchedOn, string replacesPunchId, bool voidPunch, string reason)
 		{
+			// A correction or an added punch needs its time: without one the service would stamp it now. Only a void stands without a time.
+			var punchedOnLocal = TimePayForm.Date(punchedOn);
+			if (!voidPunch && !punchedOnLocal.HasValue)
+			{
+				Flash(error: Message("InvalidInput"));
+				return RedirectToAction("Clock", new { userId });
+			}
 			await _pay.PunchAsync(Actor, new WorkforcePunchInput
 			{
-				UserId = userId, Kind = kind, PunchedOnLocal = TimePayForm.Date(punchedOn), Source = (int)TimePunchSources.Supervisor,
+				UserId = userId, Kind = kind, PunchedOnLocal = punchedOnLocal, Source = (int)TimePunchSources.Supervisor,
 				ReplacesPunchId = string.IsNullOrWhiteSpace(replacesPunchId) ? null : replacesPunchId, Void = voidPunch, Reason = reason
 			});
 			Flash(L("PunchCorrected"));

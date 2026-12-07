@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AdjustButton" xml:space="preserve">
+    <value>Record adjustment</value>
+  </data>
+  <data name="AdjustDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="AdjustedMessage" xml:space="preserve">
+    <value>Recorded: {0} owes {1} hours to {2}.</value>
+  </data>
+  <data name="AdjustHeader" xml:space="preserve">
+    <value>Record an adjustment</value>
+  </data>
+  <data name="AdjustHelp" xml:space="preserve">
+    <value>Record hours owed directly, for opening balances or corrections, with a reason. Adjustments are audited and can be reversed.</value>
+  </data>
+  <data name="AdjustOwedBy" xml:space="preserve">
+    <value>Member who owes</value>
+  </data>
+  <data name="AdjustOwedTo" xml:space="preserve">
+    <value>Member owed</value>
+  </data>
+  <data name="AdjustReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="ApprovalAboveLabel" xml:space="preserve">
+    <value>Also needs approval when the requester would owe more than (hours)</value>
+  </data>
+  <data name="ApprovalMode.Always" xml:space="preserve">
+    <value>Every trade needs an approver</value>
+  </data>
+  <data name="ApprovalMode.ShiftSetting" xml:space="preserve">
+    <value>Each shift's own Require Approval setting decides</value>
+  </data>
+  <data name="ApprovalModeLabel" xml:space="preserve">
+    <value>Approval</value>
+  </data>
+  <data name="BalancesHeader" xml:space="preserve">
+    <value>Balances by member</value>
+  </data>
+  <data name="BlankMeansNoLimit" xml:space="preserve">
+    <value>Leave a field blank for no limit.</value>
+  </data>
+  <data name="Col.Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Col.Detail" xml:space="preserve">
+    <value>Detail</value>
+  </data>
+  <data name="Col.DueOn" xml:space="preserve">
+    <value>Due</value>
+  </data>
+  <data name="Col.Forgiven" xml:space="preserve">
+    <value>Forgiven</value>
+  </data>
+  <data name="Col.Hours" xml:space="preserve">
+    <value>Hours</value>
+  </data>
+  <data name="Col.IsOwed" xml:space="preserve">
+    <value>Is owed</value>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Entry</value>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Col.Net" xml:space="preserve">
+    <value>Net</value>
+  </data>
+  <data name="Col.OpenDebts" xml:space="preserve">
+    <value>Open debts</value>
+  </data>
+  <data name="Col.Overdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="Col.OwedBy" xml:space="preserve">
+    <value>Owed by</value>
+  </data>
+  <data name="Col.OwedTo" xml:space="preserve">
+    <value>Owed to</value>
+  </data>
+  <data name="Col.Owes" xml:space="preserve">
+    <value>Owes</value>
+  </data>
+  <data name="Col.OwesYou" xml:space="preserve">
+    <value>Owes you</value>
+  </data>
+  <data name="Col.Remaining" xml:space="preserve">
+    <value>Still owed</value>
+  </data>
+  <data name="Col.Repaid" xml:space="preserve">
+    <value>Paid back</value>
+  </data>
+  <data name="Col.State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="Col.Traded" xml:space="preserve">
+    <value>Hours traded</value>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Recorded</value>
+  </data>
+  <data name="Col.WorkDate" xml:space="preserve">
+    <value>Shift date</value>
+  </data>
+  <data name="Col.YouOwe" xml:space="preserve">
+    <value>You owe</value>
+  </data>
+  <data name="DaysOverdueFormat" xml:space="preserve">
+    <value>{0} days overdue</value>
+  </data>
+  <data name="DebtsHeader" xml:space="preserve">
+    <value>Hours owed</value>
+  </data>
+  <data name="DepartmentSubtitle" xml:space="preserve">
+    <value>Every member's trade balances, open debts and adjustments</value>
+  </data>
+  <data name="DepartmentTitle" xml:space="preserve">
+    <value>Department trade ledger</value>
+  </data>
+  <data name="Error.approval_hours_invalid" xml:space="preserve">
+    <value>The approval threshold must be between 0 and 2000 hours.</value>
+  </data>
+  <data name="Error.approval_mode_invalid" xml:space="preserve">
+    <value>Choose an approval mode.</value>
+  </data>
+  <data name="Error.date_invalid" xml:space="preserve">
+    <value>Enter a valid date.</value>
+  </data>
+  <data name="Error.hours_invalid" xml:space="preserve">
+    <value>Enter hours greater than zero, and no more than what is still owed.</value>
+  </data>
+  <data name="Error.lead_time_invalid" xml:space="preserve">
+    <value>The lead time must be between 0 and 1440 hours.</value>
+  </data>
+  <data name="Error.max_hours_invalid" xml:space="preserve">
+    <value>Hours owed must be between 0 and 2000.</value>
+  </data>
+  <data name="Error.max_open_invalid" xml:space="preserve">
+    <value>Open trade requests must be between 1 and 100.</value>
+  </data>
+  <data name="Error.members_invalid" xml:space="preserve">
+    <value>Choose two different active members.</value>
+  </data>
+  <data name="Error.not_allowed" xml:space="preserve">
+    <value>You can't do that on the trade ledger.</value>
+  </data>
+  <data name="Error.not_found" xml:space="preserve">
+    <value>That ledger entry was not found.</value>
+  </data>
+  <data name="Error.nothing_owed" xml:space="preserve">
+    <value>Nothing is still owed on that entry.</value>
+  </data>
+  <data name="Error.policy_required" xml:space="preserve">
+    <value>The trade rules could not be read.</value>
+  </data>
+  <data name="Error.reason_invalid" xml:space="preserve">
+    <value>Choose a reason.</value>
+  </data>
+  <data name="Error.repayment_days_invalid" xml:space="preserve">
+    <value>The repayment window must be between 1 and 3660 days.</value>
+  </data>
+  <data name="Error.trade_ledger_disabled" xml:space="preserve">
+    <value>The trade ledger is turned off for your department.</value>
+  </data>
+  <data name="ForgiveAllPlaceholder" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="ForgiveButton" xml:space="preserve">
+    <value>Forgive</value>
+  </data>
+  <data name="ForgiveConfirm" xml:space="preserve">
+    <value>Forgive these hours? This cannot be undone.</value>
+  </data>
+  <data name="ForgiveHoursLabel" xml:space="preserve">
+    <value>Hours to forgive</value>
+  </data>
+  <data name="ForgivenMessage" xml:space="preserve">
+    <value>Forgave {0} hours.</value>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="InformationalHelp" xml:space="preserve">
+    <value>The trade ledger is informational. Under FLSA section 7(p)(3) traded time does not have to be paid back, and a trade never changes timecard hours: the member scheduled is credited with the shift. Resgrid calculates the balances; your department confirms them and decides whether payback is expected.</value>
+  </data>
+  <data name="Kind.Adjusted" xml:space="preserve">
+    <value>Adjustment</value>
+  </data>
+  <data name="Kind.Forgiven" xml:space="preserve">
+    <value>Forgiven</value>
+  </data>
+  <data name="Kind.OverdueNotified" xml:space="preserve">
+    <value>Overdue notice</value>
+  </data>
+  <data name="Kind.Reversed" xml:space="preserve">
+    <value>Reversed</value>
+  </data>
+  <data name="Kind.Worked" xml:space="preserve">
+    <value>Shift worked</value>
+  </data>
+  <data name="LeadTimeLabel" xml:space="preserve">
+    <value>Trades must be asked for at least this many hours before the shift</value>
+  </data>
+  <data name="Leg.Source" xml:space="preserve">
+    <value>Worked the scheduled member's shift</value>
+  </data>
+  <data name="Leg.SwapBack" xml:space="preserve">
+    <value>Swap back</value>
+  </data>
+  <data name="MaxHoursLabel" xml:space="preserve">
+    <value>Hours a member may owe before asking for another trade</value>
+  </data>
+  <data name="MaxOpenLabel" xml:space="preserve">
+    <value>Open trade requests one member may have</value>
+  </data>
+  <data name="MemberOwesLabel" xml:space="preserve">
+    <value>Owes (hours)</value>
+  </data>
+  <data name="MembersHeader" xml:space="preserve">
+    <value>Members</value>
+  </data>
+  <data name="MemberSubtitle" xml:space="preserve">
+    <value>Hours this member owes and is owed from shift trades</value>
+  </data>
+  <data name="MemberTitleFormat" xml:space="preserve">
+    <value>Trade ledger: {0}</value>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Trade ledger</value>
+  </data>
+  <data name="MineSubtitle" xml:space="preserve">
+    <value>Hours you owe and are owed from shift trades</value>
+  </data>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Trade ledger</value>
+  </data>
+  <data name="NetHelp" xml:space="preserve">
+    <value>Net is the hours owed to this member less the hours they owe. Hours traded counts every shift worked between the two, paid back or not.</value>
+  </data>
+  <data name="NoBalances" xml:space="preserve">
+    <value>No trades recorded yet.</value>
+  </data>
+  <data name="NoDebts" xml:space="preserve">
+    <value>Nothing owed either way.</value>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>No ledger entries yet.</value>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Nobody owes or is owed hours.</value>
+  </data>
+  <data name="NoOpenDebts" xml:space="preserve">
+    <value>No hours are owed.</value>
+  </data>
+  <data name="NotifyOverdueLabel" xml:space="preserve">
+    <value>Raise the Shift trade payback overdue workflow event once for each debt that passes its due date</value>
+  </data>
+  <data name="OpenDebtsHeader" xml:space="preserve">
+    <value>Open debts</value>
+  </data>
+  <data name="OverdueLabel" xml:space="preserve">
+    <value>Overdue (hours)</value>
+  </data>
+  <data name="OwedToMemberLabel" xml:space="preserve">
+    <value>Is owed (hours)</value>
+  </data>
+  <data name="OwedToYouLabel" xml:space="preserve">
+    <value>Owed to you (hours)</value>
+  </data>
+  <data name="Reason.Agreement" xml:space="preserve">
+    <value>Agreement between members</value>
+  </data>
+  <data name="Reason.CarriedOver" xml:space="preserve">
+    <value>Opening balance carried over</value>
+  </data>
+  <data name="Reason.Correction" xml:space="preserve">
+    <value>Correction</value>
+  </data>
+  <data name="Reason.Duplicate" xml:space="preserve">
+    <value>Duplicate entry</value>
+  </data>
+  <data name="Reason.Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Reason.PaidOut" xml:space="preserve">
+    <value>Paid out</value>
+  </data>
+  <data name="RepaidHelp" xml:space="preserve">
+    <value>Paid back counts the hours the other member later worked in return, oldest debt first. Forgiving hours cannot be undone.</value>
+  </data>
+  <data name="RepaymentHelp" xml:space="preserve">
+    <value>Counted from the date of the shift worked. Leave blank for no window: hours owed never become overdue.</value>
+  </data>
+  <data name="RepaymentLabel" xml:space="preserve">
+    <value>Hours are due back within (days)</value>
+  </data>
+  <data name="ReverseButton" xml:space="preserve">
+    <value>Reverse</value>
+  </data>
+  <data name="ReverseConfirm" xml:space="preserve">
+    <value>Reverse this adjustment?</value>
+  </data>
+  <data name="ReversedMessage" xml:space="preserve">
+    <value>Adjustment reversed.</value>
+  </data>
+  <data name="Rule.ApprovalAbove" xml:space="preserve">
+    <value>A trade needs an approver when the requester would owe more than {0} hours.</value>
+  </data>
+  <data name="Rule.ApprovalAlways" xml:space="preserve">
+    <value>Every trade needs an approver.</value>
+  </data>
+  <data name="Rule.LeadTime" xml:space="preserve">
+    <value>Trades must be asked for at least {0} hours before the shift.</value>
+  </data>
+  <data name="Rule.MaxHours" xml:space="preserve">
+    <value>A member who owes more than {0} hours cannot ask for another trade.</value>
+  </data>
+  <data name="Rule.MaxOpen" xml:space="preserve">
+    <value>Each member may have at most {0} open trade requests.</value>
+  </data>
+  <data name="Rule.NoRepayment" xml:space="preserve">
+    <value>No repayment window: hours owed never become overdue.</value>
+  </data>
+  <data name="Rule.Repayment" xml:space="preserve">
+    <value>Hours are due back within {0} days of the shift worked.</value>
+  </data>
+  <data name="RulesHeader" xml:space="preserve">
+    <value>Department trade rules</value>
+  </data>
+  <data name="RulesHelp" xml:space="preserve">
+    <value>These rules apply to every shift trade in the department. The law never requires traded time to be paid back; a repayment window only marks hours as overdue on the ledger.</value>
+  </data>
+  <data name="RulesSavedMessage" xml:space="preserve">
+    <value>Trade rules saved.</value>
+  </data>
+  <data name="RulesSubtitle" xml:space="preserve">
+    <value>Approval, limits and the repayment window for shift trades</value>
+  </data>
+  <data name="RulesTitle" xml:space="preserve">
+    <value>Trade rules</value>
+  </data>
+  <data name="SaveRulesButton" xml:space="preserve">
+    <value>Save rules</value>
+  </data>
+  <data name="SelectMember" xml:space="preserve">
+    <value>Select a member</value>
+  </data>
+  <data name="State.Forgiven" xml:space="preserve">
+    <value>Forgiven</value>
+  </data>
+  <data name="State.Overdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="State.Owed" xml:space="preserve">
+    <value>Owed</value>
+  </data>
+  <data name="State.PartlyRepaid" xml:space="preserve">
+    <value>Partly paid back</value>
+  </data>
+  <data name="State.Repaid" xml:space="preserve">
+    <value>Paid back</value>
+  </data>
+  <data name="SummaryHeader" xml:space="preserve">
+    <value>Summary</value>
+  </data>
+  <data name="TabDepartment" xml:space="preserve">
+    <value>Department</value>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>My ledger</value>
+  </data>
+  <data name="TabRules" xml:space="preserve">
+    <value>Trade rules</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Unknown member</value>
+  </data>
+  <data name="ViewLedgerLink" xml:space="preserve">
+    <value>View ledger</value>
+  </data>
+  <data name="YouOweLabel" xml:space="preserve">
+    <value>You owe (hours)</value>
+  </data>
+</root>

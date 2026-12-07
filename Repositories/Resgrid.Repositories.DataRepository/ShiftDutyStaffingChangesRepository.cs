@@ -79,7 +79,8 @@ namespace Resgrid.Repositories.DataRepository
 			return rows.Select(AsUtc).ToList();
 		}
 
-		public async Task<List<ShiftDutyStaffingChange>> GetHistoryAsync(int departmentId, DateTime fromUtc, DateTime toUtc, int take, CancellationToken cancellationToken = default)
+		public async Task<List<ShiftDutyStaffingChange>> GetHistoryAsync(int departmentId, DateTime fromUtc, DateTime toUtc, int take, string userId = null,
+			int? shiftId = null, CancellationToken cancellationToken = default)
 		{
 			var parameters = new DynamicParameters();
 			parameters.Add("DepartmentId", departmentId);
@@ -88,12 +89,38 @@ namespace Resgrid.Repositories.DataRepository
 			AddTimestamp(parameters, "To", toUtc);
 
 			var where = $"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("WindowStartsOnUtc")} >= {P}From AND {Col("WindowStartsOnUtc")} < {P}To";
+			if (!String.IsNullOrWhiteSpace(userId))
+			{
+				parameters.Add("UserId", userId, DbType.String);
+				where += $" AND {Col("UserId")} = {CaseInsensitive("UserId")}";
+			}
+
+			if (shiftId.HasValue)
+			{
+				parameters.Add("ShiftId", shiftId.Value);
+				where += $" AND {Col("ShiftId")} = {P}ShiftId";
+			}
+
 			var order = $"ORDER BY {Col("WindowStartsOnUtc")} DESC, {Col("ShiftDutyStaffingChangeId")} DESC";
 			var sql = IsPostgres
 				? $"SELECT * FROM {Tbl(Table)} {where} {order} LIMIT {P}Take"
 				: $"SELECT TOP ({P}Take) * FROM {Tbl(Table)} {where} {order}";
 
 			return (await QueryAsync<ShiftDutyStaffingChange>(sql, parameters, cancellationToken)).Select(AsUtc).ToList();
+		}
+
+		public async Task<(List<string> UserIds, List<int> ShiftIds)> GetHistoryFiltersAsync(int departmentId, DateTime fromUtc, DateTime toUtc,
+			CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			AddTimestamp(parameters, "From", fromUtc);
+			AddTimestamp(parameters, "To", toUtc);
+
+			var where = $"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("WindowStartsOnUtc")} >= {P}From AND {Col("WindowStartsOnUtc")} < {P}To";
+			var userIds = await QueryAsync<string>($"SELECT DISTINCT {Col("UserId")} FROM {Tbl(Table)} {where}", parameters, cancellationToken);
+			var shiftIds = await QueryAsync<int>($"SELECT DISTINCT {Col("ShiftId")} FROM {Tbl(Table)} {where}", parameters, cancellationToken);
+			return (userIds.Where(x => x != null).ToList(), shiftIds.ToList());
 		}
 
 		public async Task<ShiftDutyStaffingChange> TryInsertAsync(ShiftDutyStaffingChange row, CancellationToken cancellationToken = default)

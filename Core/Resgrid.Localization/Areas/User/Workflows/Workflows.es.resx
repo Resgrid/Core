@@ -1891,5 +1891,9 @@
     <value>Nómina exportada</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>Devolución de cambio de turno vencida</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>
 

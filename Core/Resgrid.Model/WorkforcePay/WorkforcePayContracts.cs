@@ -126,6 +126,14 @@ namespace Resgrid.Model.WorkforcePay
 		public int Revision { get; set; }
 	}
 
+	/// <summary>A seated member in the acting supervisor's approve / manage / export scope, for pickers: names only, no cards or pay.</summary>
+	public sealed class WorkforcePayScopedMember
+	{
+		public string UserId { get; set; }
+		public string Name { get; set; }
+		public string GroupName { get; set; }
+	}
+
 	public sealed class WorkforceTimecardBoardRow
 	{
 		public string UserId { get; set; }
@@ -228,6 +236,8 @@ namespace Resgrid.Model.WorkforcePay
 		public bool CanReturn { get; set; }
 		public bool CanLock { get; set; }
 		public bool CanReopen { get; set; }
+		/// <summary>The caller may override this card's findings (a licensed, seated approver of the member while the card is Open or Submitted).</summary>
+		public bool CanOverride { get; set; }
 		/// <summary>Protected notes and amounts were withheld (no ADP grant).</summary>
 		public bool Withheld { get; set; }
 	}
@@ -373,6 +383,9 @@ namespace Resgrid.Model.WorkforcePay
 		public List<WorkforceLaborCostRow> Rows { get; set; } = new List<WorkforceLaborCostRow>();
 		public WorkforceLaborCostRow Totals { get; set; } = new WorkforceLaborCostRow { Key = "total" };
 		public bool CostsIncluded { get; set; }
+		/// <summary>The selected cards were priced in more than one currency: amounts are left out (<see cref="CostsIncluded"/> false) rather
+		/// than added across currencies.</summary>
+		public bool MixedCurrencies { get; set; }
 		public int TimecardCount { get; set; }
 		public string Currency { get; set; } = "USD";
 	}

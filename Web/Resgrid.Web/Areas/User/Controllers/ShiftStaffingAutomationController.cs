@@ -61,11 +61,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Department_Update)]
 		public async Task<IActionResult> Index(string tab = null, string userId = null, int? shiftId = null)
 		{
-			var config = await _automationService.GetConfigAsync(DepartmentId, true) ?? new ShiftStaffingAutomationConfig();
+			var (config, revision) = await _automationService.GetConfigWithRevisionAsync(DepartmentId);
+			config = config ?? new ShiftStaffingAutomationConfig();
 			var model = ShiftStaffingAutomationView.From(config);
+			model.Revision = revision;
 
-			// First visit: protect a member's own Unavailable and suggest a 4 hour holdover (§13.4); nothing is stored until saved.
-			if (ShiftStaffingAutomationView.IsUntouched(config))
+			// First visit (nothing stored yet): protect a member's own Unavailable and suggest a 4 hour holdover (§13.4); nothing is
+			// stored until saved. A saved setting is always shown as saved, even one switched off with no holdover.
+			if (revision == null)
 			{
 				model.ProtectedMeanings = new List<int> { (int)StaffingBaseTypes.Unavailable };
 				model.HoldoverOn = true;
@@ -89,22 +92,28 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (model == null)
 				return RedirectToAction("Index");
 
-			var current = await _automationService.GetConfigAsync(DepartmentId, true) ?? new ShiftStaffingAutomationConfig();
+			var current = (await _automationService.GetConfigWithRevisionAsync(DepartmentId)).Config ?? new ShiftStaffingAutomationConfig();
 			model.ShiftIds = model.ShiftIds ?? new List<int>();
 			model.ProtectedMeanings = model.ProtectedMeanings ?? new List<int>();
 			model.Tab = ShiftStaffingAutomationView.SettingsTab;
 
+			// The Settings tab only: Preview and History are not shown with the form.
 			await FillAsync(model, current, false);
 			Validate(model, current);
 
 			if (!ModelState.IsValid)
-			{
-				await FillTabsAsync(model);
 				return View(model);
-			}
 
 			var before = current.CloneJsonToString();
-			var saved = await _automationService.SaveConfigAsync(DepartmentId, model.ToConfig(), cancellationToken);
+			var saved = await _automationService.SaveConfigAsync(DepartmentId, model.ToConfig(), model.Revision, cancellationToken);
+
+			// Changed since this page was loaded (another admin, a shift's own checkbox): nothing is saved, so that change is kept. The
+			// posted revision stays on the form until the page is reloaded.
+			if (saved == null)
+			{
+				ModelState.AddModelError(String.Empty, _localizer["ChangedSinceLoaded"]);
+				return View(model);
+			}
 
 			_eventAggregator.SendMessage<AuditEvent>(new AuditEvent
 			{
@@ -154,7 +163,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return String.Equals(value, saved, StringComparison.Ordinal) || (options ?? new List<SelectListItem>()).Any(x => x.Group != null && x.Value == value);
 		}
 
-		/// <summary>The pickers, shift and meaning lists, conflict warnings and (with <paramref name="withTabs"/>) the Preview and History tabs.</summary>
+		/// <summary>The pickers, shift and meaning lists, conflict warnings and (with <paramref name="withTabs"/>) the selected Preview or History tab.</summary>
 		private async Task FillAsync(ShiftStaffingAutomationView model, ShiftStaffingAutomationConfig saved, bool withTabs)
 		{
 			var staffingSet = await _customStateService.GetActiveStaffingLevelsForDepartmentAsync(DepartmentId);
@@ -191,7 +200,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 				await FillTabsAsync(model);
 		}
 
+		/// <summary>Only the tab on screen: the Preview is computed for the Preview tab, the History read for the History tab.</summary>
 		private async Task FillTabsAsync(ShiftStaffingAutomationView model)
+		{
+			if (model.Tab == ShiftStaffingAutomationView.PreviewTab)
+				await FillPreviewAsync(model);
+			else if (model.Tab == ShiftStaffingAutomationView.HistoryTab)
+				await FillHistoryAsync(model);
+		}
+
+		private async Task FillPreviewAsync(ShiftStaffingAutomationView model)
 		{
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			var names = await GetNamesAsync();
@@ -209,20 +227,30 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Outcome = OutcomeText(x.ExpectedOutcome, true),
 				WillChange = x.ExpectedOutcome == ShiftDutyStaffingOutcomes.Applied
 			}).ToList();
+		}
 
-			var history = await _automationService.GetHistoryAsync(DepartmentId, now.AddDays(-HistoryDays), now.AddDays(1)) ?? new List<ShiftDutyStaffingChange>();
+		private async Task FillHistoryAsync(ShiftStaffingAutomationView model)
+		{
+			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
+			var names = await GetNamesAsync();
+			var now = DateTime.UtcNow;
+			var from = now.AddDays(-HistoryDays);
+			var to = now.AddDays(1);
+
+			// The member and shift filters run in the query, before its row limit; the pickers list every member and shift of the period.
+			var history = await _automationService.GetHistoryAsync(DepartmentId, from, to, userId: model.HistoryUserId, shiftId: model.HistoryShiftId)
+				?? new List<ShiftDutyStaffingChange>();
+			var (memberIds, shiftIds) = await _automationService.GetHistoryFiltersAsync(DepartmentId, from, to);
 			var shiftNames = model.Shifts.ToDictionary(x => x.ShiftId, x => x.Name);
 
-			model.HistoryMembers = history.Select(x => x.UserId).Where(x => x != null).Distinct(StringComparer.OrdinalIgnoreCase)
+			model.HistoryMembers = (memberIds ?? new List<string>()).Where(x => x != null).Distinct(StringComparer.OrdinalIgnoreCase)
 				.Select(x => new SelectListItem(NameFor(names, x), x, String.Equals(x, model.HistoryUserId, StringComparison.OrdinalIgnoreCase)))
 				.OrderBy(x => x.Text, StringComparer.CurrentCultureIgnoreCase).ToList();
-			model.HistoryShifts = history.Select(x => x.ShiftId).Distinct()
+			model.HistoryShifts = (shiftIds ?? new List<int>()).Distinct()
 				.Select(x => new SelectListItem(ShiftName(shiftNames, x), x.ToString(CultureInfo.InvariantCulture), x == model.HistoryShiftId))
 				.OrderBy(x => x.Text, StringComparer.CurrentCultureIgnoreCase).ToList();
 
 			model.History = history
-				.Where(x => model.HistoryUserId == null || String.Equals(x.UserId, model.HistoryUserId, StringComparison.OrdinalIgnoreCase))
-				.Where(x => !model.HistoryShiftId.HasValue || x.ShiftId == model.HistoryShiftId.Value)
 				.Select(x => new ShiftStaffingHistoryRow
 				{
 					Window = $"{FormatDateTime(x.WindowStartsOnUtc, department)} – {FormatDateTime(x.WindowEndsOnUtc, department)}",

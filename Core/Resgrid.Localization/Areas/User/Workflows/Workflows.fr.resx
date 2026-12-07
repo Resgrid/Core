@@ -1870,4 +1870,8 @@
     <value>Paie exportée</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>Remboursement d'échange de garde en retard</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -39,6 +39,17 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		[Test]
+		public async Task A_department_stopped_by_a_lock_taken_during_its_pass_counts_as_locked()
+		{
+			var result = await ShiftStaffingAutomationLogic.RunDepartmentsAsync(new[] { 1, 2 }, _ => Task.FromResult(false),
+				departmentId => Task.FromResult(new ShiftStaffingAutomationRunResult { DepartmentId = departmentId, Applied = 1, Locked = departmentId == 2 }),
+				CancellationToken.None);
+
+			result.Locked.Should().Be(1);
+			result.Applied.Should().Be(2);
+		}
+
+		[Test]
 		public async Task A_cancelled_pass_stops()
 		{
 			using var cancellation = new CancellationTokenSource();

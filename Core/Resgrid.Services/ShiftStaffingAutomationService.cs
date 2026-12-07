@@ -15,7 +15,9 @@ namespace Resgrid.Services
 	/// Shift-driven staffing (shifts plan §13, slice SA). Each pass loads the department's on-duty windows (running now or starting
 	/// within the look-ahead), its open windows, each member's latest staffing and status, and applies what
 	/// <see cref="ShiftDutyStaffingPlanner"/> decides. Staffing is written as an automated change (no member or supervisor push; screens
-	/// still refresh). One member's failure never stops the others; a failed change is retried on later passes.
+	/// still refresh). One member's failure never stops the others; a failed change is retried on later passes, and the member's other
+	/// starts and ends wait for that pass too (they were planned on the failed change). A member whose staffing changed since the pass
+	/// read it is decided again on the next pass, and an ADP lock taken during the pass stops it before the next staffing write.
 	/// </summary>
 	public class ShiftStaffingAutomationService : IShiftStaffingAutomationService
 	{
@@ -35,12 +37,28 @@ namespace Resgrid.Services
 		private readonly ICustomStateService _customStateService;
 		private readonly IScheduledTasksService _scheduledTasksService;
 		private readonly IMemberLeaveService _memberLeaveService;
+		private readonly IDepartmentLockService _departmentLockService;
+
+		/// <summary>What applying one action leaves for the rest of the pass.</summary>
+		private enum ActionResults
+		{
+			/// <summary>Done (or nothing to do); carry on.</summary>
+			Done,
+
+			/// <summary>The member's remaining starts and ends wait for the next pass (failed write, lost claim, staffing changed since read).</summary>
+			HoldMember,
+
+			/// <summary>An ADP department lock was taken during the pass: stop before writing.</summary>
+			Locked
+		}
 
 		public ShiftStaffingAutomationService(IDepartmentSettingsService departmentSettingsService, IShiftDutyStaffingChangesRepository changesRepository,
 			IShiftsService shiftsService, IDepartmentsService departmentsService, IUserStateService userStateService, IActionLogsService actionLogsService,
-			ICustomStateService customStateService, IScheduledTasksService scheduledTasksService, IMemberLeaveService memberLeaveService)
+			ICustomStateService customStateService, IScheduledTasksService scheduledTasksService, IMemberLeaveService memberLeaveService,
+			IDepartmentLockService departmentLockService)
 		{
 			_memberLeaveService = memberLeaveService;
+			_departmentLockService = departmentLockService;
 			_departmentSettingsService = departmentSettingsService;
 			_changesRepository = changesRepository;
 			_shiftsService = shiftsService;
@@ -54,21 +72,35 @@ namespace Resgrid.Services
 		public Task<ShiftStaffingAutomationConfig> GetConfigAsync(int departmentId, bool bypassCache = false) =>
 			_departmentSettingsService.GetShiftStaffingAutomationConfigAsync(departmentId, bypassCache);
 
-		public async Task<ShiftStaffingAutomationConfig> SaveConfigAsync(int departmentId, ShiftStaffingAutomationConfig config, CancellationToken cancellationToken = default)
+		public Task<(ShiftStaffingAutomationConfig Config, string Revision)> GetConfigWithRevisionAsync(int departmentId) =>
+			_departmentSettingsService.GetShiftStaffingAutomationConfigWithRevisionAsync(departmentId);
+
+		public async Task<ShiftStaffingAutomationConfig> SaveConfigAsync(int departmentId, ShiftStaffingAutomationConfig config, string expectedRevision,
+			CancellationToken cancellationToken = default)
 		{
 			var stored = (config ?? new ShiftStaffingAutomationConfig()).Normalized();
-			await _departmentSettingsService.SetShiftStaffingAutomationConfigAsync(departmentId, stored, cancellationToken);
-			return stored;
+			var changedSinceRead = false;
+
+			// Checked and written under the department lock: a change saved since the page was read (another admin, a shift's own
+			// checkbox) is never overwritten.
+			await _departmentSettingsService.UpdateShiftStaffingAutomationConfigAsync(departmentId, (current, revision) =>
+			{
+				if (!String.Equals(revision, expectedRevision, StringComparison.Ordinal))
+				{
+					changedSinceRead = true;
+					return null;
+				}
+
+				return stored;
+			}, cancellationToken);
+
+			return changedSinceRead ? null : stored;
 		}
 
-		public async Task<ShiftStaffingAutomationConfig> SetShiftCoveredAsync(int departmentId, int shiftId, bool covered, CancellationToken cancellationToken = default)
-		{
-			var config = await GetConfigAsync(departmentId, true);
-			if (!config.SetShiftCovered(shiftId, covered))
-				return config;
-
-			return await SaveConfigAsync(departmentId, config, cancellationToken);
-		}
+		public Task<ShiftStaffingAutomationConfig> SetShiftCoveredAsync(int departmentId, int shiftId, bool covered, CancellationToken cancellationToken = default) =>
+			// Applied to the stored setting under the department lock, so two shifts changed at once both keep.
+			_departmentSettingsService.UpdateShiftStaffingAutomationConfigAsync(departmentId,
+				(current, revision) => current.SetShiftCovered(shiftId, covered) ? current : null, cancellationToken);
 
 		public Task<List<int>> GetDepartmentIdsToRunAsync(CancellationToken cancellationToken = default) =>
 			_changesRepository.GetDepartmentIdsWithSettingAsync(cancellationToken);
@@ -107,13 +139,32 @@ namespace Resgrid.Services
 
 			var shiftNames = input.Windows.GroupBy(x => x.ShiftId).ToDictionary(g => g.Key, g => g.First().ShiftName);
 
+			// Each member's latest staffing row as the plan read it (moved on by this pass's own writes), and the members whose remaining
+			// starts and ends wait for the next pass: they were planned on a change that did not happen.
+			var seen = (input.Members ?? new Dictionary<string, DutyStaffingMember>())
+				.Where(x => x.Value != null)
+				.ToDictionary(x => x.Key, x => x.Value.StaffingRowId ?? 0, StringComparer.OrdinalIgnoreCase);
+			var held = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
 			foreach (var action in actions)
 			{
 				cancellationToken.ThrowIfCancellationRequested();
 
+				var settles = action.Kind == DutyStaffingActionKinds.Start || action.Kind == DutyStaffingActionKinds.End;
+				if (settles && action.UserId != null && held.Contains(action.UserId))
+					continue;
+
 				try
 				{
-					await ApplyAsync(departmentId, action, utcNow, shiftNames, result, cancellationToken);
+					var applied = await ApplyAsync(departmentId, action, utcNow, shiftNames, seen, result, cancellationToken);
+					if (applied == ActionResults.Locked)
+					{
+						result.Locked = true;
+						break;
+					}
+
+					if (applied == ActionResults.HoldMember && action.UserId != null)
+						held.Add(action.UserId);
 				}
 				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 				{
@@ -122,6 +173,9 @@ namespace Resgrid.Services
 				catch (Exception ex)
 				{
 					result.Failed++;
+					if (action.UserId != null)
+						held.Add(action.UserId);
+
 					Logging.LogException(ex, $"Shift staffing automation: department {departmentId}, {action.Kind} for window {action.Row?.ShiftDutyStaffingChangeId ?? 0} ({action.Window?.SourceId ?? action.Row?.SourceId})");
 				}
 			}
@@ -143,9 +197,17 @@ namespace Resgrid.Services
 				return items;
 
 			var localNow = utcNow.TimeConverter(department);
+			// Through the local date a start lead reaches past the horizon: a start due before the preview ends can belong to a day after it.
 			var schedules = await _shiftsService.GetShiftDaySchedulesForDateRangeAsync(departmentId,
-				localNow.Date.AddDays(-ShiftsService.ActiveShiftLookBackDays), localNow.Add(horizon).Date);
+				localNow.Date.AddDays(-ShiftsService.ActiveShiftLookBackDays), localNow.Add(horizon).AddMinutes(config.StartLeadMinutes).Date);
 			var windows = WindowsOf(department, schedules);
+
+			// The windows already recorded: an end follows the start the pass recorded (on leave or not), and a window already closed
+			// (cut short by leave, removed) has no end left to preview.
+			var rows = (await _changesRepository.GetOpenAndRecentAsync(departmentId, utcNow.AddDays(-RecentWindowDays)) ?? new List<ShiftDutyStaffingChange>())
+				.Where(x => x != null)
+				.GroupBy(ShiftDutyStaffingPlanner.KeyOf)
+				.ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.ShiftDutyStaffingChangeId).First());
 
 			var start = await _customStateService.ResolveStaffingResetAsync(departmentId, config.GetStartTarget());
 			var end = await _customStateService.ResolveStaffingResetAsync(departmentId, config.GetEndTarget());
@@ -164,7 +226,7 @@ namespace Resgrid.Services
 					due.Add((window, true, startDue));
 
 				var endDue = window.EndsOnUtc + lag;
-				if (endDue > utcNow && endDue <= until)
+				if (endDue > utcNow && endDue <= until && !(rows.TryGetValue(window.Key, out var recorded) && !recorded.IsOpen))
 					due.Add((window, false, endDue));
 			}
 
@@ -176,14 +238,16 @@ namespace Resgrid.Services
 				members.TryGetValue(window.UserId, out var member);
 				var target = isStart ? start : end;
 
-				var startsOnLeave = member != null && member.IsOnLeaveAt(window.StartsOnUtc);
+				// The start the pass recorded for this window; derived from leave only while none is recorded yet.
+				var startOutcome = rows.TryGetValue(window.Key, out var row) && row.StartOutcome != (int)ShiftDutyStaffingOutcomes.Pending
+					? row.StartOutcome
+					: member != null && member.IsOnLeaveAt(window.StartsOnUtc) ? (int)ShiftDutyStaffingOutcomes.OnLeave : (int)ShiftDutyStaffingOutcomes.Applied;
 				var outcome = isStart
 					? ShiftDutyStaffingPlanner.DecideStart(config, target, member, dueUtc, window.StartsOnUtc)
 					: ShiftDutyStaffingPlanner.DecideEnd(config, target, member, new ShiftDutyStaffingChange
 					{
 						SourceKind = window.SourceKind, SourceId = window.SourceId, ShiftId = window.ShiftId, UserId = window.UserId,
-						WindowStartsOnUtc = window.StartsOnUtc, WindowEndsOnUtc = window.EndsOnUtc,
-						StartOutcome = startsOnLeave ? (int)ShiftDutyStaffingOutcomes.OnLeave : (int)ShiftDutyStaffingOutcomes.Applied
+						WindowStartsOnUtc = window.StartsOnUtc, WindowEndsOnUtc = window.EndsOnUtc, StartOutcome = startOutcome
 					}, dueUtc, utcNow, working);
 
 				if (outcome == ShiftDutyStaffingOutcomes.Applied && member != null && target.HasValue)
@@ -203,8 +267,12 @@ namespace Resgrid.Services
 			return items;
 		}
 
-		public Task<List<ShiftDutyStaffingChange>> GetHistoryAsync(int departmentId, DateTime fromUtc, DateTime toUtc, int take = 500) =>
-			_changesRepository.GetHistoryAsync(departmentId, fromUtc, toUtc, take);
+		public Task<List<ShiftDutyStaffingChange>> GetHistoryAsync(int departmentId, DateTime fromUtc, DateTime toUtc, int take = 500, string userId = null,
+			int? shiftId = null) =>
+			_changesRepository.GetHistoryAsync(departmentId, fromUtc, toUtc, take, userId, shiftId);
+
+		public Task<(List<string> UserIds, List<int> ShiftIds)> GetHistoryFiltersAsync(int departmentId, DateTime fromUtc, DateTime toUtc) =>
+			_changesRepository.GetHistoryFiltersAsync(departmentId, fromUtc, toUtc);
 
 		public async Task<ShiftStaffingAutomationConflicts> GetConflictsAsync(int departmentId)
 		{
@@ -224,20 +292,33 @@ namespace Resgrid.Services
 			return conflicts;
 		}
 
-		public Task<int> PruneAsync(DateTime utcNow, CancellationToken cancellationToken = default) =>
-			_changesRepository.DeleteClosedBeforeAsync(utcNow.AddDays(-RetentionDays), PruneBatch, cancellationToken);
+		/// <summary>Deletes in batches until a batch comes back short, so a backlog is cleared in one run rather than one batch a day.</summary>
+		public async Task<int> PruneAsync(DateTime utcNow, CancellationToken cancellationToken = default)
+		{
+			var cutoff = utcNow.AddDays(-RetentionDays);
+			var pruned = 0;
 
-		private async Task ApplyAsync(int departmentId, DutyStaffingAction action, DateTime now, Dictionary<int, string> shiftNames,
-			ShiftStaffingAutomationRunResult result, CancellationToken cancellationToken)
+			while (true)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+
+				var deleted = await _changesRepository.DeleteClosedBeforeAsync(cutoff, PruneBatch, cancellationToken);
+				pruned += deleted;
+
+				if (deleted < PruneBatch)
+					return pruned;
+			}
+		}
+
+		private async Task<ActionResults> ApplyAsync(int departmentId, DutyStaffingAction action, DateTime now, Dictionary<int, string> shiftNames,
+			Dictionary<string, int> seen, ShiftStaffingAutomationRunResult result, CancellationToken cancellationToken)
 		{
 			switch (action.Kind)
 			{
 				case DutyStaffingActionKinds.Start:
-					await ApplyStartAsync(departmentId, action, now, shiftNames, result, cancellationToken);
-					break;
+					return await ApplyStartAsync(departmentId, action, now, shiftNames, seen, result, cancellationToken);
 				case DutyStaffingActionKinds.End:
-					await ApplyEndAsync(departmentId, action, now, shiftNames, result, cancellationToken);
-					break;
+					return await ApplyEndAsync(departmentId, action, now, shiftNames, seen, result, cancellationToken);
 				case DutyStaffingActionKinds.Defer:
 					if (await _changesRepository.SetDeferredAsync(departmentId, action.Row.ShiftDutyStaffingChangeId, now, now, cancellationToken))
 						result.Deferred++;
@@ -253,11 +334,31 @@ namespace Resgrid.Services
 					await _changesRepository.MarkRemovedAsync(departmentId, action.Row.ShiftDutyStaffingChangeId, now, cancellationToken);
 					break;
 			}
+
+			return ActionResults.Done;
 		}
 
-		private async Task ApplyStartAsync(int departmentId, DutyStaffingAction action, DateTime now, Dictionary<int, string> shiftNames,
-			ShiftStaffingAutomationRunResult result, CancellationToken cancellationToken)
+		/// <summary>
+		/// The member's staffing changed in this department since the pass read it (their own change, an admin's, another automation's):
+		/// the planned change is stale and is decided again on the next pass, from the new staffing.
+		/// </summary>
+		private async Task<bool> StaffingChangedSinceReadAsync(int departmentId, string userId, Dictionary<string, int> seen)
 		{
+			var latest = await _userStateService.GetLastUserStateByUserIdAsync(userId);
+			if (latest == null || latest.UserStateId <= 0 || latest.DepartmentId != departmentId)
+				return false;
+
+			seen.TryGetValue(userId, out var read);
+			return latest.UserStateId > read;
+		}
+
+		private async Task<ActionResults> ApplyStartAsync(int departmentId, DutyStaffingAction action, DateTime now, Dictionary<int, string> shiftNames,
+			Dictionary<string, int> seen, ShiftStaffingAutomationRunResult result, CancellationToken cancellationToken)
+		{
+			// The lock is checked again right before each write: the pass's own check came before it started.
+			if (action.WritesStaffing && await _departmentLockService.IsDepartmentLockedAsync(departmentId))
+				return ActionResults.Locked;
+
 			var row = action.Row;
 			if (row == null)
 			{
@@ -279,19 +380,33 @@ namespace Resgrid.Services
 
 				// Another pass has this window.
 				if (row == null)
-					return;
+					return ActionResults.HoldMember;
 
 				if (!action.WritesStaffing)
 				{
 					result.Skipped++;
-					return;
+					return ActionResults.Done;
 				}
 			}
 			else if (!action.WritesStaffing)
 			{
-				await _changesRepository.UpdateStartAsync(departmentId, row.ShiftDutyStaffingChangeId, (int)action.Outcome, now, null, row.Attempts, now, cancellationToken);
-				result.Skipped++;
-				return;
+				// A linked start records the staffing row a stopped pass wrote (see ShiftDutyStaffingPlanner.LinkUnrecordedWrite).
+				var linked = action.LinkedStaffingRowId.HasValue;
+				await _changesRepository.UpdateStartAsync(departmentId, row.ShiftDutyStaffingChangeId, (int)action.Outcome, linked ? action.LinkedStaffingOnUtc ?? now : now,
+					action.LinkedStaffingRowId, linked ? 0 : row.Attempts, now, cancellationToken);
+				if (linked)
+					result.Applied++;
+				else
+					result.Skipped++;
+				return ActionResults.Done;
+			}
+
+			if (await StaffingChangedSinceReadAsync(departmentId, row.UserId, seen))
+			{
+				// Left pending without counting an attempt: the next pass decides it from the member's new staffing.
+				await _changesRepository.UpdateStartAsync(departmentId, row.ShiftDutyStaffingChangeId, (int)ShiftDutyStaffingOutcomes.Pending, null, null,
+					row.Attempts, now, CancellationToken.None);
+				return ActionResults.HoldMember;
 			}
 
 			UserState written;
@@ -308,23 +423,42 @@ namespace Resgrid.Services
 				throw;
 			}
 
+			if (written != null && written.UserStateId > 0)
+				seen[row.UserId] = written.UserStateId;
+
 			await _changesRepository.UpdateStartAsync(departmentId, row.ShiftDutyStaffingChangeId, (int)ShiftDutyStaffingOutcomes.Applied, now,
 				written?.UserStateId, 0, now, CancellationToken.None);
 			result.Applied++;
+			return ActionResults.Done;
 		}
 
-		private async Task ApplyEndAsync(int departmentId, DutyStaffingAction action, DateTime now, Dictionary<int, string> shiftNames,
-			ShiftStaffingAutomationRunResult result, CancellationToken cancellationToken)
+		private async Task<ActionResults> ApplyEndAsync(int departmentId, DutyStaffingAction action, DateTime now, Dictionary<int, string> shiftNames,
+			Dictionary<string, int> seen, ShiftStaffingAutomationRunResult result, CancellationToken cancellationToken)
 		{
+			if (action.WritesStaffing && await _departmentLockService.IsDepartmentLockedAsync(departmentId))
+				return ActionResults.Locked;
+
 			var row = action.Row;
 			if (!await _changesRepository.TryClaimEndAsync(departmentId, row.ShiftDutyStaffingChangeId, action.DueUtc, now, now - ShiftDutyStaffingPlanner.PendingRetryAfter, cancellationToken))
-				return;
+				return ActionResults.HoldMember;
 
 			if (!action.WritesStaffing)
 			{
-				await _changesRepository.CompleteEndAsync(departmentId, row.ShiftDutyStaffingChangeId, (int)action.Outcome, now, null, now, CancellationToken.None);
-				result.Skipped++;
-				return;
+				var linked = action.LinkedStaffingRowId.HasValue;
+				await _changesRepository.CompleteEndAsync(departmentId, row.ShiftDutyStaffingChangeId, (int)action.Outcome, linked ? action.LinkedStaffingOnUtc ?? now : now,
+					action.LinkedStaffingRowId, now, CancellationToken.None);
+				if (linked)
+					result.Applied++;
+				else
+					result.Skipped++;
+				return ActionResults.Done;
+			}
+
+			if (await StaffingChangedSinceReadAsync(departmentId, row.UserId, seen))
+			{
+				// Given back without counting an attempt: the next pass decides it from the member's new staffing.
+				await _changesRepository.ReleaseEndAsync(departmentId, row.ShiftDutyStaffingChangeId, row.Attempts, now, CancellationToken.None);
+				return ActionResults.HoldMember;
 			}
 
 			UserState written;
@@ -339,9 +473,13 @@ namespace Resgrid.Services
 				throw;
 			}
 
+			if (written != null && written.UserStateId > 0)
+				seen[row.UserId] = written.UserStateId;
+
 			await _changesRepository.CompleteEndAsync(departmentId, row.ShiftDutyStaffingChangeId, (int)ShiftDutyStaffingOutcomes.Applied, now,
 				written?.UserStateId, now, CancellationToken.None);
 			result.Applied++;
+			return ActionResults.Done;
 		}
 
 		private string ShiftName(Dictionary<int, string> shiftNames, int shiftId)
@@ -352,10 +490,13 @@ namespace Resgrid.Services
 			return $"#{shiftId}";
 		}
 
-		/// <summary>The on-duty windows running at <paramref name="utcNow"/> or at <paramref name="utcNow"/> + <paramref name="lookAhead"/>.</summary>
+		/// <summary>
+		/// The on-duty windows running at any moment from <paramref name="utcNow"/> through <paramref name="utcNow"/> + <paramref name="lookAhead"/>
+		/// (a short day between the two is on duty too); the planner's due times decide which of them act now.
+		/// </summary>
 		private async Task<List<DutyWindow>> BuildRunningWindowsAsync(Department department, DateTime utcNow, TimeSpan lookAhead)
 		{
-			var schedules = await _shiftsService.GetActiveShiftDaySchedulesAsync(department.DepartmentId, new[] { utcNow, utcNow + lookAhead });
+			var schedules = await _shiftsService.GetShiftDaySchedulesOverlappingAsync(department.DepartmentId, utcNow, utcNow + lookAhead);
 			return WindowsOf(department, schedules);
 		}
 

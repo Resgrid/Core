@@ -126,6 +126,8 @@ namespace Resgrid.Tests.Localization
 			"Areas/User/ShiftTimeOff/ShiftTimeOff",
 			// Workforce Pro SM7 time and pay (2026-12-06): timecards, the board, time clock, balances, members' pay, pay setup, payroll export, labor cost.
 			"Areas/User/TimePay/TimePay",
+			// Shifts SM4 trade ledger (2026-12-07): my ledger, a member's ledger, the department ledger with adjustments and the trade rules.
+			"Areas/User/ShiftTradeLedger/ShiftTradeLedger",
 		};
 
 		private static string LocalizationRoot()
@@ -213,6 +215,8 @@ namespace Resgrid.Tests.Localization
 			"DispatcherDesk|pl|MinutesShortFormat", "DispatcherDesk|sv|MinutesShortFormat",
 			// Training reviews (round 9B), checked side by side: "{0} h" is the same hours abbreviation, and "Actions" the same French word.
 			"TrainingReviews|es|Hours.Value", "TrainingReviews|fr|Hours.Value", "TrainingReviews|it|Hours.Value", "TrainingReviews|fr|Col.Actions",
+			// Shifts SM4 trade ledger (2026-12-07), checked side by side: "Actions" is the same French word (as in Training reviews).
+			"ShiftTradeLedger|fr|Col.Actions",
 			// Home dashboard (2026-10-31), checked side by side: the same word in that language (Status, Budget, Personnel,
 			// Normal, Chat, Spam, compass letters), the module's own wording (Messages it "Inbox", sv "Poll"), or a proper name
 			// (Cal OES Attachment A). Product names, sizes and format-only strings are in KnownIdenticalEverywhere.

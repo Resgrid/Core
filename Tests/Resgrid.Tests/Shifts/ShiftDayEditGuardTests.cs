@@ -69,6 +69,33 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		[Test]
+		public void Started_days_still_picked_do_not_keep_an_upcoming_day()
+		{
+			// Monday's day started while the page was open and is still picked; the only upcoming day (the 8th) was taken out.
+			var existing = new[] { Day(7), Day(8) };
+
+			var unconfirmed = ShiftDayEditGuard.Plan(Day07To19, existing, new[] { Day(7) }, LocalNow, false);
+			unconfirmed.NeedsConfirmation.Should().BeTrue();
+
+			ShiftDayEditGuard.Plan(Day07To19, existing, new[] { Day(7) }, LocalNow, true).NeedsConfirmation.Should().BeFalse();
+			ShiftDayEditGuard.Plan(Day07To19, existing, new[] { Day(7), Day(10) }, LocalNow, false).NeedsConfirmation.Should().BeFalse("a new upcoming day stays");
+		}
+
+		[Test]
+		public void An_upcoming_day_the_page_never_showed_is_never_removed()
+		{
+			// The page loaded the 8th; someone else added the 9th since. Removing every day the page showed, confirmed, must not take the 9th.
+			var existing = new[] { Day(8), Day(9) };
+			var loaded = new[] { new DateTime(2026, 12, 8) };
+
+			ShiftDayEditGuard.Plan(Day07To19, existing, Array.Empty<ShiftDay>(), LocalNow, true, loaded).ChangedSinceLoaded.Should().BeTrue();
+			ShiftDayEditGuard.Plan(Day07To19, existing, new[] { Day(9) }, LocalNow, false, loaded).ChangedSinceLoaded.Should().BeFalse("the 9th is kept");
+			ShiftDayEditGuard.Plan(Day07To19, existing, Array.Empty<ShiftDay>(), LocalNow, true, new[] { new DateTime(2026, 12, 8), new DateTime(2026, 12, 9) })
+				.ChangedSinceLoaded.Should().BeFalse("the page showed both");
+			ShiftDayEditGuard.Plan(Day07To19, existing, Array.Empty<ShiftDay>(), LocalNow, true).ChangedSinceLoaded.Should().BeFalse("no snapshot, no check");
+		}
+
+		[Test]
 		public void A_night_shift_from_the_evening_before_has_started()
 		{
 			var earlyMorning = new DateTime(2026, 12, 7, 6, 0, 0);

@@ -430,4 +430,8 @@
     <value>Se omitirá (miembro de permiso)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ChangedSinceLoaded" xml:space="preserve">
+    <value>Otra persona cambió la automatización de disponibilidad después de abrir esta página, así que no se guardó nada. Vuelva a cargar la página para ver la configuración actual y luego haga sus cambios de nuevo.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

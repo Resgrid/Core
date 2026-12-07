@@ -422,7 +422,15 @@ namespace Resgrid.Services
 
 			var automatic = Distinct((schedule.Roster ?? new List<ShiftDayRosterEntry>())
 				.Where(x => x != null && x.IsOnDuty() && !String.IsNullOrWhiteSpace(x.UserId))
-				.Select(x => new ShiftDayStaffingPerson { UserId = x.UserId, DepartmentGroupId = x.DepartmentGroupId, RosterSource = x.Source }));
+				.Select(x => new ShiftDayStaffingPerson
+				{
+					UserId = x.UserId,
+					DepartmentGroupId = x.DepartmentGroupId,
+					RosterSource = x.Source,
+					// A traded slot keeps who it came from and the trade, so On-Shift Hours and timecards know the member worked it for someone.
+					TradedFromUserId = x.Source == ShiftRosterSources.Trade ? x.TradedFromUserId : null,
+					ShiftSignupTradeId = x.Source == ShiftRosterSources.Trade ? x.ShiftSignupTradeId : null
+				}));
 
 			var staffing = new ShiftDayStaffing
 			{
@@ -448,11 +456,17 @@ namespace Resgrid.Services
 				staffing.Note = manual.Note;
 				staffing.Personnel = Distinct((manual.Personnel ?? new List<ShiftStaffingPerson>())
 					.Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId))
-					.Select(x => new ShiftDayStaffingPerson
+					.Select(x =>
 					{
-						UserId = x.UserId,
-						DepartmentGroupId = NormalizeGroupId(x.GroupId),
-						RosterSource = automatic.FirstOrDefault(a => SameUser(a.UserId, x.UserId))?.RosterSource
+						var roster = automatic.FirstOrDefault(a => SameUser(a.UserId, x.UserId));
+						return new ShiftDayStaffingPerson
+						{
+							UserId = x.UserId,
+							DepartmentGroupId = NormalizeGroupId(x.GroupId),
+							RosterSource = roster?.RosterSource,
+							TradedFromUserId = roster?.TradedFromUserId,
+							ShiftSignupTradeId = roster?.ShiftSignupTradeId
+						};
 					}));
 			}
 			else
@@ -490,6 +504,7 @@ namespace Resgrid.Services
 					{
 						person.UserId = taker;
 						person.TradedFromUserId = trade.SourceUserId;
+						person.ShiftSignupTradeId = trade.ShiftSignupTradeId;
 						person.RosterSource = ShiftRosterSources.Trade;
 					}
 
@@ -754,7 +769,8 @@ namespace Resgrid.Services
 				DepartmentGroupId = person.DepartmentGroupId,
 				UnitId = person.UnitId,
 				RosterSource = person.RosterSource,
-				TradedFromUserId = person.TradedFromUserId
+				TradedFromUserId = person.TradedFromUserId,
+				ShiftSignupTradeId = person.ShiftSignupTradeId
 			};
 		}
 

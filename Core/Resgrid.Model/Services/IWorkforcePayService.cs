@@ -36,6 +36,9 @@ namespace Resgrid.Model.Services
 
 		// ---- timecards
 		Task<WorkforceTimecardBoardView> GetBoardAsync(WorkforcePayActor actor, string payCalendarId, DateTime? periodDate);
+		/// <summary>The seated members in the caller's approve / manage / export scope (the board's scope rule), by name: no cards are read and
+		/// no pay is unsealed. 403 PermissionRequired without one of those permissions.</summary>
+		Task<List<WorkforcePayScopedMember>> GetScopedMembersAsync(WorkforcePayActor actor);
 		/// <summary>The acting member's own card for the period containing <paramref name="periodDate"/> (today when null), built on first open.</summary>
 		Task<WorkforceTimecardDetailView> GetMyTimecardAsync(WorkforcePayActor actor, DateTime? periodDate);
 		Task<WorkforceTimecardDetailView> GetTimecardAsync(WorkforcePayActor actor, string timecardId);

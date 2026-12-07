@@ -142,6 +142,7 @@
         @await Html.PartialAsync("_AdpRevealScripts", new AdpRevealView {
             BannerTitle = inventoryLocalizer["ProtectedDataRequired"].Value,
             GrantExpiresOnUtc = Model.ProtectedGrantExpiresOnUtc,
+            ServerRevealed = !string.IsNullOrWhiteSpace(Model.ProtectedGrant),
             BindForms = protectedForms
         })
     }

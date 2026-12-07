@@ -7,5 +7,5 @@
 @if (Model.Detail.Withheld)
 {
     <partial name="_AdpRevealBanner" model="@(new Resgrid.Web.Areas.User.Models.AdpRevealView { BannerTitle = L["ProtectedPayData"].Value })" />
-    <form id="adp-timecard-reveal-form" method="post" action="@Url.Action("TimecardRevealed", "TimePay", new { area = "User", id = Model.Detail.Timecard.Id })">@Html.AntiForgeryToken()</form>
+    <form id="adp-timecard-reveal-form" method="post" action="@Url.Action("TimecardRevealed", "TimePay", new { area = "User", id = Model.Detail.Timecard.Id, edit = string.IsNullOrEmpty(Model.EntryForm?.Id) ? null : Model.EntryForm.Id })">@Html.AntiForgeryToken()</form>
 }

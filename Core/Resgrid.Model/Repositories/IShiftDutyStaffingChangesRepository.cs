@@ -14,8 +14,15 @@ namespace Resgrid.Model.Repositories
 		/// <summary>The department's open rows, and every row whose window started on or after <paramref name="windowsStartedFromUtc"/>.</summary>
 		Task<List<ShiftDutyStaffingChange>> GetOpenAndRecentAsync(int departmentId, DateTime windowsStartedFromUtc, CancellationToken cancellationToken = default);
 
-		/// <summary>Rows whose window started in [<paramref name="fromUtc"/>, <paramref name="toUtc"/>), newest first, at most <paramref name="take"/>.</summary>
-		Task<List<ShiftDutyStaffingChange>> GetHistoryAsync(int departmentId, DateTime fromUtc, DateTime toUtc, int take, CancellationToken cancellationToken = default);
+		/// <summary>
+		/// Rows whose window started in [<paramref name="fromUtc"/>, <paramref name="toUtc"/>), newest first, at most <paramref name="take"/>;
+		/// only <paramref name="userId"/>'s and <paramref name="shiftId"/>'s when given (filtered before the limit).
+		/// </summary>
+		Task<List<ShiftDutyStaffingChange>> GetHistoryAsync(int departmentId, DateTime fromUtc, DateTime toUtc, int take, string userId = null, int? shiftId = null,
+			CancellationToken cancellationToken = default);
+
+		/// <summary>The distinct members and shifts of the rows whose window started in [<paramref name="fromUtc"/>, <paramref name="toUtc"/>).</summary>
+		Task<(List<string> UserIds, List<int> ShiftIds)> GetHistoryFiltersAsync(int departmentId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken = default);
 
 		/// <summary>Inserts a window's row; null when the window already has one (another pass claimed it).</summary>
 		Task<ShiftDutyStaffingChange> TryInsertAsync(ShiftDutyStaffingChange row, CancellationToken cancellationToken = default);

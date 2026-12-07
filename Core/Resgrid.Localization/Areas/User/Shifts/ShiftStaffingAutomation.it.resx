@@ -430,4 +430,8 @@
     <value>Verrà saltato (membro in congedo)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ChangedSinceLoaded" xml:space="preserve">
+    <value>L'automazione della disponibilità è stata modificata da un'altra persona dopo l'apertura di questa pagina, quindi non è stato salvato nulla. Ricarichi la pagina per vedere le impostazioni attuali, poi ripeta le modifiche.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

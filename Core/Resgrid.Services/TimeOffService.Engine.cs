@@ -82,33 +82,75 @@ namespace Resgrid.Services
 			});
 		}
 
+		/// <summary>
+		/// The chain approved: the request is approved as an approver would approve it (a required document, slot limits, the leave record). A
+		/// refusal throws, so the approval records why it was not applied; the request stays pending and the sweep applies the approval again.
+		/// </summary>
 		public async Task OnChainApprovedAsync(ApprovalRequest approval, string approverUserId, CancellationToken cancellationToken = default)
+		{
+			var result = await ApplyChainApprovalAsync(approval, approverUserId, cancellationToken);
+			if (result.Success || result.Refusal == TimeOffRefusals.NotPending)
+				return;
+			throw new InvalidOperationException(result.Refusal switch
+			{
+				TimeOffRefusals.SlotsFull => "Time off cannot be approved: the slot limit is full on " +
+					string.Join(", ", (result.FullDates ?? new List<DateTime>()).Select(d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))) + ".",
+				TimeOffRefusals.DocumentRequired => "Time off cannot be approved: a required document is missing.",
+				TimeOffRefusals.NotAMember => "Time off cannot be approved: the member is no longer a current member.",
+				_ => "Time off cannot be approved (" + result.Refusal + ")."
+			});
+		}
+
+		/// <summary>Applies a chain approval; NotPending when there is nothing (left) to apply.</summary>
+		private async Task<TimeOffResult> ApplyChainApprovalAsync(ApprovalRequest approval, string approverUserId, CancellationToken cancellationToken)
+		{
+			var request = await ChainSubjectAsync(approval);
+			if (request == null || !request.IsPending)
+				return TimeOffResult.Refused(TimeOffRefusals.NotPending);
+			var context = await LoadContextAsync(request.DepartmentId);
+			var policy = context.PolicyFor(request.UserId);
+			var type = await GetTypeAsync(request.DepartmentId, request.TimeOffTypeId);
+			// The same rule an approver meets (DecideAsync): a type that needs a document is not approved without one.
+			if (type?.RequiresDocumentation == true && !request.HasDocument)
+				return TimeOffResult.Refused(TimeOffRefusals.DocumentRequired);
+			return await ApproveInternalAsync(context, request, type, policy, approverUserId, TimeOffDecisionOutcomes.Approved, false, null, true, cancellationToken);
+		}
+
+		/// <summary>
+		/// The chain rejected: the request is denied. A failure propagates (the engine logs it and keeps the rejection); the request stays
+		/// pending on a rejected approval and the sweep denies it again.
+		/// </summary>
+		public async Task OnChainRejectedAsync(ApprovalRequest approval, string userId, string reason, CancellationToken cancellationToken = default)
 		{
 			var request = await ChainSubjectAsync(approval);
 			if (request == null || !request.IsPending)
 				return;
 			var context = await LoadContextAsync(request.DepartmentId);
-			var policy = context.PolicyFor(request.UserId);
-			var type = await GetTypeAsync(request.DepartmentId, request.TimeOffTypeId);
-			var result = await ApproveInternalAsync(context, request, type, policy, approverUserId, TimeOffDecisionOutcomes.Approved, false, null, true, cancellationToken);
-			if (result.Refusal == TimeOffRefusals.SlotsFull)
-				throw new InvalidOperationException("Time off cannot be approved: the slot limit is full on " +
-					string.Join(", ", result.FullDates.Select(d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))) + ".");
+			await DenyInternalAsync(context, request, userId, false, Trim(reason, TimeOffDecision.MaxNoteLength), cancellationToken);
 		}
 
-		public async Task OnChainRejectedAsync(ApprovalRequest approval, string userId, string reason, CancellationToken cancellationToken = default)
+		/// <summary>
+		/// A pending request whose chain request is already approved or rejected: the callback could not apply the decision (a full day, a
+		/// missing document, a failed write), so it is applied again. True when the request moved.
+		/// </summary>
+		private async Task<bool> ReconcileChainAsync(TimeOffRequest r, CancellationToken cancellationToken)
 		{
 			try
 			{
-				var request = await ChainSubjectAsync(approval);
-				if (request == null || !request.IsPending)
-					return;
-				var context = await LoadContextAsync(request.DepartmentId);
-				await DenyInternalAsync(context, request, userId, false, Trim(reason, TimeOffDecision.MaxNoteLength), cancellationToken);
+				var approval = await _chains.Value.GetRequestAsync(r.DepartmentId, r.ApprovalRequestId.Value);
+				if (approval == null || approval.DepartmentId != r.DepartmentId)
+					return false;
+				if (approval.Status == (int)ApprovalRequestStatuses.Approved)
+					return (await ApplyChainApprovalAsync(approval, approval.DecidedByUserId, cancellationToken)).Success;
+				if (approval.Status != (int)ApprovalRequestStatuses.Rejected)
+					return false;
+				await OnChainRejectedAsync(approval, approval.DecidedByUserId, approval.RejectReason, cancellationToken);
+				return true;
 			}
-			catch (Exception ex) when (!(ex is OperationCanceledException))
+			catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
 			{
-				Logging.LogException(ex, "Shifts time off: a chain rejection could not be applied to the request.");
+				Logging.LogException(ex, "Shifts time off: a chain decision could not be applied again; it retries on the next pass.");
+				return false;
 			}
 		}
 
@@ -126,7 +168,26 @@ namespace Resgrid.Services
 
 		public async Task<int> SweepAsync(DateTime nowUtc, CancellationToken cancellationToken = default)
 		{
-			var rows = await _requests.GetSweepCandidatesAsync(nowUtc, SweepLookback, SweepBatch) ?? new List<TimeOffRequest>();
+			// Page by id: rows a pass skips (a disabled department, nothing due yet) cannot fill every page and hold back the rows after them.
+			var acted = 0;
+			var after = 0;
+			for (var page = 0; page < SweepPages; page++)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				var rows = await _requests.GetSweepCandidatesAsync(nowUtc, SweepLookback, SweepBatch, after, cancellationToken) ?? new List<TimeOffRequest>();
+				if (rows.Count == 0)
+					break;
+				after = rows.Max(r => r.TimeOffRequestId);
+				acted += await SweepPageAsync(rows, nowUtc, cancellationToken);
+				if (rows.Count < SweepBatch)
+					break;
+			}
+
+			return acted;
+		}
+
+		private async Task<int> SweepPageAsync(List<TimeOffRequest> rows, DateTime nowUtc, CancellationToken cancellationToken)
+		{
 			var acted = 0;
 			foreach (var department in rows.GroupBy(r => r.DepartmentId))
 			{
@@ -155,13 +216,13 @@ namespace Resgrid.Services
 						}
 						else if (r.IsPending && TimeOffRules.EscalationDue(r, context.PolicyFor(r.UserId), nowUtc))
 						{
-							if (await _requests.MarkEscalatedAsync(r.DepartmentId, r.TimeOffRequestId, nowUtc, cancellationToken))
-							{
-								r.EscalatedOn = nowUtc;
-								await AddDecisionAsync(r, TimeOffDecisionOutcomes.Escalated, null, false, null, nowUtc, cancellationToken);
-								await NotifyApproversAsync(context, r, context.PolicyFor(r.UserId), escalated: true, cancellationToken);
+							if (await EscalateAsync(context, r, nowUtc, cancellationToken))
 								acted++;
-							}
+						}
+						else if (r.IsPending && r.ApprovalMode == (int)TimeOffApprovalModes.ApprovalChain && r.ApprovalRequestId.HasValue)
+						{
+							if (await ReconcileChainAsync(r, cancellationToken))
+								acted++;
 						}
 					}
 				}
@@ -174,13 +235,46 @@ namespace Resgrid.Services
 			return acted;
 		}
 
+		/// <summary>
+		/// Escalation: the mark, then the notice to the backup approvers, which is what the escalation is for. A notice that could not go out
+		/// takes the mark back (only this pass's mark), so the next pass escalates again; the mark stays conditional, so retries never escalate
+		/// twice. The history entry is written last and its failure does not undo a delivered escalation.
+		/// </summary>
+		private async Task<bool> EscalateAsync(TimeOffContext context, TimeOffRequest r, DateTime nowUtc, CancellationToken cancellationToken)
+		{
+			if (!await _requests.MarkEscalatedAsync(r.DepartmentId, r.TimeOffRequestId, nowUtc, cancellationToken))
+				return false;
+			r.EscalatedOn = nowUtc;
+			if (!await NotifyApproversAsync(context, r, context.PolicyFor(r.UserId), escalated: true, cancellationToken))
+			{
+				await _requests.ClearEscalatedAsync(r.DepartmentId, r.TimeOffRequestId, nowUtc, CancellationToken.None);
+				r.EscalatedOn = null;
+				return false;
+			}
+
+			try
+			{
+				await AddDecisionAsync(r, TimeOffDecisionOutcomes.Escalated, null, false, null, nowUtc, CancellationToken.None);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Shifts time off: the escalation was sent but its history entry could not be written.");
+			}
+			return true;
+		}
+
 		/// <summary>Time off started: the type's leave staffing, once (inactive members and types without one are marked decided).</summary>
 		private async Task<bool> ApplyLeaveStaffingAsync(TimeOffRequest r, TimeOffType type, bool active, DateTime nowUtc, CancellationToken cancellationToken)
 		{
 			if (r.EndsOnUtc <= nowUtc || !active || type?.StaffingLevel == null)
 				return await _requests.MarkLeaveStaffingAsync(r.DepartmentId, r.TimeOffRequestId, nowUtc, null, r.EndsOnUtc <= nowUtc, cancellationToken);
 
-			var written = await _userStates.CreateUserState(r.UserId, r.DepartmentId, type.StaffingLevel.Value, "Time off", cancellationToken, autoGenerated: true);
+			// A pass that wrote the staffing but failed before the mark below is not repeated: the member's latest state, set automatically
+			// to the leave's level since the leave began, is that write, and it is adopted instead of writing a second one.
+			var last = await _userStates.GetLastUserStateByUserIdAsync(r.UserId);
+			var written = last != null && last.DepartmentId == r.DepartmentId && last.AutoGenerated && last.State == type.StaffingLevel.Value && last.Timestamp >= r.StartsOnUtc
+				? last
+				: await _userStates.CreateUserState(r.UserId, r.DepartmentId, type.StaffingLevel.Value, "Time off", cancellationToken, autoGenerated: true);
 			return await _requests.MarkLeaveStaffingAsync(r.DepartmentId, r.TimeOffRequestId, nowUtc, written?.UserStateId, false, cancellationToken);
 		}
 
@@ -228,7 +322,7 @@ namespace Resgrid.Services
 		/// Tells the approvers a request waits: the policy's approvers (group admins when allowed, approver roles; department admins when there
 		/// are none), or on escalation the backup approvers (department admins and Approve Time Off holders). Never names the type or reason.
 		/// </summary>
-		private async Task NotifyApproversAsync(TimeOffContext context, TimeOffRequest request, TimeOffPolicy policy, bool escalated, CancellationToken cancellationToken)
+		private async Task<bool> NotifyApproversAsync(TimeOffContext context, TimeOffRequest request, TimeOffPolicy policy, bool escalated, CancellationToken cancellationToken)
 		{
 			try
 			{
@@ -247,6 +341,10 @@ namespace Resgrid.Services
 				}
 
 				ids.Remove(request.UserId ?? string.Empty);
+				// Approvers who are no longer active do not count: when none is left the department's admins are told instead.
+				var active = await _departments.GetActiveMemberUserIdsAsync(request.DepartmentId);
+				if (active != null)
+					ids.IntersectWith(active);
 				if (ids.Count == 0)
 					ids.UnionWith(((await _departments.GetActiveAdminsForDepartmentAsync(request.DepartmentId)) ?? new List<Model.Identity.IdentityUser>()).Select(u => u.Id).Where(id => !Same(id, request.UserId)));
 
@@ -258,10 +356,12 @@ namespace Resgrid.Services
 							ContentNoticeText.Format(escalated ? "TimeOff.Escalated.Message" : "TimeOff.Pending.Message", culture,
 								member ?? ContentNoticeText.Get("TimeOff.AMember", culture), DatesText(request, department, culture), Link(request.TimeOffRequestId))),
 					EventCode(request.TimeOffRequestId), "Time off notification", cancellationToken);
+				return true;
 			}
 			catch (Exception ex) when (!(ex is OperationCanceledException))
 			{
 				Logging.LogException(ex, "Shifts time off: the approvers could not be notified.");
+				return false;
 			}
 		}
 

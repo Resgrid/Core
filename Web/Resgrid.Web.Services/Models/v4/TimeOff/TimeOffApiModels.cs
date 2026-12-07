@@ -89,7 +89,11 @@ namespace Resgrid.Web.Services.Models.v4.TimeOff
 		/// <summary>Hours between submission and the start; 0 for none.</summary>
 		public int MinNoticeHours { get; set; }
 
-		/// <summary>False: approved on submission.</summary>
+		/// <summary>
+		/// False: approved on submission, except that a member's own request for a type that requires documentation
+		/// (<see cref="RequiresDocumentation"/>) still waits for the approvers so the document can be checked. The preview's
+		/// <c>AutoApproves</c> and the submitted request's <c>State</c> give the outcome.
+		/// </summary>
 		public bool RequiresApproval { get; set; }
 	}
 
@@ -259,7 +263,7 @@ namespace Resgrid.Web.Services.Models.v4.TimeOff
 
 		public int ShiftDays { get; set; }
 
-		/// <summary>Approved on submission.</summary>
+		/// <summary>Approved on submission (never for a member's own request whose type requires documentation).</summary>
 		public bool AutoApproves { get; set; }
 
 		/// <summary>Routed to the department's approval chain.</summary>

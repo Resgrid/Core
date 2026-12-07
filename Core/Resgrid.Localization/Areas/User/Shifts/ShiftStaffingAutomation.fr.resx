@@ -430,4 +430,8 @@
     <value>Sera ignoré (membre en congé)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ChangedSinceLoaded" xml:space="preserve">
+    <value>L'automatisation des disponibilités a été modifiée par quelqu'un d'autre après l'ouverture de cette page : rien n'a été enregistré. Rechargez la page pour voir les paramètres actuels, puis refaites vos modifications.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

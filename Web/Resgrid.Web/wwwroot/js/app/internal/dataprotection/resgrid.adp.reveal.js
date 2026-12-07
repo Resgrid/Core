@@ -93,8 +93,9 @@
 
 		// Host hook: a page whose values are fetched by another module (the profile page's
 		// emergency contacts) reloads them WITHOUT the grant so plaintext leaves the DOM at the
-		// same moment the marked-up fields do.
-		if (wasRevealed && settings && typeof settings.onConcealed === 'function')
+		// same moment the marked-up fields do. A page a *Revealed action rendered in plain text
+		// (settings.serverRevealed) never sets `revealed`, so it opts in to the hook explicitly.
+		if ((wasRevealed || (settings && settings.serverRevealed)) && settings && typeof settings.onConcealed === 'function')
 			settings.onConcealed();
 	}
 

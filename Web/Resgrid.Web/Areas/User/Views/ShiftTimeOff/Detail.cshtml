@@ -86,7 +86,11 @@
                     @if (view.ApprovalRequestId.HasValue)
                     {
                         <p id="time-off-chain-link"><i class="fa fa-sitemap" aria-hidden="true"></i> @text["ChainRoutedNote"]
-                            <a asp-controller="Approvals" asp-action="Detail" asp-route-area="User" asp-route-id="@view.ApprovalRequestId.Value">@text["OpenApprovalLink"]</a></p>
+                            @if (Model.ShowApprovalLink)
+                            {
+                                <a asp-controller="Approvals" asp-action="Detail" asp-route-area="User" asp-route-id="@view.ApprovalRequestId.Value">@text["OpenApprovalLink"]</a>
+                            }
+                        </p>
                     }
                     @if (Model.DocumentRequired)
                     {

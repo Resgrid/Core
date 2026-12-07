@@ -1861,6 +1861,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				}
 
 				// Handle scheduled dispatch (checked above, before anything was written)
+			var loadedDispatchOn = call.DispatchOn;
+			var loadedHasBeenDispatched = call.HasBeenDispatched;
 			if (scheduledDispatchUtc.HasValue)
 			{
 				var dispatchUtc = scheduledDispatchUtc.Value;
@@ -1882,6 +1884,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 				call.DispatchOn = null;
 				call.HasBeenDispatched = false;
 			}
+
+				// A schedule this edit left as it was (unchanged, or not on the form) can come due while this save runs: the
+				// scheduled-calls worker claims the call by setting HasBeenDispatched on the stored row, and the save below writes every
+				// column. Saving the undispatched copy read at the top would hand the call back to the worker, which would page it a
+				// second time, so a dispatch the worker recorded since that read is kept.
+				if (call.DispatchOn.HasValue && call.HasBeenDispatched != true &&
+					call.DispatchOn == loadedDispatchOn && call.HasBeenDispatched == loadedHasBeenDispatched)
+				{
+					var current = await _callsService.GetCallByIdAsync(call.CallId);
+					if (current != null && current.HasBeenDispatched == true && current.DispatchOn == call.DispatchOn)
+						call.HasBeenDispatched = true;
+				}
 				// Members by id, live ones only: a member still released is off the call, one ticked again counts as added.
 				var stillReleasedUserIds = new HashSet<string>(releasedUserIds.Except(redispatchedUserIds, StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
 				var savedUserIds = new HashSet<string>((call.Dispatches ?? Enumerable.Empty<CallDispatch>()).Select(x => x.UserId).Where(x => !stillReleasedUserIds.Contains(x)));

@@ -23,6 +23,8 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> timePayLocalizer
 @inject Resgrid.Model.Services.ITimeOffService timeOffService
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> timeOffLocalizer
+@inject Resgrid.Model.Services.IShiftTradeLedgerService tradeLedgerService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTradeLedger.ShiftTradeLedger> tradeLedgerLocalizer
 @{
 	// Chat.System flag gates every chat surface (chat, assistant, moderation). When it is off
 	// the nav items are hidden entirely; the API 404s the endpoints regardless.
@@ -76,6 +78,9 @@
 	// Shifts time off (SM4): the Shifts.TimeOff flag (fails closed). Its pages join the Shifts group, like the Dispatcher Desk.
 	var showTimeOff = SettingsHelper.IsShiftsEnabled() && await timeOffService.IsEnabledAsync(ClaimsAuthorizationHelper.GetDepartmentId());
 	var onTimeOffPage = Html.IsController("ShiftTimeOff");
+	// Shifts trade ledger (SM4): the Shifts.TradeLedger flag (default on). Every member has their own ledger, so the link shows to all.
+	var showTradeLedger = SettingsHelper.IsShiftsEnabled() && await tradeLedgerService.IsEnabledAsync(ClaimsAuthorizationHelper.GetDepartmentId());
+	var onTradeLedgerPage = Html.IsController("ShiftTradeLedger");
 	// Workforce Pro SM10 Tasks: the Workforce.Pro flag (WorkforceProRequestGate, no billing call from the navigation) and its
 	// Workforce.Tasks child flag. A lapsed add-on keeps the link: the pages are read-only, they never disappear (D34).
 	var workforceProOffered = await WorkforceProRequestGate.IsOfferedAsync(Context, workforceProAccess, ClaimsAuthorizationHelper.GetDepartmentId());
@@ -155,14 +160,14 @@
 					<a asp-controller="Mapping" asp-action="Index" asp-route-area="User"><i class="fa fa-map-marker"></i> <span class="nav-label" data-i18n="nav.mapping">@(await departmentTerms.NameAsync(DepartmentTerms.Mapping))</span></a>
 				</li>
 			}
-			@if (showDispatcherDesk || showTimeOff)
+			@if (showDispatcherDesk || showTimeOff || showTradeLedger)
 			{
 				// The Dispatcher Desk and Time off live under the Shifts module: Shifts becomes a group holding the shift pages' entry,
 				// the desk board and the time-off pages. Breaks, Activity and Desk Settings are reached from the board's top buttons, so
 				// every desk page highlights the one desk entry; the time-off pages share their own entry the same way.
 				var shiftsName = await departmentTerms.NameAsync(DepartmentTerms.Shifts);
 				var onShiftsPage = Html.IsController("Shifts");
-				var shiftsGroupActive = onShiftsPage || (showDispatcherDesk && onDispatcherDeskPage) || (showTimeOff && onTimeOffPage);
+				var shiftsGroupActive = onShiftsPage || (showDispatcherDesk && onDispatcherDeskPage) || (showTimeOff && onTimeOffPage) || (showTradeLedger && onTradeLedgerPage);
 				<li class="sidebar-module-group @(shiftsGroupActive ? "active mm-active" : null)">
 					<a href="#" aria-label="@shiftsName" aria-controls="shifts-module-menu" aria-expanded="@(shiftsGroupActive ? "true" : "false")">
 						<i class="fa fa-briefcase"></i>
@@ -177,6 +182,12 @@
 						{
 							<li class="@(onTimeOffPage ? "active" : null)">
 								<a asp-controller="ShiftTimeOff" asp-action="Index" asp-route-area="User"><i class="fa fa-calendar-times-o"></i> @timeOffLocalizer["MenuLink"]</a>
+							</li>
+						}
+						@if (showTradeLedger)
+						{
+							<li class="@(onTradeLedgerPage ? "active" : null)">
+								<a asp-controller="ShiftTradeLedger" asp-action="Index" asp-route-area="User"><i class="fa fa-exchange"></i> @tradeLedgerLocalizer["MenuLink"]</a>
 							</li>
 						}
 						@if (showDispatcherDesk)

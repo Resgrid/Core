@@ -261,6 +261,8 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<TimeOffDecisionsRepository>().As<ITimeOffDecisionsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<TimeOffRequestFilesRepository>().As<ITimeOffRequestFilesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<TimeOffSlotClaimsRepository>().As<ITimeOffSlotClaimsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftTradeLedgerEntriesRepository>().As<IShiftTradeLedgerEntriesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftTradePoliciesRepository>().As<IShiftTradePoliciesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<MemberPinnedItemsRepository>().As<IMemberPinnedItemsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<LearningRecordsRepository>().As<ILearningRecordsRepository>().InstancePerLifetimeScope();
 			// Round 7B (M0400): recorded completions (permission 135)

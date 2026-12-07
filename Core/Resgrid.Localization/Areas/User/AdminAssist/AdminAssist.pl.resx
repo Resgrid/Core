@@ -10986,6 +10986,18 @@
     <value>Otwórz Zmiany, a potem Urlopy. Ustawienia zawierają typy urlopu (na początek Wypoczynkowy, Chorobowy i Osobisty): określ, które wymagają zatwierdzenia, wyprzedzenia, powodu lub dokumentu, a które wstrzymują szkolenia. Zasady określają, kto zatwierdza, eskalację do zatwierdzających zastępczych, ile osób może być nieobecnych dziennie lub na dzień zmiany, daty zablokowane i jak długo członkowie mogą anulować. Uprawnienie Zatwierdzanie urlopów na stronie Bezpieczeństwo pozwala wybranym rolom decydować poza zasadą.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Feature.shift-trade-ledger" xml:space="preserve">
+    <value>Rejestr zamian</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
+    <value>Każda zakończona zamiana zmian jest rejestrowana: kto pracował za kogo, kiedy i ile godzin oraz co pozostaje należne między każdą parą członków po zwrotach i umorzeniach. Rejestr ma charakter informacyjny (FLSA 7(p)(3) nie wymaga zwrotu), a zamiana nigdy nie zmienia godzin na karcie czasu pracy; dział może ustalić termin zwrotu i widzieć zaległe salda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
+    <value>Otwórz Zmiany, a następnie Rejestr zamian. Każdy członek widzi własny rejestr i może umorzyć godziny, które są mu należne. Zasady zamian (administratorzy działu) określają, kiedy zamiana wymaga zatwierdzającego, ile otwartych próśb i należnych godzin może mieć członek, z jakim wyprzedzeniem trzeba prosić o zamianę oraz termin zwrotu. Uprawnienie „Zarządzanie rejestrem zamian zmian” na stronie Bezpieczeństwo pozwala wybranym rolom widzieć salda wszystkich członków, rejestrować korekty i umarzać w imieniu członka.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Permission.ManagePaySetup" xml:space="preserve">
     <value>Zarządzanie konfiguracją wynagrodzeń</value>
     <comment>machine-translated</comment>
@@ -11008,6 +11020,14 @@
   </data>
   <data name="PermissionHelp.ExportPayroll" xml:space="preserve">
     <value>Kto może blokować zatwierdzone karty czasu pracy okresu płacowego, ponownie otwierać zablokowaną kartę, która nie została wyeksportowana, oraz tworzyć i pobierać paczki eksportu płac. Bez ustawienia tylko administratorzy jednostki.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageShiftTradeLedger" xml:space="preserve">
+    <value>Zarządzanie rejestrem zamian zmian</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageShiftTradeLedger" xml:space="preserve">
+    <value>Kto może widzieć salda zamian zmian wszystkich członków, rejestrować i cofać korekty oraz umarzać należne godziny w imieniu członka. Członkowie zawsze widzą własny rejestr. Bez ustawienia administratorzy działu i grup (tylko własna grupa).</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.workforce-time-pay" xml:space="preserve">

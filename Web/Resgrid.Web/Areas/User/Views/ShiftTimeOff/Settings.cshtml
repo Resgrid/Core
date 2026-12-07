@@ -120,7 +120,7 @@
                 <div class="ibox-title"><h5>@(edit.TimeOffTypeId > 0 ? text["EditTypeHeader"] : text["NewTypeHeader"])</h5></div>
                 <div class="ibox-content">
                     <div class="form-group">
-                        <label class="col-sm-3 control-label" asp-for="Edit.Category">@text["CategoryLabel"]</label>
+                        <label class="col-sm-3 control-label" for="time-off-category">@text["CategoryLabel"]</label>
                         <div class="col-sm-4">
                             <select class="form-control" asp-for="Edit.Category" id="time-off-category">
                                 @foreach (var item in Model.Categories)
@@ -147,7 +147,7 @@
                         <div class="col-sm-7"><span class="help-block m-b-none">@text["CodeHelp"]</span></div>
                     </div>
                     <div class="form-group">
-                        <label class="col-sm-3 control-label" asp-for="Edit.Color">@text["ColorLabel"]</label>
+                        <label class="col-sm-3 control-label" for="time-off-color">@text["ColorLabel"]</label>
                         <div class="col-sm-2"><input type="text" class="form-control" asp-for="Edit.Color" id="time-off-color" maxlength="7" placeholder="#2e86de" pattern="#?[0-9a-fA-F]{6}" /></div>
                         <div class="col-sm-1"><input type="color" class="form-control" id="time-off-color-picker" value="@(TimeOffDisplay.SafeColor(edit.Color) ?? "#2e86de")" aria-label="@text["ColorLabel"]" /></div>
                         <div class="col-sm-6"><span class="help-block m-b-none">@text["ColorHelp"]</span></div>

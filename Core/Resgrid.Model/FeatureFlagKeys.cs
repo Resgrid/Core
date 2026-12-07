@@ -265,6 +265,13 @@ namespace Resgrid.Model
 		public const string ShiftsTimeOff = "Shifts.TimeOff";
 
 		/// <summary>
+		/// Shifts SM4 trade ledger rollout (free tier, shifts plan §4.9): off hides the ledger pages and v4 routes, completed trades record
+		/// nothing, the department's trade rules are not applied and the ledger sweep is skipped; recorded rows stay. Workforce Pro timecards
+		/// still read trades from the roster. Seeded on by the trade ledger migration (M0444).
+		/// </summary>
+		public const string ShiftsTradeLedger = "Shifts.TradeLedger";
+
+		/// <summary>
 		/// Workforce Pro SM7 time and pay rollout (child of <see cref="WorkforcePro"/>, shifts plan §4.12-§4.17): off hides pay setup, timecards,
 		/// the labor cost report, their v4 routes and the pay sweep; the data is kept. Seeded off by the time and pay migration (M0443).
 		/// </summary>

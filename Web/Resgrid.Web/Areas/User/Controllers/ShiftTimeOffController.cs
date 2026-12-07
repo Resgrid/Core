@@ -41,7 +41,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 		/// <summary>My time off lists requests that ended in the last 90 days, and everything ahead.</summary>
 		public const int IndexPastDays = 90;
 
-		public const int IndexFutureYears = 5;
+		/// <summary>
+		/// "Everything ahead": the end of the window is the last instant either database stores, not a horizon. A policy's advance limit goes
+		/// up to 3660 days and supervisor-recorded or unlimited requests have none, so any shorter end would hide a request that was saved.
+		/// </summary>
+		public static readonly DateTime IndexFutureEndUtc = DateTime.SpecifyKind(DateTime.MaxValue.Date, DateTimeKind.Utc);
 
 		/// <summary>Employees off opens on today and the next 13 days.</summary>
 		public const int DefaultOffDays = 14;
@@ -64,16 +68,21 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IDepartmentGroupsService _groups;
 		private readonly IPersonnelRolesService _roles;
 		private readonly ICustomStateService _customStates;
+		private readonly IApprovalChainService _approvals;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> _text;
 
+		/// <summary>The approval queue, read once per request: the shell's badge and the Approvals page use the same rows.</summary>
+		private List<TimeOffRequest> _approvalQueue;
+
 		public ShiftTimeOffController(ITimeOffService timeOff, IDepartmentsService departments, IDepartmentGroupsService groups, IPersonnelRolesService roles,
-			ICustomStateService customStates, IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> text)
+			ICustomStateService customStates, IApprovalChainService approvals, IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> text)
 		{
 			_timeOff = timeOff;
 			_departments = departments;
 			_groups = groups;
 			_roles = roles;
 			_customStates = customStates;
+			_approvals = approvals;
 			_text = text;
 		}
 
@@ -96,9 +105,33 @@ namespace Resgrid.Web.Areas.User.Controllers
 			await next();
 		}
 
+		private async Task<List<TimeOffRequest>> ApprovalQueueAsync() =>
+			_approvalQueue ??= await _timeOff.GetApprovalQueueAsync(DepartmentId, UserId) ?? new List<TimeOffRequest>();
+
+		/// <summary>
+		/// Whether the approvals engine's page opens for this user: it admits department admins, the submitter and the chain's step holders
+		/// and signers (<see cref="IApprovalChainService.GetViewAsync"/>), so an Approve Time Off holder outside the chain gets no link to a 404.
+		/// </summary>
+		private async Task<bool> CanOpenApprovalAsync(int? approvalRequestId)
+		{
+			if (!approvalRequestId.HasValue)
+				return false;
+			if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
+				return true;
+			try
+			{
+				return await _approvals.GetViewAsync(DepartmentId, approvalRequestId.Value, UserId, false) != null;
+			}
+			catch (Exception ex) when (!(ex is OperationCanceledException))
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Shifts time off: the approval request could not be read; its link is hidden.");
+				return false;
+			}
+		}
+
 		private async Task<TimeOffShellView> ShellAsync()
 		{
-			var queue = await _timeOff.GetApprovalQueueAsync(DepartmentId, UserId) ?? new List<TimeOffRequest>();
+			var queue = await ApprovalQueueAsync();
 			var isGet = HttpMethods.IsGet(Request?.Method ?? "GET");
 			return new TimeOffShellView
 			{
@@ -202,9 +235,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return (dates, window.Days <= 1 ? L("OneDay") : L("DaysValue", window.Days));
 		}
 
+		/// <summary>A yyyy-MM-dd date within <see cref="TimeOffRules.EarliestLocalDate"/>..<see cref="TimeOffRules.LatestLocalDate"/> (the next day and the shift to UTC never overflow).</summary>
 		private static bool TryDate(string value, out DateTime date)
 		{
-			if (DateTime.TryParseExact(value?.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+			if (DateTime.TryParseExact(value?.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed) && TimeOffRules.IsSupportedLocalDate(parsed))
 			{
 				date = DateTime.SpecifyKind(parsed.Date, DateTimeKind.Unspecified);
 				return true;
@@ -291,7 +325,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var department = await DepartmentAsync();
 			var now = DateTime.UtcNow;
-			var requests = await _timeOff.GetMemberRequestsAsync(DepartmentId, UserId, now.AddDays(-IndexPastDays), now.AddYears(IndexFutureYears)) ?? new List<TimeOffRequest>();
+			var requests = await _timeOff.GetMemberRequestsAsync(DepartmentId, UserId, now.AddDays(-IndexPastDays), IndexFutureEndUtc) ?? new List<TimeOffRequest>();
 			var types = await TypesByIdAsync();
 			var policies = await _timeOff.GetPoliciesAsync(DepartmentId) ?? new List<TimeOffPolicy>();
 			var memberPolicy = await _timeOff.GetPolicyForMemberAsync(DepartmentId, UserId);
@@ -529,7 +563,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return View("Review", model);
 		}
 
-		private async Task<TimeOffReviewView> ReviewViewAsync(TimeOffRequestInput form, ParsedRequest parsed, string error)
+		private async Task<TimeOffReviewView> ReviewViewAsync(TimeOffRequestInput form, ParsedRequest parsed, string error, string uploadError = null)
 		{
 			var preview = await _timeOff.PreviewAsync(parsed.Input);
 			if (preview == null)
@@ -565,6 +599,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				DocumentRequired = preview.DocumentRequired || parsed.Type.RequiresDocumentation,
 				Refusal = error ?? (preview.Refusal == TimeOffRefusals.None ? null
 					: RefusalText(preview.Refusal, preview.Refusal == TimeOffRefusals.Blackout ? preview.BlackoutDates : preview.FullDates)),
+				UploadError = uploadError,
 				MaxFileMegabytes = TimeOffRequestFile.MaxBytes / (1024 * 1024)
 			};
 		}
@@ -582,10 +617,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (parsed.Error != null)
 				return View("New", await NewViewAsync(input, parsed.Error));
 
-			// A document that cannot be attached is refused before the request is sent, so nothing half-done is left behind.
+			// A document that cannot be attached is refused before the request is sent, so nothing half-done is left behind. It is an upload
+			// error, not a refusal: the review page keeps the file picker and Send so a smaller file can be chosen there.
 			var fileError = CheckFile(document, false);
 			if (fileError != null)
-				return await ReviewOrNewAsync(input, parsed, fileError);
+			{
+				var review = await ReviewViewAsync(input, parsed, null, fileError);
+				return review == null ? View("New", await NewViewAsync(input, fileError)) : View("Review", review);
+			}
 
 			var result = await _timeOff.SubmitAsync(parsed.Input, cancellationToken);
 			if (result == null)
@@ -606,7 +645,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (document != null && document.Length > 0)
 			{
-				var (_, attachError) = await AttachAsync(id, document, cancellationToken);
+				string attachError;
+				try
+				{
+					(_, attachError) = await AttachAsync(id, document, cancellationToken);
+				}
+				catch (Exception ex) when (!(ex is OperationCanceledException))
+				{
+					// The request is already saved: land on it with the banner, so only the upload is retried (not a second request).
+					Resgrid.Framework.Logging.LogException(ex, "Shifts time off: the document could not be attached after the request was saved.");
+					attachError = L("ErrorGeneric");
+				}
 				if (attachError != null)
 					Flash(error: L("AttachFailedAfterSubmit", attachError));
 			}
@@ -656,6 +705,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				TypeColor = view.SeesDetails ? view.Type?.Color : null,
 				CategoryName = view.SeesDetails && view.Type != null ? CategoryName(view.Type.Category) : null,
 				DocumentRequired = view.SeesDetails && view.Type?.RequiresDocumentation == true && request.IsPending && (view.Files?.Count ?? 0) == 0,
+				ShowApprovalLink = await CanOpenApprovalAsync(view.ApprovalRequestId),
 				MaxFileMegabytes = TimeOffRequestFile.MaxBytes / (1024 * 1024)
 			};
 
@@ -863,7 +913,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!Shell.ShowApprovals)
 				return Unauthorized();
 
-			var queue = await _timeOff.GetApprovalQueueAsync(DepartmentId, UserId) ?? new List<TimeOffRequest>();
+			// The rows the shell already read for its badge (same request, same filter); the service still decides every POST.
+			var queue = await ApprovalQueueAsync();
 			var model = new TimeOffApprovalsView();
 			if (queue.Count == 0)
 				return View(model);
@@ -881,6 +932,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var groupId = GroupOf(groupOfUser, request.UserId);
 				var policy = policies.FirstOrDefault(p => p.TimeOffPolicyId == request.TimeOffPolicyId) ?? PolicyForGroup(policies, groupId);
 				row.OutsideChain = TimeOffAuthority.DecideRights(actor, request, policy, groupId) == TimeOffDecideRights.OutsideChain;
+				row.CanOpenApproval = await CanOpenApprovalAsync(row.ApprovalRequestId);
 				model.Rows.Add(row);
 			}
 
@@ -894,9 +946,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var department = await DepartmentAsync();
 			var today = LocalToday(department);
+			var model = new TimeOffOffView { MaxRangeDays = TimeOffRules.MaxRangeDays };
+			// A date the pages cannot show (year 1 or 9999 from a hand-edited link) falls back to the default window, not an overflow.
+			if ((from.HasValue && !TimeOffRules.IsSupportedLocalDate(from.Value)) || (to.HasValue && !TimeOffRules.IsSupportedLocalDate(to.Value)))
+			{
+				from = null;
+				to = null;
+				model.Error = L("ErrorDates");
+			}
 			var start = (from ?? today).Date;
 			var end = (to ?? start.AddDays(DefaultOffDays - 1)).Date;
-			var model = new TimeOffOffView { MaxRangeDays = TimeOffRules.MaxRangeDays };
 
 			if (end < start)
 			{
@@ -1295,7 +1354,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return false;
 		}
 
-		/// <summary>Hours with up to two decimals, read invariant first and then in the UI culture (a "7,5" from a German form).</summary>
+		/// <summary>
+		/// Hours with up to two decimals, read invariant first and then in the UI culture (a "7,5" from a German form). Only a decimal point
+		/// is allowed, never a group separator: with <see cref="NumberStyles.Number"/> the invariant read took "7,5" as 75.
+		/// </summary>
 		private bool TryOptionalHours(string value, string labelKey, out decimal? result, out string error)
 		{
 			result = null;
@@ -1303,8 +1365,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var v = value?.Trim();
 			if (string.IsNullOrEmpty(v))
 				return true;
-			if ((decimal.TryParse(v, NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed) ||
-			     decimal.TryParse(v, NumberStyles.Number, CultureInfo.CurrentCulture, out parsed)) && parsed > 0 && parsed <= MaxHours)
+			if ((decimal.TryParse(v, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var parsed) ||
+			     decimal.TryParse(v, NumberStyles.AllowDecimalPoint, CultureInfo.CurrentCulture, out parsed)) && parsed > 0 && parsed <= MaxHours)
 			{
 				result = Math.Round(parsed, 2);
 				return true;
@@ -1388,7 +1450,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var saved = await _timeOff.SavePolicyAsync(policy, UserId, cancellationToken);
 			if (saved == null)
-				return View("Policies", await PoliciesViewAsync(policies, input, L("ErrorGeneric")));
+			{
+				// A new policy can lose its scope to another admin's save between the check above and the insert (one policy per scope):
+				// say so on a fresh list rather than "something went wrong".
+				var current = await _timeOff.GetPoliciesAsync(DepartmentId) ?? new List<TimeOffPolicy>();
+				var taken = existing == null && current.Any(p => p != null && p.DepartmentGroupId == scope);
+				return View("Policies", await PoliciesViewAsync(current, input, L(taken ? "ErrorPolicyScopeTaken" : "ErrorGeneric")));
+			}
 
 			Flash(L("PolicySaved"));
 			return RedirectToAction("Policies", new { id = saved.TimeOffPolicyId });

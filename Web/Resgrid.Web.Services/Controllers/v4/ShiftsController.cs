@@ -1668,6 +1668,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				case ShiftActionErrors.NotEligible: return "not_eligible";
 				case ShiftActionErrors.GroupFull: return "group_full";
 				case ShiftActionErrors.RoleRequired: return "role_required";
+				case ShiftActionErrors.TradeLeadTime: return "trade_lead_time";
+				case ShiftActionErrors.TradeLimitReached: return "trade_limit_reached";
+				case ShiftActionErrors.TradeHoursOwedLimit: return "trade_hours_owed_limit";
 				default: return "invalid_request";
 			}
 		}

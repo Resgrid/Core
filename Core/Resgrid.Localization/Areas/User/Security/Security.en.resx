@@ -2114,6 +2114,15 @@
   <data name="PermRecordsApproveTimeOffNote" xml:space="preserve">
     <value>Approve or deny any member's time off, even when the policy's approvers or the approval chain would decide it (each such decision is audited), record time off for a member and cancel approved time off before it starts. With the group lock, only for members of their own group. Policy approvers decide requests in their policy without it.</value>
   </data>
+  <data name="PermShiftTradesSectionHeader" xml:space="preserve">
+    <value>Shifts: trade ledger</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerLabel" xml:space="preserve">
+    <value>Manage trade ledger</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerNote" xml:space="preserve">
+    <value>See every member's trade balances and ledger history, record an adjustment with a reason and forgive hours owed on a member's behalf (both audited). With the group lock, only for trades involving a member of their own group. Members always see their own ledger and can forgive hours they are owed. The trade rules stay with department admins.</value>
+  </data>
   <data name="PermWorkforcePaySectionHeader" xml:space="preserve">
     <value>Workforce Pro: time and pay</value>
   </data>
@@ -2155,6 +2164,12 @@
   </data>
   <data name="AuditLogTypeWorkforcePayrollExported" xml:space="preserve">
     <value>Workforce Payroll Exported</value>
+  </data>
+  <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
+    <value>Shift Trade Ledger Adjusted</value>
+  </data>
+  <data name="AuditLogTypeShiftTradeRulesChanged" xml:space="preserve">
+    <value>Shift Trade Rules Changed</value>
   </data>
 </root>
 

@@ -237,6 +237,25 @@ namespace Resgrid.Tests.Academy
 		}
 
 		[Test]
+		public void A_response_that_is_not_a_site_manifest_is_refused_so_the_previous_video_list_is_kept()
+		{
+			const string site = "https://academy.resgrid.com/";
+
+			AcademyManifests.TryParsePublishedVideos("<html><body>Bad gateway</body></html>", site, out var videos).Should().BeFalse("an error page is not a manifest");
+			videos.Should().BeEmpty();
+			AcademyManifests.TryParsePublishedVideos("", site, out _).Should().BeFalse("an empty body is not a manifest");
+			AcademyManifests.TryParsePublishedVideos("[]", site, out _).Should().BeFalse("a JSON list is not a manifest");
+			AcademyManifests.TryParsePublishedVideos("{ \"error\": \"rate limited\" }", site, out _).Should().BeFalse("an object without manifest members is not a manifest");
+			AcademyManifests.TryParsePublishedVideos("{ \"format_version\": 3, \"media\": \"oops\" }", site, out _).Should().BeFalse("media must be a list");
+			AcademyManifests.TryParsePublishedVideos("{ \"format_version\": 3, \"media\": [ { \"path\": \"deep-dive", site, out _).Should().BeFalse("a truncated body is not a manifest");
+
+			AcademyManifests.TryParsePublishedVideos("{ \"format_version\": 1, \"lessons\": [] }", site, out videos).Should().BeTrue("a format 1 manifest lists no Release videos: its media is served by path");
+			videos.Should().BeEmpty();
+			AcademyManifests.TryParsePublishedVideos("{ \"format_version\": 3, \"media\": [] }", site, out videos).Should().BeTrue();
+			videos.Should().BeEmpty();
+		}
+
+		[Test]
 		public void The_academy_site_manifest_maps_media_paths_to_their_published_release_urls()
 		{
 			// The live site's shape (format 3): the Pages site holds no video files, each is a hash-named Release asset.
@@ -257,6 +276,8 @@ namespace Resgrid.Tests.Academy
 			videos["topics/00-start/walkthrough.mp4"].Should().Be("https://academy.resgrid.com/topics/00-start/walkthrough.mp4", "a relative URL is taken against the site");
 			AcademyManifests.ParsePublishedVideos("{ \"site\": \"x\" }", "https://academy.resgrid.com/").Should().BeEmpty();
 			AcademyManifests.ParsePublishedVideos("<html>not json</html>", "https://academy.resgrid.com/").Should().BeEmpty();
+			AcademyManifests.TryParsePublishedVideos(json, "https://academy.resgrid.com", out var parsed).Should().BeTrue();
+			parsed.Should().HaveCount(2);
 
 			var wizard = AcademyCourseManifest.Find("01-setup-wizard");
 			AcademyCourseManifest.VideoUrlFor("https://academy.resgrid.com/", wizard, videos).Should().Be(release);

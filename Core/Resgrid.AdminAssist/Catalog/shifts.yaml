@@ -809,6 +809,32 @@
       "DocsPath": "/web-app/shifts/#time-off"
     },
     {
+      "Id": "shift-trade-ledger",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-trade-ledger",
+      "PurposeKey": "FeaturePurpose.shift-trade-ledger",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-trade-ledger",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftTradeLedger",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#trade-ledger"
+    },
+    {
       "Id": "on-shift-hours-report",
       "AreaId": "shifts",
       "LabelKey": "Feature.on-shift-hours-report",
@@ -1237,6 +1263,17 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-12-06T00:00:00Z"
+    },
+    {
+      "Id": "shift-trade-ledger",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-trade-ledger",
+      "Body": "Trade ledger Every completed shift trade is recorded: who worked for whom, when and for how many hours, and what is still owed between each pair of members after pay-backs and forgiveness. The ledger is informational (FLSA 7(p)(3) does not require payback) and a trade never changes timecard hours; the department may set a repayment window and see overdue balances. Open Shifts, then Trade Ledger. Every member sees their own ledger and may forgive hours owed to them. Trade Rules (department admins) set when a trade needs an approver, how many open requests and owed hours a member may have, how far ahead a trade must be asked for and the repayment window. The Security page's Manage trade ledger permission lets chosen roles see every member's balances, record adjustments and forgive on a member's behalf.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-trade-ledger",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
     },
     {
       "Id": "on-shift-hours-report",

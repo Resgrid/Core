@@ -23,7 +23,8 @@ namespace Resgrid.Model.Services
 
 		Task<TimeOffType> GetTypeAsync(int departmentId, int timeOffTypeId);
 
-		/// <summary>Creates or updates a type (department admins; the caller checks). Audited.</summary>
+		/// <summary>Creates or updates a type (department admins; the caller checks). Audited. An update keeps the archived state
+		/// (<see cref="SetTypeArchivedAsync"/> archives and restores).</summary>
 		Task<TimeOffType> SaveTypeAsync(TimeOffType type, string userId, CancellationToken cancellationToken = default);
 
 		Task<bool> SetTypeArchivedAsync(int departmentId, int timeOffTypeId, bool archived, string userId, CancellationToken cancellationToken = default);
@@ -38,7 +39,10 @@ namespace Resgrid.Model.Services
 		/// <summary>The member's policy: their group's, else the department's, else <see cref="TimeOffPolicy.BuiltIn"/>.</summary>
 		Task<TimeOffPolicy> GetPolicyForMemberAsync(int departmentId, string userId);
 
-		/// <summary>Creates or updates a policy (department admins). Audited.</summary>
+		/// <summary>
+		/// Creates or updates a policy (department admins). Audited. One policy per scope (the department default, or a group): a new policy
+		/// for a scope another policy already holds returns null, and an update keeps the policy's scope (the posted group is ignored).
+		/// </summary>
 		Task<TimeOffPolicy> SavePolicyAsync(TimeOffPolicy policy, string userId, CancellationToken cancellationToken = default);
 
 		Task<bool> DeletePolicyAsync(int departmentId, int timeOffPolicyId, string userId, CancellationToken cancellationToken = default);
@@ -84,6 +88,12 @@ namespace Resgrid.Model.Services
 		/// <summary>The request as <paramref name="viewerUserId"/> may see it; null when they may not see it at all.</summary>
 		Task<TimeOffRequestView> GetRequestViewAsync(int departmentId, int timeOffRequestId, string viewerUserId);
 
+		/// <summary>
+		/// The member's own request as the request page shows it to them (the same redaction), whether or not time off is on for the department:
+		/// the GDPR export includes the requests the department still holds after time off was turned off. Null for anyone else's request.
+		/// </summary>
+		Task<TimeOffRequestView> GetMemberExportViewAsync(int departmentId, int timeOffRequestId, string userId);
+
 		/// <summary>The member's own requests overlapping [fromUtc, toUtc), newest first, with their types.</summary>
 		Task<List<TimeOffRequest>> GetMemberRequestsAsync(int departmentId, string userId, DateTime fromUtc, DateTime toUtc);
 
@@ -123,8 +133,8 @@ namespace Resgrid.Model.Services
 
 		/// <summary>
 		/// Worker pass (StaffingScheduleTask): writes the type's leave staffing when time off starts, the return staffing when it ends (only
-		/// when the member still has the staffing the leave set), and escalates requests past the policy's hours to the backup approvers.
-		/// Returns the rows acted on.
+		/// when the member still has the staffing the leave set), escalates requests past the policy's hours to the backup approvers, and applies
+		/// again a chain decision whose callback could not apply it (a full day, a missing document, a failed write). Returns the rows acted on.
 		/// </summary>
 		Task<int> SweepAsync(DateTime nowUtc, CancellationToken cancellationToken = default);
 	}

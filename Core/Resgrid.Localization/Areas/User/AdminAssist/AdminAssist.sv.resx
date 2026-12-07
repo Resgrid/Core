@@ -10986,6 +10986,18 @@
     <value>Öppna Skift och sedan Ledighet. Inställningar listar ledighetstyperna (Semester, Sjuk och Personlig till att börja med): ange vilka som kräver godkännande, framförhållning, ett skäl eller ett dokument, och vilka som pausar utbildning. Policyer anger vem som godkänner, eskalering till reservgodkännare, hur många som får vara lediga per dag eller skiftdag, spärrdatum och hur länge medlemmar kan avbryta. Behörigheten Godkänna ledighet på sidan Säkerhet låter valda roller besluta utanför policyn.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Feature.shift-trade-ledger" xml:space="preserve">
+    <value>Bytesreskontra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
+    <value>Varje genomfört passbyte registreras: vem som arbetade för vem, när och hur många timmar, och vad som fortfarande är skyldigt mellan varje par medlemmar efter återbetalningar och efterskänkningar. Reskontran är informativ (FLSA 7(p)(3) kräver ingen återbetalning) och ett byte ändrar aldrig timmarna på tidrapporten; avdelningen kan sätta en återbetalningsfrist och se förfallna saldon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
+    <value>Öppna Pass och sedan Bytesreskontra. Varje medlem ser sin egen reskontra och kan efterskänka timmar de har att fordra. Bytesreglerna (avdelningsadministratörer) anger när ett byte kräver en godkännare, hur många öppna förfrågningar och skyldiga timmar en medlem får ha, hur långt i förväg ett byte måste begäras och återbetalningsfristen. Behörigheten ”Hantera passbytesreskontra” på sidan Säkerhet låter valda roller se alla medlemmars saldon, registrera justeringar och efterskänka för en medlems räkning.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Permission.ManagePaySetup" xml:space="preserve">
     <value>Hantera löneinställningar</value>
     <comment>machine-translated</comment>
@@ -11008,6 +11020,14 @@
   </data>
   <data name="PermissionHelp.ExportPayroll" xml:space="preserve">
     <value>Vem som får låsa en löneperiods godkända tidrapporter, öppna en låst tidrapport som inte exporterats och skapa och ladda ned exportbatcher för lön. Utan inställning endast avdelningsadministratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageShiftTradeLedger" xml:space="preserve">
+    <value>Hantera passbytesreskontra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageShiftTradeLedger" xml:space="preserve">
+    <value>Vem som kan se alla medlemmars saldon för passbyten, registrera och återföra justeringar samt efterskänka skyldiga timmar för en medlems räkning. Medlemmar ser alltid sin egen reskontra. Utan inställning avdelnings- och gruppadministratörer (endast egen grupp).</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.workforce-time-pay" xml:space="preserve">

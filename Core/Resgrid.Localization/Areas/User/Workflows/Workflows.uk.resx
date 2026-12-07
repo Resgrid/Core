@@ -1870,4 +1870,8 @@
     <value>Зарплату експортовано</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>Прострочене повернення обміну зміною</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

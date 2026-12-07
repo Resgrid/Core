@@ -9,6 +9,8 @@
 @{
     ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
     var item = Model.Item;
+    var presetKnown = !string.IsNullOrWhiteSpace(item.PresetKey) && PayrollExportPresets.All.Contains(item.PresetKey);
+    var presetSource = PayrollExportPresets.SourceUrl(item.PresetKey);
 }
 
 @await Html.PartialAsync("_Shell")
@@ -18,6 +20,14 @@
         <form asp-action="SaveExportProfile" method="post" id="export-profile-form">
             @Html.AntiForgeryToken()
             <input type="hidden" name="Id" value="@item.Id" /><input type="hidden" name="Revision" value="@item.Revision" /><input type="hidden" name="PresetKey" value="@item.PresetKey" />
+            @if (presetKnown)
+            {
+                <p class="text-muted small" id="ep-preset">
+                    @L["ExportFormat"]: @L["ExportPreset_" + item.PresetKey.Replace('-', '_')]
+                    @if (presetSource != null) { <span>· <a href="@presetSource" target="_blank" rel="noopener noreferrer">@L["ExportPresetSource"]</a></span> }
+                </p>
+                @if (presetSource != null) { <div class="alert alert-info small" role="note" id="ep-preset-verify">@L["ExportPresetVerify"]</div> }
+            }
             <div class="row">
                 <div class="col-sm-4 form-group"><label for="ep-name">@L["Name"]</label><input type="text" class="form-control" id="ep-name" name="Name" maxlength="100" value="@item.Name" required /></div>
                 <div class="col-sm-2 form-group">
@@ -48,7 +58,8 @@
                 <div class="col-sm-7 form-group">
                     <label for="ep-columns">@L["Columns"]</label>
                     <textarea class="form-control" id="ep-columns" name="columnsJson" rows="14" spellcheck="false" style="font-family: monospace;">@Model.Json</textarea>
-                    <p class="help-block small">@L["ColumnsHelp"] <code>employeeId, firstName, lastName, fullName, email, periodStart, periodEnd, workDate, payCode, payCodeName, hours, units, rate, amount, costCenter, group, timecardId, constant</code></p>
+                    <p class="help-block small">@L["ColumnsHelp"] <code>employeeId, firstName, lastName, fullName, email, periodStart, periodEnd, workDate, payCode, payCodeName, hours, units, rate, amount, costCenter, group, timecardId, constant, fileLine</code></p>
+                    <p class="help-block small">@L["ColumnOptionsHelp"] <code>PayCodes, ExceptPayCodes, DateFormat, Decimals, DecimalSeparator, Quote, Sort</code></p>
                 </div>
                 <div class="col-sm-5 form-group">
                     <label for="ep-map">@L["PayCodeMap"]</label>

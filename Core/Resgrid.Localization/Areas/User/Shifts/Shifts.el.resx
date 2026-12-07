@@ -1149,6 +1149,15 @@
   <data name="ShiftErrorRoleRequired" xml:space="preserve">
     <value>Χρειάζεστε έναν από τους ρόλους που ζητά αυτή η ομάδα για να εγγραφείτε.</value>
   </data>
+  <data name="ShiftErrorTradeLeadTime" xml:space="preserve">
+    <value>Αυτή η βάρδια ξεκινά πολύ σύντομα για ανταλλαγή σύμφωνα με τους κανόνες του τμήματός σας.</value>
+  </data>
+  <data name="ShiftErrorTradeLimitReached" xml:space="preserve">
+    <value>Έχετε ήδη όσα ανοιχτά αιτήματα ανταλλαγής επιτρέπει το τμήμα σας.</value>
+  </data>
+  <data name="ShiftErrorTradeHoursOwedLimit" xml:space="preserve">
+    <value>Οφείλετε περισσότερες ώρες ανταλλαγής από όσες επιτρέπει το τμήμα σας· επιστρέψτε μερικές πριν ζητήσετε νέα ανταλλαγή.</value>
+  </data>
   <data name="ShiftDaysLoading" xml:space="preserve">
     <value>Φόρτωση των ημερών της βάρδιας...</value>
     <comment>machine-translated</comment>
@@ -1167,6 +1176,10 @@
   </data>
   <data name="ShiftDaysStartedKept" xml:space="preserve">
     <value>Διατηρήθηκαν {0} ημέρα(ες) που είχαν ήδη ξεκινήσει. Οι ημέρες που έχουν ξεκινήσει δεν μπορούν να αφαιρεθούν εδώ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysChangedSinceLoaded" xml:space="preserve">
+    <value>Οι ημέρες αυτής της βάρδιας άλλαξαν από κάποιον άλλο αφού ανοίξατε αυτή τη σελίδα, οπότε δεν αποθηκεύτηκε τίποτα. Ελέγξτε τις ημέρες και αποθηκεύστε ξανά.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="OnLeaveBadge" xml:space="preserve">

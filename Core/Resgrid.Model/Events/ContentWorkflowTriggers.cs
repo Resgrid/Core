@@ -645,6 +645,23 @@ namespace Resgrid.Model.Events
 					V("ExportBatchId", "string", "Payroll export batch ID (payroll export only)", ""),
 					V("TimecardCount", "int", "Cards in the export batch (payroll export only)", 0),
 					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			// Shifts SM4 trade ledger (F7): ids, hours and dates; never the trade note (shifts plan §12.2, D38).
+			new ContentWorkflowFamily("trade_ledger_event", typeof(ShiftTradeLedgerWorkflowEvent), "OwedByUserId",
+				"Overdue",
+				Map((WorkflowTriggerEventType.TradeLedgerOverdue, "Overdue")),
+				new[]
+				{
+					V("ShiftSignupTradeId", "int", "Trade ID (0 for an adjustment)", 512),
+					V("LedgerEntryId", "int", "Trade ledger entry ID of the hours owed", 77),
+					V("OwedByUserId", "string", "The member who owes the hours", Member),
+					V("OwedToUserId", "string", "The member the hours are owed to", Officer),
+					V("HoursOwed", "decimal", "Hours still owed", 24.0m),
+					V("DaysOverdue", "int", "Days past the due date", 3),
+					V("WorkDate", "datetime", "The date the shift was worked (department local)", SampleDay),
+					V("DueOn", "datetime", "The date the hours were due back by (department local)", SampleDay.AddDays(30)),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
 				})
 		};
 

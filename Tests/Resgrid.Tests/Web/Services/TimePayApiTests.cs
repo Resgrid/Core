@@ -31,8 +31,9 @@ namespace Resgrid.Tests.Web.Services
 	/// Workforce Pro SM7 time and pay on v4 (shifts plan §4.7-§4.17): real MVC routing, binding and the controller's exception filter around a
 	/// mocked <see cref="IWorkforcePayService"/> (which owns every gate). Sign-off commands reach the service with the card and its revision (a
 	/// missing revision is 400 before the service) and the caller's protected-data grant header; a refusal is its status with the service's code
-	/// (and validation codes); the member's own punch is an Api punch at the server's clock while a correction is a Supervisor punch at the
-	/// given time; an export batch downloads as its file with its checksum.
+	/// (and validation codes); the member's own punch is an Api punch (or a Mobile punch from the Resgrid apps) at the server's clock while a
+	/// correction is a Supervisor punch at the given time; excluding a line, the comp election and a finding override reach the service with
+	/// their card; an export batch downloads as its file with its checksum.
 	/// </summary>
 	[TestFixture, NonParallelizable]
 	public sealed class TimePayApiTests
@@ -61,7 +62,7 @@ namespace Resgrid.Tests.Web.Services
 
 			await WithServer(async client =>
 			{
-				var request = new HttpRequestMessage(HttpMethod.Post, Route + "SubmitTimecard") { Content = Json(new { TimecardId = CardId, Revision = 3 }) };
+				using var request = new HttpRequestMessage(HttpMethod.Post, Route + "SubmitTimecard") { Content = Json(new { TimecardId = CardId, Revision = 3 }) };
 				request.Headers.Add(DataProtectionController.GrantHeader, "grant-token");
 				var response = await client.SendAsync(request);
 				await Success(response);
@@ -157,6 +158,149 @@ namespace Resgrid.Tests.Web.Services
 			inputs[1].Source.Should().Be((int)TimePunchSources.Supervisor);
 			inputs[1].PunchedOnLocal.Should().Be(new DateTime(2026, 12, 2, 7, 30, 0));
 			inputs[1].Reason.Should().Be("Forgot to clock out");
+		}
+
+		[TestCase((int)TimePunchSources.Mobile, (int)TimePunchSources.Mobile)]
+		[TestCase((int)TimePunchSources.Api, (int)TimePunchSources.Api)]
+		[TestCase((int)TimePunchSources.Web, (int)TimePunchSources.Api)]
+		[TestCase((int)TimePunchSources.Kiosk, (int)TimePunchSources.Api)]
+		[TestCase((int)TimePunchSources.Supervisor, (int)TimePunchSources.Api)]
+		[TestCase(99, (int)TimePunchSources.Api)]
+		public async Task The_members_own_punch_may_say_mobile_and_any_other_source_is_an_api_punch(int requested, int recorded)
+		{
+			var inputs = new List<WorkforcePunchInput>();
+			_pay.Setup(s => s.PunchAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<WorkforcePunchInput>())).Callback<WorkforcePayActor, WorkforcePunchInput>((_, input) => inputs.Add(input))
+				.ReturnsAsync(new WorkforcePunchStatus { Enabled = true, ClockedIn = true });
+
+			await WithServer(async client => await Success(await client.PostAsync(Route + "Punch", Json(new { Kind = (int)TimePunchKinds.In, Source = requested }))));
+
+			inputs.Should().ContainSingle(i => i.Source == recorded && i.UserId == null && i.PunchedOnLocal == null);
+		}
+
+		[Test]
+		public async Task A_correction_stays_a_supervisor_punch_whatever_source_it_names()
+		{
+			var inputs = new List<WorkforcePunchInput>();
+			_pay.Setup(s => s.PunchAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<WorkforcePunchInput>())).Callback<WorkforcePayActor, WorkforcePunchInput>((_, input) => inputs.Add(input))
+				.ReturnsAsync(new WorkforcePunchStatus { Enabled = true });
+
+			await WithServer(async client => await Success(await client.PostAsync(Route + "Punch", Json(new
+			{
+				UserId = "member-2", Kind = (int)TimePunchKinds.In, PunchedOnLocal = "2026-12-02T06:58:00", Source = (int)TimePunchSources.Mobile, Reason = "Missed punch"
+			}))));
+
+			inputs.Should().ContainSingle(i => i.Source == (int)TimePunchSources.Supervisor && i.UserId == "member-2");
+		}
+
+		[Test]
+		public async Task Excluding_a_line_the_comp_election_and_a_finding_override_reach_the_service_with_their_card()
+		{
+			_pay.Setup(s => s.ExcludeEntryAsync(It.IsAny<WorkforcePayActor>(), CardId, "entry-1", true, "Entered twice")).ReturnsAsync(Card((int)TimecardStates.Open, 5));
+			_pay.Setup(s => s.ExcludeEntryAsync(It.IsAny<WorkforcePayActor>(), CardId, "entry-1", false, null)).ReturnsAsync(Card((int)TimecardStates.Open, 6));
+			_pay.Setup(s => s.SetCompElectionAsync(It.IsAny<WorkforcePayActor>(), CardId, 6.5m)).ReturnsAsync(Card((int)TimecardStates.Open, 7));
+			_pay.Setup(s => s.OverrideFindingAsync(It.IsAny<WorkforcePayActor>(), CardId, "102:20261204", "Mutual aid recall")).ReturnsAsync(Card((int)TimecardStates.Submitted, 8));
+
+			await WithServer(async client =>
+			{
+				var excluded = await client.PostAsync(Route + "ExcludeEntry", Json(new { TimecardId = CardId, EntryId = "entry-1", Excluded = true, Reason = "Entered twice" }));
+				await Success(excluded);
+				Prop(await Body(excluded), "Data")["Timecard"]["Revision"].Value<int>().Should().Be(5);
+				await Success(await client.PostAsync(Route + "ExcludeEntry", Json(new { TimecardId = CardId, EntryId = "entry-1", Excluded = false })));
+				await Success(await client.PostAsync(Route + "SetCompElection", Json(new { TimecardId = CardId, Hours = 6.5m })));
+				var overridden = await client.PostAsync(Route + "OverrideFinding", Json(new { TimecardId = CardId, FindingKey = "102:20261204", Reason = "Mutual aid recall" }));
+				await Success(overridden);
+				Prop(await Body(overridden), "Data")["Timecard"]["State"].Value<int>().Should().Be((int)TimecardStates.Submitted);
+			});
+
+			_pay.Verify(s => s.ExcludeEntryAsync(It.IsAny<WorkforcePayActor>(), CardId, "entry-1", true, "Entered twice"), Times.Once);
+			_pay.Verify(s => s.ExcludeEntryAsync(It.IsAny<WorkforcePayActor>(), CardId, "entry-1", false, null), Times.Once);
+			_pay.Verify(s => s.SetCompElectionAsync(It.IsAny<WorkforcePayActor>(), CardId, 6.5m), Times.Once);
+			_pay.Verify(s => s.OverrideFindingAsync(It.IsAny<WorkforcePayActor>(), CardId, "102:20261204", "Mutual aid recall"), Times.Once);
+		}
+
+		[TestCase("ExcludeEntry", "{\"TimecardId\":\"" + CardId + "\"}")]
+		[TestCase("ExcludeEntry", "{\"EntryId\":\"entry-1\",\"Excluded\":true,\"Reason\":\"Twice\"}")]
+		[TestCase("SetCompElection", "{\"TimecardId\":\"" + CardId + "\"}")]
+		[TestCase("SetCompElection", "{\"Hours\":4}")]
+		[TestCase("OverrideFinding", "{\"TimecardId\":\"" + CardId + "\",\"Reason\":\"Recall\"}")]
+		[TestCase("OverrideFinding", "{\"FindingKey\":\"102:20261204\",\"Reason\":\"Recall\"}")]
+		public async Task A_card_command_without_its_card_line_hours_or_finding_is_invalid_before_the_service(string action, string body)
+		{
+			await WithServer(async client =>
+			{
+				var response = await client.PostAsync(Route + action, new StringContent(body, Encoding.UTF8, "application/json"));
+
+				((int)response.StatusCode).Should().Be(400);
+				Prop(await Body(response), "code").Value<string>().Should().Be("InvalidInput");
+			});
+
+			_pay.Verify(s => s.ExcludeEntryAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()), Times.Never);
+			_pay.Verify(s => s.SetCompElectionAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<string>(), It.IsAny<decimal>()), Times.Never);
+			_pay.Verify(s => s.OverrideFindingAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+		}
+
+		[TestCase(409, "CompTimeUnavailable")]
+		[TestCase(403, "PermissionRequired")]
+		public async Task A_refused_comp_election_is_its_status_with_the_code(int status, string code)
+		{
+			_pay.Setup(s => s.SetCompElectionAsync(It.IsAny<WorkforcePayActor>(), CardId, 2m)).ThrowsAsync(new WorkforcePayException(status, code));
+
+			await WithServer(async client =>
+			{
+				var response = await client.PostAsync(Route + "SetCompElection", Json(new { TimecardId = CardId, Hours = 2m }));
+
+				((int)response.StatusCode).Should().Be(status);
+				Prop(await Body(response), "code").Value<string>().Should().Be(code);
+			});
+		}
+
+		[Test]
+		public async Task A_correction_without_its_time_is_invalid_before_the_service_and_a_void_needs_none()
+		{
+			_pay.Setup(s => s.PunchAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<WorkforcePunchInput>())).ReturnsAsync(new WorkforcePunchStatus { Enabled = true });
+
+			await WithServer(async client =>
+			{
+				var missing = await client.PostAsync(Route + "Punch", Json(new { UserId = "member-2", Kind = (int)TimePunchKinds.Out, ReplacesPunchId = "punch-1", Reason = "Wrong time" }));
+				((int)missing.StatusCode).Should().Be(400);
+				Prop(await Body(missing), "code").Value<string>().Should().Be("InvalidInput");
+				_pay.Verify(s => s.PunchAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<WorkforcePunchInput>()), Times.Never);
+
+				await Success(await client.PostAsync(Route + "Punch", Json(new { UserId = "member-2", Kind = (int)TimePunchKinds.Out, ReplacesPunchId = "punch-1", Void = true, Reason = "Duplicate" })));
+			});
+
+			_pay.Verify(s => s.PunchAsync(It.IsAny<WorkforcePayActor>(), It.Is<WorkforcePunchInput>(i => i.Void && i.PunchedOnLocal == null)), Times.Once);
+		}
+
+		[TestCase("GenerateTimecards")]
+		[TestCase("LockPeriod")]
+		[TestCase("CreateExportBatch")]
+		public async Task A_period_command_without_its_date_is_invalid_before_the_service(string action)
+		{
+			await WithServer(async client =>
+			{
+				var response = await client.PostAsync(Route + action, Json(new { ProfileId = "profile-1", PayCalendarId = "calendar-1" }));
+
+				((int)response.StatusCode).Should().Be(400);
+				Prop(await Body(response), "code").Value<string>().Should().Be("InvalidInput");
+			});
+
+			_pay.Verify(s => s.GenerateTimecardsAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
+			_pay.Verify(s => s.LockPeriodAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
+			_pay.Verify(s => s.CreateExportBatchAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
+		}
+
+		[Test]
+		public async Task A_period_command_reaches_the_service_with_its_date()
+		{
+			_pay.Setup(s => s.LockPeriodAsync(It.IsAny<WorkforcePayActor>(), "calendar-1", new DateTime(2026, 12, 1))).ReturnsAsync(4);
+
+			await WithServer(async client =>
+			{
+				var response = await client.PostAsync(Route + "LockPeriod", Json(new { PayCalendarId = "calendar-1", PeriodDate = "2026-12-01" }));
+				await Success(response);
+				Prop(await Body(response), "Data").Value<int>().Should().Be(4);
+			});
 		}
 
 		[Test]

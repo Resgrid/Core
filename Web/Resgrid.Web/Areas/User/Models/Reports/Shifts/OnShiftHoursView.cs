@@ -93,6 +93,9 @@ namespace Resgrid.Web.Areas.User.Models.Reports.Shifts
 
 		/// <summary>The group slot, or for a static shift the unit, the person filled.</summary>
 		public string Assignment { get; set; }
+
+		/// <summary>The member the person worked this slot for in a trade (SM4 trade ledger), or null.</summary>
+		public string TradedFromName { get; set; }
 	}
 
 	public class OnShiftHoursOccurrenceRow

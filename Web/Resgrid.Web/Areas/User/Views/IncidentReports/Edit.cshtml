@@ -16,6 +16,7 @@
 	{
 		BannerTitle = localizer["ProtectedIncidentBanner"],
 		GrantExpiresOnUtc = Model.ProtectedGrantExpiresOnUtc,
+		ServerRevealed = holdsGrant,
 		BindForms = new List<string> { "#incident-edit-form" }
 	};
 	// Never render fewer rows than the report already holds: SaveDraft replaces each collection with what the
@@ -670,9 +671,22 @@
                 };
             </script>
         }
+        @if (holdsGrant)
+        {
+            @* EditRevealed (or a save that came back with errors) rendered the sealed columns in plain text. When the grant expires or is
+               concealed the form leaves the DOM first (detached, so a "leave page?" prompt cannot hold the values on screen) and the page is
+               replaced by the withheld GET. The expiry warning before the window closes is the chance to re-verify and keep typing. *@
+            <script type="text/javascript">
+                window.resgridAdpPageConcealed = function () {
+                    var form = document.getElementById('incident-edit-form');
+                    if (form) form.remove();
+                    window.location.replace(@Html.ScriptJson(Url.Action("Edit", "IncidentReports", new { area = "User", id = Model.ReportId })));
+                };
+            </script>
+        }
         @* Always under enforcement: the edit form is bound, so a save without a live grant runs the step-up in
            place and continues with the same submit, and the expiry warning offers a renewal before the window
-           closes. Nothing typed is lost either way. *@
+           closes. *@
         <partial name="_AdpRevealScripts" model="adpReveal" />
     }
 }

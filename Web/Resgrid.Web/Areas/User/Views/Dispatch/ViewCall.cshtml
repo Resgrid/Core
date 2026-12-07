@@ -1326,6 +1326,18 @@
                         $('#tab-8 form').each(function () { resgridAdpReveal.bindForm(this); });
                     });
                 };
+                // When the grant expires (or is concealed) the revealed tab leaves the DOM with the call fields, and the same action without
+                // the grant header puts back the withheld tab (REDACTED answers and reasons, unbound forms) as the page load had it.
+                window.resgridAdpPageConcealed = function () {
+                    $('#tab-8').empty();
+                    $.ajax({
+                        url: '@Url.Action("CallProtocolsRevealed", "Dispatch", new { area = "User" })',
+                        method: 'POST',
+                        data: { callId: @Model.Call.CallId, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val() }
+                    }).done(function (html) {
+                        $('#tab-8').html(html);
+                    });
+                };
             </script>
         }
         <partial name="_AdpRevealScripts" model="adpReveal" />

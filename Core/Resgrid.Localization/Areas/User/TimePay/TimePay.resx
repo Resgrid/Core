@@ -292,6 +292,9 @@
   <data name="Color" xml:space="preserve">
     <value>Color</value>
   </data>
+  <data name="ColumnOptionsHelp" xml:space="preserve">
+    <value>Optional per column: PayCodes or ExceptPayCodes (lists of payroll codes: the column is filled only for those codes, or for all others; with one row per member it totals them), DateFormat, Decimals, DecimalSeparator ("," for a decimal comma), Quote (always in quotes) and Sort (file order). A fileLine entry writes its Constant as a line of its own above the header.</value>
+  </data>
   <data name="Columns" xml:space="preserve">
     <value>Columns (JSON)</value>
   </data>
@@ -586,6 +589,9 @@
   <data name="ErrorTimeOffUnavailable" xml:space="preserve">
     <value>Time off could not be read; try again shortly.</value>
   </data>
+  <data name="ErrorTimecardChanged" xml:space="preserve">
+    <value>This timecard was updated with new time clock, roster or time off data. Review it, then try again.</value>
+  </data>
   <data name="ErrorTimecardExported" xml:space="preserve">
     <value>The timecard was exported; correct it with an adjustment line on the next timecard.</value>
   </data>
@@ -661,17 +667,62 @@
   <data name="ExportNotConfigured" xml:space="preserve">
     <value>Set up a pay calendar and an export profile first.</value>
   </data>
+  <data name="ExportPresetSource" xml:space="preserve">
+    <value>Provider's published import format</value>
+  </data>
+  <data name="ExportPresetVerify" xml:space="preserve">
+    <value>This layout follows the import format the provider publishes. Providers change their formats and accounts have their own settings: replace every SET-ME value, map your pay codes to the provider's earning codes, and check a test import with your provider before you rely on it. Resgrid exports the hours; your department and your payroll provider run payroll.</value>
+  </data>
+  <data name="ExportPreset_adp_run_time_sheet" xml:space="preserve">
+    <value>ADP RUN Time Sheet import layout (verify against your provider)</value>
+  </data>
+  <data name="ExportPreset_adp_wfn_paydata" xml:space="preserve">
+    <value>ADP Workforce Now Paydata (EPI) import layout (verify against your provider)</value>
+  </data>
+  <data name="ExportPreset_brightpay_uk_hourly" xml:space="preserve">
+    <value>BrightPay (UK) Hourly Payments import layout (verify against your provider)</value>
+  </data>
   <data name="ExportPreset_csv_per_day" xml:space="preserve">
     <value>CSV, one row per member, day and pay code</value>
   </data>
   <data name="ExportPreset_csv_per_period" xml:space="preserve">
     <value>CSV, one row per member and pay code</value>
   </data>
+  <data name="ExportPreset_datev_lodas" xml:space="preserve">
+    <value>DATEV LODAS Bewegungsdaten import layout (verify against your provider)</value>
+  </data>
+  <data name="ExportPreset_earnings_per_period_csv" xml:space="preserve">
+    <value>CSV, one row per member and earning code, with rate and amount</value>
+  </data>
   <data name="ExportPreset_fixed_width_per_period" xml:space="preserve">
     <value>Fixed width, one row per member and pay code</value>
   </data>
+  <data name="ExportPreset_hours_by_code_per_member_csv" xml:space="preserve">
+    <value>CSV, one row per member, regular, overtime, double time and other hours in their own columns</value>
+  </data>
+  <data name="ExportPreset_iris_clockin_csv" xml:space="preserve">
+    <value>IRIS Payroll CLOCKIN file (CSV) import layout (verify against your provider)</value>
+  </data>
   <data name="ExportPreset_json_per_line" xml:space="preserve">
     <value>JSON, every pay line</value>
+  </data>
+  <data name="ExportPreset_lexware_lohn_gehalt" xml:space="preserve">
+    <value>Lexware lohn+gehalt Lohndaten import layout (verify against your provider)</value>
+  </data>
+  <data name="ExportPreset_loket_variabele_gegevens" xml:space="preserve">
+    <value>Loket.nl Variabele gegevens import layout (verify against your provider)</value>
+  </data>
+  <data name="ExportPreset_paychex_flex_spi" xml:space="preserve">
+    <value>Paychex Flex SPI import layout (verify against your provider)</value>
+  </data>
+  <data name="ExportPreset_semicolon_per_period" xml:space="preserve">
+    <value>Semicolon separated with decimal comma, one row per member and pay code</value>
+  </data>
+  <data name="ExportPreset_staffology_payments" xml:space="preserve">
+    <value>Staffology Payroll import layout (verify against your provider)</value>
+  </data>
+  <data name="ExportPreset_timesheet_per_day_tsv" xml:space="preserve">
+    <value>Tab separated timesheet, one row per member, day and earning code</value>
   </data>
   <data name="ExportProfile" xml:space="preserve">
     <value>Export profile</value>
@@ -691,6 +742,9 @@
   <data name="FindingOverridden" xml:space="preserve">
     <value>Finding overridden.</value>
   </data>
+  <data name="Finding_amount_unreadable" xml:space="preserve">
+    <value>A protected amount on this line could not be read</value>
+  </data>
   <data name="Finding_comp_cap" xml:space="preserve">
     <value>Comp bank limit reached; the rest is paid as overtime</value>
   </data>
@@ -705,6 +759,9 @@
   </data>
   <data name="Finding_sleep_excluded" xml:space="preserve">
     <value>Sleep time excluded from hours worked</value>
+  </data>
+  <data name="Finding_trade_excluded" xml:space="preserve">
+    <value>Traded shift excluded from hours worked (the scheduled member is credited)</value>
   </data>
   <data name="Finding_unknown_pay_code" xml:space="preserve">
     <value>Line with an unknown pay code</value>
@@ -735,6 +792,12 @@
   </data>
   <data name="FormatJson" xml:space="preserve">
     <value>JSON document</value>
+  </data>
+  <data name="FormatPipe" xml:space="preserve">
+    <value>Pipe separated (|)</value>
+  </data>
+  <data name="FormatSemicolon" xml:space="preserve">
+    <value>Semicolon separated</value>
   </data>
   <data name="FormatTsv" xml:space="preserve">
     <value>Tab separated</value>
@@ -795,6 +858,9 @@
   </data>
   <data name="GroupingPerLine" xml:space="preserve">
     <value>One row per pay line</value>
+  </data>
+  <data name="GroupingPerMember" xml:space="preserve">
+    <value>One row per member and period (pay codes in columns)</value>
   </data>
   <data name="GroupingPerPeriod" xml:space="preserve">
     <value>One row per period and pay code</value>
@@ -1228,6 +1294,9 @@
   <data name="ReportFrom" xml:space="preserve">
     <value>From {0} timecards.</value>
   </data>
+  <data name="ReportMixedCurrencies" xml:space="preserve">
+    <value>The selected timecards were priced in more than one currency, so pay amounts are not shown. Hours are still reported.</value>
+  </data>
   <data name="Restore" xml:space="preserve">
     <value>Put back</value>
   </data>
@@ -1314,6 +1383,9 @@
   </data>
   <data name="RuleKindSleepExclusion" xml:space="preserve">
     <value>Sleep time exclusion</value>
+  </data>
+  <data name="RuleKindTradedTime" xml:space="preserve">
+    <value>Traded time</value>
   </data>
   <data name="RuleKindWorkPeriodOvertime" xml:space="preserve">
     <value>Overtime over the work period</value>
@@ -1426,6 +1498,12 @@
   <data name="SourceTimeOff" xml:space="preserve">
     <value>Time off</value>
   </data>
+  <data name="SourceTradeCredit" xml:space="preserve">
+    <value>Trade credit (scheduled member)</value>
+  </data>
+  <data name="SourceTradeWorked" xml:space="preserve">
+    <value>Trade worked (for another member)</value>
+  </data>
   <data name="SourceTraining" xml:space="preserve">
     <value>Training</value>
   </data>
@@ -1536,6 +1614,9 @@
   </data>
   <data name="Warning_employee_ids_withheld" xml:space="preserve">
     <value>Payroll employee ids could not be read; check the protected data settings.</value>
+  </data>
+  <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
+    <value>Some pay codes have no hours column in this layout, so their hours are not in the file. Add the codes to a column's PayCodes or map them to a code a column takes.</value>
   </data>
   <data name="When" xml:space="preserve">
     <value>When</value>

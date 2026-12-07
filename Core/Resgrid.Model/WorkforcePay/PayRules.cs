@@ -28,7 +28,7 @@ namespace Resgrid.Model.WorkforcePay
 		public int? Weeks { get; set; }
 		/// <summary>Rounding increment; MaxContinuousHours gap tolerance.</summary>
 		public int? Minutes { get; set; }
-		/// <summary>Rounding: "nearest", "up" or "down".</summary>
+		/// <summary>Rounding: "nearest", "up" or "down". Traded time: "scheduled" or "worker" (<see cref="TradedTimeModes"/>).</summary>
 		public string Mode { get; set; }
 		/// <summary>Comp time: hours credited per overtime hour (1.5 under FLSA 7(o)).</summary>
 		public decimal? Multiplier { get; set; }
@@ -59,6 +59,24 @@ namespace Resgrid.Model.WorkforcePay
 			catch (JsonException) { return new List<PayRuleDefinition>(); }
 		}
 
+		/// <summary>
+		/// The write path's parse: false for malformed JSON or a list with a null element, so a bad edit never saves as an empty rule set.
+		/// Blank input and an explicit <c>[]</c> are a valid empty list.
+		/// </summary>
+		public static bool TryParseStrict(string json, out List<PayRuleDefinition> rules)
+		{
+			rules = new List<PayRuleDefinition>();
+			if (string.IsNullOrWhiteSpace(json)) return true;
+			try
+			{
+				var parsed = JsonConvert.DeserializeObject<List<PayRuleDefinition>>(json, Settings);
+				if (parsed == null || parsed.Any(r => r == null)) return false;
+				rules = parsed;
+				return true;
+			}
+			catch (JsonException) { return false; }
+		}
+
 		public static string Write(IEnumerable<PayRuleDefinition> rules) => JsonConvert.SerializeObject((rules ?? Enumerable.Empty<PayRuleDefinition>()).ToList(), Settings);
 
 		/// <summary>The validation errors of a rule list (codes; empty when valid).</summary>
@@ -67,6 +85,7 @@ namespace Resgrid.Model.WorkforcePay
 			var errors = new List<string>();
 			foreach (var rule in rules ?? Enumerable.Empty<PayRuleDefinition>())
 			{
+				if (rule == null) { errors.Add("rule_invalid"); continue; }
 				if (!Enum.IsDefined(typeof(PayRuleKinds), rule.Kind)) { errors.Add("rule_kind_invalid"); continue; }
 				if (!Enum.IsDefined(typeof(PayRuleSeverities), rule.Severity)) errors.Add("rule_severity_invalid");
 				var kind = (PayRuleKinds)rule.Kind;
@@ -104,10 +123,41 @@ namespace Resgrid.Model.WorkforcePay
 					case PayRuleKinds.HolidayPremium:
 						if (string.IsNullOrWhiteSpace(rule.PayCodeId)) errors.Add("rule_paycode_required");
 						break;
+					case PayRuleKinds.TradedTime:
+						if (!TradedTimeModes.IsValid(rule.Mode)) errors.Add("rule_mode_invalid");
+						break;
 				}
 			}
 			return errors.Distinct().ToList();
 		}
+	}
+
+	/// <summary>
+	/// How shift-trade time is paid (<see cref="PayRuleKinds.TradedTime"/>, SM4 trade ledger and SM7). "scheduled" is the default (no rule, a
+	/// disabled rule or no mode): the member scheduled for a traded shift is paid as if they worked it (a TradeCredit line) and the substitute's
+	/// hours (a TradeWorked line) are left out of hours worked and overtime, as 29 CFR 553.31 describes for public agency employees under FLSA
+	/// 7(p)(3). "worker" pays the member who worked it and credits nobody. A preset, not a legal determination: the department confirms which
+	/// applies to it.
+	/// </summary>
+	public static class TradedTimeModes
+	{
+		public const string Scheduled = "scheduled";
+		public const string Worker = "worker";
+
+		public static bool IsValid(string mode) =>
+			string.IsNullOrWhiteSpace(mode) || Same(mode.Trim(), Scheduled) || Same(mode.Trim(), Worker);
+
+		/// <summary>The mode in force for a rule list.</summary>
+		public static string Of(IEnumerable<PayRuleDefinition> rules)
+		{
+			var rule = (rules ?? Enumerable.Empty<PayRuleDefinition>()).FirstOrDefault(r => r != null && r.Enabled && r.Kind == (int)PayRuleKinds.TradedTime);
+			return rule != null && Same(rule.Mode?.Trim(), Worker) ? Worker : Scheduled;
+		}
+
+		/// <summary>The scheduled member is credited and the substitute's hours are excluded.</summary>
+		public static bool CreditsScheduledMember(IEnumerable<PayRuleDefinition> rules) => Of(rules) == Scheduled;
+
+		private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 	}
 
 	/// <summary>
@@ -169,16 +219,20 @@ namespace Resgrid.Model.WorkforcePay
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.SleepExclusion, Enabled = false, MinTourHours = 24, SleepHours = 8, Label = "Sleep time on tours over 24 hours (needs an agreement)", Citation = "29 CFR 553.222" });
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.MaxContinuousHours, Hours = 48, Severity = (int)PayRuleSeverities.Warn, Label = "Continuous duty limit", Citation = "Department policy" });
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.MinRestBetweenShifts, Hours = 8, Severity = (int)PayRuleSeverities.Warn, Label = "Rest between tours", Citation = "Department policy" });
+					rules.Add(TradedTime(TradedTimeModes.Scheduled, "Traded shifts: paid as scheduled, substitute's hours excluded", "29 CFR 553.31; 29 USC 207(p)(3)"));
 					break;
 				case Us7kLawEnforcement:
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.WorkPeriodOvertime, Hours = Flsa7kThresholds.LawEnforcement(Clamp(workPeriodDays)), Label = "FLSA 7(k) law enforcement overtime", Citation = "29 CFR 553.230" });
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.MaxContinuousHours, Hours = 16, Severity = (int)PayRuleSeverities.Warn, Label = "Continuous duty limit", Citation = "Department policy" });
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.MinRestBetweenShifts, Hours = 8, Severity = (int)PayRuleSeverities.Warn, Label = "Rest between shifts", Citation = "Department policy" });
+					rules.Add(TradedTime(TradedTimeModes.Scheduled, "Traded shifts: paid as scheduled, substitute's hours excluded", "29 CFR 553.31; 29 USC 207(p)(3)"));
 					break;
 				case UsPrivateEms24:
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.WorkPeriodOvertime, Hours = Flsa7kThresholds.StandardWeeklyHours, Label = "FLSA overtime after 40 hours", Citation = "29 USC 207(a)" });
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.SleepExclusion, MinTourHours = 24, SleepHours = 8, Label = "Sleep time on 24-hour tours (needs an agreement)", Citation = "29 CFR 785.22" });
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.MinRestBetweenShifts, Hours = 8, Severity = (int)PayRuleSeverities.Warn, Label = "Rest between tours", Citation = "Department policy" });
+					// 29 CFR 553.31 describes public agency employees; a private employer's traded shift is usually paid to whoever worked it.
+					rules.Add(TradedTime(TradedTimeModes.Worker, "Traded shifts: paid to the member who worked", "Department policy"));
 					break;
 				case EuWorkingTime:
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.MinRestBetweenShifts, Hours = 11, Severity = (int)PayRuleSeverities.Warn, Label = "Daily rest", Citation = "Directive 2003/88/EC art. 3" });
@@ -200,6 +254,9 @@ namespace Resgrid.Model.WorkforcePay
 				rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.CompTime, BankId = compBankId, Multiplier = 1.5m, Label = "Comp time in place of overtime pay", Citation = "29 USC 207(o)" });
 			return rules;
 		}
+
+		private static PayRuleDefinition TradedTime(string mode, string label, string citation) =>
+			new PayRuleDefinition { Kind = (int)PayRuleKinds.TradedTime, Mode = mode, Severity = (int)PayRuleSeverities.Info, Label = label, Citation = citation };
 
 		private static int Clamp(int days) => Math.Max(7, Math.Min(28, days));
 	}

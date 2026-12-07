@@ -10,7 +10,10 @@
 @{
     ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
     var item = Model.Item;
-    var codes = Model.Setup.PayCodes.Where(c => !c.IsArchived).OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToList();
+    // Archived codes stay out of the selectors except the ones this rule set already writes (as the calendar select does), so a save
+    // that did not touch them keeps them.
+    var codes = Model.Setup.PayCodes.Where(c => !c.IsArchived || c.Id == item.RegularPayCodeId || c.Id == item.OvertimePayCodeId || c.Id == item.DoubleTimePayCodeId)
+        .OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ToList();
     string Preset(string key) => L["Preset_" + (key ?? "custom").Replace('-', '_')].Value;
     // JSON property names (not translated): every rule also takes Enabled, Label and Citation; compliance checks take Severity (0-3).
     var parameters = new Dictionary<PayRuleKinds, string>
@@ -18,7 +21,7 @@
         [PayRuleKinds.WorkPeriodOvertime] = "Hours", [PayRuleKinds.DailyOvertime] = "Hours, CountTowardWorkPeriod", [PayRuleKinds.DailyDoubleTime] = "Hours",
         [PayRuleKinds.CallbackMinimum] = "Hours, PayCodeId", [PayRuleKinds.Rounding] = "Minutes, Mode (nearest | up | down)",
         [PayRuleKinds.SleepExclusion] = "MinTourHours, SleepHours, PaySleepHours", [PayRuleKinds.HolidayPremium] = "Dates, PayCodeId",
-        [PayRuleKinds.CompTime] = "Multiplier, BankId, Hours", [PayRuleKinds.MaxContinuousHours] = "Hours, Minutes, Severity",
+        [PayRuleKinds.CompTime] = "Multiplier, BankId, Hours", [PayRuleKinds.TradedTime] = "Mode (scheduled | worker)", [PayRuleKinds.MaxContinuousHours] = "Hours, Minutes, Severity",
         [PayRuleKinds.MinRestBetweenShifts] = "Hours, Severity", [PayRuleKinds.MaxHoursInWorkPeriod] = "Hours, Severity",
         [PayRuleKinds.MaxHoursInRollingDays] = "Hours, Days, Severity", [PayRuleKinds.MaxConsecutiveDays] = "Days, Severity",
         [PayRuleKinds.RollingAverageWeeklyHours] = "Hours, Weeks, Severity", [PayRuleKinds.MaxShiftLength] = "Hours, Severity"
@@ -65,15 +68,26 @@
                 </div>
             </div>
             <div class="row">
-                @foreach (var (field, label, value) in new[] { ("RegularPayCodeId", "RegularPayCode", item.RegularPayCodeId), ("OvertimePayCodeId", "OvertimePayCode", item.OvertimePayCodeId), ("DoubleTimePayCodeId", "DoubleTimePayCode", item.DoubleTimePayCodeId) })
+                @* Regular and overtime are required by the service: a new rule set starts on the standard codes (their system keys) and has no
+                   blank choice; only double time may fall back to the standard code. *@
+                @foreach (var (field, label, value, systemKey) in new[] { ("RegularPayCodeId", "RegularPayCode", item.RegularPayCodeId, "regular"), ("OvertimePayCodeId", "OvertimePayCode", item.OvertimePayCodeId, "overtime"), ("DoubleTimePayCodeId", "DoubleTimePayCode", item.DoubleTimePayCodeId, (string)null) })
                 {
+                    var required = systemKey != null;
+                    var selected = required && string.IsNullOrEmpty(value) ? codes.FirstOrDefault(c => !c.IsArchived && c.SystemKey == systemKey)?.Id : value;
                     <div class="col-sm-4 form-group">
                         <label for="rs-@field">@L[label]</label>
-                        <select class="form-control" id="rs-@field" name="@field">
-                            <option value="">@L["StandardCode"]</option>
+                        <select class="form-control" id="rs-@field" name="@field" required="@required">
+                            @if (!required)
+                            {
+                                <option value="">@L["StandardCode"]</option>
+                            }
+                            else if (string.IsNullOrEmpty(selected))
+                            {
+                                <option value="" disabled selected>@L["None"]</option>
+                            }
                             @foreach (var code in codes)
                             {
-                                <option value="@code.Id" selected="@(code.Id == value)">@code.Name (@code.Code)</option>
+                                <option value="@code.Id" selected="@(code.Id == selected)">@code.Name (@code.Code)</option>
                             }
                         </select>
                     </div>

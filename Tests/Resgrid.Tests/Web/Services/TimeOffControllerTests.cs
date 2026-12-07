@@ -94,6 +94,9 @@ namespace Resgrid.Tests.Web.Services
 		[TestCase("20-12-2026", null)]
 		[TestCase("2026-12-20", "next week")]
 		[TestCase("2026-12-20", "2026-12-19")]
+		[TestCase("9999-12-31", null)]
+		[TestCase("2026-12-20", "9999-12-31")]
+		[TestCase("0001-01-01", "2026-12-20")]
 		public async Task GetMyTimeOff_rejects_unreadable_or_backwards_dates(string from, string to)
 		{
 			var result = await Build().GetMyTimeOff(from, to);
@@ -168,6 +171,9 @@ namespace Resgrid.Tests.Web.Services
 		[TestCase("2026-12-20", null, true, "1pm", "15:00")]
 		[TestCase("2026-12-20", null, true, "13:00", null)]
 		[TestCase("2026-12-20", null, true, "13:00", "25:00")]
+		[TestCase("9999-12-31", null, false, null, null)]
+		[TestCase("2026-12-20", "9999-12-31", false, null, null)]
+		[TestCase("9999-12-31", null, true, "13:00", "15:00")]
 		public async Task SubmitTimeOff_rejects_unreadable_dates_and_times(string start, string end, bool partial, string fromTime, string toTime)
 		{
 			var input = new TimeOffRequestInput { TimeOffTypeId = 3, StartDate = start, EndDate = end, IsPartial = partial, FromTime = fromTime, ToTime = toTime };
@@ -176,6 +182,30 @@ namespace Resgrid.Tests.Web.Services
 
 			result.Result.Should().BeOfType<BadRequestObjectResult>();
 			_timeOff.Verify(x => x.SubmitAsync(It.IsAny<TimeOffSubmitInput>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		/// <summary>The last representable days would overflow the default window (from + 13 days) or the end-exclusive next day: 400, never a 500.</summary>
+		[TestCase("9999-12-31", null)]
+		[TestCase("9999-12-25", null)]
+		[TestCase("2026-12-20", "9999-12-31")]
+		[TestCase("0001-01-01", null)]
+		public async Task GetEmployeesOff_rejects_dates_outside_the_supported_range(string from, string to)
+		{
+			var result = await Build().GetEmployeesOff(from, to);
+
+			result.Result.Should().BeOfType<BadRequestObjectResult>();
+			_timeOff.Verify(x => x.GetEmployeesOffAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()), Times.Never);
+		}
+
+		[Test]
+		public async Task GetEmployeesOff_reads_an_explicit_end_on_the_last_supported_day()
+		{
+			_timeOff.Setup(x => x.GetEmployeesOffAsync(DepartmentId, Member, It.IsAny<DateTime>(), It.IsAny<DateTime>())).ReturnsAsync(new List<TimeOffOffEntry>());
+
+			var result = await Build().GetEmployeesOff("9998-12-20", "9998-12-31");
+
+			result.Result.Should().BeOfType<OkObjectResult>("the default end (from + 13 days) is only computed when to is absent");
+			_timeOff.Verify(x => x.GetEmployeesOffAsync(DepartmentId, Member, new DateTime(9998, 12, 20), new DateTime(9998, 12, 31)), Times.Once);
 		}
 
 		[Test]

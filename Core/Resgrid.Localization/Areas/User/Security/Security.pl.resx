@@ -3662,6 +3662,15 @@
     <value>Zatwierdzanie lub odrzucanie urlopu dowolnego członka, także gdy zdecydowaliby zatwierdzający z zasady lub łańcuch zatwierdzeń (każda taka decyzja jest audytowana), rejestrowanie urlopu za członka i anulowanie zatwierdzonego urlopu przed jego rozpoczęciem. Z blokadą grupy tylko dla członków własnej grupy. Zatwierdzający z zasady decydują o wnioskach swojej zasady bez tego uprawnienia.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PermShiftTradesSectionHeader" xml:space="preserve">
+    <value>Dyżury: rejestr zamian</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerLabel" xml:space="preserve">
+    <value>Zarządzanie rejestrem zamian</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerNote" xml:space="preserve">
+    <value>Wgląd w salda i historię zamian każdego członka, zapis korekty z powodem i umorzenie należnych godzin w imieniu członka (oba audytowane). Z blokadą grupy tylko dla zamian z udziałem członka własnej grupy. Członkowie zawsze widzą własny rejestr i mogą umorzyć należne im godziny. Zasady zamian pozostają w gestii administratorów jednostki.</value>
+  </data>
   <data name="PermWorkforcePaySectionHeader" xml:space="preserve">
     <value>Workforce Pro: czas i wynagrodzenia</value>
     <comment>machine-translated</comment>
@@ -3717,5 +3726,11 @@
   <data name="AuditLogTypeWorkforcePayrollExported" xml:space="preserve">
     <value>Wyeksportowano płace</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
+    <value>Skorygowano rejestr zamian dyżurów</value>
+  </data>
+  <data name="AuditLogTypeShiftTradeRulesChanged" xml:space="preserve">
+    <value>Zmieniono zasady zamian dyżurów</value>
   </data>
 </root>

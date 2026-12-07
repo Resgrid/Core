@@ -323,8 +323,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 		/// <summary>
 		/// The call was saved but a step after its insert did not finish. Names the saved call (detail and a <c>callId</c> extension) so
 		/// nobody sends it again as a new call. When <paramref name="resumable"/> (its receipt recorded the call), the same request with
-		/// the same Idempotency-Key resumes it and runs only what is left, while the receipt is kept (7 days,
-		/// InboundEmailReceiptsService.Retention): after that the key is unknown and a repeat creates a second call. Otherwise (no key, or
+		/// the same Idempotency-Key resumes it and runs only what is left, while the receipt is kept (7 days from its first request,
+		/// InboundEmailReceiptsService.Retention; a resumable failure does not extend it, so the answer states the window from the first
+		/// request, not from this answer): after that the key is unknown and a repeat creates a second call. Otherwise (no key, or
 		/// the receipt could not record it) a repeat would create a second call at once, so the answer says not to send it again.
 		/// </summary>
 		private ObjectResult SavedCallUnfinishedProblem(int callId, string type, string title, int statusCode, string reason = null, bool resumable = true)
@@ -332,7 +333,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var callNumber = callId.ToString(CultureInfo.InvariantCulture);
 			var problem = Problem(type: type, title: title, statusCode: statusCode,
 				detail: (string.IsNullOrWhiteSpace(reason) ? "" : reason.TrimEnd('.') + ". ") + (resumable
-					? $"Call {callNumber} was saved. Send the same request again with the same Idempotency-Key within {ReceiptRetentionDays} days to finish it; do not send it as a new call."
+					? $"Call {callNumber} was saved. Send the same request again with the same Idempotency-Key to finish it; do not send it as a new call. The key is kept for {ReceiptRetentionDays} days from the first request that used it, not from this answer."
 					: $"Call {callNumber} was saved. Do not send this request again: nothing recorded it for a retry to finish, so a repeat would create a second call."));
 
 			if (problem.Value is ProblemDetails details)
@@ -2392,7 +2393,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 		/// Adds to <paramref name="saved"/> (its contacts and protocols loaded) the contact links and protocols of
 		/// <paramref name="requested"/> it does not have yet: the save's cascade writes them after the dispatch rows, so a failure that
 		/// left dispatch rows out left these out too. Contacts match by contact and kind, protocols by protocol (a removed one counts as
-		/// there, so a dispatcher's removal stands). The new rows are unsaved, so saving the call inserts them, and that save's
+		/// there, so a dispatcher's removal stands); the requested primary contact is added only when the call has no primary yet. The new
+		/// rows are unsaved, so saving the call inserts them, and that save's
 		/// protected write covers the protocols. True when any was added.
 		/// </summary>
 		internal static bool AddMissingContactsAndProtocols(Call saved, Call requested)
@@ -2402,6 +2404,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 			saved.Contacts ??= new List<CallContact>();
 			foreach (var contact in requested.Contacts ?? Enumerable.Empty<CallContact>())
 			{
+				// One primary per call: a primary the call already holds (including one a dispatcher set since) is kept, so the
+				// request's primary is added only to a call that has none.
+				if (contact.CallContactType == 0 && saved.Contacts.Any(x => x.CallContactType == 0))
+					continue;
+
 				if (!saved.Contacts.Any(x => string.Equals(x.ContactId, contact.ContactId, StringComparison.OrdinalIgnoreCase) && x.CallContactType == contact.CallContactType))
 				{
 					saved.Contacts.Add(contact);

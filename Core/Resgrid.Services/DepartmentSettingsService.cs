@@ -2026,6 +2026,54 @@ namespace Resgrid.Services
 				? await _cacheProvider.RetrieveAsync<string>(string.Format(ShiftStaffingAutomationCacheKey, departmentId), getSetting, LongCacheLength)
 				: await getSetting();
 
+			return ReadShiftStaffingAutomationConfig(departmentId, value);
+		}
+
+		public async Task<(ShiftStaffingAutomationConfig Config, string Revision)> GetShiftStaffingAutomationConfigWithRevisionAsync(int departmentId)
+		{
+			var setting = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.ShiftStaffingAutomation);
+			return (ReadShiftStaffingAutomationConfig(departmentId, setting?.Setting), ShiftStaffingAutomationConfig.RevisionOf(setting?.Setting));
+		}
+
+		public async Task<DepartmentSetting> SetShiftStaffingAutomationConfigAsync(int departmentId, ShiftStaffingAutomationConfig config,
+			CancellationToken cancellationToken = default(CancellationToken))
+		{
+			var stored = (config ?? new ShiftStaffingAutomationConfig()).Normalized();
+
+			// SaveOrUpdateSettingAsync invalidates the cached value (the ShiftStaffingAutomation case in its cache switch).
+			return await SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(stored), DepartmentSettingTypes.ShiftStaffingAutomation, cancellationToken);
+		}
+
+		public async Task<ShiftStaffingAutomationConfig> UpdateShiftStaffingAutomationConfigAsync(int departmentId,
+			Func<ShiftStaffingAutomationConfig, string, ShiftStaffingAutomationConfig> change, CancellationToken cancellationToken = default(CancellationToken))
+		{
+			ShiftStaffingAutomationConfig result = null;
+			var written = false;
+
+			await _departmentSettingsRepository.UpdateSettingLockedAsync(departmentId, DepartmentSettingTypes.ShiftStaffingAutomation, stored =>
+			{
+				var current = ReadShiftStaffingAutomationConfig(departmentId, stored);
+				var next = change?.Invoke(current, ShiftStaffingAutomationConfig.RevisionOf(stored));
+				if (next == null)
+				{
+					result = current;
+					return null;
+				}
+
+				result = next.Normalized();
+				written = true;
+				return ObjectSerialization.Serialize(result);
+			}, cancellationToken);
+
+			// After the write commits, never before (see SaveOrUpdateSettingAsync).
+			if (written)
+				await InvalidateSettingCacheAsync(departmentId, DepartmentSettingTypes.ShiftStaffingAutomation);
+
+			return result;
+		}
+
+		private static ShiftStaffingAutomationConfig ReadShiftStaffingAutomationConfig(int departmentId, string value)
+		{
 			if (!String.IsNullOrWhiteSpace(value))
 			{
 				try
@@ -2041,15 +2089,6 @@ namespace Resgrid.Services
 			}
 
 			return new ShiftStaffingAutomationConfig();
-		}
-
-		public async Task<DepartmentSetting> SetShiftStaffingAutomationConfigAsync(int departmentId, ShiftStaffingAutomationConfig config,
-			CancellationToken cancellationToken = default(CancellationToken))
-		{
-			var stored = (config ?? new ShiftStaffingAutomationConfig()).Normalized();
-
-			// SaveOrUpdateSettingAsync invalidates the cached value (the ShiftStaffingAutomation case in its cache switch).
-			return await SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(stored), DepartmentSettingTypes.ShiftStaffingAutomation, cancellationToken);
 		}
 
 		public async Task<TrainingRecordSettings> GetTrainingRecordSettingsAsync(int departmentId, bool bypassCache = false)

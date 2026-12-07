@@ -10,6 +10,13 @@ namespace Resgrid.Model.Repositories
 	public interface ITimeOffTypesRepository : IRepository<TimeOffType>
 	{
 		Task<List<TimeOffType>> GetForDepartmentAsync(int departmentId);
+
+		/// <summary>
+		/// Seeds <paramref name="defaults"/> when the department has no type at all (archived ones count), in one transaction under the
+		/// department's row lock: two first visits at once seed one set, and a failure part way seeds none. Returns the rows inserted (empty
+		/// when the department already had types).
+		/// </summary>
+		Task<List<TimeOffType>> InsertDefaultsIfEmptyAsync(int departmentId, IReadOnlyList<TimeOffType> defaults, CancellationToken cancellationToken = default);
 	}
 
 	public interface ITimeOffPoliciesRepository : IRepository<TimeOffPolicy>
@@ -44,10 +51,13 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>
 		/// Across departments, the rows the sweep has work on: approved and started with leave staffing not yet decided; approved, ended
-		/// and leave staffing applied with return staffing not yet decided; pending in Supervisors mode and not escalated. Bounded to rows
-		/// whose window touches [nowUtc - lookback, ∞).
+		/// and leave staffing applied with return staffing not yet decided; pending in Supervisors mode and not escalated, in a department
+		/// with an escalating policy; pending on an approval chain request the chain already approved or rejected. Bounded to rows whose
+		/// window touches [nowUtc - lookback, ∞). One page of <paramref name="take"/> rows after <paramref name="afterTimeOffRequestId"/>
+		/// in id order, so rows the sweep skips cannot hold back the ones after them.
 		/// </summary>
-		Task<List<TimeOffRequest>> GetSweepCandidatesAsync(DateTime nowUtc, TimeSpan lookback, int take);
+		Task<List<TimeOffRequest>> GetSweepCandidatesAsync(DateTime nowUtc, TimeSpan lookback, int take, int afterTimeOffRequestId = 0,
+			CancellationToken cancellationToken = default);
 
 		/// <summary>
 		/// Compare-and-set the state (the one write that settles a race between two approvers or an approver and a withdrawal). Approved or
@@ -63,13 +73,20 @@ namespace Resgrid.Model.Repositories
 
 		Task<bool> MarkEscalatedAsync(int departmentId, int timeOffRequestId, DateTime nowUtc, CancellationToken cancellationToken = default);
 
+		/// <summary>Takes back the escalation stamped at <paramref name="escalatedOnUtc"/> (its notice could not go out), so the next pass escalates again.</summary>
+		Task<bool> ClearEscalatedAsync(int departmentId, int timeOffRequestId, DateTime escalatedOnUtc, CancellationToken cancellationToken = default);
+
 		Task<bool> MarkLeaveStaffingAsync(int departmentId, int timeOffRequestId, DateTime appliedOnUtc, int? userStateId, bool alsoReturn, CancellationToken cancellationToken = default);
 
 		Task<bool> MarkReturnStaffingAsync(int departmentId, int timeOffRequestId, DateTime appliedOnUtc, CancellationToken cancellationToken = default);
 
 		Task<bool> SetHasDocumentAsync(int departmentId, int timeOffRequestId, bool hasDocument, DateTime nowUtc, CancellationToken cancellationToken = default);
 
-		/// <summary>Moves the end of approved time off (end early) with its re-measured hours; only while Approved.</summary>
+		/// <summary>Sets HasDocument from the files the request has now, in one statement (a file attached meanwhile is never missed).</summary>
+		Task<bool> RefreshHasDocumentAsync(int departmentId, int timeOffRequestId, DateTime nowUtc, CancellationToken cancellationToken = default);
+
+		/// <summary>Moves the end of approved time off earlier (end early) with its re-measured hours; only while Approved and only shortening, so a
+		/// caller that read the request before another end early cannot lengthen it again.</summary>
 		Task<bool> SetApprovedEndAsync(int departmentId, int timeOffRequestId, DateTime endsOnUtc, decimal hours, int shiftDays, DateTime nowUtc, CancellationToken cancellationToken = default);
 	}
 
@@ -102,5 +119,8 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>Releases the request's places on <paramref name="fromLocalDate"/> and later (all of them when null).</summary>
 		Task<int> ReleaseAsync(int departmentId, int timeOffRequestId, DateTime? fromLocalDate, CancellationToken cancellationToken = default);
+
+		/// <summary>Releases the request's per-shift-day places on the given shift days (any policy group).</summary>
+		Task<int> ReleaseShiftDaysAsync(int departmentId, int timeOffRequestId, IReadOnlyCollection<int> shiftDayIds, CancellationToken cancellationToken = default);
 	}
 }

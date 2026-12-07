@@ -1893,5 +1893,9 @@
     <value>Εξαγωγή μισθοδοσίας</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>Εκπρόθεσμη αποπληρωμή ανταλλαγής βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>
 

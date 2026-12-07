@@ -13,6 +13,9 @@ namespace Resgrid.Web.Areas.User.Models.Shifts
 		/// <summary>Edit Shift Days: the user confirmed removing every upcoming day (SF-03 guard, D44).</summary>
 		public bool ConfirmRemoveAll { get; set; }
 
+		/// <summary>Edit Shift Days: the days the picker loaded (same format as <see cref="Dates"/>); a save never removes an upcoming day it did not show.</summary>
+		public string LoadedDates { get; set; }
+
 		public List<DepartmentGroup> Groups { get; set; }
 
 		/// <summary>Signups and trades on this shift wait for a supervisor (Shift.RequireApproval).</summary>

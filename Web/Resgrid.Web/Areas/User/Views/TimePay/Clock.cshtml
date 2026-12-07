@@ -81,13 +81,13 @@
                                 <td>@Kind(punch.Kind)</td>
                                 <td>@SourceOf(punch.Source)</td>
                                 <td class="text-right">
-                                    @if (Model.CanCorrect && Model.UserId != null && !punch.IsVoid)
+                                    @if (Model.CanCorrect && !punch.IsVoid)
                                     {
                                         <form asp-action="CorrectPunch" method="post" class="form-inline">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="userId" value="@Model.UserId" /><input type="hidden" name="replacesPunchId" value="@punch.Id" /><input type="hidden" name="kind" value="@punch.Kind" />
                                             <label class="sr-only" for="correct-@punch.Id">@L["CorrectedTime"]</label>
-                                            <input type="datetime-local" class="form-control input-sm" id="correct-@punch.Id" name="punchedOn" value="@TimePayForm.DateTimeInput(time.Local(punch.PunchedOn))" />
+                                            <input type="datetime-local" step="1" class="form-control input-sm" id="correct-@punch.Id" name="punchedOn" value="@TimePayForm.DateTimeInput(time.Local(punch.PunchedOn))" />
                                             <label class="sr-only" for="reason-@punch.Id">@L["Reason"]</label>
                                             <input type="text" class="form-control input-sm" id="reason-@punch.Id" name="reason" maxlength="1000" required placeholder="@L["Reason"]" />
                                             <label class="checkbox-inline"><input type="checkbox" name="voidPunch" value="true" /> @L["VoidOnly"]</label>
@@ -100,7 +100,7 @@
                     </tbody>
                 </table>
             }
-            @if (Model.CanCorrect && Model.UserId != null)
+            @if (Model.CanCorrect)
             {
                 <h4 class="h5 m-t-md">@L["AddMissingPunch"]</h4>
                 <form asp-action="CorrectPunch" method="post" class="form-inline" id="clock-add-punch">

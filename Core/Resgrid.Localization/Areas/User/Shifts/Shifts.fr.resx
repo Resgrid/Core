@@ -1076,6 +1076,15 @@
   <data name="ShiftErrorRoleRequired" xml:space="preserve">
     <value>Vous devez avoir l'un des rôles demandés par ce groupe pour vous inscrire.</value>
   </data>
+  <data name="ShiftErrorTradeLeadTime" xml:space="preserve">
+    <value>Cette garde commence trop tôt pour être échangée selon les règles d'échange de votre service.</value>
+  </data>
+  <data name="ShiftErrorTradeLimitReached" xml:space="preserve">
+    <value>Vous avez déjà autant de demandes d'échange ouvertes que votre service le permet.</value>
+  </data>
+  <data name="ShiftErrorTradeHoursOwedLimit" xml:space="preserve">
+    <value>Vous devez plus d'heures d'échange que votre service ne le permet ; rendez-en avant de demander un autre échange.</value>
+  </data>
   <data name="ShiftDaysLoading" xml:space="preserve">
     <value>Chargement des jours de la garde...</value>
     <comment>machine-translated</comment>
@@ -1094,6 +1103,10 @@
   </data>
   <data name="ShiftDaysStartedKept" xml:space="preserve">
     <value>{0} jour(s) déjà commencé(s) ont été conservés. Les jours commencés ne peuvent pas être supprimés ici.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysChangedSinceLoaded" xml:space="preserve">
+    <value>Les jours de cette garde ont été modifiés par quelqu'un d'autre après l'ouverture de cette page : rien n'a été enregistré. Vérifiez les jours et enregistrez de nouveau.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="OnLeaveBadge" xml:space="preserve">

@@ -692,6 +692,10 @@ namespace Resgrid.Services
 					return "Workforce Accrual Adjusted";
 				case AuditLogTypes.WorkforcePayrollExported:
 					return "Workforce Payroll Exported";
+				case AuditLogTypes.ShiftTradeLedgerAdjusted:
+					return "Shift Trade Ledger Adjusted";
+				case AuditLogTypes.ShiftTradeRulesChanged:
+					return "Shift Trade Rules Changed";
 				case AuditLogTypes.AdminAssistReviewChanged:
 					return "Admin Assist Review Changed";
 				case AuditLogTypes.DepartmentSettingsChanged:

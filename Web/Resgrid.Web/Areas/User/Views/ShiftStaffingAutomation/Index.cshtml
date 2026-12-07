@@ -64,6 +64,7 @@
 	@if (Model.Tab == ShiftStaffingAutomationView.SettingsTab)
 	{
 		<form class="form-horizontal" method="post" asp-controller="ShiftStaffingAutomation" asp-action="Index" asp-route-area="User">
+			<input type="hidden" asp-for="Revision" />
 			<div asp-validation-summary="All" class="text-danger"></div>
 
 			<div class="ibox float-e-margins">

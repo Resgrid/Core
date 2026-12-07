@@ -430,4 +430,8 @@
     <value>Hoppas över (medlem ledig)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ChangedSinceLoaded" xml:space="preserve">
+    <value>Bemanningsautomationen ändrades av någon annan efter att den här sidan öppnades, så inget sparades. Läs in sidan igen för att se de aktuella inställningarna och gör sedan dina ändringar på nytt.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -107,6 +107,8 @@ namespace Resgrid.Services
 				}
 			}
 			if (missingIds > 0) data.Warnings.Add("employee_ids_missing");
+			// A layout whose hours columns each pick pay codes (regular, overtime ...) drops the hours of any other code: say so before the batch.
+			if (PayrollExportFormatter.UncoveredPayCodes(PayrollExportLayout.From(profile), data.Rows).Count > 0) data.Warnings.Add("pay_codes_not_in_layout");
 			return data;
 		}
 
@@ -222,7 +224,8 @@ namespace Resgrid.Services
 			var report = new WorkforceLaborCostReport { From = from, To = to, GroupBy = groupBy };
 			var wide = ctx.HoldsManagePay || ctx.HoldsExport || !ctx.ApproveLockedToGroup;
 			var groups = await GroupsByUserAsync(ctx.DepartmentId);
-			var cards = (await _rows.ListAsync<WorkforceTimecard>(ctx.DepartmentId, null, 0, 5000, true))
+			// Every card of the department is read (page by page) before the range and scope filters, so older history is never cut off by a page.
+			var cards = (await ListEveryPageAsync<WorkforceTimecard>(ctx.DepartmentId, null, true))
 				.Where(c => c.PeriodStart.Date <= to && c.PeriodEnd.Date >= from)
 				.Where(c => wide || ctx.GroupId.HasValue && groups.TryGetValue(c.UserId, out var g) && g.Id == ctx.GroupId.Value).ToList();
 			report.TimecardCount = cards.Count;
@@ -233,12 +236,29 @@ namespace Resgrid.Services
 			var rows = new Dictionary<string, (WorkforceLaborCostRow Row, HashSet<string> Members)>(StringComparer.OrdinalIgnoreCase);
 			var allMembers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			string currency = null;
+			// Each card keeps the currency of the profile it was priced with: amounts in different currencies are never added into one figure.
+			var moneyByCard = new Dictionary<string, TimecardContent>(StringComparer.OrdinalIgnoreCase);
+			if (report.CostsIncluded)
+			{
+				foreach (var card in cards)
+				{
+					var content = Decode<TimecardContent>(card.Content);
+					if (content != null) moneyByCard[card.Id] = content;
+				}
+				var currencies = moneyByCard.Values.Select(m => m.Money?.Currency).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+				if (currencies.Count > 1)
+				{
+					report.CostsIncluded = false;
+					report.MixedCurrencies = true;
+					moneyByCard.Clear();
+				}
+				else currency = currencies.FirstOrDefault();
+			}
 
 			foreach (var card in cards)
 			{
-				var money = report.CostsIncluded ? Decode<TimecardContent>(card.Content) : null;
+				var money = moneyByCard.TryGetValue(card.Id, out var found) ? found : null;
 				card.Content = null;
-				if (money?.Money?.Currency != null) currency ??= money.Money.Currency;
 				var priced = money?.Lines?.ToDictionary(l => l.Index) ?? new Dictionary<int, TimecardLineMoney>();
 				var loadFactor = money?.Money == null || money.Money.GrossPay == 0 ? 0m : (money.Money.PayComponents + money.Money.EmployerCost) / money.Money.GrossPay;
 				var lines = Decode<List<PayLine>>(card.PayLinesJson) ?? new List<PayLine>();
@@ -382,7 +402,8 @@ namespace Resgrid.Services
 					var key = AccrualCalculator.GrantKey(rule, bank, today);
 					if (key == null) continue;
 					var effectiveOn = rule.Method == (int)AccrualMethods.Annual ? AccrualCalculator.FiscalYearStart(bank, today) : new DateTime(today.Year, today.Month, 1);
-					var earned = AccrualCalculator.Capped(bank, Balance(), rule.RateHours);
+					// The cap reads the balance as of today: a future-dated credit (an opening balance, an adjustment) is not yet in the bank.
+					var earned = AccrualCalculator.Capped(bank, Balance(today.AddDays(1)), rule.RateHours);
 					if (await Post(AccrualEntryKinds.Accrual, AccrualSourceKinds.Grant, earned, effectiveOn, $"grant:{rule.Id}:{key}")) grants++;
 				}
 			}

@@ -114,6 +114,19 @@ namespace Resgrid.Model
 		}
 
 		/// <summary>
+		/// The revision of a stored setting (a hash of its stored text); null when nothing is stored. The settings page saves only
+		/// against the revision it loaded, so a newer change (another admin, a shift's own checkbox) is never overwritten.
+		/// </summary>
+		public static string RevisionOf(string stored)
+		{
+			if (String.IsNullOrEmpty(stored))
+				return null;
+
+			using var sha = System.Security.Cryptography.SHA256.Create();
+			return Convert.ToHexString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(stored)));
+		}
+
+		/// <summary>
 		/// A copy fit to store: minutes within their ranges, positive distinct shift ids, known
 		/// meanings, and trimmed targets (blank when they equal the default, so a later default change follows).
 		/// </summary>

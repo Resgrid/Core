@@ -85,6 +85,12 @@ namespace Resgrid.Web.Areas.User.Models.ShiftTimeOff
 		/// <summary>Routed to the department's approval chain (approvals engine).</summary>
 		public int? ApprovalRequestId { get; set; }
 
+		/// <summary>
+		/// The reader may open the chain request (Approvals/View): a department admin, or someone the approvals engine shows it to (submitter,
+		/// step holder, signer). An approver outside the chain sees the request here but gets no link the engine would answer with a 404.
+		/// </summary>
+		public bool CanOpenApproval { get; set; }
+
 		public bool IsUpcoming { get; set; }
 	}
 
@@ -165,6 +171,12 @@ namespace Resgrid.Web.Areas.User.Models.ShiftTimeOff
 		/// <summary>Null when the request can be sent.</summary>
 		public string Refusal { get; set; }
 
+		/// <summary>
+		/// The chosen document could not be taken (too big, wrong kind, unreadable): shown beside the file picker. The request itself can
+		/// still be sent, so this is not a <see cref="Refusal"/>.
+		/// </summary>
+		public string UploadError { get; set; }
+
 		public int MaxFileMegabytes { get; set; }
 	}
 
@@ -205,6 +217,9 @@ namespace Resgrid.Web.Areas.User.Models.ShiftTimeOff
 		public List<TimeOffHistoryRow> History { get; set; } = new List<TimeOffHistoryRow>();
 		public List<TimeOffFileRow> Files { get; set; } = new List<TimeOffFileRow>();
 		public int MaxFileMegabytes { get; set; }
+
+		/// <summary>The reader may open the chain request (see <see cref="TimeOffRequestRow.CanOpenApproval"/>).</summary>
+		public bool ShowApprovalLink { get; set; }
 	}
 
 	public sealed class TimeOffApprovalsView

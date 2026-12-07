@@ -13,7 +13,9 @@ namespace Resgrid.Workers.Framework.Logic
 	{
 		public int Departments { get; set; }
 
-		/// <summary>Departments skipped because an ADP department lock is held (they catch up on a later pass).</summary>
+		/// <summary>
+		/// Departments skipped, or stopped before a staffing write, because an ADP department lock is held (they catch up on a later pass).
+		/// </summary>
 		public int Locked { get; set; }
 
 		/// <summary>Departments whose pass threw.</summary>
@@ -33,7 +35,8 @@ namespace Resgrid.Workers.Framework.Logic
 	/// <summary>
 	/// Shift-driven staffing's worker phase (shifts plan §13.6): rides the staffing schedule command (7, every 5 minutes) after the
 	/// scheduled staffing changes. Each department runs in its own lifetime scope, so one department's unit of work or failure never
-	/// reaches another; a department under an ADP lock is skipped and caught up later. Closed history is pruned once a day.
+	/// reaches another; a department under an ADP lock is skipped and caught up later (the department's pass also checks the lock before
+	/// each staffing write, for a lock taken while it runs). Closed history is pruned once a day, in batches until none is left.
 	/// </summary>
 	public class ShiftStaffingAutomationLogic
 	{
@@ -102,6 +105,8 @@ namespace Resgrid.Workers.Framework.Logic
 					result.Skipped += run.Skipped;
 					result.Deferred += run.Deferred;
 					result.Failed += run.Failed;
+					if (run.Locked)
+						result.Locked++;
 				}
 				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 				{

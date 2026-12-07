@@ -1869,4 +1869,8 @@
     <value>تصدير الرواتب</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>تأخر سداد تبادل الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

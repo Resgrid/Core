@@ -430,4 +430,8 @@
     <value>Буде пропущено (учасник у відпустці)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ChangedSinceLoaded" xml:space="preserve">
+    <value>Автоматизацію укомплектованості змінив хтось інший після відкриття цієї сторінки, тому нічого не збережено. Перезавантажте сторінку, щоб побачити поточні налаштування, а потім внесіть зміни ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

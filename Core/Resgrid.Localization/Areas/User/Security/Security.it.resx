@@ -3638,4 +3638,99 @@
   <data name="PermRecordPeopleCountsNote" xml:space="preserve">
     <value>Inserire i conteggi manuali (le persone presenti adesso in un'area) nella pagina Conteggio persone. Se limitato al gruppo, gli amministratori del gruppo e i titolari di ruolo contano solo le aree della propria stazione o sede. Aree, capienze e chiavi API restano di competenza degli amministratori del dipartimento.</value>
   </data>
+  <data name="AuditLogTypeTimeOffTypeChanged" xml:space="preserve">
+    <value>Tipo di assenza modificato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeTimeOffPolicyChanged" xml:space="preserve">
+    <value>Criterio di assenza modificato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeTimeOffDecidedOutsideChain" xml:space="preserve">
+    <value>Assenza decisa fuori dalla catena</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermTimeOffSectionHeader" xml:space="preserve">
+    <value>Turni: assenze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimeOffLabel" xml:space="preserve">
+    <value>Approvare le assenze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimeOffNote" xml:space="preserve">
+    <value>Approvare o respingere le assenze di qualsiasi membro, anche quando deciderebbero gli approvatori della politica o la catena di approvazione (ogni decisione di questo tipo viene registrata), registrare assenze per un membro e annullare assenze approvate prima che inizino. Con il blocco di gruppo, solo per i membri del proprio gruppo. Gli approvatori della politica decidono le richieste della loro politica senza questo permesso.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermShiftTradesSectionHeader" xml:space="preserve">
+    <value>Turni: registro scambi</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerLabel" xml:space="preserve">
+    <value>Gestire il registro scambi</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerNote" xml:space="preserve">
+    <value>Vedere saldi e storico degli scambi di ogni membro, registrare una rettifica con un motivo e condonare ore dovute per conto di un membro (entrambe tracciate). Con il blocco di gruppo, solo per scambi che coinvolgono un membro del proprio gruppo. I membri vedono sempre il proprio registro e possono condonare le ore loro dovute. Le regole di scambio restano agli amministratori del reparto.</value>
+  </data>
+  <data name="PermWorkforcePaySectionHeader" xml:space="preserve">
+    <value>Workforce Pro: tempo e retribuzione</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermWorkforcePaySectionNote" xml:space="preserve">
+    <value>Fogli presenze, regole retributive, banche ferie ed esportazione paghe. I membri vedono e firmano il proprio foglio presenze anche senza questi permessi.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManagePaySetupLabel" xml:space="preserve">
+    <value>Gestire la configurazione retributiva</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManagePaySetupNote" xml:space="preserve">
+    <value>Voci retributive, calendari paga, insiemi di regole, banche ferie, profili di esportazione e tariffe e matricole paghe dei membri. I titolari vedono anche gli importi su ogni foglio presenze.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimecardsLabel" xml:space="preserve">
+    <value>Approvare i fogli presenze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimecardsNote" xml:space="preserve">
+    <value>Approvare o restituire fogli presenze, aggiungere e modificare righe, correggere timbrature e ignorare rilievi con una motivazione. Con il blocco di gruppo, solo per i membri del proprio gruppo. Mai il proprio foglio presenze, salvo per gli amministratori del dipartimento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsExportPayrollLabel" xml:space="preserve">
+    <value>Bloccare ed esportare le paghe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsExportPayrollNote" xml:space="preserve">
+    <value>Bloccare i fogli presenze approvati di un periodo, riaprire un foglio bloccato non esportato e creare e scaricare lotti di esportazione paghe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforcePaySetupChanged" xml:space="preserve">
+    <value>Configurazione retributiva modificata</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceMemberPayChanged" xml:space="preserve">
+    <value>Retribuzione del membro modificata</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardDecided" xml:space="preserve">
+    <value>Foglio presenze deciso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceTimePunchCorrected" xml:space="preserve">
+    <value>Timbratura corretta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualAdjusted" xml:space="preserve">
+    <value>Saldo ferie rettificato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExported" xml:space="preserve">
+    <value>Paghe esportate</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
+    <value>Registro scambi turno rettificato</value>
+  </data>
+  <data name="AuditLogTypeShiftTradeRulesChanged" xml:space="preserve">
+    <value>Regole scambio turno modificate</value>
+  </data>
 </root>

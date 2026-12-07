@@ -25,6 +25,9 @@ namespace Resgrid.Services
 			public List<ShiftSignup> Signups { get; set; } = new List<ShiftSignup>();
 			public List<ShiftSignupTrade> Trades { get; set; } = new List<ShiftSignupTrade>();
 			public Dictionary<string, List<PersonnelRole>> Roles { get; set; } = new Dictionary<string, List<PersonnelRole>>();
+
+			/// <summary>Off-duty leave (approved time off, manual leave of absence) overlapping the loaded days (D45).</summary>
+			public List<MemberLeavePeriod> Leave { get; set; } = new List<MemberLeavePeriod>();
 		}
 
 		#region Schedules
@@ -85,6 +88,35 @@ namespace Resgrid.Services
 					ShiftTimeWindow.IsActive(localNow, x.Day, shift.StartTime, shift.EndTime, shift.Hours)))
 				{
 					schedules.Add(BuildSchedule(shift, day, data, localNow));
+				}
+			}
+
+			return schedules;
+		}
+
+		public async Task<List<ShiftDaySchedule>> GetShiftDaySchedulesOverlappingAsync(int departmentId, DateTime fromUtc, DateTime toUtc)
+		{
+			if (toUtc < fromUtc)
+				(fromUtc, toUtc) = (toUtc, fromUtc);
+
+			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
+
+			if (department == null)
+				return new List<ShiftDaySchedule>();
+
+			var localFrom = fromUtc.TimeConverter(department);
+			var localTo = toUtc.TimeConverter(department);
+			var data = await LoadScheduleDataAsync(departmentId, localFrom.Date.AddDays(-ActiveShiftLookBackDays), localTo.Date, department);
+			var schedules = new List<ShiftDaySchedule>();
+
+			foreach (var shift in data.Shifts)
+			{
+				foreach (var day in (shift.Days ?? new List<ShiftDay>()).Where(x => x != null))
+				{
+					// Running at some moment of the interval: started by its end, still going after its start (IsActive's start <= t < end).
+					var window = ShiftTimeWindow.GetWindow(day.Day, shift.StartTime, shift.EndTime, shift.Hours);
+					if (window.Start <= localTo && window.End > localFrom)
+						schedules.Add(BuildSchedule(shift, day, data, localFrom));
 				}
 			}
 
@@ -507,6 +539,13 @@ namespace Resgrid.Services
 					return ShiftActionResult<ShiftSignupTrade>.Fail(ShiftActionErrors.NotAllowed);
 			}
 
+			// The department's trade rules (SM4 trade ledger): lead time before the shift, open requests and hours owed.
+			var sourceWindow = ShiftTimeWindow.GetWindow(signup.ShiftDay, shift.StartTime, shift.EndTime, shift.Hours);
+			var ruleCheck = await CheckTradeRulesAsync(shift.DepartmentId, userId, ShiftTradeLedgerService.ToUtc(sourceWindow.Start, shift.Department));
+
+			if (ruleCheck != ShiftActionErrors.None)
+				return ShiftActionResult<ShiftSignupTrade>.Fail(ruleCheck);
+
 			var trade = new ShiftSignupTrade
 			{
 				SourceShiftSignupId = signup.ShiftSignupId,
@@ -562,6 +601,12 @@ namespace Resgrid.Services
 
 			if (existing != null)
 				return ShiftActionResult<ShiftSignupTrade>.Fail(ShiftActionErrors.TradeExists);
+
+			var workshiftDepartment = await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
+			var ruleCheck = await CheckTradeRulesAsync(departmentId, userId, ShiftTradeLedgerService.ToUtc(staffing.Start, workshiftDepartment));
+
+			if (ruleCheck != ShiftActionErrors.None)
+				return ShiftActionResult<ShiftSignupTrade>.Fail(ruleCheck);
 
 			var trade = await _shiftSignupTradeRepository.SaveOrUpdateAsync(new ShiftSignupTrade
 			{
@@ -807,7 +852,8 @@ namespace Resgrid.Services
 			}
 			else
 			{
-				trade.ApprovalPending = shift?.RequireApproval == true;
+				// The shift's own setting, or the department's trade rules (every trade, or above an hours-owed threshold).
+				trade.ApprovalPending = await TradeNeedsApprovalAsync(trade, shift?.RequireApproval == true);
 			}
 
 			await _shiftSignupTradeRepository.SaveOrUpdateAsync(trade, cancellationToken, true);
@@ -825,6 +871,8 @@ namespace Resgrid.Services
 					ShiftSignupTradeId = trade.ShiftSignupTradeId,
 					UserId = takerUserId
 				}));
+
+				await RecordTradeLedgerAsync(departmentId.Value, trade.ShiftSignupTradeId, actingUserId);
 			}
 
 			return ShiftActionResult<ShiftSignupTrade>.Ok(await GetShiftTradeByIdAsync(shiftSignupTradeId));
@@ -903,6 +951,8 @@ namespace Resgrid.Services
 			await PublishRosterChangeAsync(departmentId.Value, ShiftQueueTypes.TradeReviewed, trade.SourceShiftSignup?.ShiftId ?? 0, trade.SourceShiftSignupId ?? 0,
 				trade.ShiftSignupTradeId, reviewerUserId);
 
+			await RecordTradeLedgerAsync(departmentId.Value, trade.ShiftSignupTradeId, reviewerUserId);
+
 			return ShiftActionResult<ShiftSignupTrade>.Ok(await GetShiftTradeByIdAsync(shiftSignupTradeId));
 		}
 
@@ -975,6 +1025,17 @@ namespace Resgrid.Services
 				?? Enumerable.Empty<ShiftSignupTrade>()).ToList();
 			data.Roles = await _personnelRolesService.GetAllRolesForUsersInDepartmentAsync(departmentId) ?? new Dictionary<string, List<PersonnelRole>>();
 
+			// Leave is checked at a day's start and, while it runs, now: through the end of the longest loaded day, not a fixed two days
+			// (a 72-hour day that started on the range's last date still runs two days later).
+			var leaveTo = endDate.Date.AddDays(2);
+			foreach (var shift in data.Shifts ?? new List<Shift>())
+			{
+				foreach (var day in (shift?.Days ?? new List<ShiftDay>()).Where(x => x != null && x.Day.Date >= startDate.Date && x.Day.Date <= endDate.Date))
+					leaveTo = LeaveLoadedThrough(leaveTo, shift, day);
+			}
+
+			data.Leave = await LoadLeaveAsync(departmentId, startDate.Date.AddDays(-1), leaveTo, data.Department);
+
 			foreach (var shift in data.Shifts)
 			{
 				shift.Department = shift.Department ?? data.Department;
@@ -997,12 +1058,20 @@ namespace Resgrid.Services
 				Department = department,
 				Signups = ((await _shiftSignupRepository.GetAllShiftSignupsByShiftIdAndDateAsync(shift.ShiftId, day.Day)) ?? Enumerable.Empty<ShiftSignup>()).ToList(),
 				Trades = ((await _shiftSignupTradeRepository.GetShiftSignupTradesByDepartmentIdAsync(shift.DepartmentId, day.Day.Date)) ?? Enumerable.Empty<ShiftSignupTrade>()).ToList(),
-				Roles = await _personnelRolesService.GetAllRolesForUsersInDepartmentAsync(shift.DepartmentId) ?? new Dictionary<string, List<PersonnelRole>>()
+				Roles = await _personnelRolesService.GetAllRolesForUsersInDepartmentAsync(shift.DepartmentId) ?? new Dictionary<string, List<PersonnelRole>>(),
+				Leave = await LoadLeaveAsync(shift.DepartmentId, day.Day.Date.AddDays(-1), LeaveLoadedThrough(day.Day.Date.AddDays(2), shift, day), department)
 			};
 
 			var localNow = department != null ? DateTime.UtcNow.TimeConverter(department) : (DateTime?)null;
 
 			return BuildSchedule(shift, day, data, localNow);
+		}
+
+		/// <summary>The later of <paramref name="leaveTo"/> and the local date after <paramref name="day"/>'s window ends (where its leave must be loaded to).</summary>
+		private static DateTime LeaveLoadedThrough(DateTime leaveTo, Shift shift, ShiftDay day)
+		{
+			var end = ShiftTimeWindow.GetWindow(day.Day, shift.StartTime, shift.EndTime, shift.Hours).End.Date.AddDays(1);
+			return end > leaveTo ? end : leaveTo;
 		}
 
 		private static ShiftDaySchedule BuildSchedule(Shift shift, ShiftDay day, ScheduleData data, DateTime? localNow)
@@ -1016,6 +1085,8 @@ namespace Resgrid.Services
 			                                    (x.TargetShiftSignupId.HasValue && signupIds.Contains(x.TargetShiftSignupId.Value))).ToList();
 
 			var roster = ShiftRosterBuilder.Build(shift, date, signups, trades);
+			var isActive = localNow.HasValue && ShiftTimeWindow.IsActive(localNow.Value, day.Day, shift.StartTime, shift.EndTime, shift.Hours);
+			MarkOnLeave(roster, day, data, isActive ? localNow : null);
 
 			return new ShiftDaySchedule
 			{
@@ -1025,8 +1096,46 @@ namespace Resgrid.Services
 				Trades = trades,
 				Roster = roster,
 				Needs = ShiftRosterBuilder.CalculateNeeds(shift, roster, data.Roles),
-				IsActive = localNow.HasValue && ShiftTimeWindow.IsActive(localNow.Value, day.Day, shift.StartTime, shift.EndTime, shift.Hours)
+				IsActive = isActive
 			};
+		}
+
+		/// <summary>
+		/// Marks roster entries whose member is on off-duty leave (approved time off or a manual leave of absence, D45) when the day starts,
+		/// or now for a running day: they stay on the day as "Off" but are not on duty and do not fill needs.
+		/// </summary>
+		private static void MarkOnLeave(List<ShiftDayRosterEntry> roster, ShiftDay day, ScheduleData data, DateTime? localNowWhenActive)
+		{
+			if (roster == null || roster.Count == 0 || data?.Leave == null || data.Leave.Count == 0 || data.Department == null)
+				return;
+
+			var startUtc = DateTime.SpecifyKind(DateTime.SpecifyKind(day.Start, DateTimeKind.Unspecified).DepartmentLocalToUtc(data.Department), DateTimeKind.Utc);
+			var nowUtc = localNowWhenActive.HasValue
+				? DateTime.SpecifyKind(DateTime.SpecifyKind(localNowWhenActive.Value, DateTimeKind.Unspecified).DepartmentLocalToUtc(data.Department), DateTimeKind.Utc)
+				: (DateTime?)null;
+			foreach (var entry in roster)
+			{
+				if (entry == null || string.IsNullOrWhiteSpace(entry.UserId))
+					continue;
+				entry.OnLeave = MemberLeaveRules.IsOffDutyAt(data.Leave, entry.UserId, startUtc) || (nowUtc.HasValue && MemberLeaveRules.IsOffDutyAt(data.Leave, entry.UserId, nowUtc.Value));
+			}
+		}
+
+		private async Task<List<MemberLeavePeriod>> LoadLeaveAsync(int departmentId, DateTime fromLocalDate, DateTime toLocalDate, Department department)
+		{
+			if (_memberLeaveService == null || department == null)
+				return new List<MemberLeavePeriod>();
+			try
+			{
+				return await _memberLeaveService.GetOffDutyOverlappingAsync(departmentId, TrainingDueDates.StartOfLocalDayUtc(fromLocalDate, department),
+					TrainingDueDates.StartOfLocalDayUtc(toLocalDate, department)) ?? new List<MemberLeavePeriod>();
+			}
+			catch (Exception ex)
+			{
+				// Rosters still build without it: nobody is shown as off rather than nobody being shown at all.
+				Logging.LogException(ex, "Shifts: off-duty leave could not be read for the schedule.");
+				return new List<MemberLeavePeriod>();
+			}
 		}
 
 		private async Task<List<ShiftSignupTrade>> LoadTradesAsync(IEnumerable<int> tradeIds)
@@ -1108,6 +1217,64 @@ namespace Resgrid.Services
 				return trade.DepartmentId.HasValue;
 
 			return trade.SourceShiftSignup?.Shift != null;
+		}
+
+		/// <summary>
+		/// The department's trade rules for a new request (SM4 trade ledger). Fails open: a rule that cannot be read never blocks a trade, it
+		/// is logged.
+		/// </summary>
+		private async Task<ShiftActionErrors> CheckTradeRulesAsync(int departmentId, string userId, DateTime? shiftStartUtc)
+		{
+			if (_tradeLedger == null)
+				return ShiftActionErrors.None;
+
+			try
+			{
+				var department = await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
+				var localToday = department != null ? DateTime.UtcNow.TimeConverter(department).Date : DateTime.UtcNow.Date;
+				var trades = await _shiftSignupTradeRepository.GetShiftSignupTradesByDepartmentIdAsync(departmentId, localToday.AddDays(-1)) ?? Enumerable.Empty<ShiftSignupTrade>();
+				var open = trades.Count(x => x != null && !x.Denied && !x.IsTradeComplete() && SameUser(x.GetSourceUserId(), userId));
+
+				return await _tradeLedger.Value.CheckRequestAsync(departmentId, userId, shiftStartUtc, open);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Shifts trade ledger: the trade rules could not be checked; the request goes ahead.");
+				return ShiftActionErrors.None;
+			}
+		}
+
+		/// <summary>Whether a pick waits for an approver: the shift's setting, or the department's trade rules (fails to the shift's setting).</summary>
+		private async Task<bool> TradeNeedsApprovalAsync(ShiftSignupTrade trade, bool shiftRequiresApproval)
+		{
+			if (shiftRequiresApproval || _tradeLedger == null)
+				return shiftRequiresApproval;
+
+			try
+			{
+				return await _tradeLedger.Value.NeedsApprovalAsync(trade, false);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Shifts trade ledger: the trade approval rule could not be read; the shift's own setting applies.");
+				return false;
+			}
+		}
+
+		/// <summary>Records a completed trade in the ledger. Best effort: the ledger sweep records anything this misses.</summary>
+		private async Task RecordTradeLedgerAsync(int departmentId, int shiftSignupTradeId, string actorUserId)
+		{
+			if (_tradeLedger == null)
+				return;
+
+			try
+			{
+				await _tradeLedger.Value.SyncTradeAsync(departmentId, shiftSignupTradeId, actorUserId, CancellationToken.None);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Shifts trade ledger: the trade could not be recorded; the ledger sweep records it.");
+			}
 		}
 
 		private async Task<bool> IsTradeDayOverAsync(ShiftSignupTrade trade)

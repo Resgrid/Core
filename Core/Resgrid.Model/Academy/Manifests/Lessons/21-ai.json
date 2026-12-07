@@ -37,12 +37,12 @@
     ]
   },
   "media": {
-    "video": "media/21-ai.mp4",
+    "video": "topics/21-ai/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/21-ai.vtt"
+        "url": "topics/21-ai/captions.vtt"
       }
     ]
   },

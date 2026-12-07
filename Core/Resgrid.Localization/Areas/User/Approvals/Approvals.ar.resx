@@ -778,4 +778,8 @@
     <value>قبول الرابط</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="KindTimeOffRequestApproval" xml:space="preserve">
+    <value>طلبات الإجازة</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

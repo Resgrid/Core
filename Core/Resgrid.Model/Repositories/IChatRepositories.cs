@@ -43,9 +43,10 @@ namespace Resgrid.Model.Repositories
 		/// Archives every channel anchored to a call, or unarchives the call's own Incident channel only (never a closed command's
 		/// channels), checking the call in the same statement: archiving applies only while the call is deleted, in a closing state
 		/// or gone, unarchiving only while it is live, so a close or reopen handled late cannot undo a later one. Returns the ids of
-		/// the channels whose flag moved.
+		/// the channels whose flag moved. <paramref name="callWideOnly"/> archives only the channels that carry no incident command
+		/// (the call's own Incident channel), leaving every command's channels to the command's own close.
 		/// </summary>
-		Task<IEnumerable<string>> SetArchivedByCallIdAsync(int callId, bool archived, DateTime? archivedOn);
+		Task<IEnumerable<string>> SetArchivedByCallIdAsync(int callId, bool archived, DateTime? archivedOn, bool callWideOnly = false);
 
 		/// <summary>
 		/// Archives/unarchives every channel anchored to one incident command (the command channel and its lane channels), checking

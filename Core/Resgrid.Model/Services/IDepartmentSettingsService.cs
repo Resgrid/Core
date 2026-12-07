@@ -484,6 +484,29 @@ namespace Resgrid.Model.Services
 		/// <summary>Stores whether email-created calls also page units (normalised).</summary>
 		Task<DepartmentSetting> SetEmailCallUnitDispatchConfigAsync(int departmentId, EmailCallUnitDispatchConfig config, CancellationToken cancellationToken = default(CancellationToken));
 
+		/// <summary>
+		/// Shift-driven staffing (<see cref="DepartmentSettingTypes.ShiftStaffingAutomation"/>, shifts plan §13); off when unset or
+		/// unreadable. Cached.
+		/// </summary>
+		Task<ShiftStaffingAutomationConfig> GetShiftStaffingAutomationConfigAsync(int departmentId, bool bypassCache = false);
+
+		/// <summary>Stores shift-driven staffing (normalised).</summary>
+		Task<DepartmentSetting> SetShiftStaffingAutomationConfigAsync(int departmentId, ShiftStaffingAutomationConfig config, CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
+		/// Shift-driven staffing as stored (uncached) and its revision (<see cref="ShiftStaffingAutomationConfig.RevisionOf"/>; null when none
+		/// is stored).
+		/// </summary>
+		Task<(ShiftStaffingAutomationConfig Config, string Revision)> GetShiftStaffingAutomationConfigWithRevisionAsync(int departmentId);
+
+		/// <summary>
+		/// Changes shift-driven staffing against the stored value under the department lock, so concurrent changes (two admins, two shifts'
+		/// checkboxes) all keep. <paramref name="change"/> gets the stored setting and its revision and returns the setting to store, or
+		/// null to store nothing. Returns what is stored afterwards.
+		/// </summary>
+		Task<ShiftStaffingAutomationConfig> UpdateShiftStaffingAutomationConfigAsync(int departmentId,
+			Func<ShiftStaffingAutomationConfig, string, ShiftStaffingAutomationConfig> change, CancellationToken cancellationToken = default(CancellationToken));
+
 		/// <summary>Training record settings (<see cref="DepartmentSettingTypes.TrainingRecordSettings"/>, T1); defaults when unset. Cached.</summary>
 		Task<TrainingRecordSettings> GetTrainingRecordSettingsAsync(int departmentId, bool bypassCache = false);
 

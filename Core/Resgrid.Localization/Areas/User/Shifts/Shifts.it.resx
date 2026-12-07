@@ -1076,4 +1076,49 @@
   <data name="ShiftErrorRoleRequired" xml:space="preserve">
     <value>Per iscriverti ti serve uno dei ruoli richiesti da questo gruppo.</value>
   </data>
+  <data name="ShiftErrorTradeLeadTime" xml:space="preserve">
+    <value>Questo turno inizia troppo presto per uno scambio secondo le regole del reparto.</value>
+  </data>
+  <data name="ShiftErrorTradeLimitReached" xml:space="preserve">
+    <value>Hai già tante richieste di scambio aperte quante ne consente il reparto.</value>
+  </data>
+  <data name="ShiftErrorTradeHoursOwedLimit" xml:space="preserve">
+    <value>Devi più ore di scambio di quante ne consenta il reparto; restituiscine alcune prima di chiedere un altro scambio.</value>
+  </data>
+  <data name="ShiftDaysLoading" xml:space="preserve">
+    <value>Caricamento dei giorni del turno...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLoadFailed" xml:space="preserve">
+    <value>Impossibile caricare i giorni del turno. Ricarichi la pagina prima di salvare.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirm" xml:space="preserve">
+    <value>Nessun giorno selezionato. Rimuovere tutti i giorni futuri da questo turno?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirmRequired" xml:space="preserve">
+    <value>Nessun giorno è stato selezionato. Per rimuovere tutti i giorni futuri da questo turno, confermi quando richiesto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysStartedKept" xml:space="preserve">
+    <value>{0} giorno/i già iniziato/i sono stati mantenuti. I giorni iniziati non possono essere rimossi qui.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysChangedSinceLoaded" xml:space="preserve">
+    <value>I giorni di questo turno sono stati modificati da un'altra persona dopo l'apertura di questa pagina, quindi non è stato salvato nulla. Controlli i giorni e salvi di nuovo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadge" xml:space="preserve">
+    <value>Assente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadgeTitle" xml:space="preserve">
+    <value>In assenza o permesso approvato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyStatusOnLeave" xml:space="preserve">
+    <value>Hai un'assenza approvata in questo giorno di turno.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

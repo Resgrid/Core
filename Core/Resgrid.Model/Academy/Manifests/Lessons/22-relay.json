@@ -34,12 +34,12 @@
     ]
   },
   "media": {
-    "video": "media/22-relay.mp4",
+    "video": "topics/22-relay/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/22-relay.vtt"
+        "url": "topics/22-relay/captions.vtt"
       }
     ]
   },

@@ -37,12 +37,12 @@
     ]
   },
   "media": {
-    "video": "media/01-people.mp4",
+    "video": "topics/01-people/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/01-people.vtt"
+        "url": "topics/01-people/captions.vtt"
       }
     ]
   },

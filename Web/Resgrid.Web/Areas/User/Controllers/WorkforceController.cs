@@ -42,13 +42,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IUnitsService _units;
 		private readonly IDeploymentService _deployments;
 		private readonly IBidsService _bids;
+		private readonly IWorkforcePayService _pay;
 		private readonly ICallsService _calls;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Workforce.Workforce> _strings;
 
 		public WorkforceController(IWorkforceService workforce, ICompensationCostService compensation, IFieldCostingService costing, IPayDataDemographicsService demographics, ICaPayDataReportingService reporting,
 			IBusinessOperationsAccessService access, IPersonnelRolesService roles, IUserProfileService profiles, IUnitsService units, IDeploymentService deployments, IBidsService bids, ICallsService calls,
-			IStringLocalizer<Resgrid.Localization.Areas.User.Workforce.Workforce> strings, IDepartmentsService departments)
+			IStringLocalizer<Resgrid.Localization.Areas.User.Workforce.Workforce> strings, IDepartmentsService departments, IWorkforcePayService pay)
 		{
+			_pay = pay;
 			_departments = departments;
 			_workforce = workforce;
 			_compensation = compensation;
@@ -402,6 +404,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!CanViewCompensation) return Unauthorized();
 			var view = Page(new WorkforceCompensationView { Defaults = await _compensation.GetDefaultProfilesAsync(DepartmentId), EmploymentId = employmentId });
 			view.RoleNames = (await _roles.GetRolesForDepartmentAsync(DepartmentId) ?? new List<PersonnelRole>()).ToDictionary(r => r.PersonnelRoleId, r => r.Name);
+			// With Workforce Pro time and pay on, members' own rates live there (member scope in this same store) and costing reads them first.
+			var pay = await _pay.GetAccessAsync(new Resgrid.Model.WorkforcePay.WorkforcePayActor { DepartmentId = DepartmentId, UserId = UserId });
+			view.RatesFromWorkforcePro = pay != null && pay.Offered && pay.TimecardsEnabled;
 			if (!string.IsNullOrWhiteSpace(employmentId))
 			{
 				view.Employee = await _compensation.GetProfilesForEmploymentAsync(employmentId, DepartmentId);

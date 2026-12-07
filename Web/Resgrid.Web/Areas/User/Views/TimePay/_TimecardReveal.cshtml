@@ -1,0 +1,11 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimecardPageView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@*
+    ADP: a timecard's notes and amounts read withheld on a page load; step-up posts the grant to TimecardRevealed, which renders them and
+    carries the grant in the line form (so a note saved after a reveal is sealed against the card the member could read).
+*@
+@if (Model.Detail.Withheld)
+{
+    <partial name="_AdpRevealBanner" model="@(new Resgrid.Web.Areas.User.Models.AdpRevealView { BannerTitle = L["ProtectedPayData"].Value })" />
+    <form id="adp-timecard-reveal-form" method="post" action="@Url.Action("TimecardRevealed", "TimePay", new { area = "User", id = Model.Detail.Timecard.Id, edit = string.IsNullOrEmpty(Model.EntryForm?.Id) ? null : Model.EntryForm.Id })">@Html.AntiForgeryToken()</form>
+}

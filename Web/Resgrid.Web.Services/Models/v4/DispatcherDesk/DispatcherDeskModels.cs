@@ -91,6 +91,8 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 		/// <summary>1 Assigned, 2 Signup.</summary>
 		public int Source { get; set; }
 		public bool IsPending { get; set; }
+		/// <summary>On approved time off or an off-duty leave of absence: listed as "Off", not on duty (not counted, no breaks).</summary>
+		public bool OnLeave { get; set; }
 		public string ShiftDispatcherId { get; set; }
 	}
 

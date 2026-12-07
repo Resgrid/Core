@@ -80,6 +80,7 @@
                 : "'" + Url.Action(Model.RevealAction, Model.RevealController, new { area = "User" }) + "'"),
             revealData: @Html.ScriptJson(Model.RevealData),
             grantExpiresOnUtc: @Html.Raw(Model.GrantExpiresOnUtc.HasValue ? "'" + Model.GrantExpiresOnUtc.Value.ToUniversalTime().ToString("O") + "'" : "null"),
+            serverRevealed: @(Model.ServerRevealed ? "true" : "false"),
             bindForms: @Html.ScriptJson(Model.BindForms ?? new List<string>()),
             warnBeforeSeconds: @Resgrid.Config.DataProtectionConfig.StepUpExpiryWarningSeconds,
             messages: {

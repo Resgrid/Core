@@ -1,0 +1,67 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePayReportView
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@*
+    Labor cost and overtime (Workforce Pro SM7, shifts plan §4.17): hours by kind, the overtime share, and (for pay setup managers) gross pay,
+    premium pay and loaded cost, by member, group, pay code or cost center, from the timecards of the range.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+    var report = Model.Report;
+    var currency = report.Currency;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-content">
+            <form method="get" asp-action="Report" class="form-inline m-b-sm" id="report-filter">
+                <label for="report-from">@L["From"]</label><input type="date" class="form-control input-sm" id="report-from" name="from" value="@TimePayForm.DateInput(Model.From)" />
+                <label for="report-to">@L["To"]</label><input type="date" class="form-control input-sm" id="report-to" name="to" value="@TimePayForm.DateInput(Model.To)" />
+                <label for="report-group">@L["GroupBy"]</label>
+                <select class="form-control input-sm" id="report-group" name="groupBy">
+                    @foreach (var key in new[] { "member", "group", "paycode", "costcenter" })
+                    {
+                        <option value="@key" selected="@(key == Model.GroupBy)">@L["GroupBy_" + key]</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-default btn-sm">@L["Show"]</button>
+            </form>
+            <p class="text-muted small">@string.Format(System.Globalization.CultureInfo.CurrentCulture, L["ReportFrom"].Value, report.TimecardCount)</p>
+            @if (report.MixedCurrencies)
+            {
+                <div class="alert alert-info" id="report-mixed-currencies" role="status">@L["ReportMixedCurrencies"]</div>
+            }
+            <table class="table table-striped table-condensed" id="labor-cost-report">
+                <caption class="sr-only">@L["LaborCostReport"]</caption>
+                <thead>
+                    <tr>
+                        <th>@L["GroupBy_" + Model.GroupBy]</th><th class="text-right">@L["Members"]</th><th class="text-right">@L["RegularHours"]</th><th class="text-right">@L["OvertimeHours"]</th>
+                        <th class="text-right">@L["DoubleTimeHours"]</th><th class="text-right">@L["LeaveHours"]</th><th class="text-right">@L["OtherHours"]</th><th class="text-right">@L["CompEarnedHours"]</th><th class="text-right">@L["TotalHours"]</th><th class="text-right">@L["OvertimeShare"]</th>
+                        @if (report.CostsIncluded) { <th class="text-right">@L["GrossPay"]</th><th class="text-right">@L["PremiumPay"]</th><th class="text-right">@L["LoadedCost"]</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in report.Rows.Append(report.Totals))
+                    {
+                        var total = ReferenceEquals(row, report.Totals);
+                        <tr class="@(total ? "font-bold" : null)">
+                            <td>@(total ? L["Total"].Value : row.Label)</td>
+                            <td class="text-right">@row.Members</td>
+                            <td class="text-right">@TimePayForm.Hours(row.RegularHours)</td>
+                            <td class="text-right">@TimePayForm.Hours(row.OvertimeHours)</td>
+                            <td class="text-right">@TimePayForm.Hours(row.DoubleTimeHours)</td>
+                            <td class="text-right">@TimePayForm.Hours(row.LeaveHours)</td>
+                            <td class="text-right">@TimePayForm.Hours(row.OtherHours)</td>
+                            <td class="text-right">@TimePayForm.Hours(row.CompEarnedHours)</td>
+                            <td class="text-right">@TimePayForm.Hours(row.TotalHours)</td>
+                            <td class="text-right">@row.OvertimePercent.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)%</td>
+                            @if (report.CostsIncluded) { <td class="text-right">@TimePayForm.Money(row.GrossPay, currency)</td><td class="text-right">@TimePayForm.Money(row.PremiumPay, currency)</td><td class="text-right">@TimePayForm.Money(row.LoadedCost, currency)</td> }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

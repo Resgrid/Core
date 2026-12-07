@@ -61,6 +61,9 @@ namespace Resgrid.Web.Services.Models.v4.Shifts
 		/// <summary>Waiting for supervisor approval; not on duty yet</summary>
 		public bool ApprovalPending { get; set; }
 
+		/// <summary>On approved time off or other leave for the day: shown as "Off" (never the type), not on duty</summary>
+		public bool OnLeave { get; set; }
+
 		public string TradedFromUserId { get; set; }
 
 		public string TradedFromName { get; set; }

@@ -84,6 +84,8 @@ namespace Resgrid.Web.Areas.User.Models.Workforce
 		public string EmploymentId { get; set; }
 		public string WorkerName { get; set; }
 		public Dictionary<int, string> RoleNames { get; set; } = new Dictionary<int, string>();
+		/// <summary>Workforce Pro time and pay is on: members' own rates are entered there (member scope) and read here first.</summary>
+		public bool RatesFromWorkforcePro { get; set; }
 	}
 
 	public class WorkforceCompensationProfileView : WorkforcePageView

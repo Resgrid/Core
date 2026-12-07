@@ -5641,4 +5641,32 @@
     <value>Pokaż szablony dla innych regionów: {0} (ta jednostka: {1})</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="LeaveOffDutyLabel" xml:space="preserve">
+    <value>Poza służbą</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyHelp" xml:space="preserve">
+    <value>Usuwa członka z grafików zmian i automatyzacji dostępności na czas urlopu. Pozostaw niezaznaczone przy lekkiej służbie, gdy członek nadal pracuje.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveDutyColumn" xml:space="preserve">
+    <value>Zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyYes" xml:space="preserve">
+    <value>Poza służbą</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyNo" xml:space="preserve">
+    <value>Nadal pracuje</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveSourceTimeOff" xml:space="preserve">
+    <value>Wolne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveFromTimeOffNote" xml:space="preserve">
+    <value>Z wolnego w Zmianach; zmień to tam</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

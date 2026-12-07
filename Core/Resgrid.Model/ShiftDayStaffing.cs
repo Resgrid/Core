@@ -44,6 +44,9 @@ namespace Resgrid.Model
 
 		/// <summary>The person took this slot in a trade from this user.</summary>
 		public string TradedFromUserId { get; set; }
+
+		/// <summary>The trade that put the person on this slot (with <see cref="TradedFromUserId"/>).</summary>
+		public int? ShiftSignupTradeId { get; set; }
 	}
 
 	/// <summary>

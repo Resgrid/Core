@@ -778,4 +778,8 @@
     <value>Accettazione del collegamento</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="KindTimeOffRequestApproval" xml:space="preserve">
+    <value>Richieste di assenza</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

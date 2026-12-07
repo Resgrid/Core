@@ -120,6 +120,14 @@ namespace Resgrid.Tests.Localization
 			"Areas/User/Reviews/Reviews",
 			// Workforce Pro SM12 Shift log and handover (2026-11-28): logs, the log page, handover and log schedules.
 			"Areas/User/ShiftLogs/ShiftLogs",
+			// Shift-driven staffing (shifts plan §13, 2026-12-06): Shifts → Staffing Automation, the shift checkbox and the settings link.
+			"Areas/User/Shifts/ShiftStaffingAutomation",
+			// Shifts SM4 time off (2026-12-06): my time off, the request wizard, approvals, employees off, types and policies.
+			"Areas/User/ShiftTimeOff/ShiftTimeOff",
+			// Workforce Pro SM7 time and pay (2026-12-06): timecards, the board, time clock, balances, members' pay, pay setup, payroll export, labor cost.
+			"Areas/User/TimePay/TimePay",
+			// Shifts SM4 trade ledger (2026-12-07): my ledger, a member's ledger, the department ledger with adjustments and the trade rules.
+			"Areas/User/ShiftTradeLedger/ShiftTradeLedger",
 		};
 
 		private static string LocalizationRoot()
@@ -189,6 +197,9 @@ namespace Resgrid.Tests.Localization
 			"Addons|WorkforceProTitle", "DashboardWidgets|W.admin.plan.Addon.WorkforcePro",
 			// Industrial ERT G3 (2026-11-28): the round method "GPS" is the same abbreviation in every language.
 			"FireProtection|RoundMethodGps",
+			// Shifts SM4 time off (2026-12-06): date and time ranges, "name: count" and the rostered day line are format only.
+			"ShiftTimeOff|DateRange", "ShiftTimeOff|TimeRange", "ShiftTimeOff|PartialDates", "ShiftTimeOff|PlacesLeftValue",
+			"ShiftTimeOff|RosteredDayFormat",
 		};
 
 		private static readonly HashSet<string> KnownIdentical = new HashSet<string>(StringComparer.Ordinal)
@@ -204,6 +215,8 @@ namespace Resgrid.Tests.Localization
 			"DispatcherDesk|pl|MinutesShortFormat", "DispatcherDesk|sv|MinutesShortFormat",
 			// Training reviews (round 9B), checked side by side: "{0} h" is the same hours abbreviation, and "Actions" the same French word.
 			"TrainingReviews|es|Hours.Value", "TrainingReviews|fr|Hours.Value", "TrainingReviews|it|Hours.Value", "TrainingReviews|fr|Col.Actions",
+			// Shifts SM4 trade ledger (2026-12-07), checked side by side: "Actions" is the same French word (as in Training reviews).
+			"ShiftTradeLedger|fr|Col.Actions",
 			// Home dashboard (2026-10-31), checked side by side: the same word in that language (Status, Budget, Personnel,
 			// Normal, Chat, Spam, compass letters), the module's own wording (Messages it "Inbox", sv "Poll"), or a proper name
 			// (Cal OES Attachment A). Product names, sizes and format-only strings are in KnownIdenticalEverywhere.
@@ -616,6 +629,8 @@ namespace Resgrid.Tests.Localization
 			"Reviews|ar|ReviewerKind3", "Reviews|de|ReviewerKind3", "Reviews|el|ReviewerKind3", "Reviews|es|ReviewerKind3", "Reviews|fr|ReviewerKind3",
 			"Reviews|it|ReviewerKind3", "Reviews|pl|ReviewerKind3", "Reviews|sv|ReviewerKind3", "Reviews|uk|ReviewerKind3",
 			"Reviews|es|ReviewerRoles", "Reviews|fr|ColActions", "Reviews|fr|SignatureReference", "Reviews|it|NotifyChecklistFallback",
+			// Shifts SM4 time off (2026-12-06), checked side by side: "{0} KB" is the same file-size abbreviation in German and Greek.
+			"ShiftTimeOff|de|FileSizeKb", "ShiftTimeOff|el|FileSizeKb",
 		};
 
 		[Test]

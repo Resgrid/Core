@@ -1,0 +1,164 @@
+@using System.Globalization
+@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.ShiftTimeOff
+@model TimeOffReviewView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> text
+@*
+    Shifts → Time off → Request time off (SM4), step 2 of 2: what the request would do (ITimeOffService.PreviewAsync): the hours and the
+    rostered shift days it takes, full dates and places left, whether it is approved at once or goes to the approvers or the approval
+    chain, and any refusal. An optional document (doctor's note, orders) goes with it; it is private. Send, or go back to change it.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ReviewTitle"];
+    ViewData["TimeOffTitle"] = text["ReviewTitle"].Value;
+    ViewData["TimeOffSubtitle"] = text["ReviewSubtitle"].Value;
+    ViewData["TimeOffSection"] = "Index";
+    var input = Model.Input;
+    var color = TimeOffDisplay.SafeColor(Model.Type?.Color);
+    var category = TimeOffDisplay.CategoryBesideName(Model.Type?.Name, Model.CategoryName);
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (Model.Refusal != null)
+    {
+        <div class="alert alert-danger" role="alert" id="time-off-refusal"><i class="fa fa-ban" aria-hidden="true"></i> @Model.Refusal</div>
+    }
+
+    <form method="post" asp-controller="ShiftTimeOff" asp-action="Submit" asp-route-area="User" enctype="multipart/form-data" id="time-off-submit-form">
+        <input type="hidden" name="UserId" value="@input.UserId" />
+        <input type="hidden" name="TimeOffTypeId" value="@input.TimeOffTypeId" />
+        <input type="hidden" name="IsPartial" value="@(input.IsPartial ? "true" : "false")" />
+        <input type="hidden" name="StartDate" value="@input.StartDate" />
+        <input type="hidden" name="EndDate" value="@input.EndDate" />
+        <input type="hidden" name="PartialDate" value="@input.PartialDate" />
+        <input type="hidden" name="FromTime" value="@input.FromTime" />
+        <input type="hidden" name="ToTime" value="@input.ToTime" />
+        <input type="hidden" name="Reason" value="@input.Reason" />
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="ibox">
+                    <div class="ibox-title"><h5>@text["ReviewRequestHeader"]</h5></div>
+                    <div class="ibox-content">
+                        <dl class="dl-horizontal">
+                            @if (Model.ForSomeoneElse)
+                            {
+                                <dt>@text["MemberLabel"]</dt>
+                                <dd><strong>@Model.MemberName</strong> <span class="label label-info">@text["RecordingForBadge"]</span></dd>
+                            }
+                            <dt>@text["TypeLabel"]</dt>
+                            <dd>
+                                @if (color != null)
+                                {
+                                    <span class="time-off-swatch" style="background-color: @color" aria-hidden="true"></span>
+                                }
+                                @Model.Type?.Name
+                                @if (category != null)
+                                {
+                                    <small class="text-muted">@category</small>
+                                }
+                            </dd>
+                            <dt>@text["DatesLabel"]</dt>
+                            <dd>@Model.Dates <small class="text-muted">(@Model.Days)</small></dd>
+                            <dt>@text["HoursLabel"]</dt>
+                            <dd>@Model.Hours</dd>
+                            <dt>@text["ShiftDaysLabel"]</dt>
+                            <dd>@(Model.ShiftDays > 0 ? string.Format(CultureInfo.CurrentCulture, text["ShiftDaysValue"].Value, Model.ShiftDays) : text["NoShiftDays"].Value)</dd>
+                            @if (!string.IsNullOrWhiteSpace(input.Reason))
+                            {
+                                <dt>@text["ReasonLabel"]</dt>
+                                <dd><span class="time-off-private"><i class="fa fa-lock" aria-hidden="true"></i></span> @input.Reason</dd>
+                            }
+                        </dl>
+                        @if (Model.RosteredDays.Count > 0)
+                        {
+                            <h4>@text["RosteredDaysHeader"]</h4>
+                            <ul id="time-off-rostered-days">
+                                @foreach (var day in Model.RosteredDays)
+                                {
+                                    <li>@day</li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="ibox">
+                    <div class="ibox-title"><h5>@text["ReviewWhatHappensHeader"]</h5></div>
+                    <div class="ibox-content" id="time-off-routing">
+                        @if (Model.Refusal == null)
+                        {
+                            if (Model.ForSomeoneElse)
+                            {
+                                <p><i class="fa fa-check-circle text-navy" aria-hidden="true"></i> @text["RoutingRecorded"]</p>
+                            }
+                            else if (Model.AutoApproves)
+                            {
+                                <p><i class="fa fa-check-circle text-navy" aria-hidden="true"></i> @text["RoutingAutoApproves"]</p>
+                            }
+                            else if (Model.UsesApprovalChain)
+                            {
+                                <p><i class="fa fa-sitemap" aria-hidden="true"></i> @text["RoutingChain"]</p>
+                            }
+                            else
+                            {
+                                <p><i class="fa fa-user-circle-o" aria-hidden="true"></i> @text["RoutingApprovers"]</p>
+                            }
+                        }
+                        @if (Model.FullDates.Count > 0)
+                        {
+                            <p class="text-danger"><strong>@text["FullDatesLabel"]</strong> @string.Join(", ", Model.FullDates)</p>
+                        }
+                        @if (Model.PlacesLeft.Count > 0)
+                        {
+                            <p><strong>@text["PlacesLeftLabel"]</strong></p>
+                            <ul>
+                                @foreach (var place in Model.PlacesLeft)
+                                {
+                                    <li>@string.Format(CultureInfo.CurrentCulture, text["PlacesLeftValue"].Value, place.Key, place.Value)</li>
+                                }
+                            </ul>
+                        }
+                        @if (Model.DocumentRequired)
+                        {
+                            <p class="text-warning"><i class="fa fa-paperclip" aria-hidden="true"></i> @text["DocumentRequiredNote"]</p>
+                        }
+                    </div>
+                </div>
+
+                @if (Model.Refusal == null)
+                {
+                    <div class="ibox">
+                        <div class="ibox-title"><h5>@text["DocumentHeader"]</h5></div>
+                        <div class="ibox-content">
+                            <div class="form-group">
+                                <label for="time-off-document">@text["DocumentLabel"] <i class="fa fa-lock text-muted" aria-hidden="true"></i></label>
+                                <input type="file" id="time-off-document" name="document" class="form-control" aria-describedby="@(Model.UploadError != null ? "time-off-upload-error" : null)" />
+                                @if (Model.UploadError != null)
+                                {
+                                    <span class="help-block text-danger" id="time-off-upload-error" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @Model.UploadError</span>
+                                }
+                                <span class="help-block m-b-none time-off-private">@string.Format(CultureInfo.CurrentCulture, text["DocumentHelp"].Value, Model.MaxFileMegabytes)</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="form-group">
+            <button type="submit" class="btn btn-white" formaction="@Url.Action("New", "ShiftTimeOff", new { area = "User" })" formnovalidate id="time-off-back-button"><i class="fa fa-arrow-left" aria-hidden="true"></i> @text["BackButton"]</button>
+            @if (Model.Refusal == null)
+            {
+                <button type="submit" class="btn btn-primary" id="time-off-send-button">@(Model.ForSomeoneElse ? text["RecordButton"] : text["SendButton"])</button>
+            }
+        </div>
+    </form>
+</div>
+
+@section Styles {
+    <partial name="_Styles" />
+}

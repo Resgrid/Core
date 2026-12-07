@@ -347,7 +347,8 @@ namespace Resgrid.Model.Approvals
 			SignatureSubjectKinds.InvoiceApproval,
 			SignatureSubjectKinds.PayrollRunApproval,
 			SignatureSubjectKinds.CalOesMarsPackageApproval,
-			SignatureSubjectKinds.MutualAidAgreementApproval
+			SignatureSubjectKinds.MutualAidAgreementApproval,
+			SignatureSubjectKinds.TimeOffRequestApproval
 		};
 
 		public static bool IsApprovalKind(SignatureSubjectKinds kind) => Kinds.Contains(kind);
@@ -514,7 +515,8 @@ namespace Resgrid.Model.Approvals
 		{
 			if (string.IsNullOrWhiteSpace(userId))
 				return false;
-			if ((leave ?? Enumerable.Empty<MemberLeavePeriod>()).Any(l => Same(l.UserId, userId) && l.StartsOn <= utcNow && l.EndsOn >= utcNow))
+			// Off-duty leave only: a member on light duty still works and still approves (D45).
+			if (MemberLeaveRules.OffDutyPeriods(leave).Any(l => Same(l.UserId, userId) && l.StartsOn <= utcNow && l.EndsOn >= utcNow))
 				return true;
 			return (delegates ?? Enumerable.Empty<ApprovalDelegate>()).Any(d => Same(d.UserId, userId) && (d.StartsOn.HasValue || d.EndsOn.HasValue) && InWindow(d, utcNow));
 		}

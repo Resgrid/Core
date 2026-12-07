@@ -1,0 +1,2159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AccrualRolesHelp" xml:space="preserve">
+    <value>Déjelo vacío para aplicar a todos los roles.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AccrualRule" xml:space="preserve">
+    <value>Regla de acumulación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AccrualRuleHelp" xml:space="preserve">
+    <value>Por hora trabajada: horas ganadas por cada hora trabajada. Por período de pago, mensual o anual: horas concedidas cada vez. Se aplica la regla con el tramo de antigüedad más cercano.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AccrualRules" xml:space="preserve">
+    <value>Reglas de acumulación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Agregar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddLine" xml:space="preserve">
+    <value>Agregar línea</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddMissingPunch" xml:space="preserve">
+    <value>Agregar un fichaje omitido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustBalance" xml:space="preserve">
+    <value>Ajustar el saldo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustHelp" xml:space="preserve">
+    <value>Las horas llevan signo: use un número negativo para restar horas. Un pago también agrega una línea a la hoja de horas abierta del miembro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllBanks" xml:space="preserve">
+    <value>Todas las bolsas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowNegative" xml:space="preserve">
+    <value>Permitir saldo negativo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Importe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AmountOverride" xml:space="preserve">
+    <value>Importe (anula la tarifa)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesToRoles" xml:space="preserve">
+    <value>Se aplica a los roles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesToRolesHelp" xml:space="preserve">
+    <value>A los miembros con uno de estos roles se les paga según este conjunto de reglas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Aprobar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approved" xml:space="preserve">
+    <value>Hoja de horas aprobada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Archived" xml:space="preserve">
+    <value>Archivado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToBoard" xml:space="preserve">
+    <value>Volver al tablero</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BalanceAdjusted" xml:space="preserve">
+    <value>Saldo actualizado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Balances" xml:space="preserve">
+    <value>Saldos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Bank" xml:space="preserve">
+    <value>Bolsa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankHelp" xml:space="preserve">
+    <value>Al inicio del año de la bolsa, las horas por encima del límite de traspaso caducan. Déjelo en blanco para no tener límite.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankKindComp" xml:space="preserve">
+    <value>Tiempo compensatorio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankKindCustom" xml:space="preserve">
+    <value>Otro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankKindHoliday" xml:space="preserve">
+    <value>Festivos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankKindPersonal" xml:space="preserve">
+    <value>Asuntos propios</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankKindSick" xml:space="preserve">
+    <value>Enfermedad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BankKindVacation" xml:space="preserve">
+    <value>Vacaciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseAmount" xml:space="preserve">
+    <value>Importe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BaseRate" xml:space="preserve">
+    <value>Tarifa base</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Basis" xml:space="preserve">
+    <value>Calculado según</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasisFlatPerUnit" xml:space="preserve">
+    <value>Importe fijo por unidad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BasisHourly" xml:space="preserve">
+    <value>Horas × tarifa × multiplicador</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BatchCreated" xml:space="preserve">
+    <value>Lote de exportación escrito: {0} hojas de horas en {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Batches" xml:space="preserve">
+    <value>Lotes de exportación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockingFindings" xml:space="preserve">
+    <value>Hallazgos que bloquean la aprobación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board" xml:space="preserve">
+    <value>Tablero de hojas de horas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatedOn" xml:space="preserve">
+    <value>calculado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid calcula las horas, el pago y los hallazgos según las reglas de su departamento; su departamento revisa y confirma cada cifra antes de la nómina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarHelp" xml:space="preserve">
+    <value>Los calendarios quincenales empiezan el día 1 y el día que se indique aquí. Se rechaza cambiar las fechas cuando ya existen hojas de horas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallNumber" xml:space="preserve">
+    <value>Número de llamada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CarryoverMax" xml:space="preserve">
+    <value>Límite de traspaso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Categoría</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryActing" xml:space="preserve">
+    <value>Pago por suplencia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryAdjustment" xml:space="preserve">
+    <value>Ajuste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryCallback" xml:space="preserve">
+    <value>Llamada de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryCompEarned" xml:space="preserve">
+    <value>Tiempo compensatorio ganado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryCourt" xml:space="preserve">
+    <value>Tribunal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryDoubleTime" xml:space="preserve">
+    <value>Tiempo doble</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryHoldover" xml:space="preserve">
+    <value>Prolongación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryHoliday" xml:space="preserve">
+    <value>Festivo (no trabajado)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryHolidayPremium" xml:space="preserve">
+    <value>Recargo por festivo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryLeave" xml:space="preserve">
+    <value>Permiso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryOther" xml:space="preserve">
+    <value>Otro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryOvertime" xml:space="preserve">
+    <value>Horas extra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryPerCall" xml:space="preserve">
+    <value>Por llamada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryPremium" xml:space="preserve">
+    <value>Recargo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryRegular" xml:space="preserve">
+    <value>Ordinario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryStandby" xml:space="preserve">
+    <value>Disponibilidad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryStipend" xml:space="preserve">
+    <value>Estipendio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTraining" xml:space="preserve">
+    <value>Formación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTravel" xml:space="preserve">
+    <value>Desplazamiento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Modificar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeLine" xml:space="preserve">
+    <value>Modificar línea</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckOnly" xml:space="preserve">
+    <value>Verificar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockIn" xml:space="preserve">
+    <value>Registrar entrada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockModePunchesOnly" xml:space="preserve">
+    <value>Pagar el tiempo fichado (personal por horas)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockModeRosterOnly" xml:space="preserve">
+    <value>Pagar el roster; los fichajes solo se comprueban</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockModeRosterWithPunchExtensions" xml:space="preserve">
+    <value>Pagar el roster más la prolongación y el relevo anticipado fichados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockOut" xml:space="preserve">
+    <value>Registrar salida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockedIn" xml:space="preserve">
+    <value>Entrada registrada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockedInSince" xml:space="preserve">
+    <value>Con entrada registrada desde {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClockedOut" xml:space="preserve">
+    <value>Salida registrada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Código</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>Color en pantalla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnOptionsHelp" xml:space="preserve">
+    <value>Opcional por columna: PayCodes o ExceptPayCodes (listas de códigos de nómina: la columna se rellena solo para esos códigos o para todos los demás; con una fila por miembro los suma), DateFormat, Decimals, DecimalSeparator ("," para coma decimal), Quote (siempre entre comillas) y Sort (orden en el archivo). Una entrada fileLine escribe su Constant como línea propia encima del encabezado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>Columnas (JSON)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnsHelp" xml:space="preserve">
+    <value>Cada columna tiene un Header y un Field (Width, AlignRight y PadChar para ancho fijo; Constant para un valor fijo). Campos:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompEarnedHours" xml:space="preserve">
+    <value>Compensatorio ganado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompElectionHours" xml:space="preserve">
+    <value>Horas extra a tomar como tiempo compensatorio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompElectionSaved" xml:space="preserve">
+    <value>Elección de tiempo compensatorio guardada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompTime" xml:space="preserve">
+    <value>Tiempo compensatorio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompTimeHelp" xml:space="preserve">
+    <value>Tome parte de las horas extra de este período como tiempo compensatorio en lugar de pago (cuando el conjunto de reglas lo permita). Las horas pasan a la bolsa compensatoria con la tasa de la regla al bloquear la hoja de horas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Correct" xml:space="preserve">
+    <value>Corregir</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectedTime" xml:space="preserve">
+    <value>Hora corregida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostCenter" xml:space="preserve">
+    <value>Centro de costo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingDoubleTime" xml:space="preserve">
+    <value>Tiempo doble</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingOther" xml:space="preserve">
+    <value>Otro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingOvertime" xml:space="preserve">
+    <value>Horas extra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingPaidLeave" xml:space="preserve">
+    <value>Permiso remunerado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingRegular" xml:space="preserve">
+    <value>Ordinario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingStandby" xml:space="preserve">
+    <value>Disponibilidad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingTravel" xml:space="preserve">
+    <value>Desplazamiento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CostingType" xml:space="preserve">
+    <value>Tipo de costeo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountsAsHoursWorked" xml:space="preserve">
+    <value>Cuenta como horas trabajadas (para las horas extra)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateBatch" xml:space="preserve">
+    <value>Escribir lote de exportación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateBatchConfirm" xml:space="preserve">
+    <value>¿Escribir el lote de exportación? Las hojas de horas se marcan como exportadas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateCompBank" xml:space="preserve">
+    <value>Crear una bolsa de tiempo compensatorio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Created" xml:space="preserve">
+    <value>Creado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CsvText" xml:space="preserve">
+    <value>Saldos (CSV)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Moneda</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CurrentPeriod" xml:space="preserve">
+    <value>Período actual</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Fecha</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateFormat" xml:space="preserve">
+    <value>Formato de fecha</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysCount" xml:space="preserve">
+    <value>{0} días</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecimalPlaces" xml:space="preserve">
+    <value>Decimales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Default" xml:space="preserve">
+    <value>Predeterminado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultRuleSet" xml:space="preserve">
+    <value>Conjunto de reglas predeterminado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultRuleSetHelp" xml:space="preserve">
+    <value>Conjunto de reglas predeterminado (miembros cuyo rol no tiene conjunto de reglas)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoubleTimeHours" xml:space="preserve">
+    <value>Tiempo doble</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoubleTimePayCode" xml:space="preserve">
+    <value>Código de pago de tiempo doble</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Descargar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Editar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveFrom" xml:space="preserve">
+    <value>Vigente desde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveRate" xml:space="preserve">
+    <value>Costeado a {0} ({1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmployeeId" xml:space="preserve">
+    <value>Id de empleado de nómina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmployeeIdHelp" xml:space="preserve">
+    <value>El id con el que su proveedor de nómina conoce a este miembro; va en el archivo de exportación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmployerCost" xml:space="preserve">
+    <value>Costo para el empleador</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ends" xml:space="preserve">
+    <value>Fin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Entry" xml:space="preserve">
+    <value>Movimiento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryAccrual" xml:space="preserve">
+    <value>Acumulación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryAdjustment" xml:space="preserve">
+    <value>Ajuste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryCarryover" xml:space="preserve">
+    <value>Traspaso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryCompEarned" xml:space="preserve">
+    <value>Compensatorio ganado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryExpiry" xml:space="preserve">
+    <value>Caducado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryOpening" xml:space="preserve">
+    <value>Saldo inicial</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryPayout" xml:space="preserve">
+    <value>Pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryReversal" xml:space="preserve">
+    <value>Reversión</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryUsage" xml:space="preserve">
+    <value>Utilizado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAccrualsUnavailable" xml:space="preserve">
+    <value>Las bolsas de permisos no están activadas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAlreadyClockedIn" xml:space="preserve">
+    <value>Ya tiene una entrada registrada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBankExists" xml:space="preserve">
+    <value>Ya existe una bolsa con ese código.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBankNotFound" xml:space="preserve">
+    <value>Bolsa no encontrada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCalendarInUse" xml:space="preserve">
+    <value>Las hojas de horas ya usan los períodos de este calendario; cree un calendario nuevo en su lugar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCalendarNotFound" xml:space="preserve">
+    <value>Calendario de pagos no encontrado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorChecksumMismatch" xml:space="preserve">
+    <value>El archivo de exportación almacenado no superó su comprobación de integridad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCompTimeUnavailable" xml:space="preserve">
+    <value>El conjunto de reglas no permite tiempo compensatorio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorConflict" xml:space="preserve">
+    <value>Otra persona cambió esto al mismo tiempo. Actualice e inténtelo de nuevo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorEntryNotFound" xml:space="preserve">
+    <value>Línea no encontrada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorExportBatchNotFound" xml:space="preserve">
+    <value>Lote de exportación no encontrado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorExportProfileInvalid" xml:space="preserve">
+    <value>El perfil de exportación no es válido.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorExportProfileNotFound" xml:space="preserve">
+    <value>Perfil de exportación no encontrado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFindingNotFound" xml:space="preserve">
+    <value>Hallazgo no encontrado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFindingsBlockApproval" xml:space="preserve">
+    <value>Los hallazgos que requieren un motivo o bloquean la aprobación deben anularse primero.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFlatAmountRequired" xml:space="preserve">
+    <value>Un código de pago fijo necesita un importe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>No se pudo realizar. Actualice la página e inténtelo de nuevo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorHoursRequired" xml:space="preserve">
+    <value>Introduzca las horas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInsufficientBalance" xml:space="preserve">
+    <value>No hay suficientes horas en la bolsa.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidInput" xml:space="preserve">
+    <value>Algunos de los valores no son válidos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidRange" xml:space="preserve">
+    <value>El rango de fechas no es válido.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidTimes" xml:space="preserve">
+    <value>El fin debe ser posterior al inicio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMemberNotFound" xml:space="preserve">
+    <value>Miembro no encontrado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMembershipRequired" xml:space="preserve">
+    <value>No es miembro de este departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotClockedIn" xml:space="preserve">
+    <value>No tiene una entrada registrada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>No encontrado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNothingToExport" xml:space="preserve">
+    <value>No hay hojas de horas bloqueadas para exportar en este período.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayCodeExists" xml:space="preserve">
+    <value>Ya existe un código de pago con ese código.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayCodeNotFound" xml:space="preserve">
+    <value>Código de pago no encontrado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayCodesRequired" xml:space="preserve">
+    <value>Configure primero los códigos de pago ordinario y de horas extra.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayNotConfigured" xml:space="preserve">
+    <value>Los pagos aún no están configurados.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayUnavailable" xml:space="preserve">
+    <value>Tiempo y pago no está disponible.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayrollExportUnavailable" xml:space="preserve">
+    <value>La exportación de nómina no está activada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>No tiene permiso para hacer eso.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve">
+    <value>Esto contiene datos de pago protegidos. Verifique primero para mostrarlos y vuelva a intentarlo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPunchAlreadyCorrected" xml:space="preserve">
+    <value>Ese fichaje ya fue corregido.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPunchInFuture" xml:space="preserve">
+    <value>Un fichaje no puede estar en el futuro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPunchNotFound" xml:space="preserve">
+    <value>Fichaje no encontrado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRosterUnavailable" xml:space="preserve">
+    <value>No se pudo leer el roster; inténtelo de nuevo en breve.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRuleSetNotFound" xml:space="preserve">
+    <value>Conjunto de reglas no encontrado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRulesInvalid" xml:space="preserve">
+    <value>Las reglas no son válidas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSeatRequired" xml:space="preserve">
+    <value>Eso requiere un puesto de Workforce Pro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTextTooLong" xml:space="preserve">
+    <value>El texto es demasiado largo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimeClockUnavailable" xml:space="preserve">
+    <value>El reloj de control no está activado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimeOffUnavailable" xml:space="preserve">
+    <value>No se pudieron leer las ausencias; inténtelo de nuevo en breve.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimecardChanged" xml:space="preserve">
+    <value>Esta hoja de horas se actualizó con nuevos datos de fichaje, turnos o ausencias. Revísela y vuelva a intentarlo.</value>
+  </data>
+  <data name="ErrorTimecardExported" xml:space="preserve">
+    <value>La hoja de horas se exportó; corríjala con una línea de ajuste en la hoja de horas siguiente.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimecardNotFound" xml:space="preserve">
+    <value>Hoja de horas no encontrada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimecardNotLocked" xml:space="preserve">
+    <value>La hoja de horas no está bloqueada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimecardNotOpen" xml:space="preserve">
+    <value>Esta hoja de horas ya no se puede modificar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimecardNotSubmitted" xml:space="preserve">
+    <value>La hoja de horas no se ha enviado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorUnitsRequired" xml:space="preserve">
+    <value>Introduzca las unidades.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve">
+    <value>El complemento Workforce Pro no está activo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventApproved" xml:space="preserve">
+    <value>Aprobada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventCompElected" xml:space="preserve">
+    <value>Tiempo compensatorio elegido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventEntryAdded" xml:space="preserve">
+    <value>Línea agregada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventEntryChanged" xml:space="preserve">
+    <value>Línea modificada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventEntryRemoved" xml:space="preserve">
+    <value>Línea excluida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventExported" xml:space="preserve">
+    <value>Exportada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventFindingOverridden" xml:space="preserve">
+    <value>Hallazgo anulado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventGenerated" xml:space="preserve">
+    <value>Creada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventLocked" xml:space="preserve">
+    <value>Bloqueada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventRefreshed" xml:space="preserve">
+    <value>Reconstruida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventReopened" xml:space="preserve">
+    <value>Reabierta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventReturned" xml:space="preserve">
+    <value>Devuelta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EventSubmitted" xml:space="preserve">
+    <value>Firmada y enviada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Exclude" xml:space="preserve">
+    <value>Excluir</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Excluded" xml:space="preserve">
+    <value>excluida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportFormat" xml:space="preserve">
+    <value>Diseño de exportación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportHelp" xml:space="preserve">
+    <value>Solo se exportan las hojas de horas bloqueadas. Cada lote se conserva tal como se escribió y se puede descargar de nuevo; exportar un período otra vez reemplaza el lote anterior.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportNotConfigured" xml:space="preserve">
+    <value>Configure primero un calendario de pagos y un perfil de exportación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPresetSource" xml:space="preserve">
+    <value>Formato de importación publicado por el proveedor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPresetVerify" xml:space="preserve">
+    <value>Este formato sigue el formato de importación que publica el proveedor. Los proveedores cambian sus formatos y cada cuenta tiene su propia configuración: sustituya cada valor SET-ME, asigne sus códigos de pago a los códigos de devengo del proveedor y compruebe una importación de prueba con su proveedor antes de confiar en él. Resgrid exporta las horas; su departamento y su proveedor de nóminas procesan la nómina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_adp_run_time_sheet" xml:space="preserve">
+    <value>Formato de importación ADP RUN Time Sheet (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_adp_wfn_paydata" xml:space="preserve">
+    <value>Formato de importación ADP Workforce Now Paydata (EPI) (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_brightpay_uk_hourly" xml:space="preserve">
+    <value>Formato de importación BrightPay (UK) Hourly Payments (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_csv_per_day" xml:space="preserve">
+    <value>CSV, una fila por miembro, día y código de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_csv_per_period" xml:space="preserve">
+    <value>CSV, una fila por miembro y código de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_datev_lodas" xml:space="preserve">
+    <value>Formato de importación DATEV LODAS Bewegungsdaten (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_earnings_per_period_csv" xml:space="preserve">
+    <value>CSV, una fila por miembro y código de pago, con tarifa e importe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_fixed_width_per_period" xml:space="preserve">
+    <value>Ancho fijo, una fila por miembro y código de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_hours_by_code_per_member_csv" xml:space="preserve">
+    <value>CSV, una fila por miembro, horas normales, extra, dobles y otras en columnas propias</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_iris_clockin_csv" xml:space="preserve">
+    <value>Formato de importación del archivo CLOCKIN de IRIS Payroll (CSV) (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_json_per_line" xml:space="preserve">
+    <value>JSON, cada línea de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_lexware_lohn_gehalt" xml:space="preserve">
+    <value>Formato de importación Lexware lohn+gehalt Lohndaten (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_loket_variabele_gegevens" xml:space="preserve">
+    <value>Formato de importación Loket.nl Variabele gegevens (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_paychex_flex_spi" xml:space="preserve">
+    <value>Formato de importación Paychex Flex SPI (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_semicolon_per_period" xml:space="preserve">
+    <value>Separado por punto y coma con coma decimal, una fila por miembro y código de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_staffology_payments" xml:space="preserve">
+    <value>Formato de importación Staffology Payroll (verifíquelo con su proveedor)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportPreset_timesheet_per_day_tsv" xml:space="preserve">
+    <value>Hoja de horas separada por tabulaciones, una fila por miembro, día y código de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportProfile" xml:space="preserve">
+    <value>Perfil de exportación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportProfileDefaultName" xml:space="preserve">
+    <value>Exportación de nómina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportProfiles" xml:space="preserve">
+    <value>Perfiles de exportación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportProfilesHelp" xml:space="preserve">
+    <value>Un perfil de exportación es el diseño de archivo que importa su proveedor de nómina. Ajuste las columnas y el mapa de códigos de pago a la especificación de importación de su proveedor.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileName" xml:space="preserve">
+    <value>Archivo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingOverridden" xml:space="preserve">
+    <value>Hallazgo anulado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_amount_unreadable" xml:space="preserve">
+    <value>No se pudo leer un importe protegido de esta línea</value>
+  </data>
+  <data name="Finding_comp_cap" xml:space="preserve">
+    <value>Se alcanzó el límite de la bolsa compensatoria; el resto se paga como horas extra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_comp_not_configured" xml:space="preserve">
+    <value>Se eligió tiempo compensatorio pero no hay bolsa compensatoria configurada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_missing_punch" xml:space="preserve">
+    <value>Fichaje omitido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_no_rule_set" xml:space="preserve">
+    <value>No se aplica ningún conjunto de reglas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_sleep_excluded" xml:space="preserve">
+    <value>Tiempo de sueño excluido de las horas trabajadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_trade_excluded" xml:space="preserve">
+    <value>Turno cambiado excluido de las horas trabajadas (se acredita al miembro programado)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_unknown_pay_code" xml:space="preserve">
+    <value>Línea con un código de pago desconocido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Findings" xml:space="preserve">
+    <value>Hallazgos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsHelp" xml:space="preserve">
+    <value>Controles del conjunto de reglas (descanso, límites de horas y de días consecutivos, y condiciones de contrato o convenio). Un hallazgo que requiere un motivo o bloquea la aprobación debe ser anulado por un supervisor indicando el motivo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstPeriodStarts" xml:space="preserve">
+    <value>El primer período empieza</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FiscalYearStartMonth" xml:space="preserve">
+    <value>El año empieza en el mes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlatAmount" xml:space="preserve">
+    <value>Importe fijo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>Formato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatCsv" xml:space="preserve">
+    <value>Separado por comas (CSV)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatFixedWidth" xml:space="preserve">
+    <value>Ancho fijo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatJson" xml:space="preserve">
+    <value>Documento JSON</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatPipe" xml:space="preserve">
+    <value>Separado por barra vertical (|)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatSemicolon" xml:space="preserve">
+    <value>Separado por punto y coma</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FormatTsv" xml:space="preserve">
+    <value>Separado por tabulaciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Found" xml:space="preserve">
+    <value>Detectado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FrequencyBiweekly" xml:space="preserve">
+    <value>Cada dos semanas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FrequencyMonthly" xml:space="preserve">
+    <value>Mensual</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FrequencySemiMonthly" xml:space="preserve">
+    <value>Dos veces al mes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FrequencyWeekly" xml:space="preserve">
+    <value>Semanal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Desde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GenerateTimecards" xml:space="preserve">
+    <value>Crear hojas de horas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Generated" xml:space="preserve">
+    <value>{0} hojas de horas creadas o reconstruidas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Grace" xml:space="preserve">
+    <value>El pago de Workforce Pro está vencido. Tiempo y pago seguirá disponible hasta {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GrossPay" xml:space="preserve">
+    <value>Pago bruto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Grupo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy" xml:space="preserve">
+    <value>Agrupar por</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy_costcenter" xml:space="preserve">
+    <value>Centro de costo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy_group" xml:space="preserve">
+    <value>Grupo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy_member" xml:space="preserve">
+    <value>Miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy_paycode" xml:space="preserve">
+    <value>Código de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Grouping" xml:space="preserve">
+    <value>Filas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupingPerDay" xml:space="preserve">
+    <value>Una fila por día y código de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupingPerLine" xml:space="preserve">
+    <value>Una fila por línea de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupingPerMember" xml:space="preserve">
+    <value>Una fila por miembro y período (códigos de pago en columnas)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupingPerPeriod" xml:space="preserve">
+    <value>Una fila por período y código de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>Historial</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HourlyRate" xml:space="preserve">
+    <value>Tarifa por hora</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>Horas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>Importar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportBalances" xml:space="preserve">
+    <value>Importar saldos iniciales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportDryRunResult" xml:space="preserve">
+    <value>Solo verificación: se importarían {0} saldos y se omitirían {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportHelp" xml:space="preserve">
+    <value>Pegue una línea por miembro y bolsa: el id de empleado de nómina o el correo del miembro, el código de la bolsa, las horas y la fecha de corte (yyyy-MM-dd). Verifique primero para ver qué se importaría.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ImportResult" xml:space="preserve">
+    <value>{0} saldos importados, {1} omitidos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeAmounts" xml:space="preserve">
+    <value>Incluir importes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeAmountsHelp" xml:space="preserve">
+    <value>Los importes son datos de pago protegidos: inclúyalos solo si su proveedor importa importes en lugar de horas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeHeader" xml:space="preserve">
+    <value>Fila de encabezado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsPaid" xml:space="preserve">
+    <value>Remunerado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Tipo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborCostReport" xml:space="preserve">
+    <value>Costo laboral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveBank" xml:space="preserve">
+    <value>Bolsa de permisos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveBanks" xml:space="preserve">
+    <value>Bolsas de permisos y compensatorio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveHours" xml:space="preserve">
+    <value>Permiso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ledger" xml:space="preserve">
+    <value>Libro de movimientos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Limit" xml:space="preserve">
+    <value>Límite</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineExcluded" xml:space="preserve">
+    <value>Línea excluida de la hoja de horas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineHelp" xml:space="preserve">
+    <value>Los horarios están en la zona horaria del departamento. Se usan las horas cuando no se indican horarios.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineRestored" xml:space="preserve">
+    <value>Línea restituida a la hoja de horas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LineSaved" xml:space="preserve">
+    <value>Línea guardada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadedCost" xml:space="preserve">
+    <value>Costo total cargado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LockApproved" xml:space="preserve">
+    <value>Bloquear aprobadas ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LockConfirm" xml:space="preserve">
+    <value>¿Bloquear todas las hojas de horas aprobadas de este período? Las hojas bloqueadas registran sus permisos y tiempo compensatorio y ya no cambian.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Locked" xml:space="preserve">
+    <value>{0} hojas de horas aprobadas bloqueadas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LockedHelp" xml:space="preserve">
+    <value>Las hojas de horas bloqueadas ya no cambian. Una corrección es una línea de ajuste en una hoja de horas posterior.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxBalance" xml:space="preserve">
+    <value>Saldo máximo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxServiceMonths" xml:space="preserve">
+    <value>Hasta meses de servicio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Me" xml:space="preserve">
+    <value>Yo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberSaved" xml:space="preserve">
+    <value>Pago del miembro guardado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Miembros</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersHelp" xml:space="preserve">
+    <value>Las tarifas de pago se guardan una sola vez y se comparten: los costos y presupuestos de Business Ops leen las mismas tarifas, así que nada se introduce dos veces.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>Método</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodAnnual" xml:space="preserve">
+    <value>Anual</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodMonthly" xml:space="preserve">
+    <value>Mensual</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodPerHourWorked" xml:space="preserve">
+    <value>Por hora trabajada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MethodPerPayPeriod" xml:space="preserve">
+    <value>Por período de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinServiceMonths" xml:space="preserve">
+    <value>Desde meses de servicio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoneyNeedsReview" xml:space="preserve">
+    <value>Revise este pago antes de aprobar:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MoneyWithheld" xml:space="preserve">
+    <value>Los importes de pago están protegidos. Verifique para mostrarlos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Multiplier" xml:space="preserve">
+    <value>Multiplicador</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyTimecard" xml:space="preserve">
+    <value>Mi hoja de horas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nombre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Nuevo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextPeriod" xml:space="preserve">
+    <value>Período siguiente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No aplica</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBanks" xml:space="preserve">
+    <value>No hay bolsas de permisos configuradas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBatches" xml:space="preserve">
+    <value>Aún no hay lotes de exportación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFindings" xml:space="preserve">
+    <value>Sin hallazgos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPayLines" xml:space="preserve">
+    <value>Aún no hay líneas de pago.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPunches" xml:space="preserve">
+    <value>No hay fichajes en este rango.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRate" xml:space="preserve">
+    <value>Aún no hay tarifa de pago: el pago del miembro se marca para revisión hasta que se defina una tarifa.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTimecard" xml:space="preserve">
+    <value>Sin hoja de horas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Ninguno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotClockedIn" xml:space="preserve">
+    <value>Sin entrada registrada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Nota</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticePayNotConfigured" xml:space="preserve">
+    <value>Los pagos aún no están configurados. Un gestor de configuración de pagos crea primero los códigos de pago, un calendario de pagos y un conjunto de reglas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeSeatRequired" xml:space="preserve">
+    <value>Las hojas de horas son para los miembros que tienen un puesto de Workforce Pro. Pregunte a un administrador del departamento si debería tener uno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeTimecardsOff" xml:space="preserve">
+    <value>Las hojas de horas no están activadas para este departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Abierta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OtherHours" xml:space="preserve">
+    <value>Otras</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Overridden" xml:space="preserve">
+    <value>Anulado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Override" xml:space="preserve">
+    <value>Anular</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverrideReason" xml:space="preserve">
+    <value>Motivo de la anulación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeHours" xml:space="preserve">
+    <value>Horas extra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimePayCode" xml:space="preserve">
+    <value>Código de pago de horas extra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeShare" xml:space="preserve">
+    <value>Proporción de horas extra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Parameters" xml:space="preserve">
+    <value>Parámetros</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayBasis" xml:space="preserve">
+    <value>Base de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayBasisDaily" xml:space="preserve">
+    <value>Por día</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayBasisHourly" xml:space="preserve">
+    <value>Por hora</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayBasisSalary" xml:space="preserve">
+    <value>Salario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayBasisShift" xml:space="preserve">
+    <value>Por turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayBasisStipend" xml:space="preserve">
+    <value>Estipendio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCalendar" xml:space="preserve">
+    <value>Calendario de pagos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCalendars" xml:space="preserve">
+    <value>Calendarios de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCode" xml:space="preserve">
+    <value>Código de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCodeHelp" xml:space="preserve">
+    <value>Los códigos de horas extra y de tiempo doble fijan su multiplicador (1,5, 2). El código de nómina es lo que el archivo de exportación escribe para este código de pago.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCodeMap" xml:space="preserve">
+    <value>Mapa de códigos de pago (JSON)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCodeMapHelp" xml:space="preserve">
+    <value>El código de ingreso de su proveedor para cada código de pago de Resgrid, por ejemplo {"OT": "E02"}. Los códigos sin asignar usan el código de nómina del código de pago.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayCodes" xml:space="preserve">
+    <value>Códigos de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayDateOffsetDays" xml:space="preserve">
+    <value>Fecha de pago (días tras el fin del período)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayFrequency" xml:space="preserve">
+    <value>Frecuencia de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayLines" xml:space="preserve">
+    <value>Líneas de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayPeriods" xml:space="preserve">
+    <value>Períodos de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayRate" xml:space="preserve">
+    <value>Tarifa de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayRateHelp" xml:space="preserve">
+    <value>Una nueva tarifa desde una fecha termina la actual el día anterior. Las tarifas predeterminadas por rol y por departamento se definen en la compensación de Business Ops.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PaySetup" xml:space="preserve">
+    <value>Configuración de pagos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayoutAmount" xml:space="preserve">
+    <value>Importe del pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayoutPayCode" xml:space="preserve">
+    <value>Código de pago del pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayrollCode" xml:space="preserve">
+    <value>Código de nómina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PayrollExport" xml:space="preserve">
+    <value>Exportación de nómina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Período</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeriodContaining" xml:space="preserve">
+    <value>Período que contiene</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PremiumPay" xml:space="preserve">
+    <value>Pago con recargo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetDisclaimer" xml:space="preserve">
+    <value>Los preajustes son puntos de partida redactados a partir de normas publicadas. Compruebe cada umbral con su propia ley, contrato y convenios laborales, y defina sus propias etiquetas y citas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_custom" xml:space="preserve">
+    <value>Personalizado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_eu_wtd" xml:space="preserve">
+    <value>Directiva de la UE sobre tiempo de trabajo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_uk_wtr" xml:space="preserve">
+    <value>Reglamento de tiempo de trabajo del Reino Unido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_us_7k_fire" xml:space="preserve">
+    <value>Protección contra incendios 7(k) (FLSA de EE. UU.)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_us_7k_law" xml:space="preserve">
+    <value>Aplicación de la ley 7(k) (FLSA de EE. UU.)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_us_flsa_40" xml:space="preserve">
+    <value>Semana de 40 horas (FLSA de EE. UU.)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_us_private_ems_24" xml:space="preserve">
+    <value>Turnos de 24 horas, EMS privado (EE. UU.)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Vista previa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviousPeriod" xml:space="preserve">
+    <value>Período anterior</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Priority" xml:space="preserve">
+    <value>Prioridad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedPayData" xml:space="preserve">
+    <value>Datos de pago protegidos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Punch" xml:space="preserve">
+    <value>Fichaje</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchCorrected" xml:space="preserve">
+    <value>Fichaje corregido.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchIn" xml:space="preserve">
+    <value>Entrada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchOut" xml:space="preserve">
+    <value>Salida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchSourceApi" xml:space="preserve">
+    <value>Vía API</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchSourceKiosk" xml:space="preserve">
+    <value>Quiosco</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchSourceMobile" xml:space="preserve">
+    <value>App móvil</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchSourceSupervisor" xml:space="preserve">
+    <value>Supervisión</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PunchSourceWeb" xml:space="preserve">
+    <value>Sitio web</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Punches" xml:space="preserve">
+    <value>Fichajes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuickStart" xml:space="preserve">
+    <value>Inicio rápido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuickStartDone" xml:space="preserve">
+    <value>Configuración de pagos creada. Revise los códigos de pago, el conjunto de reglas y el perfil de exportación antes de la primera nómina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuickStartHelp" xml:space="preserve">
+    <value>Cree una configuración inicial en un paso: los códigos de pago estándar, un calendario de pagos, un conjunto de reglas a partir de un preajuste y un perfil de exportación. No se sobrescribe nada de lo que ya exista.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rate" xml:space="preserve">
+    <value>Tarifa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateEffectiveOn" xml:space="preserve">
+    <value>Vigente desde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateFrom" xml:space="preserve">
+    <value>Tarifa desde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateHours" xml:space="preserve">
+    <value>Horas por período</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSource_department" xml:space="preserve">
+    <value>predeterminada del departamento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSource_member" xml:space="preserve">
+    <value>tarifa del miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSource_none" xml:space="preserve">
+    <value>sin tarifa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSource_role" xml:space="preserve">
+    <value>predeterminada del rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>El complemento Workforce Pro no está activo, por lo que las hojas de horas y los pagos se pueden ver pero no modificar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Solo lectura.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Motivo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonsWithheld" xml:space="preserve">
+    <value>Algunos motivos están protegidos y no se muestran.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Reconstruir</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refreshed" xml:space="preserve">
+    <value>Hoja de horas reconstruida a partir del roster, las ausencias y los fichajes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegularHours" xml:space="preserve">
+    <value>Ordinarias</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RegularPayCode" xml:space="preserve">
+    <value>Código de pago ordinario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reopen" xml:space="preserve">
+    <value>Reabrir</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReopenReason" xml:space="preserve">
+    <value>Por qué se reabre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reopened" xml:space="preserve">
+    <value>Hoja de horas reabierta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportFrom" xml:space="preserve">
+    <value>De {0} hojas de horas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportMixedCurrencies" xml:space="preserve">
+    <value>Las hojas de horas seleccionadas se valoraron en más de una moneda, por lo que no se muestran importes de pago. Las horas se siguen mostrando.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Restore" xml:space="preserve">
+    <value>Restituir</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Return" xml:space="preserve">
+    <value>Devolver</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReturnReason" xml:space="preserve">
+    <value>Por qué se devuelve</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Returned" xml:space="preserve">
+    <value>Hoja de horas devuelta al miembro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_approved_payroll_cost_used" xml:space="preserve">
+    <value>se usó el costo de nómina aprobado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_currency_mismatch" xml:space="preserve">
+    <value>la moneda difiere</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_department_default_fallback" xml:space="preserve">
+    <value>se usó la tarifa predeterminada del departamento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_no_compensation_profile" xml:space="preserve">
+    <value>sin tarifa de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_no_rate_for_basis" xml:space="preserve">
+    <value>sin tarifa para la base de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_pay_code_multiplier_missing" xml:space="preserve">
+    <value>falta el multiplicador del código de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_role_default_fallback" xml:space="preserve">
+    <value>se usó la tarifa predeterminada del rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Review_unapproved_profile" xml:space="preserve">
+    <value>tarifa no aprobada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rows" xml:space="preserve">
+    <value>Filas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule" xml:space="preserve">
+    <value>Regla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleJsonHelp" xml:space="preserve">
+    <value>Cada regla es un objeto con Kind, Enabled, Label y Citation y los parámetros de su tipo. Los controles de cumplimiento (101 en adelante) admiten una Severity: 0 información, 1 advertencia, 2 requiere un motivo, 3 bloquea la aprobación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindCallbackMinimum" xml:space="preserve">
+    <value>Mínimo por llamada de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindCompTime" xml:space="preserve">
+    <value>Tiempo compensatorio en lugar de pago de horas extra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindDailyDoubleTime" xml:space="preserve">
+    <value>Tiempo doble diario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindDailyOvertime" xml:space="preserve">
+    <value>Horas extra diarias</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindHolidayPremium" xml:space="preserve">
+    <value>Recargo por festivo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindMaxConsecutiveDays" xml:space="preserve">
+    <value>Máximo de días consecutivos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindMaxContinuousHours" xml:space="preserve">
+    <value>Máximo de horas continuas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindMaxHoursInRollingDays" xml:space="preserve">
+    <value>Máximo de horas en días móviles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindMaxHoursInWorkPeriod" xml:space="preserve">
+    <value>Máximo de horas en el período de trabajo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindMaxShiftLength" xml:space="preserve">
+    <value>Duración máxima del turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindMinRestBetweenShifts" xml:space="preserve">
+    <value>Descanso mínimo entre turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindRollingAverageWeeklyHours" xml:space="preserve">
+    <value>Promedio de horas semanales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindRounding" xml:space="preserve">
+    <value>Redondeo de fichajes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindSleepExclusion" xml:space="preserve">
+    <value>Exclusión del tiempo de sueño</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindTradedTime" xml:space="preserve">
+    <value>Tiempo de cambio de turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindWorkPeriodOvertime" xml:space="preserve">
+    <value>Horas extra sobre el período de trabajo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleKindsHelpTitle" xml:space="preserve">
+    <value>Tipos de reglas y sus parámetros</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulePreset" xml:space="preserve">
+    <value>Preajuste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleSet" xml:space="preserve">
+    <value>Conjunto de reglas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleSets" xml:space="preserve">
+    <value>Conjuntos de reglas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleSetsHelp" xml:space="preserve">
+    <value>A un miembro se le paga según el conjunto de reglas de su rol (primero el de mayor prioridad); si no, según el conjunto de reglas predeterminado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rules" xml:space="preserve">
+    <value>Reglas (JSON)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RunningBalance" xml:space="preserve">
+    <value>Saldo acumulado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Sample" xml:space="preserve">
+    <value>Muestra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Guardar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveLine" xml:space="preserve">
+    <value>Guardar línea</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Seat" xml:space="preserve">
+    <value>Puesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SecondPeriodStartDay" xml:space="preserve">
+    <value>El segundo período empieza el día</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ServiceStartDate" xml:space="preserve">
+    <value>Fecha de inicio de servicio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUp" xml:space="preserve">
+    <value>Configurar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpPay" xml:space="preserve">
+    <value>Configurar pagos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupSaved" xml:space="preserve">
+    <value>Guardado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity" xml:space="preserve">
+    <value>Gravedad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityBlock" xml:space="preserve">
+    <value>Bloquea la aprobación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityInfo" xml:space="preserve">
+    <value>Informativo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityRequireReason" xml:space="preserve">
+    <value>Requiere un motivo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeverityWarn" xml:space="preserve">
+    <value>Advertencia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Mostrar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignAndSubmit" xml:space="preserve">
+    <value>Firmar y enviar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SleepInterrupted" xml:space="preserve">
+    <value>Sueño interrumpido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SortOrder" xml:space="preserve">
+    <value>Orden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Origen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceAdjustment" xml:space="preserve">
+    <value>Ajuste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceCallResponse" xml:space="preserve">
+    <value>Respuesta a llamada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceCallback" xml:space="preserve">
+    <value>Llamada de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceHoldover" xml:space="preserve">
+    <value>Prolongación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceManual" xml:space="preserve">
+    <value>Entrada manual</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourcePayout" xml:space="preserve">
+    <value>Pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceRoster" xml:space="preserve">
+    <value>Horario de turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceStipend" xml:space="preserve">
+    <value>Estipendio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTimeClock" xml:space="preserve">
+    <value>Reloj de control</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTimeOff" xml:space="preserve">
+    <value>Ausencia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTradeCredit" xml:space="preserve">
+    <value>Crédito por cambio (miembro programado)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTradeWorked" xml:space="preserve">
+    <value>Cambio trabajado (por otro miembro)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceTraining" xml:space="preserve">
+    <value>Formación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandardCode" xml:space="preserve">
+    <value>Código estándar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Starts" xml:space="preserve">
+    <value>Inicio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Estado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateApproved" xml:space="preserve">
+    <value>Aprobada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateExported" xml:space="preserve">
+    <value>Exportada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateLocked" xml:space="preserve">
+    <value>Bloqueada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOpen" xml:space="preserve">
+    <value>Abierta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateSubmitted" xml:space="preserve">
+    <value>Enviada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmitConfirm" xml:space="preserve">
+    <value>¿Firmar y enviar esta hoja de horas? Pasa a su supervisor para su aprobación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Submitted" xml:space="preserve">
+    <value>Hoja de horas firmada y enviada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Superseded" xml:space="preserve">
+    <value>reemplazado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeAndPay" xml:space="preserve">
+    <value>Tiempo y pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeClock" xml:space="preserve">
+    <value>Reloj de control</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeClockMode" xml:space="preserve">
+    <value>Fichajes y roster</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeLines" xml:space="preserve">
+    <value>Líneas de tiempo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeLinesHelp" xml:space="preserve">
+    <value>Los turnos del roster, las ausencias aprobadas y los fichajes entran solos. Agregue llamadas de refuerzo, prolongaciones, estipendios, formación o ajustes como líneas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimecardOf" xml:space="preserve">
+    <value>Hoja de horas: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Timecards" xml:space="preserve">
+    <value>Hojas de horas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Times" xml:space="preserve">
+    <value>Horarios</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Hasta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total general</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>Horas totales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Totals" xml:space="preserve">
+    <value>Totales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit" xml:space="preserve">
+    <value>unidad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Unidades</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsesBank" xml:space="preserve">
+    <value>Toma horas de la bolsa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Versión</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>Ver el complemento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoidOnly" xml:space="preserve">
+    <value>Solo anular</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Voided" xml:space="preserve">
+    <value>anulado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitingDays" xml:space="preserve">
+    <value>Días de espera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_amounts_withheld" xml:space="preserve">
+    <value>No se pudieron leer los importes; revise la configuración de datos protegidos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_cards_already_exported" xml:space="preserve">
+    <value>{1} hojas de horas se exportaron antes; este lote reemplaza al anterior.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_cards_not_locked" xml:space="preserve">
+    <value>{0} hojas de horas de este período no están bloqueadas y se dejan fuera.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_employee_ids_missing" xml:space="preserve">
+    <value>Algunos miembros no tienen id de empleado de nómina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_employee_ids_withheld" xml:space="preserve">
+    <value>No se pudieron leer los ids de empleado de nómina; revise la configuración de datos protegidos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
+    <value>Algunos códigos de pago no tienen columna de horas en este formato, así que sus horas no están en el archivo. Añada los códigos a los PayCodes de una columna o asígnelos a un código que recoja una columna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="When" xml:space="preserve">
+    <value>Cuándo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withheld" xml:space="preserve">
+    <value>Protegido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkPeriodDays" xml:space="preserve">
+    <value>Período de trabajo (días)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkPeriodStarts" xml:space="preserve">
+    <value>El período de trabajo empieza</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Sí</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

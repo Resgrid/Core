@@ -1,0 +1,573 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AdjustButton" xml:space="preserve">
+    <value>تسجيل التعديل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustDate" xml:space="preserve">
+    <value>التاريخ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustedMessage" xml:space="preserve">
+    <value>تم التسجيل: {0} مدين بـ {1} ساعة لـ {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustHeader" xml:space="preserve">
+    <value>تسجيل تعديل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustHelp" xml:space="preserve">
+    <value>سجّل الساعات المستحقة مباشرة، للأرصدة الافتتاحية أو التصحيحات، مع ذكر السبب. تخضع التعديلات للتدقيق ويمكن عكسها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustOwedBy" xml:space="preserve">
+    <value>العضو المدين</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustOwedTo" xml:space="preserve">
+    <value>العضو الدائن</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustReason" xml:space="preserve">
+    <value>السبب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalAboveLabel" xml:space="preserve">
+    <value>يحتاج أيضًا إلى موافقة إذا كان مقدم الطلب سيصبح مدينًا بأكثر من (ساعات)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalMode.Always" xml:space="preserve">
+    <value>كل تبادل يحتاج إلى موافق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalMode.ShiftSetting" xml:space="preserve">
+    <value>يقرر إعداد «يتطلب موافقة» الخاص بكل وردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalModeLabel" xml:space="preserve">
+    <value>الموافقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BalancesHeader" xml:space="preserve">
+    <value>الأرصدة حسب العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlankMeansNoLimit" xml:space="preserve">
+    <value>اترك الحقل فارغًا لعدم وجود حد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Actions" xml:space="preserve">
+    <value>الإجراءات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Detail" xml:space="preserve">
+    <value>التفاصيل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.DueOn" xml:space="preserve">
+    <value>الاستحقاق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Forgiven" xml:space="preserve">
+    <value>متنازل عنه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Hours" xml:space="preserve">
+    <value>الساعات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.IsOwed" xml:space="preserve">
+    <value>مستحق له</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>القيد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Net" xml:space="preserve">
+    <value>الصافي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OpenDebts" xml:space="preserve">
+    <value>الديون المفتوحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Overdue" xml:space="preserve">
+    <value>متأخر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OwedBy" xml:space="preserve">
+    <value>المدين</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OwedTo" xml:space="preserve">
+    <value>الدائن</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Owes" xml:space="preserve">
+    <value>مستحق عليه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OwesYou" xml:space="preserve">
+    <value>مستحق لك عليه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Remaining" xml:space="preserve">
+    <value>المتبقي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Repaid" xml:space="preserve">
+    <value>مردود</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.State" xml:space="preserve">
+    <value>الحالة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Traded" xml:space="preserve">
+    <value>ساعات التبادل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>تاريخ التسجيل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.WorkDate" xml:space="preserve">
+    <value>تاريخ الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.YouOwe" xml:space="preserve">
+    <value>مستحق عليك</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysOverdueFormat" xml:space="preserve">
+    <value>متأخر {0} يومًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DebtsHeader" xml:space="preserve">
+    <value>الساعات المستحقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentSubtitle" xml:space="preserve">
+    <value>أرصدة التبادل والديون المفتوحة والتعديلات لكل عضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentTitle" xml:space="preserve">
+    <value>سجل تبادلات القسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.approval_hours_invalid" xml:space="preserve">
+    <value>يجب أن يكون حد الموافقة بين 0 و2000 ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.approval_mode_invalid" xml:space="preserve">
+    <value>اختر طريقة الموافقة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.date_invalid" xml:space="preserve">
+    <value>أدخل تاريخًا صالحًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.hours_invalid" xml:space="preserve">
+    <value>أدخل ساعات أكبر من صفر ولا تزيد على ما تبقى مستحقًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.lead_time_invalid" xml:space="preserve">
+    <value>يجب أن تكون المهلة المسبقة بين 0 و1440 ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.max_hours_invalid" xml:space="preserve">
+    <value>يجب أن تكون الساعات المستحقة بين 0 و2000.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.max_open_invalid" xml:space="preserve">
+    <value>يجب أن تكون طلبات التبادل المفتوحة بين 1 و100.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.members_invalid" xml:space="preserve">
+    <value>اختر عضوين نشطين مختلفين.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.not_allowed" xml:space="preserve">
+    <value>لا يمكنك القيام بذلك في سجل التبادلات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.not_found" xml:space="preserve">
+    <value>لم يُعثر على قيد السجل هذا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.nothing_owed" xml:space="preserve">
+    <value>لم يعد هناك شيء مستحق على هذا القيد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.policy_required" xml:space="preserve">
+    <value>تعذرت قراءة قواعد التبادل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.reason_invalid" xml:space="preserve">
+    <value>اختر سببًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.repayment_days_invalid" xml:space="preserve">
+    <value>يجب أن تكون مهلة الرد بين 1 و3660 يومًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.trade_ledger_disabled" xml:space="preserve">
+    <value>سجل التبادلات متوقف لقسمك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveAllPlaceholder" xml:space="preserve">
+    <value>الكل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveButton" xml:space="preserve">
+    <value>تنازل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveConfirm" xml:space="preserve">
+    <value>هل تريد التنازل عن هذه الساعات؟ لا يمكن التراجع عن ذلك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveHoursLabel" xml:space="preserve">
+    <value>الساعات المراد التنازل عنها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgivenMessage" xml:space="preserve">
+    <value>تم التنازل عن {0} ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>السجل التاريخي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InformationalHelp" xml:space="preserve">
+    <value>سجل التبادلات للعلم فقط. بموجب القسم 7(p)(3) من قانون FLSA لا يلزم رد الوقت المتبادل، ولا يغيّر التبادل أبدًا ساعات بطاقة الوقت: تُحتسب الوردية للعضو المجدول. يحسب Resgrid الأرصدة، ويؤكدها قسمك ويقرر ما إذا كان الرد متوقعًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Adjusted" xml:space="preserve">
+    <value>تعديل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Forgiven" xml:space="preserve">
+    <value>متنازل عنه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.OverdueNotified" xml:space="preserve">
+    <value>إشعار تأخر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Reversed" xml:space="preserve">
+    <value>معكوس</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Worked" xml:space="preserve">
+    <value>وردية معمولة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadTimeLabel" xml:space="preserve">
+    <value>يجب طلب التبادل قبل الوردية بهذا العدد من الساعات على الأقل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Leg.Source" xml:space="preserve">
+    <value>عمل وردية العضو المجدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Leg.SwapBack" xml:space="preserve">
+    <value>تبادل عكسي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxHoursLabel" xml:space="preserve">
+    <value>الساعات التي يمكن أن يكون العضو مدينًا بها قبل طلب تبادل آخر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxOpenLabel" xml:space="preserve">
+    <value>طلبات التبادل المفتوحة لكل عضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberOwesLabel" xml:space="preserve">
+    <value>مستحق عليه (ساعات)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersHeader" xml:space="preserve">
+    <value>الأعضاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberSubtitle" xml:space="preserve">
+    <value>الساعات المستحقة على هذا العضو وله من تبادل الورديات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberTitleFormat" xml:space="preserve">
+    <value>سجل التبادلات: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>سجل التبادلات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineSubtitle" xml:space="preserve">
+    <value>الساعات المستحقة عليك ولك من تبادل الورديات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>سجل التبادلات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NetHelp" xml:space="preserve">
+    <value>الصافي هو الساعات المستحقة لهذا العضو مطروحًا منها الساعات المستحقة عليه. تحسب ساعات التبادل كل وردية عُملت بين الاثنين، رُدت أم لا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBalances" xml:space="preserve">
+    <value>لم تُسجل أي تبادلات بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDebts" xml:space="preserve">
+    <value>لا شيء مستحق في أي اتجاه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>لا توجد قيود في السجل بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>لا أحد مدين بساعات أو دائن بها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenDebts" xml:space="preserve">
+    <value>لا توجد ساعات مستحقة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyOverdueLabel" xml:space="preserve">
+    <value>إطلاق حدث سير العمل «تأخر سداد تبادل الوردية» مرة واحدة لكل دين يتجاوز تاريخ استحقاقه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDebtsHeader" xml:space="preserve">
+    <value>الديون المفتوحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverdueLabel" xml:space="preserve">
+    <value>متأخر (ساعات)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwedToMemberLabel" xml:space="preserve">
+    <value>مستحق له (ساعات)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwedToYouLabel" xml:space="preserve">
+    <value>مستحق لك (ساعات)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Agreement" xml:space="preserve">
+    <value>اتفاق بين الأعضاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.CarriedOver" xml:space="preserve">
+    <value>رصيد افتتاحي مرحّل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Correction" xml:space="preserve">
+    <value>تصحيح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Duplicate" xml:space="preserve">
+    <value>قيد مكرر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Other" xml:space="preserve">
+    <value>أخرى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.PaidOut" xml:space="preserve">
+    <value>مدفوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepaidHelp" xml:space="preserve">
+    <value>يحسب المردود الساعات التي عملها العضو الآخر لاحقًا في المقابل، بدءًا من أقدم دين. لا يمكن التراجع عن التنازل عن الساعات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepaymentHelp" xml:space="preserve">
+    <value>تُحسب من تاريخ الوردية التي عُملت. اتركه فارغًا لعدم وجود مهلة: لا تصبح الساعات المستحقة متأخرة أبدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepaymentLabel" xml:space="preserve">
+    <value>تُرد الساعات خلال (أيام)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReverseButton" xml:space="preserve">
+    <value>عكس</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReverseConfirm" xml:space="preserve">
+    <value>هل تريد عكس هذا التعديل؟</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversedMessage" xml:space="preserve">
+    <value>تم عكس التعديل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.ApprovalAbove" xml:space="preserve">
+    <value>يحتاج التبادل إلى موافق إذا كان مقدم الطلب سيصبح مدينًا بأكثر من {0} ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.ApprovalAlways" xml:space="preserve">
+    <value>كل تبادل يحتاج إلى موافق.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.LeadTime" xml:space="preserve">
+    <value>يجب طلب التبادل قبل الوردية بـ {0} ساعة على الأقل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.MaxHours" xml:space="preserve">
+    <value>لا يمكن للعضو المدين بأكثر من {0} ساعة طلب تبادل آخر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.MaxOpen" xml:space="preserve">
+    <value>يمكن لكل عضو أن يكون لديه {0} طلبات تبادل مفتوحة كحد أقصى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.NoRepayment" xml:space="preserve">
+    <value>لا توجد مهلة رد: لا تصبح الساعات المستحقة متأخرة أبدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.Repayment" xml:space="preserve">
+    <value>تُرد الساعات خلال {0} يومًا من الوردية التي عُملت.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesHeader" xml:space="preserve">
+    <value>قواعد التبادل في القسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesHelp" xml:space="preserve">
+    <value>تنطبق هذه القواعد على كل تبادل ورديات في القسم. لا يشترط القانون أبدًا رد الوقت المتبادل، ومهلة الرد تجعل الساعات متأخرة في السجل فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesSavedMessage" xml:space="preserve">
+    <value>تم حفظ قواعد التبادل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesSubtitle" xml:space="preserve">
+    <value>الموافقة والحدود ومهلة الرد لتبادل الورديات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesTitle" xml:space="preserve">
+    <value>قواعد التبادل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveRulesButton" xml:space="preserve">
+    <value>حفظ القواعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectMember" xml:space="preserve">
+    <value>اختر عضوًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Forgiven" xml:space="preserve">
+    <value>متنازل عنه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Overdue" xml:space="preserve">
+    <value>متأخر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Owed" xml:space="preserve">
+    <value>مستحق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.PartlyRepaid" xml:space="preserve">
+    <value>مردود جزئيًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Repaid" xml:space="preserve">
+    <value>مردود</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryHeader" xml:space="preserve">
+    <value>ملخص</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabDepartment" xml:space="preserve">
+    <value>القسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>سجلي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRules" xml:space="preserve">
+    <value>قواعد التبادل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>عضو غير معروف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewLedgerLink" xml:space="preserve">
+    <value>عرض السجل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YouOweLabel" xml:space="preserve">
+    <value>مستحق عليك (ساعات)</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

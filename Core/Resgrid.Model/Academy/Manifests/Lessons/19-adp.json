@@ -34,12 +34,12 @@
     ]
   },
   "media": {
-    "video": "media/19-adp.mp4",
+    "video": "topics/19-adp/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/19-adp.vtt"
+        "url": "topics/19-adp/captions.vtt"
       }
     ]
   },

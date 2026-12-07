@@ -236,6 +236,72 @@ namespace Resgrid.Tests.Academy
 			AcademyManifests.SeedFingerprint("https://a/").Should().NotBe(AcademyManifests.SeedFingerprint("https://b/"));
 		}
 
+		[Test]
+		public void A_response_that_is_not_a_site_manifest_is_refused_so_the_previous_video_list_is_kept()
+		{
+			const string site = "https://academy.resgrid.com/";
+
+			AcademyManifests.TryParsePublishedVideos("<html><body>Bad gateway</body></html>", site, out var videos).Should().BeFalse("an error page is not a manifest");
+			videos.Should().BeEmpty();
+			AcademyManifests.TryParsePublishedVideos("", site, out _).Should().BeFalse("an empty body is not a manifest");
+			AcademyManifests.TryParsePublishedVideos("[]", site, out _).Should().BeFalse("a JSON list is not a manifest");
+			AcademyManifests.TryParsePublishedVideos("{ \"error\": \"rate limited\" }", site, out _).Should().BeFalse("an object without manifest members is not a manifest");
+			AcademyManifests.TryParsePublishedVideos("{ \"format_version\": 3, \"media\": \"oops\" }", site, out _).Should().BeFalse("media must be a list");
+			AcademyManifests.TryParsePublishedVideos("{ \"format_version\": 3, \"media\": [ { \"path\": \"deep-dive", site, out _).Should().BeFalse("a truncated body is not a manifest");
+
+			AcademyManifests.TryParsePublishedVideos("{ \"format_version\": 1, \"lessons\": [] }", site, out videos).Should().BeTrue("a format 1 manifest lists no Release videos: its media is served by path");
+			videos.Should().BeEmpty();
+			AcademyManifests.TryParsePublishedVideos("{ \"format_version\": 3, \"media\": [] }", site, out videos).Should().BeTrue();
+			videos.Should().BeEmpty();
+		}
+
+		[Test]
+		public void The_academy_site_manifest_maps_media_paths_to_their_published_release_urls()
+		{
+			// The live site's shape (format 3): the Pages site holds no video files, each is a hash-named Release asset.
+			const string release = "https://github.com/Resgrid/academy/releases/download/academy-media/a061cca97033edf269ca433425fa21701b3e8ec43c9758bfad2bbd0afae0015e.mp4";
+			var json = @"{ ""format_version"": 3, ""lessons"": [], ""media"": [
+				{ ""path"": ""deep-dive/media/01-setup-wizard.mp4"", ""sha256"": ""a061"", ""bytes"": 1, ""url"": """ + release + @""" },
+				{ ""path"": ""/topics/00-start/walkthrough.mp4"", ""url"": ""topics/00-start/walkthrough.mp4"" },
+				{ ""path"": ""media/evil.mp4"", ""url"": ""javascript:alert(1)"" },
+				{ ""path"": ""../secret.mp4"", ""url"": ""https://elsewhere.example/secret.mp4"" },
+				{ ""path"": ""media/no-url.mp4"" },
+				""not an object""
+			] }";
+
+			var videos = AcademyManifests.ParsePublishedVideos(json, "https://academy.resgrid.com");
+
+			videos.Should().HaveCount(2);
+			videos["deep-dive/media/01-setup-wizard.mp4"].Should().Be(release);
+			videos["topics/00-start/walkthrough.mp4"].Should().Be("https://academy.resgrid.com/topics/00-start/walkthrough.mp4", "a relative URL is taken against the site");
+			AcademyManifests.ParsePublishedVideos("{ \"site\": \"x\" }", "https://academy.resgrid.com/").Should().BeEmpty();
+			AcademyManifests.ParsePublishedVideos("<html>not json</html>", "https://academy.resgrid.com/").Should().BeEmpty();
+			AcademyManifests.TryParsePublishedVideos(json, "https://academy.resgrid.com", out var parsed).Should().BeTrue();
+			parsed.Should().HaveCount(2);
+
+			var wizard = AcademyCourseManifest.Find("01-setup-wizard");
+			AcademyCourseManifest.VideoUrlFor("https://academy.resgrid.com/", wizard, videos).Should().Be(release);
+			AcademyCourseManifest.VideoUrlFor("https://academy.resgrid.com/", AcademyCourseManifest.Find("02-security"), videos)
+				.Should().Be("https://academy.resgrid.com/topics/02-security/walkthrough.mp4", "a video the list does not name stays on its path");
+			AcademyCourseManifest.VideoUrlFor("https://academy.resgrid.com/", wizard, null).Should().Be("https://academy.resgrid.com/deep-dive/media/01-setup-wizard.mp4");
+
+			var unknown = AcademyManifests.SeedFingerprint("https://academy.resgrid.com/", null);
+			var known = AcademyManifests.SeedFingerprint("https://academy.resgrid.com/", videos);
+			known.Should().NotBe(unknown).And.NotBe(AcademyManifests.SeedFingerprint("https://academy.resgrid.com/"), "a newly published video re-links its lesson");
+		}
+
+		[Test]
+		public async Task A_media_pack_or_a_blank_academy_needs_no_published_list()
+		{
+			var service = new AcademyMediaService();
+			SystemBehaviorConfig.AcademyMediaUrl = "https://media.station.local/academy/";
+			(await service.GetPublishedVideosAsync()).Should().NotBeNull().And.BeEmpty("a media pack serves the manifests' paths as they are");
+
+			SystemBehaviorConfig.AcademyMediaUrl = "";
+			SystemBehaviorConfig.AcademyUrl = "";
+			(await service.GetPublishedVideosAsync()).Should().NotBeNull().And.BeEmpty();
+		}
+
 		#endregion Manifests
 
 		#region Seeding
@@ -437,6 +503,43 @@ namespace Resgrid.Tests.Academy
 			var videos = _world.Lessons.Rows.Where(l => l.Kind == (int)LmsLessonKinds.Video).ToList();
 			videos.Should().HaveCount(AcademyCourseManifest.Courses.Count).And.OnlyContain(l => l.VideoUrl.StartsWith("https://media.station.local/academy/"));
 			videos.Should().OnlyContain(l => LmsCaptionTrack.Parse(l.CaptionTracksJson).All(t => t.Url.StartsWith("https://media.station.local/academy/")));
+		}
+
+		[Test]
+		public async Task Seeded_videos_follow_the_academys_published_release_urls_in_place()
+		{
+			const string first = "https://github.com/Resgrid/academy/releases/download/academy-media/" + "1111111111111111111111111111111111111111111111111111111111111111.mp4";
+			const string revised = "https://github.com/Resgrid/academy/releases/download/academy-media/" + "2222222222222222222222222222222222222222222222222222222222222222.mp4";
+			LmsLesson Video(string lessonId)
+			{
+				var course = _world.Courses.Rows.Single(c => c.SystemKey == "academy:" + lessonId);
+				return _world.Lessons.Rows.Single(l => l.LmsCourseVersionId == course.CurrentVersionId && l.Kind == (int)LmsLessonKinds.Video);
+			}
+
+			// The Academy cannot be reached on the first seed: videos are stored on their paths.
+			_world.AcademyPublishedVideos = null;
+			await _world.Academy.EnsureSeededAsync();
+			var versions = _world.Versions.Rows.Count;
+			Video("01-setup-wizard").VideoUrl.Should().Be("https://academy.resgrid.com/deep-dive/media/01-setup-wizard.mp4");
+
+			// Once the list is read, the published video is linked without a new version; one the list does not name keeps its path.
+			_world.AcademyPublishedVideos = new Dictionary<string, string> { ["deep-dive/media/01-setup-wizard.mp4"] = first };
+			(await _world.Academy.EnsureSeededAsync()).Should().Be(0, "re-linking is not a new version");
+			Video("01-setup-wizard").VideoUrl.Should().Be(first);
+			Video("00-start").VideoUrl.Should().Be("https://academy.resgrid.com/topics/00-start/walkthrough.mp4");
+			_world.Versions.Rows.Count.Should().Be(versions);
+
+			// A revised master is a new Release asset: the stored lesson follows it.
+			_world.AcademyPublishedVideos = new Dictionary<string, string> { ["deep-dive/media/01-setup-wizard.mp4"] = revised };
+			await _world.Academy.EnsureSeededAsync();
+			Video("01-setup-wizard").VideoUrl.Should().Be(revised);
+
+			// A new process that cannot reach the Academy keeps the published URL rather than going back to a path the site does not serve.
+			LmsWorld.ResetAcademySeedMemo();
+			_world.AcademyPublishedVideos = null;
+			await _world.Academy.EnsureSeededAsync();
+			Video("01-setup-wizard").VideoUrl.Should().Be(revised);
+			_world.Versions.Rows.Count.Should().Be(versions);
 		}
 
 		[Test]

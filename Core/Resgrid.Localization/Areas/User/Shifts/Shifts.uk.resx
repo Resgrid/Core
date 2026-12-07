@@ -1076,4 +1076,49 @@
   <data name="ShiftErrorRoleRequired" xml:space="preserve">
     <value>Щоб записатися, вам потрібна одна з ролей, яких вимагає ця група.</value>
   </data>
+  <data name="ShiftErrorTradeLeadTime" xml:space="preserve">
+    <value>Ця зміна починається надто скоро для обміну за правилами вашого підрозділу.</value>
+  </data>
+  <data name="ShiftErrorTradeLimitReached" xml:space="preserve">
+    <value>У вас уже стільки відкритих запитів на обмін, скільки дозволяє підрозділ.</value>
+  </data>
+  <data name="ShiftErrorTradeHoursOwedLimit" xml:space="preserve">
+    <value>Ви винні більше годин за обмінами, ніж дозволяє підрозділ; поверніть частину, перш ніж просити новий обмін.</value>
+  </data>
+  <data name="ShiftDaysLoading" xml:space="preserve">
+    <value>Завантаження днів зміни...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLoadFailed" xml:space="preserve">
+    <value>Не вдалося завантажити дні зміни. Перезавантажте сторінку перед збереженням.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirm" xml:space="preserve">
+    <value>Жодного дня не вибрано. Видалити всі майбутні дні з цієї зміни?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysRemoveAllConfirmRequired" xml:space="preserve">
+    <value>Жодного дня не було вибрано. Щоб видалити всі майбутні дні з цієї зміни, підтвердьте дію на запит.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysStartedKept" xml:space="preserve">
+    <value>Днів, що вже розпочалися, збережено: {0}. Розпочаті дні тут видалити не можна.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysChangedSinceLoaded" xml:space="preserve">
+    <value>Дні цієї зміни змінив хтось інший після відкриття цієї сторінки, тому нічого не збережено. Перегляньте дні та збережіть ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadge" xml:space="preserve">
+    <value>Вихідний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnLeaveBadgeTitle" xml:space="preserve">
+    <value>У погодженій відсутності або відпустці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyStatusOnLeave" xml:space="preserve">
+    <value>У вас погоджена відсутність у цей день зміни.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

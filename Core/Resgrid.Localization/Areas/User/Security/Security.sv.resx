@@ -3638,4 +3638,99 @@
   <data name="PermRecordPeopleCountsNote" xml:space="preserve">
     <value>Ange manuella räkningar (antalet personer i ett område just nu) på sidan Personräkning. När behörigheten är begränsad till gruppen räknar gruppadministratörer och rollinnehavare endast områdena vid sin egen station eller arena. Områden, kapaciteter och API-nycklar ligger kvar hos avdelningsadministratörerna.</value>
   </data>
+  <data name="AuditLogTypeTimeOffTypeChanged" xml:space="preserve">
+    <value>Typ av ledighet ändrad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeTimeOffPolicyChanged" xml:space="preserve">
+    <value>Ledighetspolicy ändrad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeTimeOffDecidedOutsideChain" xml:space="preserve">
+    <value>Ledighet beslutad utanför kedjan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermTimeOffSectionHeader" xml:space="preserve">
+    <value>Skift: ledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimeOffLabel" xml:space="preserve">
+    <value>Godkänna ledighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimeOffNote" xml:space="preserve">
+    <value>Godkänna eller avslå ledighet för vilken medlem som helst, även när policyns godkännare eller godkännandekedjan skulle besluta (varje sådant beslut granskas), registrera ledighet för en medlem och avbryta godkänd ledighet innan den börjar. Med grupplås endast för medlemmar i den egna gruppen. Policyns godkännare beslutar om ansökningar i sin policy utan denna behörighet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermShiftTradesSectionHeader" xml:space="preserve">
+    <value>Pass: passbyteskonto</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerLabel" xml:space="preserve">
+    <value>Hantera passbyteskontot</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerNote" xml:space="preserve">
+    <value>Se alla medlemmars passbytessaldon och historik, registrera en justering med orsak och efterskänka skyldiga timmar för en medlems räkning (båda granskas). Med grupplås bara för byten där en medlem i den egna gruppen deltar. Medlemmar ser alltid sitt eget konto och kan efterskänka timmar som andra är skyldiga dem. Reglerna för passbyten ligger kvar hos avdelningsadministratörerna.</value>
+  </data>
+  <data name="PermWorkforcePaySectionHeader" xml:space="preserve">
+    <value>Workforce Pro: tid och lön</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermWorkforcePaySectionNote" xml:space="preserve">
+    <value>Tidrapporter, löneregler, ledighetsbanker och löneexport. Medlemmar ser och signerar sin egen tidrapport utan dessa behörigheter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManagePaySetupLabel" xml:space="preserve">
+    <value>Hantera löneinställningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManagePaySetupNote" xml:space="preserve">
+    <value>Lönekoder, lönekalendrar, regeluppsättningar, ledighetsbanker, exportprofiler samt medlemmarnas lönesatser och anställningsnummer. Innehavare ser även beloppen på varje tidrapport.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimecardsLabel" xml:space="preserve">
+    <value>Godkänna tidrapporter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsApproveTimecardsNote" xml:space="preserve">
+    <value>Godkänna eller returnera tidrapporter, lägga till och ändra rader, rätta stämplingar och åsidosätta avvikelser med motivering. Med grupplås endast för medlemmar i den egna gruppen. Aldrig den egna tidrapporten, utom för avdelningsadministratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsExportPayrollLabel" xml:space="preserve">
+    <value>Låsa och exportera lön</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsExportPayrollNote" xml:space="preserve">
+    <value>Låsa en periods godkända tidrapporter, öppna en låst tidrapport som inte exporterats och skapa och ladda ner löneexportbatcher.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforcePaySetupChanged" xml:space="preserve">
+    <value>Löneinställningar ändrade</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceMemberPayChanged" xml:space="preserve">
+    <value>Medlemslön ändrad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardDecided" xml:space="preserve">
+    <value>Tidrapport beslutad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceTimePunchCorrected" xml:space="preserve">
+    <value>Stämpling rättad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualAdjusted" xml:space="preserve">
+    <value>Ledighetssaldo justerat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExported" xml:space="preserve">
+    <value>Lön exporterad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
+    <value>Passbyteskonto justerat</value>
+  </data>
+  <data name="AuditLogTypeShiftTradeRulesChanged" xml:space="preserve">
+    <value>Regler för passbyten ändrade</value>
+  </data>
 </root>

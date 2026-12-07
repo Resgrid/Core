@@ -492,7 +492,27 @@ RecordPermitExpiring = 163,
 		// its capacity, or fell back below nearly full. Payload PeopleCountWorkflowEvent: area and station ids and names, counts and UTC times.
 		PeopleCountNearlyFull = 324,
 		PeopleCountFull = 325,
-		PeopleCountBackToNormal = 326
+		PeopleCountBackToNormal = 326,
+
+		// Shifts SM4 time off (free tier, shifts plan §12.2): ids, instants, states and counts only; never the type, reason or note.
+		TimeOffRequested = 327,
+		TimeOffDecided = 328,
+		TimeOffCancelled = 329,
+
+		// Workforce Pro SM7 time and pay (§12.2 family F10 "timecard_event"): a member signed their timecard, a supervisor approved or
+		// returned it, a pay period's card was locked or reopened, a submitted card carried a blocking compliance finding, or a payroll
+		// export batch was written. Payload TimecardWorkflowEvent: ids, states, dates, hours and counts; never notes, rates or amounts.
+		TimecardSubmitted = 330,
+		TimecardApproved = 331,
+		TimecardReturned = 332,
+		TimecardLocked = 333,
+		TimecardReopened = 334,
+		TimecardComplianceFlagged = 335,
+		PayrollExported = 336,
+
+		// Shifts SM4 trade ledger (free tier, §12.2 family F7 "trade_ledger_event"): hours owed for a trade passed the department's
+		// repayment window. Payload ShiftTradeLedgerWorkflowEvent: ids, hours and dates; never the trade note (D38).
+		TradeLedgerOverdue = 337
 	}
 
 	public static class WorkflowTriggerEventTypes

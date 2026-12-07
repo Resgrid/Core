@@ -274,14 +274,29 @@ namespace Resgrid.Model.DepartmentTasks
 			// SM12 (M0430): shift-log anchors (the log schedules) and the link of each log record to its window. Operational, not protected
 			// (the entry text lives in the Records record, under the Records catalog).
 			[typeof(ShiftLogAnchor)] = "ShiftLogAnchors",
-			[typeof(ShiftLogLink)] = "ShiftLogLinks"
+			[typeof(ShiftLogLink)] = "ShiftLogLinks",
+			// SM7 time and pay (M0443): pay setup, timecards, punches, leave banks and payroll exports (WorkforcePay/WorkforcePayModels.cs).
+			[typeof(Resgrid.Model.WorkforcePay.WorkforcePayCode)] = "WorkforcePayCodes",
+			[typeof(Resgrid.Model.WorkforcePay.WorkforcePayCalendar)] = "WorkforcePayCalendars",
+			[typeof(Resgrid.Model.WorkforcePay.WorkforcePayRuleSet)] = "WorkforcePayRuleSets",
+			[typeof(Resgrid.Model.WorkforcePay.WorkforcePayMember)] = "WorkforcePayMembers",
+			[typeof(Resgrid.Model.WorkforcePay.WorkforceTimecard)] = "WorkforceTimecards",
+			[typeof(Resgrid.Model.WorkforcePay.WorkforceTimeEntry)] = "WorkforceTimeEntries",
+			[typeof(Resgrid.Model.WorkforcePay.WorkforceTimecardEvent)] = "WorkforceTimecardEvents",
+			[typeof(Resgrid.Model.WorkforcePay.WorkforceTimePunch)] = "WorkforceTimePunches",
+			[typeof(Resgrid.Model.WorkforcePay.WorkforceAccrualBank)] = "WorkforceAccrualBanks",
+			[typeof(Resgrid.Model.WorkforcePay.WorkforceAccrualRule)] = "WorkforceAccrualRules",
+			[typeof(Resgrid.Model.WorkforcePay.WorkforceAccrualEntry)] = "WorkforceAccrualEntries",
+			[typeof(Resgrid.Model.WorkforcePay.WorkforcePayrollExportProfile)] = "WorkforcePayrollExportProfiles",
+			[typeof(Resgrid.Model.WorkforcePay.WorkforcePayrollExportBatch)] = "WorkforcePayrollExportBatches"
 		};
 
 		/// <summary>The binary ADP field of a task file's bytes (departmenttaskfiles.data, catalog 40).</summary>
 		public const string FileDataFieldId = "departmenttaskfiles.data";
 
 		/// <summary>Rows written once and never changed. The repository refuses an update or delete of these.</summary>
-		public static readonly IReadOnlyCollection<Type> AppendOnly = new HashSet<Type> { typeof(DepartmentTaskEvent), typeof(ChecklistReviewAction) };
+		public static readonly IReadOnlyCollection<Type> AppendOnly = new HashSet<Type>(new[] { typeof(DepartmentTaskEvent), typeof(ChecklistReviewAction) }
+			.Concat(Resgrid.Model.WorkforcePay.WorkforcePayTables.AppendOnly));
 
 		/// <summary>Tables whose Content is wholly private (ADP; sealed column "Content", marker "IsProtected").</summary>
 		public static readonly IReadOnlyCollection<string> ProtectedContent = new HashSet<string>(StringComparer.Ordinal)

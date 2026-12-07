@@ -1,0 +1,62 @@
+@using Resgrid.Web.Areas.User.Models.ShiftTimeOff
+@model List<TimeOffRequestRow>
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> text
+@* The member's own requests on My time off: dates, type, state and the withdraw / cancel buttons the policy allows now. *@
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>@text["ColDates"]</th>
+                <th>@text["ColType"]</th>
+                <th>@text["ColHours"]</th>
+                <th>@text["ColState"]</th>
+                <th>@text["ColSubmitted"]</th>
+                <th class="text-right"><span class="sr-only">@text["ColActions"]</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model)
+            {
+                var color = TimeOffDisplay.SafeColor(row.TypeColor);
+                <tr data-request-id="@row.TimeOffRequestId">
+                    <td>@row.Dates <br /><small class="text-muted">@row.Days</small></td>
+                    <td>
+                        @if (color != null)
+                        {
+                            <span class="time-off-swatch" style="background-color: @color" aria-hidden="true"></span>
+                        }
+                        @(row.TypeName ?? text["OffLabel"].Value)
+                    </td>
+                    <td>@row.Hours @if (row.ShiftDays > 0) { <br /><small class="text-muted">@string.Format(System.Globalization.CultureInfo.CurrentCulture, text["ShiftDaysValue"].Value, row.ShiftDays)</small> }</td>
+                    <td>
+                        <partial name="_StateBadge" model="row.State" />
+                        @if (row.HasDocument)
+                        {
+                            <i class="fa fa-paperclip text-muted" title="@text["HasDocument"]" aria-label="@text["HasDocument"]"></i>
+                        }
+                    </td>
+                    <td><small>@row.SubmittedOn</small></td>
+                    <td class="text-right">
+                        <a asp-controller="ShiftTimeOff" asp-action="Detail" asp-route-area="User" asp-route-id="@row.TimeOffRequestId" class="btn btn-xs btn-default">@text["OpenButton"]</a>
+                        @if (row.CanWithdraw)
+                        {
+                            <form method="post" asp-controller="ShiftTimeOff" asp-action="Cancel" asp-route-area="User" class="time-off-inline-form">
+                                <input type="hidden" name="id" value="@row.TimeOffRequestId" />
+                                <input type="hidden" name="from" value="index" />
+                                <button type="submit" class="btn btn-xs btn-warning" data-confirm="@text["WithdrawConfirm"]">@text["WithdrawButton"]</button>
+                            </form>
+                        }
+                        @if (row.CanCancel)
+                        {
+                            <form method="post" asp-controller="ShiftTimeOff" asp-action="Cancel" asp-route-area="User" class="time-off-inline-form">
+                                <input type="hidden" name="id" value="@row.TimeOffRequestId" />
+                                <input type="hidden" name="from" value="index" />
+                                <button type="submit" class="btn btn-xs btn-danger" data-confirm="@text["CancelConfirm"]">@text["CancelButton"]</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

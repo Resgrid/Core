@@ -1,0 +1,437 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Automatyzacja dostępności</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageIntro" xml:space="preserve">
+    <value>Ustaw dostępność każdego członka na podstawie grafiku zmian: gdy zaczyna się dzień zmiany, w którym jest przydzielony, oraz ponownie, gdy się kończy. Członkowie nie muszą nic robić w aplikacji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTab" xml:space="preserve">
+    <value>Ustawienia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewTab" xml:space="preserve">
+    <value>Podgląd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryTab" xml:space="preserve">
+    <value>Historia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Zapisano ustawienia automatyzacji dostępności.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSection" xml:space="preserve">
+    <value>Dostępność na podstawie grafiku zmian</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Zmiany są wprowadzane w ciągu 5 minut od rozpoczęcia i zakończenia zmiany. Nie wysyłają powiadomień do członków ani przełożonych; ekrany i aplikacje odświeżają się jak zwykle.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnabledLabel" xml:space="preserve">
+    <value>Ustawiaj dostępność członków na podstawie grafiku zmian</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>Gdy opcja jest włączona, każdy członek w dniu zmiany (przydzielony lub z zatwierdzonym zapisem albo wymianą) otrzymuje dostępność początkową, gdy dzień się zaczyna, i dostępność końcową, gdy się kończy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftsLabel" xml:space="preserve">
+    <value>Zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllShiftsOption" xml:space="preserve">
+    <value>Każda zmiana</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectedShiftsOption" xml:space="preserve">
+    <value>Tylko zmiany zaznaczone poniżej</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShifts" xml:space="preserve">
+    <value>Ten dział nie ma jeszcze żadnych zmian.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftsHelp" xml:space="preserve">
+    <value>Przy opcji "Tylko zmiany zaznaczone poniżej" strony Nowa zmiana i Edytuj zmianę również pokazują pole wyboru dla tej funkcji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaticShiftsNote" xml:space="preserve">
+    <value>Zmiany statyczne (Workshifts) nie są jeszcze obsługiwane. Obsługiwane są tylko zmiany z zaplanowanymi dniami.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseShifts" xml:space="preserve">
+    <value>Zaznacz co najmniej jedną zmianę lub wybierz "Każda zmiana".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangesSection" xml:space="preserve">
+    <value>Co jest ustawiane</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTargetLabel" xml:space="preserve">
+    <value>Gdy zaczyna się dzień zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTargetHelp" xml:space="preserve">
+    <value>Znaczenie podąża za Twoimi poziomami dostępności, jeśli zostaną zmienione lub zastąpione. Konkretny poziom jest używany bez zmian.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartLeadLabel" xml:space="preserve">
+    <value>Minut przed rozpoczęciem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartLeadHelp" xml:space="preserve">
+    <value>Ustaw dostępność początkową o tyle minut wcześniej (od 0 do 120).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTargetLabel" xml:space="preserve">
+    <value>Gdy kończy się dzień zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTargetHelp" xml:space="preserve">
+    <value>Nie jest ustawiana, gdy członek jest na innym dniu zmiany, który obejmuje koniec lub zaczyna się w ciągu 30 minut po nim (albo w ciągu minut wyprzedzenia, jeśli jest ich więcej).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndLagLabel" xml:space="preserve">
+    <value>Minut po zakończeniu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndLagHelp" xml:space="preserve">
+    <value>Ustaw dostępność końcową o tyle minut później (od 0 do 120).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesInvalid" xml:space="preserve">
+    <value>Liczba minut przed rozpoczęciem musi mieścić się w zakresie od 0 do {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LagMinutesInvalid" xml:space="preserve">
+    <value>Liczba minut po zakończeniu musi mieścić się w zakresie od 0 do {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetMeaningGroup" xml:space="preserve">
+    <value>Znaczenie dostępności</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetLevelGroup" xml:space="preserve">
+    <value>Poziom dostępności</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSavedOption" xml:space="preserve">
+    <value>{0} (zapisany, już niedostępny)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSetsNobody" xml:space="preserve">
+    <value>Ten wybór nie pasuje do żadnego z Twoich poziomów dostępności, więc nic nie zostanie ustawione.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSetsNobodyShort" xml:space="preserve">
+    <value>Brak pasującego poziomu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetInvalid" xml:space="preserve">
+    <value>Wybierz jedną z oferowanych opcji dostępności.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectionSection" xml:space="preserve">
+    <value>Własne wybory członków</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedLabel" xml:space="preserve">
+    <value>Nigdy nie nadpisuj na początku zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedHelp" xml:space="preserve">
+    <value>Jeśli członek sam ustawił jedną z tych wartości (na przykład Niedostępny z powodu choroby), początek zmiany jej nie zmienia, a koniec również.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverLabel" xml:space="preserve">
+    <value>Czekaj na członków, którzy nadal są na wezwaniu pod koniec zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverMaxLabel" xml:space="preserve">
+    <value>Czekaj maksymalnie (minut)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverHelp" xml:space="preserve">
+    <value>Dopóki status członka oznacza udział w zdarzeniu (W drodze, Zadysponowany, Na miejscu, Transport i podobne), dostępność końcowa czeka, aż status się zmieni lub upłynie ten czas (od 1 do 720).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverMinutesInvalid" xml:space="preserve">
+    <value>Czas oczekiwania musi mieścić się w zakresie od 1 do {0} minut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictStaffingReset" xml:space="preserve">
+    <value>Resetowanie dostępności działu jest również włączone. Ustawia dostępność wszystkich raz dziennie i może cofnąć te zmiany.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictStaffingResetLink" xml:space="preserve">
+    <value>Ustawienia działu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictStaffingSchedules" xml:space="preserve">
+    <value>Aktywnych harmonogramów dostępności członków: {0}. Mogą zmieniać dostępność w trakcie zmiany.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Anuluj</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Zapisz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewTitle" xml:space="preserve">
+    <value>Najbliższe 24 godziny</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewIntro" xml:space="preserve">
+    <value>Co zostanie ustawione, licząc od bieżącej dostępności każdego członka. Późniejsza zmiana dokonana przez członka może zmienić wynik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewOff" xml:space="preserve">
+    <value>Automatyzacja dostępności jest wyłączona.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewEmpty" xml:space="preserve">
+    <value>W ciągu najbliższych 24 godzin nie zaczyna się ani nie kończy żaden dzień zmiany.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnDue" xml:space="preserve">
+    <value>Kiedy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnMember" xml:space="preserve">
+    <value>Członek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnShift" xml:space="preserve">
+    <value>Zmiana</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnChange" xml:space="preserve">
+    <value>Zmiana wartości</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnStaffing" xml:space="preserve">
+    <value>Dostępność</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnResult" xml:space="preserve">
+    <value>Wynik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnWindow" xml:space="preserve">
+    <value>Dzień zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnStart" xml:space="preserve">
+    <value>Na początku</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnEnd" xml:space="preserve">
+    <value>Na końcu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeStart" xml:space="preserve">
+    <value>Początek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeEnd" xml:space="preserve">
+    <value>Koniec</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>Ostatnie 7 dni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryIntro" xml:space="preserve">
+    <value>Co zostało ustawione lub pozostawione bez zmian dla każdego członka i dnia zmiany oraz dlaczego.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>Jeszcze nic.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryOpen" xml:space="preserve">
+    <value>Oczekiwanie na koniec</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryWaitingSince" xml:space="preserve">
+    <value>Oczekiwanie na zakończenie wezwania, od {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Wszyscy członkowie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllShifts" xml:space="preserve">
+    <value>Wszystkie zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterButton" xml:space="preserve">
+    <value>Filtruj</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Nieznany członek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Pending" xml:space="preserve">
+    <value>W toku</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Applied" xml:space="preserve">
+    <value>Ustawiono</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.AlreadyAtTarget" xml:space="preserve">
+    <value>Już ustawiono</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Protected" xml:space="preserve">
+    <value>Pozostawiono bez zmian (własny wybór członka)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Inactive" xml:space="preserve">
+    <value>Pominięto (członek nieaktywny)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.StillOnDuty" xml:space="preserve">
+    <value>Pozostawiono bez zmian (nadal na służbie)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Deferred" xml:space="preserve">
+    <value>Oczekiwanie na zakończenie wezwania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Superseded" xml:space="preserve">
+    <value>Pominięto (zmieniono od tego czasu)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.NoTarget" xml:space="preserve">
+    <value>Pominięto (brak pasującego poziomu)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Disabled" xml:space="preserve">
+    <value>Zamknięto (automatyzacja wyłączona)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Failed" xml:space="preserve">
+    <value>Niepowodzenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Applied" xml:space="preserve">
+    <value>Zostanie ustawione</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.AlreadyAtTarget" xml:space="preserve">
+    <value>Już ustawiono, bez zmian</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Protected" xml:space="preserve">
+    <value>Zostanie pozostawione bez zmian (własny wybór członka)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Inactive" xml:space="preserve">
+    <value>Zostanie pominięte (członek nieaktywny)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.StillOnDuty" xml:space="preserve">
+    <value>Zostanie pozostawione bez zmian (nadal na służbie)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.NoTarget" xml:space="preserve">
+    <value>Zostanie pominięte (brak pasującego poziomu)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Deferred" xml:space="preserve">
+    <value>Poczeka (teraz w zdarzeniu)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCheckboxLabel" xml:space="preserve">
+    <value>Ustawiaj dostępność członków na podstawie grafiku tej zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCheckboxHelp" xml:space="preserve">
+    <value>Automatyzacja dostępności obejmuje tylko wybrane zmiany; zaznacz, aby uwzględnić tę.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentSettingsLinkText" xml:space="preserve">
+    <value>Aby zamiast tego ustawiać dostępność, gdy zaczyna się i kończy zmiana każdego członka, użyj</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.OnLeave" xml:space="preserve">
+    <value>Pominięto (członek na urlopie)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.OnLeave" xml:space="preserve">
+    <value>Zostanie pominięty (członek na urlopie)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangedSinceLoaded" xml:space="preserve">
+    <value>Automatyzacja dostępności została zmieniona przez kogoś innego po otwarciu tej strony, więc nic nie zostało zapisane. Odśwież stronę, aby zobaczyć bieżące ustawienia, a następnie wprowadź zmiany ponownie.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

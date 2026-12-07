@@ -24,6 +24,18 @@ namespace Resgrid.Model.Reporting
 
 		public double Hours { get; set; }
 
+		/// <summary>How the roster put the person on the occurrence (Trade when they worked it for someone).</summary>
+		public ShiftRosterSources? RosterSource { get; set; }
+
+		/// <summary>The member whose slot this was, when the person worked it in a trade (SM4 trade ledger).</summary>
+		public string TradedFromUserId { get; set; }
+
+		/// <summary>The trade behind the slot, with <see cref="TradedFromUserId"/>.</summary>
+		public int? ShiftSignupTradeId { get; set; }
+
+		/// <summary>The person worked this slot for <see cref="TradedFromUserId"/>.</summary>
+		public bool IsTrade => !string.IsNullOrWhiteSpace(TradedFromUserId);
+
 		public ShiftStaffingSources Source => Staffing?.Source ?? ShiftStaffingSources.Automatic;
 
 		public StaffedShiftTypes ShiftType => Staffing?.ShiftType ?? StaffedShiftTypes.Assigned;
@@ -117,7 +129,10 @@ namespace Resgrid.Model.Reporting
 						UnitId = person.UnitId,
 						Start = start,
 						End = end,
-						Hours = hours
+						Hours = hours,
+						RosterSource = person.RosterSource,
+						TradedFromUserId = person.TradedFromUserId,
+						ShiftSignupTradeId = person.ShiftSignupTradeId
 					});
 				}
 			}

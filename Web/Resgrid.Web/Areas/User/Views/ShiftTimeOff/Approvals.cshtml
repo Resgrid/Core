@@ -1,0 +1,99 @@
+@using System.Globalization
+@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.ShiftTimeOff
+@model TimeOffApprovalsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> text
+@*
+    Shifts → Time off → Approvals (SM4): the pending requests this member may decide (in policy, or as a backup approver), oldest first,
+    approved or denied here with an optional private note. The reason and documents are on the request's page.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ApprovalsTitle"];
+    ViewData["TimeOffTitle"] = text["ApprovalsTitle"].Value;
+    ViewData["TimeOffSubtitle"] = text["ApprovalsSubtitle"].Value;
+    ViewData["TimeOffSection"] = "Approvals";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="time-off-approval-queue">
+        <div class="ibox-title"><h5>@text["ApprovalsQueueHeader"] <span class="badge">@Model.Rows.Count</span></h5></div>
+        <div class="ibox-content">
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-muted" id="time-off-queue-empty">@text["ApprovalsEmpty"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>@text["ColMember"]</th>
+                                <th>@text["ColDates"]</th>
+                                <th>@text["ColType"]</th>
+                                <th>@text["ColHours"]</th>
+                                <th>@text["ColSubmitted"]</th>
+                                <th>@text["ColDecide"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                var color = TimeOffDisplay.SafeColor(row.TypeColor);
+                                <tr data-request-id="@row.TimeOffRequestId">
+                                    <td>
+                                        <a asp-controller="ShiftTimeOff" asp-action="Detail" asp-route-area="User" asp-route-id="@row.TimeOffRequestId">@row.MemberName</a>
+                                        @if (row.Escalated)
+                                        {
+                                            <br /><span class="label label-default">@text["EscalatedBadge"]</span>
+                                        }
+                                    </td>
+                                    <td>@row.Dates <br /><small class="text-muted">@row.Days</small></td>
+                                    <td>
+                                        @if (color != null)
+                                        {
+                                            <span class="time-off-swatch" style="background-color: @color" aria-hidden="true"></span>
+                                        }
+                                        @(row.TypeName ?? text["OffLabel"].Value)
+                                        @if (row.HasDocument)
+                                        {
+                                            <i class="fa fa-paperclip text-muted" title="@text["HasDocument"]" aria-label="@text["HasDocument"]"></i>
+                                        }
+                                    </td>
+                                    <td>@row.Hours @if (row.ShiftDays > 0) { <br /><small class="text-muted">@string.Format(CultureInfo.CurrentCulture, text["ShiftDaysValue"].Value, row.ShiftDays)</small> }</td>
+                                    <td><small>@row.SubmittedOn</small></td>
+                                    <td>
+                                        @if (row.OutsideChain)
+                                        {
+                                            <p class="text-warning m-b-xs"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> <small>@text["OutsideChainShort"]</small></p>
+                                        }
+                                        @if (row.CanOpenApproval && row.ApprovalRequestId.HasValue)
+                                        {
+                                            <p class="m-b-xs"><small><i class="fa fa-sitemap" aria-hidden="true"></i>
+                                                <a asp-controller="Approvals" asp-action="Detail" asp-route-area="User" asp-route-id="@row.ApprovalRequestId.Value">@text["OpenApprovalLink"]</a></small></p>
+                                        }
+                                        <form method="post" asp-controller="ShiftTimeOff" asp-action="Decide" asp-route-area="User" class="form-inline">
+                                            <input type="hidden" name="id" value="@row.TimeOffRequestId" />
+                                            <input type="hidden" name="from" value="approvals" />
+                                            <label class="sr-only" for="time-off-note-@row.TimeOffRequestId">@text["DecisionNoteLabel"]</label>
+                                            <input type="text" class="form-control input-sm" id="time-off-note-@row.TimeOffRequestId" name="note" maxlength="@TimeOffDecision.MaxNoteLength" placeholder="@text["NotePlaceholder"]" />
+                                            <button type="submit" name="approve" value="true" class="btn btn-xs btn-primary">@text["ApproveButton"]</button>
+                                            <button type="submit" name="approve" value="false" class="btn btn-xs btn-danger">@text["DenyButton"]</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-muted time-off-private"><i class="fa fa-lock" aria-hidden="true"></i> @text["NotePrivateHelp"]</p>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <partial name="_Styles" />
+}

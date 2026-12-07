@@ -1,0 +1,1153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionsHeader" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="AddBlackoutButton" xml:space="preserve">
+    <value>Add blackout</value>
+  </data>
+  <data name="AllowPartialLabel" xml:space="preserve">
+    <value>Can be taken for part of a day</value>
+  </data>
+  <data name="ApprovalChainsLink" xml:space="preserve">
+    <value>Manage approval chains</value>
+  </data>
+  <data name="ApprovalsEmpty" xml:space="preserve">
+    <value>Nothing is waiting for your decision.</value>
+  </data>
+  <data name="ApprovalsQueueHeader" xml:space="preserve">
+    <value>Waiting for a decision</value>
+  </data>
+  <data name="ApprovalsSubtitle" xml:space="preserve">
+    <value>Time-off requests waiting for you to approve or deny.</value>
+  </data>
+  <data name="ApprovalsTitle" xml:space="preserve">
+    <value>Time-off approvals</value>
+  </data>
+  <data name="ApproveButton" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="ApproverDepartmentAdmins" xml:space="preserve">
+    <value>Department admins</value>
+  </data>
+  <data name="ApproverGroupAdmins" xml:space="preserve">
+    <value>Group admins</value>
+  </data>
+  <data name="ApproverRolesHelp" xml:space="preserve">
+    <value>Members with these roles can also approve. Leave empty for admins only.</value>
+  </data>
+  <data name="ApproverRolesLabel" xml:space="preserve">
+    <value>Approver roles</value>
+  </data>
+  <data name="ApproversChain" xml:space="preserve">
+    <value>The department's approval chain</value>
+  </data>
+  <data name="ArchiveButton" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="ArchiveConfirm" xml:space="preserve">
+    <value>Archive this type? Members can no longer request it; existing time off keeps it.</value>
+  </data>
+  <data name="ArchivedBadge" xml:space="preserve">
+    <value>Archived</value>
+  </data>
+  <data name="AttachButton" xml:space="preserve">
+    <value>Attach</value>
+  </data>
+  <data name="AttachFailedAfterSubmit" xml:space="preserve">
+    <value>The request was sent, but the document could not be attached: {0}</value>
+  </data>
+  <data name="BackButton" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="BlackoutDeleted" xml:space="preserve">
+    <value>Blackout removed.</value>
+  </data>
+  <data name="BlackoutLabelLabel" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="BlackoutLabelPlaceholder" xml:space="preserve">
+    <value>e.g. County fair week</value>
+  </data>
+  <data name="BlackoutSaved" xml:space="preserve">
+    <value>Blackout added.</value>
+  </data>
+  <data name="BlackoutsHeader" xml:space="preserve">
+    <value>Blackout dates: {0}</value>
+  </data>
+  <data name="BlackoutsIntro" xml:space="preserve">
+    <value>Members cannot request time off on these dates under this policy.</value>
+  </data>
+  <data name="BuiltInPolicyNote" xml:space="preserve">
+    <value>No policy is set up yet, so the built-in default applies: group and department admins approve, unanswered requests escalate after 48 hours, and members can cancel up to 24 hours before. There are no other limits.</value>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Cancel time off</value>
+  </data>
+  <data name="CancelConfirm" xml:space="preserve">
+    <value>Cancel this approved time off? The roster and staffing go back to normal.</value>
+  </data>
+  <data name="CancelFormButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Time off cancelled.</value>
+  </data>
+  <data name="CancelNoteLabel" xml:space="preserve">
+    <value>Note (optional)</value>
+  </data>
+  <data name="Category.Bereavement" xml:space="preserve">
+    <value>Bereavement</value>
+  </data>
+  <data name="Category.Comp" xml:space="preserve">
+    <value>Comp time</value>
+  </data>
+  <data name="Category.FamilyMedical" xml:space="preserve">
+    <value>Family or medical leave</value>
+  </data>
+  <data name="Category.Holiday" xml:space="preserve">
+    <value>Holiday</value>
+  </data>
+  <data name="Category.InjuryOnDuty" xml:space="preserve">
+    <value>Injury on duty</value>
+  </data>
+  <data name="Category.Military" xml:space="preserve">
+    <value>Military leave</value>
+  </data>
+  <data name="Category.Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Category.Personal" xml:space="preserve">
+    <value>Personal</value>
+  </data>
+  <data name="Category.ReliefKelly" xml:space="preserve">
+    <value>Relief or Kelly day</value>
+  </data>
+  <data name="Category.Sick" xml:space="preserve">
+    <value>Sick</value>
+  </data>
+  <data name="Category.Training" xml:space="preserve">
+    <value>Training</value>
+  </data>
+  <data name="Category.Union" xml:space="preserve">
+    <value>Union business</value>
+  </data>
+  <data name="Category.Vacation" xml:space="preserve">
+    <value>Vacation</value>
+  </data>
+  <data name="CategoryHelp" xml:space="preserve">
+    <value>Used for reporting. Changing it does not change the rules below.</value>
+  </data>
+  <data name="CategoryLabel" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="CategoryNewHelp" xml:space="preserve">
+    <value>Picking a category fills in its usual rules; you can change them before saving.</value>
+  </data>
+  <data name="ChainRoutedNote" xml:space="preserve">
+    <value>This request goes through the department's approval chain.</value>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Optional short code for rosters and exports, e.g. VAC.</value>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="ColApproval" xml:space="preserve">
+    <value>Approval</value>
+  </data>
+  <data name="ColApprovers" xml:space="preserve">
+    <value>Approvers</value>
+  </data>
+  <data name="ColBlackouts" xml:space="preserve">
+    <value>Blackouts</value>
+  </data>
+  <data name="ColCategory" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="ColDates" xml:space="preserve">
+    <value>Dates</value>
+  </data>
+  <data name="ColDecide" xml:space="preserve">
+    <value>Decision</value>
+  </data>
+  <data name="ColHours" xml:space="preserve">
+    <value>Hours</value>
+  </data>
+  <data name="ColLabel" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="ColLimits" xml:space="preserve">
+    <value>Limits</value>
+  </data>
+  <data name="ColMember" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="ColMode" xml:space="preserve">
+    <value>Approval mode</value>
+  </data>
+  <data name="ColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ColNote" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="ColorHelp" xml:space="preserve">
+    <value>Shown on calendars and lists.</value>
+  </data>
+  <data name="ColorLabel" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="ColRules" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="ColScope" xml:space="preserve">
+    <value>Applies to</value>
+  </data>
+  <data name="ColStaffing" xml:space="preserve">
+    <value>Staffing</value>
+  </data>
+  <data name="ColState" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ColSubmitted" xml:space="preserve">
+    <value>Submitted</value>
+  </data>
+  <data name="ColType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="ColWhat" xml:space="preserve">
+    <value>What</value>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="ColWho" xml:space="preserve">
+    <value>Who</value>
+  </data>
+  <data name="CountsAsHoursLabel" xml:space="preserve">
+    <value>Counts as hours worked</value>
+  </data>
+  <data name="DateLabel" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="DateRange" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="DatesLabel" xml:space="preserve">
+    <value>Dates</value>
+  </data>
+  <data name="DaysValue" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="DecidedApproved" xml:space="preserve">
+    <value>Request approved.</value>
+  </data>
+  <data name="DecidedDenied" xml:space="preserve">
+    <value>Request denied.</value>
+  </data>
+  <data name="DecidedOnLabel" xml:space="preserve">
+    <value>Decided</value>
+  </data>
+  <data name="DecisionNoteLabel" xml:space="preserve">
+    <value>Decision note</value>
+  </data>
+  <data name="DeleteBlackoutConfirm" xml:space="preserve">
+    <value>Remove these blackout dates?</value>
+  </data>
+  <data name="DeleteButton" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DeleteDocumentConfirm" xml:space="preserve">
+    <value>Delete this document? This cannot be undone.</value>
+  </data>
+  <data name="DeletePolicyConfirm" xml:space="preserve">
+    <value>Delete this policy? The next broader policy will apply instead.</value>
+  </data>
+  <data name="DenyButton" xml:space="preserve">
+    <value>Deny</value>
+  </data>
+  <data name="DepartmentDefault" xml:space="preserve">
+    <value>Whole department</value>
+  </data>
+  <data name="DetailSummaryHeader" xml:space="preserve">
+    <value>Request</value>
+  </data>
+  <data name="DetailTitle" xml:space="preserve">
+    <value>Time-off request</value>
+  </data>
+  <data name="DocumentAttached" xml:space="preserve">
+    <value>Document attached.</value>
+  </data>
+  <data name="DocumentDeleted" xml:space="preserve">
+    <value>Document deleted.</value>
+  </data>
+  <data name="DocumentFallbackName" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="DocumentHeader" xml:space="preserve">
+    <value>Supporting document</value>
+  </data>
+  <data name="DocumentHelp" xml:space="preserve">
+    <value>Up to {0} MB. Only the member and approvers can see it.</value>
+  </data>
+  <data name="DocumentLabel" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="DocumentRequiredNote" xml:space="preserve">
+    <value>This type needs a supporting document.</value>
+  </data>
+  <data name="DocumentsHeader" xml:space="preserve">
+    <value>Documents</value>
+  </data>
+  <data name="EditButton" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="EditPolicyHeader" xml:space="preserve">
+    <value>Edit policy: {0}</value>
+  </data>
+  <data name="EditTypeHeader" xml:space="preserve">
+    <value>Edit time-off type</value>
+  </data>
+  <data name="EndDateHelp" xml:space="preserve">
+    <value>The last day off. Keep it the same as the first day for a single day.</value>
+  </data>
+  <data name="EndDateLabel" xml:space="preserve">
+    <value>Last day</value>
+  </data>
+  <data name="EndEarlyButton" xml:space="preserve">
+    <value>End early</value>
+  </data>
+  <data name="EndEarlyConfirm" xml:space="preserve">
+    <value>End this time off today? The remaining days go back on the roster.</value>
+  </data>
+  <data name="EndEarlyHelp" xml:space="preserve">
+    <value>For someone who comes back before their time off ends.</value>
+  </data>
+  <data name="EndedEarly" xml:space="preserve">
+    <value>Time off ended early.</value>
+  </data>
+  <data name="ErrorBlackoutLabel" xml:space="preserve">
+    <value>The label can be at most {0} characters.</value>
+  </data>
+  <data name="ErrorBlackoutLength" xml:space="preserve">
+    <value>Blackout dates can cover at most {0} days.</value>
+  </data>
+  <data name="ErrorBlackoutNotFound" xml:space="preserve">
+    <value>Those blackout dates no longer exist.</value>
+  </data>
+  <data name="ErrorBlackoutSave" xml:space="preserve">
+    <value>The blackout dates could not be saved. Check the dates and try again.</value>
+  </data>
+  <data name="ErrorDates" xml:space="preserve">
+    <value>Enter valid dates.</value>
+  </data>
+  <data name="ErrorDatesOrder" xml:space="preserve">
+    <value>The last day cannot be before the first day.</value>
+  </data>
+  <data name="ErrorDocumentDelete" xml:space="preserve">
+    <value>The document could not be deleted.</value>
+  </data>
+  <data name="ErrorFileMissing" xml:space="preserve">
+    <value>Choose a file to attach.</value>
+  </data>
+  <data name="ErrorFileTooLarge" xml:space="preserve">
+    <value>The file is too large. The limit is {0} MB.</value>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Something went wrong. Please try again.</value>
+  </data>
+  <data name="ErrorHoursNumber" xml:space="preserve">
+    <value>{0}: enter a number of hours from 0 to {1}.</value>
+  </data>
+  <data name="ErrorNoteLength" xml:space="preserve">
+    <value>The note can be at most {0} characters.</value>
+  </data>
+  <data name="ErrorNoticeHours" xml:space="preserve">
+    <value>Notice must be a whole number of hours from 0 to {0}.</value>
+  </data>
+  <data name="ErrorPartialOrder" xml:space="preserve">
+    <value>The end time must be after the start time.</value>
+  </data>
+  <data name="ErrorPartialTimes" xml:space="preserve">
+    <value>Enter a valid start and end time.</value>
+  </data>
+  <data name="ErrorPolicyMode" xml:space="preserve">
+    <value>Choose an approval mode.</value>
+  </data>
+  <data name="ErrorPolicyNotFound" xml:space="preserve">
+    <value>That policy no longer exists.</value>
+  </data>
+  <data name="ErrorPolicyRoles" xml:space="preserve">
+    <value>One of the approver roles no longer exists.</value>
+  </data>
+  <data name="ErrorPolicyScope" xml:space="preserve">
+    <value>Choose a group or the whole department.</value>
+  </data>
+  <data name="ErrorPolicyScopeTaken" xml:space="preserve">
+    <value>That group already has a policy. Edit it instead.</value>
+  </data>
+  <data name="ErrorRangeOrder" xml:space="preserve">
+    <value>The end date cannot be before the start date.</value>
+  </data>
+  <data name="ErrorRangeTooLong" xml:space="preserve">
+    <value>Show at most {0} days at a time.</value>
+  </data>
+  <data name="ErrorReasonLength" xml:space="preserve">
+    <value>The reason can be at most {0} characters.</value>
+  </data>
+  <data name="ErrorSortOrder" xml:space="preserve">
+    <value>Sort order must be a whole number from 0 to 9999.</value>
+  </data>
+  <data name="ErrorStaffing" xml:space="preserve">
+    <value>Choose a staffing level from the list.</value>
+  </data>
+  <data name="ErrorTypeCategory" xml:space="preserve">
+    <value>Choose a category.</value>
+  </data>
+  <data name="ErrorTypeCodeLength" xml:space="preserve">
+    <value>The code can be at most {0} characters.</value>
+  </data>
+  <data name="ErrorTypeColor" xml:space="preserve">
+    <value>Pick a color such as #2e86de.</value>
+  </data>
+  <data name="ErrorTypeName" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="ErrorTypeNameLength" xml:space="preserve">
+    <value>The name can be at most {0} characters.</value>
+  </data>
+  <data name="ErrorTypeNotFound" xml:space="preserve">
+    <value>That time-off type no longer exists.</value>
+  </data>
+  <data name="ErrorWholeNumber" xml:space="preserve">
+    <value>{0}: enter a whole number from {1} to {2}.</value>
+  </data>
+  <data name="EscalatedBadge" xml:space="preserve">
+    <value>Escalated</value>
+  </data>
+  <data name="ExemptHelp" xml:space="preserve">
+    <value>For leave that cannot be planned, like sick or injury on duty: notice, blackouts, advance limits and places per day do not apply.</value>
+  </data>
+  <data name="ExemptLabel" xml:space="preserve">
+    <value>Exempt from policy limits</value>
+  </data>
+  <data name="FileSizeKb" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="FlagDocument" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="FlagExempt" xml:space="preserve">
+    <value>No limits</value>
+  </data>
+  <data name="FlagHoursWorked" xml:space="preserve">
+    <value>Hours worked</value>
+  </data>
+  <data name="FlagPaid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="FlagPartial" xml:space="preserve">
+    <value>Part day</value>
+  </data>
+  <data name="FlagPausesTraining" xml:space="preserve">
+    <value>Pauses training</value>
+  </data>
+  <data name="FlagReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="FromDateLabel" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="FromTimeLabel" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="FullDatesLabel" xml:space="preserve">
+    <value>Already full:</value>
+  </data>
+  <data name="GroupAdminsApproveLabel" xml:space="preserve">
+    <value>Group admins can approve</value>
+  </data>
+  <data name="HasDocument" xml:space="preserve">
+    <value>A document is attached</value>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="HoursLabel" xml:space="preserve">
+    <value>Hours</value>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Your time-off requests: what is coming up and the last few months.</value>
+  </data>
+  <data name="IsPaidLabel" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="LengthLabel" xml:space="preserve">
+    <value>Length</value>
+  </data>
+  <data name="LimitAdvance" xml:space="preserve">
+    <value>Up to {0} days ahead</value>
+  </data>
+  <data name="LimitAutoApprove" xml:space="preserve">
+    <value>Approves automatically up to {0} h</value>
+  </data>
+  <data name="LimitEscalate" xml:space="preserve">
+    <value>Escalates after {0} h</value>
+  </data>
+  <data name="LimitLength" xml:space="preserve">
+    <value>At most {0} days per request</value>
+  </data>
+  <data name="LimitMemberCancel" xml:space="preserve">
+    <value>Members can cancel up to {0} h before</value>
+  </data>
+  <data name="LimitPerDay" xml:space="preserve">
+    <value>At most {0} off per day</value>
+  </data>
+  <data name="LimitPerShiftDay" xml:space="preserve">
+    <value>At most {0} off per shift day</value>
+  </data>
+  <data name="MemberCancelRule" xml:space="preserve">
+    <value>You can cancel approved time off up to {0} hours before it starts; after that, ask an approver.</value>
+  </data>
+  <data name="MemberCancelRuleApproverOnly" xml:space="preserve">
+    <value>Only an approver can cancel approved time off.</value>
+  </data>
+  <data name="MemberHelp" xml:space="preserve">
+    <value>Pick someone else to record time off for them; it is approved straight away.</value>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="MemberYourself" xml:space="preserve">
+    <value>Me</value>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Time off</value>
+  </data>
+  <data name="Mode.ApprovalChain" xml:space="preserve">
+    <value>Approval chain</value>
+  </data>
+  <data name="Mode.Supervisors" xml:space="preserve">
+    <value>Supervisors</value>
+  </data>
+  <data name="ModeHelp" xml:space="preserve">
+    <value>Supervisors: admins and the roles below decide. Approval chain: the department's approval chain decides.</value>
+  </data>
+  <data name="ModeLabel" xml:space="preserve">
+    <value>Approval mode</value>
+  </data>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Time off</value>
+  </data>
+  <data name="NameLabel" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="NewDepartmentPolicyButton" xml:space="preserve">
+    <value>Set up department policy</value>
+  </data>
+  <data name="NewGroupPolicyButton" xml:space="preserve">
+    <value>Add group policy</value>
+  </data>
+  <data name="NewPolicyHeader" xml:space="preserve">
+    <value>New policy</value>
+  </data>
+  <data name="NewStep1" xml:space="preserve">
+    <value>What time off do you need?</value>
+  </data>
+  <data name="NewSubtitle" xml:space="preserve">
+    <value>Choose the type and dates, then review before sending.</value>
+  </data>
+  <data name="NewTitle" xml:space="preserve">
+    <value>Request time off</value>
+  </data>
+  <data name="NewTypeButton" xml:space="preserve">
+    <value>Add type</value>
+  </data>
+  <data name="NewTypeHeader" xml:space="preserve">
+    <value>New time-off type</value>
+  </data>
+  <data name="NoBlackouts" xml:space="preserve">
+    <value>No blackout dates.</value>
+  </data>
+  <data name="NoDocuments" xml:space="preserve">
+    <value>No documents attached.</value>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>No history yet.</value>
+  </data>
+  <data name="NoNoticeShort" xml:space="preserve">
+    <value>No notice needed</value>
+  </data>
+  <data name="NoPast" xml:space="preserve">
+    <value>Nothing in this period.</value>
+  </data>
+  <data name="NoRoles" xml:space="preserve">
+    <value>The department has no roles yet.</value>
+  </data>
+  <data name="NoScopeLeft" xml:space="preserve">
+    <value>Every group already has a policy.</value>
+  </data>
+  <data name="NoShiftDays" xml:space="preserve">
+    <value>None rostered</value>
+  </data>
+  <data name="NotePlaceholder" xml:space="preserve">
+    <value>Note (optional)</value>
+  </data>
+  <data name="NotePrivateHelp" xml:space="preserve">
+    <value>Notes are private: only the member and approvers can see them.</value>
+  </data>
+  <data name="NoticeHelp" xml:space="preserve">
+    <value>How many hours ahead members must ask. With 0, time off can also be recorded up to {0} days after it happened.</value>
+  </data>
+  <data name="NoticeLabel" xml:space="preserve">
+    <value>Notice (hours)</value>
+  </data>
+  <data name="NoticeShort" xml:space="preserve">
+    <value>{0} h notice</value>
+  </data>
+  <data name="NoTypes" xml:space="preserve">
+    <value>No time-off types are set up yet. Ask a department admin.</value>
+  </data>
+  <data name="NoTypesAdmin" xml:space="preserve">
+    <value>No active time-off types. Add or restore one under Time-off types.</value>
+  </data>
+  <data name="NoUpcoming" xml:space="preserve">
+    <value>You have no time off coming up.</value>
+  </data>
+  <data name="OffCount" xml:space="preserve">
+    <value>{0} off</value>
+  </data>
+  <data name="OffLabel" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="OffSubtitle" xml:space="preserve">
+    <value>Who is off, day by day.</value>
+  </data>
+  <data name="OffTitle" xml:space="preserve">
+    <value>Employees off</value>
+  </data>
+  <data name="OneDay" xml:space="preserve">
+    <value>1 day</value>
+  </data>
+  <data name="OpenApprovalLink" xml:space="preserve">
+    <value>Open approval</value>
+  </data>
+  <data name="OpenButton" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Outcome.Approved" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="Outcome.AutoApproved" xml:space="preserve">
+    <value>Approved automatically</value>
+  </data>
+  <data name="Outcome.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Outcome.Denied" xml:space="preserve">
+    <value>Denied</value>
+  </data>
+  <data name="Outcome.Edited" xml:space="preserve">
+    <value>Ended early</value>
+  </data>
+  <data name="Outcome.Escalated" xml:space="preserve">
+    <value>Escalated</value>
+  </data>
+  <data name="Outcome.RecordedBySupervisor" xml:space="preserve">
+    <value>Recorded by an approver</value>
+  </data>
+  <data name="Outcome.SentToChain" xml:space="preserve">
+    <value>Sent to the approval chain</value>
+  </data>
+  <data name="Outcome.Submitted" xml:space="preserve">
+    <value>Submitted</value>
+  </data>
+  <data name="Outcome.Withdrawn" xml:space="preserve">
+    <value>Withdrawn</value>
+  </data>
+  <data name="OutsideChainBadge" xml:space="preserve">
+    <value>Outside your chain</value>
+  </data>
+  <data name="OutsideChainShort" xml:space="preserve">
+    <value>You would be deciding outside the normal approvers.</value>
+  </data>
+  <data name="OutsideChainTitle" xml:space="preserve">
+    <value>You are not one of this request's normal approvers, but your admin rights let you decide.</value>
+  </data>
+  <data name="OutsideChainWarning" xml:space="preserve">
+    <value>You are not one of this request's normal approvers. Deciding here overrides them, and your decision is recorded as made outside the chain.</value>
+  </data>
+  <data name="PartialDates" xml:space="preserve">
+    <value>{0}, {1} – {2}</value>
+  </data>
+  <data name="PartialDay" xml:space="preserve">
+    <value>Part of a day</value>
+  </data>
+  <data name="PartialOption" xml:space="preserve">
+    <value>Part of a day</value>
+  </data>
+  <data name="PastHeader" xml:space="preserve">
+    <value>Past {0} days</value>
+  </data>
+  <data name="PausesTrainingLabel" xml:space="preserve">
+    <value>Pauses training requirements</value>
+  </data>
+  <data name="PlacesLeftLabel" xml:space="preserve">
+    <value>Places left:</value>
+  </data>
+  <data name="PlacesLeftValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="PoliciesHeader" xml:space="preserve">
+    <value>Policies</value>
+  </data>
+  <data name="PoliciesSubtitle" xml:space="preserve">
+    <value>Who approves time off, the limits, and blackout dates, for the department or a group.</value>
+  </data>
+  <data name="PoliciesTitle" xml:space="preserve">
+    <value>Time-off policies</value>
+  </data>
+  <data name="PolicyAutoApproveHelp" xml:space="preserve">
+    <value>Requests of up to this many hours are approved without waiting. Leave empty to always ask.</value>
+  </data>
+  <data name="PolicyAutoApproveLabel" xml:space="preserve">
+    <value>Approve automatically up to (hours)</value>
+  </data>
+  <data name="PolicyDeleted" xml:space="preserve">
+    <value>Policy deleted.</value>
+  </data>
+  <data name="PolicyEscalateHelp" xml:space="preserve">
+    <value>If nobody decides within this many hours, department admins are asked too. Leave empty to never escalate.</value>
+  </data>
+  <data name="PolicyEscalateLabel" xml:space="preserve">
+    <value>Escalate after (hours)</value>
+  </data>
+  <data name="PolicyLimitsHeader" xml:space="preserve">
+    <value>Limits</value>
+  </data>
+  <data name="PolicyLimitsIntro" xml:space="preserve">
+    <value>Leave a box empty for no limit. Types marked exempt ignore these limits.</value>
+  </data>
+  <data name="PolicyMaxAdvanceHelp" xml:space="preserve">
+    <value>How far ahead members can ask.</value>
+  </data>
+  <data name="PolicyMaxAdvanceLabel" xml:space="preserve">
+    <value>Request at most (days ahead)</value>
+  </data>
+  <data name="PolicyMaxLengthHelp" xml:space="preserve">
+    <value>The longest single request.</value>
+  </data>
+  <data name="PolicyMaxLengthLabel" xml:space="preserve">
+    <value>Longest request (days)</value>
+  </data>
+  <data name="PolicyMaxPerDayHelp" xml:space="preserve">
+    <value>How many people in this scope can be off on the same day.</value>
+  </data>
+  <data name="PolicyMaxPerDayLabel" xml:space="preserve">
+    <value>Off per day</value>
+  </data>
+  <data name="PolicyMaxPerShiftDayHelp" xml:space="preserve">
+    <value>How many people rostered on the same shift day can be off.</value>
+  </data>
+  <data name="PolicyMaxPerShiftDayLabel" xml:space="preserve">
+    <value>Off per shift day</value>
+  </data>
+  <data name="PolicyMemberCancelHelp" xml:space="preserve">
+    <value>Members can cancel approved time off themselves until this many hours before it starts. Leave empty so only approvers can cancel.</value>
+  </data>
+  <data name="PolicyMemberCancelLabel" xml:space="preserve">
+    <value>Members can cancel until (hours before)</value>
+  </data>
+  <data name="PolicySaved" xml:space="preserve">
+    <value>Policy saved.</value>
+  </data>
+  <data name="PrivateTitle" xml:space="preserve">
+    <value>Private: only the member and approvers can see this.</value>
+  </data>
+  <data name="RangeHelp" xml:space="preserve">
+    <value>Up to {0} days at a time.</value>
+  </data>
+  <data name="ReasonLabel" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="ReasonPrivateHelp" xml:space="preserve">
+    <value>Private: only you and approvers can see the reason.</value>
+  </data>
+  <data name="RecordButton" xml:space="preserve">
+    <value>Record time off</value>
+  </data>
+  <data name="RecordedApproved" xml:space="preserve">
+    <value>Time off recorded and approved.</value>
+  </data>
+  <data name="RecordedByLabel" xml:space="preserve">
+    <value>Recorded by</value>
+  </data>
+  <data name="RecordingForBadge" xml:space="preserve">
+    <value>Recording for them</value>
+  </data>
+  <data name="Refusal.Blackout" xml:space="preserve">
+    <value>Time off cannot be requested on one or more of these dates.</value>
+  </data>
+  <data name="Refusal.DocumentRequired" xml:space="preserve">
+    <value>This type needs a supporting document.</value>
+  </data>
+  <data name="Refusal.InvalidRequest" xml:space="preserve">
+    <value>The request could not be processed. Check the details and try again.</value>
+  </data>
+  <data name="Refusal.NotAllowed" xml:space="preserve">
+    <value>You are not allowed to do that.</value>
+  </data>
+  <data name="Refusal.NotAMember" xml:space="preserve">
+    <value>That person is not an active member of the department.</value>
+  </data>
+  <data name="Refusal.NotEnoughNotice" xml:space="preserve">
+    <value>This type needs more notice before the time off starts.</value>
+  </data>
+  <data name="Refusal.NotPending" xml:space="preserve">
+    <value>This request has already changed. Reload the page to see where it stands.</value>
+  </data>
+  <data name="Refusal.Overlaps" xml:space="preserve">
+    <value>There is already time off on some of these dates.</value>
+  </data>
+  <data name="Refusal.PartialNotAllowed" xml:space="preserve">
+    <value>This type can only be taken in whole days.</value>
+  </data>
+  <data name="Refusal.ProtectedDataUnavailable" xml:space="preserve">
+    <value>The private details could not be protected right now. Try again in a few minutes.</value>
+  </data>
+  <data name="Refusal.ReasonRequired" xml:space="preserve">
+    <value>This type needs a reason.</value>
+  </data>
+  <data name="Refusal.SelfApproval" xml:space="preserve">
+    <value>You cannot decide on your own time off.</value>
+  </data>
+  <data name="Refusal.SlotsFull" xml:space="preserve">
+    <value>Too many people are already off on one or more of these dates.</value>
+  </data>
+  <data name="Refusal.SlotsFullOn" xml:space="preserve">
+    <value>Too many people are already off on: {0}.</value>
+  </data>
+  <data name="Refusal.TooFarAhead" xml:space="preserve">
+    <value>These dates are further ahead than the policy allows.</value>
+  </data>
+  <data name="Refusal.TooLate" xml:space="preserve">
+    <value>This time off has already started, so it can no longer be changed this way.</value>
+  </data>
+  <data name="Refusal.TooLong" xml:space="preserve">
+    <value>That is longer than allowed: the request has too many days or the file is too large.</value>
+  </data>
+  <data name="Refusal.TypeNotFound" xml:space="preserve">
+    <value>That time-off type is no longer available.</value>
+  </data>
+  <data name="RequestButton" xml:space="preserve">
+    <value>Request time off</value>
+  </data>
+  <data name="RequiresApprovalHelp" xml:space="preserve">
+    <value>When off, requests of this type are approved as soon as they are sent.</value>
+  </data>
+  <data name="RequiresApprovalLabel" xml:space="preserve">
+    <value>Needs approval</value>
+  </data>
+  <data name="RequiresDocumentLabel" xml:space="preserve">
+    <value>Needs a supporting document</value>
+  </data>
+  <data name="RequiresReasonLabel" xml:space="preserve">
+    <value>Needs a reason</value>
+  </data>
+  <data name="RestoreButton" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="ReturnStaffingHelp" xml:space="preserve">
+    <value>Set when the time off ends.</value>
+  </data>
+  <data name="ReturnStaffingLevelLabel" xml:space="preserve">
+    <value>Staffing when it ends</value>
+  </data>
+  <data name="ReviewButton" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="ReviewRequestHeader" xml:space="preserve">
+    <value>Your request</value>
+  </data>
+  <data name="ReviewSubtitle" xml:space="preserve">
+    <value>Check the details before sending.</value>
+  </data>
+  <data name="ReviewTitle" xml:space="preserve">
+    <value>Review time-off request</value>
+  </data>
+  <data name="ReviewWhatHappensHeader" xml:space="preserve">
+    <value>What happens next</value>
+  </data>
+  <data name="RosteredDayFormat" xml:space="preserve">
+    <value>{0}: {1} – {2}</value>
+  </data>
+  <data name="RosteredDaysHeader" xml:space="preserve">
+    <value>Rostered shift days affected</value>
+  </data>
+  <data name="RoutingApprovers" xml:space="preserve">
+    <value>It goes to your approvers. You will be notified when they decide.</value>
+  </data>
+  <data name="RoutingAutoApproves" xml:space="preserve">
+    <value>It is approved automatically when you send it.</value>
+  </data>
+  <data name="RoutingChain" xml:space="preserve">
+    <value>It goes through the department's approval chain. You will be notified when it is decided.</value>
+  </data>
+  <data name="RoutingRecorded" xml:space="preserve">
+    <value>You are recording this as an approver, so it is approved straight away and the member is notified.</value>
+  </data>
+  <data name="RuleDocumentRequired" xml:space="preserve">
+    <value>Needs a supporting document</value>
+  </data>
+  <data name="RuleExempt" xml:space="preserve">
+    <value>Not limited by blackouts or places per day</value>
+  </data>
+  <data name="RuleNeedsApproval" xml:space="preserve">
+    <value>Needs approval</value>
+  </data>
+  <data name="RuleNoApproval" xml:space="preserve">
+    <value>Approved straight away</value>
+  </data>
+  <data name="RuleNoNotice" xml:space="preserve">
+    <value>No notice needed; can be recorded up to {0} days afterwards</value>
+  </data>
+  <data name="RuleNotice" xml:space="preserve">
+    <value>Needs {0} hours' notice</value>
+  </data>
+  <data name="RulePartialAllowed" xml:space="preserve">
+    <value>Whole or part days</value>
+  </data>
+  <data name="RuleReasonRequired" xml:space="preserve">
+    <value>Needs a reason</value>
+  </data>
+  <data name="RuleWholeDaysOnly" xml:space="preserve">
+    <value>Whole days only</value>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ScopeHelp" xml:space="preserve">
+    <value>A group policy covers that group's members; everyone else follows the department policy.</value>
+  </data>
+  <data name="ScopeLabel" xml:space="preserve">
+    <value>Applies to</value>
+  </data>
+  <data name="SendButton" xml:space="preserve">
+    <value>Send request</value>
+  </data>
+  <data name="ShiftDaysLabel" xml:space="preserve">
+    <value>Shift days</value>
+  </data>
+  <data name="ShiftDaysValue" xml:space="preserve">
+    <value>{0} shift day(s)</value>
+  </data>
+  <data name="ShowButton" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="SortOrderLabel" xml:space="preserve">
+    <value>Sort order</value>
+  </data>
+  <data name="StaffingLeaveAlone" xml:space="preserve">
+    <value>Leave unchanged</value>
+  </data>
+  <data name="StaffingLevelLabel" xml:space="preserve">
+    <value>Staffing while off</value>
+  </data>
+  <data name="StaffingSavedOption" xml:space="preserve">
+    <value>{0} (no longer offered)</value>
+  </data>
+  <data name="StaffingStartsEnds" xml:space="preserve">
+    <value>Starts: {0} · Ends: {1}</value>
+  </data>
+  <data name="StaffingUnchanged" xml:space="preserve">
+    <value>No change</value>
+  </data>
+  <data name="StaffingUnchangedShort" xml:space="preserve">
+    <value>no change</value>
+  </data>
+  <data name="StartDateLabel" xml:space="preserve">
+    <value>First day</value>
+  </data>
+  <data name="State.Approved" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="State.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="State.Denied" xml:space="preserve">
+    <value>Denied</value>
+  </data>
+  <data name="State.Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="State.Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>Withdrawn</value>
+  </data>
+  <data name="SubmittedApproved" xml:space="preserve">
+    <value>Your time off is approved.</value>
+  </data>
+  <data name="SubmittedPending" xml:space="preserve">
+    <value>Request sent. You will be notified when it is decided.</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="TabApprovals" xml:space="preserve">
+    <value>Approvals</value>
+  </data>
+  <data name="TabApprovalsCount" xml:space="preserve">
+    <value>Approvals ({0})</value>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>My time off</value>
+  </data>
+  <data name="TabOff" xml:space="preserve">
+    <value>Employees off</value>
+  </data>
+  <data name="TabPolicies" xml:space="preserve">
+    <value>Policies</value>
+  </data>
+  <data name="TabTypes" xml:space="preserve">
+    <value>Time-off types</value>
+  </data>
+  <data name="TimeRange" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="ToDateLabel" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="TodayBadge" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="ToTimeLabel" xml:space="preserve">
+    <value>to</value>
+  </data>
+  <data name="TypeArchived" xml:space="preserve">
+    <value>Type archived.</value>
+  </data>
+  <data name="TypeLabel" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="TypeRestored" xml:space="preserve">
+    <value>Type restored.</value>
+  </data>
+  <data name="TypeRulesHeader" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="TypeSaved" xml:space="preserve">
+    <value>Type saved.</value>
+  </data>
+  <data name="TypesHeader" xml:space="preserve">
+    <value>Time-off types</value>
+  </data>
+  <data name="TypesSubtitle" xml:space="preserve">
+    <value>The kinds of time off members can request, and their rules.</value>
+  </data>
+  <data name="TypeStaffingHeader" xml:space="preserve">
+    <value>Staffing</value>
+  </data>
+  <data name="TypeStaffingIntro" xml:space="preserve">
+    <value>Optionally change the member's staffing level when the time off starts and when it ends.</value>
+  </data>
+  <data name="TypesTitle" xml:space="preserve">
+    <value>Time-off types</value>
+  </data>
+  <data name="UnknownGroup" xml:space="preserve">
+    <value>Unknown group</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Unknown member</value>
+  </data>
+  <data name="UpcomingHeader" xml:space="preserve">
+    <value>Upcoming and current</value>
+  </data>
+  <data name="WholeDaysOption" xml:space="preserve">
+    <value>Whole days</value>
+  </data>
+  <data name="WithdrawButton" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="WithdrawConfirm" xml:space="preserve">
+    <value>Withdraw this time-off request?</value>
+  </data>
+  <data name="WithdrawHelp" xml:space="preserve">
+    <value>The request is still waiting for a decision; withdrawing it frees the dates.</value>
+  </data>
+  <data name="Withdrawn" xml:space="preserve">
+    <value>Request withdrawn.</value>
+  </data>
+  <data name="BuiltInPolicyNoteWithGroups" xml:space="preserve">
+    <value>There is no department policy, so members outside the groups below follow the built-in default: group and department admins approve, unanswered requests escalate after 48 hours, and members can cancel up to 24 hours before. There are no other limits.</value>
+  </data>
+  <data name="Refusal.BlackoutOn" xml:space="preserve">
+    <value>Time off cannot be requested on: {0} (blackout dates).</value>
+  </data>
+</root>

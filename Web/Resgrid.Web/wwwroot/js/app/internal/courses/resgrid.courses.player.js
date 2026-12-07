@@ -106,6 +106,30 @@ var resgrid;
                 }
             }
 
+            // Academy captions live on another origin and the video element carries no crossorigin (its Release host sends no CORS
+            // headers), so a cross-origin <track src> would be refused. Each caption file is fetched with CORS instead and attached as a
+            // same-origin blob; the default track is shown once it has loaded.
+            function initCaptions() {
+                var video = document.getElementById('lms-video');
+                if (!video || !window.fetch || !window.URL || !URL.createObjectURL) {
+                    return;
+                }
+                Array.prototype.forEach.call(video.querySelectorAll('track[data-src]'), function (track) {
+                    fetch(track.getAttribute('data-src'), { credentials: 'omit', mode: 'cors' })
+                        .then(function (response) { return response.ok ? response.text() : null; })
+                        .then(function (text) {
+                            if (!text) {
+                                return;
+                            }
+                            track.src = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
+                            if (track.hasAttribute('default') && track.track) {
+                                track.track.mode = 'showing';
+                            }
+                        })
+                        .catch(function () { });
+                });
+            }
+
             function initTimer() {
                 var timer = document.getElementById('lms-timer');
                 var form = document.getElementById('lms-attempt');
@@ -165,6 +189,7 @@ var resgrid;
             }
 
             function init() {
+                initCaptions();
                 initPlayer();
                 initTimer();
                 initCrew();

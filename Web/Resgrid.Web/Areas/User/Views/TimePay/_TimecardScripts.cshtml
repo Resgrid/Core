@@ -1,0 +1,34 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimecardPageView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@{
+    var protectedPage = Model.Detail.Withheld || Model.ProtectedGrant != null;
+    var adpReveal = new Resgrid.Web.Areas.User.Models.AdpRevealView
+    {
+        BannerTitle = L["ProtectedPayData"].Value,
+        GrantExpiresOnUtc = Model.ProtectedGrantExpiresOnUtc,
+        ServerRevealed = Model.ProtectedGrant != null,
+        BindForms = Model.ProtectedGrant != null && Model.Detail.CanEdit ? new List<string> { "#timecard-entry-form" } : new List<string>()
+    };
+}
+@if (protectedPage)
+{
+    @if (Model.Detail.Withheld)
+    {
+        <script type="text/javascript">
+            window.resgridAdpPageRevealed = function () {
+                resgridAdpReveal.submitWithGrant(document.getElementById('adp-timecard-reveal-form'));
+            };
+        </script>
+    }
+    @if (Model.ProtectedGrant != null)
+    {
+        @* TimecardRevealed rendered the notes and amounts in plain text: when the grant expires (or is concealed) the page is replaced by
+           the withheld GET so they leave the DOM. *@
+        <script type="text/javascript">
+            window.resgridAdpPageConcealed = function () {
+                window.location.replace(@Html.ScriptJson(Url.Action("Timecard", "TimePay", new { area = "User", id = Model.Detail.Timecard.Id, edit = string.IsNullOrEmpty(Model.EntryForm?.Id) ? null : Model.EntryForm.Id })));
+            };
+        </script>
+    }
+    <partial name="_AdpRevealScripts" model="adpReveal" />
+}

@@ -747,6 +747,27 @@ ChecklistReminderSettingsUpdated,
 		ShiftLogReviewed,
 		// Lifeguard use case G1: the public conditions page was set up or changed (on/off, title, level set, staffing, weather alerts,
 		// embedding, locations) or its link was replaced (settings only; never the token itself). Condition changes are PublicConditionChanges rows.
-		PublicConditionsBoardChanged
+		PublicConditionsBoardChanged,
+		// Shifts SM4 time off: a time-off type or policy (with its blackouts) was created, changed or archived (settings only).
+		TimeOffTypeChanged,
+		TimeOffPolicyChanged,
+		// Shifts SM4 (§12.4): a time-off request was decided by an Approve Time Off holder outside the approver chain, by a member approving
+		// their own request (department admins only), or recorded by a supervisor for a member (ids, states and dates; never the reason).
+		TimeOffDecidedOutsideChain,
+		// Workforce Pro SM7 time and pay (§12.3): pay setup changed (pay codes, calendars, rule sets, banks, accrual rules, export profiles;
+		// settings only), a member's pay setup or rate changed (ids and versions; never the rate), a supervisor approved, returned, locked,
+		// reopened or overrode a finding on a timecard, corrected a punch, adjusted a leave balance, or a payroll export batch was written
+		// (ids, states, hours and counts; never notes, rates or amounts).
+		WorkforcePaySetupChanged,
+		WorkforceMemberPayChanged,
+		WorkforceTimecardDecided,
+		WorkforceTimePunchCorrected,
+		WorkforceAccrualAdjusted,
+		WorkforcePayrollExported,
+		// Shifts SM4 trade ledger (§12.3): a ledger row was added by someone other than the members of the trade (an adjustment, or a debt
+		// forgiven on the creditor's behalf), or the department trade rules changed (ids, kinds, members, hours and reason codes; there is no
+		// free text on the ledger, D38).
+		ShiftTradeLedgerAdjusted,
+		ShiftTradeRulesChanged
 	}
 }

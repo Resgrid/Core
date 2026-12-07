@@ -412,7 +412,46 @@ ViewChecklistResults = 113,
 		/// department admins; counting systems send counts with a department API key. No-row default: department and group admins, locked
 		/// to group (a group admin counts their own station's or venue's areas).
 		/// </summary>
-		RecordPeopleCounts = 141
+		RecordPeopleCounts = 141,
+
+		/// <summary>
+		/// Shifts SM4 time off (shifts plan §12.4): approve or deny any member's time off outside the approver chain (the backup approver an
+		/// unanswered request escalates to, and the admin override), see the employees-off view with time-off types, and record time off for a
+		/// member. Self-approval is refused except for department admins, and every decision outside the chain is audited. No-row default:
+		/// department admins only; offered Department admins, Department and group admins, Select roles; lock to group supported.
+		/// </summary>
+		ApproveTimeOff = 142,
+
+		/// <summary>
+		/// Workforce Pro SM7 time and pay (shifts plan §12.4): set up pay codes, pay calendars, pay and compliance rules, leave banks and
+		/// payroll export profiles, and members' pay setup and rates (the shared compensation store Business Ops reads). Managing others also
+		/// needs the acting member's Workforce Pro seat. No-row default: department admins only; offered Department admins, Department and
+		/// group admins, Select roles.
+		/// </summary>
+		ManagePaySetup = 143,
+
+		/// <summary>
+		/// Workforce Pro SM7: approve or return submitted timecards, add and correct lines and punches, override findings with a reason and
+		/// adjust leave balances. Never one's own card (department admins excepted, audited). No-row default: department and group admins,
+		/// locked to group (a group admin approves their own group's cards); offered Department admins, Department and group admins,
+		/// Select roles.
+		/// </summary>
+		ApproveTimecards = 144,
+
+		/// <summary>
+		/// Workforce Pro SM7: lock pay periods, reopen locked cards and create and download payroll export batches. No-row default:
+		/// department admins only; offered Department admins, Department and group admins, Select roles.
+		/// </summary>
+		ExportPayroll = 145,
+
+		/// <summary>
+		/// Shifts SM4 trade ledger (free tier, shifts plan §4.9, §12.4): see every member's trade balances and ledger history, record an
+		/// adjustment with a reason code and forgive hours owed on a member's behalf (both audited as ShiftTradeLedgerAdjusted). Members always
+		/// see their own ledger and forgive what they are owed without it; the department trade rules stay with department admins. No-row
+		/// default: department and group admins, locked to group (a group admin works only with trades involving a member of their own group);
+		/// offered Department admins, Department and group admins, Select roles; lock to group supported.
+		/// </summary>
+		ManageShiftTradeLedger = 146
 	}
 
 }

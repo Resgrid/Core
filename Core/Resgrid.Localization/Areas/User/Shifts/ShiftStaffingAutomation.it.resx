@@ -1,0 +1,437 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Automazione della disponibilità</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageIntro" xml:space="preserve">
+    <value>Imposti la disponibilità di ogni membro in base alla pianificazione dei turni: all'inizio di un giorno di turno a cui è assegnato e di nuovo alla sua fine. I membri non devono fare nulla nell'app.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTab" xml:space="preserve">
+    <value>Impostazioni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewTab" xml:space="preserve">
+    <value>Anteprima</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryTab" xml:space="preserve">
+    <value>Cronologia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Impostazioni dell'automazione della disponibilità salvate.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSection" xml:space="preserve">
+    <value>Disponibilità dalla pianificazione dei turni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Le modifiche vengono scritte entro 5 minuti dall'inizio e dalla fine del turno. Non inviano alcuna notifica ai membri o ai supervisori; le schermate e le app si aggiornano come di consueto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnabledLabel" xml:space="preserve">
+    <value>Imposta la disponibilità dei membri dalla pianificazione dei turni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>Se attivo, ogni membro in un giorno di turno (assegnato, o con iscrizione o scambio approvato) riceve la disponibilità di inizio quando il giorno inizia e quella di fine quando termina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftsLabel" xml:space="preserve">
+    <value>Turni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllShiftsOption" xml:space="preserve">
+    <value>Tutti i turni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectedShiftsOption" xml:space="preserve">
+    <value>Solo i turni selezionati sotto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShifts" xml:space="preserve">
+    <value>Questo reparto non ha ancora turni.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftsHelp" xml:space="preserve">
+    <value>Con "Solo i turni selezionati sotto", anche le pagine Nuovo turno e Modifica turno mostrano una casella per questo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaticShiftsNote" xml:space="preserve">
+    <value>I turni statici (Workshifts) non sono ancora supportati. Sono inclusi solo i turni con giorni pianificati.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseShifts" xml:space="preserve">
+    <value>Selezioni almeno un turno oppure scelga "Tutti i turni".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangesSection" xml:space="preserve">
+    <value>Cosa viene impostato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTargetLabel" xml:space="preserve">
+    <value>Quando inizia un giorno di turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTargetHelp" xml:space="preserve">
+    <value>Un significato segue i Suoi livelli di disponibilità se vengono rinominati o sostituiti. Un livello specifico viene usato così com'è.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartLeadLabel" xml:space="preserve">
+    <value>Minuti prima dell'inizio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartLeadHelp" xml:space="preserve">
+    <value>Imposta la disponibilità di inizio con questo numero di minuti di anticipo (da 0 a 120).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTargetLabel" xml:space="preserve">
+    <value>Quando termina un giorno di turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTargetHelp" xml:space="preserve">
+    <value>Non impostata se il membro ha un altro giorno di turno che copre la fine, o che inizia entro i 30 minuti successivi (o entro i minuti di anticipo, se maggiori).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndLagLabel" xml:space="preserve">
+    <value>Minuti dopo la fine</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndLagHelp" xml:space="preserve">
+    <value>Imposta la disponibilità di fine con questo numero di minuti di ritardo (da 0 a 120).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesInvalid" xml:space="preserve">
+    <value>I minuti prima dell'inizio devono essere compresi tra 0 e {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LagMinutesInvalid" xml:space="preserve">
+    <value>I minuti dopo la fine devono essere compresi tra 0 e {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetMeaningGroup" xml:space="preserve">
+    <value>Significato della disponibilità</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetLevelGroup" xml:space="preserve">
+    <value>Livello di disponibilità</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSavedOption" xml:space="preserve">
+    <value>{0} (salvato, non più offerto)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSetsNobody" xml:space="preserve">
+    <value>Questa scelta non corrisponde a nessuno dei Suoi livelli di disponibilità, quindi non verrà impostato nulla.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSetsNobodyShort" xml:space="preserve">
+    <value>Nessun livello corrispondente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetInvalid" xml:space="preserve">
+    <value>Scelga una delle opzioni di disponibilità proposte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectionSection" xml:space="preserve">
+    <value>Scelte personali dei membri</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedLabel" xml:space="preserve">
+    <value>Non sovrascrivere mai all'inizio di un turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedHelp" xml:space="preserve">
+    <value>Se un membro ne ha impostato uno personalmente (ad esempio, Non disponibile perché malato), l'inizio lo lascia invariato, e anche la fine.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverLabel" xml:space="preserve">
+    <value>Attendere i membri ancora impegnati in un intervento alla fine del turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverMaxLabel" xml:space="preserve">
+    <value>Attendi al massimo (minuti)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverHelp" xml:space="preserve">
+    <value>Finché lo stato di un membro indica che è in intervento (Responding, Dispatched, En Route, On Scene, Transporting e simili), la disponibilità di fine attende che lo stato cambi o che questo tempo scada (da 1 a 720).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverMinutesInvalid" xml:space="preserve">
+    <value>L'attesa deve essere compresa tra 1 e {0} minuti.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictStaffingReset" xml:space="preserve">
+    <value>Anche il ripristino della disponibilità del reparto è attivo. Imposta la disponibilità di tutti una volta al giorno e può annullare queste modifiche.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictStaffingResetLink" xml:space="preserve">
+    <value>Impostazioni del reparto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictStaffingSchedules" xml:space="preserve">
+    <value>Sono attive {0} pianificazioni di disponibilità dei membri. Possono cambiare la disponibilità durante un turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Annulla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Salva</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewTitle" xml:space="preserve">
+    <value>Le prossime 24 ore</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewIntro" xml:space="preserve">
+    <value>Cosa verrà impostato, a partire dalla disponibilità attuale di ogni membro. Una modifica successiva da parte del membro può cambiare il risultato.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewOff" xml:space="preserve">
+    <value>L'automazione della disponibilità è disattivata.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewEmpty" xml:space="preserve">
+    <value>Nessun giorno di turno inizia o termina nelle prossime 24 ore.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnDue" xml:space="preserve">
+    <value>Quando</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnMember" xml:space="preserve">
+    <value>Membro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnShift" xml:space="preserve">
+    <value>Turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnChange" xml:space="preserve">
+    <value>Modifica</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnStaffing" xml:space="preserve">
+    <value>Disponibilità</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnResult" xml:space="preserve">
+    <value>Risultato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnWindow" xml:space="preserve">
+    <value>Giorno di turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnStart" xml:space="preserve">
+    <value>All'inizio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnEnd" xml:space="preserve">
+    <value>Alla fine</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeStart" xml:space="preserve">
+    <value>Inizio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeEnd" xml:space="preserve">
+    <value>Fine</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>Gli ultimi 7 giorni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryIntro" xml:space="preserve">
+    <value>Cosa è stato impostato o lasciato invariato per ogni membro e giorno di turno, e perché.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>Ancora nulla.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryOpen" xml:space="preserve">
+    <value>In attesa della fine</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryWaitingSince" xml:space="preserve">
+    <value>In attesa della fine di un intervento, dalle {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Tutti i membri</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllShifts" xml:space="preserve">
+    <value>Tutti i turni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterButton" xml:space="preserve">
+    <value>Filtra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Membro sconosciuto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Pending" xml:space="preserve">
+    <value>In corso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Applied" xml:space="preserve">
+    <value>Impostato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.AlreadyAtTarget" xml:space="preserve">
+    <value>Già impostato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Protected" xml:space="preserve">
+    <value>Lasciato invariato (scelta del membro)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Inactive" xml:space="preserve">
+    <value>Saltato (membro inattivo)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.StillOnDuty" xml:space="preserve">
+    <value>Lasciato invariato (ancora in servizio)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Deferred" xml:space="preserve">
+    <value>In attesa della fine di un intervento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Superseded" xml:space="preserve">
+    <value>Saltato (modificato nel frattempo)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.NoTarget" xml:space="preserve">
+    <value>Saltato (nessun livello corrispondente)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Disabled" xml:space="preserve">
+    <value>Chiuso (automazione disattivata)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Failed" xml:space="preserve">
+    <value>Non riuscito</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Applied" xml:space="preserve">
+    <value>Verrà impostato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.AlreadyAtTarget" xml:space="preserve">
+    <value>Già impostato, nessuna modifica</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Protected" xml:space="preserve">
+    <value>Verrà lasciato invariato (scelta del membro)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Inactive" xml:space="preserve">
+    <value>Verrà saltato (membro inattivo)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.StillOnDuty" xml:space="preserve">
+    <value>Verrà lasciato invariato (ancora in servizio)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.NoTarget" xml:space="preserve">
+    <value>Verrà saltato (nessun livello corrispondente)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Deferred" xml:space="preserve">
+    <value>Attenderà (in intervento ora)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCheckboxLabel" xml:space="preserve">
+    <value>Imposta la disponibilità dei membri dalla pianificazione di questo turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCheckboxHelp" xml:space="preserve">
+    <value>L'automazione della disponibilità copre solo i turni scelti; selezioni la casella per includere questo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentSettingsLinkText" xml:space="preserve">
+    <value>Per impostare invece la disponibilità all'inizio e alla fine del turno di ogni membro, usi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.OnLeave" xml:space="preserve">
+    <value>Saltato (membro in congedo)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.OnLeave" xml:space="preserve">
+    <value>Verrà saltato (membro in congedo)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangedSinceLoaded" xml:space="preserve">
+    <value>L'automazione della disponibilità è stata modificata da un'altra persona dopo l'apertura di questa pagina, quindi non è stato salvato nulla. Ricarichi la pagina per vedere le impostazioni attuali, poi ripeta le modifiche.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

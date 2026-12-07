@@ -1,0 +1,343 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Staffing Automation</value>
+  </data>
+  <data name="PageIntro" xml:space="preserve">
+    <value>Set each member's staffing from the shift schedule: when a shift day they are on starts, and again when it ends. Members do nothing in the app.</value>
+  </data>
+  <data name="SettingsTab" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="PreviewTab" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="HistoryTab" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Staffing Automation settings saved.</value>
+  </data>
+  <data name="SettingsSection" xml:space="preserve">
+    <value>Staffing from the shift schedule</value>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Changes are written within 5 minutes of the shift's start and end. They do not send members or supervisors a notification; screens and the apps update as usual.</value>
+  </data>
+  <data name="EnabledLabel" xml:space="preserve">
+    <value>Set members' staffing from the shift schedule</value>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>When on, every member on a shift day (assigned, or with an approved sign-up or trade) gets the start staffing when the day starts and the end staffing when it ends.</value>
+  </data>
+  <data name="ShiftsLabel" xml:space="preserve">
+    <value>Shifts</value>
+  </data>
+  <data name="AllShiftsOption" xml:space="preserve">
+    <value>Every shift</value>
+  </data>
+  <data name="SelectedShiftsOption" xml:space="preserve">
+    <value>Only the shifts ticked below</value>
+  </data>
+  <data name="NoShifts" xml:space="preserve">
+    <value>This department has no shifts yet.</value>
+  </data>
+  <data name="ShiftsHelp" xml:space="preserve">
+    <value>With "Only the shifts ticked below", the New Shift and Edit Shift pages also show a checkbox for this.</value>
+  </data>
+  <data name="StaticShiftsNote" xml:space="preserve">
+    <value>Static shifts (Workshifts) are not covered yet. Only shifts with scheduled days are.</value>
+  </data>
+  <data name="ChooseShifts" xml:space="preserve">
+    <value>Tick at least one shift, or choose "Every shift".</value>
+  </data>
+  <data name="ChangesSection" xml:space="preserve">
+    <value>What is set</value>
+  </data>
+  <data name="StartTargetLabel" xml:space="preserve">
+    <value>When a shift day starts</value>
+  </data>
+  <data name="StartTargetHelp" xml:space="preserve">
+    <value>A meaning follows your staffing levels if they are renamed or replaced. A specific level is used as is.</value>
+  </data>
+  <data name="StartLeadLabel" xml:space="preserve">
+    <value>Minutes before the start</value>
+  </data>
+  <data name="StartLeadHelp" xml:space="preserve">
+    <value>Set the start staffing this many minutes early (0 to 120).</value>
+  </data>
+  <data name="EndTargetLabel" xml:space="preserve">
+    <value>When a shift day ends</value>
+  </data>
+  <data name="EndTargetHelp" xml:space="preserve">
+    <value>Not set when the member is on another shift day that covers the end, or that starts within 30 minutes after it (or the start lead, if longer).</value>
+  </data>
+  <data name="EndLagLabel" xml:space="preserve">
+    <value>Minutes after the end</value>
+  </data>
+  <data name="EndLagHelp" xml:space="preserve">
+    <value>Set the end staffing this many minutes late (0 to 120).</value>
+  </data>
+  <data name="LeadMinutesInvalid" xml:space="preserve">
+    <value>Minutes before the start must be between 0 and {0}.</value>
+  </data>
+  <data name="LagMinutesInvalid" xml:space="preserve">
+    <value>Minutes after the end must be between 0 and {0}.</value>
+  </data>
+  <data name="TargetMeaningGroup" xml:space="preserve">
+    <value>Staffing meaning</value>
+  </data>
+  <data name="TargetLevelGroup" xml:space="preserve">
+    <value>Staffing level</value>
+  </data>
+  <data name="TargetSavedOption" xml:space="preserve">
+    <value>{0} (saved, no longer offered)</value>
+  </data>
+  <data name="TargetSetsNobody" xml:space="preserve">
+    <value>This choice matches none of your staffing levels, so nothing will be set.</value>
+  </data>
+  <data name="TargetSetsNobodyShort" xml:space="preserve">
+    <value>No matching level</value>
+  </data>
+  <data name="TargetInvalid" xml:space="preserve">
+    <value>Choose one of the staffing options offered.</value>
+  </data>
+  <data name="ProtectionSection" xml:space="preserve">
+    <value>Members' own choices</value>
+  </data>
+  <data name="ProtectedLabel" xml:space="preserve">
+    <value>Never override at a shift's start</value>
+  </data>
+  <data name="ProtectedHelp" xml:space="preserve">
+    <value>If a member set one of these themselves (for example, Unavailable because they are sick), the start leaves it, and the end does too.</value>
+  </data>
+  <data name="HoldoverLabel" xml:space="preserve">
+    <value>Wait for members still on a call at the end of the shift</value>
+  </data>
+  <data name="HoldoverMaxLabel" xml:space="preserve">
+    <value>Wait at most (minutes)</value>
+  </data>
+  <data name="HoldoverHelp" xml:space="preserve">
+    <value>While a member's status puts them on a call (Responding, Dispatched, En Route, On Scene, Transporting and the like), the end staffing waits until the status changes or this time runs out (1 to 720).</value>
+  </data>
+  <data name="HoldoverMinutesInvalid" xml:space="preserve">
+    <value>The wait must be between 1 and {0} minutes.</value>
+  </data>
+  <data name="ConflictStaffingReset" xml:space="preserve">
+    <value>Department Staffing Reset is also on. It sets everyone's staffing once a day and can undo these changes.</value>
+  </data>
+  <data name="ConflictStaffingResetLink" xml:space="preserve">
+    <value>Department Settings</value>
+  </data>
+  <data name="ConflictStaffingSchedules" xml:space="preserve">
+    <value>{0} member Staffing Schedules are active. They can change staffing during a shift.</value>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="PreviewTitle" xml:space="preserve">
+    <value>The next 24 hours</value>
+  </data>
+  <data name="PreviewIntro" xml:space="preserve">
+    <value>What will be set, from each member's staffing now. A later change by the member can change the result.</value>
+  </data>
+  <data name="PreviewOff" xml:space="preserve">
+    <value>Staffing Automation is off.</value>
+  </data>
+  <data name="PreviewEmpty" xml:space="preserve">
+    <value>No shift days start or end in the next 24 hours.</value>
+  </data>
+  <data name="ColumnDue" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="ColumnMember" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="ColumnShift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="ColumnChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="ColumnStaffing" xml:space="preserve">
+    <value>Staffing</value>
+  </data>
+  <data name="ColumnResult" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="ColumnWindow" xml:space="preserve">
+    <value>Shift day</value>
+  </data>
+  <data name="ColumnStart" xml:space="preserve">
+    <value>At the start</value>
+  </data>
+  <data name="ColumnEnd" xml:space="preserve">
+    <value>At the end</value>
+  </data>
+  <data name="ChangeStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="ChangeEnd" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>The last 7 days</value>
+  </data>
+  <data name="HistoryIntro" xml:space="preserve">
+    <value>What was set or left as is for each member and shift day, and why.</value>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>Nothing yet.</value>
+  </data>
+  <data name="HistoryOpen" xml:space="preserve">
+    <value>Waiting for the end</value>
+  </data>
+  <data name="HistoryWaitingSince" xml:space="preserve">
+    <value>Waiting for a call to end, since {0}</value>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>All members</value>
+  </data>
+  <data name="AllShifts" xml:space="preserve">
+    <value>All shifts</value>
+  </data>
+  <data name="FilterButton" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Unknown member</value>
+  </data>
+  <data name="Outcome.Pending" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="Outcome.Applied" xml:space="preserve">
+    <value>Set</value>
+  </data>
+  <data name="Outcome.AlreadyAtTarget" xml:space="preserve">
+    <value>Already set</value>
+  </data>
+  <data name="Outcome.Protected" xml:space="preserve">
+    <value>Left as is (member's own choice)</value>
+  </data>
+  <data name="Outcome.Inactive" xml:space="preserve">
+    <value>Skipped (member inactive)</value>
+  </data>
+  <data name="Outcome.StillOnDuty" xml:space="preserve">
+    <value>Left as is (still on duty)</value>
+  </data>
+  <data name="Outcome.Deferred" xml:space="preserve">
+    <value>Waiting for a call to end</value>
+  </data>
+  <data name="Outcome.Superseded" xml:space="preserve">
+    <value>Skipped (changed since)</value>
+  </data>
+  <data name="Outcome.NoTarget" xml:space="preserve">
+    <value>Skipped (no matching level)</value>
+  </data>
+  <data name="Outcome.Disabled" xml:space="preserve">
+    <value>Closed (automation turned off)</value>
+  </data>
+  <data name="Outcome.Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Preview.Applied" xml:space="preserve">
+    <value>Will be set</value>
+  </data>
+  <data name="Preview.AlreadyAtTarget" xml:space="preserve">
+    <value>Already set, no change</value>
+  </data>
+  <data name="Preview.Protected" xml:space="preserve">
+    <value>Will be left as is (member's own choice)</value>
+  </data>
+  <data name="Preview.Inactive" xml:space="preserve">
+    <value>Will be skipped (member inactive)</value>
+  </data>
+  <data name="Preview.StillOnDuty" xml:space="preserve">
+    <value>Will be left as is (still on duty)</value>
+  </data>
+  <data name="Preview.NoTarget" xml:space="preserve">
+    <value>Will be skipped (no matching level)</value>
+  </data>
+  <data name="Preview.Deferred" xml:space="preserve">
+    <value>Will wait (on a call now)</value>
+  </data>
+  <data name="ShiftCheckboxLabel" xml:space="preserve">
+    <value>Set members' staffing from this shift's schedule</value>
+  </data>
+  <data name="ShiftCheckboxHelp" xml:space="preserve">
+    <value>Staffing Automation covers chosen shifts only; tick to include this one.</value>
+  </data>
+  <data name="DepartmentSettingsLinkText" xml:space="preserve">
+    <value>To set staffing when each member's shift starts and ends instead, use</value>
+  </data>
+  <data name="Outcome.OnLeave" xml:space="preserve">
+    <value>Skipped (member on leave)</value>
+  </data>
+  <data name="Preview.OnLeave" xml:space="preserve">
+    <value>Will be skipped (member on leave)</value>
+  </data>
+  <data name="ChangedSinceLoaded" xml:space="preserve">
+    <value>Staffing Automation was changed by someone else after this page was opened, so nothing was saved. Reload the page to see the current settings, then make your changes again.</value>
+  </data>
+</root>

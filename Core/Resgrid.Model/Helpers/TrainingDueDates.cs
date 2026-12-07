@@ -95,7 +95,7 @@ namespace Resgrid.Model.Helpers
 		/// Shifts a due moment by the leave the member took while it was running (R-C2): every leave period that began
 		/// before the (already shifted) due moment and ended after the assignment was made adds the part of it that fell
 		/// after the assignment. A leave still running counts its whole planned length, so the due date the member sees on
-		/// return is already the shifted one.
+		/// return is already the shifted one. Only periods that pause training count (D45: a vacation does not move due dates).
 		/// </summary>
 		public static DateTime ApplyLeave(DateTime dueUtc, DateTime? assignedOnUtc, IEnumerable<MemberLeavePeriod> leaves)
 		{
@@ -105,7 +105,7 @@ namespace Resgrid.Model.Helpers
 			var due = dueUtc;
 			var from = assignedOnUtc ?? DateTime.MinValue;
 
-			foreach (var leave in leaves.Where(l => l != null && l.EndsOn > l.StartsOn).OrderBy(l => l.StartsOn))
+			foreach (var leave in MemberLeaveRules.TrainingPauses(leaves).Where(l => l.EndsOn > l.StartsOn).OrderBy(l => l.StartsOn))
 			{
 				if (leave.StartsOn >= due || leave.EndsOn <= from)
 					continue;
@@ -117,10 +117,10 @@ namespace Resgrid.Model.Helpers
 			return due;
 		}
 
-		/// <summary>True while a leave period runs.</summary>
+		/// <summary>True while a leave period that pauses training runs (time off that does not pause training is ignored, D45).</summary>
 		public static bool IsOnLeave(DateTime utcNow, IEnumerable<MemberLeavePeriod> leaves)
 		{
-			return leaves != null && leaves.Any(l => l != null && l.StartsOn <= utcNow && l.EndsOn > utcNow);
+			return leaves != null && MemberLeaveRules.TrainingPauses(leaves).Any(l => l.StartsOn <= utcNow && l.EndsOn > utcNow);
 		}
 
 		/// <summary>True when the due moment has passed.</summary>

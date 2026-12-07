@@ -42,12 +42,12 @@
     ]
   },
   "media": {
-    "video": "media/06-communication.mp4",
+    "video": "topics/06-communication/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/06-communication.vtt"
+        "url": "topics/06-communication/captions.vtt"
       }
     ]
   },

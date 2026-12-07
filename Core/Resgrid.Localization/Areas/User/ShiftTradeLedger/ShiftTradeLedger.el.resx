@@ -1,0 +1,573 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AdjustButton" xml:space="preserve">
+    <value>Καταγραφή προσαρμογής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustDate" xml:space="preserve">
+    <value>Ημερομηνία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustedMessage" xml:space="preserve">
+    <value>Καταγράφηκε: {0} οφείλει {1} ώρες σε {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustHeader" xml:space="preserve">
+    <value>Καταγραφή προσαρμογής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustHelp" xml:space="preserve">
+    <value>Καταγράψτε απευθείας οφειλόμενες ώρες, για αρχικά υπόλοιπα ή διορθώσεις, με αιτία. Οι προσαρμογές ελέγχονται και μπορούν να αναιρεθούν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustOwedBy" xml:space="preserve">
+    <value>Μέλος που οφείλει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustOwedTo" xml:space="preserve">
+    <value>Μέλος που δικαιούται</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustReason" xml:space="preserve">
+    <value>Αιτία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalAboveLabel" xml:space="preserve">
+    <value>Χρειάζεται επίσης έγκριση όταν ο αιτών θα όφειλε περισσότερες από (ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalMode.Always" xml:space="preserve">
+    <value>Κάθε ανταλλαγή χρειάζεται εγκρίνοντα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalMode.ShiftSetting" xml:space="preserve">
+    <value>Αποφασίζει η ρύθμιση «Απαιτεί έγκριση» κάθε βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalModeLabel" xml:space="preserve">
+    <value>Έγκριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BalancesHeader" xml:space="preserve">
+    <value>Υπόλοιπα ανά μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlankMeansNoLimit" xml:space="preserve">
+    <value>Αφήστε ένα πεδίο κενό για κανένα όριο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Actions" xml:space="preserve">
+    <value>Ενέργειες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Detail" xml:space="preserve">
+    <value>Λεπτομέρεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.DueOn" xml:space="preserve">
+    <value>Λήξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Forgiven" xml:space="preserve">
+    <value>Χαρίστηκαν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Hours" xml:space="preserve">
+    <value>Ώρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.IsOwed" xml:space="preserve">
+    <value>Του οφείλονται</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Εγγραφή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Net" xml:space="preserve">
+    <value>Καθαρό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OpenDebts" xml:space="preserve">
+    <value>Ανοιχτές οφειλές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Overdue" xml:space="preserve">
+    <value>Εκπρόθεσμες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OwedBy" xml:space="preserve">
+    <value>Οφειλέτης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OwedTo" xml:space="preserve">
+    <value>Δικαιούχος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Owes" xml:space="preserve">
+    <value>Οφείλει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OwesYou" xml:space="preserve">
+    <value>Σας οφείλει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Remaining" xml:space="preserve">
+    <value>Υπόλοιπο οφειλής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Repaid" xml:space="preserve">
+    <value>Επιστράφηκαν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.State" xml:space="preserve">
+    <value>Κατάσταση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Traded" xml:space="preserve">
+    <value>Ώρες ανταλλαγής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Καταγράφηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.WorkDate" xml:space="preserve">
+    <value>Ημερομηνία βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.YouOwe" xml:space="preserve">
+    <value>Οφείλετε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysOverdueFormat" xml:space="preserve">
+    <value>Εκπρόθεσμη κατά {0} ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DebtsHeader" xml:space="preserve">
+    <value>Οφειλόμενες ώρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentSubtitle" xml:space="preserve">
+    <value>Υπόλοιπα ανταλλαγών, ανοιχτές οφειλές και προσαρμογές κάθε μέλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentTitle" xml:space="preserve">
+    <value>Καθολικό ανταλλαγών τμήματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.approval_hours_invalid" xml:space="preserve">
+    <value>Το όριο έγκρισης πρέπει να είναι από 0 έως 2000 ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.approval_mode_invalid" xml:space="preserve">
+    <value>Επιλέξτε τρόπο έγκρισης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.date_invalid" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρη ημερομηνία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.hours_invalid" xml:space="preserve">
+    <value>Εισαγάγετε ώρες μεγαλύτερες του μηδενός και όχι περισσότερες από όσες οφείλονται ακόμη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.lead_time_invalid" xml:space="preserve">
+    <value>Ο χρόνος προειδοποίησης πρέπει να είναι από 0 έως 1440 ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.max_hours_invalid" xml:space="preserve">
+    <value>Οι οφειλόμενες ώρες πρέπει να είναι από 0 έως 2000.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.max_open_invalid" xml:space="preserve">
+    <value>Τα ανοιχτά αιτήματα ανταλλαγής πρέπει να είναι από 1 έως 100.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.members_invalid" xml:space="preserve">
+    <value>Επιλέξτε δύο διαφορετικά ενεργά μέλη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.not_allowed" xml:space="preserve">
+    <value>Δεν μπορείτε να το κάνετε αυτό στο καθολικό ανταλλαγών.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.not_found" xml:space="preserve">
+    <value>Η εγγραφή του καθολικού δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.nothing_owed" xml:space="preserve">
+    <value>Δεν οφείλεται πλέον τίποτα σε αυτή την εγγραφή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.policy_required" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση των κανόνων ανταλλαγών.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.reason_invalid" xml:space="preserve">
+    <value>Επιλέξτε αιτία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.repayment_days_invalid" xml:space="preserve">
+    <value>Η προθεσμία επιστροφής πρέπει να είναι από 1 έως 3660 ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.trade_ledger_disabled" xml:space="preserve">
+    <value>Το καθολικό ανταλλαγών είναι απενεργοποιημένο για το τμήμα σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveAllPlaceholder" xml:space="preserve">
+    <value>Όλες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveButton" xml:space="preserve">
+    <value>Χάρισμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveConfirm" xml:space="preserve">
+    <value>Να χαριστούν αυτές οι ώρες; Δεν αναιρείται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveHoursLabel" xml:space="preserve">
+    <value>Ώρες προς χάρισμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgivenMessage" xml:space="preserve">
+    <value>Χαρίστηκαν {0} ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>Ιστορικό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InformationalHelp" xml:space="preserve">
+    <value>Το καθολικό ανταλλαγών είναι ενημερωτικό. Σύμφωνα με την ενότητα 7(p)(3) του FLSA ο χρόνος ανταλλαγής δεν χρειάζεται να επιστραφεί, και μια ανταλλαγή δεν αλλάζει ποτέ τις ώρες του φύλλου χρόνου: η βάρδια πιστώνεται στο προγραμματισμένο μέλος. Το Resgrid υπολογίζει τα υπόλοιπα· το τμήμα σας τα επιβεβαιώνει και αποφασίζει αν αναμένεται επιστροφή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Adjusted" xml:space="preserve">
+    <value>Προσαρμογή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Forgiven" xml:space="preserve">
+    <value>Χαρίστηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.OverdueNotified" xml:space="preserve">
+    <value>Ειδοποίηση καθυστέρησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Reversed" xml:space="preserve">
+    <value>Αναιρέθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Worked" xml:space="preserve">
+    <value>Βάρδια που εργάστηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadTimeLabel" xml:space="preserve">
+    <value>Οι ανταλλαγές ζητούνται τουλάχιστον τόσες ώρες πριν από τη βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Leg.Source" xml:space="preserve">
+    <value>Εργάστηκε τη βάρδια του προγραμματισμένου μέλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Leg.SwapBack" xml:space="preserve">
+    <value>Αντίστροφη ανταλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxHoursLabel" xml:space="preserve">
+    <value>Ώρες που μπορεί να οφείλει ένα μέλος πριν ζητήσει νέα ανταλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxOpenLabel" xml:space="preserve">
+    <value>Ανοιχτά αιτήματα ανταλλαγής ανά μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberOwesLabel" xml:space="preserve">
+    <value>Οφείλει (ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersHeader" xml:space="preserve">
+    <value>Μέλη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberSubtitle" xml:space="preserve">
+    <value>Ώρες που οφείλει αυτό το μέλος και του οφείλονται από ανταλλαγές βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberTitleFormat" xml:space="preserve">
+    <value>Καθολικό ανταλλαγών: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Καθολικό ανταλλαγών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineSubtitle" xml:space="preserve">
+    <value>Ώρες που οφείλετε και σας οφείλονται από ανταλλαγές βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Καθολικό ανταλλαγών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NetHelp" xml:space="preserve">
+    <value>Το καθαρό είναι οι ώρες που οφείλονται σε αυτό το μέλος μείον όσες οφείλει. Οι ώρες ανταλλαγής μετρούν κάθε βάρδια που εργάστηκε μεταξύ των δύο, επιστράφηκε ή όχι.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBalances" xml:space="preserve">
+    <value>Δεν έχουν καταγραφεί ανταλλαγές ακόμη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDebts" xml:space="preserve">
+    <value>Καμία οφειλή προς καμία κατεύθυνση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Δεν υπάρχουν εγγραφές ακόμη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Κανείς δεν οφείλει ούτε του οφείλονται ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenDebts" xml:space="preserve">
+    <value>Δεν οφείλονται ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyOverdueLabel" xml:space="preserve">
+    <value>Ενεργοποίηση του συμβάντος ροής εργασίας «Εκπρόθεσμη αποπληρωμή ανταλλαγής βάρδιας» μία φορά για κάθε οφειλή που περνά τη λήξη της</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDebtsHeader" xml:space="preserve">
+    <value>Ανοιχτές οφειλές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverdueLabel" xml:space="preserve">
+    <value>Εκπρόθεσμες (ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwedToMemberLabel" xml:space="preserve">
+    <value>Του οφείλονται (ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwedToYouLabel" xml:space="preserve">
+    <value>Σας οφείλονται (ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Agreement" xml:space="preserve">
+    <value>Συμφωνία μεταξύ μελών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.CarriedOver" xml:space="preserve">
+    <value>Μεταφερόμενο αρχικό υπόλοιπο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Correction" xml:space="preserve">
+    <value>Διόρθωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Duplicate" xml:space="preserve">
+    <value>Διπλή εγγραφή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Other" xml:space="preserve">
+    <value>Άλλο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.PaidOut" xml:space="preserve">
+    <value>Πληρώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepaidHelp" xml:space="preserve">
+    <value>Η επιστροφή μετρά τις ώρες που το άλλο μέλος εργάστηκε αργότερα ως αντάλλαγμα, ξεκινώντας από την παλαιότερη οφειλή. Η χάρη ωρών δεν αναιρείται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepaymentHelp" xml:space="preserve">
+    <value>Υπολογίζεται από την ημερομηνία της βάρδιας. Αφήστε κενό για καμία προθεσμία: οι οφειλόμενες ώρες δεν γίνονται ποτέ εκπρόθεσμες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepaymentLabel" xml:space="preserve">
+    <value>Οι ώρες επιστρέφονται εντός (ημερών)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReverseButton" xml:space="preserve">
+    <value>Αναίρεση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReverseConfirm" xml:space="preserve">
+    <value>Να αναιρεθεί αυτή η προσαρμογή;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversedMessage" xml:space="preserve">
+    <value>Η προσαρμογή αναιρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.ApprovalAbove" xml:space="preserve">
+    <value>Μια ανταλλαγή χρειάζεται εγκρίνοντα όταν ο αιτών θα όφειλε περισσότερες από {0} ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.ApprovalAlways" xml:space="preserve">
+    <value>Κάθε ανταλλαγή χρειάζεται εγκρίνοντα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.LeadTime" xml:space="preserve">
+    <value>Οι ανταλλαγές ζητούνται τουλάχιστον {0} ώρες πριν από τη βάρδια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.MaxHours" xml:space="preserve">
+    <value>Μέλος που οφείλει περισσότερες από {0} ώρες δεν μπορεί να ζητήσει νέα ανταλλαγή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.MaxOpen" xml:space="preserve">
+    <value>Κάθε μέλος μπορεί να έχει έως {0} ανοιχτά αιτήματα ανταλλαγής.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.NoRepayment" xml:space="preserve">
+    <value>Χωρίς προθεσμία επιστροφής: οι οφειλόμενες ώρες δεν γίνονται ποτέ εκπρόθεσμες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.Repayment" xml:space="preserve">
+    <value>Οι ώρες επιστρέφονται εντός {0} ημερών από τη βάρδια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesHeader" xml:space="preserve">
+    <value>Κανόνες ανταλλαγών τμήματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesHelp" xml:space="preserve">
+    <value>Οι κανόνες ισχύουν για κάθε ανταλλαγή βάρδιας του τμήματος. Ο νόμος δεν απαιτεί ποτέ επιστροφή του χρόνου ανταλλαγής· η προθεσμία επιστροφής απλώς σημειώνει ώρες ως εκπρόθεσμες στο καθολικό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesSavedMessage" xml:space="preserve">
+    <value>Οι κανόνες ανταλλαγών αποθηκεύτηκαν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesSubtitle" xml:space="preserve">
+    <value>Έγκριση, όρια και προθεσμία επιστροφής για ανταλλαγές βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesTitle" xml:space="preserve">
+    <value>Κανόνες ανταλλαγών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveRulesButton" xml:space="preserve">
+    <value>Αποθήκευση κανόνων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectMember" xml:space="preserve">
+    <value>Επιλέξτε μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Forgiven" xml:space="preserve">
+    <value>Χαρίστηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Overdue" xml:space="preserve">
+    <value>Εκπρόθεσμο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Owed" xml:space="preserve">
+    <value>Οφείλεται</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.PartlyRepaid" xml:space="preserve">
+    <value>Μερικώς επιστράφηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Repaid" xml:space="preserve">
+    <value>Επιστράφηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryHeader" xml:space="preserve">
+    <value>Σύνοψη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabDepartment" xml:space="preserve">
+    <value>Τμήμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>Το καθολικό μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRules" xml:space="preserve">
+    <value>Κανόνες ανταλλαγών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Άγνωστο μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewLedgerLink" xml:space="preserve">
+    <value>Προβολή καθολικού</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YouOweLabel" xml:space="preserve">
+    <value>Οφείλετε (ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

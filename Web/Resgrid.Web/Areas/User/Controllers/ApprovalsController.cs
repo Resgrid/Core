@@ -456,6 +456,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			SignatureSubjectKinds.InvoiceApproval => Url.Action("View", "Invoicing", new { area = "User", id = subjectId }),
 			SignatureSubjectKinds.CalOesMarsPackageApproval => Url.Action("WorkItem", "CalOesMars", new { area = "User", id = subjectId }),
 			SignatureSubjectKinds.MutualAidAgreementApproval => Url.Action("EditAgreement", "Approvals", new { area = "User", id = subjectId }),
+			SignatureSubjectKinds.TimeOffRequestApproval => Url.Action("Detail", "ShiftTimeOff", new { area = "User", id = subjectId }),
 			_ => null
 		};
 	}

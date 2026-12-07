@@ -5641,4 +5641,32 @@
     <value>{0} Vorlagen für andere Regionen anzeigen (diese Organisation: {1})</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="LeaveOffDutyLabel" xml:space="preserve">
+    <value>Außer Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyHelp" xml:space="preserve">
+    <value>Nimmt das Mitglied während der Abwesenheit aus den Schichtplänen und der Verfügbarkeits-Automatisierung. Bei leichtem Dienst, wenn das Mitglied weiterarbeitet, nicht ankreuzen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveDutyColumn" xml:space="preserve">
+    <value>Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyYes" xml:space="preserve">
+    <value>Außer Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyNo" xml:space="preserve">
+    <value>Arbeitet weiter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveSourceTimeOff" xml:space="preserve">
+    <value>Freistellung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveFromTimeOffNote" xml:space="preserve">
+    <value>Aus der Schicht-Freistellung; dort ändern</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

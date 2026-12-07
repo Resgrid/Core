@@ -626,4 +626,40 @@
     <value>Einheit {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="TimeOff.Pending.Title" xml:space="preserve">
+    <value>Abwesenheitsantrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Pending.Message" xml:space="preserve">
+    <value>{0} hat Abwesenheit beantragt: {1}. Prüfen: {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Escalated.Title" xml:space="preserve">
+    <value>Abwesenheitsantrag wartet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Escalated.Message" xml:space="preserve">
+    <value>{0} hat Abwesenheit beantragt ({1}) und noch niemand hat entschieden. Als Ersatzgenehmiger können Sie entscheiden: {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.AMember" xml:space="preserve">
+    <value>Ein Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Decided.Title" xml:space="preserve">
+    <value>Abwesenheit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Approved.Message" xml:space="preserve">
+    <value>Ihre Abwesenheit {0} wurde genehmigt. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Denied.Message" xml:space="preserve">
+    <value>Ihre Abwesenheit {0} wurde nicht genehmigt. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Cancelled.Message" xml:space="preserve">
+    <value>Ihre genehmigte Abwesenheit {0} wurde storniert. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

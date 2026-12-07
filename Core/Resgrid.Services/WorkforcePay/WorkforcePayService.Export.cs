@@ -1,0 +1,419 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Resgrid.Model;
+using Resgrid.Model.Events;
+using Resgrid.Model.Helpers;
+using Resgrid.Model.WorkforcePay;
+
+namespace Resgrid.Services
+{
+	public sealed partial class WorkforcePayService
+	{
+		/// <summary>The sweep rebuilds an open card at most this often (members and supervisors refresh on demand).</summary>
+		private static readonly TimeSpan SweepRefreshAfter = TimeSpan.FromHours(1);
+
+		// ---------------------------------------------------------------- payroll export
+
+		private sealed class ExportData
+		{
+			public List<PayrollExportRow> Rows { get; } = new List<PayrollExportRow>();
+			public List<WorkforceTimecard> Cards { get; } = new List<WorkforceTimecard>();
+			public List<string> Warnings { get; } = new List<string>();
+			public int NotLocked { get; set; }
+			public int AlreadyExported { get; set; }
+			public bool AmountsResolved { get; set; } = true;
+		}
+
+		/// <summary>Download and history need Lock and export payroll and the payroll export flag; a licensed department also needs the actor's seat
+		/// (after a lapse the batches stay downloadable, read-only).</summary>
+		private static void RequireExportRead(Ctx ctx)
+		{
+			if (!ctx.HoldsExport) throw Fail(403, "PermissionRequired");
+			if (!ctx.PayrollExport) throw Fail(404, "PayrollExportUnavailable");
+			if (ctx.Licensed && !ctx.Seated) throw Fail(403, "SeatRequired");
+		}
+
+		private async Task<(WorkforcePayrollExportProfile Profile, WorkforcePayCalendar Calendar, PayPeriod Period)> ExportTargetAsync(Ctx ctx, string profileId, string payCalendarId, DateTime periodDate)
+		{
+			var profile = string.IsNullOrWhiteSpace(profileId) ? null : await _rows.GetAsync<WorkforcePayrollExportProfile>(ctx.DepartmentId, profileId);
+			if (profile == null || profile.IsArchived) throw Fail(404, "ExportProfileNotFound");
+			var setup = await SetupAsync(ctx.DepartmentId);
+			var calendar = (string.IsNullOrWhiteSpace(payCalendarId) ? null : setup.Calendars.FirstOrDefault(c => Same(c.Id, payCalendarId))) ?? setup.DefaultCalendar;
+			if (calendar == null) throw Fail(404, "CalendarNotFound");
+			return (profile, calendar, PayPeriodCalculator.For(calendar, periodDate.Date));
+		}
+
+		/// <summary>
+		/// The rows of a period's locked (and already exported) cards: the payroll employee id and money through the workload lane (purpose
+		/// workforce-costing), names and e-mail from the profiles, the payroll code from the layout's map, then the pay code's own payroll code.
+		/// The cards returned carry revealed Content: never write them back.
+		/// </summary>
+		private async Task<ExportData> ExportRowsAsync(Ctx ctx, WorkforcePayrollExportProfile profile, WorkforcePayCalendar calendar, PayPeriod period)
+		{
+			var data = new ExportData();
+			var all = await _rows.ListAsync<WorkforceTimecard>(ctx.DepartmentId, new { PayCalendarId = calendar.Id, PeriodStart = period.Start }, 0, 5000);
+			data.Cards.AddRange(all.Where(c => c.State == (int)TimecardStates.Locked || c.State == (int)TimecardStates.Exported));
+			data.NotLocked = all.Count(c => c.State < (int)TimecardStates.Locked);
+			data.AlreadyExported = data.Cards.Count(c => c.State == (int)TimecardStates.Exported);
+			if (data.NotLocked > 0) data.Warnings.Add("cards_not_locked");
+			if (data.AlreadyExported > 0) data.Warnings.Add("cards_already_exported");
+			if (data.Cards.Count == 0) return data;
+
+			var codes = (await SetupAsync(ctx.DepartmentId)).CodesById;
+			var map = Decode<Dictionary<string, string>>(profile.PayCodeMapJson) ?? new Dictionary<string, string>();
+			var map2 = new Dictionary<string, string>(map, StringComparer.OrdinalIgnoreCase);
+			var userIds = data.Cards.Select(c => c.UserId).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+			var payMembers = (await _rows.ListAsync<WorkforcePayMember>(ctx.DepartmentId, null, 0, 5000)).Where(m => userIds.Contains(m.UserId, StringComparer.OrdinalIgnoreCase)).ToList();
+			if (!await RevealForWorkloadAsync(ctx.DepartmentId, payMembers)) data.Warnings.Add("employee_ids_withheld");
+			var pays = payMembers.GroupBy(m => m.UserId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+			if (profile.IncludeAmounts)
+			{
+				data.AmountsResolved = await RevealForWorkloadAsync(ctx.DepartmentId, data.Cards.Where(c => !string.IsNullOrEmpty(c.Content)).ToList());
+				if (!data.AmountsResolved) data.Warnings.Add("amounts_withheld");
+			}
+			var profiles = (await _profiles.GetAllProfilesForDepartmentAsync(ctx.DepartmentId)) ?? new Dictionary<string, UserProfile>();
+			var groups = await GroupsByUserAsync(ctx.DepartmentId);
+			var missingIds = 0;
+			foreach (var card in data.Cards)
+			{
+				pays.TryGetValue(card.UserId, out var pay);
+				profiles.TryGetValue(card.UserId, out var person);
+				var employeeId = pay == null || WorkforceProtectionSeamHelpers.Unavailable(pay.Content) ? null : Decode<WorkforcePayMemberContent>(pay.Content)?.ExternalEmployeeId;
+				if (string.IsNullOrWhiteSpace(employeeId)) missingIds++;
+				var money = profile.IncludeAmounts && !WorkforceProtectionSeamHelpers.Unavailable(card.Content) ? Decode<TimecardContent>(card.Content) : null;
+				var priced = money?.Lines?.ToDictionary(l => l.Index) ?? new Dictionary<int, TimecardLineMoney>();
+				var lines = Decode<List<PayLine>>(card.PayLinesJson) ?? new List<PayLine>();
+				for (var index = 0; index < lines.Count; index++)
+				{
+					var line = lines[index];
+					if (line.Hours == 0 && (line.Units ?? 0m) == 0) continue;
+					codes.TryGetValue(line.PayCodeId ?? string.Empty, out var code);
+					// The profile's map is keyed by the Resgrid pay code (or its id); then the code's own payroll code; then the code itself.
+					var payrollCode = code != null && (map2.TryGetValue(code.Id, out var mapped) || map2.TryGetValue(code.Code ?? string.Empty, out mapped)) && !string.IsNullOrWhiteSpace(mapped) ? mapped
+						: !string.IsNullOrWhiteSpace(code?.ExternalCode) ? code.ExternalCode : code?.Code ?? line.PayCodeId;
+					priced.TryGetValue(index, out var lineMoney);
+					data.Rows.Add(new PayrollExportRow
+					{
+						EmployeeId = employeeId, FirstName = person?.FirstName, LastName = person?.LastName, Email = person?.MembershipEmail, CostCenter = pay?.CostCenter,
+						Group = groups.TryGetValue(card.UserId, out var group) ? group.Name : null, TimecardId = card.Id, PeriodStart = card.PeriodStart, PeriodEnd = card.PeriodEnd,
+						WorkDate = line.Date, PayCode = payrollCode, PayCodeName = code?.Name, Hours = line.Hours, Units = line.Units,
+						Rate = profile.IncludeAmounts ? lineMoney?.Rate : null, Amount = profile.IncludeAmounts ? lineMoney?.Amount : null
+					});
+				}
+			}
+			if (missingIds > 0) data.Warnings.Add("employee_ids_missing");
+			// A layout whose hours columns each pick pay codes (regular, overtime ...) drops the hours of any other code: say so before the batch.
+			if (PayrollExportFormatter.UncoveredPayCodes(PayrollExportLayout.From(profile), data.Rows).Count > 0) data.Warnings.Add("pay_codes_not_in_layout");
+			return data;
+		}
+
+		public async Task<List<WorkforcePayrollExportBatch>> GetExportBatchesAsync(WorkforcePayActor actor, string payCalendarId = null)
+		{
+			var ctx = await ReadGateAsync(actor);
+			RequireExportRead(ctx);
+			var batches = await _rows.ListAsync<WorkforcePayrollExportBatch>(ctx.DepartmentId, string.IsNullOrWhiteSpace(payCalendarId) ? null : new { PayCalendarId = payCalendarId }, 0, 200, true);
+			foreach (var batch in batches) batch.Content = null;
+			return batches;
+		}
+
+		public async Task<WorkforcePayrollExportPreview> PreviewExportAsync(WorkforcePayActor actor, string profileId, string payCalendarId, DateTime periodDate)
+		{
+			var ctx = await ReadGateAsync(actor);
+			RequireExportRead(ctx);
+			var (profile, calendar, period) = await ExportTargetAsync(ctx, profileId, payCalendarId, periodDate);
+			var data = await ExportRowsAsync(ctx, profile, calendar, period);
+			var layout = PayrollExportLayout.From(profile);
+			var grouped = PayrollExportFormatter.Group(data.Rows, layout.Grouping);
+			var text = data.Rows.Count == 0 ? string.Empty : PayrollExportFormatter.Render(layout, data.Rows);
+			var sample = string.Join("\r\n", text.Split(new[] { "\r\n" }, StringSplitOptions.None).Take(layout.Format == PayrollExportFormats.Json ? 60 : 21));
+			foreach (var card in data.Cards) card.Content = null;
+			return new WorkforcePayrollExportPreview
+			{
+				Profile = profile, PeriodStart = period.Start, PeriodEnd = period.End, TimecardCount = data.Cards.Count,
+				MemberCount = data.Cards.Select(c => c.UserId).Distinct(StringComparer.OrdinalIgnoreCase).Count(), LineCount = grouped.Count, TotalHours = grouped.Sum(r => r.Hours),
+				NotLockedCount = data.NotLocked, AlreadyExportedCount = data.AlreadyExported, Warnings = data.Warnings, FileName = FileNameFor(profile, period), SampleText = sample
+			};
+		}
+
+		private string FileNameFor(WorkforcePayrollExportProfile profile, PayPeriod period) =>
+			$"payroll-{period.Start.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{period.End.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture)}.{PayrollExportFormatter.Extension((PayrollExportFormats)profile.Format)}";
+
+		public async Task<WorkforcePayrollExportBatch> CreateExportBatchAsync(WorkforcePayActor actor, string profileId, string payCalendarId, DateTime periodDate)
+		{
+			var ctx = await WriteGateAsync(actor);
+			RequireExport(ctx);
+			var (profile, calendar, period) = await ExportTargetAsync(ctx, profileId, payCalendarId, periodDate);
+			var batch = await WriteAsync(ctx.DepartmentId, async after =>
+			{
+				var data = await ExportRowsAsync(ctx, profile, calendar, period);
+				if (data.Cards.Count == 0) throw Fail(409, "NothingToExport");
+				if (profile.IncludeAmounts && !data.AmountsResolved) throw Fail(403, "ProtectedDataRequired");
+				var layout = PayrollExportLayout.From(profile);
+				var grouped = PayrollExportFormatter.Group(data.Rows, layout.Grouping);
+				var text = PayrollExportFormatter.Render(layout, data.Rows);
+				var previous = (await _rows.ListAsync<WorkforcePayrollExportBatch>(ctx.DepartmentId, new { PayCalendarId = calendar.Id, PeriodStart = period.Start }, 0, 50, true)).FirstOrDefault();
+				var row = new WorkforcePayrollExportBatch
+				{
+					Id = NewId(), DepartmentId = ctx.DepartmentId, CreatedOn = Now, CreatedBy = ctx.UserId, ProfileId = profile.Id, ProfileVersion = profile.Version, ProfileName = profile.Name,
+					PayCalendarId = calendar.Id, PeriodStart = period.Start, PeriodEnd = period.End, TimecardCount = data.Cards.Count,
+					MemberCount = data.Cards.Select(c => c.UserId).Distinct(StringComparer.OrdinalIgnoreCase).Count(), LineCount = grouped.Count, TotalHours = grouped.Sum(r => r.Hours),
+					Checksum = PayrollExportFormatter.Checksum(text), FileName = FileNameFor(profile, period), ContentType = PayrollExportFormatter.ContentType(layout.Format),
+					SupersedesBatchId = previous?.Id, Content = text
+				};
+				await SealAsync(ctx.Actor, row, true);
+				await _rows.InsertAsync(row);
+
+				// The cards from the export read carry revealed money: mark fresh copies.
+				foreach (var id in data.Cards.Select(c => c.Id).ToList())
+				{
+					var card = await _rows.GetAsync<WorkforceTimecard>(ctx.DepartmentId, id);
+					if (card == null || card.State < (int)TimecardStates.Locked) continue;
+					var from = card.State;
+					var revision = card.Revision;
+					card.State = (int)TimecardStates.Exported; card.ExportBatchId = row.Id; card.ExportedOn = Now;
+					Stamp(card, ctx.UserId, revision);
+					if (!await _rows.UpdateAsync(card, revision)) throw Fail(409, "Conflict");
+					await EventAsync(ctx.Actor, card, TimecardEventKinds.Exported, ctx.UserId, from, (int)TimecardStates.Exported);
+				}
+				var exported = new TimecardWorkflowEvent
+				{
+					DepartmentId = ctx.DepartmentId, Change = TimecardWorkflowChanges.PayrollExported, ActorUserId = ctx.UserId, PayCalendarId = calendar.Id, PeriodStart = period.Start,
+					PeriodEnd = period.End, TotalHours = row.TotalHours, ExportBatchId = row.Id, TimecardCount = row.TimecardCount, State = TimecardStates.Exported.ToString(), OccurredOn = Now
+				};
+				after.Add(() => { Publish(ctx.Access, exported); return Task.CompletedTask; });
+				return row;
+			});
+			await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforcePayrollExported, batch.Id,
+				new { batch.Id, batch.ProfileId, batch.ProfileVersion, batch.PayCalendarId, batch.PeriodStart, batch.PeriodEnd, batch.TimecardCount, batch.LineCount, batch.Checksum, batch.SupersedesBatchId });
+			batch.Content = null;
+			return batch;
+		}
+
+		public async Task<WorkforcePayrollExportFile> DownloadExportBatchAsync(WorkforcePayActor actor, string batchId)
+		{
+			var ctx = await ReadGateAsync(actor);
+			RequireExportRead(ctx);
+			var batch = string.IsNullOrWhiteSpace(batchId) ? null : await _rows.GetAsync<WorkforcePayrollExportBatch>(ctx.DepartmentId, batchId);
+			if (batch == null || batch.DepartmentId != ctx.DepartmentId) throw Fail(404, "ExportBatchNotFound");
+			if (!await RevealForWorkloadAsync(ctx.DepartmentId, new[] { batch }) || batch.Content == null) throw Fail(403, "ProtectedDataRequired");
+			// The checksum was taken when the batch was written: a file that no longer matches is refused, never handed to payroll.
+			if (!string.Equals(PayrollExportFormatter.Checksum(batch.Content), batch.Checksum, StringComparison.OrdinalIgnoreCase)) throw Fail(409, "ChecksumMismatch");
+			await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforcePayrollExported, batch.Id, new { batch.Id, Downloaded = true, batch.Checksum });
+			return new WorkforcePayrollExportFile
+			{
+				BatchId = batch.Id, FileName = batch.FileName, ContentType = batch.ContentType, Content = new UTF8Encoding(false).GetBytes(batch.Content), Checksum = batch.Checksum
+			};
+		}
+
+		// ---------------------------------------------------------------- labor cost and overtime report
+
+		private static readonly HashSet<string> GroupBys = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "member", "group", "paycode", "costcenter" };
+
+		public async Task<WorkforceLaborCostReport> GetLaborCostReportAsync(WorkforcePayActor actor, DateTime from, DateTime to, string groupBy)
+		{
+			var ctx = await ReadGateAsync(actor);
+			if (!ctx.HoldsManagePay && !ctx.HoldsExport && !ctx.HoldsApprove) throw Fail(403, "PermissionRequired");
+			from = from.Date; to = to.Date;
+			if (to < from || (to - from).TotalDays > 400) throw Fail(400, "InvalidRange");
+			groupBy = GroupBys.Contains(groupBy ?? string.Empty) ? groupBy.ToLowerInvariant() : "member";
+			var report = new WorkforceLaborCostReport { From = from, To = to, GroupBy = groupBy };
+			var wide = ctx.HoldsManagePay || ctx.HoldsExport || !ctx.ApproveLockedToGroup;
+			var groups = await GroupsByUserAsync(ctx.DepartmentId);
+			// Every card of the department is read (page by page) before the range and scope filters, so older history is never cut off by a page.
+			var cards = (await ListEveryPageAsync<WorkforceTimecard>(ctx.DepartmentId, null, true))
+				.Where(c => c.PeriodStart.Date <= to && c.PeriodEnd.Date >= from)
+				.Where(c => wide || ctx.GroupId.HasValue && groups.TryGetValue(c.UserId, out var g) && g.Id == ctx.GroupId.Value).ToList();
+			report.TimecardCount = cards.Count;
+			report.CostsIncluded = ctx.HoldsManagePay && await RevealForWorkloadAsync(ctx.DepartmentId, cards.Where(c => !string.IsNullOrEmpty(c.Content)).ToList());
+			var codes = (await SetupAsync(ctx.DepartmentId)).CodesById;
+			var names = await NamesAsync(ctx.DepartmentId);
+			var pays = (await _rows.ListAsync<WorkforcePayMember>(ctx.DepartmentId, null, 0, 5000)).GroupBy(m => m.UserId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+			var rows = new Dictionary<string, (WorkforceLaborCostRow Row, HashSet<string> Members)>(StringComparer.OrdinalIgnoreCase);
+			var allMembers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			string currency = null;
+			// Each card keeps the currency of the profile it was priced with: amounts in different currencies are never added into one figure.
+			var moneyByCard = new Dictionary<string, TimecardContent>(StringComparer.OrdinalIgnoreCase);
+			if (report.CostsIncluded)
+			{
+				foreach (var card in cards)
+				{
+					var content = Decode<TimecardContent>(card.Content);
+					if (content != null) moneyByCard[card.Id] = content;
+				}
+				var currencies = moneyByCard.Values.Select(m => m.Money?.Currency).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+				if (currencies.Count > 1)
+				{
+					report.CostsIncluded = false;
+					report.MixedCurrencies = true;
+					moneyByCard.Clear();
+				}
+				else currency = currencies.FirstOrDefault();
+			}
+
+			foreach (var card in cards)
+			{
+				var money = moneyByCard.TryGetValue(card.Id, out var found) ? found : null;
+				card.Content = null;
+				var priced = money?.Lines?.ToDictionary(l => l.Index) ?? new Dictionary<int, TimecardLineMoney>();
+				var loadFactor = money?.Money == null || money.Money.GrossPay == 0 ? 0m : (money.Money.PayComponents + money.Money.EmployerCost) / money.Money.GrossPay;
+				var lines = Decode<List<PayLine>>(card.PayLinesJson) ?? new List<PayLine>();
+				for (var index = 0; index < lines.Count; index++)
+				{
+					var line = lines[index];
+					if (line.Date.Date < from || line.Date.Date > to) continue;
+					codes.TryGetValue(line.PayCodeId ?? string.Empty, out var code);
+					var (key, label) = groupBy switch
+					{
+						"group" => groups.TryGetValue(card.UserId, out var g) ? (g.Id.ToString(CultureInfo.InvariantCulture), g.Name) : ("0", null),
+						"paycode" => (line.PayCodeId ?? "none", code == null ? line.PayCodeId : $"{code.Code} {code.Name}"),
+						"costcenter" => (pays.TryGetValue(card.UserId, out var p) && !string.IsNullOrWhiteSpace(p.CostCenter) ? p.CostCenter : "none", pays.TryGetValue(card.UserId, out var p2) ? p2.CostCenter : null),
+						_ => (card.UserId, NameOf(names, card.UserId))
+					};
+					if (!rows.TryGetValue(key, out var bucket)) rows[key] = bucket = (new WorkforceLaborCostRow { Key = key, Label = label }, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+					bucket.Members.Add(card.UserId);
+					allMembers.Add(card.UserId);
+					AddLine(bucket.Row, line, priced.TryGetValue(index, out var lm) ? lm : null, loadFactor, report.CostsIncluded);
+					AddLine(report.Totals, line, lm, loadFactor, report.CostsIncluded);
+				}
+			}
+			foreach (var bucket in rows.Values) bucket.Row.Members = bucket.Members.Count;
+			report.Totals.Members = allMembers.Count;
+			report.Currency = currency ?? "USD";
+			report.Rows = rows.Values.Select(b => b.Row).OrderByDescending(r => r.TotalHours).ThenBy(r => r.Label, StringComparer.OrdinalIgnoreCase).ToList();
+			return report;
+		}
+
+		private static void AddLine(WorkforceLaborCostRow row, PayLine line, TimecardLineMoney money, decimal loadFactor, bool costs)
+		{
+			var kind = (PayLineKinds)line.Kind;
+			switch (kind)
+			{
+				case PayLineKinds.Overtime: row.OvertimeHours += line.Hours; break;
+				case PayLineKinds.DoubleTime: row.DoubleTimeHours += line.Hours; break;
+				case PayLineKinds.Comp: row.CompEarnedHours += line.Hours; row.OvertimeHours += 0m; break;
+				case PayLineKinds.Leave: row.LeaveHours += line.Hours; break;
+				case PayLineKinds.Premium:
+				case PayLineKinds.Flat: break;
+				default:
+					var category = (PayCodeCategories)line.Category;
+					if (category == PayCodeCategories.Leave || category == PayCodeCategories.Holiday) row.LeaveHours += line.Hours;
+					else if (category == PayCodeCategories.Regular) row.RegularHours += line.Hours;
+					else row.OtherHours += line.Hours;
+					break;
+			}
+			if (kind != PayLineKinds.Premium && kind != PayLineKinds.Flat) row.TotalHours += line.Hours;
+			if (!costs) return;
+			var amount = money?.Amount ?? 0m;
+			row.GrossPay = (row.GrossPay ?? 0m) + amount;
+			if (kind == PayLineKinds.Overtime || kind == PayLineKinds.DoubleTime || kind == PayLineKinds.Premium) row.PremiumPay = (row.PremiumPay ?? 0m) + amount;
+			else row.PremiumPay ??= 0m;
+			row.LoadedCost = Math.Round((row.LoadedCost ?? 0m) + amount * (1m + loadFactor), 2, MidpointRounding.AwayFromZero);
+		}
+
+		// ---------------------------------------------------------------- sweep (worker 103 phase)
+
+		public async Task<WorkforcePaySweepResult> SweepAsync(int departmentId, DateTime utcNow, CancellationToken cancellationToken = default)
+		{
+			var result = new WorkforcePaySweepResult();
+			var access = await WorkforceProAsync(departmentId);
+			if (!access.Licensed || !await FlagAsync(FeatureFlagKeys.WorkforceTimecards, departmentId)) return result;
+			var setup = await SetupAsync(departmentId);
+			if (!IsConfigured(setup)) return result;
+			var book = await BookAsync(departmentId, access, null, setup);
+			var today = utcNow.TimeConverter(book.Department).Date;
+			var members = (await ActiveMembersAsync(departmentId)).Where(m => access.HoldsSeat(m.UserId)).Select(m => m.UserId).ToList();
+
+			foreach (var userId in members)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				try
+				{
+					var (calendar, period, _) = PeriodFor(book, userId, today);
+					foreach (var (target, create) in new[] { (PayPeriodCalculator.Previous(calendar, period), false), (period, true) })
+					{
+						var card = await WriteAsync(departmentId, async after =>
+						{
+							var built = await EnsureCardAsync(book, userId, calendar, target, null, false, SweepRefreshAfter, create);
+							if (built.Flagged) PublishFlagged(access, built.Card, SystemUserId, after);
+							return built.Card;
+						}, cancellationToken);
+						if (card == null) continue;
+						result.TimecardsRefreshed++;
+						if ((Decode<List<PayFinding>>(card.FindingsJson) ?? new List<PayFinding>()).Any(f => f.Code == MissingPunch && !f.Overridden)) result.OpenPunchFindings++;
+					}
+				}
+				catch (WorkforcePayException ex) when (ex.StatusCode == 503 || ex.StatusCode == 409)
+				{
+					Framework.Logging.LogError($"Workforce Pro pay sweep skipped a member of department {departmentId}: {ex.Code}");
+				}
+
+				if (!book.Accruals) continue;
+				var (grants, expiries) = await WriteAsync(departmentId, async after => await GrantsAsync(book, userId, today), cancellationToken);
+				result.AccrualGrants += grants;
+				result.YearEndEntries += expiries;
+			}
+			return result;
+		}
+
+		/// <summary>Monthly and annual grants and fiscal-year expiry for one member (idempotent by SourceRef; the unique ledger index backs it).</summary>
+		private async Task<(int Grants, int Expiries)> GrantsAsync(Book book, string userId, DateTime today)
+		{
+			var ledger = await LedgerAsync(book.DepartmentId, userId);
+			var pay = book.PayOf(userId);
+			var roles = book.RolesOf(userId);
+			var grants = 0;
+			var expiries = 0;
+			foreach (var bank in book.Setup.Banks.Where(b => !b.IsArchived))
+			{
+				decimal Balance(DateTime? before = null) => AccrualCalculator.Balance(ledger.Where(e => Same(e.BankId, bank.Id) && (!before.HasValue || e.EffectiveOn.Date < before.Value)));
+				async Task<bool> Post(AccrualEntryKinds kind, AccrualSourceKinds source, decimal hours, DateTime effectiveOn, string sourceRef)
+				{
+					if (ledger.Any(e => Same(e.BankId, bank.Id) && string.Equals(e.SourceRef, sourceRef, StringComparison.Ordinal))) return false;
+					hours = AccrualCalculator.Round(hours);
+					if (hours == 0m) return false;
+					var entry = new WorkforceAccrualEntry
+					{
+						Id = NewId(), DepartmentId = book.DepartmentId, CreatedOn = Now, CreatedBy = SystemUserId, BankId = bank.Id, UserId = userId, Kind = (int)kind, Hours = hours,
+						EffectiveOn = effectiveOn.Date, SourceKind = (int)source, SourceRef = sourceRef
+					};
+					await _rows.InsertAsync(entry);
+					ledger.Add(entry);
+					return true;
+				}
+
+				// Year end first, so a grant on the first day of the year is not expired with the old balance.
+				if (bank.CarryoverMaxHours.HasValue)
+				{
+					var yearStart = AccrualCalculator.FiscalYearStart(bank, today);
+					if (bank.CreatedOn.Date < yearStart)
+					{
+						var expiry = AccrualCalculator.YearEndExpiry(bank, Balance(yearStart));
+						if (expiry > 0 && await Post(AccrualEntryKinds.Expiry, AccrualSourceKinds.YearEnd, -expiry, yearStart, $"ye:{bank.Id}:{yearStart.ToString("yyyy-MM", CultureInfo.InvariantCulture)}")) expiries++;
+					}
+				}
+
+				foreach (var rule in AccrualCalculator.Effective(book.Setup.AccrualRules, bank.Id, roles, pay?.ServiceStartDate, today))
+				{
+					var key = AccrualCalculator.GrantKey(rule, bank, today);
+					if (key == null) continue;
+					var effectiveOn = rule.Method == (int)AccrualMethods.Annual ? AccrualCalculator.FiscalYearStart(bank, today) : new DateTime(today.Year, today.Month, 1);
+					// The cap reads the balance as of today: a future-dated credit (an opening balance, an adjustment) is not yet in the bank.
+					var earned = AccrualCalculator.Capped(bank, Balance(today.AddDays(1)), rule.RateHours);
+					if (await Post(AccrualEntryKinds.Accrual, AccrualSourceKinds.Grant, earned, effectiveOn, $"grant:{rule.Id}:{key}")) grants++;
+				}
+			}
+			return (grants, expiries);
+		}
+	}
+
+	/// <summary>Sealed / redacted value test shared by the pay partials.</summary>
+	internal static class WorkforceProtectionSeamHelpers
+	{
+		public static bool Unavailable(string value) => Resgrid.Services.Workforce.WorkforceProtectionSeam.IsUnavailable(value);
+	}
+}

@@ -327,7 +327,13 @@
 										<tr class="@(entry.Source == ShiftStaffingSources.Manual ? "row-approved" : "")">
 											<td>@entry.ShiftName</td>
 											<td>@entry.TypeName</td>
-											<td>@entry.Assignment</td>
+											<td>
+												@entry.Assignment
+												@if (entry.TradedFromName != null)
+												{
+													<span class="label label-info" title="@localizer["TradeHelp"]">@string.Format(localizer["WorkedForFormat"].Value, entry.TradedFromName)</span>
+												}
+											</td>
 											<td>@Time(entry.Start)</td>
 											<td>@Time(entry.End)</td>
 											<td class="num">

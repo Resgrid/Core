@@ -24,12 +24,12 @@
     "capabilities": []
   },
   "media": {
-    "video": "media/23-self-hosting.mp4",
+    "video": "topics/23-self-hosting/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/23-self-hosting.vtt"
+        "url": "topics/23-self-hosting/captions.vtt"
       }
     ]
   },

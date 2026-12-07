@@ -1,0 +1,38 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePayImportView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-content">
+            <p>@L["ImportHelp"]</p>
+            <pre class="small">member,bank,hours,asOf
+E1001,VAC,80,2026-12-01
+member@example.org,SICK,40.5,2026-12-01</pre>
+            @if (Model.Result != null)
+            {
+                <div class="alert @(Model.Result.Errors.Count > 0 ? "alert-warning" : "alert-success")" role="status" id="import-result">
+                    @string.Format(System.Globalization.CultureInfo.CurrentCulture, Model.Result.DryRun ? L["ImportDryRunResult"].Value : L["ImportResult"].Value, Model.Result.Imported, Model.Result.Skipped)
+                    @if (Model.Result.Errors.Count > 0)
+                    {
+                        <ul class="m-t-xs">@foreach (var error in Model.Result.Errors.Take(50)) { <li>@error</li> }</ul>
+                    }
+                </div>
+            }
+            <form asp-action="ImportBalances" method="post" id="import-form">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label for="import-csv">@L["CsvText"]</label>
+                    <textarea class="form-control" id="import-csv" name="csv" rows="12" required>@Model.Csv</textarea>
+                </div>
+                <button type="submit" name="dryRun" value="true" class="btn btn-default">@L["CheckOnly"]</button>
+                <button type="submit" name="dryRun" value="false" class="btn btn-primary">@L["Import"]</button>
+                <a asp-action="Balances" class="btn btn-link">@L["Cancel"]</a>
+            </form>
+        </div>
+    </div>
+</div>

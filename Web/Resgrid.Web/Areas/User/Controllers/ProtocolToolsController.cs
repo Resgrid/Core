@@ -153,6 +153,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		/// <summary>
 		/// ADP catalog 39 reveal: the reveal module posts the grant here after step-up (a full-page post cannot carry the header, so it rides the
 		/// hidden field the grant context reads) and the run page renders with the step notes as written. Without a valid grant they stay REDACTED.
+		/// The page carries the grant's expiry so the reveal module replaces it with the withheld GET when the grant expires.
 		/// </summary>
 		[HttpPost]
 		[ValidateAntiForgeryToken]
@@ -161,7 +162,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var result = await Steps(callId, callProtocolId);
 			Response.Headers["Cache-Control"] = "no-store";
-			return result is ViewResult view ? View("Steps", view.Model) : result;
+			if (result is not ViewResult view)
+				return result;
+
+			if (view.Model is ProtocolStepRunModel model)
+			{
+				var grant = Request.HasFormContentType ? Request.Form[HttpProtectedGrantContext.FormFieldName].ToString() : null;
+				model.Revealed = !string.IsNullOrWhiteSpace(grant);
+				model.ProtectedGrantExpiresOnUtc = model.Revealed ? HttpProtectedGrantContext.ReadExpiry(Request) : null;
+			}
+			return View("Steps", view.Model);
 		}
 
 		/// <summary>Starts a protocol (an incident SOP checklist) on the call: attached as a manual pick when it is not on it yet.</summary>

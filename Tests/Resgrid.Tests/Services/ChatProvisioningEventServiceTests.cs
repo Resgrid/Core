@@ -470,16 +470,45 @@ namespace Resgrid.Tests.Services
 				.ReturnsAsync(true);
 			_callsService.Setup(x => x.GetCallByIdAsync(42, It.IsAny<bool>()))
 				.ReturnsAsync(new Call { CallId = 42, DepartmentId = 7, State = (int)CallStates.Closed });
-			var archived = Signal<(int, bool)>();
+			var archived = Signal<int>();
 			_chatChannelService
-				.Setup(x => x.SetIncidentChannelsArchivedAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-				.Callback<int, bool, CancellationToken>((callId, value, _) => archived.TrySetResult((callId, value)))
+				.Setup(x => x.ArchiveCallWideChannelsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+				.Callback<int, CancellationToken>((callId, _) => archived.TrySetResult(callId))
 				.ReturnsAsync(true);
 
 			_eventAggregator.SendMessage(new CommandEstablishedEvent { DepartmentId = 7, CallId = 42, IncidentCommandId = "ic-1" });
 
-			(await Completes(archived)).Should().Be((42, true));
+			(await Completes(archived)).Should().Be(42);
 			_chatChannelService.Verify(x => x.SetCommandChannelsArchivedAsync("ic-1", true, It.IsAny<CancellationToken>()), Times.Once);
+			// PR #598 round 4 (N1): this handler can run after a later command on the call made its own channels, so it never
+			// sweeps every channel of the call.
+			_chatChannelService.Verify(x => x.SetIncidentChannelsArchivedAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task command_established_should_still_archive_the_call_wide_channel_when_the_call_cannot_be_read()
+		{
+			// PR #598 round 4 (K2): the read is a shortcut; the archive checks the call itself, so a failed read does not drop it.
+			_incidentCommandService.SetupSequence(x => x.GetCommandByIdAsync("ic-1"))
+				.ReturnsAsync(new IncidentCommand { IncidentCommandId = "ic-1", DepartmentId = 7, CallId = 42, Status = (int)IncidentCommandStatus.Active })
+				.ReturnsAsync(new IncidentCommand { IncidentCommandId = "ic-1", DepartmentId = 7, CallId = 42, Status = (int)IncidentCommandStatus.Closed });
+			_incidentCommandService.Setup(x => x.GetNodesForCallAsync(7, 42)).ReturnsAsync(new List<CommandStructureNode>());
+			_chatChannelService
+				.Setup(x => x.EnsureIncidentChannelsAsync(It.IsAny<IncidentCommand>(), It.IsAny<IEnumerable<CommandStructureNode>>(), It.IsAny<CancellationToken>()))
+				.Returns(Task.CompletedTask);
+			_chatChannelService
+				.Setup(x => x.SetCommandChannelsArchivedAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(true);
+			_callsService.Setup(x => x.GetCallByIdAsync(42, It.IsAny<bool>())).ThrowsAsync(new TimeoutException("database busy"));
+			var archived = Signal<int>();
+			_chatChannelService
+				.Setup(x => x.ArchiveCallWideChannelsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+				.Callback<int, CancellationToken>((callId, _) => archived.TrySetResult(callId))
+				.ReturnsAsync(true);
+
+			_eventAggregator.SendMessage(new CommandEstablishedEvent { DepartmentId = 7, CallId = 42, IncidentCommandId = "ic-1" });
+
+			(await Completes(archived)).Should().Be(42);
 		}
 
 		[Test]
@@ -509,6 +538,7 @@ namespace Resgrid.Tests.Services
 
 			await Completes(thirdRead);
 			_chatChannelService.Verify(x => x.SetIncidentChannelsArchivedAsync(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+			_chatChannelService.Verify(x => x.ArchiveCallWideChannelsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
 			_chatChannelService.Verify(x => x.SetCommandChannelsArchivedAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 

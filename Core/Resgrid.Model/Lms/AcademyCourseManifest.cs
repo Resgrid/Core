@@ -139,9 +139,21 @@ namespace Resgrid.Model.Lms
 		public static AcademyRolePath FindPath(string key) =>
 			string.IsNullOrWhiteSpace(key) ? null : RolePaths.FirstOrDefault(p => string.Equals(p.Key, key.Trim(), StringComparison.OrdinalIgnoreCase));
 
-		/// <summary>The lesson's video against the media base: its manifest path, else B's layout ({academy}/media/{id}.mp4).</summary>
+		/// <summary>The lesson's video against the media base: its manifest path, else the site layout (<see cref="VideoUrl"/>).</summary>
 		public static string VideoUrlFor(string mediaBase, AcademyCourseDefinition definition) =>
 			definition?.Manifest?.Media?.Video != null ? AcademyManifests.MediaUrl(mediaBase, definition.Manifest.Media.Video) : VideoUrl(mediaBase, definition?.Lesson);
+
+		/// <summary>
+		/// The lesson's video where the Academy publishes it: the published URL for its manifest path (a GitHub Release asset, see
+		/// <see cref="Services.IAcademyMediaService"/>), else the path against the media base.
+		/// </summary>
+		public static string VideoUrlFor(string mediaBase, AcademyCourseDefinition definition, IReadOnlyDictionary<string, string> publishedVideos)
+		{
+			var path = definition?.Manifest?.Media?.Video?.TrimStart('/');
+			if (path != null && publishedVideos != null && publishedVideos.TryGetValue(path, out var published) && !string.IsNullOrWhiteSpace(published))
+				return published;
+			return VideoUrlFor(mediaBase, definition);
+		}
 
 		/// <summary>The lesson's caption tracks per locale against the media base (the English track at least).</summary>
 		public static List<LmsCaptionTrack> CaptionTracksFor(string mediaBase, AcademyCourseDefinition definition)
@@ -154,24 +166,28 @@ namespace Resgrid.Model.Lms
 			return tracks;
 		}
 
-		/// <summary>The Academy video of a lesson: {academy}/media/{id}.mp4, or {academy}/deep-dive/media/{id}.mp4 for a walkthrough.</summary>
+		/// <summary>
+		/// The Academy video of a lesson: the topic guide's narrated walkthrough {academy}/topics/{id}/walkthrough.mp4, or
+		/// {academy}/deep-dive/media/{id}.mp4 for a configuration walkthrough. On the public site these paths resolve to Release assets
+		/// through its site manifest (<see cref="Services.IAcademyMediaService"/>).
+		/// </summary>
 		public static string VideoUrl(string academyUrl, AcademyLesson lesson)
 		{
 			var root = AcademyCatalog.HomeUrl(academyUrl);
 			if (root == null || lesson == null)
 				return null;
 			var id = Uri.EscapeDataString(lesson.Id);
-			return lesson.IsWalkthrough ? root + "deep-dive/media/" + id + ".mp4" : root + "media/" + id + ".mp4";
+			return lesson.IsWalkthrough ? root + "deep-dive/media/" + id + ".mp4" : root + "topics/" + id + "/walkthrough.mp4";
 		}
 
-		/// <summary>The English caption track: {academy}/media/{id}.vtt, or the walkthrough page's captions.vtt.</summary>
+		/// <summary>The English caption track: the topic guide's {academy}/topics/{id}/captions.vtt, or the walkthrough page's captions.vtt.</summary>
 		public static string CaptionsUrl(string academyUrl, AcademyLesson lesson)
 		{
 			var root = AcademyCatalog.HomeUrl(academyUrl);
 			if (root == null || lesson == null)
 				return null;
 			var id = Uri.EscapeDataString(lesson.Id);
-			return lesson.IsWalkthrough ? root + "deep-dive/lessons/" + id + "/captions.vtt" : root + "media/" + id + ".vtt";
+			return lesson.IsWalkthrough ? root + "deep-dive/lessons/" + id + "/captions.vtt" : root + "topics/" + id + "/captions.vtt";
 		}
 
 		/// <summary>The paths a lesson belongs to.</summary>

@@ -39,6 +39,8 @@ namespace Resgrid.Services
 			// Workforce Pro SM10b tasks: the tasks-overdue-unowned and tasks-corrective-verification Admin Assist rules.
 			builder.RegisterType<AdminAssist.DepartmentTasksEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.StaffingEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
+			// Shift-driven staffing (shifts plan §13.8): the shift-staffing-conflicts and shift-staffing-targets rules.
+			builder.RegisterType<AdminAssist.ShiftStaffingAutomationEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.SetupInventoryEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.VoiceEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.AdminAssistAskService>().As<Resgrid.Model.AdminAssist.IAdminAssistAskService>().InstancePerLifetimeScope();
@@ -283,10 +285,16 @@ namespace Resgrid.Services
 			builder.RegisterType<TextCommandService>().As<ITextCommandService>().InstancePerLifetimeScope();
 			builder.RegisterType<NotificationService>().As<INotificationService>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftsService>().As<IShiftsService>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftStaffingAutomationService>().As<IShiftStaffingAutomationService>().InstancePerLifetimeScope();
 			builder.RegisterType<TrainingService>().As<ITrainingService>().InstancePerLifetimeScope();
 			builder.RegisterType<TrainingAssignmentService>().As<ITrainingAssignmentService>().InstancePerLifetimeScope();
 			builder.RegisterType<MyTrainingService>().As<IMyTrainingService>().InstancePerLifetimeScope();
 			builder.RegisterType<MemberLeaveService>().As<IMemberLeaveService>().InstancePerLifetimeScope();
+			builder.RegisterType<TimeOffService>().As<ITimeOffService>().InstancePerLifetimeScope();
+			// Shifts SM4 trade ledger (hours owed between members, trade rules, overdue sweep).
+			builder.RegisterType<ShiftTradeLedgerService>().As<IShiftTradeLedgerService>().InstancePerLifetimeScope();
+			// Workforce Pro SM7 time and pay (timecards, time clock, leave banks, payroll export).
+			builder.RegisterType<WorkforcePayService>().As<IWorkforcePayService>().InstancePerLifetimeScope();
 			builder.RegisterType<ContentAudienceService>().As<IContentAudienceService>().InstancePerLifetimeScope();
 			builder.RegisterType<ContentAudienceChangeQueue>().As<IContentAudienceChangeQueue>().InstancePerLifetimeScope();
 			builder.RegisterType<LearningRecordWriter>().As<ILearningRecordWriter>().InstancePerLifetimeScope();
@@ -357,6 +365,8 @@ namespace Resgrid.Services
 			builder.RegisterType<LmsMediaService>().As<ILmsMediaService>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsCrewViewingService>().As<ILmsCrewViewingService>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsAcademyService>().As<ILmsAcademyService>().InstancePerLifetimeScope();
+			// The Academy serves its videos as GitHub Release assets listed in its site manifest; the seed links lessons to them.
+			builder.RegisterType<AcademyMediaService>().As<IAcademyMediaService>().InstancePerLifetimeScope();
 			// Academy A2/A3: major lesson revisions (worker 88), guided tours, "What's new" and the Help-menu search.
 			builder.RegisterType<AcademyManifestUpdateService>().As<IAcademyManifestUpdateService>().InstancePerLifetimeScope();
 			builder.RegisterType<AcademyGuidanceService>().As<IAcademyGuidanceService>().InstancePerLifetimeScope();
@@ -496,8 +506,9 @@ namespace Resgrid.Services
 			builder.RegisterType<Approvals.InvoiceApprovalSource>().As<IApprovalSubjectSource>().InstancePerLifetimeScope();
 			builder.RegisterType<Approvals.CalOesMarsPackageApprovalSource>().As<IApprovalSubjectSource>().InstancePerLifetimeScope();
 			builder.RegisterType<Approvals.MutualAidAgreementApprovalSource>().As<IApprovalSubjectSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Approvals.TimeOffRequestApprovalSource>().As<IApprovalSubjectSource>().InstancePerLifetimeScope();
 			foreach (var approvalKind in new[] { Model.SignatureSubjectKinds.PurchaseRequisitionApproval, Model.SignatureSubjectKinds.IncidentPlanApproval, Model.SignatureSubjectKinds.InvoiceApproval,
-				Model.SignatureSubjectKinds.CalOesMarsPackageApproval, Model.SignatureSubjectKinds.MutualAidAgreementApproval })
+				Model.SignatureSubjectKinds.CalOesMarsPackageApproval, Model.SignatureSubjectKinds.MutualAidAgreementApproval, Model.SignatureSubjectKinds.TimeOffRequestApproval })
 			{
 				var kind = approvalKind;
 				builder.Register(c => new Approvals.ApprovalSignatureSubjectSource(kind, c.Resolve<System.Collections.Generic.IEnumerable<IApprovalSubjectSource>>(), c.Resolve<Lazy<IApprovalChainService>>()))
@@ -806,6 +817,9 @@ namespace Resgrid.Services
 			builder.RegisterType<DispatchCaseReviewGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
 			// Round 9A: the member's certification issuance ledger (automatic issues and renewals, and voids that took one back).
 			builder.RegisterType<LmsCertificationIssuanceGdprSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
+			// Shifts SM4: the member's own time off requests, reasons as they see them, decision history and file names (never file contents).
+			builder.RegisterType<TimeOffGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftTradeLedgerGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
 
 			// Communication Test Services
 			builder.RegisterType<CommunicationTestService>().As<ICommunicationTestService>().InstancePerLifetimeScope();

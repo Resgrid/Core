@@ -138,7 +138,13 @@ namespace Resgrid.Model
 		/// step-up, intent Review), bound to the approval artifact (the review, the run and its submission hash). SubjectId is the ChecklistReview
 		/// id. Appended; renumber on merge if taken.
 		/// </summary>
-		ChecklistReview = 31
+		ChecklistReview = 31,
+
+		/// <summary>
+		/// Shifts SM4 (free tier): a member's time-off request decided by the department's approval chain for time off (when the department
+		/// has one; otherwise the request's policy routes it to supervisors). SubjectId is the TimeOffRequestId. Appended; renumber on merge if taken.
+		/// </summary>
+		TimeOffRequestApproval = 32
 	}
 
 	/// <summary>What the signer means by signing (SignatureRecords.Intent). Persisted: append only.</summary>

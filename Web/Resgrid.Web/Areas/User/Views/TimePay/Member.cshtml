@@ -1,0 +1,117 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePayMemberView
+@using Resgrid.Model.Workforce
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+    var member = Model.Member;
+    var shell = ViewData["TimePayShell"] as TimePayShellView ?? new TimePayShellView();
+    var protectedPage = member.Withheld || Model.ProtectedGrant != null;
+    var adpReveal = new Resgrid.Web.Areas.User.Models.AdpRevealView
+    {
+        BannerTitle = L["ProtectedPayData"].Value,
+        GrantExpiresOnUtc = Model.ProtectedGrantExpiresOnUtc,
+        ServerRevealed = Model.ProtectedGrant != null,
+        BindForms = Model.ProtectedGrant != null ? new List<string> { "#member-pay-form" } : new List<string>()
+    };
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <p><a asp-action="Members"><i class="fa fa-arrow-left" aria-hidden="true"></i> @L["Members"]</a></p>
+    @if (member.Withheld)
+    {
+        <partial name="_AdpRevealBanner" model="adpReveal" />
+        <form id="adp-member-reveal-form" method="post" action="@Url.Action("MemberRevealed", "TimePay", new { area = "User", userId = member.UserId })">@Html.AntiForgeryToken()</form>
+    }
+    <div class="ibox">
+        <div class="ibox-content">
+            <form asp-action="SaveMember" method="post" id="member-pay-form">
+                @Html.AntiForgeryToken()
+                @if (Model.ProtectedGrant != null)
+                {
+                    <input type="hidden" name="@Resgrid.Web.Helpers.HttpProtectedGrantContext.FormFieldName" value="@Model.ProtectedGrant" />
+                    <input type="hidden" name="@Resgrid.Web.Helpers.HttpProtectedGrantContext.ExpiresOnFormFieldName" value="@(Model.ProtectedGrantExpiresOnUtc?.ToString("o"))" />
+                }
+                <input type="hidden" name="UserId" value="@member.UserId" /><input type="hidden" name="Revision" value="@member.Revision" />
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label for="member-ruleset">@L["RuleSet"]</label>
+                        <select class="form-control" id="member-ruleset" name="RuleSetId">
+                            <option value="">@L["DefaultRuleSet"]</option>
+                            @foreach (var item in Model.RuleSets)
+                            {
+                                <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-4 form-group"><label for="member-costcenter">@L["CostCenter"]</label><input type="text" class="form-control" id="member-costcenter" name="CostCenter" maxlength="100" value="@member.CostCenter" /></div>
+                    <div class="col-sm-4 form-group"><label for="member-start">@L["ServiceStartDate"]</label><input type="date" class="form-control" id="member-start" name="ServiceStartDate" value="@TimePayForm.DateInput(member.ServiceStartDate)" /></div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label for="member-employee-id">@L["EmployeeId"]</label>
+                        <input type="text" class="form-control" id="member-employee-id" name="ExternalEmployeeId" maxlength="100" value="@member.ExternalEmployeeId" placeholder="@(member.Withheld ? L["Withheld"].Value : null)" disabled="@member.Withheld" />
+                        <p class="help-block small">@L["EmployeeIdHelp"]</p>
+                    </div>
+                </div>
+                <h4 class="h5">@L["PayRate"]</h4>
+                <p class="text-muted small">
+                    @if (member.RateSource != null)
+                    {
+                        @string.Format(System.Globalization.CultureInfo.CurrentCulture, L["EffectiveRate"].Value, member.Withheld ? L["Withheld"].Value : TimePayForm.Money(member.HourlyRate, member.Currency), L["RateSource_" + member.RateSource].Value)
+                    }
+                    else
+                    {
+                        @L["NoRate"]
+                    }
+                </p>
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label for="member-basis">@L["PayBasis"]</label>
+                        <select class="form-control" id="member-basis" name="PayBasis">
+                            @foreach (PayBases basis in Enum.GetValues(typeof(PayBases)))
+                            {
+                                <option value="@((int)basis)" selected="@(member.PayBasis == (int)basis)">@L["PayBasis" + basis]</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-3 form-group"><label for="member-amount">@L["BaseAmount"]</label><input type="number" step="0.01" min="0" class="form-control" id="member-amount" name="BaseAmount" value="@(member.Withheld ? null : TimePayForm.Number(member.BaseAmount))" disabled="@member.Withheld" /></div>
+                    <div class="col-sm-2 form-group"><label for="member-currency">@L["Currency"]</label><input type="text" class="form-control" id="member-currency" name="Currency" maxlength="3" value="@(member.Currency ?? "USD")" /></div>
+                    <div class="col-sm-4 form-group"><label for="member-effective">@L["RateEffectiveOn"]</label><input type="date" class="form-control" id="member-effective" name="RateEffectiveOn" value="@TimePayForm.DateInput(member.RateEffectiveOn)" /></div>
+                </div>
+                <p class="help-block small">@L["PayRateHelp"]</p>
+                @if (shell.Access.Writable)
+                {
+                    <button type="submit" class="btn btn-primary">@L["Save"]</button>
+                }
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (protectedPage)
+    {
+        @if (member.Withheld)
+        {
+            <script type="text/javascript">
+                window.resgridAdpPageRevealed = function () {
+                    resgridAdpReveal.submitWithGrant(document.getElementById('adp-member-reveal-form'));
+                };
+            </script>
+        }
+        @if (Model.ProtectedGrant != null)
+        {
+            @* MemberRevealed rendered the employee id, rate and base amount in plain text: when the grant expires (or is concealed) the page is
+               replaced by the withheld GET so they leave the DOM. *@
+            <script type="text/javascript">
+                window.resgridAdpPageConcealed = function () {
+                    window.location.replace(@Html.ScriptJson(Url.Action("Member", "TimePay", new { area = "User", userId = member.UserId })));
+                };
+            </script>
+        }
+        <partial name="_AdpRevealScripts" model="adpReveal" />
+    }
+}

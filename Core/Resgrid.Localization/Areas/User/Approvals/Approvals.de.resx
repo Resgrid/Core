@@ -778,4 +778,8 @@
     <value>Annahme der Verknüpfung</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="KindTimeOffRequestApproval" xml:space="preserve">
+    <value>Abwesenheitsanträge</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

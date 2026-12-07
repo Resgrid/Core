@@ -238,6 +238,15 @@
   <data name="PartialHelp" xml:space="preserve">
     <value>Endast den del av skiftet som ligger inom rapportperioden räknas.</value>
   </data>
+  <data name="WorkedForHeader" xml:space="preserve">
+    <value>Arbetat för</value>
+  </data>
+  <data name="WorkedForFormat" xml:space="preserve">
+    <value>För {0}</value>
+  </data>
+  <data name="TradeHelp" xml:space="preserve">
+    <value>Arbetat i ett passbyte för den här medlemmen: timmarna räknas för den som arbetade dem.</value>
+  </data>
   <data name="TypeAssigned" xml:space="preserve">
     <value>Tilldelat</value>
   </data>

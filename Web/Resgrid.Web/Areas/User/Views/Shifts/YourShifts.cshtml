@@ -54,6 +54,8 @@
 	<div class="col-sm-4">
 		<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
 			<a class="btn btn-success top-button" asp-controller="Shifts" asp-action="OnDuty" asp-route-area="User">@localizer["OnDutyButton"]</a>
+			@* Time off (SM4): only while the Shifts.TimeOff flag is on. *@
+			@await Component.InvokeAsync("ShiftTimeOffButton")
 		</div>
 	</div>
 </div>

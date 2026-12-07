@@ -238,6 +238,15 @@
   <data name="PartialHelp" xml:space="preserve">
     <value>Μετράται μόνο το τμήμα της βάρδιας μέσα στην περίοδο της αναφοράς.</value>
   </data>
+  <data name="WorkedForHeader" xml:space="preserve">
+    <value>Εργάστηκε για</value>
+  </data>
+  <data name="WorkedForFormat" xml:space="preserve">
+    <value>Για {0}</value>
+  </data>
+  <data name="TradeHelp" xml:space="preserve">
+    <value>Εργάστηκε σε ανταλλαγή για αυτό το μέλος: οι ώρες μετρούν για όποιον τις εργάστηκε.</value>
+  </data>
   <data name="TypeAssigned" xml:space="preserve">
     <value>Ανατεθειμένη</value>
   </data>

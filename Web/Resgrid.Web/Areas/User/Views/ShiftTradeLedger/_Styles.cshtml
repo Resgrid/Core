@@ -1,0 +1,13 @@
+@* Styles shared by the trade ledger pages (rendered from each page's Styles section). *@
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<style>
+    .trade-ledger-totals { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    .trade-ledger-total { border: 1px solid #e7eaec; border-radius: 4px; padding: 8px 14px; min-width: 140px; }
+    .trade-ledger-total strong { display: block; font-size: 20px; }
+    .trade-ledger-total.is-overdue strong { color: #ed5565; }
+    .trade-ledger-rules { margin: 0; padding-left: 18px; }
+    .trade-ledger-inline-form { display: inline-flex; gap: 4px; align-items: center; margin: 0; }
+    .trade-ledger-inline-form input[type=text] { width: 70px; }
+    .trade-ledger-num { text-align: right; white-space: nowrap; }
+</style>

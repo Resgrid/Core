@@ -1,0 +1,55 @@
+@using Resgrid.Web.Areas.User.Models.ShiftTimeOff
+@model TimeOffIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> text
+@*
+    Shifts → Time off → My time off (SM4): the member's requests ahead and of the last 90 days, with withdraw (pending) and cancel
+    (approved, within the policy's window) buttons, and the way into the request wizard.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["TimeOffTitle"] = text["ModuleTitle"].Value;
+    ViewData["TimeOffSubtitle"] = text["IndexSubtitle"].Value;
+    ViewData["TimeOffSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="time-off-upcoming">
+        <div class="ibox-title">
+            <h5>@text["UpcomingHeader"]</h5>
+            <div class="ibox-tools">
+                <a id="requestTimeOffButton" class="btn btn-primary btn-xs" asp-controller="ShiftTimeOff" asp-action="New" asp-route-area="User"><i class="fa fa-plus" aria-hidden="true"></i> @text["RequestButton"]</a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            <p class="text-muted"><i class="fa fa-info-circle" aria-hidden="true"></i> @Model.MemberCancelRule</p>
+            @if (Model.Upcoming.Count == 0)
+            {
+                <p class="text-muted" id="time-off-none-upcoming">@text["NoUpcoming"]</p>
+            }
+            else
+            {
+                <partial name="_RequestTable" model="Model.Upcoming" />
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="time-off-past">
+        <div class="ibox-title"><h5>@string.Format(System.Globalization.CultureInfo.CurrentCulture, text["PastHeader"].Value, Model.PastDays)</h5></div>
+        <div class="ibox-content">
+            @if (Model.Past.Count == 0)
+            {
+                <p class="text-muted">@text["NoPast"]</p>
+            }
+            else
+            {
+                <partial name="_RequestTable" model="Model.Past" />
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <partial name="_Styles" />
+}

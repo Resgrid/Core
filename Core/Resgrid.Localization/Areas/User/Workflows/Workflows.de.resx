@@ -1830,4 +1830,48 @@
   <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
     <value>Personenzählbereich wieder normal</value>
   </data>
+  <data name="Trigger.TimeOffRequested" xml:space="preserve">
+    <value>Abwesenheit beantragt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffDecided" xml:space="preserve">
+    <value>Abwesenheit genehmigt oder abgelehnt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffCancelled" xml:space="preserve">
+    <value>Abwesenheit zurückgezogen oder storniert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardSubmitted" xml:space="preserve">
+    <value>Stundenzettel eingereicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardApproved" xml:space="preserve">
+    <value>Stundenzettel genehmigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReturned" xml:space="preserve">
+    <value>Stundenzettel zurückgegeben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardLocked" xml:space="preserve">
+    <value>Stundenzettel gesperrt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReopened" xml:space="preserve">
+    <value>Stundenzettel wieder geöffnet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardComplianceFlagged" xml:space="preserve">
+    <value>Befund auf Stundenzettel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PayrollExported" xml:space="preserve">
+    <value>Lohnabrechnung exportiert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>Rückzahlung eines Schichttauschs überfällig</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

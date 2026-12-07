@@ -42,6 +42,9 @@
 								@Html.HiddenFor(m => m.Shift.ShiftId)
 								@Html.HiddenFor(m => m.Shift.AssignmentType)
 								@Html.HiddenFor(m => m.Dates)
+								<input type="hidden" asp-for="ConfirmRemoveAll" value="false" />
+								@* The days the picker loaded: a save never removes an upcoming day this page did not show. *@
+								<input type="hidden" asp-for="LoadedDates" value="" />
 								<div asp-validation-summary="All" class="text-danger"></div>
 
 								@if (!String.IsNullOrEmpty(Model.Message))
@@ -54,13 +57,18 @@
 						</div>
 
 						<div class="form-group">
-							<div class="col-sm-12"><div id="manualScheduleCalendar"></div></div>
+							<div class="col-sm-12">
+								<p id="shiftDaysLoading" class="text-muted">@localizer["ShiftDaysLoading"]</p>
+								<div id="shiftDaysLoadFailed" class="alert alert-danger" style="display:none;">@localizer["ShiftDaysLoadFailed"]</div>
+								<div id="manualScheduleCalendar"></div>
+							</div>
 						</div>
 
 						<div class="form-group">
 							<div class="col-sm-4 col-sm-offset-2">
 								<a class="btn btn-white" asp-controller="Shifts" asp-action="Index" asp-route-area="User">@localizer["CancelButton"]</a>
-								<button class="btn btn-primary" type="submit" onclick="submitForm();">@localizer["UpdateShiftDaysButton"]</button>
+								@* Disabled until the shift's days are in the picker: saving an empty or still-loading picker removed every day (SF-03). *@
+								<button id="updateShiftDaysButton" class="btn btn-primary" type="button" disabled="disabled" onclick="submitForm();">@localizer["UpdateShiftDaysButton"]</button>
 							</div>
 						</div>
 					</form>
@@ -81,6 +89,8 @@
 				contentType: 'application/json',
 				type: 'GET'
 			}).done(function(data) {
+				$('#shiftDaysLoading').hide();
+
 				if (data) {
 					var unprocessedDays = [];
 					var processedDays = [];
@@ -90,37 +100,62 @@
 							processedDays.push(data[i].Day);
 						} else {
 							unprocessedDays.push(data[i].Day);
+							if (data[i].Started === true) {
+								startedDays.push(data[i].Day);
+							}
 						}
 					}
 
-					if (unprocessedDays.length === 0 && processedDays.length === 0) {
-						$('#manualScheduleCalendar').multiDatesPicker({
-
-							numberOfMonths: [3, 4]
-						});
-					} else if (unprocessedDays.length > 0 && processedDays.length === 0) {
-						$('#manualScheduleCalendar').multiDatesPicker({
-							addDates: unprocessedDays,
-							numberOfMonths: [3, 4]
-						});
-					} else {
-						$('#manualScheduleCalendar').multiDatesPicker({
-							addDisabledDates: processedDays,
-							addDates: unprocessedDays,
-							numberOfMonths: [3, 4]
-						});
+					// The plugin throws on an empty date list, which stopped the page before the button was enabled.
+					var pickerOptions = { numberOfMonths: [3, 4] };
+					if (unprocessedDays.length > 0) {
+						pickerOptions.addDates = unprocessedDays;
 					}
+					if (processedDays.length > 0) {
+						pickerOptions.addDisabledDates = processedDays;
+					}
+					$('#manualScheduleCalendar').multiDatesPicker(pickerOptions);
 
 					$('#manualScheduleCalendar').children().first().css('width', '100%');
+					upcomingDayCount = unprocessedDays.length - startedDays.length;
+					$('#LoadedDates').val(unprocessedDays);
+					$('#updateShiftDaysButton').prop('disabled', false);
 				}
+			}).fail(function() {
+				$('#shiftDaysLoading').hide();
+				$('#shiftDaysLoadFailed').show();
 			});
 		});
 
+		var upcomingDayCount = 0;
+		// Days that had started when the page loaded: kept on save whether picked or not, so they never count as upcoming.
+		var startedDays = [];
+		var removeAllConfirmText = '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(localizer["ShiftDaysRemoveAllConfirm"].Value))';
+
+		function keepsUpcomingDay(dates) {
+			for (var i = 0; dates && i < dates.length; i++) {
+				if ($.inArray(dates[i], startedDays) < 0) {
+					return true;
+				}
+			}
+			return false;
+		}
+
 		function submitForm() {
 			var dates = $('#manualScheduleCalendar').multiDatesPicker('getDates');
+
+			// Removing every upcoming day is allowed, but only on purpose (the server refuses it unconfirmed). Started days still picked
+			// do not keep an upcoming day.
+			if (!keepsUpcomingDay(dates) && upcomingDayCount > 0) {
+				if (!confirm(removeAllConfirmText))
+					return;
+
+				$('#ConfirmRemoveAll').val('true');
+			}
+
+			$('#updateShiftDaysButton').prop('disabled', true);
 			$('#Dates').val(dates);
 			$("form#edit_shift_days")[0].submit();
-			//$("form")[0].submit();
 		}
 	</script>
 }

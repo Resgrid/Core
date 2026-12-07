@@ -1396,9 +1396,14 @@
             <summary>
             The call was saved but a step after its insert did not finish. Names the saved call (detail and a <c>callId</c> extension) so
             nobody sends it again as a new call. When <paramref name="resumable"/> (its receipt recorded the call), the same request with
-            the same Idempotency-Key resumes it and runs only what is left; otherwise (no key, or the receipt could not record it) a repeat
-            would create a second call, so the answer says not to send it again.
+            the same Idempotency-Key resumes it and runs only what is left, while the receipt is kept (7 days from its first request,
+            InboundEmailReceiptsService.Retention; a resumable failure does not extend it, so the answer states the window from the first
+            request, not from this answer): after that the key is unknown and a repeat creates a second call. Otherwise (no key, or
+            the receipt could not record it) a repeat would create a second call at once, so the answer says not to send it again.
             </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.CallsController.ReceiptRetentionDays">
+            <summary>How long a saved call can be resumed with its Idempotency-Key: its receipt is purged after this.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.SetRetryAfter">
             <summary>A few seconds: long enough for a receipt store or broker blip to pass, short enough that a waiting client is not held up.</summary>
@@ -1488,6 +1493,16 @@
             <summary>
             Sets <paramref name="saved"/>'s references to the linked-call references of <paramref name="requested"/> it does not have yet
             (matched by the linked call), so saving it inserts only those; the stored ones are left as they are. True when any is missing.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.AddMissingContactsAndProtocols(Resgrid.Model.Call,Resgrid.Model.Call)">
+            <summary>
+            Adds to <paramref name="saved"/> (its contacts and protocols loaded) the contact links and protocols of
+            <paramref name="requested"/> it does not have yet: the save's cascade writes them after the dispatch rows, so a failure that
+            left dispatch rows out left these out too. Contacts match by contact and kind, protocols by protocol (a removed one counts as
+            there, so a dispatcher's removal stands); the requested primary contact is added only when the call has no primary yet. The new
+            rows are unsaved, so saving the call inserts them, and that save's
+            protected write covers the protocols. True when any was added.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallsController.AddMissingDispatchRecords(Resgrid.Model.Call,Resgrid.Model.Call)">
@@ -7002,7 +7017,7 @@
             Call Priorities, for example Low, Medium, High. Call Priorities can be system provided ones or custom for a department
             </summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.SecurityController.#ctor(Resgrid.Model.Services.IDepartmentsService,Resgrid.Model.Services.IDepartmentGroupsService,Resgrid.Model.Services.IPermissionsService,Resgrid.Model.Services.IPersonnelRolesService,Resgrid.Model.Services.IUserProfileService,Resgrid.Model.Providers.INovuProvider,Resgrid.Model.Services.IDepartmentTasksService)">
+        <member name="M:Resgrid.Web.Services.Controllers.v4.SecurityController.#ctor(Resgrid.Model.Services.IDepartmentsService,Resgrid.Model.Services.IDepartmentGroupsService,Resgrid.Model.Services.IPermissionsService,Resgrid.Model.Services.IPersonnelRolesService,Resgrid.Model.Services.IUserProfileService,Resgrid.Model.Providers.INovuProvider,Resgrid.Model.Services.IDepartmentTasksService,Resgrid.Model.Services.ITimeOffService,Resgrid.Model.Services.IShiftTradeLedgerService)">
             <summary>
             Operations to perform against the security sub-system
             </summary>
@@ -7017,6 +7032,18 @@
             <summary>
             Workforce Pro navigation rights (shifts plan §12.4 rule 7) from the Tasks module access. Fails closed: any error reads as not
             offered, no seat, cannot manage, and never fails the rights call the apps sign in with.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.SecurityController.SetTimeOffRightsAsync(Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData)">
+            <summary>
+            Shifts time off navigation right (SM4): the user may decide time off (Approve Time Off, a department admin, or an approver under
+            a policy) and the department's time-off flag is on. Fails closed and never fails the rights call.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.SecurityController.SetTradeLedgerRightsAsync(Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData)">
+            <summary>
+            Shifts trade ledger navigation right (SM4): the user holds Manage Trade Ledger (146) or is a department admin, and the department's
+            Shifts.TradeLedger flag is on. Every member has their own ledger without it. Fails closed and never fails the rights call.
             </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ServiceContractsController">
@@ -7350,6 +7377,49 @@
             <summary>
             ShiftActionErrors as the snake_case codes the mobile apps translate.
             </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController">
+            <summary>
+            Shifts SM4 trade ledger for the apps (shifts plan §4.9, R06, VS37): the caller's rights, their own ledger (balances, debts both ways,
+            history), a member's ledger and the department ledger for Manage Trade Ledger (146) holders and department admins, one trade's rows,
+            forgiving, adjustments and their reversal, and the department's trade rules (read by every member, saved by department admins).
+            Every action is 404 while the department's Shifts.TradeLedger flag is off. <see cref="T:Resgrid.Model.Services.IShiftTradeLedgerService"/> decides every
+            right. The ledger is informational: FLSA 7(p)(3) does not require payback and a trade never changes timecard hours (the timecard
+            side is the v4 TimePay API's lines with Source TradeCredit / TradeWorked).
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController.#ctor(Resgrid.Model.Services.IShiftTradeLedgerService,Resgrid.Model.Services.IDepartmentsService)">
+            <summary>Shifts trade ledger for the apps.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController.GetTradeLedgerAccess">
+            <summary>What the caller may do with the trade ledger.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController.GetMyTradeLedger">
+            <summary>The caller's own ledger: totals, balances with each member, debts both ways and the history.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController.GetMemberTradeLedger(System.String)">
+            <summary>A member's ledger (ledger managers with the member in scope; 404 otherwise).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController.GetDepartmentTradeLedger">
+            <summary>Every member's totals and the open debts in the caller's scope (ledger managers; 404 otherwise).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController.GetTradeLedgerEntries(System.Int32)">
+            <summary>The ledger rows of one trade (either party or a ledger manager in scope; empty otherwise).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController.GetTradeRules">
+            <summary>The department's trade rules (every member sees them; defaults when none were saved).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController.SaveTradeRules(Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeRulesData,System.Threading.CancellationToken)">
+            <summary>Saves the department's trade rules (department admins; audited). Validation errors come back with Success false.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController.ForgiveTradeHours(Resgrid.Web.Services.Models.v4.ShiftTradeLedger.ForgiveTradeHoursInput,System.Threading.CancellationToken)">
+            <summary>Forgives hours still owed on one debt (the member owed, or a ledger manager on their behalf, audited).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController.AdjustTradeLedger(Resgrid.Web.Services.Models.v4.ShiftTradeLedger.AdjustTradeLedgerInput,System.Threading.CancellationToken)">
+            <summary>Records hours owed directly, with a reason code (ledger managers; audited).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController.ReverseTradeAdjustment(Resgrid.Web.Services.Models.v4.ShiftTradeLedger.ReverseTradeAdjustmentInput,System.Threading.CancellationToken)">
+            <summary>Reverses an adjustment recorded in error (ledger managers; audited). Worked rows follow their trade.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.SignaturesController">
             <summary>
@@ -7815,6 +7885,216 @@
             rapidly dispatch pre-configured calls from mobile apps.
             </summary>
             <returns>Array of CallQuickTemplateResultData for each active call quick template</returns>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.TimeOffController">
+            <summary>
+            Shifts SM4 time off for the apps: the department's time-off types, the member's own requests, the request wizard (preview, submit,
+            attach a document), withdraw / cancel / end early, one request with its history, the approver queue and decisions, and who is off.
+            Every action is 404 while the department's Shifts.TimeOff flag is off. The service decides every right; a request's type, reason,
+            notes and documents reach only the member, their approvers and Approve Time Off holders (D14), and no list carries the reason.
+            Department-local dates are yyyy-MM-dd and local times HH:mm.
+            </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.TimeOffController.MyTimeOffDefaultDaysBack">
+            <summary>GetMyTimeOff's default window: 90 days back, a year ahead.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.TimeOffController.MyTimeOffMaxRangeDays">
+            <summary>The widest GetMyTimeOff window.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.TimeOffController.EmployeesOffDefaultDays">
+            <summary>GetEmployeesOff's default window when no end is given: two weeks from the start.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.TimeOffController.AttachRequestSizeLimit">
+            <summary>Room for the multipart framing around the largest document.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.#ctor(Resgrid.Model.Services.ITimeOffService,Resgrid.Model.Services.IDepartmentsService,Resgrid.Model.Services.IDepartmentGroupsService,Resgrid.Model.Services.IUserProfileService)">
+            <summary>Shifts time off for the apps.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.GetTimeOffTypes">
+            <summary>The department's active time-off types, in their display order.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.GetMyTimeOff(System.String,System.String)">
+            <summary>
+            The caller's own requests overlapping the department-local dates <paramref name="from"/>..<paramref name="to"/> (yyyy-MM-dd,
+            inclusive; default 90 days back to a year ahead), newest first.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.PreviewTimeOff(Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestInput)">
+            <summary>
+            What the request would do, without saving it: the refusal (0 None when it can be sent), hours and rostered shift days it takes,
+            full dates and places left under the limits, whether it is approved at once or routed to the approval chain, and whether a document
+            is needed. <c>ForUserId</c> previews time off a supervisor records for another member.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.SubmitTimeOff(Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestInput,System.Threading.CancellationToken)">
+            <summary>
+            Sends the request. It is approved at once when the type needs no approval or it is within the policy's auto-approve hours,
+            unless the type requires documentation: then a member's own request waits for the approvers (State 1 Pending) so the document
+            can be checked, whatever the approval settings. Otherwise it waits for the approvers. A supervisor recording time off for
+            another member (<c>ForUserId</c>) records and approves it. Read the outcome from the returned <c>State</c> (or the preview's
+            <c>AutoApproves</c>), not from the type's <c>RequiresApproval</c>. Refused requests come back with Success false and the refusal
+            (SlotsFull lists the full dates).
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.AttachTimeOffFile(System.Int32,Microsoft.AspNetCore.Http.IFormFile,System.Threading.CancellationToken)">
+            <summary>
+            Attaches a document (a doctor's note, orders) to a pending or approved request: multipart form with <c>TimeOffRequestId</c> and
+            <c>file</c> (at most 5 MB). The member or one of their approvers.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.CancelTimeOff(Resgrid.Web.Services.Models.v4.TimeOff.CancelTimeOffInput,System.Threading.CancellationToken)">
+            <summary>
+            Withdraws a pending request or cancels approved time off: the member (approved time off only within the policy's cancel window),
+            or an approver before it starts. <c>Note</c> is private.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.EndTimeOffEarly(Resgrid.Web.Services.Models.v4.TimeOff.EndTimeOffEarlyInput,System.Threading.CancellationToken)">
+            <summary>Ends running approved time off now (the member came back): the leave record, limits and roster follow.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.GetTimeOffRequest(System.Int32)">
+            <summary>
+            One request as the caller may see it, with its history, documents and what the caller may do. The type, reason, notes and documents
+            are filled only when <c>SeesDetails</c>; 404 when the caller may not see the request at all.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.GetTimeOffFile(System.Int32)">
+            <summary>Downloads a request's document, for a caller who sees the request's details; 404 otherwise.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.GetTimeOffApprovalQueue">
+            <summary>Pending requests the caller may decide (as an approver of the member's policy or a backup approver), oldest first.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.DecideTimeOff(Resgrid.Web.Services.Models.v4.TimeOff.DecideTimeOffInput,System.Threading.CancellationToken)">
+            <summary>
+            Approves or denies a pending request (an approver of the member's policy, or an Approve Time Off holder outside the chain, which
+            is audited). <c>Note</c> is private.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.GetEmployeesOff(System.String,System.String)">
+            <summary>
+            Who is off between the department-local dates <paramref name="from"/> and <paramref name="to"/> (yyyy-MM-dd, inclusive, at most
+            93 days; default today and the 13 days after <paramref name="from"/>): approved time off for everyone, pending requests and the
+            type only where the caller sees the request's details.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.CheckRecordForAsync(System.String)">
+            <summary>
+            A supervisor may record time off for another member (a sick call) when they are an approver of that member or hold Approve Time
+            Off; the caller's own request needs no check here.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.ToSubmitInput(Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestInput)">
+            <summary>The service input for a preview or submission, or the 400 message for unreadable dates and times.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.FillRow(Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData,Resgrid.Model.TimeOffRequest,Resgrid.Model.Department,Resgrid.Model.TimeOffType,System.Boolean)">
+            <summary>The request fields every row carries. The type is left out unless <paramref name="seesType"/> (D14).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.SetMemberFlags(Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData,Resgrid.Model.TimeOffRequest,Resgrid.Model.TimeOffPolicy,System.DateTime)">
+            <summary>What the member may do to their own request (the same rules the service applies to the member).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.TryParseLocalDate(System.String,System.DateTime@)">
+            <summary>
+            A yyyy-MM-dd department-local date within <see cref="F:Resgrid.Model.TimeOffRules.EarliestLocalDate"/>..<see cref="F:Resgrid.Model.TimeOffRules.LatestLocalDate"/>:
+            the end-exclusive next day, the default windows and the shift to UTC are then always representable (9999-12-31 would overflow).
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimeOffController.TryParseLocalTime(System.String,System.TimeSpan@)">
+            <summary>HH:mm (or H:mm); 24:00 is the end of the day.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.TimePayController">
+            <summary>
+            Workforce Pro SM7 time and pay for integrations and mobile clients (shifts-scheduling-modernization-plan.md §4.7-§4.17): the module
+            access, the member's own timecard and any card in the caller's scope, the period board, sign-off and approval, manual lines, the time
+            clock and corrections, leave balances, payroll export batches and their files, the labor cost report and the pay setup. The service
+            enforces the same gate as the web: 404 PayUnavailable while Workforce.Pro or Workforce.Timecards is off, 402 WorkforceProRequired for
+            writes after a lapse, 403 SeatRequired / PermissionRequired. Notes and pay amounts are protected (revealed only with the protected-data
+            grant header; money only for the member themself and pay setup managers). Errors are ProblemDetails with the service's code in
+            <c>code</c>. "Resgrid calculates; your department confirms": every figure is a calculation for the department to review.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.RequiredDate(System.Nullable{System.DateTime})">
+            <summary>An omitted period date would bind as DateTime.MinValue and reach the period calculator; it is refused instead.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.PunchSource(System.Boolean,System.Nullable{System.Int32})">
+            <summary>Where a punch came from: a correction is always the supervisor's; the member's own punch is Mobile when the Resgrid apps say so,
+            otherwise Api (an integration cannot claim Web, Kiosk or Supervisor).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.Failure(System.Int32,System.String,System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>The service's status and code (and validation codes) as ProblemDetails.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.GetAccess">
+            <summary>What the member may see and do: offered, writable or read-only, seat, the three pay permissions and the child flags.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.GetSetup">
+            <summary>The pay setup (pay codes, calendars, rule sets, banks, accrual rules, export profiles, presets).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.GetMyTimecard(System.Nullable{System.DateTime})">
+            <summary>The member's own timecard for the period containing <paramref name="date"/> (department local; today when empty).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.GetTimecard(System.String)">
+            <summary>A timecard in the caller's scope: totals, lines, pay lines, findings, history and the caller's action flags.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.GetBoard(System.String,System.Nullable{System.DateTime})">
+            <summary>The period board: every seated member in the caller's scope with hours, findings and state.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.GenerateTimecards(Resgrid.Web.Services.Models.v4.TimePay.TimecardPeriodApiInput)">
+            <summary>Builds or rebuilds every seated member's card for the period (approvers, pay setup managers, payroll exporters).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.RefreshTimecard(System.String)">
+            <summary>Rebuilds an open card from the roster, approved time off and punches.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.SaveEntry(Resgrid.Web.Services.Models.v4.TimePay.TimeEntryApiInput)">
+            <summary>Adds or changes a manual line (callback, holdover, stipend, training, call response, adjustment).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.ExcludeEntry(Resgrid.Web.Services.Models.v4.TimePay.TimeEntryExcludeApiInput)">
+            <summary>Takes a line off an open card (kept for the record, not paid; a reason is required) or puts it back.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.SetCompElection(Resgrid.Web.Services.Models.v4.TimePay.CompElectionApiInput)">
+            <summary>The overtime hours the member takes as comp time (409 CompTimeUnavailable when the card's rule set has no comp time).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.OverrideFinding(Resgrid.Web.Services.Models.v4.TimePay.FindingOverrideApiInput)">
+            <summary>A supervisor overrides a compliance finding with a reason, so a card it blocked can be approved.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.SubmitTimecard(Resgrid.Web.Services.Models.v4.TimePay.TimecardCommandApiInput)">
+            <summary>The member signs their own card (Open to Submitted).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.ApproveTimecard(Resgrid.Web.Services.Models.v4.TimePay.TimecardCommandApiInput)">
+            <summary>A supervisor approves a card (never their own unless a department administrator).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.ReturnTimecard(Resgrid.Web.Services.Models.v4.TimePay.TimecardCommandApiInput)">
+            <summary>A supervisor returns a card to the member with a reason.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.LockPeriod(Resgrid.Web.Services.Models.v4.TimePay.TimecardPeriodApiInput)">
+            <summary>Locks the approved cards of a period (posts their leave and comp time and publishes their hours to Business Ops costing).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.ReopenTimecard(Resgrid.Web.Services.Models.v4.TimePay.TimecardCommandApiInput)">
+            <summary>Reopens a locked card that was not exported, with a reason.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.GetPunchStatus">
+            <summary>The member's clock state and today's punches.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.Punch(Resgrid.Web.Services.Models.v4.TimePay.PunchApiInput)">
+            <summary>Clocks the member in or out, or (with UserId) records a supervisor's correction.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.GetPunches(System.DateTime,System.DateTime,System.String)">
+            <summary>A member's punches between two department-local dates (the caller's own, or a member in their scope; at most 62 days).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.GetBalances(System.String,System.String)">
+            <summary>A member's leave and comp-time balances, and one bank's ledger when <paramref name="bankId"/> is given.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.GetExportBatches(System.String)">
+            <summary>The payroll export batches (newest first), optionally for one calendar.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.PreviewExport(System.String,System.String,System.DateTime)">
+            <summary>Previews a period's export in a profile's layout (counts, warnings and a sample).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.CreateExportBatch(Resgrid.Web.Services.Models.v4.TimePay.ExportBatchApiInput)">
+            <summary>Writes an immutable export batch of the period's locked cards (marks them exported; a re-export supersedes the last batch).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.DownloadExportBatch(System.String)">
+            <summary>A batch's file, checked against its stored checksum (every download is audited).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.GetLaborCost(System.DateTime,System.DateTime,System.String)">
+            <summary>Labor cost and overtime from the timecards of a range (at most 400 days), by member, group, paycode or costcenter.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.TimeReportsController">
             <summary>
@@ -17211,6 +17491,9 @@
         <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDutyData.Source">
             <summary>1 Assigned, 2 Signup.</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDutyData.OnLeave">
+            <summary>On approved time off or an off-duty leave of absence: listed as "Off", not on duty (not counted, no breaks).</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakData.BreakType">
             <summary>DispatcherBreakTypes.</summary>
         </member>
@@ -22687,6 +22970,20 @@
             (the board, assigning to others, verifying). Navigation only; the server checks every action.
             </summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData.CanApproveTimeOff">
+            <summary>
+            The user may decide time off (Shifts SM4): they hold Approve Time Off, are a department admin, or approve under a time-off policy
+            (group admins where the policy allows, or a policy's approver role), and the department's time-off flag is on. Navigation only
+            (the approval queue); the server checks every decision. False when it could not be read.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData.CanManageTradeLedger">
+            <summary>
+            The user may see every member's shift trade balances, record adjustments and forgive on a member's behalf (Shifts SM4): they hold
+            Manage Trade Ledger or are a department admin, and the department's Shifts.TradeLedger flag is on. Navigation only (the Department
+            ledger); the server checks every call. False when it could not be read.
+            </summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData.Groups">
             <summary>
             Groups in the department the user is a member of
@@ -23061,6 +23358,9 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftDayRosterResultData.ApprovalPending">
             <summary>Waiting for supervisor approval; not on duty yet</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftDayRosterResultData.OnLeave">
+            <summary>On approved time off or other leave for the day: shown as "Off" (never the type), not on duty</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftDayRosterResultData.UnitId">
             <summary>Static shift (workshift) days: the unit the person crews</summary>
         </member>
@@ -23272,6 +23572,127 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Shifts.SignupShiftDayResult.ErrorCode">
             <summary>Why the signup failed (snake_case code), empty on success</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.GetTradeLedgerAccessResult">
+            <summary>What the caller may do with the trade ledger (the apps show the Department ledger and rules screens from this).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerAccessResultData.Enabled">
+            <summary>The department's Shifts.TradeLedger flag is on (always true here: the API is 404 while it is off).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerAccessResultData.CanManage">
+            <summary>Manage Trade Ledger (146) or a department admin: every member's balances, adjustments, forgiving on a member's behalf.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerAccessResultData.LockedToGroup">
+            <summary>The holder's permission is locked to their group (debts where either member is in the holder's group).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerAccessResultData.CanEditRules">
+            <summary>Department admins edit the trade rules.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerEntryResultData">
+            <summary>One ledger row.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerEntryResultData.Kind">
+            <summary>ShiftTradeLedgerEntryKinds: 1 Worked, 2 Reversed, 3 Forgiven, 4 Adjusted, 5 OverdueNotified.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerEntryResultData.ShiftSignupTradeId">
+            <summary>The trade (Worked rows and the rows acting on them); null for adjustments.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerEntryResultData.Leg">
+            <summary>ShiftTradeLedgerLegs: 0 None, 1 Source (the taker worked the requester's day), 2 SwapBack.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerEntryResultData.WorkDate">
+            <summary>Department-local date of the shift worked (or the adjustment's date), yyyy-MM-dd.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerEntryResultData.RelatedEntryId">
+            <summary>Reversed, Forgiven and OverdueNotified: the Worked or Adjusted row they act on.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerEntryResultData.DueOn">
+            <summary>Department-local due date, yyyy-MM-dd; null without a repayment window.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerEntryResultData.ReasonCode">
+            <summary>Adjusted: ShiftTradeAdjustmentReasons (1 Correction, 2 Duplicate, 3 PaidOut, 4 Agreement, 5 CarriedOver, 6 Other).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerDebtResultData">
+            <summary>A debt (a Worked or Adjusted row) and where it stands.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerDebtResultData.RepaidHours">
+            <summary>Hours the other member later worked in return (oldest debt first).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerDebtResultData.State">
+            <summary>ShiftTradeDebtStates: 0 Owed, 1 Overdue, 2 PartlyRepaid, 3 Repaid, 4 Forgiven.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerDebtResultData.CanForgive">
+            <summary>The caller may forgive what is still owed (the member owed, or a ledger manager with the pair in scope).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerBalanceResultData">
+            <summary>A member's balance with one other member, from the member's side.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerBalanceResultData.Owes">
+            <summary>Hours the member owes the other member.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerBalanceResultData.IsOwed">
+            <summary>Hours the other member owes the member.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerBalanceResultData.Net">
+            <summary>IsOwed less Owes.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerBalanceResultData.TradedHours">
+            <summary>Every hour worked between the two, paid back or not.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeRulesData">
+            <summary>The department's trade rules (null fields: no limit).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeRulesData.ApprovalMode">
+            <summary>ShiftTradeApprovalModes: 0 ShiftSetting (each shift's Require Approval decides), 1 Always.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.GetMemberTradeLedgerResult">
+            <summary>A member's ledger (GetMyTradeLedger, GetMemberTradeLedger).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.MemberTradeLedgerResultData.Debts">
+            <summary>Debts both ways, newest first.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.MemberTradeLedgerResultData.History">
+            <summary>Every row naming the member, newest first (overdue notice markers left out).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.GetDepartmentTradeLedgerResult">
+            <summary>The department ledger (ledger managers).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.DepartmentTradeLedgerResultData.OpenDebts">
+            <summary>Debts with hours still owed.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.GetTradeLedgerEntriesResult">
+            <summary>The ledger rows of one trade.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.ForgiveTradeHoursInput">
+            <summary>Forgive hours still owed on one debt (all of them when Hours is null).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.AdjustTradeLedgerInput">
+            <summary>Record hours owed directly (ledger managers).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.AdjustTradeLedgerInput.Reason">
+            <summary>ShiftTradeAdjustmentReasons.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.AdjustTradeLedgerInput.WorkDate">
+            <summary>Department-local date, yyyy-MM-dd; empty is today.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.ReverseTradeAdjustmentInput">
+            <summary>Reverse an adjustment recorded in error (ledger managers).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerActionResult">
+            <summary>The outcome of a ledger write. Error is one of the documented codes when Success is false.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerActionResultData.Error">
+            <summary>
+            trade_ledger_disabled, not_found, not_allowed, hours_invalid, reason_invalid, members_invalid, nothing_owed, date_invalid, or a rules
+            validation code (approval_mode_invalid, approval_hours_invalid, max_open_invalid, max_hours_invalid, lead_time_invalid,
+            repayment_days_invalid).
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerActionResultData.Entry">
+            <summary>The row written (forgive, adjust, reverse); null for rule saves and failures.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.TradeLedgerActionResultData.Rules">
+            <summary>The saved rules (SaveTradeRules).</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Sso.SsoBeginInput">
             <summary>
@@ -24201,6 +24622,250 @@
             <summary>
             When the template was created (UTC)
             </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestInput">
+            <summary>A time-off request as asked (PreviewTimeOff and SubmitTimeOff).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestInput.StartDate">
+            <summary>First department-local date, yyyy-MM-dd.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestInput.EndDate">
+            <summary>Last department-local date (inclusive), yyyy-MM-dd; empty is <see cref="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestInput.StartDate"/>. Ignored for partial requests.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestInput.IsPartial">
+            <summary>Hours within <see cref="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestInput.StartDate"/> rather than whole days.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestInput.FromTime">
+            <summary>Partial: local time the time off starts, HH:mm.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestInput.ToTime">
+            <summary>Partial: local time it ends, HH:mm (24:00 for the end of the day).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestInput.Reason">
+            <summary>Private (D14); required by some types.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestInput.ForUserId">
+            <summary>A supervisor recording time off for another member (a sick call); empty for the caller's own request.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimeOff.CancelTimeOffInput">
+            <summary>Withdraw a pending request or cancel approved time off.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimeOff.EndTimeOffEarlyInput">
+            <summary>End running approved time off now (the member came back).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimeOff.DecideTimeOffInput">
+            <summary>Approve or deny a pending request.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffTypeResultData">
+            <summary>An active time-off type the member can request.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffTypeResultData.Color">
+            <summary>#rrggbb, or null for the default.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffTypeResultData.Category">
+            <summary>TimeOffCategories: 0 Other, 1 Vacation, 2 Sick, 3 Holiday, 4 Comp, 5 FamilyMedical, 6 InjuryOnDuty, 7 Bereavement, 8 Military,
+            9 Union, 10 Training, 11 ReliefKelly, 12 Personal.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffTypeResultData.RequiresDocumentation">
+            <summary>A document must be attached (AttachTimeOffFile) before the request can be approved.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffTypeResultData.MinNoticeHours">
+            <summary>Hours between submission and the start; 0 for none.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffTypeResultData.RequiresApproval">
+            <summary>
+            False: approved on submission, except that a member's own request for a type that requires documentation
+            (<see cref="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffTypeResultData.RequiresDocumentation"/>) still waits for the approvers so the document can be checked. The preview's
+            <c>AutoApproves</c> and the submitted request's <c>State</c> give the outcome.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData">
+            <summary>One time-off request.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.TimeOffTypeId">
+            <summary>Null when the caller may not see the type (D14).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.TypeName">
+            <summary>Null when the caller may not see the type (D14).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.TypeColor">
+            <summary>Null when the caller may not see the type, or the type uses the default colour.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.EndsOnUtc">
+            <summary>Exclusive: the start of the local day after the last day, or the end of the partial hours.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.FirstLocalDate">
+            <summary>yyyy-MM-dd (department-local).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.LastLocalDate">
+            <summary>yyyy-MM-dd (department-local, inclusive).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.Hours">
+            <summary>Hours taken out of the member's rostered shifts (the window's own length when rostered on none).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.ShiftDays">
+            <summary>Rostered shift days the time off covers.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.State">
+            <summary>TimeOffRequestStates: 0 Draft, 1 Pending, 2 Approved, 3 Denied, 4 Cancelled, 5 Withdrawn.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.HasDocument">
+            <summary>A document is attached (false when the caller may not see the request's details).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.CanCancel">
+            <summary>The caller may cancel this approved time off (CancelTimeOff).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.CanWithdraw">
+            <summary>The caller may withdraw this pending request (CancelTimeOff).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.CanEndEarly">
+            <summary>The time off is running and the caller may end it now (EndTimeOffEarly).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffApprovalQueueResultData">
+            <summary>A pending request the caller may decide.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestDetailResultData">
+            <summary>One request as the caller may see it, with what the caller may do to it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestDetailResultData.SeesDetails">
+            <summary>The caller sees the type, reason, notes and files (the member, their approvers, Approve Time Off holders).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestDetailResultData.Reason">
+            <summary>Null unless <see cref="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestDetailResultData.SeesDetails"/>; the redaction text when Advanced Data Protection withheld it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestDetailResultData.DecidesOutsideChain">
+            <summary>Deciding would be outside the approver chain (audited).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestDetailResultData.ApprovalRequestId">
+            <summary>The approvals engine request, when the department's approval chain routes it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestDetailResultData.Files">
+            <summary>Empty unless <see cref="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestDetailResultData.SeesDetails"/>. Download with GetTimeOffFile.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffHistoryResultData">
+            <summary>One step in a request's history.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffHistoryResultData.Outcome">
+            <summary>TimeOffDecisionOutcomes: 0 Submitted, 1 Approved, 2 Denied, 3 Withdrawn, 4 Cancelled, 5 AutoApproved, 6 Escalated,
+            7 SentToChain, 8 RecordedBySupervisor, 9 Edited (ended early).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffHistoryResultData.Note">
+            <summary>Null unless the caller sees the request's details.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffHistoryResultData.OutsideChain">
+            <summary>Decided by an Approve Time Off holder outside the approver chain.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffFileResultData">
+            <summary>A document attached to a request (no content; download with GetTimeOffFile).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPreviewResultData">
+            <summary>What a request would do, before it is sent (the review step).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPreviewResultData.Refusal">
+            <summary>TimeOffRefusals (0 None: it can be sent). See <see cref="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPreviewResultData.RefusalName"/>.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPreviewResultData.RefusalName">
+            <summary>None, InvalidRequest, TypeNotFound, NotAMember, NotEnoughNotice, Blackout, TooFarAhead, SlotsFull, Overlaps, ReasonRequired,
+            NotAllowed, NotPending, SelfApproval, TooLate, TooLong, PartialNotAllowed or DocumentRequired.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPreviewResultData.StartsOnUtc">
+            <summary>The request's first moment (UTC), when the dates were valid.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPreviewResultData.EndsOnUtc">
+            <summary>The request's end (UTC, exclusive), when the dates were valid.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPreviewResultData.AutoApproves">
+            <summary>Approved on submission (never for a member's own request whose type requires documentation).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPreviewResultData.UsesApprovalChain">
+            <summary>Routed to the department's approval chain.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPreviewResultData.FullDates">
+            <summary>Local dates (yyyy-MM-dd) whose limit is already full; submission is refused when any.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPreviewResultData.PlacesLeft">
+            <summary>Local dates with places left under a limit.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPreviewResultData.RosteredDays">
+            <summary>Shift days the member is rostered on in the window.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPreviewResultData.DocumentRequired">
+            <summary>The type needs a document attached before approval.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPlacesLeftResultData.Date">
+            <summary>yyyy-MM-dd (department-local).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRosteredDayResultData.LocalStart">
+            <summary>Department-local start, yyyy-MM-ddTHH:mm:ss (no offset).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRosteredDayResultData.LocalEnd">
+            <summary>Department-local end, yyyy-MM-ddTHH:mm:ss (no offset).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffActionResult">
+            <summary>The result of SubmitTimeOff, AttachTimeOffFile, CancelTimeOff, EndTimeOffEarly and DecideTimeOff.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffActionResultData.Refusal">
+            <summary>TimeOffRefusals (0 None). See <see cref="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffPreviewResultData.RefusalName"/> for the names.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffActionResultData.TimeOffRequestId">
+            <summary>The request acted on; null when refused before one existed.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffActionResultData.State">
+            <summary>The request's state afterwards (TimeOffRequestStates); null when no request came back.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffActionResultData.FullDates">
+            <summary>SlotsFull: the local dates (yyyy-MM-dd) that were full.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffEmployeeOffResultData">
+            <summary>A member off in the range: approved time off for everyone; pending and the type only where the caller sees details.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffEmployeeOffResultData.FirstLocalDate">
+            <summary>yyyy-MM-dd (department-local).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffEmployeeOffResultData.LastLocalDate">
+            <summary>yyyy-MM-dd (department-local, inclusive).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffEmployeeOffResultData.State">
+            <summary>1 Pending (shown to approvers only) or 2 Approved.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffEmployeeOffResultData.TypeName">
+            <summary>Null unless the caller sees the request's details (D14).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffEmployeeOffResultData.TypeColor">
+            <summary>Null unless the caller sees the request's details (D14).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimePay.TimePayApiResult`1">
+            <summary>The Workforce Pro time and pay v4 envelope: the standard response fields plus the payload and the contract version clients check.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimePay.TimecardCommandApiInput">
+            <summary>A sign-off command on one timecard: the card, the Revision the caller read (WorkforceTimecard.Revision; required for Submit,
+            Approve and Return) and the reason (Return, Reopen).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimePay.TimeEntryApiInput">
+            <summary>Adds (Entry.Id empty) or changes a manual line on a timecard. Times are department local.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimePay.TimeEntryExcludeApiInput">
+            <summary>Takes one line off a timecard (kept for the record, not paid) or puts it back; leaving a line out needs a reason.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimePay.CompElectionApiInput">
+            <summary>The overtime hours the member takes as comp time on a card (0 takes none), where the card's rule set offers comp time.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimePay.FindingOverrideApiInput">
+            <summary>A supervisor's override of one compliance finding (PayFinding.Key) on a card, with the reason (required).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimePay.PunchApiInput">
+            <summary>The member's own punch (UserId empty), or a supervisor's correction (UserId, PunchedOnLocal, ReplacesPunchId or Void, Reason).
+            A correction needs PunchedOnLocal unless it only voids a punch.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimePay.PunchApiInput.Source">
+            <summary>The member's own punch only: <c>TimePunchSources.Mobile</c> (1) from the Resgrid apps; anything else, or none, records an Api
+            punch. A supervisor's correction is always a Supervisor punch.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimePay.TimecardPeriodApiInput">
+            <summary>Builds or locks the cards of the pay period containing PeriodDate (department local; required) on a calendar (empty: the default).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.TimePay.ExportBatchApiInput">
+            <summary>Writes a payroll export batch of the locked cards of the pay period containing PeriodDate (department local; required) with an export profile.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Trainings.TrainingEvidenceFileData">
             <summary>One evidence file of a submission (no bytes: GetEvidenceFile returns them).</summary>

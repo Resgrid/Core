@@ -13,6 +13,7 @@
 	{
 		BannerTitle = localizer["ProtectedRecordBanner"],
 		GrantExpiresOnUtc = Model.ProtectedGrantExpiresOnUtc,
+		ServerRevealed = holdsGrant,
 		BindForms = new List<string> { "#record-edit-form" }
 	};
 	// Written unencoded into a JSON script block below: escape the HTML-sensitive characters so authored schema text
@@ -156,6 +157,18 @@
 		{
 			<script type="text/javascript">
 				window.resgridAdpPageRevealed = function () { resgridAdpReveal.submitWithGrant(document.getElementById('adp-reveal-form')); };
+			</script>
+		}
+		@if (holdsGrant)
+		{
+			@* Same as the locked-type editor: the sealed values were rendered in plain text, so at expiry (or conceal) the form is detached
+			   (not emptied: a pending autosave never posts a blank draft) and the page is replaced by the withheld GET. *@
+			<script type="text/javascript">
+				window.resgridAdpPageConcealed = function () {
+					var form = document.getElementById('record-edit-form');
+					if (form) form.remove();
+					window.location.replace(@Html.ScriptJson(Model.IsNew ? Url.Action("New", "Records", new { area = "User", definitionKey = Model.DefinitionKey, callId = Model.CallId }) : Url.Action("Edit", "Records", new { area = "User", id = Model.RecordId })));
+				};
 			</script>
 		}
 		<partial name="_AdpRevealScripts" model="adpReveal" />

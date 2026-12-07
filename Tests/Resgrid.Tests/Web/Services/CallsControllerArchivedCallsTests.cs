@@ -53,6 +53,8 @@ namespace Resgrid.Tests.Web.Services
 		private Mock<IUserDefinedFieldsService> _customFields;
 		private Mock<IProtectedWriteService> _protectedWriteService;
 		private Mock<IDepartmentSettingsService> _departmentSettings;
+		private Mock<IProtocolsService> _protocols;
+		private Mock<IContactsService> _contacts;
 		private MockInboundEmailReceiptsRepository _receipts;
 		private List<Call> _saved;
 		private Activity _activity;
@@ -110,6 +112,8 @@ namespace Resgrid.Tests.Web.Services
 			_recommendations = new Mock<IDispatchRecommendationService>();
 			_customFields = new Mock<IUserDefinedFieldsService>();
 			_departmentSettings = new Mock<IDepartmentSettingsService>();
+			_protocols = new Mock<IProtocolsService>();
+			_contacts = new Mock<IContactsService>();
 
 			// Unprotected department: every write goes through unchanged.
 			_protectedWriteService = new Mock<IProtectedWriteService>();
@@ -145,10 +149,10 @@ namespace Resgrid.Tests.Web.Services
 
 			return new CallsController(_callsService.Object, _departmentsService.Object, Mock.Of<IUserProfileService>(), Mock.Of<IGeoLocationProvider>(),
 				_authorizationService.Object, _queueService.Object, Mock.Of<IUsersService>(), _unitsService.Object, Mock.Of<IActionLogsService>(),
-				_groupsService.Object, _rolesService.Object, Mock.Of<IProtocolsService>(), _events.Object, Mock.Of<ICustomStateService>(),
+				_groupsService.Object, _rolesService.Object, _protocols.Object, _events.Object, Mock.Of<ICustomStateService>(),
 				_departmentSettings.Object, Mock.Of<IShiftsService>(), Mock.Of<IMappingService>(), _customFields.Object,
 				Mock.Of<ICommunicationService>(), _weather.Object, _dispatchStatuses.Object, _recommendations.Object, Mock.Of<IFeatureToggleService>(),
-				Mock.Of<IDepartmentDataProtectionService>(), Mock.Of<IProtectedReadService>(), _protectedWriteService.Object, Mock.Of<IContactsService>(),
+				Mock.Of<IDepartmentDataProtectionService>(), Mock.Of<IProtectedReadService>(), _protectedWriteService.Object, _contacts.Object,
 				Mock.Of<IDispatchScopeService>(), Mock.Of<ICallLocationHistoryService>(), Mock.Of<IPendingCallsService>(), Mock.Of<ICallClosureService>(),
 				new InboundEmailReceiptsService(_receipts, TimeProvider.System), Mock.Of<ICallResourceReleaseService>(), Mock.Of<ICallBroadcastOutboxService>(),
 				Mock.Of<ICallRoutesService>(), Mock.Of<IRouteService>())
@@ -596,9 +600,62 @@ namespace Resgrid.Tests.Web.Services
 			stored.GroupDispatches.Select(x => x.DepartmentGroupId).Should().Equal(5);
 			stored.RoleDispatches.Select(x => x.RoleId).Should().Equal(7);
 			_callsService.Verify(x => x.SaveCallAsync(stored, It.IsAny<CancellationToken>()), Times.Once, "the missing row is written with the call");
+			_callsService.Verify(x => x.PopulateCallData(stored, true, false, false, true, true, true, true, false, true, It.IsAny<bool>()), Times.Once,
+				"the resume loads the protocols (for the protected re-save) and contact links (PR #598 round 4, N3/N4)");
 			_queueService.VerifyNoOtherCalls();
 			_dispatchStatuses.VerifyNoOtherCalls();
 			CallAddedEvents().Should().Be(1);
+			_receipts.Receipts.Should().ContainSingle().Which.State.Should().Be((int)InboundEmailReceiptStates.Completed);
+		}
+
+		[Test]
+		public async Task SaveArchivedCall_RetriedAfterADispatchRowFailed_AddsTheMissingProtocolsAndContactLinks()
+		{
+			_protocols.Setup(x => x.PrepareCallProtocolsAsync(It.IsAny<int>(), It.IsAny<Call>(), It.IsAny<IEnumerable<ProtocolAttachRequest>>(), It.IsAny<string>(),
+					It.IsAny<IEnumerable<CallProtocol>>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(() => new ProtocolAttachResult { Attached = new List<CallProtocol> { new CallProtocol { DispatchProtocolId = 31, Data = "31-A" } } });
+			_contacts.Setup(x => x.GetContactByIdAsync("contact-1")).ReturnsAsync(new Contact { ContactId = "contact-1", DepartmentId = DepartmentId });
+			var failDispatchRows = true;
+			Call stored = null;
+			_callsService.Setup(x => x.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((Call call, CancellationToken _) =>
+				{
+					if (call.CallId <= 0)
+					{
+						call.CallId = 900 + _saved.Count;
+						if (failDispatchRows)
+						{
+							// The call row committed; its dispatch, protocol and contact rows did not.
+							failDispatchRows = false;
+							stored = new Call
+							{
+								CallId = call.CallId, DepartmentId = call.DepartmentId, State = call.State, LoggedOn = call.LoggedOn,
+								Dispatches = new List<CallDispatch>(), GroupDispatches = new List<CallDispatchGroup>(),
+								RoleDispatches = new List<CallDispatchRole>(), UnitDispatches = new List<CallDispatchUnit>(),
+								Protocols = new List<CallProtocol>(), Contacts = new List<CallContact>()
+							};
+							_saved.Add(stored);
+							throw new TimeoutException("A dispatch row could not be written.");
+						}
+
+						_saved.Add(call);
+					}
+
+					return call;
+				});
+
+			var input = Input();
+			input.IdempotencyKey = "archive-key-protocols";
+			input.ContactId = "contact-1";
+			input.ProtocolIds = new List<int> { 31 };
+
+			await Controller().Awaiting(c => c.SaveArchivedCall(input, CancellationToken.None)).Should().ThrowAsync<TimeoutException>();
+			var retry = await Controller().SaveArchivedCall(input, CancellationToken.None);
+
+			Id(retry).Should().Be("900");
+			stored.Protocols.Should().ContainSingle().Which.DispatchProtocolId.Should().Be(31);
+			stored.Contacts.Should().ContainSingle().Which.ContactId.Should().Be("contact-1");
+			_saved.Should().ContainSingle();
 			_receipts.Receipts.Should().ContainSingle().Which.State.Should().Be((int)InboundEmailReceiptStates.Completed);
 		}
 

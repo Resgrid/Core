@@ -33,12 +33,15 @@ namespace Resgrid.Services
 		private readonly IDispatchAccessService _dispatchAccessService;
 		private readonly IEventAggregator _eventAggregator;
 		private readonly IUnitOfWork _unitOfWork;
+		private readonly IMemberLeaveService _memberLeaveService;
 
 		public ShiftDispatchersService(IShiftDispatchSettingsRepository settingsRepository, IShiftDispatchersRepository dispatchersRepository,
 			IDispatcherBreaksRepository breaksRepository, IShiftsService shiftsService, IDepartmentsService departmentsService,
-			IDispatchAccessService dispatchAccessService, IEventAggregator eventAggregator, IUnitOfWork unitOfWork = null)
+			IDispatchAccessService dispatchAccessService, IEventAggregator eventAggregator, IUnitOfWork unitOfWork = null,
+			IMemberLeaveService memberLeaveService = null)
 		{
 			_unitOfWork = unitOfWork;
+			_memberLeaveService = memberLeaveService;
 			_settingsRepository = settingsRepository;
 			_dispatchersRepository = dispatchersRepository;
 			_breaksRepository = breaksRepository;
@@ -517,7 +520,9 @@ namespace Resgrid.Services
 			var roster = (await _dispatchersRepository.GetByDepartmentIdAsync(departmentId) ?? Enumerable.Empty<ShiftDispatcher>())
 				.Where(x => enabled.Contains(x.ShiftId)).ToList();
 
-			return DispatcherDutyCalculator.Build(days, roster, department).Where(x => x.EndUtc > fromUtc && x.StartUtc < toUtc).ToList();
+			var windows = DispatcherDutyCalculator.Build(days, roster, department).Where(x => x.EndUtc > fromUtc && x.StartUtc < toUtc).ToList();
+			await MarkOnLeaveAsync(departmentId, windows);
+			return windows;
 		}
 
 		public async Task<List<DispatcherDutyWindow>> GetDayRosterAsync(int departmentId, int shiftDayId)
@@ -532,7 +537,32 @@ namespace Resgrid.Services
 			if (roster.Any(x => x.DepartmentId != departmentId))
 				return new List<DispatcherDutyWindow>();
 
-			return DispatcherDutyCalculator.Build(new[] { day }, roster, department);
+			var windows = DispatcherDutyCalculator.Build(new[] { day }, roster, department);
+			await MarkOnLeaveAsync(departmentId, windows);
+			return windows;
+		}
+
+		/// <summary>
+		/// Dispatchers on off-duty leave (approved time off or a manual leave of absence, D45) stay listed as "Off" but are not on duty, so the
+		/// desk, coverage, breaks and reminders leave them out. A failed read leaves the windows as they are (logged).
+		/// </summary>
+		private async Task MarkOnLeaveAsync(int departmentId, List<DispatcherDutyWindow> windows)
+		{
+			if (_memberLeaveService == null || windows == null || windows.Count == 0)
+				return;
+
+			try
+			{
+				var now = UtcNow();
+				var fromUtc = windows.Min(x => x.StartUtc);
+				var toUtc = windows.Max(x => x.EndUtc);
+				var leave = await _memberLeaveService.GetOffDutyOverlappingAsync(departmentId, fromUtc, toUtc) ?? new List<MemberLeavePeriod>();
+				DispatcherDutyCalculator.MarkOnLeave(windows, leave, now);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Dispatcher desk: the leave record could not be read; dispatchers on leave are shown on duty.");
+			}
 		}
 
 		public async Task<List<DispatcherDutyWindow>> GetOnDutyAsync(int departmentId, DateTime utcNow)

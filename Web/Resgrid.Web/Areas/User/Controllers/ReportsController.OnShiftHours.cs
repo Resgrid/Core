@@ -112,7 +112,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				_onShiftHoursLocalizer["IdHeader"].Value, _onShiftHoursLocalizer["NameHeader"].Value, _onShiftHoursLocalizer["GroupHeader"].Value,
 				_onShiftHoursLocalizer["ShiftHeader"].Value, _onShiftHoursLocalizer["TypeHeader"].Value, _onShiftHoursLocalizer["AssignmentHeader"].Value,
 				_onShiftHoursLocalizer["StartHeader"].Value, _onShiftHoursLocalizer["EndHeader"].Value, _onShiftHoursLocalizer["HoursHeader"].Value,
-				_onShiftHoursLocalizer["StaffingHeader"].Value
+				_onShiftHoursLocalizer["StaffingHeader"].Value, _onShiftHoursLocalizer["WorkedForHeader"].Value
 			}.Select(CsvCell)));
 
 			foreach (var person in model.People)
@@ -122,7 +122,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					csv.AppendLine(String.Join(",", new[]
 					{
 						person.ID, person.Name, person.Group, entry.ShiftName, entry.TypeName, entry.Assignment, Time(entry.Start), Time(entry.End), Hours(entry.Hours),
-						SourceText(entry.Source)
+						SourceText(entry.Source), entry.TradedFromName ?? ""
 					}.Select(CsvCell)));
 				}
 			}
@@ -256,6 +256,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 						Hours = x.Hours,
 						IsPartial = x.IsPartial,
 						Source = x.Source,
+						TradedFromName = x.IsTrade ? NameFor(x.TradedFromUserId) : null,
 						Assignment = x.UnitId.HasValue
 							? (unitNames.TryGetValue(x.UnitId.Value, out var unitName) ? unitName : "")
 							: (x.DepartmentGroupId.HasValue && groupNames.TryGetValue(x.DepartmentGroupId.Value, out var groupName) ? groupName : "")

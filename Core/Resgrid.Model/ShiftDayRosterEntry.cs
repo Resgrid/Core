@@ -42,9 +42,15 @@ namespace Resgrid.Model
 		/// <summary>The trade that put this person here, for <see cref="ShiftRosterSources.Trade"/>.</summary>
 		public int? ShiftSignupTradeId { get; set; }
 
+		/// <summary>
+		/// On approved time off or other off-duty leave for the day (D45): still shown on the day as "Off" (never the type, D14), but not on
+		/// duty, does not fill needs and is not dispatched.
+		/// </summary>
+		public bool OnLeave { get; set; }
+
 		public bool IsOnDuty()
 		{
-			return !ApprovalPending;
+			return !ApprovalPending && !OnLeave;
 		}
 	}
 }

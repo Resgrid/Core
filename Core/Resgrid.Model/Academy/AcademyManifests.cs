@@ -311,15 +311,85 @@ namespace Resgrid.Model.Academy
 			return root == null ? null : root + path.TrimStart('/');
 		}
 
+		/// <summary>The Academy site's published inventory, beside its home page (format 2 and later list the Release videos in <c>media</c>).</summary>
+		public const string SiteManifestFile = "site-manifest.json";
+
+		/// <summary>
+		/// The published videos of an Academy <c>site-manifest.json</c>: each <c>media</c> entry's relative path → its absolute http(s) URL
+		/// (a relative URL is taken against <paramref name="siteBase"/>). Entries without a usable path or URL are skipped; a document that
+		/// is not a site manifest gives an empty list.
+		/// </summary>
+		public static Dictionary<string, string> ParsePublishedVideos(string json, string siteBase)
+		{
+			TryParsePublishedVideos(json, siteBase, out var videos);
+			return videos;
+		}
+
+		/// <summary>
+		/// <see cref="ParsePublishedVideos"/>, telling a site manifest apart from anything else a server can answer 200 with (an error or
+		/// login page, a truncated body). False when <paramref name="json"/> is not a JSON object, carries a <c>media</c> member that is not
+		/// a list, or has neither <c>media</c> nor the manifest's own <c>format_version</c> / <c>lessons</c> members; the list is then empty
+		/// and the caller should keep what it read before. A format 1 manifest (no <c>media</c>) is a manifest with no published videos.
+		/// </summary>
+		public static bool TryParsePublishedVideos(string json, string siteBase, out Dictionary<string, string> videos)
+		{
+			videos = new Dictionary<string, string>(StringComparer.Ordinal);
+			if (string.IsNullOrWhiteSpace(json))
+				return false;
+			Newtonsoft.Json.Linq.JObject document;
+			try
+			{
+				document = Newtonsoft.Json.Linq.JObject.Parse(json);
+			}
+			catch (JsonException)
+			{
+				return false;
+			}
+			var mediaToken = document["media"];
+			if (mediaToken == null)
+				return document["format_version"] != null || document["lessons"] != null;
+			if (!(mediaToken is Newtonsoft.Json.Linq.JArray media))
+				return false;
+			var root = AcademyCatalog.HomeUrl(siteBase);
+			foreach (var item in media.OfType<Newtonsoft.Json.Linq.JObject>())
+			{
+				var path = (item["path"] as Newtonsoft.Json.Linq.JValue)?.Value as string;
+				var url = (item["url"] as Newtonsoft.Json.Linq.JValue)?.Value as string;
+				if (string.IsNullOrWhiteSpace(path) || string.IsNullOrWhiteSpace(url) || path.Contains("..") || path.Contains('\\'))
+					continue;
+				if (!Uri.TryCreate(url, UriKind.Absolute, out var absolute))
+				{
+					if (root == null || !Uri.TryCreate(new Uri(root), url.TrimStart('/'), out absolute))
+						continue;
+				}
+				if (absolute.Scheme != Uri.UriSchemeHttps && absolute.Scheme != Uri.UriSchemeHttp)
+					continue;
+				videos[path.TrimStart('/')] = absolute.AbsoluteUri;
+			}
+			return true;
+		}
+
 		/// <summary>
 		/// A stable, non-zero number for the lesson set and the media base: the seed memo. It changes when any lesson's revision changes, a
 		/// lesson is added or removed, or the media base moves (the seed then re-links stored media).
 		/// </summary>
-		public static int SeedFingerprint(string mediaBase)
+		public static int SeedFingerprint(string mediaBase) => SeedFingerprint(mediaBase, new Dictionary<string, string>());
+
+		/// <summary>
+		/// The seed memo with the Academy's published videos (<see cref="Services.IAcademyMediaService"/>): it also changes when a lesson's
+		/// video is published at a new URL or the list becomes known, so the seed re-links the stored video in place.
+		/// </summary>
+		public static int SeedFingerprint(string mediaBase, IReadOnlyDictionary<string, string> publishedVideos)
 		{
 			var text = new StringBuilder(mediaBase ?? string.Empty);
+			text.Append(publishedVideos == null ? "|media:unknown" : "|media:known");
 			foreach (var lesson in Lessons)
+			{
 				text.Append('|').Append(lesson.Id).Append(':').Append(lesson.Revision.ToString(CultureInfo.InvariantCulture));
+				var video = lesson.Media?.Video?.TrimStart('/');
+				if (video != null && publishedVideos != null && publishedVideos.TryGetValue(video, out var url))
+					text.Append('=').Append(url);
+			}
 			var hash = SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString()));
 			return (BitConverter.ToInt32(hash, 0) & 0x7FFFFFFF) | 1;
 		}

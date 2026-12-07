@@ -11,6 +11,14 @@ namespace Resgrid.Model.Repositories
 	public interface IDepartmentSettingsRepository: IRepository<DepartmentSetting>
 	{
 		Task<DepartmentSetting> SaveRecordsRetentionPolicyAsync(int departmentId, RecordsRetentionPolicy policy, System.Threading.CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Read-modify-write of one setting under the department row lock, so two saves never both build on the same stored value.
+		/// <paramref name="change"/> gets the stored text (null when there is none) and returns the text to store, or null to store nothing.
+		/// Returns the row as stored (null when there is none and nothing was written).
+		/// </summary>
+		Task<DepartmentSetting> UpdateSettingLockedAsync(int departmentId, DepartmentSettingTypes type, System.Func<string, string> change,
+			System.Threading.CancellationToken cancellationToken = default);
 		/// <summary>
 		/// Gets the department setting by user identifier type asynchronous.
 		/// </summary>

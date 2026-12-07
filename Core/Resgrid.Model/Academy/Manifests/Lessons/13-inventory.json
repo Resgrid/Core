@@ -37,12 +37,12 @@
     ]
   },
   "media": {
-    "video": "media/13-inventory.mp4",
+    "video": "topics/13-inventory/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/13-inventory.vtt"
+        "url": "topics/13-inventory/captions.vtt"
       }
     ]
   },

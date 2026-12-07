@@ -27,5 +27,8 @@ namespace Resgrid.Web.Areas.User.Models.Shifts
 
 		/// <summary>Department admin or desk supervisor: gets the dispatcher activity report (the page refuses anyone else).</summary>
 		public bool ShowDispatcherActivity { get; set; }
+
+		/// <summary>Department admin: gets the Staffing Automation page (shift-driven staffing, shifts plan §13).</summary>
+		public bool ShowStaffingAutomation { get; set; }
 	}
 }

@@ -160,7 +160,7 @@ namespace Resgrid.Services
 
 			// The duty window the break falls in (it keeps the shift day for the planner and the timeline).
 			var windows = (await _shiftDispatchersService.GetDutyWindowsAsync(departmentId, start.AddHours(-1), end.AddHours(1)))
-				.Where(x => !x.IsPending && string.Equals(x.UserId, dispatcherBreak.UserId, StringComparison.OrdinalIgnoreCase)).ToList();
+				.Where(x => x.IsOnDuty && string.Equals(x.UserId, dispatcherBreak.UserId, StringComparison.OrdinalIgnoreCase)).ToList();
 			var window = dispatcherBreak.ShiftDayId.HasValue
 				? windows.FirstOrDefault(x => x.ShiftDayId == dispatcherBreak.ShiftDayId.Value)
 				: windows.FirstOrDefault(x => x.StartUtc <= start && x.EndUtc > start) ?? windows.FirstOrDefault(x => x.StartUtc < end && x.EndUtc > start);
@@ -239,12 +239,15 @@ namespace Resgrid.Services
 		public async Task<DispatcherDeskResult<List<DispatcherBreak>>> PlanBreaksAsync(int departmentId, int shiftDayId, bool replace, string byUserId,
 			CancellationToken cancellationToken = default)
 		{
-			var roster = (await _shiftDispatchersService.GetDayRosterAsync(departmentId, shiftDayId)).Where(x => !x.IsPending).ToList();
-			if (roster.Count == 0)
+			var day = (await _shiftDispatchersService.GetDayRosterAsync(departmentId, shiftDayId)) ?? new List<DispatcherDutyWindow>();
+			var roster = day.Where(x => x.IsOnDuty).ToList();
+			// Nobody on duty: without replace there is nothing to plan. With replace and dispatchers still on the day (all on leave), the
+			// breaks still to come are taken back below and none are planned, so an old plan cannot remind someone who is off.
+			if (roster.Count == 0 && (!replace || day.Count == 0))
 				return DispatcherDeskResult<List<DispatcherBreak>>.Fail(DispatcherDeskErrors.ShiftNotFound);
 
 			var config = await _configService.GetConfigAsync(departmentId);
-			var settings = await _shiftDispatchersService.GetSettingsForShiftAsync(roster[0].ShiftId);
+			var settings = await _shiftDispatchersService.GetSettingsForShiftAsync((roster.Count > 0 ? roster[0] : day[0]).ShiftId);
 			var plan = settings?.GetBreakPlan();
 			if (plan == null || plan.Count == 0)
 				plan = config.GetDefaultBreakPlan();
@@ -268,9 +271,11 @@ namespace Resgrid.Services
 					if (_unitOfWork != null)
 						await _breaksRepository.LockDepartmentForBreakStartAsync(departmentId, cancellationToken);
 
-					// Nobody left on the day (removed before the lock was taken): nothing is written.
-					var current = (await _shiftDispatchersService.GetDayRosterAsync(departmentId, shiftDayId)).Where(x => !x.IsPending).ToList();
-					if (current.Count == 0)
+					// Nobody left on duty (removed or gone on leave before the lock was taken): without replace nothing is written; with
+					// replace the breaks still to come are cancelled and nothing new is planned (an empty roster places no breaks).
+					var current = ((await _shiftDispatchersService.GetDayRosterAsync(departmentId, shiftDayId)) ?? new List<DispatcherDutyWindow>())
+						.Where(x => x.IsOnDuty).ToList();
+					if (current.Count == 0 && !replace)
 						return ((List<DispatcherBreak>)null, (List<DispatcherDeskWarning>)null);
 
 					// The clock after the wait for the lock: a break that fell due meanwhile is not "still to come" and is not replaced.

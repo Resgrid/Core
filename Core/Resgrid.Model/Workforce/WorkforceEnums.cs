@@ -127,7 +127,10 @@ namespace Resgrid.Model.Workforce
 	{
 		Employee = 0,
 		RoleDefault = 1,
-		DepartmentDefault = 2
+		DepartmentDefault = 2,
+		/// <summary>A member's own rate keyed by UserId (M0443): written by Workforce Pro pay setup and read by Business Ops costing, so a
+		/// department with both add-ons enters a rate once. Resolution order: member, employee, role default, department default.</summary>
+		Member = 3
 	}
 
 	public enum WorkHoursTypes

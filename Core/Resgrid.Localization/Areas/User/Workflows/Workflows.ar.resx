@@ -1829,4 +1829,48 @@
   <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
     <value>عادت منطقة عدّ أشخاص إلى الوضع الطبيعي</value>
   </data>
+  <data name="Trigger.TimeOffRequested" xml:space="preserve">
+    <value>تم طلب إجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffDecided" xml:space="preserve">
+    <value>تمت الموافقة على الإجازة أو رفضها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffCancelled" xml:space="preserve">
+    <value>تم سحب الإجازة أو إلغاؤها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardSubmitted" xml:space="preserve">
+    <value>تقديم بطاقة دوام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardApproved" xml:space="preserve">
+    <value>اعتماد بطاقة دوام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReturned" xml:space="preserve">
+    <value>إعادة بطاقة دوام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardLocked" xml:space="preserve">
+    <value>قفل بطاقة دوام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReopened" xml:space="preserve">
+    <value>إعادة فتح بطاقة دوام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardComplianceFlagged" xml:space="preserve">
+    <value>ملاحظة على بطاقة دوام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PayrollExported" xml:space="preserve">
+    <value>تصدير الرواتب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>تأخر سداد تبادل الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

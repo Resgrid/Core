@@ -76,7 +76,8 @@ namespace Resgrid.Web.Areas.User.Models.Shifts
 		public List<ShiftDayDispatcherRow> Rows { get; set; } = new List<ShiftDayDispatcherRow>();
 		public List<ShiftDayOption> AssignOptions { get; set; } = new List<ShiftDayOption>();
 
-		public int ApprovedCount => Rows.Count(x => !x.IsPending);
+		/// <summary>Dispatchers who count toward the day: approved and not on leave.</summary>
+		public int ApprovedCount => Rows.Count(x => !x.IsPending && !x.OnLeave);
 		public int OpenPositions => Math.Max(0, RequiredDispatchers - ApprovedCount);
 		public bool CanAssign => CanManage && !IsOver && AssignOptions.Count > 0;
 	}
@@ -88,6 +89,9 @@ namespace Resgrid.Web.Areas.User.Models.Shifts
 		public string ShiftDispatcherId { get; set; }
 		public bool IsSupervisor { get; set; }
 		public bool IsPending { get; set; }
+
+		/// <summary>On approved time off or an off-duty leave of absence: listed as "Off", not counted.</summary>
+		public bool OnLeave { get; set; }
 
 		/// <summary><see cref="ShiftDispatcherSources"/>.</summary>
 		public int Source { get; set; }

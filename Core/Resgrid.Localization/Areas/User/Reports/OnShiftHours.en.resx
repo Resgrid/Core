@@ -238,6 +238,15 @@
   <data name="PartialHelp" xml:space="preserve">
     <value>Only the part of the shift inside the report period is counted.</value>
   </data>
+  <data name="WorkedForHeader" xml:space="preserve">
+    <value>Worked for</value>
+  </data>
+  <data name="WorkedForFormat" xml:space="preserve">
+    <value>For {0}</value>
+  </data>
+  <data name="TradeHelp" xml:space="preserve">
+    <value>Worked in a trade for this member: the hours count for the person who worked them.</value>
+  </data>
   <data name="TypeAssigned" xml:space="preserve">
     <value>Assigned</value>
   </data>

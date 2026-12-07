@@ -1,0 +1,573 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AdjustButton" xml:space="preserve">
+    <value>Enregistrer l'ajustement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustDate" xml:space="preserve">
+    <value>Date de référence</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustedMessage" xml:space="preserve">
+    <value>Enregistré : {0} doit {1} heures à {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustHeader" xml:space="preserve">
+    <value>Saisir un ajustement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustHelp" xml:space="preserve">
+    <value>Saisissez directement des heures dues, pour des soldes d'ouverture ou des rectifications, avec un motif. Les ajustements sont audités et peuvent être annulés.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustOwedBy" xml:space="preserve">
+    <value>Membre qui doit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustOwedTo" xml:space="preserve">
+    <value>Membre à qui c'est dû</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustReason" xml:space="preserve">
+    <value>Motif</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalAboveLabel" xml:space="preserve">
+    <value>Approbation aussi requise si le demandeur devait plus de (heures)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalMode.Always" xml:space="preserve">
+    <value>Chaque échange doit être approuvé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalMode.ShiftSetting" xml:space="preserve">
+    <value>Le réglage « Approbation requise » de chaque garde décide</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalModeLabel" xml:space="preserve">
+    <value>Approbation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BalancesHeader" xml:space="preserve">
+    <value>Soldes par membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlankMeansNoLimit" xml:space="preserve">
+    <value>Laissez un champ vide pour aucune limite.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Actions" xml:space="preserve">
+    <value>Actions</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Detail" xml:space="preserve">
+    <value>Détail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.DueOn" xml:space="preserve">
+    <value>Échéance</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Forgiven" xml:space="preserve">
+    <value>Remis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Hours" xml:space="preserve">
+    <value>Heures</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.IsOwed" xml:space="preserve">
+    <value>Lui est dû</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Écriture</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Net" xml:space="preserve">
+    <value>Solde net</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OpenDebts" xml:space="preserve">
+    <value>Dettes ouvertes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Overdue" xml:space="preserve">
+    <value>En retard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OwedBy" xml:space="preserve">
+    <value>Dû par</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OwedTo" xml:space="preserve">
+    <value>Dû à</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Owes" xml:space="preserve">
+    <value>Doit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OwesYou" xml:space="preserve">
+    <value>Vous doit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Remaining" xml:space="preserve">
+    <value>Reste dû</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Repaid" xml:space="preserve">
+    <value>Rendu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.State" xml:space="preserve">
+    <value>État</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Traded" xml:space="preserve">
+    <value>Heures échangées</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Enregistré</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.WorkDate" xml:space="preserve">
+    <value>Date de la garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.YouOwe" xml:space="preserve">
+    <value>Vous devez</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysOverdueFormat" xml:space="preserve">
+    <value>{0} jours de retard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DebtsHeader" xml:space="preserve">
+    <value>Heures dues</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentSubtitle" xml:space="preserve">
+    <value>Soldes d'échanges, dettes ouvertes et ajustements de chaque membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentTitle" xml:space="preserve">
+    <value>Registre des échanges du service</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.approval_hours_invalid" xml:space="preserve">
+    <value>Le seuil d'approbation doit être compris entre 0 et 2000 heures.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.approval_mode_invalid" xml:space="preserve">
+    <value>Choisissez un mode d'approbation.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.date_invalid" xml:space="preserve">
+    <value>Saisissez une date valide.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.hours_invalid" xml:space="preserve">
+    <value>Saisissez un nombre d'heures supérieur à zéro et ne dépassant pas ce qui reste dû.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.lead_time_invalid" xml:space="preserve">
+    <value>Le délai de prévenance doit être compris entre 0 et 1440 heures.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.max_hours_invalid" xml:space="preserve">
+    <value>Les heures dues doivent être comprises entre 0 et 2000.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.max_open_invalid" xml:space="preserve">
+    <value>Les demandes d'échange ouvertes doivent être comprises entre 1 et 100.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.members_invalid" xml:space="preserve">
+    <value>Choisissez deux membres actifs différents.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.not_allowed" xml:space="preserve">
+    <value>Vous ne pouvez pas faire cela dans le registre des échanges.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.not_found" xml:space="preserve">
+    <value>Cette écriture du registre est introuvable.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.nothing_owed" xml:space="preserve">
+    <value>Plus rien n'est dû sur cette écriture.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.policy_required" xml:space="preserve">
+    <value>Les règles d'échange n'ont pas pu être lues.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.reason_invalid" xml:space="preserve">
+    <value>Choisissez un motif.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.repayment_days_invalid" xml:space="preserve">
+    <value>Le délai de remboursement doit être compris entre 1 et 3660 jours.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.trade_ledger_disabled" xml:space="preserve">
+    <value>Le registre des échanges est désactivé pour votre service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveAllPlaceholder" xml:space="preserve">
+    <value>Toutes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveButton" xml:space="preserve">
+    <value>Remettre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveConfirm" xml:space="preserve">
+    <value>Remettre ces heures ? Cette action est définitive.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveHoursLabel" xml:space="preserve">
+    <value>Heures à remettre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgivenMessage" xml:space="preserve">
+    <value>{0} heures remises.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>Historique</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InformationalHelp" xml:space="preserve">
+    <value>Le registre des échanges est informatif. Selon la section 7(p)(3) du FLSA, le temps échangé n'a pas à être rendu, et un échange ne modifie jamais les heures de la feuille de temps : la garde est créditée au membre planifié. Resgrid calcule les soldes ; votre service les confirme et décide si un remboursement est attendu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Adjusted" xml:space="preserve">
+    <value>Ajustement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Forgiven" xml:space="preserve">
+    <value>Remise</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.OverdueNotified" xml:space="preserve">
+    <value>Avis de retard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Reversed" xml:space="preserve">
+    <value>Annulée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Worked" xml:space="preserve">
+    <value>Garde effectuée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadTimeLabel" xml:space="preserve">
+    <value>Les échanges doivent être demandés au moins ce nombre d'heures avant la garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Leg.Source" xml:space="preserve">
+    <value>A effectué la garde du membre planifié</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Leg.SwapBack" xml:space="preserve">
+    <value>Échange retour</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxHoursLabel" xml:space="preserve">
+    <value>Heures qu'un membre peut devoir avant de demander un autre échange</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxOpenLabel" xml:space="preserve">
+    <value>Demandes d'échange ouvertes par membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberOwesLabel" xml:space="preserve">
+    <value>Doit (heures)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersHeader" xml:space="preserve">
+    <value>Membres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberSubtitle" xml:space="preserve">
+    <value>Heures que ce membre doit et qui lui sont dues au titre des échanges de garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberTitleFormat" xml:space="preserve">
+    <value>Registre des échanges : {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Registre des échanges</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineSubtitle" xml:space="preserve">
+    <value>Heures que vous devez et qui vous sont dues au titre des échanges de garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Registre des échanges</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NetHelp" xml:space="preserve">
+    <value>Le solde net correspond aux heures dues à ce membre moins celles qu'il doit. Les heures échangées comptent chaque garde effectuée entre les deux, rendue ou non.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBalances" xml:space="preserve">
+    <value>Aucun échange enregistré pour l'instant.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDebts" xml:space="preserve">
+    <value>Rien n'est dû dans un sens ni dans l'autre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Aucune écriture pour l'instant.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Personne ne doit d'heures et aucune heure n'est due.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenDebts" xml:space="preserve">
+    <value>Aucune heure n'est due.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyOverdueLabel" xml:space="preserve">
+    <value>Déclencher l'événement de workflow « Remboursement d'échange de garde en retard » une fois pour chaque dette qui dépasse son échéance</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDebtsHeader" xml:space="preserve">
+    <value>Dettes ouvertes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverdueLabel" xml:space="preserve">
+    <value>En retard (heures)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwedToMemberLabel" xml:space="preserve">
+    <value>Lui est dû (heures)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwedToYouLabel" xml:space="preserve">
+    <value>Dû à vous (heures)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Agreement" xml:space="preserve">
+    <value>Accord entre membres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.CarriedOver" xml:space="preserve">
+    <value>Solde d'ouverture reporté</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Correction" xml:space="preserve">
+    <value>Rectification</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Duplicate" xml:space="preserve">
+    <value>Écriture en double</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Other" xml:space="preserve">
+    <value>Autre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.PaidOut" xml:space="preserve">
+    <value>Payé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepaidHelp" xml:space="preserve">
+    <value>Rendu compte les heures que l'autre membre a effectuées ensuite en retour, en commençant par la dette la plus ancienne. La remise d'heures est définitive.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepaymentHelp" xml:space="preserve">
+    <value>Compté à partir de la date de la garde effectuée. Laissez vide pour aucun délai : les heures dues ne sont jamais en retard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepaymentLabel" xml:space="preserve">
+    <value>Les heures doivent être rendues sous (jours)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReverseButton" xml:space="preserve">
+    <value>Annuler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReverseConfirm" xml:space="preserve">
+    <value>Annuler cet ajustement ?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversedMessage" xml:space="preserve">
+    <value>Ajustement annulé.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.ApprovalAbove" xml:space="preserve">
+    <value>Un échange doit être approuvé si le demandeur devait plus de {0} heures.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.ApprovalAlways" xml:space="preserve">
+    <value>Chaque échange doit être approuvé.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.LeadTime" xml:space="preserve">
+    <value>Les échanges doivent être demandés au moins {0} heures avant la garde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.MaxHours" xml:space="preserve">
+    <value>Un membre qui doit plus de {0} heures ne peut pas demander un autre échange.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.MaxOpen" xml:space="preserve">
+    <value>Chaque membre peut avoir au plus {0} demandes d'échange ouvertes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.NoRepayment" xml:space="preserve">
+    <value>Aucun délai de remboursement : les heures dues ne sont jamais en retard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.Repayment" xml:space="preserve">
+    <value>Les heures doivent être rendues dans les {0} jours suivant la garde effectuée.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesHeader" xml:space="preserve">
+    <value>Règles d'échange du service</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesHelp" xml:space="preserve">
+    <value>Ces règles s'appliquent à chaque échange de garde du service. La loi n'exige jamais que le temps échangé soit rendu ; un délai de remboursement ne fait que marquer des heures en retard dans le registre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesSavedMessage" xml:space="preserve">
+    <value>Règles d'échange enregistrées.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesSubtitle" xml:space="preserve">
+    <value>Approbation, limites et délai de remboursement des échanges de garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesTitle" xml:space="preserve">
+    <value>Règles d'échange</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveRulesButton" xml:space="preserve">
+    <value>Enregistrer les règles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectMember" xml:space="preserve">
+    <value>Choisir un membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Forgiven" xml:space="preserve">
+    <value>Remis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Overdue" xml:space="preserve">
+    <value>En retard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Owed" xml:space="preserve">
+    <value>Dû</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.PartlyRepaid" xml:space="preserve">
+    <value>Partiellement rendu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Repaid" xml:space="preserve">
+    <value>Rendu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryHeader" xml:space="preserve">
+    <value>Résumé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabDepartment" xml:space="preserve">
+    <value>Service</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>Mon registre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRules" xml:space="preserve">
+    <value>Règles d'échange</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Membre inconnu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewLedgerLink" xml:space="preserve">
+    <value>Voir le registre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YouOweLabel" xml:space="preserve">
+    <value>Vous devez (heures)</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

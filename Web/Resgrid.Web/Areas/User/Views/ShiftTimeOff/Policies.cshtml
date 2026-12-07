@@ -1,0 +1,259 @@
+@using System.Globalization
+@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.ShiftTimeOff
+@model TimeOffPoliciesView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> text
+@*
+    Shifts → Time off → Policies (SM4, department admins): how time off is decided and limited, for the department and per group (a
+    member's group's policy, else the department's, else the built-in one). Approval mode, approvers, escalation, slot limits, how far
+    ahead and how long, auto-approval, the members' cancel window, and blackout dates for each policy.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["PoliciesTitle"];
+    ViewData["TimeOffTitle"] = text["PoliciesTitle"].Value;
+    ViewData["TimeOffSubtitle"] = text["PoliciesSubtitle"].Value;
+    ViewData["TimeOffSection"] = "Policies";
+    var edit = Model.Edit;
+    var isNew = edit != null && edit.TimeOffPolicyId <= 0;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="alert alert-danger" role="alert" id="time-off-policy-error"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @Model.Error</div>
+    }
+
+    <div class="ibox" id="time-off-policies">
+        <div class="ibox-title">
+            <h5>@text["PoliciesHeader"]</h5>
+            <div class="ibox-tools">
+                @if (!Model.HasDepartmentPolicy)
+                {
+                    <a class="btn btn-primary btn-xs" asp-controller="ShiftTimeOff" asp-action="Policies" asp-route-area="User" asp-route-id="" asp-route-add="true"><i class="fa fa-plus" aria-hidden="true"></i> @text["NewDepartmentPolicyButton"]</a>
+                }
+                else
+                {
+                    <a class="btn btn-primary btn-xs" asp-controller="ShiftTimeOff" asp-action="Policies" asp-route-area="User" asp-route-id="" asp-route-add="true"><i class="fa fa-plus" aria-hidden="true"></i> @text["NewGroupPolicyButton"]</a>
+                }
+            </div>
+        </div>
+        <div class="ibox-content">
+            @if (!Model.HasDepartmentPolicy)
+            {
+                <p class="text-muted" id="time-off-built-in"><i class="fa fa-info-circle" aria-hidden="true"></i> @(Model.Policies.Count > 0 ? text["BuiltInPolicyNoteWithGroups"] : text["BuiltInPolicyNote"])</p>
+            }
+            @if (Model.Policies.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>@text["ColScope"]</th>
+                                <th>@text["ColMode"]</th>
+                                <th>@text["ColApprovers"]</th>
+                                <th>@text["ColLimits"]</th>
+                                <th>@text["ColBlackouts"]</th>
+                                <th class="text-right"><span class="sr-only">@text["ColActions"]</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Policies)
+                            {
+                                <tr data-policy-id="@row.Policy.TimeOffPolicyId">
+                                    <td><strong>@row.Scope</strong></td>
+                                    <td>@row.Mode</td>
+                                    <td><small>@(row.Policy.ApprovalMode == (int)TimeOffApprovalModes.ApprovalChain ? text["ApproversChain"].Value : row.Approvers)</small></td>
+                                    <td>
+                                        <ul class="list-unstyled m-b-none">
+                                            @foreach (var limit in row.Limits)
+                                            {
+                                                <li><small>@limit</small></li>
+                                            }
+                                        </ul>
+                                    </td>
+                                    <td>@row.Blackouts</td>
+                                    <td class="text-right">
+                                        <a class="btn btn-xs btn-default" asp-controller="ShiftTimeOff" asp-action="Policies" asp-route-area="User" asp-route-id="@row.Policy.TimeOffPolicyId">@text["EditButton"]</a>
+                                        <form method="post" asp-controller="ShiftTimeOff" asp-action="DeletePolicy" asp-route-area="User" class="time-off-inline-form">
+                                            <input type="hidden" name="id" value="@row.Policy.TimeOffPolicyId" />
+                                            <button type="submit" class="btn btn-xs btn-danger" data-confirm="@text["DeletePolicyConfirm"]">@text["DeleteButton"]</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (edit != null)
+    {
+        <form class="form-horizontal" method="post" asp-controller="ShiftTimeOff" asp-action="SavePolicy" asp-route-area="User" id="time-off-policy-form">
+            <input type="hidden" asp-for="Edit.TimeOffPolicyId" />
+            <div class="ibox">
+                <div class="ibox-title"><h5>@(isNew ? text["NewPolicyHeader"] : string.Format(CultureInfo.CurrentCulture, text["EditPolicyHeader"].Value, Model.EditScope))</h5></div>
+                <div class="ibox-content">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="time-off-policy-scope">@text["ScopeLabel"]</label>
+                        <div class="col-sm-4">
+                            @if (isNew)
+                            {
+                                if (Model.Groups.Count == 0)
+                                {
+                                    <p class="form-control-static text-muted">@text["NoScopeLeft"]</p>
+                                }
+                                else
+                                {
+                                    <select class="form-control" id="time-off-policy-scope" asp-for="Edit.DepartmentGroupId" asp-items="Model.Groups"></select>
+                                }
+                            }
+                            else
+                            {
+                                <p class="form-control-static" id="time-off-policy-scope"><strong>@Model.EditScope</strong></p>
+                            }
+                        </div>
+                        <div class="col-sm-5"><span class="help-block m-b-none">@text["ScopeHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.ApprovalMode">@text["ModeLabel"]</label>
+                        <div class="col-sm-4"><select class="form-control" asp-for="Edit.ApprovalMode" asp-items="Model.Modes"></select></div>
+                        <div class="col-sm-5">
+                            <span class="help-block m-b-none">@text["ModeHelp"] <a asp-controller="Approvals" asp-action="Chains" asp-route-area="User">@text["ApprovalChainsLink"]</a></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-sm-offset-3 col-sm-9">
+                            <div class="checkbox"><label><input type="checkbox" asp-for="Edit.GroupAdminsApprove" /> @text["GroupAdminsApproveLabel"]</label></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.ApproverRoleIds">@text["ApproverRolesLabel"]</label>
+                        <div class="col-sm-4">
+                            @if (Model.Roles.Count == 0)
+                            {
+                                <p class="form-control-static text-muted">@text["NoRoles"]</p>
+                            }
+                            else
+                            {
+                                <select class="form-control" asp-for="Edit.ApproverRoleIds" asp-items="Model.Roles" size="@Math.Min(8, Math.Max(3, Model.Roles.Count))"></select>
+                            }
+                        </div>
+                        <div class="col-sm-5"><span class="help-block m-b-none">@text["ApproverRolesHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.EscalateAfterHours">@text["PolicyEscalateLabel"]</label>
+                        <div class="col-sm-2"><input type="number" class="form-control" asp-for="Edit.EscalateAfterHours" min="1" max="8784" /></div>
+                        <div class="col-sm-7"><span class="help-block m-b-none">@text["PolicyEscalateHelp"]</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ibox">
+                <div class="ibox-title"><h5>@text["PolicyLimitsHeader"]</h5></div>
+                <div class="ibox-content">
+                    <p class="text-muted">@text["PolicyLimitsIntro"]</p>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.MaxOffPerDay">@text["PolicyMaxPerDayLabel"]</label>
+                        <div class="col-sm-2"><input type="number" class="form-control" asp-for="Edit.MaxOffPerDay" min="1" max="10000" /></div>
+                        <div class="col-sm-7"><span class="help-block m-b-none">@text["PolicyMaxPerDayHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.MaxOffPerShiftDay">@text["PolicyMaxPerShiftDayLabel"]</label>
+                        <div class="col-sm-2"><input type="number" class="form-control" asp-for="Edit.MaxOffPerShiftDay" min="1" max="10000" /></div>
+                        <div class="col-sm-7"><span class="help-block m-b-none">@text["PolicyMaxPerShiftDayHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.MaxAdvanceDays">@text["PolicyMaxAdvanceLabel"]</label>
+                        <div class="col-sm-2"><input type="number" class="form-control" asp-for="Edit.MaxAdvanceDays" min="1" max="3660" /></div>
+                        <div class="col-sm-7"><span class="help-block m-b-none">@text["PolicyMaxAdvanceHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.MaxRequestDays">@text["PolicyMaxLengthLabel"]</label>
+                        <div class="col-sm-2"><input type="number" class="form-control" asp-for="Edit.MaxRequestDays" min="1" max="@TimeOffRules.MaxRequestDaysCap" /></div>
+                        <div class="col-sm-7"><span class="help-block m-b-none">@text["PolicyMaxLengthHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.AutoApproveMaxHours">@text["PolicyAutoApproveLabel"]</label>
+                        <div class="col-sm-2"><input type="number" class="form-control" asp-for="Edit.AutoApproveMaxHours" min="0.25" max="8784" step="0.25" /></div>
+                        <div class="col-sm-7"><span class="help-block m-b-none">@text["PolicyAutoApproveHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" asp-for="Edit.MemberCancelUntilHours">@text["PolicyMemberCancelLabel"]</label>
+                        <div class="col-sm-2"><input type="number" class="form-control" asp-for="Edit.MemberCancelUntilHours" min="0" max="8784" /></div>
+                        <div class="col-sm-7"><span class="help-block m-b-none">@text["PolicyMemberCancelHelp"]</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="col-sm-offset-3 col-sm-9">
+                    <a class="btn btn-white" asp-controller="ShiftTimeOff" asp-action="Policies" asp-route-area="User" asp-route-id="">@text["CancelFormButton"]</a>
+                    @if (!isNew || Model.Groups.Count > 0)
+                    {
+                        <button type="submit" class="btn btn-primary">@text["SaveButton"]</button>
+                    }
+                </div>
+            </div>
+        </form>
+
+        @if (!isNew)
+        {
+            <div class="ibox" id="time-off-blackouts">
+                <div class="ibox-title"><h5>@string.Format(CultureInfo.CurrentCulture, text["BlackoutsHeader"].Value, Model.EditScope)</h5></div>
+                <div class="ibox-content">
+                    <p class="text-muted">@text["BlackoutsIntro"]</p>
+                    @if (Model.Blackouts.Count == 0)
+                    {
+                        <p class="text-muted">@text["NoBlackouts"]</p>
+                    }
+                    else
+                    {
+                        <table class="table table-condensed">
+                            <thead><tr><th>@text["ColDates"]</th><th>@text["ColLabel"]</th><th class="text-right"><span class="sr-only">@text["ColActions"]</span></th></tr></thead>
+                            <tbody>
+                                @foreach (var blackout in Model.Blackouts)
+                                {
+                                    <tr>
+                                        <td>@blackout.Dates</td>
+                                        <td>@blackout.Label</td>
+                                        <td class="text-right">
+                                            <form method="post" asp-controller="ShiftTimeOff" asp-action="DeleteBlackout" asp-route-area="User" class="time-off-inline-form">
+                                                <input type="hidden" name="id" value="@blackout.TimeOffBlackoutId" />
+                                                <input type="hidden" name="policyId" value="@edit.TimeOffPolicyId" />
+                                                <button type="submit" class="btn btn-xs btn-danger" data-confirm="@text["DeleteBlackoutConfirm"]">@text["DeleteButton"]</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    <form method="post" asp-controller="ShiftTimeOff" asp-action="SaveBlackout" asp-route-area="User" class="form-inline" id="time-off-blackout-form">
+                        <input type="hidden" asp-for="NewBlackout.TimeOffPolicyId" />
+                        <div class="form-group">
+                            <label asp-for="NewBlackout.StartDate">@text["FromDateLabel"]</label>
+                            <input type="date" class="form-control" asp-for="NewBlackout.StartDate" required />
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="NewBlackout.EndDate">@text["ToDateLabel"]</label>
+                            <input type="date" class="form-control" asp-for="NewBlackout.EndDate" required />
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="NewBlackout.Label">@text["BlackoutLabelLabel"]</label>
+                            <input type="text" class="form-control" asp-for="NewBlackout.Label" maxlength="200" placeholder="@text["BlackoutLabelPlaceholder"]" />
+                        </div>
+                        <button type="submit" class="btn btn-default"><i class="fa fa-plus" aria-hidden="true"></i> @text["AddBlackoutButton"]</button>
+                    </form>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@section Styles {
+    <partial name="_Styles" />
+}

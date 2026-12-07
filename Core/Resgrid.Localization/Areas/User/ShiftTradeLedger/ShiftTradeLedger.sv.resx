@@ -1,0 +1,573 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AdjustButton" xml:space="preserve">
+    <value>Registrera justering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustDate" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustedMessage" xml:space="preserve">
+    <value>Registrerat: {0} är skyldig {2} {1} timmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustHeader" xml:space="preserve">
+    <value>Registrera en justering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustHelp" xml:space="preserve">
+    <value>Registrera skyldiga timmar direkt, för ingående saldon eller rättelser, med ett skäl. Justeringar loggas och kan återföras.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustOwedBy" xml:space="preserve">
+    <value>Medlem som är skyldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustOwedTo" xml:space="preserve">
+    <value>Medlem som har att fordra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdjustReason" xml:space="preserve">
+    <value>Skäl</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalAboveLabel" xml:space="preserve">
+    <value>Kräver också godkännande när den som ber skulle vara skyldig mer än (timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalMode.Always" xml:space="preserve">
+    <value>Varje byte kräver en godkännare</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalMode.ShiftSetting" xml:space="preserve">
+    <value>Varje pass egen inställning ”Kräver godkännande” avgör</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalModeLabel" xml:space="preserve">
+    <value>Godkännande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BalancesHeader" xml:space="preserve">
+    <value>Saldon per medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlankMeansNoLimit" xml:space="preserve">
+    <value>Lämna ett fält tomt för ingen gräns.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Actions" xml:space="preserve">
+    <value>Åtgärder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Detail" xml:space="preserve">
+    <value>Detalj</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.DueOn" xml:space="preserve">
+    <value>Förfaller</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Forgiven" xml:space="preserve">
+    <value>Efterskänkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Hours" xml:space="preserve">
+    <value>Timmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.IsOwed" xml:space="preserve">
+    <value>Har att fordra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Net" xml:space="preserve">
+    <value>Netto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OpenDebts" xml:space="preserve">
+    <value>Öppna skulder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Overdue" xml:space="preserve">
+    <value>Förfallna</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OwedBy" xml:space="preserve">
+    <value>Skyldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OwedTo" xml:space="preserve">
+    <value>Fordringsägare</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Owes" xml:space="preserve">
+    <value>Är skyldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.OwesYou" xml:space="preserve">
+    <value>Är skyldig dig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Remaining" xml:space="preserve">
+    <value>Kvar att betala</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Repaid" xml:space="preserve">
+    <value>Återbetalt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.State" xml:space="preserve">
+    <value>Läge</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Traded" xml:space="preserve">
+    <value>Bytta timmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Registrerad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.WorkDate" xml:space="preserve">
+    <value>Passdatum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.YouOwe" xml:space="preserve">
+    <value>Du är skyldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysOverdueFormat" xml:space="preserve">
+    <value>{0} dagar försenad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DebtsHeader" xml:space="preserve">
+    <value>Skyldiga timmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentSubtitle" xml:space="preserve">
+    <value>Alla medlemmars bytessaldon, öppna skulder och justeringar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentTitle" xml:space="preserve">
+    <value>Avdelningens bytesreskontra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.approval_hours_invalid" xml:space="preserve">
+    <value>Godkännandegränsen måste vara mellan 0 och 2000 timmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.approval_mode_invalid" xml:space="preserve">
+    <value>Välj ett godkännandeläge.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.date_invalid" xml:space="preserve">
+    <value>Ange ett giltigt datum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.hours_invalid" xml:space="preserve">
+    <value>Ange timmar större än noll och högst det som fortfarande är skyldigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.lead_time_invalid" xml:space="preserve">
+    <value>Framförhållningen måste vara mellan 0 och 1440 timmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.max_hours_invalid" xml:space="preserve">
+    <value>Skyldiga timmar måste vara mellan 0 och 2000.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.max_open_invalid" xml:space="preserve">
+    <value>Öppna bytesförfrågningar måste vara mellan 1 och 100.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.members_invalid" xml:space="preserve">
+    <value>Välj två olika aktiva medlemmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.not_allowed" xml:space="preserve">
+    <value>Du kan inte göra det i bytesreskontran.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.not_found" xml:space="preserve">
+    <value>Reskontraposten hittades inte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.nothing_owed" xml:space="preserve">
+    <value>Inget är längre skyldigt på den posten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.policy_required" xml:space="preserve">
+    <value>Bytesreglerna kunde inte läsas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.reason_invalid" xml:space="preserve">
+    <value>Välj ett skäl.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.repayment_days_invalid" xml:space="preserve">
+    <value>Återbetalningsfristen måste vara mellan 1 och 3660 dagar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.trade_ledger_disabled" xml:space="preserve">
+    <value>Bytesreskontran är avstängd för din avdelning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveAllPlaceholder" xml:space="preserve">
+    <value>Alla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveButton" xml:space="preserve">
+    <value>Efterskänk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveConfirm" xml:space="preserve">
+    <value>Efterskänka dessa timmar? Det kan inte ångras.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgiveHoursLabel" xml:space="preserve">
+    <value>Timmar att efterskänka</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForgivenMessage" xml:space="preserve">
+    <value>{0} timmar efterskänkta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>Historik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InformationalHelp" xml:space="preserve">
+    <value>Bytesreskontran är informativ. Enligt FLSA avsnitt 7(p)(3) behöver bytt tid inte betalas tillbaka, och ett byte ändrar aldrig timmarna på tidrapporten: passet tillgodoräknas den schemalagda medlemmen. Resgrid beräknar saldona; din avdelning bekräftar dem och avgör om återbetalning förväntas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Adjusted" xml:space="preserve">
+    <value>Justering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Forgiven" xml:space="preserve">
+    <value>Efterskänkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.OverdueNotified" xml:space="preserve">
+    <value>Förfallomeddelande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Reversed" xml:space="preserve">
+    <value>Återförd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Worked" xml:space="preserve">
+    <value>Pass arbetat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadTimeLabel" xml:space="preserve">
+    <value>Byten måste begäras minst så här många timmar före passet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Leg.Source" xml:space="preserve">
+    <value>Arbetade den schemalagda medlemmens pass</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Leg.SwapBack" xml:space="preserve">
+    <value>Tillbakabyte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxHoursLabel" xml:space="preserve">
+    <value>Timmar en medlem får vara skyldig innan den ber om ett nytt byte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxOpenLabel" xml:space="preserve">
+    <value>Öppna bytesförfrågningar per medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberOwesLabel" xml:space="preserve">
+    <value>Är skyldig (timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersHeader" xml:space="preserve">
+    <value>Medlemmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberSubtitle" xml:space="preserve">
+    <value>Timmar som medlemmen är skyldig och har att fordra från passbyten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberTitleFormat" xml:space="preserve">
+    <value>Bytesreskontra: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Bytesreskontra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineSubtitle" xml:space="preserve">
+    <value>Timmar du är skyldig och som du har att fordra från passbyten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Bytesreskontra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NetHelp" xml:space="preserve">
+    <value>Netto är timmarna medlemmen har att fordra minus timmarna medlemmen är skyldig. Bytta timmar räknar varje pass som arbetats mellan de två, återbetalt eller inte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBalances" xml:space="preserve">
+    <value>Inga byten registrerade ännu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDebts" xml:space="preserve">
+    <value>Inga skulder åt något håll.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Inga poster i reskontran ännu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Ingen är skyldig eller har timmar att fordra.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenDebts" xml:space="preserve">
+    <value>Inga timmar är skyldiga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyOverdueLabel" xml:space="preserve">
+    <value>Utlös arbetsflödeshändelsen ”Återbetalning av passbyte försenad” en gång för varje skuld som passerar förfallodagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDebtsHeader" xml:space="preserve">
+    <value>Öppna skulder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverdueLabel" xml:space="preserve">
+    <value>Förfallna (timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwedToMemberLabel" xml:space="preserve">
+    <value>Har att fordra (timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OwedToYouLabel" xml:space="preserve">
+    <value>Du har att fordra (timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Agreement" xml:space="preserve">
+    <value>Överenskommelse mellan medlemmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.CarriedOver" xml:space="preserve">
+    <value>Överfört ingående saldo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Correction" xml:space="preserve">
+    <value>Rättelse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Duplicate" xml:space="preserve">
+    <value>Dubblettpost</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Other" xml:space="preserve">
+    <value>Annat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.PaidOut" xml:space="preserve">
+    <value>Utbetalt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepaidHelp" xml:space="preserve">
+    <value>Återbetalt räknar timmarna den andra medlemmen senare arbetade i gengäld, äldsta skulden först. Efterskänkta timmar kan inte återställas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepaymentHelp" xml:space="preserve">
+    <value>Räknas från datumet för det arbetade passet. Lämna tomt för ingen frist: skyldiga timmar förfaller aldrig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RepaymentLabel" xml:space="preserve">
+    <value>Timmarna ska betalas tillbaka inom (dagar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReverseButton" xml:space="preserve">
+    <value>Återför</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReverseConfirm" xml:space="preserve">
+    <value>Återföra denna justering?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversedMessage" xml:space="preserve">
+    <value>Justeringen återförd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.ApprovalAbove" xml:space="preserve">
+    <value>Ett byte kräver en godkännare när den som ber skulle vara skyldig mer än {0} timmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.ApprovalAlways" xml:space="preserve">
+    <value>Varje byte kräver en godkännare.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.LeadTime" xml:space="preserve">
+    <value>Byten måste begäras minst {0} timmar före passet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.MaxHours" xml:space="preserve">
+    <value>En medlem som är skyldig mer än {0} timmar kan inte be om ett nytt byte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.MaxOpen" xml:space="preserve">
+    <value>Varje medlem får ha högst {0} öppna bytesförfrågningar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.NoRepayment" xml:space="preserve">
+    <value>Ingen återbetalningsfrist: skyldiga timmar förfaller aldrig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.Repayment" xml:space="preserve">
+    <value>Timmarna ska betalas tillbaka inom {0} dagar från det arbetade passet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesHeader" xml:space="preserve">
+    <value>Avdelningens bytesregler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesHelp" xml:space="preserve">
+    <value>Reglerna gäller varje passbyte i avdelningen. Lagen kräver aldrig att bytt tid betalas tillbaka; en återbetalningsfrist markerar bara timmar som förfallna i reskontran.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesSavedMessage" xml:space="preserve">
+    <value>Bytesreglerna sparade.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesSubtitle" xml:space="preserve">
+    <value>Godkännande, gränser och återbetalningsfrist för passbyten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulesTitle" xml:space="preserve">
+    <value>Bytesregler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveRulesButton" xml:space="preserve">
+    <value>Spara regler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectMember" xml:space="preserve">
+    <value>Välj en medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Forgiven" xml:space="preserve">
+    <value>Efterskänkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Overdue" xml:space="preserve">
+    <value>Förfallen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Owed" xml:space="preserve">
+    <value>Skyldig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.PartlyRepaid" xml:space="preserve">
+    <value>Delvis återbetald</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Repaid" xml:space="preserve">
+    <value>Återbetald</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SummaryHeader" xml:space="preserve">
+    <value>Sammanfattning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabDepartment" xml:space="preserve">
+    <value>Avdelning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>Min reskontra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRules" xml:space="preserve">
+    <value>Bytesregler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Okänd medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewLedgerLink" xml:space="preserve">
+    <value>Visa reskontra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YouOweLabel" xml:space="preserve">
+    <value>Du är skyldig (timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

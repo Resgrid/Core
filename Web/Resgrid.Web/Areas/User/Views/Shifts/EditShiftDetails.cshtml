@@ -1,6 +1,7 @@
 ﻿@using Resgrid.Model
 @model Resgrid.Web.Areas.User.Models.Shifts.EditShiftView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.ShiftStaffingAutomation> automation
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> desk
 @{
 	ViewBag.Title = "Resgrid | " + localizer["EditShiftDetailsHeader"];
@@ -92,6 +93,18 @@
 								<span class="help-block m-b-none">@localizer["RequireApprovalHelp"]</span>
 							</div>
 						</div>
+						@if (Model.ShowStaffingAutomation)
+						{
+							<div class="form-group">
+								<div class="col-sm-offset-2 col-sm-10">
+									<input type="hidden" asp-for="ShowStaffingAutomation" />
+									<div class="checkbox">
+										<label><input type="checkbox" asp-for="StaffingAutomationCovered" /> @automation["ShiftCheckboxLabel"]</label>
+									</div>
+									<span class="help-block m-b-none">@automation["ShiftCheckboxHelp"] <a asp-controller="ShiftStaffingAutomation" asp-action="Index" asp-route-area="User">@automation["PageTitle"]</a></span>
+								</div>
+							</div>
+						}
 						@* Only an Assigned shift has a standing roster; a sign-up shift's people come from its sign-ups. *@
 						@if (Model.Shift.AssignmentType == (int)ShiftAssignmentTypes.Assigned)
 						{

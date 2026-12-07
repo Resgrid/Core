@@ -1,0 +1,20 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimecardPageView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (!Model.Detail.IsOwn)
+    {
+        <p><a asp-action="Board" asp-route-calendarId="@Model.Detail.Timecard.PayCalendarId" asp-route-date="@Resgrid.Web.Areas.User.Models.TimePay.TimePayForm.DateInput(Model.Detail.Timecard.PeriodStart)"><i class="fa fa-arrow-left" aria-hidden="true"></i> @L["BackToBoard"]</a></p>
+    }
+    @await Html.PartialAsync("_TimecardReveal", Model)
+    @await Html.PartialAsync("_Timecard", Model)
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_TimecardScripts", Model)
+}

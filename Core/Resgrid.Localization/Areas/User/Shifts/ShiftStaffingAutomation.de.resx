@@ -1,0 +1,437 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Verfügbarkeits-Automatisierung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PageIntro" xml:space="preserve">
+    <value>Legen Sie die Verfügbarkeit jedes Mitglieds anhand des Schichtplans fest: wenn ein Schichttag beginnt, an dem es eingeteilt ist, und erneut, wenn er endet. Die Mitglieder müssen in der App nichts tun.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTab" xml:space="preserve">
+    <value>Einstellungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewTab" xml:space="preserve">
+    <value>Vorschau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryTab" xml:space="preserve">
+    <value>Verlauf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Einstellungen der Verfügbarkeits-Automatisierung gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSection" xml:space="preserve">
+    <value>Verfügbarkeit nach Schichtplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Änderungen werden innerhalb von 5 Minuten nach Schichtbeginn und Schichtende geschrieben. Es wird keine Benachrichtigung an Mitglieder oder Vorgesetzte gesendet; Bildschirme und Apps werden wie gewohnt aktualisiert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnabledLabel" xml:space="preserve">
+    <value>Verfügbarkeit der Mitglieder nach Schichtplan festlegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>Wenn aktiviert, erhält jedes Mitglied an einem Schichttag (zugewiesen oder mit genehmigter Anmeldung oder genehmigtem Tausch) bei Beginn des Tages die Start-Verfügbarkeit und bei Ende des Tages die End-Verfügbarkeit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftsLabel" xml:space="preserve">
+    <value>Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllShiftsOption" xml:space="preserve">
+    <value>Jede Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectedShiftsOption" xml:space="preserve">
+    <value>Nur die unten markierten Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShifts" xml:space="preserve">
+    <value>Diese Abteilung hat noch keine Schichten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftsHelp" xml:space="preserve">
+    <value>Bei "Nur die unten markierten Schichten" zeigen auch die Seiten "Neue Schicht" und "Schicht bearbeiten" dafür ein Kontrollkästchen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaticShiftsNote" xml:space="preserve">
+    <value>Statische Schichten (Workshifts) werden noch nicht berücksichtigt. Nur Schichten mit geplanten Tagen sind enthalten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseShifts" xml:space="preserve">
+    <value>Markieren Sie mindestens eine Schicht oder wählen Sie "Jede Schicht".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangesSection" xml:space="preserve">
+    <value>Was festgelegt wird</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTargetLabel" xml:space="preserve">
+    <value>Wenn ein Schichttag beginnt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTargetHelp" xml:space="preserve">
+    <value>Eine Bedeutung folgt Ihren Verfügbarkeitsstufen, wenn diese umbenannt oder ersetzt werden. Eine bestimmte Stufe wird unverändert verwendet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartLeadLabel" xml:space="preserve">
+    <value>Minuten vor Beginn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartLeadHelp" xml:space="preserve">
+    <value>Die Start-Verfügbarkeit so viele Minuten früher festlegen (0 bis 120).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTargetLabel" xml:space="preserve">
+    <value>Wenn ein Schichttag endet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTargetHelp" xml:space="preserve">
+    <value>Wird nicht festgelegt, wenn das Mitglied an einem anderen Schichttag eingeteilt ist, der das Ende abdeckt oder innerhalb von 30 Minuten danach beginnt (oder innerhalb der Vorlaufminuten, falls länger).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndLagLabel" xml:space="preserve">
+    <value>Minuten nach Ende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndLagHelp" xml:space="preserve">
+    <value>Die End-Verfügbarkeit so viele Minuten später festlegen (0 bis 120).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesInvalid" xml:space="preserve">
+    <value>Die Minuten vor Beginn müssen zwischen 0 und {0} liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LagMinutesInvalid" xml:space="preserve">
+    <value>Die Minuten nach Ende müssen zwischen 0 und {0} liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetMeaningGroup" xml:space="preserve">
+    <value>Bedeutung der Verfügbarkeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetLevelGroup" xml:space="preserve">
+    <value>Verfügbarkeitsstufe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSavedOption" xml:space="preserve">
+    <value>{0} (gespeichert, nicht mehr angeboten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSetsNobody" xml:space="preserve">
+    <value>Diese Auswahl passt zu keiner Ihrer Verfügbarkeitsstufen, daher wird nichts festgelegt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSetsNobodyShort" xml:space="preserve">
+    <value>Keine passende Stufe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetInvalid" xml:space="preserve">
+    <value>Wählen Sie eine der angebotenen Verfügbarkeitsoptionen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectionSection" xml:space="preserve">
+    <value>Eigene Auswahl der Mitglieder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedLabel" xml:space="preserve">
+    <value>Bei Schichtbeginn nie überschreiben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedHelp" xml:space="preserve">
+    <value>Hat ein Mitglied eine davon selbst gesetzt (zum Beispiel Nicht verfügbar wegen Krankheit), bleibt sie beim Beginn unverändert, und ebenso beim Ende.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverLabel" xml:space="preserve">
+    <value>Auf Mitglieder warten, die am Schichtende noch im Einsatz sind</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverMaxLabel" xml:space="preserve">
+    <value>Höchstens warten (Minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverHelp" xml:space="preserve">
+    <value>Solange der Status eines Mitglieds einen Einsatz bedeutet (Responding, Dispatched, En Route, On Scene, Transporting und ähnliche), wartet die End-Verfügbarkeit, bis sich der Status ändert oder diese Zeit abläuft (1 bis 720).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldoverMinutesInvalid" xml:space="preserve">
+    <value>Die Wartezeit muss zwischen 1 und {0} Minuten liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictStaffingReset" xml:space="preserve">
+    <value>Das Zurücksetzen der Abteilungsverfügbarkeit ist ebenfalls aktiv. Es setzt die Verfügbarkeit aller einmal täglich und kann diese Änderungen rückgängig machen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictStaffingResetLink" xml:space="preserve">
+    <value>Abteilungseinstellungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConflictStaffingSchedules" xml:space="preserve">
+    <value>{0} Verfügbarkeitspläne von Mitgliedern sind aktiv. Sie können die Verfügbarkeit während einer Schicht ändern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Abbrechen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Speichern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewTitle" xml:space="preserve">
+    <value>Die nächsten 24 Stunden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewIntro" xml:space="preserve">
+    <value>Was festgelegt wird, ausgehend von der aktuellen Verfügbarkeit jedes Mitglieds. Eine spätere Änderung durch das Mitglied kann das Ergebnis ändern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewOff" xml:space="preserve">
+    <value>Die Verfügbarkeits-Automatisierung ist ausgeschaltet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewEmpty" xml:space="preserve">
+    <value>In den nächsten 24 Stunden beginnen oder enden keine Schichttage.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnDue" xml:space="preserve">
+    <value>Zeitpunkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnMember" xml:space="preserve">
+    <value>Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnShift" xml:space="preserve">
+    <value>Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnChange" xml:space="preserve">
+    <value>Änderung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnStaffing" xml:space="preserve">
+    <value>Verfügbarkeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnResult" xml:space="preserve">
+    <value>Ergebnis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnWindow" xml:space="preserve">
+    <value>Schichttag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnStart" xml:space="preserve">
+    <value>Zu Beginn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColumnEnd" xml:space="preserve">
+    <value>Am Ende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeStart" xml:space="preserve">
+    <value>Beginn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeEnd" xml:space="preserve">
+    <value>Ende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>Die letzten 7 Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryIntro" xml:space="preserve">
+    <value>Was für jedes Mitglied und jeden Schichttag festgelegt oder unverändert gelassen wurde, und warum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>Noch nichts vorhanden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryOpen" xml:space="preserve">
+    <value>Wartet auf das Ende</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryWaitingSince" xml:space="preserve">
+    <value>Wartet auf das Ende eines Einsatzes, seit {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Alle Mitglieder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllShifts" xml:space="preserve">
+    <value>Alle Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterButton" xml:space="preserve">
+    <value>Filtern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Unbekanntes Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Pending" xml:space="preserve">
+    <value>In Bearbeitung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Applied" xml:space="preserve">
+    <value>Festgelegt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.AlreadyAtTarget" xml:space="preserve">
+    <value>Bereits festgelegt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Protected" xml:space="preserve">
+    <value>Unverändert (eigene Auswahl des Mitglieds)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Inactive" xml:space="preserve">
+    <value>Übersprungen (Mitglied inaktiv)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.StillOnDuty" xml:space="preserve">
+    <value>Unverändert (noch im Dienst)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Deferred" xml:space="preserve">
+    <value>Wartet auf das Ende eines Einsatzes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Superseded" xml:space="preserve">
+    <value>Übersprungen (inzwischen geändert)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.NoTarget" xml:space="preserve">
+    <value>Übersprungen (keine passende Stufe)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Disabled" xml:space="preserve">
+    <value>Geschlossen (Automatisierung ausgeschaltet)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Failed" xml:space="preserve">
+    <value>Fehlgeschlagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Applied" xml:space="preserve">
+    <value>Wird festgelegt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.AlreadyAtTarget" xml:space="preserve">
+    <value>Bereits festgelegt, keine Änderung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Protected" xml:space="preserve">
+    <value>Bleibt unverändert (eigene Auswahl des Mitglieds)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Inactive" xml:space="preserve">
+    <value>Wird übersprungen (Mitglied inaktiv)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.StillOnDuty" xml:space="preserve">
+    <value>Bleibt unverändert (noch im Dienst)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.NoTarget" xml:space="preserve">
+    <value>Wird übersprungen (keine passende Stufe)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.Deferred" xml:space="preserve">
+    <value>Wartet (gerade im Einsatz)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCheckboxLabel" xml:space="preserve">
+    <value>Verfügbarkeit der Mitglieder nach dem Plan dieser Schicht festlegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCheckboxHelp" xml:space="preserve">
+    <value>Die Verfügbarkeits-Automatisierung gilt nur für ausgewählte Schichten; markieren Sie das Kästchen, um diese einzubeziehen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentSettingsLinkText" xml:space="preserve">
+    <value>Um stattdessen die Verfügbarkeit bei Beginn und Ende der Schicht jedes Mitglieds festzulegen, verwenden Sie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.OnLeave" xml:space="preserve">
+    <value>Übersprungen (Mitglied abwesend)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preview.OnLeave" xml:space="preserve">
+    <value>Wird übersprungen (Mitglied abwesend)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangedSinceLoaded" xml:space="preserve">
+    <value>Die Verfügbarkeits-Automatisierung wurde nach dem Öffnen dieser Seite von jemand anderem geändert, daher wurde nichts gespeichert. Laden Sie die Seite neu, um die aktuellen Einstellungen zu sehen, und nehmen Sie Ihre Änderungen dann erneut vor.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

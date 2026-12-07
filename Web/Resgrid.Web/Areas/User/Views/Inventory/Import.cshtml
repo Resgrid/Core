@@ -367,6 +367,6 @@
     <script src="~/js/app/internal/inventory/inventory-import.js" asp-append-version="true"></script>
     @if (ViewBag.ProtectionEnforced == true)
     {
-        @await Html.PartialAsync("_AdpRevealScripts", new AdpRevealView { BannerTitle = localizer["ProtectedDataRequired"].Value, GrantExpiresOnUtc = (DateTime?)ViewBag.GrantExpiresOn, BindForms = new List<string> { "form.inventory-navigation" } })
+        @await Html.PartialAsync("_AdpRevealScripts", new AdpRevealView { BannerTitle = localizer["ProtectedDataRequired"].Value, GrantExpiresOnUtc = (DateTime?)ViewBag.GrantExpiresOn, ServerRevealed = !string.IsNullOrWhiteSpace((string)ViewBag.ProtectedGrant), BindForms = new List<string> { "form.inventory-navigation" } })
     }
 }

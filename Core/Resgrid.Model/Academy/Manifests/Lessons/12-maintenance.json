@@ -36,12 +36,12 @@
     ]
   },
   "media": {
-    "video": "media/12-maintenance.mp4",
+    "video": "topics/12-maintenance/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/12-maintenance.vtt"
+        "url": "topics/12-maintenance/captions.vtt"
       }
     ]
   },

@@ -39,6 +39,13 @@ namespace Resgrid.Web.Areas.User.Models
 		public DateTime? GrantExpiresOnUtc { get; set; }
 
 		/// <summary>
+		/// The page itself was rendered with protected values in plain text by a *Revealed action (not revealed in place by
+		/// the module). The module then runs the host's conceal hook (window.resgridAdpPageConcealed) when that grant expires
+		/// or is concealed, so the host can take the values out of the DOM, normally by replacing the page with its withheld GET.
+		/// </summary>
+		public bool ServerRevealed { get; set; }
+
+		/// <summary>
 		/// CSS selectors of forms whose submit must carry a live grant (RMS plan section 5.9.3). The module
 		/// writes the grant into the form's hidden fields on submit and, when none is live, runs the step-up in
 		/// place and re-dispatches the same submit afterwards so nothing typed is lost.

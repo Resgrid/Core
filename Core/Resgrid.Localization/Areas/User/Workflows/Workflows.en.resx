@@ -1682,5 +1682,38 @@
   <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
     <value>People count area back to normal</value>
   </data>
+  <data name="Trigger.TimeOffRequested" xml:space="preserve">
+    <value>Time off requested</value>
+  </data>
+  <data name="Trigger.TimeOffDecided" xml:space="preserve">
+    <value>Time off approved or denied</value>
+  </data>
+  <data name="Trigger.TimeOffCancelled" xml:space="preserve">
+    <value>Time off withdrawn or cancelled</value>
+  </data>
+  <data name="Trigger.TimecardSubmitted" xml:space="preserve">
+    <value>Timecard submitted</value>
+  </data>
+  <data name="Trigger.TimecardApproved" xml:space="preserve">
+    <value>Timecard approved</value>
+  </data>
+  <data name="Trigger.TimecardReturned" xml:space="preserve">
+    <value>Timecard returned</value>
+  </data>
+  <data name="Trigger.TimecardLocked" xml:space="preserve">
+    <value>Timecard locked</value>
+  </data>
+  <data name="Trigger.TimecardReopened" xml:space="preserve">
+    <value>Timecard reopened</value>
+  </data>
+  <data name="Trigger.TimecardComplianceFlagged" xml:space="preserve">
+    <value>Timecard finding raised</value>
+  </data>
+  <data name="Trigger.PayrollExported" xml:space="preserve">
+    <value>Payroll exported</value>
+  </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>Shift trade payback overdue</value>
+  </data>
 </root>
 

@@ -323,6 +323,9 @@ namespace Resgrid.Web.Areas.User.Models.DispatcherDesk
 		public string Label { get; set; }
 		public bool IsPending { get; set; }
 
+		/// <summary>On approved time off or an off-duty leave of absence: drawn as "Off", not on duty.</summary>
+		public bool OnLeave { get; set; }
+
 		/// <summary>Department-local start for a new break's form, yyyy-MM-ddTHH:mm.</summary>
 		public string StartInput { get; set; }
 	}

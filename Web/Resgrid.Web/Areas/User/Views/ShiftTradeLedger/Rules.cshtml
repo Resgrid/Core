@@ -1,0 +1,93 @@
+@using Resgrid.Web.Areas.User.Models.ShiftTradeLedger
+@model TradeLedgerRulesView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTradeLedger.ShiftTradeLedger> text
+@*
+    Shifts → Trade ledger → Trade rules (SM4, department admins): when a picked trade needs an approver, how many open requests and owed
+    hours a member may have, how far ahead a trade must be asked for, the repayment window and the overdue workflow event. Saving is
+    audited (ShiftTradeRulesChanged). Blank fields mean no limit.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["RulesTitle"];
+    ViewData["TradeLedgerTitle"] = text["RulesTitle"].Value;
+    ViewData["TradeLedgerSubtitle"] = text["RulesSubtitle"].Value;
+    ViewData["TradeLedgerSection"] = "Rules";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="alert alert-danger" role="alert" id="trade-ledger-rules-errors">
+            <ul class="m-b-none">
+                @foreach (var error in Model.Errors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="ibox" id="trade-ledger-rules">
+        <div class="ibox-title"><h5>@text["RulesHeader"]</h5></div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["RulesHelp"]</p>
+            <form asp-controller="ShiftTradeLedger" asp-action="Rules" asp-route-area="User" method="post" class="form-horizontal" id="trade-ledger-rules-form">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label class="col-sm-4 control-label" for="rules-approval-mode">@text["ApprovalModeLabel"]</label>
+                    <div class="col-sm-6">
+                        <select class="form-control" id="rules-approval-mode" name="ApprovalMode">
+                            @foreach (var mode in Model.ApprovalModes)
+                            {
+                                <option value="@mode.Value" selected="@mode.Selected">@mode.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-4 control-label" for="rules-approval-above">@text["ApprovalAboveLabel"]</label>
+                    <div class="col-sm-2"><input type="text" inputmode="decimal" class="form-control" id="rules-approval-above" name="ApprovalAboveHoursOwed" value="@Model.ApprovalAboveHoursOwed" autocomplete="off" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-4 control-label" for="rules-max-open">@text["MaxOpenLabel"]</label>
+                    <div class="col-sm-2"><input type="text" inputmode="numeric" class="form-control" id="rules-max-open" name="MaxOpenRequests" value="@Model.MaxOpenRequests" autocomplete="off" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-4 control-label" for="rules-max-hours">@text["MaxHoursLabel"]</label>
+                    <div class="col-sm-2"><input type="text" inputmode="decimal" class="form-control" id="rules-max-hours" name="MaxHoursOwed" value="@Model.MaxHoursOwed" autocomplete="off" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-4 control-label" for="rules-lead-time">@text["LeadTimeLabel"]</label>
+                    <div class="col-sm-2"><input type="text" inputmode="numeric" class="form-control" id="rules-lead-time" name="LeadTimeHours" value="@Model.LeadTimeHours" autocomplete="off" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-4 control-label" for="rules-repayment">@text["RepaymentLabel"]</label>
+                    <div class="col-sm-2"><input type="text" inputmode="numeric" class="form-control" id="rules-repayment" name="RepaymentDays" value="@Model.RepaymentDays" autocomplete="off" /></div>
+                    <div class="col-sm-offset-4 col-sm-8"><p class="help-block small">@text["RepaymentHelp"]</p></div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-offset-4 col-sm-8">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" name="NotifyOverdue" value="true" checked="@Model.NotifyOverdue" id="rules-notify-overdue" />
+                                <input type="hidden" name="NotifyOverdue" value="false" />
+                                @text["NotifyOverdueLabel"]
+                            </label>
+                        </div>
+                        <p class="help-block small">@text["BlankMeansNoLimit"]</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-offset-4 col-sm-6">
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-save" aria-hidden="true"></i> @text["SaveRulesButton"]</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <partial name="_Styles" />
+}

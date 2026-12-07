@@ -238,6 +238,15 @@
   <data name="PartialHelp" xml:space="preserve">
     <value>Nur der Teil der Schicht innerhalb des Berichtszeitraums wird gezählt.</value>
   </data>
+  <data name="WorkedForHeader" xml:space="preserve">
+    <value>Gearbeitet für</value>
+  </data>
+  <data name="WorkedForFormat" xml:space="preserve">
+    <value>Für {0}</value>
+  </data>
+  <data name="TradeHelp" xml:space="preserve">
+    <value>Im Tausch für dieses Mitglied gearbeitet: Die Stunden zählen für die Person, die sie gearbeitet hat.</value>
+  </data>
   <data name="TypeAssigned" xml:space="preserve">
     <value>Zugewiesen</value>
   </data>

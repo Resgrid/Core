@@ -45,12 +45,12 @@
     ]
   },
   "media": {
-    "video": "media/16-business.mp4",
+    "video": "topics/16-business/walkthrough.mp4",
     "captions": [
       {
         "locale": "en",
         "label": "English",
-        "url": "media/16-business.vtt"
+        "url": "topics/16-business/captions.vtt"
       }
     ]
   },

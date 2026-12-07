@@ -57,7 +57,31 @@ namespace Resgrid.Tests.Web.Services
 			result.Value.Data.CanDeleteCalls.Should().Be(canDelete);
 		}
 
-		private static SecurityController CreateController(IPermissionsService permissions)
+		[TestCase(true)]
+		[TestCase(false)]
+		public async Task GetCurrentUsersRights_should_report_the_time_off_approver_right(bool canApprove)
+		{
+			var timeOff = new Mock<ITimeOffService>();
+			timeOff.Setup(x => x.CanApproveAnyAsync(DepartmentId, UserId)).ReturnsAsync(canApprove);
+
+			var result = await CreateController(Mock.Of<IPermissionsService>(), timeOff.Object).GetCurrentUsersRights();
+
+			result.Value.Data.CanApproveTimeOff.Should().Be(canApprove);
+		}
+
+		[Test]
+		public async Task GetCurrentUsersRights_should_fail_closed_when_the_time_off_right_cannot_be_read()
+		{
+			var timeOff = new Mock<ITimeOffService>();
+			timeOff.Setup(x => x.CanApproveAnyAsync(DepartmentId, UserId)).ThrowsAsync(new System.InvalidOperationException("down"));
+
+			var result = await CreateController(Mock.Of<IPermissionsService>(), timeOff.Object).GetCurrentUsersRights();
+
+			result.Value.Should().NotBeNull();
+			result.Value.Data.CanApproveTimeOff.Should().BeFalse();
+		}
+
+		private static SecurityController CreateController(IPermissionsService permissions, ITimeOffService timeOff = null)
 		{
 			var httpContext = new DefaultHttpContext
 			{
@@ -82,7 +106,8 @@ namespace Resgrid.Tests.Web.Services
 			profiles.Setup(x => x.GetProfileByUserIdAsync(UserId, It.IsAny<bool>()))
 				.ReturnsAsync(new UserProfile { UserId = UserId, FirstName = "Sylvie", LastName = "Brett" });
 
-			return new SecurityController(departments.Object, Mock.Of<IDepartmentGroupsService>(), permissions, roles.Object, profiles.Object, Mock.Of<INovuProvider>(), Mock.Of<IDepartmentTasksService>())
+			return new SecurityController(departments.Object, Mock.Of<IDepartmentGroupsService>(), permissions, roles.Object, profiles.Object, Mock.Of<INovuProvider>(), Mock.Of<IDepartmentTasksService>(),
+				timeOff ?? Mock.Of<ITimeOffService>(), Mock.Of<IShiftTradeLedgerService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = httpContext }
 			};

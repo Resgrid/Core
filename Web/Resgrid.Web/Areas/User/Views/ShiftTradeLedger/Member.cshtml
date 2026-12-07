@@ -1,0 +1,168 @@
+@using System.Globalization
+@using Resgrid.Web.Areas.User.Models.ShiftTradeLedger
+@model TradeLedgerMemberView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTradeLedger.ShiftTradeLedger> text
+@*
+    Shifts → Trade ledger → My ledger, or a member's ledger opened by a ledger manager (SM4): the totals, the balance with each other
+    member, debts both ways (forgive what one is owed) and the history. Informational: FLSA 7(p)(3) does not require payback.
+*@
+@{
+    var title = Model.IsSelf ? text["ModuleTitle"].Value : string.Format(CultureInfo.CurrentCulture, text["MemberTitleFormat"].Value, Model.MemberName);
+    ViewBag.Title = "Resgrid | " + title;
+    ViewData["TradeLedgerTitle"] = Model.IsSelf ? null : title;
+    ViewData["TradeLedgerSubtitle"] = Model.IsSelf ? text["MineSubtitle"].Value : text["MemberSubtitle"].Value;
+    ViewData["TradeLedgerSection"] = Model.IsSelf ? "Index" : "Department";
+    var returnTo = Model.IsSelf ? string.Empty : Model.UserId;
+    var debtTable = new TradeLedgerDebtTable { TableId = "trade-ledger-debt-table", Rows = Model.Debts, ReturnTo = returnTo };
+    string N(decimal value) => value.ToString("0.##", CultureInfo.CurrentCulture);
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="alert alert-info" role="note" id="trade-ledger-informational">
+        <i class="fa fa-info-circle" aria-hidden="true"></i> @text["InformationalHelp"]
+    </div>
+
+    <div class="ibox" id="trade-ledger-summary">
+        <div class="ibox-title"><h5>@text["SummaryHeader"]</h5></div>
+        <div class="ibox-content">
+            <div class="trade-ledger-totals">
+                <div class="trade-ledger-total"><span class="text-muted">@(Model.IsSelf ? text["YouOweLabel"] : text["MemberOwesLabel"])</span><strong id="trade-ledger-owes">@N(Model.HoursOwed)</strong></div>
+                <div class="trade-ledger-total"><span class="text-muted">@(Model.IsSelf ? text["OwedToYouLabel"] : text["OwedToMemberLabel"])</span><strong id="trade-ledger-owed">@N(Model.HoursOwedToMember)</strong></div>
+                <div class="trade-ledger-total @(Model.OverdueHours > 0 ? "is-overdue" : null)"><span class="text-muted">@text["OverdueLabel"]</span><strong id="trade-ledger-overdue">@N(Model.OverdueHours)</strong></div>
+            </div>
+            @if (Model.Rules.Count > 0)
+            {
+                <p class="m-b-xs"><strong>@text["RulesHeader"]</strong></p>
+                <ul class="trade-ledger-rules" id="trade-ledger-rule-lines">
+                    @foreach (var line in Model.Rules)
+                    {
+                        <li>@line</li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="trade-ledger-balances">
+        <div class="ibox-title"><h5>@text["BalancesHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Balances.Count == 0)
+            {
+                <p class="text-muted">@text["NoBalances"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th scope="col">@text["Col.Member"]</th>
+                                <th scope="col" class="trade-ledger-num">@(Model.IsSelf ? text["Col.YouOwe"] : text["Col.Owes"])</th>
+                                <th scope="col" class="trade-ledger-num">@(Model.IsSelf ? text["Col.OwesYou"] : text["Col.IsOwed"])</th>
+                                <th scope="col" class="trade-ledger-num">@text["Col.Net"]</th>
+                                <th scope="col" class="trade-ledger-num">@text["Col.Overdue"]</th>
+                                <th scope="col" class="trade-ledger-num">@text["Col.Traded"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var balance in Model.Balances)
+                            {
+                                <tr>
+                                    <td>@balance.OtherName</td>
+                                    <td class="trade-ledger-num">@N(balance.Owes)</td>
+                                    <td class="trade-ledger-num">@N(balance.IsOwed)</td>
+                                    <td class="trade-ledger-num">@N(balance.Net)</td>
+                                    <td class="trade-ledger-num @(balance.OverdueHours > 0 ? "text-danger" : null)">@N(balance.OverdueHours)</td>
+                                    <td class="trade-ledger-num">@N(balance.TradedHours)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="help-block small">@text["NetHelp"]</p>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="trade-ledger-debts">
+        <div class="ibox-title"><h5>@text["DebtsHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Debts.Count == 0)
+            {
+                <p class="text-muted">@text["NoDebts"]</p>
+            }
+            else
+            {
+                <partial name="_DebtTable" model="debtTable" />
+                <p class="help-block small">@text["RepaidHelp"]</p>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="trade-ledger-history">
+        <div class="ibox-title"><h5>@text["HistoryHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.History.Count == 0)
+            {
+                <p class="text-muted">@text["NoHistory"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-condensed table-hover">
+                        <thead>
+                            <tr>
+                                <th scope="col">@text["Col.When"]</th>
+                                <th scope="col">@text["Col.Kind"]</th>
+                                <th scope="col">@text["Col.Detail"]</th>
+                                <th scope="col">@text["Col.WorkDate"]</th>
+                                <th scope="col">@text["Col.OwedBy"]</th>
+                                <th scope="col">@text["Col.OwedTo"]</th>
+                                <th scope="col" class="trade-ledger-num">@text["Col.Hours"]</th>
+                                <th scope="col">@text["Col.Actions"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.History)
+                            {
+                                <tr data-entry-id="@row.EntryId">
+                                    <td class="small">@row.When</td>
+                                    <td>
+                                        @row.KindText
+                                        @if (row.TradeId.HasValue)
+                                        {
+                                            <span class="text-muted small">#@row.TradeId</span>
+                                        }
+                                    </td>
+                                    <td class="small">@row.Detail</td>
+                                    <td>@row.WorkDate</td>
+                                    <td>@row.OwedByName</td>
+                                    <td>@row.OwedToName</td>
+                                    <td class="trade-ledger-num">@N(row.Hours)</td>
+                                    <td>
+                                        @if (row.CanReverse)
+                                        {
+                                            <form class="trade-ledger-inline-form" asp-controller="ShiftTradeLedger" asp-action="Reverse" asp-route-area="User" method="post"
+                                                  onsubmit="return confirm('@JsEncoder.Encode(text["ReverseConfirm"].Value)');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@row.EntryId" />
+                                                <input type="hidden" name="member" value="@returnTo" />
+                                                <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-undo" aria-hidden="true"></i> @text["ReverseButton"]</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <partial name="_Styles" />
+}

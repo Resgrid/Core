@@ -1,0 +1,205 @@
+@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.ShiftTimeOff
+@model TimeOffNewView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> text
+@*
+    Shifts → Time off → Request time off (SM4), step 1 of 2: the type (with its rules), whole days or hours of one day, and the reason when
+    the type asks for one (private). Approvers also pick the member, to record time off for someone else (a sick call). The review step
+    shows what the request would do before it is sent.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["NewTitle"];
+    ViewData["TimeOffTitle"] = text["NewTitle"].Value;
+    ViewData["TimeOffSubtitle"] = text["NewSubtitle"].Value;
+    ViewData["TimeOffSection"] = "Index";
+    var input = Model.Input;
+    var selectedType = Model.Types.FirstOrDefault(t => t.Type.TimeOffTypeId == input.TimeOffTypeId);
+    var partial = input.IsPartial && selectedType?.Type.AllowPartialDay != false;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="alert alert-danger" role="alert" id="time-off-form-error"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @Model.Error</div>
+    }
+
+    @if (Model.Types.Count > 0)
+    {
+        <form class="form-horizontal" method="post" asp-controller="ShiftTimeOff" asp-action="Review" asp-route-area="User" id="time-off-request-form">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@text["NewStep1"]</h5></div>
+                <div class="ibox-content">
+                    @if (Model.Members.Count > 0)
+                    {
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" for="time-off-member">@text["MemberLabel"]</label>
+                            <div class="col-sm-6">
+                                <select class="form-control" id="time-off-member" name="UserId" asp-items="Model.Members"></select>
+                                <span class="help-block m-b-none">@text["MemberHelp"]</span>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="time-off-type">@text["TypeLabel"]</label>
+                        <div class="col-sm-6">
+                            <select class="form-control" id="time-off-type" name="TimeOffTypeId">
+                                @foreach (var choice in Model.Types)
+                                {
+                                    <option value="@choice.Type.TimeOffTypeId" selected="@(choice.Type.TimeOffTypeId == input.TimeOffTypeId ? "selected" : null)"
+                                            data-partial="@(choice.Type.AllowPartialDay ? "true" : "false")" data-reason="@(choice.Type.RequiresReason ? "true" : "false")">@choice.Type.Name</option>
+                                }
+                            </select>
+                            @foreach (var choice in Model.Types)
+                            {
+                                <div class="time-off-type-rules help-block m-b-none" data-type-id="@choice.Type.TimeOffTypeId" hidden="@(choice.Type.TimeOffTypeId != input.TimeOffTypeId)">
+                                    <strong>@choice.CategoryName</strong>
+                                    <ul class="time-off-rules">
+                                        @foreach (var rule in choice.Rules)
+                                        {
+                                            <li>@rule</li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="time-off-length" hidden="@(selectedType?.Type.AllowPartialDay == false)">
+                        <label class="col-sm-3 control-label">@text["LengthLabel"]</label>
+                        <div class="col-sm-6">
+                            <div class="radio"><label><input type="radio" name="IsPartial" value="false" checked="@(!partial)" /> @text["WholeDaysOption"]</label></div>
+                            <div class="radio"><label><input type="radio" name="IsPartial" value="true" checked="@partial" /> @text["PartialOption"]</label></div>
+                        </div>
+                    </div>
+
+                    <div id="time-off-whole" hidden="@partial">
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" for="time-off-start">@text["StartDateLabel"]</label>
+                            <div class="col-sm-3"><input type="date" class="form-control" id="time-off-start" name="StartDate" value="@input.StartDate" required="@(!partial)" /></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" for="time-off-end">@text["EndDateLabel"]</label>
+                            <div class="col-sm-3"><input type="date" class="form-control" id="time-off-end" name="EndDate" value="@input.EndDate" required="@(!partial)" /></div>
+                            <div class="col-sm-6"><span class="help-block m-b-none">@text["EndDateHelp"]</span></div>
+                        </div>
+                    </div>
+
+                    <div id="time-off-partial" hidden="@(!partial)">
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" for="time-off-partial-date">@text["DateLabel"]</label>
+                            <div class="col-sm-3"><input type="date" class="form-control" id="time-off-partial-date" name="PartialDate" value="@input.PartialDate" required="@partial" /></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" for="time-off-from">@text["FromTimeLabel"]</label>
+                            <div class="col-sm-2"><input type="time" class="form-control" id="time-off-from" name="FromTime" value="@input.FromTime" required="@partial" /></div>
+                            <label class="col-sm-1 control-label" for="time-off-to">@text["ToTimeLabel"]</label>
+                            <div class="col-sm-2"><input type="time" class="form-control" id="time-off-to" name="ToTime" value="@input.ToTime" required="@partial" /></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="time-off-reason" hidden="@(selectedType?.Type.RequiresReason != true)">
+                        <label class="col-sm-3 control-label" for="time-off-reason-text">@text["ReasonLabel"] <i class="fa fa-lock text-muted" aria-hidden="true"></i></label>
+                        <div class="col-sm-6">
+                            <textarea class="form-control" id="time-off-reason-text" name="Reason" rows="3" maxlength="@TimeOffRequest.MaxReasonLength" required="@(selectedType?.Type.RequiresReason == true)">@input.Reason</textarea>
+                            <span class="help-block m-b-none time-off-private">@text["ReasonPrivateHelp"]</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="col-sm-offset-3 col-sm-9">
+                    <a class="btn btn-white" asp-controller="ShiftTimeOff" asp-action="Index" asp-route-area="User">@text["CancelFormButton"]</a>
+                    <button type="submit" class="btn btn-primary" id="time-off-review-button">@text["ReviewButton"] <i class="fa fa-arrow-right" aria-hidden="true"></i></button>
+                </div>
+            </div>
+        </form>
+    }
+    else if (Model.Error == null)
+    {
+        <div class="ibox"><div class="ibox-content"><p class="text-muted">@text["NoTypes"]</p></div></div>
+    }
+</div>
+
+@section Styles {
+    <partial name="_Styles" />
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('time-off-request-form');
+            if (!form) { return; }
+            var typeSelect = document.getElementById('time-off-type');
+            var lengthGroup = document.getElementById('time-off-length');
+            var whole = document.getElementById('time-off-whole');
+            var partial = document.getElementById('time-off-partial');
+            var reason = document.getElementById('time-off-reason');
+            var reasonText = document.getElementById('time-off-reason-text');
+
+            function selectedOption() { return typeSelect.options[typeSelect.selectedIndex]; }
+            function isPartial() {
+                var checked = form.querySelector('input[name="IsPartial"]:checked');
+                return checked && checked.value === 'true';
+            }
+            function setRequired(container, required) {
+                var fields = container.querySelectorAll('input');
+                for (var i = 0; i < fields.length; i++) { fields[i].required = required; }
+            }
+            function applyLength() {
+                var hours = isPartial();
+                whole.hidden = hours;
+                partial.hidden = !hours;
+                setRequired(whole, !hours);
+                setRequired(partial, hours);
+            }
+            function applyType() {
+                var option = selectedOption();
+                if (!option) { return; }
+                var rules = form.querySelectorAll('.time-off-type-rules');
+                for (var i = 0; i < rules.length; i++) { rules[i].hidden = rules[i].getAttribute('data-type-id') !== option.value; }
+
+                var allowsPartial = option.getAttribute('data-partial') === 'true';
+                lengthGroup.hidden = !allowsPartial;
+                if (!allowsPartial) {
+                    var wholeRadio = form.querySelector('input[name="IsPartial"][value="false"]');
+                    if (wholeRadio) { wholeRadio.checked = true; }
+                }
+
+                var needsReason = option.getAttribute('data-reason') === 'true';
+                reason.hidden = !needsReason;
+                reasonText.required = needsReason;
+                applyLength();
+            }
+
+            typeSelect.addEventListener('change', applyType);
+            var radios = form.querySelectorAll('input[name="IsPartial"]');
+            for (var r = 0; r < radios.length; r++) { radios[r].addEventListener('change', applyLength); }
+
+            // A single day by default: the end date (and the partial-day date) follow the start until the member changes them; after
+            // that the end only moves forward when the start passes it.
+            var start = document.getElementById('time-off-start');
+            var end = document.getElementById('time-off-end');
+            var partialDate = document.getElementById('time-off-partial-date');
+            var endEdited = !!end.value && end.value !== start.value;
+            var partialEdited = !!(partialDate && partialDate.value) && partialDate.value !== start.value;
+            function markEnd() { endEdited = !!end.value; }
+            function markPartial() { partialEdited = !!partialDate.value; }
+            end.addEventListener('input', markEnd);
+            end.addEventListener('change', markEnd);
+            if (partialDate) {
+                partialDate.addEventListener('input', markPartial);
+                partialDate.addEventListener('change', markPartial);
+            }
+            start.addEventListener('change', function () {
+                if (!endEdited || !end.value || end.value < start.value) { end.value = start.value; }
+                if (partialDate && (!partialEdited || !partialDate.value)) { partialDate.value = start.value; }
+            });
+
+            applyType();
+        })();
+    </script>
+}

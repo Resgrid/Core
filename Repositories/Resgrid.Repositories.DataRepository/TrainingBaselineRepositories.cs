@@ -219,6 +219,26 @@ namespace Resgrid.Repositories.DataRepository
 			return await ExecuteAsync($"DELETE FROM {Tbl("MemberLeavePeriods")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("MemberLeavePeriodId")} = {P}Id",
 				new { DepartmentId = departmentId, Id = memberLeavePeriodId }, cancellationToken) == 1;
 		}
+
+		public async Task<MemberLeavePeriod> GetForTimeOffRequestAsync(int departmentId, int timeOffRequestId)
+		{
+			return (await QueryAsync<MemberLeavePeriod>(
+				$"SELECT * FROM {Tbl("MemberLeavePeriods")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("TimeOffRequestId")} = {P}TimeOffRequestId",
+				new { DepartmentId = departmentId, TimeOffRequestId = timeOffRequestId })).OrderBy(x => x.MemberLeavePeriodId).FirstOrDefault();
+		}
+
+		public async Task<List<MemberLeavePeriod>> GetOffDutyOverlappingAsync(int departmentId, DateTime fromUtc, DateTime toUtc)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("FromUtc", DatabaseTimestamp(fromUtc), System.Data.DbType.DateTime2);
+			parameters.Add("ToUtc", DatabaseTimestamp(toUtc), System.Data.DbType.DateTime2);
+			parameters.Add("OffDuty", true);
+			return (await QueryAsync<MemberLeavePeriod>(
+				$"SELECT * FROM {Tbl("MemberLeavePeriods")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("OffDuty")} = {P}OffDuty " +
+				$"AND {Col("StartsOn")} < {P}ToUtc AND {Col("EndsOn")} > {P}FromUtc ORDER BY {Col("StartsOn")}",
+				parameters)).ToList();
+		}
 	}
 
 	/// <summary>Items members pinned to My Training.</summary>

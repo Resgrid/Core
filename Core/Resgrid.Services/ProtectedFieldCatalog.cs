@@ -833,6 +833,22 @@ namespace Resgrid.Services
 			list.Add(new ProtectedFieldDefinition(Resgrid.Model.DepartmentTasks.WorkforceTables.FileDataFieldId, OperationalFamily, "DepartmentTaskFiles", "Data", ProtectedFieldStorageKind.Binary,
 				ProtectedFieldClassification.Sensitive, PermissionTypes.ViewProtectedOperationalData, PermissionTypes.EditProtectedCallData,
 				Resgrid.Model.DepartmentTasks.WorkforceTables.TasksCatalogVersion));
+
+			// Shifts SM4 time off (catalog 41, M0442; shifts plan §12.5): a request's reason, a decision's note and an attached document's name
+			// and base64 content can describe health (Phi-capable, Personnel family). Member, type, dates, hours, state, routing and approvers
+			// are operational: they cut the roster, check slot limits and feed timecards.
+			foreach (var (table, column, classification) in Resgrid.Model.TimeOffProtectedFields.All())
+				list.Add(new ProtectedFieldDefinition($"{table.ToLowerInvariant()}.{column.ToLowerInvariant()}", PersonnelFamily, table, column, ProtectedFieldStorageKind.Text,
+					Enum.Parse<ProtectedFieldClassification>(classification), PermissionTypes.ViewProtectedPersonnelData, PermissionTypes.ViewProtectedPersonnelData,
+					Resgrid.Model.TimeOffProtectedFields.CatalogVersion));
+
+			// Workforce Pro SM7 time and pay (catalog 42, M0443; shifts plan §12.5): the payroll employee id, timecard review notes, a line's
+			// note and amount, a punch's note, a ledger line's reason and payout amount, and an export batch's file are pay data about a person
+			// (Personnel family). Member, pay codes, dates, hours, states and findings stay operational: they build and approve the card.
+			foreach (var table in Resgrid.Model.WorkforcePay.WorkforcePayTables.ProtectedContent.OrderBy(t => t, StringComparer.Ordinal))
+				list.Add(new ProtectedFieldDefinition(table.ToLowerInvariant() + ".content", PersonnelFamily, table, "Content", ProtectedFieldStorageKind.Text,
+					ProtectedFieldClassification.Sensitive, PermissionTypes.ViewProtectedPersonnelData, PermissionTypes.ViewProtectedPersonnelData,
+					Resgrid.Model.WorkforcePay.WorkforcePayTables.CatalogVersion));
 			return list;
 		}
 	}

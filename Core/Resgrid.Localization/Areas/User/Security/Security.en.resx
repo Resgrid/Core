@@ -2096,6 +2096,81 @@
   <data name="PermRecordPeopleCountsNote" xml:space="preserve">
     <value>Enter head counts (the people in an area now) on the People Counts page. When limited to the group, group admins and role holders count their own station's or venue's areas only. Areas, capacities and API keys stay with department admins.</value>
   </data>
+  <data name="AuditLogTypeTimeOffTypeChanged" xml:space="preserve">
+    <value>Time Off Type Changed</value>
+  </data>
+  <data name="AuditLogTypeTimeOffPolicyChanged" xml:space="preserve">
+    <value>Time Off Policy Changed</value>
+  </data>
+  <data name="AuditLogTypeTimeOffDecidedOutsideChain" xml:space="preserve">
+    <value>Time Off Decided Outside Chain</value>
+  </data>
+  <data name="PermTimeOffSectionHeader" xml:space="preserve">
+    <value>Shifts: time off</value>
+  </data>
+  <data name="PermRecordsApproveTimeOffLabel" xml:space="preserve">
+    <value>Approve time off</value>
+  </data>
+  <data name="PermRecordsApproveTimeOffNote" xml:space="preserve">
+    <value>Approve or deny any member's time off, even when the policy's approvers or the approval chain would decide it (each such decision is audited), record time off for a member and cancel approved time off before it starts. With the group lock, only for members of their own group. Policy approvers decide requests in their policy without it.</value>
+  </data>
+  <data name="PermShiftTradesSectionHeader" xml:space="preserve">
+    <value>Shifts: trade ledger</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerLabel" xml:space="preserve">
+    <value>Manage trade ledger</value>
+  </data>
+  <data name="PermRecordsManageShiftTradeLedgerNote" xml:space="preserve">
+    <value>See every member's trade balances and ledger history, record an adjustment with a reason and forgive hours owed on a member's behalf (both audited). With the group lock, only for trades involving a member of their own group. Members always see their own ledger and can forgive hours they are owed. The trade rules stay with department admins.</value>
+  </data>
+  <data name="PermWorkforcePaySectionHeader" xml:space="preserve">
+    <value>Workforce Pro: time and pay</value>
+  </data>
+  <data name="PermWorkforcePaySectionNote" xml:space="preserve">
+    <value>Timecards, pay rules, leave banks and payroll export. Members see and sign their own timecard without these permissions.</value>
+  </data>
+  <data name="PermRecordsManagePaySetupLabel" xml:space="preserve">
+    <value>Manage pay setup</value>
+  </data>
+  <data name="PermRecordsManagePaySetupNote" xml:space="preserve">
+    <value>Pay codes, pay calendars, rule sets, leave banks, export profiles, and members' pay rates and payroll employee ids. Holders also see pay amounts on every timecard.</value>
+  </data>
+  <data name="PermRecordsApproveTimecardsLabel" xml:space="preserve">
+    <value>Approve timecards</value>
+  </data>
+  <data name="PermRecordsApproveTimecardsNote" xml:space="preserve">
+    <value>Approve or return timecards, add and change lines, correct punches and override findings with a reason. With the group lock, only for members of their own group. Never their own timecard unless they are a department admin.</value>
+  </data>
+  <data name="PermRecordsExportPayrollLabel" xml:space="preserve">
+    <value>Lock and export payroll</value>
+  </data>
+  <data name="PermRecordsExportPayrollNote" xml:space="preserve">
+    <value>Lock a period's approved timecards, reopen a locked timecard that was not exported, and create and download payroll export batches.</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePaySetupChanged" xml:space="preserve">
+    <value>Workforce Pay Setup Changed</value>
+  </data>
+  <data name="AuditLogTypeWorkforceMemberPayChanged" xml:space="preserve">
+    <value>Workforce Member Pay Changed</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardDecided" xml:space="preserve">
+    <value>Workforce Timecard Decided</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimePunchCorrected" xml:space="preserve">
+    <value>Workforce Time Punch Corrected</value>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualAdjusted" xml:space="preserve">
+    <value>Workforce Accrual Adjusted</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExported" xml:space="preserve">
+    <value>Workforce Payroll Exported</value>
+  </data>
+  <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
+    <value>Shift Trade Ledger Adjusted</value>
+  </data>
+  <data name="AuditLogTypeShiftTradeRulesChanged" xml:space="preserve">
+    <value>Shift Trade Rules Changed</value>
+  </data>
 </root>
 
 

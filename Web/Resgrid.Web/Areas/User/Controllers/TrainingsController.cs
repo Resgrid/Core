@@ -1101,7 +1101,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (ModelState.IsValid)
 			{
 				var kind = Enum.IsDefined(typeof(MemberLeaveKinds), model.Kind) ? (MemberLeaveKinds)model.Kind : MemberLeaveKinds.Other;
-				var saved = await _leaveService.SaveAsync(DepartmentId, model.UserId, start.Value, end.Value, kind, model.Note, UserId);
+				var saved = await _leaveService.SaveAsync(DepartmentId, model.UserId, start.Value, end.Value, kind, model.Note, UserId, offDuty: model.OffDuty);
 				if (saved == null)
 					ModelState.AddModelError(nameof(model.UserId), L("LeaveNotSavedError"));
 			}
@@ -1130,6 +1130,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return NotFound();
 			if (!scope.AssignRight.CoversMember(period.UserId))
 				return Unauthorized();
+			// Shifts time off owns its period: it is cancelled through the request, not here.
+			if (period.IsFromTimeOff)
+				return BadRequest();
 
 			var deleted = await _leaveService.DeleteAsync(DepartmentId, memberLeavePeriodId, UserId);
 			Flash(deleted ? L("LeaveDeletedMessage") : null, deleted ? null : L("LeaveNotSavedError"));
@@ -1140,8 +1143,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			model.Department = await DepartmentAsync();
 			model.Names = await NamesAsync();
+			// Time off that does not pause training (a vacation) is the Shifts module's business, not training's (D45).
 			model.Periods = (await _leaveService.GetForDepartmentAsync(DepartmentId) ?? new List<MemberLeavePeriod>())
-				.Where(p => scope.AssignRight.CoversMember(p.UserId)).OrderByDescending(p => p.StartsOn).ToList();
+				.Where(p => p.PausesTraining && scope.AssignRight.CoversMember(p.UserId)).OrderByDescending(p => p.StartsOn).ToList();
 			model.Members = (await SelectableMembersAsync()).Where(m => scope.AssignRight.CoversMember(m.Value)).ToList();
 		}
 

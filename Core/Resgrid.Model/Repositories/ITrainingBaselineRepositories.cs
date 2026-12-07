@@ -67,6 +67,12 @@ namespace Resgrid.Model.Repositories
 		Task<List<MemberLeavePeriod>> GetForMemberAsync(int departmentId, string userId);
 
 		Task<bool> DeleteForDepartmentAsync(int departmentId, int memberLeavePeriodId, CancellationToken cancellationToken = default);
+
+		/// <summary>The period written by a time-off request; null when none.</summary>
+		Task<MemberLeavePeriod> GetForTimeOffRequestAsync(int departmentId, int timeOffRequestId);
+
+		/// <summary>Off-duty periods overlapping [fromUtc, toUtc).</summary>
+		Task<List<MemberLeavePeriod>> GetOffDutyOverlappingAsync(int departmentId, DateTime fromUtc, DateTime toUtc);
 	}
 
 	/// <summary>Items members pinned to My Training.</summary>

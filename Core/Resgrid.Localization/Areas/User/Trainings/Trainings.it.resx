@@ -5641,4 +5641,32 @@
     <value>Mostra {0} modelli per altre regioni (questo dipartimento: {1})</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="LeaveOffDutyLabel" xml:space="preserve">
+    <value>Fuori servizio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyHelp" xml:space="preserve">
+    <value>Rimuove il membro dai turni e dall'automazione della disponibilità per la durata del congedo. Lasciare deselezionato per il servizio leggero, quando il membro continua a lavorare.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveDutyColumn" xml:space="preserve">
+    <value>Turni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyYes" xml:space="preserve">
+    <value>Fuori servizio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveOffDutyNo" xml:space="preserve">
+    <value>Continua a lavorare</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveSourceTimeOff" xml:space="preserve">
+    <value>Permesso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveFromTimeOffNote" xml:space="preserve">
+    <value>Dai permessi dei Turni; modificalo lì</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

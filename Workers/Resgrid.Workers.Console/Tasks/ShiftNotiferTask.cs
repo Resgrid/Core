@@ -67,7 +67,7 @@ namespace Resgrid.Workers.Console.Tasks
 
 						// Dispatchers on the day's dispatch roster (M0324) are reminded too: a dispatch-only shift has nobody else.
 						var dispatchers = await scope.Resolve<IShiftDispatchersService>().GetDayRosterAsync(schedule.Shift.DepartmentId, schedule.Day.ShiftDayId);
-						qi.UserIds = qi.UserIds.Concat(dispatchers.Where(x => !x.IsPending).Select(x => x.UserId))
+						qi.UserIds = qi.UserIds.Concat(dispatchers.Where(x => x.IsOnDuty).Select(x => x.UserId))
 							.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 						qi.Profiles = qi.UserIds.Any()
 							? await _userProfileService.GetSelectedUserProfilesAsync(qi.UserIds)

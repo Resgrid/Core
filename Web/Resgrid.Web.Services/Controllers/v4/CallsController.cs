@@ -323,15 +323,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 		/// <summary>
 		/// The call was saved but a step after its insert did not finish. Names the saved call (detail and a <c>callId</c> extension) so
 		/// nobody sends it again as a new call. When <paramref name="resumable"/> (its receipt recorded the call), the same request with
-		/// the same Idempotency-Key resumes it and runs only what is left; otherwise (no key, or the receipt could not record it) a repeat
-		/// would create a second call, so the answer says not to send it again.
+		/// the same Idempotency-Key resumes it and runs only what is left, while the receipt is kept (7 days from its first request,
+		/// InboundEmailReceiptsService.Retention; a resumable failure does not extend it, so the answer states the window from the first
+		/// request, not from this answer): after that the key is unknown and a repeat creates a second call. Otherwise (no key, or
+		/// the receipt could not record it) a repeat would create a second call at once, so the answer says not to send it again.
 		/// </summary>
 		private ObjectResult SavedCallUnfinishedProblem(int callId, string type, string title, int statusCode, string reason = null, bool resumable = true)
 		{
 			var callNumber = callId.ToString(CultureInfo.InvariantCulture);
 			var problem = Problem(type: type, title: title, statusCode: statusCode,
 				detail: (string.IsNullOrWhiteSpace(reason) ? "" : reason.TrimEnd('.') + ". ") + (resumable
-					? $"Call {callNumber} was saved. Send the same request again with the same Idempotency-Key to finish it; do not send it as a new call."
+					? $"Call {callNumber} was saved. Send the same request again with the same Idempotency-Key to finish it; do not send it as a new call. The key is kept for {ReceiptRetentionDays} days from the first request that used it, not from this answer."
 					: $"Call {callNumber} was saved. Do not send this request again: nothing recorded it for a retry to finish, so a repeat would create a second call."));
 
 			if (problem.Value is ProblemDetails details)
@@ -342,6 +344,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			return problem;
 		}
+
+		/// <summary>How long a saved call can be resumed with its Idempotency-Key: its receipt is purged after this.</summary>
+		private static readonly int ReceiptRetentionDays = (int)Resgrid.Services.InboundEmailReceiptsService.Retention.TotalDays;
 
 		/// <summary>A few seconds: long enough for a receipt store or broker blip to pass, short enough that a waiting client is not held up.</summary>
 		private void SetRetryAfter()
@@ -1666,7 +1671,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 					return SavedCallResult(result, receipt.EntityId.Value);
 				}
 
-				savedCall = await _callsService.PopulateCallData(savedCall, true, false, false, true, true, true, false, false, false);
+				// Protocols and contact links too: the first save's cascade writes them after the dispatch rows (so the failure that left
+				// those out left these out as well), and the protected re-save below envelopes only the protocols the call carries.
+				savedCall = await _callsService.PopulateCallData(savedCall, true, false, false, true, true, true, true, false, true);
 			}
 			else
 			{
@@ -1692,13 +1699,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 			{
 				// The first attempt's call row committed and some of its dispatch rows did not: add the ones this request lists that the
 				// call is still missing (matched by person, group, role and unit) before the statuses and the page below, so the call
-				// records everyone it pages. The rows it has are left as they are. The linked-call reference is written after the
-				// dispatch rows, so the same failure left it out too: it is added back the same way.
+				// records everyone it pages. The rows it has are left as they are. The protocols, contact links and linked-call
+				// reference are written after the dispatch rows, so the same failure left them out too: they are added back the same way.
 				if (resuming && receipt.Has(InboundEmailPendingSteps.DispatchRecords))
 				{
 					var addedRecords = AddMissingDispatchRecords(savedCall, call);
+					var addedLinks = AddMissingContactsAndProtocols(savedCall, call);
 					var addedReferences = await SetMissingCallReferencesAsync(savedCall, call);
-					if (addedRecords || addedReferences)
+					if (addedRecords || addedLinks || addedReferences)
 						savedCall = await _callsService.SaveCallAsync(savedCall, cancellationToken);
 
 					await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.DispatchRecords);
@@ -2234,7 +2242,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 					return SavedArchivedCallResult(result, receipt.EntityId.Value);
 				}
 
-				savedCall = await _callsService.PopulateCallData(savedCall, true, false, false, true, true, true, false, false, false);
+				// Protocols and contact links too: the first save's cascade writes them after the dispatch rows (so the failure that left
+				// those out left these out as well), and the protected re-save below envelopes only the protocols the call carries.
+				savedCall = await _callsService.PopulateCallData(savedCall, true, false, false, true, true, true, true, false, true);
 			}
 			else
 			{
@@ -2262,10 +2272,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 				// that the call is still missing (matched by person, group, role and unit), as a record only. Nobody is paged.
 				if (resuming && receipt.Has(InboundEmailPendingSteps.DispatchRecords))
 				{
-					// The linked-call reference is written after the dispatch rows, so the same failure left it out too.
+					// The protocols, contact links and linked-call reference are written after the dispatch rows, so the same failure left
+					// them out too.
 					var addedRecords = AddMissingDispatchRecords(savedCall, call);
+					var addedLinks = AddMissingContactsAndProtocols(savedCall, call);
 					var addedReferences = await SetMissingCallReferencesAsync(savedCall, call);
-					if (addedRecords || addedReferences)
+					if (addedRecords || addedLinks || addedReferences)
 						savedCall = await _callsService.SaveCallAsync(savedCall, cancellationToken);
 
 					await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.DispatchRecords);
@@ -2375,6 +2387,46 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			saved.References = missing;
 			return true;
+		}
+
+		/// <summary>
+		/// Adds to <paramref name="saved"/> (its contacts and protocols loaded) the contact links and protocols of
+		/// <paramref name="requested"/> it does not have yet: the save's cascade writes them after the dispatch rows, so a failure that
+		/// left dispatch rows out left these out too. Contacts match by contact and kind, protocols by protocol (a removed one counts as
+		/// there, so a dispatcher's removal stands); the requested primary contact is added only when the call has no primary yet. The new
+		/// rows are unsaved, so saving the call inserts them, and that save's
+		/// protected write covers the protocols. True when any was added.
+		/// </summary>
+		internal static bool AddMissingContactsAndProtocols(Call saved, Call requested)
+		{
+			var added = false;
+
+			saved.Contacts ??= new List<CallContact>();
+			foreach (var contact in requested.Contacts ?? Enumerable.Empty<CallContact>())
+			{
+				// One primary per call: a primary the call already holds (including one a dispatcher set since) is kept, so the
+				// request's primary is added only to a call that has none.
+				if (contact.CallContactType == 0 && saved.Contacts.Any(x => x.CallContactType == 0))
+					continue;
+
+				if (!saved.Contacts.Any(x => string.Equals(x.ContactId, contact.ContactId, StringComparison.OrdinalIgnoreCase) && x.CallContactType == contact.CallContactType))
+				{
+					saved.Contacts.Add(contact);
+					added = true;
+				}
+			}
+
+			saved.Protocols ??= new List<CallProtocol>();
+			foreach (var protocol in requested.Protocols ?? Enumerable.Empty<CallProtocol>())
+			{
+				if (!saved.Protocols.Any(x => x.DispatchProtocolId == protocol.DispatchProtocolId))
+				{
+					saved.Protocols.Add(protocol);
+					added = true;
+				}
+			}
+
+			return added;
 		}
 
 		/// <summary>

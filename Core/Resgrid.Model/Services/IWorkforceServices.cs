@@ -45,6 +45,9 @@ namespace Resgrid.Model.Services
 		Task<WorkforceJobAssignment> SaveJobAssignmentAsync(WorkforceJobAssignment assignment, string userId, string ipAddress, string userAgent, CancellationToken cancellationToken = default);
 		Task<bool> DeleteJobAssignmentAsync(string id, int departmentId, string userId, string ipAddress, string userAgent, CancellationToken cancellationToken = default);
 		Task<List<WorkforceWorkEntry>> GetWorkEntriesAsync(int departmentId, DateTime from, DateTime to);
+		/// <summary>One worker's work entries dated in [from, to], protected values left as stored: for reconciling rows by their external
+		/// keys (a costing copy), never for display.</summary>
+		Task<List<WorkforceWorkEntry>> GetWorkEntriesForWorkerAsync(int departmentId, string workerId, DateTime from, DateTime to);
 		Task<WorkforceWorkEntry> SaveWorkEntryAsync(WorkforceWorkEntry entry, string userId, string ipAddress, string userAgent, CancellationToken cancellationToken = default);
 		Task<List<WorkforceAnnualPayFact>> GetAnnualPayFactsAsync(int departmentId, int reportingYear, PayDataReportTypes reportType);
 		/// <summary>Corrections create a new version superseding the current fact for the employment / year / allocation.</summary>
@@ -68,6 +71,16 @@ namespace Resgrid.Model.Services
 		/// <summary>Employee profile → role default → department default as of the date, decrypted through the costing workload. Null when nothing resolves.</summary>
 		Task<(EmployeeCompensationProfile Profile, bool IsFallback)> ResolveProfileAsync(string employmentId, int? personnelRoleId, int departmentId, DateTime asOf);
 		Task<LaborCostResult> CalculateLoadedCostAsync(int departmentId, LaborWorkQuantity work, int? personnelRoleId, DateTime asOf, string currency = "USD");
+		/// <summary>A member's own (member scope) profiles, newest first, read under the caller's ADP grant.</summary>
+		Task<List<EmployeeCompensationProfile>> GetMemberProfilesAsync(int departmentId, string userId);
+		/// <summary>
+		/// The effective profile per member for Workforce Pro timecards (member scope, then the member's role defaults, then the department
+		/// default), decrypted through the workforce-costing workload; members with no profile are absent. Unresolvable rates are blanked.
+		/// </summary>
+		Task<Dictionary<string, MemberCompensation>> ResolveMemberProfilesAsync(int departmentId, IEnumerable<(string UserId, IReadOnlyCollection<int> RoleIds)> members, DateTime asOf);
+		/// <summary>The same pick as <see cref="ResolveMemberProfilesAsync"/> for a person reading pay: resolved under the caller's ADP grant (never the
+		/// costing workload), so a reader without the grant gets the envelope / REDACTED values to show as withheld.</summary>
+		Task<Dictionary<string, MemberCompensation>> ResolveMemberProfilesForReadAsync(int departmentId, IEnumerable<(string UserId, IReadOnlyCollection<int> RoleIds)> members, DateTime asOf);
 		/// <summary>The narrow aggregate the Cal OES MARS Salary Survey draft may consume: mean of the current actual hourly rates (plus components paid for each overtime hour) per classification — never a pay-range midpoint, never an individual.</summary>
 		Task<List<(string ClassificationCode, int Count, decimal MeanRate, decimal MeanOvertimeAdder)>> GetClassificationRateAggregateAsync(int departmentId, DateTime asOf, string calOesAuthorityProfileCode);
 	}

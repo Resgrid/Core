@@ -388,7 +388,7 @@ namespace Resgrid.Tests.Services
 			[Test]
 			public async Task archived_channels_should_invalidate_cache_per_channel_and_return_true()
 			{
-				_chatChannelRepositoryMock.Setup(x => x.SetArchivedByCallIdAsync(42, true, It.IsAny<DateTime?>())).ReturnsAsync(new List<string> { "channel-1", "channel-2" });
+				_chatChannelRepositoryMock.Setup(x => x.SetArchivedByCallIdAsync(42, true, It.IsAny<DateTime?>(), false)).ReturnsAsync(new List<string> { "channel-1", "channel-2" });
 				_chatChannelRepositoryMock.Setup(x => x.GetByIdsAsync(It.IsAny<IEnumerable<string>>())).ReturnsAsync(new List<ChatChannel>
 				{
 					new ChatChannel { ChatChannelId = "channel-1", DepartmentId = 1, ChannelType = (int)ChatChannelType.Incident, CallId = 42 },
@@ -405,7 +405,7 @@ namespace Resgrid.Tests.Services
 			[Test]
 			public async Task no_affected_channels_should_return_false()
 			{
-				_chatChannelRepositoryMock.Setup(x => x.SetArchivedByCallIdAsync(42, true, It.IsAny<DateTime?>())).ReturnsAsync(new List<string>());
+				_chatChannelRepositoryMock.Setup(x => x.SetArchivedByCallIdAsync(42, true, It.IsAny<DateTime?>(), false)).ReturnsAsync(new List<string>());
 
 				var result = await _chatChannelService.SetIncidentChannelsArchivedAsync(42, true);
 

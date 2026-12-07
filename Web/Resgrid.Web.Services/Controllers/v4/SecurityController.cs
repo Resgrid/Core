@@ -26,13 +26,16 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IUserProfileService _userProfileService;
 		private readonly INovuProvider _novuProvider;
 		private readonly IDepartmentTasksService _departmentTasksService;
+		private readonly ITimeOffService _timeOffService;
+		private readonly IShiftTradeLedgerService _shiftTradeLedgerService;
 
 		/// <summary>
 		/// Operations to perform against the security sub-system
 		/// </summary>
 		public SecurityController(IDepartmentsService departmentsService, IDepartmentGroupsService departmentGroupsService,
 			IPermissionsService permissionsService, IPersonnelRolesService personnelRolesService, IUserProfileService userProfileService,
-			INovuProvider novuProvider, IDepartmentTasksService departmentTasksService)
+			INovuProvider novuProvider, IDepartmentTasksService departmentTasksService, ITimeOffService timeOffService,
+			IShiftTradeLedgerService shiftTradeLedgerService)
 		{
 			_departmentsService = departmentsService;
 			_departmentGroupsService = departmentGroupsService;
@@ -41,6 +44,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			_userProfileService = userProfileService;
 			_novuProvider = novuProvider;
 			_departmentTasksService = departmentTasksService;
+			_timeOffService = timeOffService;
+			_shiftTradeLedgerService = shiftTradeLedgerService;
 		}
 		#endregion Members and Constructors
 
@@ -128,6 +133,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			result.Data.CanViewCommandBoards = _permissionsService.IsUserAllowed(viewCommandBoardsPermission, result.Data.IsAdmin, isGroupAdmin, roles);
 
 			await SetWorkforceProRightsAsync(result.Data);
+			await SetTimeOffRightsAsync(result.Data);
+			await SetTradeLedgerRightsAsync(result.Data);
 
 			result.PageSize = 1;
 			result.Status = ResponseHelper.Success;
@@ -156,6 +163,41 @@ namespace Resgrid.Web.Services.Controllers.v4
 				data.TasksOffered = false;
 				data.HoldsWorkforceProSeat = false;
 				data.CanManageTasks = false;
+			}
+		}
+
+		/// <summary>
+		/// Shifts time off navigation right (SM4): the user may decide time off (Approve Time Off, a department admin, or an approver under
+		/// a policy) and the department's time-off flag is on. Fails closed and never fails the rights call.
+		/// </summary>
+		private async Task SetTimeOffRightsAsync(DepartmentRightsResultData data)
+		{
+			try
+			{
+				data.CanApproveTimeOff = await _timeOffService.CanApproveAnyAsync(DepartmentId, UserId);
+			}
+			catch (System.Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Security/GetCurrentUsersRights: the time-off approver right could not be read; failing closed.");
+				data.CanApproveTimeOff = false;
+			}
+		}
+
+		/// <summary>
+		/// Shifts trade ledger navigation right (SM4): the user holds Manage Trade Ledger (146) or is a department admin, and the department's
+		/// Shifts.TradeLedger flag is on. Every member has their own ledger without it. Fails closed and never fails the rights call.
+		/// </summary>
+		private async Task SetTradeLedgerRightsAsync(DepartmentRightsResultData data)
+		{
+			try
+			{
+				var access = await _shiftTradeLedgerService.GetAccessAsync(DepartmentId, UserId);
+				data.CanManageTradeLedger = access != null && access.Enabled && access.CanManage;
+			}
+			catch (System.Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Security/GetCurrentUsersRights: the trade ledger right could not be read; failing closed.");
+				data.CanManageTradeLedger = false;
 			}
 		}
 	}

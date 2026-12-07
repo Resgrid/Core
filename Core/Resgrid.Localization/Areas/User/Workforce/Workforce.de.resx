@@ -715,4 +715,7 @@
   <data name="InternalCost" xml:space="preserve"><value>Interne Kosten</value></data>
   <data name="MarginDisclaimer" xml:space="preserve"><value>Geschätzter Deckungsbeitrag aus internen Kosteneingaben – kein buchhalterischer Gewinn; fehlende Eingaben stehen im Lauf.</value></data>
   <data name="NoRunForContext" xml:space="preserve"><value>Noch kein Kostenlauf für diesen Datensatz.</value></data>
+  <data name="ScopeMember" xml:space="preserve"><value>Mitglied (Workforce Pro)</value></data>
+  <data name="RatesManagedInWorkforcePro" xml:space="preserve"><value>Diese Abteilung nutzt Workforce Pro Zeit und Vergütung: Die Sätze der Mitglieder werden dort gepflegt (Zeit und Vergütung → Mitglieder) und hier für Kalkulation und Angebote verwendet, also nicht doppelt erfasst.</value></data>
+  <data name="workforce_member_required" xml:space="preserve"><value>Für einen Mitgliedssatz ist ein Mitglied erforderlich.</value></data>
 </root>

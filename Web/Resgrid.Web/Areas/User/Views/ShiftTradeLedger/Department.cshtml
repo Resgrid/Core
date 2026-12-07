@@ -1,0 +1,160 @@
+@using System.Globalization
+@using Resgrid.Web.Areas.User.Models.ShiftTradeLedger
+@model TradeLedgerDepartmentView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTradeLedger.ShiftTradeLedger> text
+@*
+    Shifts → Trade ledger → Department (SM4, Manage Trade Ledger holders and department admins): each member's totals, the open debts
+    (forgive on a member's behalf, audited) and the adjustment form (opening balances and corrections with a reason code, audited).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["DepartmentTitle"];
+    ViewData["TradeLedgerTitle"] = text["DepartmentTitle"].Value;
+    ViewData["TradeLedgerSubtitle"] = text["DepartmentSubtitle"].Value;
+    ViewData["TradeLedgerSection"] = "Department";
+    var debtTable = new TradeLedgerDebtTable { TableId = "trade-ledger-open-debts-table", Rows = Model.OpenDebts, ReturnTo = "department" };
+    string N(decimal value) => value.ToString("0.##", CultureInfo.CurrentCulture);
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="alert alert-info" role="note">
+        <i class="fa fa-info-circle" aria-hidden="true"></i> @text["InformationalHelp"]
+    </div>
+
+    @if (Model.Rules.Count > 0)
+    {
+        <div class="ibox" id="trade-ledger-rules-summary">
+            <div class="ibox-title"><h5>@text["RulesHeader"]</h5></div>
+            <div class="ibox-content">
+                <ul class="trade-ledger-rules">
+                    @foreach (var line in Model.Rules)
+                    {
+                        <li>@line</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+
+    <div class="ibox" id="trade-ledger-members">
+        <div class="ibox-title"><h5>@text["MembersHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Members.Count == 0)
+            {
+                <p class="text-muted">@text["NoMembers"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="trade-ledger-members-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">@text["Col.Member"]</th>
+                                <th scope="col" class="trade-ledger-num">@text["Col.Owes"]</th>
+                                <th scope="col" class="trade-ledger-num">@text["Col.IsOwed"]</th>
+                                <th scope="col" class="trade-ledger-num">@text["Col.Overdue"]</th>
+                                <th scope="col" class="trade-ledger-num">@text["Col.OpenDebts"]</th>
+                                <th scope="col">@text["Col.Actions"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var member in Model.Members)
+                            {
+                                <tr>
+                                    <td>@member.Name</td>
+                                    <td class="trade-ledger-num">@N(member.Owes)</td>
+                                    <td class="trade-ledger-num">@N(member.IsOwed)</td>
+                                    <td class="trade-ledger-num @(member.OverdueHours > 0 ? "text-danger" : null)">@N(member.OverdueHours)</td>
+                                    <td class="trade-ledger-num">@member.OpenDebts</td>
+                                    <td><a class="btn btn-default btn-xs" asp-controller="ShiftTradeLedger" asp-action="Member" asp-route-id="@member.UserId" asp-route-area="User">@text["ViewLedgerLink"]</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="trade-ledger-open-debts">
+        <div class="ibox-title"><h5>@text["OpenDebtsHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.OpenDebts.Count == 0)
+            {
+                <p class="text-muted">@text["NoOpenDebts"]</p>
+            }
+            else
+            {
+                <partial name="_DebtTable" model="debtTable" />
+                <p class="help-block small">@text["RepaidHelp"]</p>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="trade-ledger-adjust">
+        <div class="ibox-title"><h5>@text["AdjustHeader"]</h5></div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["AdjustHelp"]</p>
+            <form asp-controller="ShiftTradeLedger" asp-action="Adjust" asp-route-area="User" method="post" class="form-horizontal" id="trade-ledger-adjust-form">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="adjust-owed-by">@text["AdjustOwedBy"]</label>
+                    <div class="col-sm-6">
+                        <select class="form-control" id="adjust-owed-by" name="owedByUserId" required>
+                            <option value="">@text["SelectMember"]</option>
+                            @foreach (var person in Model.People)
+                            {
+                                <option value="@person.Value">@person.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="adjust-owed-to">@text["AdjustOwedTo"]</label>
+                    <div class="col-sm-6">
+                        <select class="form-control" id="adjust-owed-to" name="owedToUserId" required>
+                            <option value="">@text["SelectMember"]</option>
+                            @foreach (var person in Model.People)
+                            {
+                                <option value="@person.Value">@person.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="adjust-hours">@text["Col.Hours"]</label>
+                    <div class="col-sm-2">
+                        <input type="text" inputmode="decimal" class="form-control" id="adjust-hours" name="hours" required autocomplete="off" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="adjust-reason">@text["AdjustReason"]</label>
+                    <div class="col-sm-4">
+                        <select class="form-control" id="adjust-reason" name="reason" required>
+                            @foreach (var reason in Model.Reasons)
+                            {
+                                <option value="@reason.Value">@reason.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="adjust-date">@text["AdjustDate"]</label>
+                    <div class="col-sm-3">
+                        <input type="date" class="form-control" id="adjust-date" name="workDate" value="@Model.Today" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-6">
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-plus" aria-hidden="true"></i> @text["AdjustButton"]</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <partial name="_Styles" />
+}

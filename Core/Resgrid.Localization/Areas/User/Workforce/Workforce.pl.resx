@@ -715,4 +715,7 @@
   <data name="InternalCost" xml:space="preserve"><value>Koszt wewnętrzny</value></data>
   <data name="MarginDisclaimer" xml:space="preserve"><value>Szacowana marża pokrycia z kosztów wewnętrznych — nie zysk księgowy; brakujące dane są wymienione w przebiegu.</value></data>
   <data name="NoRunForContext" xml:space="preserve"><value>Brak przebiegu kosztów dla tego rekordu.</value></data>
+  <data name="ScopeMember" xml:space="preserve"><value>Członek (Workforce Pro)</value></data>
+  <data name="RatesManagedInWorkforcePro" xml:space="preserve"><value>Ta jednostka korzysta z modułu czasu i wynagrodzeń Workforce Pro: stawki członków ustawia się tam (Czas i wynagrodzenia → Członkowie), a tutaj służą do kosztorysów i ofert, bez ponownego wprowadzania.</value></data>
+  <data name="workforce_member_required" xml:space="preserve"><value>Stawka członka wymaga wskazania członka.</value></data>
 </root>

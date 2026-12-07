@@ -864,7 +864,43 @@ namespace Resgrid.Workers.Framework.Logic
 				case AuditLogTypes.ShiftLogReviewed:
 				// Public Conditions page (lifeguard use case G1): board settings and station list; the link token is never part of the event.
 				case AuditLogTypes.PublicConditionsBoardChanged:
+				// Workforce Pro SM7 time and pay. WorkforcePayService writes these rows itself (ids, states, hours and flags; never rates, amounts
+				// or notes); a sender that queues one instead keeps its Before/After here.
+				case AuditLogTypes.WorkforcePaySetupChanged:
+				case AuditLogTypes.WorkforceMemberPayChanged:
+				case AuditLogTypes.WorkforceTimecardDecided:
+				case AuditLogTypes.WorkforceTimePunchCorrected:
+				case AuditLogTypes.WorkforceAccrualAdjusted:
+				case AuditLogTypes.WorkforcePayrollExported:
 					auditLog.Data = GetSettingsChangedAuditData(auditEvent.Before, auditEvent.After);
+					break;
+
+				// Shifts SM4 time off: a type, or a policy with its blackouts (settings only). The diff drops the unchanged id, so the row is
+				// led by it and a reviewer can tell which type or policy changed.
+				case AuditLogTypes.TimeOffTypeChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "TimeOffTypeId");
+					break;
+				case AuditLogTypes.TimeOffPolicyChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "TimeOffPolicyId");
+					break;
+
+				// Shifts SM4 trade ledger: the sender's record is the new ledger row (ids, kind, members, hours, reason code; no free text) or the
+				// department trade rules. The member who owes becomes the row's subject for a ledger row.
+				case AuditLogTypes.ShiftTradeLedgerAdjusted:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "ShiftTradeLedgerEntryId");
+					if (String.IsNullOrWhiteSpace(auditLog.ObjectId))
+						auditLog.ObjectId = SnapshotValue(auditEvent, "OwedByUserId");
+					break;
+				case AuditLogTypes.ShiftTradeRulesChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "ShiftTradePolicyId");
+					break;
+
+				// Shifts SM4 (§12.4): a decision outside the approver chain. The sender's record holds ids, dates, states and the outcome, never
+				// the reason or a note; the member the time off is for becomes the row's subject.
+				case AuditLogTypes.TimeOffDecidedOutsideChain:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "TimeOffRequestId");
+					if (String.IsNullOrWhiteSpace(auditLog.ObjectId))
+						auditLog.ObjectId = SnapshotValue(auditEvent, "UserId");
 					break;
 
 				// Leave of absence (T0): the sender serializes the whole period; its free-text note is recorded only as changed or not.

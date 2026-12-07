@@ -139,6 +139,9 @@ namespace Resgrid.Services.Search
 				new[] { "dispatchers", "dispatch desk", "dispatcher on the go", "queue", "routing", "available", "busy" }, Shift, View, SystemActionModules.Shifts), SystemActionAccessRules.DispatcherDesk),
 			Nav("shift-dispatchers", "Dispatchers on Duty", "Dispatchers on duty now with their desk state, breaks and held work", "/User/Shifts/OnDuty",
 				new[] { "dispatchers", "on duty", "dispatch roster", "desk supervisor", "who is dispatching" }, Shift, View, SystemActionModules.Shifts),
+			// Shift-driven staffing (M0440): the page is department-admin only.
+			Act("shift-staffing-automation", "Staffing Automation", "Set members' staffing from the shift schedule when each shift day starts and ends", "/User/ShiftStaffingAutomation", SystemActionCategories.Manage,
+				new[] { "staffing", "on duty", "off duty", "automatic staffing", "shift start", "shift end", "roster" }, module: SystemActionModules.Shifts, adminOnly: true),
 			Rule(Nav("dispatcher-breaks", "Dispatcher Breaks", "Plan dispatcher breaks and meals on a coverage timeline", "/User/DispatcherDesk/Breaks",
 				new[] { "breaks", "lunch", "meal", "coverage", "break planner", "timeline" }, Shift, View, SystemActionModules.Shifts), SystemActionAccessRules.DispatcherDesk),
 			Act("dispatcher-desk-settings", "Dispatcher Desk Settings", "Routing, offers, overflow, emailed calls and break rules for the dispatcher desk", "/User/DispatcherDesk/Settings", SystemActionCategories.Manage,

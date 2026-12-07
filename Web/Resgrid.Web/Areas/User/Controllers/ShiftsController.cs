@@ -102,6 +102,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var authority = await GetTradeAuthorityAsync(scope);
 			model.HasApprovals = authority.HasApprovals;
 			model.ShowDispatcherDeskSettings = ClaimsAuthorizationHelper.IsUserDepartmentAdmin();
+			model.ShowStaffingAutomation = model.ShowDispatcherDeskSettings;
 			// The Activity report's own rule (DispatcherDeskController.Activity): department admins and desk supervisors, an
 			// on-duty desk supervisor without the Dispatch login included.
 			model.ShowDispatcherActivity = model.ShowDispatcherDeskSettings || await _dispatcherPresenceService.CanSuperviseAsync(DepartmentId, UserId);
@@ -128,6 +129,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			await SetNewShiftScopeAsync(model, await GetScopeAsync());
 			ViewBag.ShiftAssignmentTypes = model.AssignmentType.ToSelectList();
 			model.Dispatch = await BuildDispatchSectionAsync(null, null, true, null);
+			(model.ShowStaffingAutomation, model.StaffingAutomationCovered) = await GetStaffingAutomationChoiceAsync(0);
 
 			return View(model);
 		}
@@ -207,7 +209,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var newShift = await _shiftsService.SaveShiftAsync(model.Shift, cancellationToken);
 
 				if (newShift != null)
+				{
 					await SaveDispatchSectionAsync(newShift, model.Dispatch, form, cancellationToken);
+					await SaveStaffingAutomationChoiceAsync(newShift.ShiftId, model.ShowStaffingAutomation, model.StaffingAutomationCovered, cancellationToken);
+				}
 
 				var number = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
 				_eventAggregator.SendMessage<ShiftCreatedEvent>(new ShiftCreatedEvent() { DepartmentId = DepartmentId, DepartmentNumber = number, Item = newShift });
@@ -216,6 +221,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			model.Dispatch = await BuildDispatchSectionAsync(null, model.Dispatch, true, form);
+			model.ShowStaffingAutomation = (await GetStaffingAutomationChoiceAsync(0)).Show;
 
 			return View(model);
 		}
@@ -243,6 +249,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.RequireApproval = shift.RequireApproval == true;
 			await SetEditShiftScopeAsync(model, scope);
 			model.Dispatch = await BuildDispatchSectionAsync(shift, null, shift.AssignmentType == (int)ShiftAssignmentTypes.Assigned, null);
+			(model.ShowStaffingAutomation, model.StaffingAutomationCovered) = await GetStaffingAutomationChoiceAsync(shift.ShiftId);
 
 			return View(model);
 		}
@@ -306,6 +313,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				}
 
 				await SaveDispatchSectionAsync(shift, model.Dispatch, form, cancellationToken);
+				await SaveStaffingAutomationChoiceAsync(shift.ShiftId, model.ShowStaffingAutomation, model.StaffingAutomationCovered, cancellationToken);
 
 				var number = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
 				_eventAggregator.SendMessage<ShiftUpdatedEvent>(new ShiftUpdatedEvent() { DepartmentId = DepartmentId, DepartmentNumber = number, Item = shift });
@@ -317,6 +325,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.AssignmentType = (ShiftAssignmentTypes)shift.AssignmentType;
 			await SetEditShiftScopeAsync(model, scope);
 			model.Dispatch = await BuildDispatchSectionAsync(shift, model.Dispatch, shift.AssignmentType == (int)ShiftAssignmentTypes.Assigned, form);
+			model.ShowStaffingAutomation = (await GetStaffingAutomationChoiceAsync(shift.ShiftId)).Show;
 
 			return View(model);
 		}
@@ -390,7 +399,36 @@ namespace Resgrid.Web.Areas.User.Controllers
 				startDay = DateTime.UtcNow.TimeConverter(await _departmentService.GetDepartmentByIdAsync(DepartmentId, false));
 			}
 
+			// SF-03 guard (D44): started or processed days are never removed here (the picker leaves them out), removing every
+			// upcoming day needs the page's confirmation, so an empty or still-loading picker cannot wipe the schedule, and an upcoming
+			// day the page never showed (added by someone else since it loaded) is never removed: the save is refused instead.
+			var loadedDates = String.IsNullOrWhiteSpace(model.LoadedDates)
+				? new List<DateTime>()
+				: model.LoadedDates.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(x => DateTimeHelpers.ConvertKendoCalDate(x.Trim())).ToList();
+			var department = await _departmentService.GetDepartmentByIdAsync(DepartmentId, false);
+			var guard = ShiftDayEditGuard.Plan(shift, shift.Days, days, DateTime.UtcNow.TimeConverter(department), model.ConfirmRemoveAll, loadedDates);
+
+			if (guard.ChangedSinceLoaded)
+			{
+				ModelState.AddModelError(nameof(model.Dates), _localizer["ShiftDaysChangedSinceLoaded"]);
+				model.Shift = shift;
+				model.ConfirmRemoveAll = false;
+				return View(model);
+			}
+
+			if (guard.NeedsConfirmation)
+			{
+				ModelState.AddModelError(nameof(model.Dates), _localizer["ShiftDaysRemoveAllConfirmRequired"]);
+				model.Shift = shift;
+				model.ConfirmRemoveAll = false;
+				return View(model);
+			}
+
+			days = guard.Days;
 			await _shiftsService.UpdateShiftDatesAsync(shift, days, cancellationToken);
+
+			if (guard.KeptCount > 0)
+				SetMessage(String.Format(_localizer["ShiftDaysStartedKept"].Value, guard.KeptCount), "info");
 
 			// StartDay used to be assigned to the posted model, which is never saved, so it never
 			// reached the database. Write it to the loaded shift once the days are in.
@@ -2185,11 +2223,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (shift.DepartmentId != DepartmentId)
 					return Unauthorized();
 
+				var localNow = DateTime.UtcNow.TimeConverter(await _departmentService.GetDepartmentByIdAsync(DepartmentId, false));
+
 				foreach (var day in shift.Days.Where(x => x != null))
 				{
 					days.Add(new
 					{
 						Processed = day.Processed.GetValueOrDefault(),
+						// Running or over: Edit Shift Days keeps it on save, so it does not count as an upcoming day there (SF-03).
+						Started = ShiftDayEditGuard.HasStarted(shift, day, localNow),
 						// The date pickers read mm/dd/yyyy; the server culture's short date (24.09.2026) broke them.
 						Day = day.Day.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture)
 					});
@@ -2479,6 +2521,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					Source = entry.Source,
 					TradedFromName = entry.TradedFromUserId != null ? lookups.NameFor(entry.TradedFromUserId) : null,
 					ApprovalPending = entry.ApprovalPending,
+					OnLeave = entry.OnLeave,
 					ShiftSignupId = entry.ShiftSignupId,
 					IsYou = SameUser(entry.UserId, UserId),
 					CanManage = scope.CanManageShiftGroup(shift, entry.DepartmentGroupId),
@@ -2530,9 +2573,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			model.CanSignupWithoutGroup = !shiftGroups.Any() && shift.AssignmentType == (int)ShiftAssignmentTypes.Signup && !model.IsOver && !myRows.Any();
 
-			if (myRows.Any(x => !x.ApprovalPending))
+			// On approved time off or other leave (D45) is never "on duty", even with a confirmed slot.
+			if (myRows.Any(x => !x.ApprovalPending && !x.OnLeave))
 			{
 				model.MyStatus = ShiftDayUserStatus.OnDuty;
+			}
+			else if (myRows.Any(x => x.OnLeave))
+			{
+				model.MyStatus = ShiftDayUserStatus.OnLeave;
 			}
 			else if (myRows.Any())
 			{
@@ -3068,6 +3116,38 @@ namespace Resgrid.Web.Areas.User.Controllers
 			SetMessage(ErrorText(error), "danger");
 		}
 
+		/// <summary>
+		/// Shift-driven staffing's per-shift checkbox (shifts plan §13.4): shown to department admins when Staffing Automation covers
+		/// chosen shifts only, ticked when it covers <paramref name="shiftId"/>.
+		/// </summary>
+		private async Task<(bool Show, bool Covered)> GetStaffingAutomationChoiceAsync(int shiftId)
+		{
+			if (User == null || !User.HasClaim(ResgridClaimTypes.Resources.Department, ResgridClaimTypes.Actions.Update))
+				return (false, false);
+
+			var config = await _departmentSettingsService.GetShiftStaffingAutomationConfigAsync(DepartmentId, true);
+			if (config == null || !config.SelectedShiftsOnly)
+				return (false, false);
+
+			return (true, shiftId > 0 && config.ShiftIds != null && config.ShiftIds.Contains(shiftId));
+		}
+
+		/// <summary>Saves the per-shift checkbox when the page showed it (a posted value alone never changes the setting).</summary>
+		private async Task SaveStaffingAutomationChoiceAsync(int shiftId, bool shown, bool covered, CancellationToken cancellationToken)
+		{
+			if (!shown || shiftId <= 0)
+				return;
+
+			var choice = await GetStaffingAutomationChoiceAsync(shiftId);
+			if (!choice.Show || choice.Covered == covered)
+				return;
+
+			// Applied to the stored setting under the department lock, so two shifts (or this one and the settings page) changed at once
+			// both keep.
+			await _departmentSettingsService.UpdateShiftStaffingAutomationConfigAsync(DepartmentId,
+				(config, revision) => config.SelectedShiftsOnly && config.SetShiftCovered(shiftId, covered) ? config : null, cancellationToken);
+		}
+
 		private void SetMessage(string message, string type = "success")
 		{
 			TempData[MessageKey] = message;
@@ -3276,6 +3356,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 						ShiftDispatcherId = window.ShiftDispatcherId,
 						IsSupervisor = window.IsSupervisor,
 						IsPending = window.IsPending,
+						OnLeave = window.OnLeave,
 						Source = window.Source,
 						IsYou = isYou,
 						Start = window.StartUtc.TimeConverter(lookups.Department),

@@ -580,6 +580,107 @@ namespace Resgrid.Tests.Web.User
 			M<ICallsService>().Verify(x => x.DeleteCallReferenceAsync(It.IsAny<CallReference>(), It.IsAny<CancellationToken>()), Times.Never());
 		}
 
+		[Test]
+		public async Task An_edit_taking_off_a_required_link_is_refused_and_keeps_it()
+		{
+			// PR #598 round 4 (N6): the required check reads the links the save keeps, not the stored ones it would remove.
+			Stored();
+			var existing = new CallReference { CallReferenceId = "ref-5", SourceCallId = CallId, TargetCallId = LinkedCallId };
+			_stored.References.Add(existing);
+			M<IDepartmentSettingsService>().Setup(x => x.GetNewCallFieldPolicyAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new NewCallFieldPolicy { Rules = new List<NewCallFieldRule> { new NewCallFieldRule { Key = NewCallFieldKeys.LinkedCall, Visible = true, Required = true } } });
+			var controller = Build();
+
+			var result = await controller.UpdateCall(UpdateCallForm(), Form(), CancellationToken.None);
+
+			result.Should().BeOfType<ViewResult>();
+			controller.ModelState.IsValid.Should().BeFalse();
+			_saved.Should().BeNull();
+			_stored.References.Should().ContainSingle().Which.Should().BeSameAs(existing);
+			M<ICallsService>().Verify(x => x.DeleteCallReferenceAsync(It.IsAny<CallReference>(), It.IsAny<CancellationToken>()), Times.Never());
+		}
+
+		[Test]
+		public async Task An_edit_keeping_a_required_link_passes_the_check()
+		{
+			Stored();
+			_stored.References.Add(new CallReference { CallReferenceId = "ref-5", SourceCallId = CallId, TargetCallId = LinkedCallId });
+			M<IDepartmentSettingsService>().Setup(x => x.GetNewCallFieldPolicyAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(new NewCallFieldPolicy { Rules = new List<NewCallFieldRule> { new NewCallFieldRule { Key = NewCallFieldKeys.LinkedCall, Visible = true, Required = true } } });
+
+			var result = await Build().UpdateCall(UpdateCallForm(), Form(($"linkedCall_{LinkedCallId}", LinkedCallId.ToString())), CancellationToken.None);
+
+			result.Should().BeOfType<RedirectToActionResult>();
+		}
+
+		[Test]
+		public async Task An_edit_refused_for_its_dispatch_time_deletes_no_link()
+		{
+			// PR #598 round 4 (N7): the dispatch time is checked before the links taken off the call are deleted.
+			Stored();
+			var existing = new CallReference { CallReferenceId = "ref-5", SourceCallId = CallId, TargetCallId = LinkedCallId };
+			_stored.References.Add(existing);
+			var model = UpdateCallForm();
+			model.ScheduleDispatchDate = new DateTime(2020, 1, 1, 8, 0, 0); // entered in the department's time; long past either way
+			var controller = Build();
+
+			var result = await controller.UpdateCall(model, Form(), CancellationToken.None);
+
+			result.Should().BeOfType<ViewResult>();
+			controller.ModelState["ScheduleDispatchDate"].Errors.Select(e => e.ErrorMessage).Should().Equal("ScheduleDispatchValidationError");
+			_saved.Should().BeNull();
+			_stored.References.Should().ContainSingle().Which.Should().BeSameAs(existing);
+			M<ICallsService>().Verify(x => x.DeleteCallReferenceAsync(It.IsAny<CallReference>(), It.IsAny<CancellationToken>()), Times.Never());
+		}
+
+		[Test]
+		public async Task An_edit_keeping_a_due_schedule_keeps_the_dispatch_the_worker_recorded_while_it_saved()
+		{
+			// PR #599: an unchanged schedule that is already due passes the time check, and the save writes every column. The
+			// scheduled-calls worker sends the call after the edit read it; the save must not put HasBeenDispatched back to false.
+			Stored();
+			var dueUtc = DateTime.SpecifyKind(DateTime.UtcNow.AddMinutes(-2), DateTimeKind.Utc);
+			dueUtc = dueUtc.AddTicks(-(dueUtc.Ticks % TimeSpan.TicksPerMinute)); // the form posts whole minutes
+			_stored.DispatchOn = dueUtc;
+			_stored.HasBeenDispatched = false;
+			var workerDispatched = false;
+			M<ICallsService>().Setup(x => x.GetCallByIdAsync(CallId, It.IsAny<bool>())).ReturnsAsync(() => workerDispatched
+				? new Call { CallId = CallId, DepartmentId = DepartmentId, State = (int)CallStates.Active, DispatchOn = dueUtc, HasBeenDispatched = true }
+				: _stored);
+			M<ICallsService>().Setup(x => x.PopulateCallData(It.IsAny<Call>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(),
+					It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>()))
+				.Callback(() => workerDispatched = true)
+				.ReturnsAsync((Call c, bool _, bool __, bool ___, bool ____, bool _____, bool ______, bool _______, bool ________, bool _________, bool __________) => c);
+			var department = await M<IDepartmentsService>().Object.GetDepartmentByIdAsync(DepartmentId, false);
+			var model = UpdateCallForm();
+			model.ScheduleDispatchDate = Resgrid.Framework.DateTimeHelpers.GetLocalDateTime(dueUtc, department.TimeZone);
+
+			var result = await Build().UpdateCall(model, Form(), CancellationToken.None);
+
+			result.Should().BeOfType<RedirectToActionResult>();
+			_saved.Should().NotBeNull();
+			_saved.DispatchOn.Should().Be(dueUtc);
+			_saved.HasBeenDispatched.Should().BeTrue("the worker sent the call after the edit read it");
+		}
+
+		[Test]
+		public async Task An_edit_keeping_a_due_schedule_the_worker_has_not_sent_leaves_it_waiting()
+		{
+			Stored();
+			var dueUtc = DateTime.SpecifyKind(DateTime.UtcNow.AddMinutes(-2), DateTimeKind.Utc);
+			dueUtc = dueUtc.AddTicks(-(dueUtc.Ticks % TimeSpan.TicksPerMinute));
+			_stored.DispatchOn = dueUtc;
+			_stored.HasBeenDispatched = false;
+			var department = await M<IDepartmentsService>().Object.GetDepartmentByIdAsync(DepartmentId, false);
+			var model = UpdateCallForm();
+			model.ScheduleDispatchDate = Resgrid.Framework.DateTimeHelpers.GetLocalDateTime(dueUtc, department.TimeZone);
+
+			var result = await Build().UpdateCall(model, Form(), CancellationToken.None);
+
+			result.Should().BeOfType<RedirectToActionResult>();
+			_saved.HasBeenDispatched.Should().BeFalse("nothing sent it, so the worker still owes the page");
+		}
+
 		#endregion Linked calls on New Call and Update Call
 
 		#region Custom fields markup

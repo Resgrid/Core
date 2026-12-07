@@ -778,4 +778,8 @@
     <value>Godkännande av länk</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="KindTimeOffRequestApproval" xml:space="preserve">
+    <value>Ledighetsansökningar</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

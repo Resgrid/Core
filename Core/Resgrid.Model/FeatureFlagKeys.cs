@@ -257,5 +257,33 @@ namespace Resgrid.Model
 		/// pages, v4 routes and anchors, and the sweep opens nothing; the logs (Records records) are kept. Seeded off by the shift log migration.
 		/// </summary>
 		public const string WorkforceShiftLog = "Workforce.ShiftLog";
+
+		/// <summary>
+		/// Shifts SM4 time off rollout (free tier, shifts plan §4.7): off hides the time-off pages, v4 routes and the sweep; approved time off
+		/// already written to the leave record stays. Seeded on by the time-off migration.
+		/// </summary>
+		public const string ShiftsTimeOff = "Shifts.TimeOff";
+
+		/// <summary>
+		/// Shifts SM4 trade ledger rollout (free tier, shifts plan §4.9): off hides the ledger pages and v4 routes, completed trades record
+		/// nothing, the department's trade rules are not applied and the ledger sweep is skipped; recorded rows stay. Workforce Pro timecards
+		/// still read trades from the roster. Seeded on by the trade ledger migration (M0444).
+		/// </summary>
+		public const string ShiftsTradeLedger = "Shifts.TradeLedger";
+
+		/// <summary>
+		/// Workforce Pro SM7 time and pay rollout (child of <see cref="WorkforcePro"/>, shifts plan §4.12-§4.17): off hides pay setup, timecards,
+		/// the labor cost report, their v4 routes and the pay sweep; the data is kept. Seeded off by the time and pay migration (M0443).
+		/// </summary>
+		public const string WorkforceTimecards = "Workforce.Timecards";
+
+		/// <summary>Workforce Pro SM7 web time clock (child of <see cref="WorkforceTimecards"/>): off hides and refuses punches. Seeded off.</summary>
+		public const string WorkforceTimeClock = "Workforce.TimeClock";
+
+		/// <summary>Workforce Pro SM7 leave and comp-time banks (child of <see cref="WorkforceTimecards"/>): off hides balances and skips grants. Seeded off.</summary>
+		public const string WorkforceAccruals = "Workforce.Accruals";
+
+		/// <summary>Workforce Pro SM7 payroll export (child of <see cref="WorkforceTimecards"/>): off hides and refuses export profiles and batches. Seeded off.</summary>
+		public const string WorkforcePayrollExport = "Workforce.PayrollExport";
 	}
 }

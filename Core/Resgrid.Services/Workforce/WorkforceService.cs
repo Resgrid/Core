@@ -403,6 +403,12 @@ namespace Resgrid.Services.Workforce
 			return rows;
 		}
 
+		public async Task<List<WorkforceWorkEntry>> GetWorkEntriesForWorkerAsync(int departmentId, string workerId, DateTime from, DateTime to)
+		{
+			if (string.IsNullOrWhiteSpace(workerId)) return new List<WorkforceWorkEntry>();
+			return (await _workEntries.GetByWorkerAsync(workerId, from, to))?.Where(e => e.DepartmentId == departmentId && !e.IsDeleted).ToList() ?? new List<WorkforceWorkEntry>();
+		}
+
 		public async Task<WorkforceWorkEntry> SaveWorkEntryAsync(WorkforceWorkEntry entry, string userId, string ipAddress, string userAgent, CancellationToken cancellationToken = default)
 		{
 			if (entry == null) throw new ArgumentNullException(nameof(entry));

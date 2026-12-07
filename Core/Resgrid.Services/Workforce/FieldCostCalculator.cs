@@ -63,8 +63,8 @@ namespace Resgrid.Services.Workforce
 			}
 			var multipliers = Multipliers(profile);
 			var code = (PayCodes)work.PayCode;
-			var multiplier = code == PayCodes.Regular || code == PayCodes.PaidLeave ? 1m : multipliers.TryGetValue(code.ToString(), out var m) ? m : DefaultMultiplier(code);
-			if (code != PayCodes.Regular && code != PayCodes.PaidLeave && !multipliers.ContainsKey(code.ToString())) result.ReviewReasons.Add(LaborReviewReasons.PayCodeMultiplierMissing);
+			var multiplier = work.Multiplier ?? (code == PayCodes.Regular || code == PayCodes.PaidLeave ? 1m : multipliers.TryGetValue(code.ToString(), out var m) ? m : DefaultMultiplier(code));
+			if (!work.Multiplier.HasValue && code != PayCodes.Regular && code != PayCodes.PaidLeave && !multipliers.ContainsKey(code.ToString())) result.ReviewReasons.Add(LaborReviewReasons.PayCodeMultiplierMissing);
 
 			result.BaseRate = baseRate.Value;
 			result.Multiplier = multiplier;

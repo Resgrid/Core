@@ -58,7 +58,10 @@ namespace Resgrid.Web.Areas.User.Models.Shifts
 		None = 0,
 		OnDuty = 1,
 		Pending = 2,
-		Removed = 3
+		Removed = 3,
+
+		/// <summary>On the roster but on approved time off or other leave for the day (D45).</summary>
+		OnLeave = 4
 	}
 
 	public class ShiftDayGroupView
@@ -92,6 +95,10 @@ namespace Resgrid.Web.Areas.User.Models.Shifts
 		public ShiftRosterSources Source { get; set; }
 		public string TradedFromName { get; set; }
 		public bool ApprovalPending { get; set; }
+
+		/// <summary>On approved time off or other leave for the day (D45): badged "Off", never the type (D14).</summary>
+		public bool OnLeave { get; set; }
+
 		public int? ShiftSignupId { get; set; }
 		public bool IsYou { get; set; }
 

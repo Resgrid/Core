@@ -375,6 +375,45 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task Days_running_at_any_moment_of_an_interval_are_read_not_only_those_running_at_its_ends()
+		{
+			// 08:05 to 10:05: a 09:00-10:00 day runs at neither end.
+			_shift.StartTime = "09:00";
+			_shift.EndTime = "10:00";
+			_day.Day = new DateTime(2026, 10, 5);
+			_personnel.Add(new ShiftPerson { ShiftId = ShiftId, UserId = "alice", GroupId = CrisisTeam });
+			var from = new DateTime(2026, 10, 5, 8, 5, 0, DateTimeKind.Utc);
+
+			(await _service.GetShiftDaySchedulesOverlappingAsync(DepartmentId, from, from.AddHours(2))).Should().ContainSingle(x => x.Day.ShiftDayId == ShiftDayId);
+			(await _service.GetShiftDaySchedulesOverlappingAsync(DepartmentId, from.AddHours(2), from.AddHours(3))).Should().BeEmpty("the day ended at 10:00");
+			(await _service.GetShiftDaySchedulesOverlappingAsync(DepartmentId, from.AddHours(-2), from.AddMinutes(-10))).Should().BeEmpty("it had not started");
+		}
+
+		[Test]
+		public async Task Leave_is_read_through_the_end_of_a_day_longer_than_two_days()
+		{
+			var leave = new Mock<IMemberLeaveService>();
+			leave.Setup(x => x.GetOffDutyOverlappingAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>())).ReturnsAsync(new List<MemberLeavePeriod>());
+			var service = new ShiftsService(_shiftsRepository.Object, _shiftPersonRepository.Object, _shiftDaysRepository.Object, _shiftGroupsRepository.Object,
+				_shiftSignupRepository.Object, _shiftSignupTradeRepository.Object, _personnelRolesService.Object, _shiftSignupTradeUserRepository.Object,
+				_shiftSignupTradeUserShiftsRepository.Object, new Mock<IShiftStaffingRepository>().Object, new Mock<IShiftStaffingPersonRepository>().Object,
+				_departmentsService.Object, _departmentGroupsService.Object, new Mock<IShiftGroupAssignmentsRepository>().Object, _shiftGroupRolesRepository.Object,
+				_eventAggregator.Object, _departmentSettingsService.Object, memberLeaveService: leave.Object);
+
+			// 72 hours from 08:00 on the 1st, to 08:00 on the 4th: a fixed two days (to the 3rd) missed leave that starts on the 3rd.
+			_shift.StartTime = "08:00";
+			_shift.EndTime = null;
+			_shift.Hours = 72;
+			_day.Day = new DateTime(2026, 12, 1);
+
+			await service.GetShiftDayScheduleAsync(ShiftDayId);
+			await service.GetShiftDaySchedulesForDateRangeAsync(DepartmentId, new DateTime(2026, 12, 1), new DateTime(2026, 12, 1));
+
+			leave.Verify(x => x.GetOffDutyOverlappingAsync(DepartmentId, It.IsAny<DateTime>(), It.Is<DateTime>(t => t >= new DateTime(2026, 12, 4, 8, 0, 0))),
+				Times.Exactly(2));
+		}
+
+		[Test]
 		public async Task On_duty_includes_ungrouped_standing_roster_members_of_the_group()
 		{
 			_day.Day = new DateTime(2026, 10, 5);

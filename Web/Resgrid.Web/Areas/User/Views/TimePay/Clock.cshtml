@@ -1,0 +1,119 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePayClockView
+@using Resgrid.Model.WorkforcePay
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@*
+    The web time clock (Workforce Pro SM7): the member clocks in and out; supervisors list a member's punches and correct them (a correction
+    voids the punch it replaces and keeps it, with the reason, in the history).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+    var time = DepartmentTime.From(ViewData);
+    var shell = ViewData["TimePayShell"] as TimePayShellView ?? new TimePayShellView();
+    string Kind(int value) => value == (int)TimePunchKinds.In ? L["PunchIn"].Value : L["PunchOut"].Value;
+    string SourceOf(int value) => Enum.IsDefined(typeof(TimePunchSources), value) ? L["PunchSource" + ((TimePunchSources)value)].Value : value.ToString();
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (shell.Access.HoldsSeat)
+    {
+        <div class="ibox" id="time-clock">
+            <div class="ibox-content text-center">
+                <p class="lead" id="time-clock-state">
+                    @if (Model.Status.ClockedIn)
+                    {
+                        <span><i class="fa fa-circle text-navy" aria-hidden="true"></i> @string.Format(System.Globalization.CultureInfo.CurrentCulture, L["ClockedInSince"].Value, Model.Status.LastPunchLocal?.ToString("g", System.Globalization.CultureInfo.CurrentCulture))</span>
+                    }
+                    else
+                    {
+                        <span><i class="fa fa-circle-o" aria-hidden="true"></i> @L["NotClockedIn"]</span>
+                    }
+                </p>
+                @if (shell.Access.Writable)
+                {
+                    <form asp-action="Punch" method="post" id="time-clock-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="kind" value="@((int)(Model.Status.ClockedIn ? TimePunchKinds.Out : TimePunchKinds.In))" />
+                        <button type="submit" class="btn btn-lg @(Model.Status.ClockedIn ? "btn-warning" : "btn-primary")">
+                            <i class="fa @(Model.Status.ClockedIn ? "fa-sign-out" : "fa-sign-in")" aria-hidden="true"></i> @(Model.Status.ClockedIn ? L["ClockOut"] : L["ClockIn"])
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="ibox" id="time-clock-punches">
+        <div class="ibox-title"><h3 class="h5"><i class="fa fa-list" aria-hidden="true"></i> @L["Punches"] @if (Model.MemberName != null) { <small>· @Model.MemberName</small> }</h3></div>
+        <div class="ibox-content">
+            <form method="get" asp-action="Clock" class="form-inline m-b-sm">
+                @if (Model.Members.Count > 0)
+                {
+                    <label for="clock-member">@L["Member"]</label>
+                    <select class="form-control input-sm" id="clock-member" name="userId">
+                        <option value="">@L["Me"]</option>
+                        @foreach (var member in Model.Members)
+                        {
+                            <option value="@member.Value" selected="@member.Selected">@member.Text</option>
+                        }
+                    </select>
+                }
+                <label for="clock-from">@L["From"]</label><input type="date" class="form-control input-sm" id="clock-from" name="from" value="@TimePayForm.DateInput(Model.From)" />
+                <label for="clock-to">@L["To"]</label><input type="date" class="form-control input-sm" id="clock-to" name="to" value="@TimePayForm.DateInput(Model.To)" />
+                <button type="submit" class="btn btn-default btn-sm">@L["Show"]</button>
+            </form>
+            @if (Model.Punches.Count == 0)
+            {
+                <p class="text-muted">@L["NoPunches"]</p>
+            }
+            else
+            {
+                <table class="table table-striped table-condensed">
+                    <caption class="sr-only">@L["Punches"]</caption>
+                    <thead><tr><th>@L["When"]</th><th>@L["Punch"]</th><th>@L["Source"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var punch in Model.Punches.OrderByDescending(p => p.PunchedOn))
+                        {
+                            <tr data-punch-id="@punch.Id" class="@(punch.IsVoid ? "text-muted" : null)">
+                                <td>@time.Format(punch.PunchedOn) @if (punch.IsVoid) { <span class="label label-default">@L["Voided"]</span> }</td>
+                                <td>@Kind(punch.Kind)</td>
+                                <td>@SourceOf(punch.Source)</td>
+                                <td class="text-right">
+                                    @if (Model.CanCorrect && !punch.IsVoid)
+                                    {
+                                        <form asp-action="CorrectPunch" method="post" class="form-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="userId" value="@Model.UserId" /><input type="hidden" name="replacesPunchId" value="@punch.Id" /><input type="hidden" name="kind" value="@punch.Kind" />
+                                            <label class="sr-only" for="correct-@punch.Id">@L["CorrectedTime"]</label>
+                                            <input type="datetime-local" step="1" class="form-control input-sm" id="correct-@punch.Id" name="punchedOn" value="@TimePayForm.DateTimeInput(time.Local(punch.PunchedOn))" />
+                                            <label class="sr-only" for="reason-@punch.Id">@L["Reason"]</label>
+                                            <input type="text" class="form-control input-sm" id="reason-@punch.Id" name="reason" maxlength="1000" required placeholder="@L["Reason"]" />
+                                            <label class="checkbox-inline"><input type="checkbox" name="voidPunch" value="true" /> @L["VoidOnly"]</label>
+                                            <button type="submit" class="btn btn-default btn-xs">@L["Correct"]</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            @if (Model.CanCorrect)
+            {
+                <h4 class="h5 m-t-md">@L["AddMissingPunch"]</h4>
+                <form asp-action="CorrectPunch" method="post" class="form-inline" id="clock-add-punch">
+                    @Html.AntiForgeryToken()<input type="hidden" name="userId" value="@Model.UserId" />
+                    <label class="sr-only" for="add-kind">@L["Punch"]</label>
+                    <select class="form-control input-sm" id="add-kind" name="kind"><option value="0">@L["PunchIn"]</option><option value="1">@L["PunchOut"]</option></select>
+                    <label class="sr-only" for="add-when">@L["When"]</label>
+                    <input type="datetime-local" class="form-control input-sm" id="add-when" name="punchedOn" required />
+                    <label class="sr-only" for="add-reason">@L["Reason"]</label>
+                    <input type="text" class="form-control input-sm" id="add-reason" name="reason" maxlength="1000" required placeholder="@L["Reason"]" />
+                    <button type="submit" class="btn btn-default btn-sm">@L["Add"]</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

@@ -70,6 +70,8 @@ namespace Resgrid.Model.Repositories
 		Task<IEnumerable<EmployeeCompensationProfile>> GetByEmploymentAsync(string employmentId);
 		Task<IEnumerable<EmployeeCompensationProfile>> GetDefaultsForDepartmentAsync(int departmentId);
 		Task<IEnumerable<EmployeeCompensationProfile>> GetByEmploymentsAsync(IEnumerable<string> employmentIds);
+		/// <summary>Member-scope profiles of a department (one member's when <paramref name="userId"/> is given), newest first.</summary>
+		Task<IEnumerable<EmployeeCompensationProfile>> GetMemberProfilesAsync(int departmentId, string userId = null);
 	}
 
 	public interface IEmployeePayComponentRepository : IRepository<EmployeePayComponent>

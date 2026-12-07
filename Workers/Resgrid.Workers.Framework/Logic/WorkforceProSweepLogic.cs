@@ -29,16 +29,23 @@ namespace Resgrid.Workers.Framework.Logic
 		/// <summary>Departments the SM12 shift-log sweep visited (an active log anchor), and the logs it opened for windows that started.</summary>
 		public int ShiftLogDepartments { get; set; }
 		public int ShiftLogsOpened { get; set; }
+		/// <summary>Departments the SM7 pay sweep visited (hourly), the open timecards it rebuilt, and the leave grants and year-end expiries it posted.</summary>
+		public int PayDepartments { get; set; }
+		public int TimecardsRefreshed { get; set; }
+		public int AccrualGrants { get; set; }
+		public int YearEndEntries { get; set; }
 		/// <summary>Departments (or page queries) that failed; each is logged and the run goes on.</summary>
 		public int Failures { get; set; }
 
-		public bool DidWork => RemindersSent > 0 || Escalations > 0 || OverdueRaised > 0 || OwnersInactive > 0 || Announcements > 0 || ReviewsOverdue > 0 || ShiftLogsOpened > 0 || Deferred > 0 || Failures > 0;
+		public bool DidWork => RemindersSent > 0 || Escalations > 0 || OverdueRaised > 0 || OwnersInactive > 0 || Announcements > 0 || ReviewsOverdue > 0 || ShiftLogsOpened > 0 || TimecardsRefreshed > 0 ||
+			AccrualGrants > 0 || YearEndEntries > 0 || Deferred > 0 || Failures > 0;
 
 		public override string ToString() =>
 			$"task departments {TaskDepartments}, reminders {RemindersSent}, escalations {Escalations}, overdue {OverdueRaised}, owners inactive {OwnersInactive}, " +
 			$"deferred {Deferred}, add-on departments {AddonDepartments}, announcements {Announcements}, " +
 			$"review departments {ReviewDepartments}, reviews overdue {ReviewsOverdue}, " +
-			$"shift-log departments {ShiftLogDepartments}, shift logs opened {ShiftLogsOpened}, failures {Failures}";
+			$"shift-log departments {ShiftLogDepartments}, shift logs opened {ShiftLogsOpened}, " +
+			$"pay departments {PayDepartments}, timecards refreshed {TimecardsRefreshed}, accrual grants {AccrualGrants}, year-end entries {YearEndEntries}, failures {Failures}";
 	}
 
 	/// <summary>
@@ -59,6 +66,10 @@ namespace Resgrid.Workers.Framework.Logic
 	/// <item>Shift logs (SM12): the departments <see cref="IShiftLogService.SweepDepartmentsAsync"/> names, each through
 	/// <see cref="IShiftLogService.SweepDepartmentAsync"/> (one log per anchor window that started, idempotent on its unique key; licensed
 	/// departments only; no backfill). Deferred under a department lock.</item>
+	/// <item>Time and pay (SM7), on the first tick of each hour: the departments the add-on announcer names, each through
+	/// <see cref="IWorkforcePayService.SweepAsync"/> (open cards of the current and previous pay period rebuilt from the roster, time off
+	/// and punches; monthly and annual leave grants and fiscal-year expiry, idempotent by ledger key; licensed departments with
+	/// Workforce.Timecards on only). Deferred under a department lock.</item>
 	/// </list>
 	/// One failing department is logged and never stops the run; the second pass runs even when the first failed.
 	/// </summary>
@@ -73,7 +84,7 @@ namespace Resgrid.Workers.Framework.Logic
 				using var scope = Bootstrapper.GetKernel().BeginLifetimeScope();
 				var result = await Process(scope.Resolve<IDepartmentTasksService>(), scope.Resolve<IWorkforceProStateAnnouncer>(),
 					DepartmentLockGuard.IsDepartmentLockedAsync, cancellationToken, PageSize, scope.Resolve<IChecklistReviewService>(),
-					scope.Resolve<IShiftLogService>());
+					scope.Resolve<IShiftLogService>(), scope.Resolve<IWorkforcePayService>(), DateTime.UtcNow);
 				return new Tuple<bool, string>(result.Failures == 0, result.DidWork ? result.ToString() : "");
 			}
 			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -90,7 +101,7 @@ namespace Resgrid.Workers.Framework.Logic
 		/// <summary>The run itself, with its services passed in (tests). <paramref name="isDepartmentLocked"/> null: no department is locked.</summary>
 		public static async Task<WorkforceProSweepRunResult> Process(IDepartmentTasksService tasks, IWorkforceProStateAnnouncer announcer,
 			Func<int, Task<bool>> isDepartmentLocked, CancellationToken cancellationToken = default, int pageSize = PageSize,
-			IChecklistReviewService reviews = null, IShiftLogService shiftLogs = null)
+			IChecklistReviewService reviews = null, IShiftLogService shiftLogs = null, IWorkforcePayService pay = null, DateTime? utcNow = null)
 		{
 			var result = new WorkforceProSweepRunResult();
 			if (pageSize <= 0)
@@ -151,8 +162,30 @@ namespace Resgrid.Workers.Framework.Logic
 					result.Failures += swept.Failed;
 				}, cancellationToken);
 
+			var now = utcNow ?? DateTime.UtcNow;
+			if (pay != null && PaySweepDue(now))
+				await ForEachDepartmentAsync("pay sweep", after => announcer.DepartmentsAsync(after, pageSize), pageSize, result, async departmentId =>
+				{
+					if (isDepartmentLocked != null && await isDepartmentLocked(departmentId))
+					{
+						result.Deferred++;
+						return;
+					}
+
+					result.PayDepartments++;
+					var swept = await pay.SweepAsync(departmentId, now, cancellationToken);
+					if (swept == null)
+						return;
+					result.TimecardsRefreshed += swept.TimecardsRefreshed;
+					result.AccrualGrants += swept.AccrualGrants;
+					result.YearEndEntries += swept.YearEndEntries;
+				}, cancellationToken);
+
 			return result;
 		}
+
+		/// <summary>The pay pass runs on the first five-minute tick of each hour (it is idempotent, so a missed hour catches up on the next).</summary>
+		public static bool PaySweepDue(DateTime utcNow) => utcNow.Minute < 5;
 
 		/// <summary>
 		/// Pages through department ids after a watermark (ascending), running <paramref name="step"/> for each; a failing department is

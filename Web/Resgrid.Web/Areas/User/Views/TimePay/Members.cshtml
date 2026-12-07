@@ -1,0 +1,39 @@
+@model List<Resgrid.Model.WorkforcePay.WorkforcePayMemberView>
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@*
+    Members' pay (Workforce Pro SM7): rule set, cost center and the pay rate each member is costed at. Rates live in the shared compensation
+    store, so Business Ops costing and bids read the same figures (no second entry).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-content">
+            <p class="text-muted small">@L["MembersHelp"]</p>
+            <table class="table table-striped table-condensed" id="time-pay-members">
+                <caption class="sr-only">@L["Members"]</caption>
+                <thead><tr><th>@L["Member"]</th><th>@L["Group"]</th><th>@L["RuleSet"]</th><th>@L["CostCenter"]</th><th class="text-right">@L["HourlyRate"]</th><th>@L["RateFrom"]</th><th>@L["Seat"]</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var member in Model)
+                    {
+                        <tr data-user-id="@member.UserId">
+                            <td>@member.Name</td>
+                            <td>@member.GroupName</td>
+                            <td>@(member.RuleSetName ?? L["DefaultRuleSet"].Value)</td>
+                            <td>@member.CostCenter</td>
+                            <td class="text-right">@(member.Withheld ? L["Withheld"].Value : TimePayForm.Money(member.HourlyRate, member.Currency))</td>
+                            <td>@(member.RateSource != null ? L["RateSource_" + member.RateSource].Value : L["RateSource_none"].Value)</td>
+                            <td>@(member.HoldsSeat ? L["Yes"].Value : L["No"].Value)</td>
+                            <td class="text-right"><a asp-action="Member" asp-route-userId="@member.UserId" class="btn btn-default btn-xs">@L["Edit"]</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -14,9 +14,10 @@ using Resgrid.Model.Services;
 namespace Resgrid.Services
 {
 	/// <summary>
-	/// Member leave of absence (R-C2). A date range in the department's days: it pauses training due dates and reminders
-	/// while it runs and shifts them by its length afterwards (TrainingDueDates.ApplyLeave). Neutral, so T3 requirements
-	/// reuse it.
+	/// The shared "member is away" record (D45). Manual leave of absence (R-C2) is a date range in the department's days entered on
+	/// the training page; approved Shifts time off (SM4) writes its own period through <see cref="SyncTimeOffAsync"/>. Training honours
+	/// the periods that pause training (TrainingDueDates.ApplyLeave); Shifts, staffing automation and approval routing honour the
+	/// off-duty ones (<see cref="MemberLeaveRules"/>).
 	/// </summary>
 	public class MemberLeaveService : IMemberLeaveService
 	{
@@ -55,8 +56,16 @@ namespace Resgrid.Services
 				.ToDictionary(g => g.Key, g => g.OrderBy(l => l.StartsOn).ToList(), StringComparer.OrdinalIgnoreCase);
 		}
 
+		public async Task<List<MemberLeavePeriod>> GetOffDutyOverlappingAsync(int departmentId, DateTime fromUtc, DateTime toUtc)
+		{
+			if (departmentId <= 0 || toUtc <= fromUtc)
+				return new List<MemberLeavePeriod>();
+
+			return await _leaveRepository.GetOffDutyOverlappingAsync(departmentId, fromUtc, toUtc) ?? new List<MemberLeavePeriod>();
+		}
+
 		public async Task<MemberLeavePeriod> SaveAsync(int departmentId, string userId, DateTime startLocalDate, DateTime endLocalDate, MemberLeaveKinds kind, string note,
-			string actingUserId, int memberLeavePeriodId = 0, CancellationToken cancellationToken = default)
+			string actingUserId, int memberLeavePeriodId = 0, CancellationToken cancellationToken = default, bool? offDuty = null)
 		{
 			if (departmentId <= 0 || string.IsNullOrWhiteSpace(userId) || endLocalDate.Date < startLocalDate.Date || (endLocalDate.Date - startLocalDate.Date).TotalDays > MaxLeaveDays)
 				return null;
@@ -71,12 +80,13 @@ namespace Resgrid.Services
 			if (memberLeavePeriodId > 0)
 			{
 				period = await _leaveRepository.GetByIdAsync(memberLeavePeriodId);
-				if (period == null || period.DepartmentId != departmentId)
+				// Time off owns its period: it changes only through the request.
+				if (period == null || period.DepartmentId != departmentId || period.IsFromTimeOff)
 					return null;
 			}
 			else
 			{
-				period = new MemberLeavePeriod { DepartmentId = departmentId, CreatedOn = DateTime.UtcNow, CreatedByUserId = actingUserId };
+				period = new MemberLeavePeriod { DepartmentId = departmentId, CreatedOn = DateTime.UtcNow, CreatedByUserId = actingUserId, Source = (int)MemberLeaveSources.Manual };
 			}
 
 			var before = memberLeavePeriodId > 0 ? JsonConvert.SerializeObject(period) : null;
@@ -85,6 +95,8 @@ namespace Resgrid.Services
 			period.EndsOn = TrainingDueDates.EndOfLocalDayUtc(endLocalDate, department);
 			period.Kind = Enum.IsDefined(typeof(MemberLeaveKinds), kind) ? (int)kind : (int)MemberLeaveKinds.Other;
 			period.Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim().Length > 500 ? note.Trim().Substring(0, 500) : note.Trim();
+			period.PausesTraining = true;
+			period.OffDuty = offDuty ?? MemberLeaveRules.DefaultOffDuty((MemberLeaveKinds)period.Kind);
 
 			var saved = await _leaveRepository.SaveOrUpdateAsync(period, cancellationToken, true);
 			Audit(departmentId, actingUserId, before, JsonConvert.SerializeObject(saved));
@@ -94,10 +106,66 @@ namespace Resgrid.Services
 		public async Task<bool> DeleteAsync(int departmentId, int memberLeavePeriodId, string actingUserId, CancellationToken cancellationToken = default)
 		{
 			var period = await _leaveRepository.GetByIdAsync(memberLeavePeriodId);
-			if (period == null || period.DepartmentId != departmentId)
+			if (period == null || period.DepartmentId != departmentId || period.IsFromTimeOff)
 				return false;
 
 			var deleted = await _leaveRepository.DeleteForDepartmentAsync(departmentId, memberLeavePeriodId, cancellationToken);
+			if (deleted)
+				Audit(departmentId, actingUserId, JsonConvert.SerializeObject(period), null);
+			return deleted;
+		}
+
+		public async Task<MemberLeavePeriod> SyncTimeOffAsync(int departmentId, int timeOffRequestId, string userId, DateTime startsOnUtc, DateTime endsOnUtc,
+			bool pausesTraining, string actingUserId, CancellationToken cancellationToken = default)
+		{
+			if (departmentId <= 0 || timeOffRequestId <= 0 || string.IsNullOrWhiteSpace(userId) || endsOnUtc <= startsOnUtc)
+				return null;
+
+			var member = await _departmentsService.GetDepartmentMemberAsync(userId, departmentId);
+			if (!DepartmentMemberStateHelper.IsCurrentMember(member, departmentId))
+				return null;
+
+			var period = await _leaveRepository.GetForTimeOffRequestAsync(departmentId, timeOffRequestId);
+			var before = period == null ? null : JsonConvert.SerializeObject(period);
+			period ??= new MemberLeavePeriod
+			{
+				DepartmentId = departmentId,
+				CreatedOn = DateTime.UtcNow,
+				CreatedByUserId = actingUserId,
+				Source = (int)MemberLeaveSources.TimeOff,
+				TimeOffRequestId = timeOffRequestId
+			};
+
+			var starts = DateTime.SpecifyKind(startsOnUtc, DateTimeKind.Utc);
+			var ends = DateTime.SpecifyKind(endsOnUtc, DateTimeKind.Utc);
+			if (period.MemberLeavePeriodId > 0 && String.Equals(period.UserId, member.UserId, StringComparison.OrdinalIgnoreCase)
+				&& period.StartsOn == starts && period.EndsOn == ends && period.PausesTraining == pausesTraining && period.OffDuty)
+				return period;
+
+			period.UserId = member.UserId;
+			period.StartsOn = starts;
+			period.EndsOn = ends;
+			// Never the time-off type or reason (D14): other readers see only that the member is away.
+			period.Kind = (int)MemberLeaveKinds.Other;
+			period.Note = null;
+			period.PausesTraining = pausesTraining;
+			period.OffDuty = true;
+
+			var saved = await _leaveRepository.SaveOrUpdateAsync(period, cancellationToken, true);
+			Audit(departmentId, actingUserId, before, JsonConvert.SerializeObject(saved));
+			return saved;
+		}
+
+		public async Task<bool> RemoveTimeOffAsync(int departmentId, int timeOffRequestId, string actingUserId, CancellationToken cancellationToken = default)
+		{
+			if (departmentId <= 0 || timeOffRequestId <= 0)
+				return false;
+
+			var period = await _leaveRepository.GetForTimeOffRequestAsync(departmentId, timeOffRequestId);
+			if (period == null)
+				return false;
+
+			var deleted = await _leaveRepository.DeleteForDepartmentAsync(departmentId, period.MemberLeavePeriodId, cancellationToken);
 			if (deleted)
 				Audit(departmentId, actingUserId, JsonConvert.SerializeObject(period), null);
 			return deleted;

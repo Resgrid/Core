@@ -22,6 +22,20 @@ namespace Resgrid.Model.Workforce
 		public string SourceId { get; set; }
 		/// <summary>Approved payroll cost supplied by the payroll system (actual runs); when present it replaces the estimate.</summary>
 		public decimal? ApprovedPayrollCost { get; set; }
+		/// <summary>The pay multiplier to apply (Workforce Pro pay codes carry their own); null uses the profile's multiplier for the pay code.</summary>
+		public decimal? Multiplier { get; set; }
+	}
+
+	/// <summary>A member's effective compensation for Workforce Pro pay: the profile and where it came from.</summary>
+	public sealed class MemberCompensation
+	{
+		public const string SourceMember = "member";
+		public const string SourceRole = "role";
+		public const string SourceDepartment = "department";
+
+		public EmployeeCompensationProfile Profile { get; set; }
+		public string Source { get; set; }
+		public bool IsFallback { get; set; }
 	}
 
 	public sealed class LaborCostInput

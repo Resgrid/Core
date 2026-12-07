@@ -1,0 +1,98 @@
+@using Resgrid.Web.Areas.User.Models
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@*
+    Heading, section strip and banners of the time and pay pages (Workforce Pro SM7, shifts plan §4.7-§4.17). ViewData["Title"] heading,
+    ViewData["Subtitle"] optional, ViewData["TimePaySection"] the current section (Mine, Clock, Balances, Board, Report, Export, Members, Setup).
+*@
+@{
+    var shell = ViewData["TimePayShell"] as TimePayShellView ?? new TimePayShellView();
+    var access = shell.Access;
+    var moduleName = L["TimeAndPay"].Value;
+    var title = (string)ViewData["Title"] ?? moduleName;
+    var subtitle = (string)ViewData["Subtitle"];
+    var section = (string)ViewData["TimePaySection"] ?? "Mine";
+    var supervisor = access.CanApproveTimecards || access.CanManagePay || access.CanExportPayroll;
+    var tabs = new ModuleTabsView { FormClass = "time-pay-navigation", Label = moduleName };
+    if (access.HoldsSeat)
+    {
+        tabs.Tabs.Add(new ModuleTab(L["MyTimecard"].Value, "fa-clock-o", "TimePay", "Index", section == "Mine"));
+    }
+    if (access.TimeClockEnabled && (access.HoldsSeat || supervisor))
+    {
+        tabs.Tabs.Add(new ModuleTab(L["TimeClock"].Value, "fa-sign-in", "TimePay", "Clock", section == "Clock"));
+    }
+    if (access.AccrualsEnabled && (access.HoldsSeat || supervisor))
+    {
+        tabs.Tabs.Add(new ModuleTab(L["Balances"].Value, "fa-suitcase", "TimePay", "Balances", section == "Balances"));
+    }
+    if (supervisor)
+    {
+        tabs.Tabs.Add(new ModuleTab(L["Board"].Value, "fa-th-list", "TimePay", "Board", section == "Board"));
+        tabs.Tabs.Add(new ModuleTab(L["LaborCostReport"].Value, "fa-bar-chart", "TimePay", "Report", section == "Report"));
+    }
+    if (access.CanExportPayroll && access.PayrollExportEnabled)
+    {
+        tabs.Tabs.Add(new ModuleTab(L["PayrollExport"].Value, "fa-download", "TimePay", "Export", section == "Export"));
+    }
+    if (access.CanManagePay)
+    {
+        tabs.Tabs.Add(new ModuleTab(L["Members"].Value, "fa-users", "TimePay", "Members", section == "Members"));
+    }
+    if (supervisor)
+    {
+        tabs.Tabs.Add(new ModuleTab(L["PaySetup"].Value, "fa-cogs", "TimePay", "Setup", section == "Setup"));
+    }
+}
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            @if (title == moduleName)
+            {
+                <li class="active"><strong>@moduleName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="TimePay" asp-action="Index" asp-route-area="User">@moduleName</a></li>
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <small class="text-muted">@subtitle</small>
+        }
+    </div>
+    <div class="col-sm-12 rgw-module-navigation">
+        @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
+    </div>
+</div>
+<p class="text-muted small m-t-sm" id="time-pay-confirms"><i class="fa fa-info-circle" aria-hidden="true"></i> @L["CalculatesConfirms"]</p>
+@if (access.ReadOnly)
+{
+    <div class="alert alert-warning m-t-sm" role="status" id="time-pay-read-only">
+        <strong><i class="fa fa-lock" aria-hidden="true"></i> @L["ReadOnlyTitle"]</strong>
+        @L["ReadOnly"]
+        @if (access.IsDepartmentAdmin)
+        {
+            <a asp-controller="WorkforceProBilling" asp-action="Index" asp-route-area="User">@L["ViewAddon"]</a>
+        }
+    </div>
+}
+else if (shell.GraceEndsUtc.HasValue)
+{
+    <div class="alert alert-warning m-t-sm" role="status" id="time-pay-grace">
+        <i class="fa fa-credit-card" aria-hidden="true"></i>
+        @string.Format(System.Globalization.CultureInfo.CurrentCulture, L["Grace"].Value, DepartmentTime.From(ViewData).Local(shell.GraceEndsUtc.Value).ToString("D", System.Globalization.CultureInfo.CurrentCulture))
+        <a asp-controller="WorkforceProBilling" asp-action="Index" asp-route-area="User">@L["ViewAddon"]</a>
+    </div>
+}
+@if (!string.IsNullOrEmpty(shell.Message))
+{
+    <div class="alert alert-success m-t-sm" role="status"><i class="fa fa-check" aria-hidden="true"></i> @shell.Message</div>
+}
+@if (!string.IsNullOrEmpty(shell.Error))
+{
+    <div class="alert alert-danger m-t-sm" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @shell.Error</div>
+}

@@ -1830,4 +1830,48 @@
   <data name="Trigger.PeopleCountBackToNormal" xml:space="preserve">
     <value>Area di conteggio persone tornata alla normalità</value>
   </data>
+  <data name="Trigger.TimeOffRequested" xml:space="preserve">
+    <value>Assenza richiesta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffDecided" xml:space="preserve">
+    <value>Assenza approvata o respinta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimeOffCancelled" xml:space="preserve">
+    <value>Assenza ritirata o annullata</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardSubmitted" xml:space="preserve">
+    <value>Foglio presenze inviato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardApproved" xml:space="preserve">
+    <value>Foglio presenze approvato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReturned" xml:space="preserve">
+    <value>Foglio presenze restituito</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardLocked" xml:space="preserve">
+    <value>Foglio presenze bloccato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardReopened" xml:space="preserve">
+    <value>Foglio presenze riaperto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TimecardComplianceFlagged" xml:space="preserve">
+    <value>Rilievo sul foglio presenze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.PayrollExported" xml:space="preserve">
+    <value>Paghe esportate</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
+    <value>Restituzione dello scambio di turno scaduta</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

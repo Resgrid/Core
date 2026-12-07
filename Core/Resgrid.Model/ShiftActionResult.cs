@@ -26,7 +26,16 @@
 		GroupFull,
 
 		/// <summary>The group lists the roles it needs and the member holds none of them.</summary>
-		RoleRequired
+		RoleRequired,
+
+		/// <summary>The department's trade rules need more notice before the shift starts (<see cref="ShiftTradePolicy.LeadTimeHours"/>).</summary>
+		TradeLeadTime,
+
+		/// <summary>The member already has as many open trade requests as the department allows.</summary>
+		TradeLimitReached,
+
+		/// <summary>The member owes more trade hours than the department allows before asking for another trade.</summary>
+		TradeHoursOwedLimit
 	}
 
 	public class ShiftActionResult<T>

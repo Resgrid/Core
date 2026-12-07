@@ -371,5 +371,13 @@
 		/// unreadable = Off (today). Read through <c>IDepartmentSettingsService.GetEmailCallUnitDispatchConfigAsync</c>.
 		/// </summary>
 		EmailCallUnitDispatch = 154,
+
+		/// <summary>
+		/// ProtoBuf <see cref="ShiftStaffingAutomationConfig"/>, Shifts → Staffing Automation (shifts plan §13, slice SA): set a member's
+		/// staffing when a shift day they are rostered on starts and again when it ends — all shifts or chosen ones, start and end
+		/// targets as meanings or options, lead and lag minutes, protected meanings and a holdover while on a call. Missing or
+		/// unreadable = off. Read through <c>IDepartmentSettingsService.GetShiftStaffingAutomationConfigAsync</c>.
+		/// </summary>
+		ShiftStaffingAutomation = 155,
 	}
 }

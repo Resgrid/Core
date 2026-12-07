@@ -244,6 +244,32 @@ namespace Resgrid.Tests.Repositories
 		}
 
 		[Test]
+		public async Task A_call_wide_only_archive_leaves_every_commands_channels_live()
+		{
+			// PR #598 round 4 (N1): a command's late close archives the call's own channel only; a later command on the same closed
+			// call keeps its channels.
+			var repository = Repository();
+			await AddCallAsync(106, CallStates.Closed);
+			await AddChannelAsync("inc-106", ChatChannelType.Incident, 106);
+			await AddChannelAsync("lane-106", ChatChannelType.IncidentLane, 106, "cmd-b");
+			await AddChannelAsync("cmd-106", ChatChannelType.IncidentCommand, 106, "cmd-b");
+
+			(await repository.SetArchivedByCallIdAsync(106, true, Now, callWideOnly: true)).Should().BeEquivalentTo(new[] { "inc-106" });
+			(await ReadAsync("lane-106")).IsArchived.Should().BeFalse();
+			(await ReadAsync("cmd-106")).IsArchived.Should().BeFalse();
+		}
+
+		[Test]
+		public async Task A_call_wide_only_archive_still_checks_the_call()
+		{
+			var repository = Repository();
+			await AddCallAsync(108, CallStates.Active);
+			await AddChannelAsync("inc-108", ChatChannelType.Incident, 108);
+
+			(await repository.SetArchivedByCallIdAsync(108, true, Now, callWideOnly: true)).Should().BeEmpty("a call reopened since keeps its channel");
+		}
+
+		[Test]
 		public async Task A_call_that_is_gone_counts_as_over()
 		{
 			var repository = Repository();

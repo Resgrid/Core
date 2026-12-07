@@ -626,4 +626,40 @@
     <value>Μονάδα {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="TimeOff.Pending.Title" xml:space="preserve">
+    <value>Αίτημα άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Pending.Message" xml:space="preserve">
+    <value>Ο/Η {0} ζήτησε άδεια {1}. Ελέγξτε: {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Escalated.Title" xml:space="preserve">
+    <value>Αίτημα άδειας σε αναμονή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Escalated.Message" xml:space="preserve">
+    <value>Ο/Η {0} ζήτησε άδεια {1} και κανείς δεν έχει αποφασίσει ακόμη. Ως αναπληρωτής εγκρίνων μπορείτε να αποφασίσετε: {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.AMember" xml:space="preserve">
+    <value>Ένα μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Decided.Title" xml:space="preserve">
+    <value>Άδεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Approved.Message" xml:space="preserve">
+    <value>Η άδειά σας {0} εγκρίθηκε. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Denied.Message" xml:space="preserve">
+    <value>Η άδειά σας {0} δεν εγκρίθηκε. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOff.Cancelled.Message" xml:space="preserve">
+    <value>Η εγκεκριμένη άδειά σας {0} ακυρώθηκε. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

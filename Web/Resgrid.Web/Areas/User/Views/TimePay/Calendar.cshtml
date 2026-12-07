@@ -1,0 +1,43 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePaySetupEditView<Resgrid.Model.WorkforcePay.WorkforcePayCalendar>
+@using Resgrid.Model.WorkforcePay
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+    var item = Model.Item;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox"><div class="ibox-content">
+        <form asp-action="SaveCalendar" method="post" id="pay-calendar-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@item.Id" /><input type="hidden" name="Revision" value="@item.Revision" />
+            <div class="row">
+                <div class="col-sm-4 form-group"><label for="cal-name">@L["Name"]</label><input type="text" class="form-control" id="cal-name" name="Name" maxlength="100" value="@item.Name" required /></div>
+                <div class="col-sm-3 form-group">
+                    <label for="cal-frequency">@L["PayFrequency"]</label>
+                    <select class="form-control" id="cal-frequency" name="Frequency">
+                        @foreach (PayFrequencies frequency in Enum.GetValues(typeof(PayFrequencies)))
+                        {
+                            <option value="@((int)frequency)" selected="@(item.Frequency == (int)frequency)">@L["Frequency" + frequency]</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-3 form-group"><label for="cal-anchor">@L["FirstPeriodStarts"]</label><input type="date" class="form-control" id="cal-anchor" name="anchorDate" value="@TimePayForm.DateInput(item.AnchorDate)" required /></div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3 form-group"><label for="cal-second">@L["SecondPeriodStartDay"]</label><input type="number" min="2" max="28" class="form-control" id="cal-second" name="SecondPeriodStartDay" value="@item.SecondPeriodStartDay" /></div>
+                <div class="col-sm-3 form-group"><label for="cal-paydate">@L["PayDateOffsetDays"]</label><input type="number" min="0" max="60" class="form-control" id="cal-paydate" name="PayDateOffsetDays" value="@item.PayDateOffsetDays" /></div>
+                <div class="col-sm-6 form-group">
+                    <div class="checkbox"><label><input type="checkbox" name="IsDefault" value="true" checked="@item.IsDefault" /> @L["Default"]</label></div>
+                    @if (!Model.IsNew) { <div class="checkbox"><label><input type="checkbox" name="IsArchived" value="true" checked="@item.IsArchived" /> @L["Archived"]</label></div> }
+                </div>
+            </div>
+            <p class="help-block small">@L["CalendarHelp"]</p>
+            <button type="submit" class="btn btn-primary">@L["Save"]</button>
+            <a asp-action="Setup" class="btn btn-link">@L["Cancel"]</a>
+        </form>
+    </div></div>
+</div>

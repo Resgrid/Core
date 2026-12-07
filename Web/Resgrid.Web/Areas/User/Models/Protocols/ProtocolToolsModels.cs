@@ -16,6 +16,13 @@ namespace Resgrid.WebCore.Areas.User.Models.Protocols
 		public string DosingToolUrl { get; set; }
 		public string Message { get; set; }
 		public string Error { get; set; }
+		/// <summary>
+		/// StepsRevealed only: the page was rendered from the reveal post that carried the grant, so the step notes are plain text. The view
+		/// then runs the reveal module with <see cref="ProtectedGrantExpiresOnUtc"/> and replaces the page with the withheld GET when that grant
+		/// expires or is concealed.
+		/// </summary>
+		public bool Revealed { get; set; }
+		public DateTime? ProtectedGrantExpiresOnUtc { get; set; }
 	}
 
 	/// <summary>The incident SOP checklists of a call (View Call's protocols tab): those running and the procedures that can be started.</summary>

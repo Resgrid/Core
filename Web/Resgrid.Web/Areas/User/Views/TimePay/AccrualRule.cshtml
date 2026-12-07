@@ -1,0 +1,61 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePaySetupEditView<Resgrid.Model.WorkforcePay.WorkforceAccrualRule>
+@using Resgrid.Model.WorkforcePay
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+    var item = Model.Item;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox"><div class="ibox-content">
+        <form asp-action="SaveAccrualRule" method="post" id="accrual-rule-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@item.Id" /><input type="hidden" name="Revision" value="@item.Revision" />
+            <div class="row">
+                <div class="col-sm-4 form-group"><label for="ar-name">@L["Name"]</label><input type="text" class="form-control" id="ar-name" name="Name" maxlength="100" value="@item.Name" required /></div>
+                <div class="col-sm-4 form-group">
+                    <label for="ar-bank">@L["Bank"]</label>
+                    <select class="form-control" id="ar-bank" name="BankId" required>
+                        @foreach (var bank in Model.Setup.Banks.Where(b => !b.IsArchived || b.Id == item.BankId))
+                        {
+                            <option value="@bank.Id" selected="@(bank.Id == item.BankId)">@bank.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-4 form-group">
+                    <label for="ar-method">@L["Method"]</label>
+                    <select class="form-control" id="ar-method" name="Method">
+                        @foreach (AccrualMethods method in Enum.GetValues(typeof(AccrualMethods)))
+                        {
+                            <option value="@((int)method)" selected="@(item.Method == (int)method)">@L["Method" + method]</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3 form-group"><label for="ar-rate">@L["RateHours"]</label><input type="number" step="0.0001" min="0" class="form-control" id="ar-rate" name="rateHours" value="@TimePayForm.Number(item.RateHours, 4)" required /></div>
+                <div class="col-sm-3 form-group"><label for="ar-wait">@L["WaitingDays"]</label><input type="number" min="0" max="3650" class="form-control" id="ar-wait" name="WaitingDays" value="@item.WaitingDays" /></div>
+                <div class="col-sm-3 form-group"><label for="ar-min">@L["MinServiceMonths"]</label><input type="number" min="0" class="form-control" id="ar-min" name="MinServiceMonths" value="@item.MinServiceMonths" /></div>
+                <div class="col-sm-3 form-group"><label for="ar-max">@L["MaxServiceMonths"]</label><input type="number" min="0" class="form-control" id="ar-max" name="MaxServiceMonths" value="@item.MaxServiceMonths" /></div>
+            </div>
+            @if (Model.Roles.Count > 0)
+            {
+                <fieldset class="form-group">
+                    <legend class="h5">@L["AppliesToRoles"]</legend>
+                    @foreach (var role in Model.Roles)
+                    {
+                        <label class="checkbox-inline"><input type="checkbox" name="roleIds" value="@role.Value" checked="@Model.Selected(item.RoleIdsCsv, role.Value)" /> @role.Text</label>
+                    }
+                    <p class="help-block small">@L["AccrualRolesHelp"]</p>
+                </fieldset>
+            }
+            @if (!Model.IsNew) { <div class="checkbox"><label><input type="checkbox" name="IsArchived" value="true" checked="@item.IsArchived" /> @L["Archived"]</label></div> }
+            <p class="help-block small">@L["AccrualRuleHelp"]</p>
+            <button type="submit" class="btn btn-primary">@L["Save"]</button>
+            <a asp-action="Setup" class="btn btn-link">@L["Cancel"]</a>
+        </form>
+    </div></div>
+</div>

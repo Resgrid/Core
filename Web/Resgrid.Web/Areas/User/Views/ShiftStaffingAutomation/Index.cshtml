@@ -1,0 +1,296 @@
+@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models
+@using Resgrid.Web.Areas.User.Models.Shifts
+@model Resgrid.Web.Areas.User.Models.Shifts.ShiftStaffingAutomationView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.ShiftStaffingAutomation> automation
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> shiftsLocalizer
+@*
+	Shifts → Staffing Automation (shift-driven staffing, shifts plan §13): a member's staffing follows the shift roster. Settings,
+	a preview of the next 24 hours and the last 7 days of history. Department admins only.
+*@
+@{
+	ViewBag.Title = "Resgrid | " + automation["PageTitle"];
+
+	var sections = new ModuleTabsView { Label = automation["PageTitle"].Value };
+	var settingsTab = new ModuleTab(automation["SettingsTab"].Value, "fa-cog", "ShiftStaffingAutomation", "Index", Model.Tab == ShiftStaffingAutomationView.SettingsTab);
+	var previewTab = new ModuleTab(automation["PreviewTab"].Value, "fa-clock-o", "ShiftStaffingAutomation", "Index", Model.Tab == ShiftStaffingAutomationView.PreviewTab);
+	previewTab.RouteValues["tab"] = ShiftStaffingAutomationView.PreviewTab;
+	var historyTab = new ModuleTab(automation["HistoryTab"].Value, "fa-history", "ShiftStaffingAutomation", "Index", Model.Tab == ShiftStaffingAutomationView.HistoryTab);
+	historyTab.RouteValues["tab"] = ShiftStaffingAutomationView.HistoryTab;
+	sections.Tabs.Add(settingsTab);
+	sections.Tabs.Add(previewTab);
+	sections.Tabs.Add(historyTab);
+}
+
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+	<div class="col-sm-12">
+		<h2>@automation["PageTitle"]</h2>
+		<ol class="breadcrumb">
+			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+			<li><a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@shiftsLocalizer["ShiftsHeader"]</a></li>
+			<li class="active"><strong>@automation["PageTitle"]</strong></li>
+		</ol>
+		<small class="text-muted">@automation["PageIntro"]</small>
+	</div>
+	<div class="col-sm-12 rgw-module-navigation">
+		@await Html.PartialAsync("_ModuleTabs", sections)
+	</div>
+</div>
+
+<div class="wrapper wrapper-content rgw-page">
+	@if (!String.IsNullOrWhiteSpace(Model.Message))
+	{
+		<div class="alert alert-success alert-dismissable" role="status">
+			<button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+			<i class="fa fa-check" aria-hidden="true"></i> @Model.Message
+		</div>
+	}
+
+	@if (Model.Enabled && (Model.DepartmentStaffingResetOn || Model.MemberStaffingSchedules > 0))
+	{
+		<div class="alert alert-warning" role="alert">
+			<i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+			@if (Model.DepartmentStaffingResetOn)
+			{
+				<span>@automation["ConflictStaffingReset"] <a asp-controller="Department" asp-action="Settings" asp-route-area="User">@automation["ConflictStaffingResetLink"]</a></span>
+			}
+			@if (Model.MemberStaffingSchedules > 0)
+			{
+				<span>@String.Format(automation["ConflictStaffingSchedules"].Value, Model.MemberStaffingSchedules)</span>
+			}
+		</div>
+	}
+
+	@if (Model.Tab == ShiftStaffingAutomationView.SettingsTab)
+	{
+		<form class="form-horizontal" method="post" asp-controller="ShiftStaffingAutomation" asp-action="Index" asp-route-area="User">
+			<input type="hidden" asp-for="Revision" />
+			<div asp-validation-summary="All" class="text-danger"></div>
+
+			<div class="ibox float-e-margins">
+				<div class="ibox-title"><h5>@automation["SettingsSection"]</h5></div>
+				<div class="ibox-content">
+					<p class="text-muted">@automation["SettingsIntro"]</p>
+					<div class="form-group">
+						<div class="col-sm-offset-3 col-sm-9">
+							<admin-assist-help-after><div class="checkbox"><label><input type="checkbox" asp-for="Enabled" /> <strong>@automation["EnabledLabel"]</strong></label></div></admin-assist-help-after>
+							<span class="help-block m-b-none">@automation["EnabledHelp"]</span>
+						</div>
+					</div>
+					<div class="form-group">
+						<label class="col-sm-3 control-label">@automation["ShiftsLabel"]</label>
+						<div class="col-sm-9">
+							<div class="radio"><label><input type="radio" name="SelectedShiftsOnly" value="false" checked="@(!Model.SelectedShiftsOnly)" /> @automation["AllShiftsOption"]</label></div>
+							<div class="radio"><label><input type="radio" name="SelectedShiftsOnly" value="true" checked="@Model.SelectedShiftsOnly" /> @automation["SelectedShiftsOption"]</label></div>
+							@if (Model.Shifts.Any())
+							{
+								<div class="m-l-lg">
+									@foreach (var shift in Model.Shifts)
+									{
+										<div class="checkbox"><label><input type="checkbox" name="ShiftIds" value="@shift.ShiftId" checked="@shift.Selected" /> @shift.Name</label></div>
+									}
+								</div>
+							}
+							else
+							{
+								<p class="text-muted m-l-lg">@automation["NoShifts"]</p>
+							}
+							<span class="help-block m-b-none">@automation["ShiftsHelp"]</span>
+							<span class="help-block m-b-none"><i class="fa fa-info-circle" aria-hidden="true"></i> @automation["StaticShiftsNote"]</span>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="ibox float-e-margins">
+				<div class="ibox-title"><h5>@automation["ChangesSection"]</h5></div>
+				<div class="ibox-content">
+					<div class="form-group">
+						<label class="col-sm-3 control-label" asp-for="StartTarget">@automation["StartTargetLabel"]</label>
+						<admin-assist-help-after help-class="col-sm-offset-3 col-sm-9">
+							<div class="col-sm-4">
+								<select class="form-control" asp-for="StartTarget" asp-items="Model.StartTargets"></select>
+								@if (!String.IsNullOrWhiteSpace(Model.StartTargetWarning))
+								{
+									<span class="help-block m-b-none text-warning"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @Model.StartTargetWarning</span>
+								}
+							</div>
+							<div class="col-sm-5"><span class="help-block m-b-none">@automation["StartTargetHelp"]</span></div>
+						</admin-assist-help-after>
+					</div>
+					<div class="form-group">
+						<label class="col-sm-3 control-label" asp-for="StartLeadMinutes">@automation["StartLeadLabel"]</label>
+						<admin-assist-help-after help-class="col-sm-offset-3 col-sm-9">
+							<div class="col-sm-2"><input type="number" min="0" max="@ShiftStaffingAutomationConfig.MaxLeadMinutes" class="form-control" asp-for="StartLeadMinutes" /></div>
+							<div class="col-sm-7"><span class="help-block m-b-none">@automation["StartLeadHelp"]</span></div>
+						</admin-assist-help-after>
+					</div>
+					<div class="form-group">
+						<label class="col-sm-3 control-label" asp-for="EndTarget">@automation["EndTargetLabel"]</label>
+						<admin-assist-help-after help-class="col-sm-offset-3 col-sm-9">
+							<div class="col-sm-4">
+								<select class="form-control" asp-for="EndTarget" asp-items="Model.EndTargets"></select>
+								@if (!String.IsNullOrWhiteSpace(Model.EndTargetWarning))
+								{
+									<span class="help-block m-b-none text-warning"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @Model.EndTargetWarning</span>
+								}
+							</div>
+							<div class="col-sm-5"><span class="help-block m-b-none">@automation["EndTargetHelp"]</span></div>
+						</admin-assist-help-after>
+					</div>
+					<div class="form-group">
+						<label class="col-sm-3 control-label" asp-for="EndLagMinutes">@automation["EndLagLabel"]</label>
+						<admin-assist-help-after help-class="col-sm-offset-3 col-sm-9">
+							<div class="col-sm-2"><input type="number" min="0" max="@ShiftStaffingAutomationConfig.MaxLeadMinutes" class="form-control" asp-for="EndLagMinutes" /></div>
+							<div class="col-sm-7"><span class="help-block m-b-none">@automation["EndLagHelp"]</span></div>
+						</admin-assist-help-after>
+					</div>
+				</div>
+			</div>
+
+			<div class="ibox float-e-margins">
+				<div class="ibox-title"><h5>@automation["ProtectionSection"]</h5></div>
+				<div class="ibox-content">
+					<div class="form-group">
+						<label class="col-sm-3 control-label">@automation["ProtectedLabel"]</label>
+						<div class="col-sm-9">
+							@foreach (var meaning in Model.Meanings)
+							{
+								<div class="checkbox"><label><input type="checkbox" name="ProtectedMeanings" value="@meaning.Meaning" checked="@meaning.Selected" /> @meaning.Name</label></div>
+							}
+							<span class="help-block m-b-none">@automation["ProtectedHelp"]</span>
+						</div>
+					</div>
+					<div class="form-group">
+						<div class="col-sm-offset-3 col-sm-9">
+							<div class="checkbox"><label><input type="checkbox" asp-for="HoldoverOn" /> @automation["HoldoverLabel"]</label></div>
+						</div>
+					</div>
+					<div class="form-group">
+						<label class="col-sm-3 control-label" asp-for="HoldoverMaxMinutes">@automation["HoldoverMaxLabel"]</label>
+						<admin-assist-help-after help-class="col-sm-offset-3 col-sm-9">
+							<div class="col-sm-2"><input type="number" min="1" max="@ShiftStaffingAutomationConfig.MaxHoldoverMinutes" class="form-control" asp-for="HoldoverMaxMinutes" /></div>
+							<div class="col-sm-7"><span class="help-block m-b-none">@automation["HoldoverHelp"]</span></div>
+						</admin-assist-help-after>
+					</div>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<div class="col-sm-offset-3 col-sm-9">
+					<a class="btn btn-white" asp-controller="Shifts" asp-action="Index" asp-route-area="User">@automation["CancelButton"]</a>
+					<button type="submit" class="btn btn-primary">@automation["SaveButton"]</button>
+				</div>
+			</div>
+		</form>
+	}
+	else if (Model.Tab == ShiftStaffingAutomationView.PreviewTab)
+	{
+		<div class="ibox float-e-margins">
+			<div class="ibox-title"><h5>@automation["PreviewTitle"]</h5></div>
+			<div class="ibox-content">
+				<p class="text-muted">@automation["PreviewIntro"]</p>
+				@if (!Model.Enabled)
+				{
+					<p>@automation["PreviewOff"]</p>
+				}
+				else if (!Model.Preview.Any())
+				{
+					<p>@automation["PreviewEmpty"]</p>
+				}
+				else
+				{
+					<div class="table-responsive">
+						<table class="table table-striped table-hover">
+							<thead>
+								<tr>
+									<th>@automation["ColumnDue"]</th>
+									<th>@automation["ColumnMember"]</th>
+									<th>@automation["ColumnShift"]</th>
+									<th>@automation["ColumnChange"]</th>
+									<th>@automation["ColumnStaffing"]</th>
+									<th>@automation["ColumnResult"]</th>
+								</tr>
+							</thead>
+							<tbody>
+								@foreach (var row in Model.Preview)
+								{
+									<tr>
+										<td>@row.Due</td>
+										<td>@row.Member</td>
+										<td>@row.Shift</td>
+										<td>@(row.IsStart ? automation["ChangeStart"] : automation["ChangeEnd"])</td>
+										<td>@row.Staffing</td>
+										<td class="@(row.WillChange ? "" : "text-muted")">@row.Outcome</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				}
+			</div>
+		</div>
+	}
+	else
+	{
+		<div class="ibox float-e-margins">
+			<div class="ibox-title"><h5>@automation["HistoryTitle"]</h5></div>
+			<div class="ibox-content">
+				<p class="text-muted">@automation["HistoryIntro"]</p>
+				<form class="form-inline m-b-md" method="get" asp-controller="ShiftStaffingAutomation" asp-action="Index" asp-route-area="User">
+					<input type="hidden" name="tab" value="@ShiftStaffingAutomationView.HistoryTab" />
+					<div class="form-group">
+						<label class="sr-only" for="historyUserId">@automation["ColumnMember"]</label>
+						<select id="historyUserId" name="userId" class="form-control" asp-items="Model.HistoryMembers">
+							<option value="">@automation["AllMembers"]</option>
+						</select>
+					</div>
+					<div class="form-group">
+						<label class="sr-only" for="historyShiftId">@automation["ColumnShift"]</label>
+						<select id="historyShiftId" name="shiftId" class="form-control" asp-items="Model.HistoryShifts">
+							<option value="">@automation["AllShifts"]</option>
+						</select>
+					</div>
+					<button type="submit" class="btn btn-white">@automation["FilterButton"]</button>
+				</form>
+				@if (!Model.History.Any())
+				{
+					<p>@automation["HistoryEmpty"]</p>
+				}
+				else
+				{
+					<div class="table-responsive">
+						<table class="table table-striped table-hover">
+							<thead>
+								<tr>
+									<th>@automation["ColumnWindow"]</th>
+									<th>@automation["ColumnMember"]</th>
+									<th>@automation["ColumnShift"]</th>
+									<th>@automation["ColumnStart"]</th>
+									<th>@automation["ColumnEnd"]</th>
+								</tr>
+							</thead>
+							<tbody>
+								@foreach (var row in Model.History)
+								{
+									<tr>
+										<td>@row.Window</td>
+										<td>@row.Member</td>
+										<td>@row.Shift</td>
+										<td class="@(row.StartApplied ? "" : "text-muted")">@row.StartOutcome @if (row.StartAt != null) { <br /><small>@row.StartAt</small> }</td>
+										<td class="@(row.EndApplied ? "" : "text-muted")">@row.EndOutcome @if (row.EndAt != null) { <br /><small>@row.EndAt</small> }</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				}
+			</div>
+		</div>
+	}
+</div>
+
+@section Styles {
+	<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

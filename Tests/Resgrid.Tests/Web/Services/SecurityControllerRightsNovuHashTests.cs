@@ -65,7 +65,7 @@ namespace Resgrid.Tests.Web.Services
 			novu.Setup(x => x.GetDispatchUserSubscriberHash(UserId, DepartmentCode)).Returns("dispatch-hash");
 
 			var controller = new SecurityController(departments.Object, Mock.Of<IDepartmentGroupsService>(), Mock.Of<IPermissionsService>(),
-				roles.Object, profiles.Object, novu.Object, Mock.Of<IDepartmentTasksService>())
+				roles.Object, profiles.Object, novu.Object, Mock.Of<IDepartmentTasksService>(), Mock.Of<ITimeOffService>(), Mock.Of<IShiftTradeLedgerService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = httpContext }
 			};

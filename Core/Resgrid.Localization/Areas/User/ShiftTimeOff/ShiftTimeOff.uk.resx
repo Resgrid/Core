@@ -1,0 +1,1517 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionsHeader" xml:space="preserve">
+    <value>Дії</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddBlackoutButton" xml:space="preserve">
+    <value>Додати заборонені дати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllowPartialLabel" xml:space="preserve">
+    <value>Можна брати на частину дня</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalChainsLink" xml:space="preserve">
+    <value>Керувати ланцюжками погодження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsEmpty" xml:space="preserve">
+    <value>Ніщо не очікує вашого рішення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsQueueHeader" xml:space="preserve">
+    <value>Очікують рішення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsSubtitle" xml:space="preserve">
+    <value>Запити на відсутність, які чекають вашого погодження або відхилення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApprovalsTitle" xml:space="preserve">
+    <value>Погодження відсутностей</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproveButton" xml:space="preserve">
+    <value>Погодити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverDepartmentAdmins" xml:space="preserve">
+    <value>Адміністратори підрозділу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverGroupAdmins" xml:space="preserve">
+    <value>Адміністратори групи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesHelp" xml:space="preserve">
+    <value>Учасники з цими ролями також можуть погоджувати. Залиште порожнім, щоб погоджували лише адміністратори.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesLabel" xml:space="preserve">
+    <value>Ролі погоджувачів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproversChain" xml:space="preserve">
+    <value>Ланцюжок погодження підрозділу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchiveButton" xml:space="preserve">
+    <value>Архівувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchiveConfirm" xml:space="preserve">
+    <value>Архівувати цей вид? Учасники більше не зможуть його запитувати; наявні відсутності його збережуть.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ArchivedBadge" xml:space="preserve">
+    <value>В архіві</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachButton" xml:space="preserve">
+    <value>Додати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AttachFailedAfterSubmit" xml:space="preserve">
+    <value>Запит надіслано, але документ не вдалося додати: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackButton" xml:space="preserve">
+    <value>Назад</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutDeleted" xml:space="preserve">
+    <value>Заборонені дати видалено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutLabelLabel" xml:space="preserve">
+    <value>Позначка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutLabelPlaceholder" xml:space="preserve">
+    <value>напр., тиждень ярмарку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutSaved" xml:space="preserve">
+    <value>Заборонені дати додано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutsHeader" xml:space="preserve">
+    <value>Заборонені дати: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlackoutsIntro" xml:space="preserve">
+    <value>За цими правилами учасники не можуть запитувати відсутність у ці дати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuiltInPolicyNote" xml:space="preserve">
+    <value>Правила ще не налаштовано, тому діють стандартні: погоджують адміністратори груп і підрозділу, запити без відповіді ескалюються через 48 годин, а учасники можуть скасувати не пізніше ніж за 24 години. Інших обмежень немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Скасувати відсутність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelConfirm" xml:space="preserve">
+    <value>Скасувати цю погоджену відсутність? Графік і укомплектування повернуться до звичайного стану.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelFormButton" xml:space="preserve">
+    <value>Скасувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Відсутність скасовано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelNoteLabel" xml:space="preserve">
+    <value>Примітка (необов'язково)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Bereavement" xml:space="preserve">
+    <value>Тяжка втрата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Comp" xml:space="preserve">
+    <value>Відгул</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.FamilyMedical" xml:space="preserve">
+    <value>Сімейна або медична відпустка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Holiday" xml:space="preserve">
+    <value>Святковий день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.InjuryOnDuty" xml:space="preserve">
+    <value>Травма на службі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Military" xml:space="preserve">
+    <value>Військова відпустка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Other" xml:space="preserve">
+    <value>Інше</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Personal" xml:space="preserve">
+    <value>Особисті справи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.ReliefKelly" xml:space="preserve">
+    <value>Вихідний за графіком</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Sick" xml:space="preserve">
+    <value>Лікарняний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Training" xml:space="preserve">
+    <value>Навчання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Union" xml:space="preserve">
+    <value>Профспілкова діяльність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category.Vacation" xml:space="preserve">
+    <value>Відпустка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryHelp" xml:space="preserve">
+    <value>Використовується для звітів. Її зміна не змінює правила нижче.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryLabel" xml:space="preserve">
+    <value>Категорія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryNewHelp" xml:space="preserve">
+    <value>Вибір категорії заповнює її типові правила; їх можна змінити перед збереженням.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainRoutedNote" xml:space="preserve">
+    <value>Цей запит проходить ланцюжком погодження підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeHelp" xml:space="preserve">
+    <value>Необов'язковий короткий код для графіків та експорту, напр., ВІД.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Код</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>Дії</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColApproval" xml:space="preserve">
+    <value>Погодження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColApprovers" xml:space="preserve">
+    <value>Погоджувачі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColBlackouts" xml:space="preserve">
+    <value>Заборонені дати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColCategory" xml:space="preserve">
+    <value>Категорія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColDates" xml:space="preserve">
+    <value>Дати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColDecide" xml:space="preserve">
+    <value>Рішення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColHours" xml:space="preserve">
+    <value>Години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColLabel" xml:space="preserve">
+    <value>Позначка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColLimits" xml:space="preserve">
+    <value>Обмеження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColMember" xml:space="preserve">
+    <value>Учасник</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColMode" xml:space="preserve">
+    <value>Спосіб погодження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColName" xml:space="preserve">
+    <value>Назва</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColNote" xml:space="preserve">
+    <value>Примітка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorHelp" xml:space="preserve">
+    <value>Показується в календарях і списках.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColorLabel" xml:space="preserve">
+    <value>Колір</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColRules" xml:space="preserve">
+    <value>Умови</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColScope" xml:space="preserve">
+    <value>Застосовується до</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColStaffing" xml:space="preserve">
+    <value>Укомплектування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColState" xml:space="preserve">
+    <value>Стан</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColSubmitted" xml:space="preserve">
+    <value>Подано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColType" xml:space="preserve">
+    <value>Вид</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColWhat" xml:space="preserve">
+    <value>Що</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>Коли</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColWho" xml:space="preserve">
+    <value>Хто</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountsAsHoursLabel" xml:space="preserve">
+    <value>Зараховується як відпрацьовані години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateLabel" xml:space="preserve">
+    <value>Дата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DateRange" xml:space="preserve">
+    <value>{0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DatesLabel" xml:space="preserve">
+    <value>Дати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysValue" xml:space="preserve">
+    <value>Днів: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecidedApproved" xml:space="preserve">
+    <value>Запит погоджено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecidedDenied" xml:space="preserve">
+    <value>Запит відхилено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecidedOnLabel" xml:space="preserve">
+    <value>Вирішено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DecisionNoteLabel" xml:space="preserve">
+    <value>Примітка до рішення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteBlackoutConfirm" xml:space="preserve">
+    <value>Видалити ці заборонені дати?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteButton" xml:space="preserve">
+    <value>Видалити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteDocumentConfirm" xml:space="preserve">
+    <value>Видалити цей документ? Цю дію не можна скасувати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletePolicyConfirm" xml:space="preserve">
+    <value>Видалити ці правила? Натомість діятимуть наступні, загальніші правила.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DenyButton" xml:space="preserve">
+    <value>Відхилити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentDefault" xml:space="preserve">
+    <value>Увесь підрозділ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailSummaryHeader" xml:space="preserve">
+    <value>Запит</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailTitle" xml:space="preserve">
+    <value>Запит на відсутність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentAttached" xml:space="preserve">
+    <value>Документ додано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentDeleted" xml:space="preserve">
+    <value>Документ видалено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentFallbackName" xml:space="preserve">
+    <value>Документ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentHeader" xml:space="preserve">
+    <value>Підтвердний документ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentHelp" xml:space="preserve">
+    <value>До {0} МБ. Його бачать лише учасник і погоджувачі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentLabel" xml:space="preserve">
+    <value>Документ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentRequiredNote" xml:space="preserve">
+    <value>Цей вид потребує підтвердного документа.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DocumentsHeader" xml:space="preserve">
+    <value>Документи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditButton" xml:space="preserve">
+    <value>Редагувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPolicyHeader" xml:space="preserve">
+    <value>Редагувати правила: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditTypeHeader" xml:space="preserve">
+    <value>Редагувати вид відсутності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndDateHelp" xml:space="preserve">
+    <value>Останній вихідний день. Для одного дня залиште таким самим, як перший.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndDateLabel" xml:space="preserve">
+    <value>Останній день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndEarlyButton" xml:space="preserve">
+    <value>Завершити раніше</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndEarlyConfirm" xml:space="preserve">
+    <value>Завершити цю відсутність сьогодні? Решта днів повернеться до графіка.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndEarlyHelp" xml:space="preserve">
+    <value>Для того, хто повертається до завершення відсутності.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndedEarly" xml:space="preserve">
+    <value>Відсутність завершено раніше.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutLabel" xml:space="preserve">
+    <value>Позначка може містити не більше {0} символів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutLength" xml:space="preserve">
+    <value>Заборонені дати можуть охоплювати не більше {0} днів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutNotFound" xml:space="preserve">
+    <value>Цих заборонених дат більше не існує.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBlackoutSave" xml:space="preserve">
+    <value>Не вдалося зберегти заборонені дати. Перевірте дати й спробуйте ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDates" xml:space="preserve">
+    <value>Введіть правильні дати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDatesOrder" xml:space="preserve">
+    <value>Останній день не може бути раніше першого.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDocumentDelete" xml:space="preserve">
+    <value>Не вдалося видалити документ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFileMissing" xml:space="preserve">
+    <value>Виберіть файл для додавання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFileTooLarge" xml:space="preserve">
+    <value>Файл завеликий. Обмеження — {0} МБ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Щось пішло не так. Спробуйте ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorHoursNumber" xml:space="preserve">
+    <value>{0}: введіть кількість годин від 0 до {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoteLength" xml:space="preserve">
+    <value>Примітка може містити не більше {0} символів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoticeHours" xml:space="preserve">
+    <value>Попередження має бути цілою кількістю годин від 0 до {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPartialOrder" xml:space="preserve">
+    <value>Час завершення має бути пізніше за час початку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPartialTimes" xml:space="preserve">
+    <value>Введіть правильний час початку й завершення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyMode" xml:space="preserve">
+    <value>Виберіть спосіб погодження.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyNotFound" xml:space="preserve">
+    <value>Цих правил більше не існує.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyRoles" xml:space="preserve">
+    <value>Однієї з ролей погоджувачів більше не існує.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyScope" xml:space="preserve">
+    <value>Виберіть групу або весь підрозділ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPolicyScopeTaken" xml:space="preserve">
+    <value>Ця група вже має правила. Відредагуйте їх.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRangeOrder" xml:space="preserve">
+    <value>Дата завершення не може бути раніше дати початку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRangeTooLong" xml:space="preserve">
+    <value>Показуйте не більше {0} днів за раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorReasonLength" xml:space="preserve">
+    <value>Причина може містити не більше {0} символів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSortOrder" xml:space="preserve">
+    <value>Порядок сортування має бути цілим числом від 0 до 9999.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorStaffing" xml:space="preserve">
+    <value>Виберіть рівень укомплектування зі списку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeCategory" xml:space="preserve">
+    <value>Виберіть категорію.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeCodeLength" xml:space="preserve">
+    <value>Код може містити не більше {0} символів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeColor" xml:space="preserve">
+    <value>Виберіть колір, наприклад #2e86de.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeName" xml:space="preserve">
+    <value>Введіть назву.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeNameLength" xml:space="preserve">
+    <value>Назва може містити не більше {0} символів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTypeNotFound" xml:space="preserve">
+    <value>Цього виду відсутності більше не існує.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWholeNumber" xml:space="preserve">
+    <value>{0}: введіть ціле число від {1} до {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EscalatedBadge" xml:space="preserve">
+    <value>Ескальовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptHelp" xml:space="preserve">
+    <value>Для відсутностей, які не можна спланувати, як-от хвороба чи травма на службі: попередження, заборонені дати, обмеження наперед і місця на день не застосовуються.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptLabel" xml:space="preserve">
+    <value>Не підлягає обмеженням правил</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FileSizeKb" xml:space="preserve">
+    <value>{0} КБ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagDocument" xml:space="preserve">
+    <value>Документ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagExempt" xml:space="preserve">
+    <value>Без обмежень</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagHoursWorked" xml:space="preserve">
+    <value>Відпрацьовані години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagPaid" xml:space="preserve">
+    <value>Оплачувана</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagPartial" xml:space="preserve">
+    <value>Частина дня</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagPausesTraining" xml:space="preserve">
+    <value>Призупиняє навчання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlagReason" xml:space="preserve">
+    <value>Причина</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromDateLabel" xml:space="preserve">
+    <value>З</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromTimeLabel" xml:space="preserve">
+    <value>З</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FullDatesLabel" xml:space="preserve">
+    <value>Уже заповнено:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupAdminsApproveLabel" xml:space="preserve">
+    <value>Адміністратори групи можуть погоджувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HasDocument" xml:space="preserve">
+    <value>Додано документ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryHeader" xml:space="preserve">
+    <value>Історія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursLabel" xml:space="preserve">
+    <value>Години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} год</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Ваші запити на відсутність: майбутні та за останні місяці.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IsPaidLabel" xml:space="preserve">
+    <value>Оплачувана</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LengthLabel" xml:space="preserve">
+    <value>Тривалість</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitAdvance" xml:space="preserve">
+    <value>Не більше ніж за {0} днів наперед</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitAutoApprove" xml:space="preserve">
+    <value>Погоджує автоматично до {0} год</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitEscalate" xml:space="preserve">
+    <value>Ескалація через {0} год</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitLength" xml:space="preserve">
+    <value>Не більше {0} днів на запит</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitMemberCancel" xml:space="preserve">
+    <value>Учасники можуть скасувати не пізніше ніж за {0} год</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitPerDay" xml:space="preserve">
+    <value>Не більше {0} відсутніх на день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LimitPerShiftDay" xml:space="preserve">
+    <value>Не більше {0} відсутніх на день зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberCancelRule" xml:space="preserve">
+    <value>Ви можете скасувати погоджену відсутність не пізніше ніж за {0} год до її початку; потім зверніться до погоджувача.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberCancelRuleApproverOnly" xml:space="preserve">
+    <value>Лише погоджувач може скасувати погоджену відсутність.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberHelp" xml:space="preserve">
+    <value>Виберіть іншу особу, щоб записати її відсутність; її буде одразу погоджено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>Учасник</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberYourself" xml:space="preserve">
+    <value>Я</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Відсутності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.ApprovalChain" xml:space="preserve">
+    <value>Ланцюжок погодження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Supervisors" xml:space="preserve">
+    <value>Керівники</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeHelp" xml:space="preserve">
+    <value>Керівники: вирішують адміністратори та ролі нижче. Ланцюжок погодження: вирішує ланцюжок погодження підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeLabel" xml:space="preserve">
+    <value>Спосіб погодження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Відсутності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NameLabel" xml:space="preserve">
+    <value>Назва</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDepartmentPolicyButton" xml:space="preserve">
+    <value>Налаштувати правила підрозділу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewGroupPolicyButton" xml:space="preserve">
+    <value>Додати правила групи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPolicyHeader" xml:space="preserve">
+    <value>Нові правила</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewStep1" xml:space="preserve">
+    <value>Яка відсутність вам потрібна?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewSubtitle" xml:space="preserve">
+    <value>Виберіть вид і дати, а потім перевірте перед надсиланням.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTitle" xml:space="preserve">
+    <value>Запит на відсутність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTypeButton" xml:space="preserve">
+    <value>Додати вид</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTypeHeader" xml:space="preserve">
+    <value>Новий вид відсутності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBlackouts" xml:space="preserve">
+    <value>Немає заборонених дат.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDocuments" xml:space="preserve">
+    <value>Немає доданих документів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Історії ще немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoNoticeShort" xml:space="preserve">
+    <value>Без попередження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPast" xml:space="preserve">
+    <value>Нічого за цей період.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRoles" xml:space="preserve">
+    <value>У підрозділу ще немає ролей.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoScopeLeft" xml:space="preserve">
+    <value>Кожна група вже має правила.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftDays" xml:space="preserve">
+    <value>Не заплановано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotePlaceholder" xml:space="preserve">
+    <value>Примітка (необов'язково)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotePrivateHelp" xml:space="preserve">
+    <value>Примітки приватні: їх бачать лише учасник і погоджувачі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeHelp" xml:space="preserve">
+    <value>За скільки годин наперед учасники мають подати запит. Якщо 0, відсутність також можна записати протягом {0} днів після неї.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeLabel" xml:space="preserve">
+    <value>Попередження (години)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoticeShort" xml:space="preserve">
+    <value>Попередження за {0} год</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTypes" xml:space="preserve">
+    <value>Види відсутності ще не налаштовано. Зверніться до адміністратора підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTypesAdmin" xml:space="preserve">
+    <value>Немає активних видів відсутності. Додайте або відновіть вид у розділі «Види відсутності».</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUpcoming" xml:space="preserve">
+    <value>У вас немає запланованих відсутностей.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffCount" xml:space="preserve">
+    <value>Відсутні: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffLabel" xml:space="preserve">
+    <value>Вихідний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffSubtitle" xml:space="preserve">
+    <value>Хто відсутній, день за днем.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffTitle" xml:space="preserve">
+    <value>Відсутні працівники</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OneDay" xml:space="preserve">
+    <value>1 день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenApprovalLink" xml:space="preserve">
+    <value>Відкрити погодження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenButton" xml:space="preserve">
+    <value>Відкрити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Approved" xml:space="preserve">
+    <value>Погоджено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.AutoApproved" xml:space="preserve">
+    <value>Погоджено автоматично</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Cancelled" xml:space="preserve">
+    <value>Скасовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Denied" xml:space="preserve">
+    <value>Відхилено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Edited" xml:space="preserve">
+    <value>Завершено достроково</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Escalated" xml:space="preserve">
+    <value>Ескальовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.RecordedBySupervisor" xml:space="preserve">
+    <value>Записано погоджувачем</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.SentToChain" xml:space="preserve">
+    <value>Надіслано в ланцюжок погодження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Submitted" xml:space="preserve">
+    <value>Подано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Withdrawn" xml:space="preserve">
+    <value>Відкликано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainBadge" xml:space="preserve">
+    <value>Поза вашим ланцюжком</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainShort" xml:space="preserve">
+    <value>Ви ухвалите рішення поза звичайними погоджувачами.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainTitle" xml:space="preserve">
+    <value>Ви не є звичайним погоджувачем цього запиту, але права адміністратора дозволяють вам вирішити.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideChainWarning" xml:space="preserve">
+    <value>Ви не є звичайним погоджувачем цього запиту. Рішення тут оминає їх і буде записане як ухвалене поза ланцюжком.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialDates" xml:space="preserve">
+    <value>{0}, {1} – {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialDay" xml:space="preserve">
+    <value>Частина дня</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialOption" xml:space="preserve">
+    <value>Частина дня</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PastHeader" xml:space="preserve">
+    <value>Останні {0} днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PausesTrainingLabel" xml:space="preserve">
+    <value>Призупиняє вимоги до навчання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeftLabel" xml:space="preserve">
+    <value>Залишилося місць:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeftValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoliciesHeader" xml:space="preserve">
+    <value>Правила</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoliciesSubtitle" xml:space="preserve">
+    <value>Хто погоджує відсутності, обмеження та заборонені дати — для підрозділу або групи.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PoliciesTitle" xml:space="preserve">
+    <value>Правила відсутностей</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyAutoApproveHelp" xml:space="preserve">
+    <value>Запити до цієї кількості годин погоджуються без очікування. Залиште порожнім, щоб завжди питати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyAutoApproveLabel" xml:space="preserve">
+    <value>Погоджувати автоматично до (години)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyDeleted" xml:space="preserve">
+    <value>Правила видалено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyEscalateHelp" xml:space="preserve">
+    <value>Якщо ніхто не вирішить протягом цих годин, також запитують адміністраторів підрозділу. Залиште порожнім, щоб ніколи не ескалювати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyEscalateLabel" xml:space="preserve">
+    <value>Ескалювати через (години)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyLimitsHeader" xml:space="preserve">
+    <value>Обмеження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyLimitsIntro" xml:space="preserve">
+    <value>Залиште поле порожнім, щоб не обмежувати. Види, позначені як винятки, ігнорують ці обмеження.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxAdvanceHelp" xml:space="preserve">
+    <value>Наскільки наперед учасники можуть подавати запит.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxAdvanceLabel" xml:space="preserve">
+    <value>Подавати не раніше ніж (днів наперед)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxLengthHelp" xml:space="preserve">
+    <value>Найдовший окремий запит.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxLengthLabel" xml:space="preserve">
+    <value>Найдовший запит (днів)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerDayHelp" xml:space="preserve">
+    <value>Скільки людей у цій області можуть бути відсутні в один день.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerDayLabel" xml:space="preserve">
+    <value>Відсутні на день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerShiftDayHelp" xml:space="preserve">
+    <value>Скільки людей із графіка одного дня зміни можуть бути відсутні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMaxPerShiftDayLabel" xml:space="preserve">
+    <value>Відсутні на день зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMemberCancelHelp" xml:space="preserve">
+    <value>Учасники можуть самі скасувати погоджену відсутність не пізніше ніж за стільки годин до її початку. Залиште порожнім, щоб скасовувати могли лише погоджувачі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicyMemberCancelLabel" xml:space="preserve">
+    <value>Учасники можуть скасувати до (годин до початку)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicySaved" xml:space="preserve">
+    <value>Правила збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrivateTitle" xml:space="preserve">
+    <value>Приватно: це бачать лише учасник і погоджувачі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RangeHelp" xml:space="preserve">
+    <value>До {0} днів за раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonLabel" xml:space="preserve">
+    <value>Причина</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonPrivateHelp" xml:space="preserve">
+    <value>Приватно: причину бачите лише ви та погоджувачі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordButton" xml:space="preserve">
+    <value>Записати відсутність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordedApproved" xml:space="preserve">
+    <value>Відсутність записано й погоджено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordedByLabel" xml:space="preserve">
+    <value>Записав(-ла)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordingForBadge" xml:space="preserve">
+    <value>Запис від її імені</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.Blackout" xml:space="preserve">
+    <value>На одну або кілька з цих дат не можна запитувати відсутність.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.DocumentRequired" xml:space="preserve">
+    <value>Цей вид потребує підтвердного документа.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.InvalidRequest" xml:space="preserve">
+    <value>Не вдалося обробити запит. Перевірте дані й спробуйте ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotAllowed" xml:space="preserve">
+    <value>Ви не маєте права це робити.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotAMember" xml:space="preserve">
+    <value>Ця особа не є активним учасником підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotEnoughNotice" xml:space="preserve">
+    <value>Цей вид потребує більшого попередження до початку відсутності.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.NotPending" xml:space="preserve">
+    <value>Цей запит уже змінився. Оновіть сторінку, щоб побачити його стан.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.Overlaps" xml:space="preserve">
+    <value>На деякі з цих дат уже є відсутність.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.PartialNotAllowed" xml:space="preserve">
+    <value>Цей вид можна брати лише на цілі дні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.ProtectedDataUnavailable" xml:space="preserve">
+    <value>Зараз не вдалося захистити приватні дані. Спробуйте ще раз за кілька хвилин.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.ReasonRequired" xml:space="preserve">
+    <value>Цей вид потребує причини.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.SelfApproval" xml:space="preserve">
+    <value>Ви не можете вирішувати щодо власної відсутності.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.SlotsFull" xml:space="preserve">
+    <value>На одну або кілька з цих дат уже відсутні забагато людей.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.SlotsFullOn" xml:space="preserve">
+    <value>Забагато людей уже відсутні: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TooFarAhead" xml:space="preserve">
+    <value>Ці дати віддаленіші, ніж дозволяють правила.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TooLate" xml:space="preserve">
+    <value>Ця відсутність уже почалася, тому її більше не можна так змінити.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TooLong" xml:space="preserve">
+    <value>Перевищено обмеження: у запиті забагато днів або файл завеликий.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.TypeNotFound" xml:space="preserve">
+    <value>Цей вид відсутності більше не доступний.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestButton" xml:space="preserve">
+    <value>Подати запит на відсутність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresApprovalHelp" xml:space="preserve">
+    <value>Якщо вимкнено, запити цього виду погоджуються одразу після надсилання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresApprovalLabel" xml:space="preserve">
+    <value>Потребує погодження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresDocumentLabel" xml:space="preserve">
+    <value>Потребує підтвердного документа</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiresReasonLabel" xml:space="preserve">
+    <value>Потребує причини</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RestoreButton" xml:space="preserve">
+    <value>Відновити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReturnStaffingHelp" xml:space="preserve">
+    <value>Встановлюється, коли відсутність завершується.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReturnStaffingLevelLabel" xml:space="preserve">
+    <value>Укомплектування після завершення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewButton" xml:space="preserve">
+    <value>Перевірити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewRequestHeader" xml:space="preserve">
+    <value>Ваш запит</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewSubtitle" xml:space="preserve">
+    <value>Перевірте дані перед надсиланням.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewTitle" xml:space="preserve">
+    <value>Перевірка запиту на відсутність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReviewWhatHappensHeader" xml:space="preserve">
+    <value>Що далі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosteredDayFormat" xml:space="preserve">
+    <value>{0}: {1} – {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosteredDaysHeader" xml:space="preserve">
+    <value>Зачеплені дні змін за графіком</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingApprovers" xml:space="preserve">
+    <value>Його отримають ваші погоджувачі. Вас повідомлять про рішення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingAutoApproves" xml:space="preserve">
+    <value>Його буде погоджено автоматично після надсилання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingChain" xml:space="preserve">
+    <value>Він пройде ланцюжком погодження підрозділу. Вас повідомлять про рішення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoutingRecorded" xml:space="preserve">
+    <value>Ви записуєте це як погоджувач, тому її одразу погоджено, а учасника повідомлено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleDocumentRequired" xml:space="preserve">
+    <value>Потрібен підтвердний документ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleExempt" xml:space="preserve">
+    <value>Не обмежується забороненими датами чи місцями на день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNeedsApproval" xml:space="preserve">
+    <value>Потребує погодження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNoApproval" xml:space="preserve">
+    <value>Погоджується одразу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNoNotice" xml:space="preserve">
+    <value>Без попередження; можна записати протягом {0} днів після</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNotice" xml:space="preserve">
+    <value>Потребує попередження за {0} год</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RulePartialAllowed" xml:space="preserve">
+    <value>Цілі дні або частини дня</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleReasonRequired" xml:space="preserve">
+    <value>Потрібна причина</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWholeDaysOnly" xml:space="preserve">
+    <value>Лише цілі дні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Зберегти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeHelp" xml:space="preserve">
+    <value>Правила групи діють для її учасників; усі інші дотримуються правил підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeLabel" xml:space="preserve">
+    <value>Застосовується до</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendButton" xml:space="preserve">
+    <value>Надіслати запит</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysLabel" xml:space="preserve">
+    <value>Дні змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDaysValue" xml:space="preserve">
+    <value>Змін: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowButton" xml:space="preserve">
+    <value>Показати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SortOrderLabel" xml:space="preserve">
+    <value>Порядок сортування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLeaveAlone" xml:space="preserve">
+    <value>Залишити без змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevelLabel" xml:space="preserve">
+    <value>Укомплектування під час відсутності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingSavedOption" xml:space="preserve">
+    <value>{0} (більше не пропонується)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingStartsEnds" xml:space="preserve">
+    <value>Початок: {0} · Кінець: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnchanged" xml:space="preserve">
+    <value>Без змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingUnchangedShort" xml:space="preserve">
+    <value>без змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartDateLabel" xml:space="preserve">
+    <value>Перший день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Approved" xml:space="preserve">
+    <value>Погоджено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Cancelled" xml:space="preserve">
+    <value>Скасовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Denied" xml:space="preserve">
+    <value>Відхилено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Draft" xml:space="preserve">
+    <value>Чернетка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Pending" xml:space="preserve">
+    <value>Очікує</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>Відкликано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedApproved" xml:space="preserve">
+    <value>Вашу відсутність погоджено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubmittedPending" xml:space="preserve">
+    <value>Запит надіслано. Вас повідомлять про рішення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>Автоматично</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabApprovals" xml:space="preserve">
+    <value>Погодження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabApprovalsCount" xml:space="preserve">
+    <value>Погодження ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>Мої відсутності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOff" xml:space="preserve">
+    <value>Відсутні працівники</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabPolicies" xml:space="preserve">
+    <value>Правила</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabTypes" xml:space="preserve">
+    <value>Види відсутності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeRange" xml:space="preserve">
+    <value>{0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToDateLabel" xml:space="preserve">
+    <value>По</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TodayBadge" xml:space="preserve">
+    <value>Сьогодні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToTimeLabel" xml:space="preserve">
+    <value>до</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeArchived" xml:space="preserve">
+    <value>Вид архівовано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeLabel" xml:space="preserve">
+    <value>Вид</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeRestored" xml:space="preserve">
+    <value>Вид відновлено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeRulesHeader" xml:space="preserve">
+    <value>Умови</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeSaved" xml:space="preserve">
+    <value>Вид збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesHeader" xml:space="preserve">
+    <value>Види відсутності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesSubtitle" xml:space="preserve">
+    <value>Види відсутності, які можуть запитувати учасники, та їхні правила.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeStaffingHeader" xml:space="preserve">
+    <value>Укомплектування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypeStaffingIntro" xml:space="preserve">
+    <value>За потреби змініть рівень укомплектування учасника на початку та в кінці відсутності.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TypesTitle" xml:space="preserve">
+    <value>Види відсутності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownGroup" xml:space="preserve">
+    <value>Невідома група</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Невідомий учасник</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpcomingHeader" xml:space="preserve">
+    <value>Майбутні та поточні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDaysOption" xml:space="preserve">
+    <value>Цілі дні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawButton" xml:space="preserve">
+    <value>Відкликати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawConfirm" xml:space="preserve">
+    <value>Відкликати цей запит на відсутність?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WithdrawHelp" xml:space="preserve">
+    <value>Запит ще очікує рішення; відкликання звільняє ці дати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdrawn" xml:space="preserve">
+    <value>Запит відкликано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BuiltInPolicyNoteWithGroups" xml:space="preserve">
+    <value>Правил підрозділу немає, тому для учасників поза наведеними нижче групами діють стандартні: погоджують адміністратори груп і підрозділу, запити без відповіді ескалюються через 48 годин, а учасники можуть скасувати не пізніше ніж за 24 години. Інших обмежень немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.BlackoutOn" xml:space="preserve">
+    <value>Не можна запитати відгул на: {0} (заблоковані дати).</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

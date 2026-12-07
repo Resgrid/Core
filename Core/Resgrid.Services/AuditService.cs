@@ -674,6 +674,28 @@ namespace Resgrid.Services
 					return "Shift Log Reviewed";
 				case AuditLogTypes.PublicConditionsBoardChanged:
 					return "Public Conditions Page Changed";
+				case AuditLogTypes.TimeOffTypeChanged:
+					return "Time Off Type Changed";
+				case AuditLogTypes.TimeOffPolicyChanged:
+					return "Time Off Policy Changed";
+				case AuditLogTypes.TimeOffDecidedOutsideChain:
+					return "Time Off Decided Outside Chain";
+				case AuditLogTypes.WorkforcePaySetupChanged:
+					return "Workforce Pay Setup Changed";
+				case AuditLogTypes.WorkforceMemberPayChanged:
+					return "Workforce Member Pay Changed";
+				case AuditLogTypes.WorkforceTimecardDecided:
+					return "Workforce Timecard Decided";
+				case AuditLogTypes.WorkforceTimePunchCorrected:
+					return "Workforce Time Punch Corrected";
+				case AuditLogTypes.WorkforceAccrualAdjusted:
+					return "Workforce Accrual Adjusted";
+				case AuditLogTypes.WorkforcePayrollExported:
+					return "Workforce Payroll Exported";
+				case AuditLogTypes.ShiftTradeLedgerAdjusted:
+					return "Shift Trade Ledger Adjusted";
+				case AuditLogTypes.ShiftTradeRulesChanged:
+					return "Shift Trade Rules Changed";
 				case AuditLogTypes.AdminAssistReviewChanged:
 					return "Admin Assist Review Changed";
 				case AuditLogTypes.DepartmentSettingsChanged:

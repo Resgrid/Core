@@ -1358,6 +1358,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				IsSupervisor = window.IsSupervisor,
 				Source = window.Source,
 				IsPending = window.IsPending,
+				OnLeave = window.OnLeave,
 				ShiftDispatcherId = window.ShiftDispatcherId
 			};
 		}
@@ -1594,7 +1595,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (shiftDayId.HasValue && shiftDayId.Value > 0)
 			{
 				var roster = await _shiftDispatchersService.GetDayRosterAsync(DepartmentId, shiftDayId.Value) ?? new List<DispatcherDutyWindow>();
-				var window = roster.FirstOrDefault(x => x != null && SameUser(x.UserId, userId) && !x.IsPending);
+				var window = roster.FirstOrDefault(x => x != null && SameUser(x.UserId, userId) && x.IsOnDuty);
 				if (window != null)
 					return window;
 			}

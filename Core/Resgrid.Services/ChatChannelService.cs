@@ -1407,6 +1407,12 @@ namespace Resgrid.Services
 			return await PublishArchiveChangeAsync(affected);
 		}
 
+		public async Task<bool> ArchiveCallWideChannelsAsync(int callId, CancellationToken cancellationToken = default(CancellationToken))
+		{
+			var affected = await _chatChannelRepository.SetArchivedByCallIdAsync(callId, true, DateTime.UtcNow, callWideOnly: true);
+			return await PublishArchiveChangeAsync(affected);
+		}
+
 		public async Task<bool> SetCommandChannelsArchivedAsync(string incidentCommandId, bool archived, CancellationToken cancellationToken = default(CancellationToken))
 		{
 			if (string.IsNullOrWhiteSpace(incidentCommandId))

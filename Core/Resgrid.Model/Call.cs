@@ -196,6 +196,7 @@ namespace Resgrid.Model
 		/// ("Strike Next Alarm") when a run card with multiple alarm levels is active.
 		/// </summary>
 		[ProtoMember(35)]
+		[System.ComponentModel.DefaultValue(1)] // matches the initializer, or a cached 0 reads back as 1
 		public int AlarmLevel { get; set; } = 1;
 
 		/// <summary>

@@ -83,7 +83,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		/// <summary>
 		/// Deletes a message from the caller's own inbox by its ID. Without a unit the message must be in the
-		/// caller's own inbox (Responder/Dispatch, or the IC app's); with one, in that unit's inbox (Unit app), and
+		/// caller's own inbox (the Responder, IC or Dispatch app's); with one, in that unit's inbox (Unit app), and
 		/// the unit must be in the caller's department. A message anywhere else is reported as not found.
 		/// </summary>
 		/// <param name="messageId">The Novu message (inbox notification) id</param>

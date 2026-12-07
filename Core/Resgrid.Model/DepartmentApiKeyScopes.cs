@@ -15,7 +15,7 @@ namespace Resgrid.Model
 		/// closed calls), the new-call field policy.</summary>
 		public const string CallsRead = "calls.read";
 
-		/// <summary>Create calls, including pending (to be dispatched) and scheduled calls.</summary>
+		/// <summary>Create calls, including pending (to be dispatched) and scheduled calls, and archived calls entered after the fact.</summary>
 		public const string CallsCreate = "calls.create";
 
 		/// <summary>Edit calls, dispatch a pending or scheduled call now, change a scheduled dispatch time.</summary>

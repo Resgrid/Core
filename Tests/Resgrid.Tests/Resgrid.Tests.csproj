@@ -19,6 +19,9 @@
     <Content Include="Rms\Parity\*.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="FitCheck\Fixtures\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Data\Strings\BadWordHtmlCallName.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

@@ -15,14 +15,58 @@ namespace Resgrid.Services
 		private readonly IUserProfileService _userProfileService;
 		private readonly INovuProvider _novuProvider;
 		private readonly IUnitsService _unitsService;
+		private readonly ICacheProvider _cacheProvider;
+
+		/// <summary>How long a Dispatch app registration counts as "this person has the Dispatch app"; every registration renews it.</summary>
+		public static readonly TimeSpan DispatchAppMarkerLength = DispatchAppUserMarker.PresentLength;
+
+		/// <summary>How long "no Dispatch app subscriber" is remembered before Novu is asked again.</summary>
+		public static readonly TimeSpan NoDispatchAppMarkerLength = DispatchAppUserMarker.AbsentLength;
 
 		public PushService(IPushLogsService pushLogsService, IUserProfileService userProfileService,
-			INovuProvider novuProvider, IUnitsService unitsService)
+			INovuProvider novuProvider, IUnitsService unitsService, ICacheProvider cacheProvider)
 		{
 			_pushLogsService = pushLogsService;
 			_userProfileService = userProfileService;
 			_novuProvider = novuProvider;
 			_unitsService = unitsService;
+			_cacheProvider = cacheProvider;
+		}
+
+		/// <summary>The cache key marking that a user runs the Dispatch app in a department ("1") or has no Dispatch subscriber ("0").</summary>
+		public static string DispatchAppCacheKey(string code, string userId) => DispatchAppUserMarker.CacheKey(code, userId);
+
+		/// <summary>The app a user registration (or removal) comes from, read from <see cref="PushUri.Source"/>.</summary>
+		public enum UserPushApp
+		{
+			/// <summary>
+			/// The Responder app ({code}_User_{userId}). Also every client that sends no source, which includes the legacy
+			/// Dispatch app (not Omni): it gets no client changes and keeps registering where it always did until it ages out.
+			/// </summary>
+			Responder,
+
+			/// <summary>The IC app ({code}_IC_User_{userId}), source "IC".</summary>
+			IncidentCommand,
+
+			/// <summary>The Dispatch app ({code}_Dispatch_User_{userId}), source "Dispatch".</summary>
+			Dispatch
+		}
+
+		/// <summary>Source the IC app sends with its registrations.</summary>
+		public const string IncidentCommandSource = "IC";
+
+		/// <summary>Source the Dispatch app sends with its registrations.</summary>
+		public const string DispatchSource = "Dispatch";
+
+		public static UserPushApp AppFor(string source)
+		{
+			if (string.Equals(source, IncidentCommandSource, StringComparison.OrdinalIgnoreCase))
+				return UserPushApp.IncidentCommand;
+
+			if (string.Equals(source, DispatchSource, StringComparison.OrdinalIgnoreCase))
+				return UserPushApp.Dispatch;
+
+			return UserPushApp.Responder;
 		}
 
 		public async Task<bool> Register(PushUri pushUri)
@@ -37,47 +81,86 @@ namespace Resgrid.Services
 			}
 
 			var code = pushUri.PushLocation;
-			// IC app registrations target the IC-specific Novu subscriber, keeping its inbox/push separate from the Responder app.
-			var isICApp = string.Equals(pushUri.Source, "IC", StringComparison.OrdinalIgnoreCase);
+			// Each app has its own Novu subscriber, so its inbox and pushes stay apart from the other apps the person runs,
+			// and its own integrations, because a device token is only accepted for the app that issued it.
+			var app = AppFor(pushUri.Source);
 
 			// The credential write below lands on nothing unless the subscriber already exists. The
 			// Responder path used to lean on the security-rights endpoint creating it on every app
-			// launch; registration is the only place that actually needs it, so both apps ensure here.
-			await EnsureUserSubscriber(pushUri, code, isICApp);
+			// launch; registration is the only place that actually needs it, so every app ensures here.
+			await EnsureUserSubscriber(pushUri, code, app);
+
+			// Messages and chat also go to the Dispatch subscriber, but only for people who run the Dispatch app: a trigger
+			// creates the subscriber it names, so sending to everyone would give every member one.
+			if (app == UserPushApp.Dispatch)
+				await MarkDispatchAppUserAsync(code, pushUri.UserId);
 
 			bool registered;
 
 			// 1) iOS -> APNS
 			if (pushUri.PlatformType == (int)Platforms.iOS)
 			{
-				registered = isICApp
-					? await _novuProvider.UpdateICUserSubscriberApns(pushUri.UserId, code, pushUri.DeviceId)
-					: await _novuProvider.UpdateUserSubscriberApns(pushUri.UserId, code, pushUri.DeviceId);
+				registered = app switch
+				{
+					UserPushApp.IncidentCommand => await _novuProvider.UpdateICUserSubscriberApns(pushUri.UserId, code, pushUri.DeviceId),
+					UserPushApp.Dispatch => await _novuProvider.UpdateDispatchUserSubscriberApns(pushUri.UserId, code, pushUri.DeviceId),
+					_ => await _novuProvider.UpdateUserSubscriberApns(pushUri.UserId, code, pushUri.DeviceId)
+				};
 			}
 			// 2) Android -> FCM
 			else if (pushUri.PlatformType == (int)Platforms.Android)
 			{
-				registered = isICApp
-					? await _novuProvider.UpdateICUserSubscriberFcm(pushUri.UserId, code, pushUri.DeviceId)
-					: await _novuProvider.UpdateUserSubscriberFcm(pushUri.UserId, code, pushUri.DeviceId);
+				registered = app switch
+				{
+					UserPushApp.IncidentCommand => await _novuProvider.UpdateICUserSubscriberFcm(pushUri.UserId, code, pushUri.DeviceId),
+					UserPushApp.Dispatch => await _novuProvider.UpdateDispatchUserSubscriberFcm(pushUri.UserId, code, pushUri.DeviceId),
+					_ => await _novuProvider.UpdateUserSubscriberFcm(pushUri.UserId, code, pushUri.DeviceId)
+				};
 			}
 			// 3) Web -> FCM web token (browser or Electron), added beside the user's other browsers
 			else if (pushUri.PlatformType == (int)Platforms.Web)
 			{
-				registered = isICApp
-					? await _novuProvider.AddICUserSubscriberWebPushToken(pushUri.UserId, code, pushUri.DeviceId)
-					: await _novuProvider.AddUserSubscriberWebPushToken(pushUri.UserId, code, pushUri.DeviceId);
+				registered = app switch
+				{
+					UserPushApp.IncidentCommand => await _novuProvider.AddICUserSubscriberWebPushToken(pushUri.UserId, code, pushUri.DeviceId),
+					UserPushApp.Dispatch => await _novuProvider.AddDispatchUserSubscriberWebPushToken(pushUri.UserId, code, pushUri.DeviceId),
+					_ => await _novuProvider.AddUserSubscriberWebPushToken(pushUri.UserId, code, pushUri.DeviceId)
+				};
 			}
 			else
 			{
-				Framework.Logging.LogWarning($"PushService.Register: unsupported platform {pushUri.PlatformType} for user {pushUri.UserId} (prefix '{code}', IC {isICApp}), no push channel registered.");
+				Framework.Logging.LogWarning($"PushService.Register: unsupported platform {pushUri.PlatformType} for user {pushUri.UserId} (prefix '{code}', app {app}), no push channel registered.");
 				return false;
 			}
 
+			// Until Core routed it here, the Dispatch app registered this same token on the Responder app's subscriber, where
+			// it rang the Dispatch app for Responder pushes (or, on iOS, failed every send against the Responder APNs topic).
+			// A token belongs to one app install, so it is never a Responder device's: take it off, whatever happened above.
+			if (app == UserPushApp.Dispatch)
+				await RemoveDispatchTokenFromResponderSubscriber(pushUri, code);
+
 			if (!registered)
-				Framework.Logging.LogError($"PushService.Register: Novu rejected the credential write for user {pushUri.UserId} (platform {pushUri.PlatformType}, prefix '{code}', IC {isICApp}); subscriber will have no configured push channel.");
+				Framework.Logging.LogError($"PushService.Register: Novu rejected the credential write for user {pushUri.UserId} (platform {pushUri.PlatformType}, prefix '{code}', app {app}); subscriber will have no configured push channel.");
 
 			return registered;
+		}
+
+		/// <summary>Best-effort: a failure is logged and the Dispatch registration it follows stands; the next registration retries it.</summary>
+		private async Task RemoveDispatchTokenFromResponderSubscriber(PushUri pushUri, string code)
+		{
+			try
+			{
+				var removed = pushUri.PlatformType == (int)Platforms.Web
+					? await _novuProvider.RemoveUserSubscriberWebPushToken(pushUri.UserId, code, pushUri.DeviceId)
+					: await _novuProvider.RemoveUserSubscriberNativeToken(pushUri.UserId, code, pushUri.DeviceId);
+
+				if (!removed)
+					Framework.Logging.LogWarning($"PushService.Register: a Dispatch app token could not be taken off the Responder subscriber of user {pushUri.UserId} (platform {pushUri.PlatformType}, prefix '{code}'); retried at the app's next registration.");
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex);
+			}
 		}
 
 		public async Task<bool> UnRegisterWebPush(PushUri pushUri)
@@ -85,16 +168,29 @@ namespace Resgrid.Services
 			if (pushUri == null || string.IsNullOrWhiteSpace(pushUri.UserId) || string.IsNullOrWhiteSpace(pushUri.DeviceId) || string.IsNullOrWhiteSpace(pushUri.PushLocation))
 				return false;
 
-			var isICApp = string.Equals(pushUri.Source, "IC", StringComparison.OrdinalIgnoreCase);
+			var app = AppFor(pushUri.Source);
+			var code = pushUri.PushLocation;
 
-			var removed = isICApp
-				? await _novuProvider.RemoveICUserSubscriberWebPushToken(pushUri.UserId, pushUri.PushLocation, pushUri.DeviceId)
-				: await _novuProvider.RemoveUserSubscriberWebPushToken(pushUri.UserId, pushUri.PushLocation, pushUri.DeviceId);
+			bool removed;
+			switch (app)
+			{
+				case UserPushApp.IncidentCommand:
+					removed = await _novuProvider.RemoveICUserSubscriberWebPushToken(pushUri.UserId, code, pushUri.DeviceId);
+					break;
+				case UserPushApp.Dispatch:
+					// The Responder subscriber too: a Dispatch browser registered before the "Dispatch" source may still be on it.
+					removed = await _novuProvider.RemoveDispatchUserSubscriberWebPushToken(pushUri.UserId, code, pushUri.DeviceId);
+					removed &= await _novuProvider.RemoveUserSubscriberWebPushToken(pushUri.UserId, code, pushUri.DeviceId);
+					break;
+				default:
+					removed = await _novuProvider.RemoveUserSubscriberWebPushToken(pushUri.UserId, code, pushUri.DeviceId);
+					break;
+			}
 
 			// A browser that stays on the channel keeps showing this person's calls after they signed out of it,
 			// which on a shared workstation is the next person's screen.
 			if (!removed)
-				Framework.Logging.LogError($"PushService.UnRegisterWebPush: the web push token could not be removed for user {pushUri.UserId} (prefix '{pushUri.PushLocation}', IC {isICApp}); that browser may keep receiving their pushes.");
+				Framework.Logging.LogError($"PushService.UnRegisterWebPush: the web push token could not be removed for user {pushUri.UserId} (prefix '{code}', app {app}); that browser may keep receiving their pushes.");
 
 			return removed;
 		}
@@ -104,16 +200,29 @@ namespace Resgrid.Services
 			if (pushUri == null || string.IsNullOrWhiteSpace(pushUri.UserId) || string.IsNullOrWhiteSpace(pushUri.DeviceId) || string.IsNullOrWhiteSpace(pushUri.PushLocation))
 				return false;
 
-			var isICApp = string.Equals(pushUri.Source, "IC", StringComparison.OrdinalIgnoreCase);
+			var app = AppFor(pushUri.Source);
+			var code = pushUri.PushLocation;
 
-			var removed = isICApp
-				? await _novuProvider.RemoveICUserSubscriberNativeToken(pushUri.UserId, pushUri.PushLocation, pushUri.DeviceId)
-				: await _novuProvider.RemoveUserSubscriberNativeToken(pushUri.UserId, pushUri.PushLocation, pushUri.DeviceId);
+			bool removed;
+			switch (app)
+			{
+				case UserPushApp.IncidentCommand:
+					removed = await _novuProvider.RemoveICUserSubscriberNativeToken(pushUri.UserId, code, pushUri.DeviceId);
+					break;
+				case UserPushApp.Dispatch:
+					// The Responder subscriber too: a Dispatch phone registered before the "Dispatch" source may still be on it.
+					removed = await _novuProvider.RemoveDispatchUserSubscriberNativeToken(pushUri.UserId, code, pushUri.DeviceId);
+					removed &= await _novuProvider.RemoveUserSubscriberNativeToken(pushUri.UserId, code, pushUri.DeviceId);
+					break;
+				default:
+					removed = await _novuProvider.RemoveUserSubscriberNativeToken(pushUri.UserId, code, pushUri.DeviceId);
+					break;
+			}
 
 			// A phone that stays on the channel keeps receiving this person's calls after they signed out of it,
 			// which on a shared or handed-over device is the next person's lock screen.
 			if (!removed)
-				Framework.Logging.LogError($"PushService.UnRegisterNativePush: the native push token could not be removed for user {pushUri.UserId} (prefix '{pushUri.PushLocation}', IC {isICApp}); that device may keep receiving their pushes.");
+				Framework.Logging.LogError($"PushService.UnRegisterNativePush: the native push token could not be removed for user {pushUri.UserId} (prefix '{code}', app {app}); that device may keep receiving their pushes.");
 
 			return removed;
 		}
@@ -123,18 +232,27 @@ namespace Resgrid.Services
 		/// common case (Novu answers it with a conflict the provider reports as success), and a failed
 		/// create surfaces immediately after as a logged credential-write rejection.
 		/// </summary>
-		private async Task EnsureUserSubscriber(PushUri pushUri, string code, bool isICApp)
+		private async Task EnsureUserSubscriber(PushUri pushUri, string code, UserPushApp app)
 		{
 			try
 			{
 				var profile = await _userProfileService.GetProfileByUserIdAsync(pushUri.UserId);
 
-				if (isICApp)
-					await _novuProvider.CreateICUserSubscriber(pushUri.UserId, code, pushUri.DepartmentId,
-						profile?.MembershipEmail, profile?.FirstName, profile?.LastName);
-				else
-					await _novuProvider.CreateUserSubscriber(pushUri.UserId, code, pushUri.DepartmentId,
-						profile?.MembershipEmail, profile?.FirstName, profile?.LastName);
+				switch (app)
+				{
+					case UserPushApp.IncidentCommand:
+						await _novuProvider.CreateICUserSubscriber(pushUri.UserId, code, pushUri.DepartmentId,
+							profile?.MembershipEmail, profile?.FirstName, profile?.LastName);
+						break;
+					case UserPushApp.Dispatch:
+						await _novuProvider.CreateDispatchUserSubscriber(pushUri.UserId, code, pushUri.DepartmentId,
+							profile?.MembershipEmail, profile?.FirstName, profile?.LastName);
+						break;
+					default:
+						await _novuProvider.CreateUserSubscriber(pushUri.UserId, code, pushUri.DepartmentId,
+							profile?.MembershipEmail, profile?.FirstName, profile?.LastName);
+						break;
+				}
 			}
 			catch (Exception ex)
 			{
@@ -251,18 +369,98 @@ namespace Resgrid.Services
 			{
 				string soundType = SoundCode(PushSoundTypes.ModernMessage);
 
+				var eventCode = string.Format("M{0}", message.MessageId);
+
 				try
 				{
 					if (!string.IsNullOrWhiteSpace(message.DepartmentCode))
-						await _novuProvider.SendUserMessage(message.Title, message.SubTitle, userId, message.DepartmentCode, string.Format("M{0}", message.MessageId), soundType);
+						await _novuProvider.SendUserMessage(message.Title, message.SubTitle, userId, message.DepartmentCode, eventCode, soundType);
 				}
 				catch (Exception ex)
 				{
 					Framework.Logging.LogException(ex);
 				}
+
+				// Dispatchers get messages in the Dispatch app too (not call dispatches: the Dispatch app is where calls are made).
+				await SendToDispatchAppAsync(userId, message.DepartmentCode,
+					() => _novuProvider.SendDispatchUserMessage(message.Title, message.SubTitle, userId, message.DepartmentCode, eventCode, soundType));
 			}
 
 			return true;
+		}
+
+		/// <summary>
+		/// Sends to the user's Dispatch app subscriber when they run the Dispatch app. Best-effort: never throws, and a failure
+		/// here never affects the Responder send it accompanies.
+		/// </summary>
+		/// <returns>True when Novu accepted the Dispatch send; false when it was skipped (no Dispatch app), refused or failed.</returns>
+		private async Task<bool> SendToDispatchAppAsync(string userId, string code, Func<Task<bool>> send)
+		{
+			if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(code))
+				return false;
+
+			try
+			{
+				if (await HasDispatchAppAsync(code, userId))
+					return await send();
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex);
+			}
+
+			return false;
+		}
+
+		/// <summary>
+		/// Whether the user runs the Dispatch app in this department: marked at every Dispatch app registration, and otherwise
+		/// read from Novu (does the Dispatch subscriber exist) and remembered. False when neither can be read, so a cache or
+		/// Novu outage never creates a Dispatch subscriber for someone who has no Dispatch app.
+		/// </summary>
+		private async Task<bool> HasDispatchAppAsync(string code, string userId)
+		{
+			var key = DispatchAppCacheKey(code, userId);
+			var cached = await _cacheProvider.TryGetStringAsync(key);
+			if (cached.Succeeded && cached.Value != null)
+				return cached.Value == DispatchAppUserMarker.Present;
+
+			var exists = await _novuProvider.DispatchUserSubscriberExists(userId, code);
+			if (exists == null)
+				return false;
+
+			if (!cached.Succeeded)
+				return exists.Value;
+
+			if (exists.Value)
+			{
+				await _cacheProvider.SetStringAsync(key, DispatchAppUserMarker.Present, DispatchAppMarkerLength);
+				return true;
+			}
+
+			// A registration can mark the user while Novu is being asked, and that marker must win: "no Dispatch app" is only stored
+			// where nothing is stored yet (set-if-absent), never written over the registration's "1". Null means the cache could not
+			// answer, and Novu's answer stands.
+			var stored = await _cacheProvider.GetOrAddStringAsync(key, DispatchAppUserMarker.Absent, NoDispatchAppMarkerLength);
+			if (stored != DispatchAppUserMarker.Present)
+				return false;
+
+			// GetOrAdd slides a key it finds to the length it was given, so the registration's marker was just cut to the hour a
+			// "no Dispatch app" answer lasts. Give it its own length back. Nothing ever turns a "1" into anything else (only
+			// registrations write it, and "0" goes only where nothing is stored), so writing it again cannot undo a later change.
+			await MarkDispatchAppUserAsync(code, userId);
+			return true;
+		}
+
+		private async Task MarkDispatchAppUserAsync(string code, string userId)
+		{
+			try
+			{
+				await _cacheProvider.SetStringAsync(DispatchAppCacheKey(code, userId), DispatchAppUserMarker.Present, DispatchAppMarkerLength);
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex);
+			}
 		}
 
 		public async Task<bool> PushNotification(StandardPushMessage message, string userId, UserProfile profile = null)
@@ -302,7 +500,33 @@ namespace Resgrid.Services
 				Framework.Logging.LogException(ex);
 			}
 
+			// Dispatcher notices also reach the Dispatch app; every other notification stays with the Responder app, and its result
+			// is the Responder send's (the one the communication test reports on). A dispatcher notice counts as delivered when
+			// either app's send was accepted: a caller that gives its claim back on false (a recurring-call alert) would otherwise
+			// send the Dispatch app the same notice again on its next pass.
+			if (IsDispatcherNotice(message, eventCode))
+			{
+				var dispatchAccepted = await SendToDispatchAppAsync(userId, message.DepartmentCode,
+					() => _novuProvider.SendDispatchUserNotification(message.Title, message.SubTitle, userId, message.DepartmentCode, eventCode, soundType));
+
+				delivered = delivered || dispatchAccepted;
+			}
+
 			return delivered;
+		}
+
+		/// <summary>
+		/// Notifications meant for dispatchers: recurring-call alerts ("RCA:"), dispatch case reviews ("PQ:"), and any message
+		/// its sender marked <see cref="StandardPushMessage.ToDispatchApp"/> (Enhanced AI destination advice).
+		/// </summary>
+		public static bool IsDispatcherNotice(StandardPushMessage message, string eventCode)
+		{
+			if (message?.ToDispatchApp == true)
+				return true;
+
+			return !string.IsNullOrEmpty(eventCode)
+				&& (eventCode.StartsWith(RecurringCallsService.AlertEventCodePrefix, StringComparison.Ordinal)
+					|| eventCode.StartsWith(DispatchCaseReviewNotifier.EventCodePrefix, StringComparison.Ordinal));
 		}
 
 		/// <summary>
@@ -386,6 +610,10 @@ namespace Resgrid.Services
 			{
 				Framework.Logging.LogException(ex);
 			}
+
+			// Dispatchers chat from the Dispatch app, so every conversation reaches it (when they run it).
+			await SendToDispatchAppAsync(userId, message.DepartmentCode,
+				() => _novuProvider.SendDispatchUserChatMessage(message.Title, message.SubTitle, userId, message.DepartmentCode, eventCode, soundType, unreadCount));
 
 			return true;
 		}

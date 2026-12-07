@@ -57,6 +57,16 @@ namespace Resgrid.Config
 		public static bool RequirePlanSelectionDuringSignup = false;
 
 		/// <summary>
+		/// For self-hosted/open-source installs. Sign Up (Account/Register) is otherwise only offered when
+		/// the Billing API is configured (<see cref="BillingApiBaseUrl"/>), so a self-hosted install could never
+		/// create its first account and department. Set to true to offer Sign Up without a Billing API
+		/// (<see cref="ApiConfig.BackendInternalApikey"/> must still be set); new departments get the free plan.
+		/// Anyone who can reach the website can then create a department, so only enable it where that is
+		/// acceptable, or turn it back off once the department exists.
+		/// </summary>
+		public static bool AllowSignupWithoutBilling = false;
+
+		/// <summary>
 		/// This will prevent the system from sending any outbound messages, for example
 		/// email, push, text or call. Allows for testing the system without risk of sending
 		/// out a broadcast to unknowing users.

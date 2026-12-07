@@ -227,7 +227,9 @@ namespace Resgrid.Web.Services.Models.v4.Calls
 		public bool NotifyCancelledEntities { get; set; }
 
 		/// <summary>
-		/// User Defined Field values for this call
+		/// User Defined Field values for this call: they replace the values of the fields the caller can see. Leave it out (null) to keep
+		/// the stored values; send an empty list to clear them, which is refused (400) while any of those fields is required. Null entries
+		/// are refused. Fields hidden from the caller keep their values either way.
 		/// </summary>
 		public List<UdfFieldValueInput> UdfValues { get; set; }
 	}

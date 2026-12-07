@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,6 +33,7 @@ namespace Resgrid.Tests.Web.User
 		private DepartmentCallEmail _stored;
 		private DepartmentCallEmail _saved;
 		private Mock<ICallNumberingService> _numbering;
+		private EmailCallUnitDispatchConfig _unitDispatchSaved;
 		private DefaultHttpContext _httpContext;
 		private DepartmentController _controller;
 
@@ -54,6 +56,21 @@ namespace Resgrid.Tests.Web.User
 
 			var settings = new Mock<IDepartmentSettingsService>();
 			settings.Setup(s => s.GetCallNumberingConfigAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new CallNumberingConfig());
+			_unitDispatchSaved = null;
+			settings.Setup(s => s.SetEmailCallUnitDispatchConfigAsync(DepartmentId, It.IsAny<EmailCallUnitDispatchConfig>(), It.IsAny<CancellationToken>()))
+				.Callback((int id, EmailCallUnitDispatchConfig config, CancellationToken ct) => _unitDispatchSaved = config.Normalized())
+				.ReturnsAsync(new DepartmentSetting());
+			settings.Setup(s => s.GetEmailCallUnitDispatchConfigAsync(DepartmentId, It.IsAny<bool>()))
+				.ReturnsAsync(() => _unitDispatchSaved ?? new EmailCallUnitDispatchConfig());
+
+			// Unit 77 belongs to another department: a posted id the department does not own is never stored.
+			var units = new Mock<IUnitsService>();
+			units.Setup(u => u.GetUnitsForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<Unit>
+			{
+				new Unit { UnitId = 31, DepartmentId = DepartmentId, Name = "Engine 1" },
+				new Unit { UnitId = 32, DepartmentId = DepartmentId, Name = "Rescue 1" },
+				new Unit { UnitId = 33, DepartmentId = DepartmentId, Name = "Old Tanker", IsDeleted = true }
+			});
 
 			_numbering = new Mock<ICallNumberingService>();
 			_numbering.Setup(n => n.GetNextAsync(DepartmentId, It.IsAny<CallNumberingConfig>(), It.IsAny<System.DateTime>()))
@@ -79,7 +96,7 @@ namespace Resgrid.Tests.Web.User
 
 			_controller = new DepartmentController(departments.Object, Mock.Of<IUsersService>(), Mock.Of<IActionLogsService>(), Mock.Of<IEmailService>(),
 				Mock.Of<IDepartmentGroupsService>(), Mock.Of<IUserProfileService>(), Mock.Of<IDeleteService>(), Mock.Of<IInvitesService>(), authorization.Object,
-				Mock.Of<IAddressService>(), Mock.Of<ISubscriptionsService>(), Mock.Of<ILimitsService>(), Mock.Of<ICallsService>(), settings.Object, Mock.Of<IUnitsService>(),
+				Mock.Of<IAddressService>(), Mock.Of<ISubscriptionsService>(), Mock.Of<ILimitsService>(), Mock.Of<ICallsService>(), settings.Object, units.Object,
 				Mock.Of<ICertificationService>(), Mock.Of<INumbersService>(), Mock.Of<IScheduledTasksService>(), Mock.Of<IPersonnelRolesService>(),
 				Mock.Of<IEventAggregator>(), Mock.Of<ICustomStateService>(), Mock.Of<ICqrsProvider>(), Mock.Of<IPrinterProvider>(), Mock.Of<IQueueService>(),
 				Mock.Of<IDocumentsService>(), Mock.Of<INotesService>(), Mock.Of<IContactsService>(), Mock.Of<ICheckInTimerService>(), Mock.Of<ISecurityPinService>(),
@@ -158,6 +175,69 @@ namespace Resgrid.Tests.Web.User
 			view.CallNumberNextNumber.Should().Be("26-22");
 			view.CallNumberNextSequence.Should().BeNull("a raised number is never left in its box to be resubmitted");
 			view.ErrorMessage.Should().BeNull();
+		}
+
+		[Test]
+		public async Task Saving_selected_email_call_units_keeps_only_the_departments_current_units()
+		{
+			Post(new Dictionary<string, StringValues>());
+			var model = Model();
+			model.EmailCallUnitDispatchMode = (int)EmailCallUnitDispatchModes.SelectedUnits;
+			model.EmailCallUnitDispatchUnitIds = new List<int> { 32, 77, 33 };
+
+			var view = (CallSettingsView)((ViewResult)await _controller.CallSettings(model, CancellationToken.None)).Model;
+
+			_unitDispatchSaved.Should().NotBeNull();
+			_unitDispatchSaved.GetMode().Should().Be(EmailCallUnitDispatchModes.SelectedUnits);
+			_unitDispatchSaved.UnitIds.Should().Equal(new[] { 32 }, "another department's unit and a deleted unit are dropped");
+			view.EmailCallUnitDispatchUnitIds.Should().Equal(new[] { 32 }, "the page shows what was stored");
+			view.Units.Select(u => u.UnitId).Should().Equal(new[] { 31, 32 }, "the picker lists current units by name");
+		}
+
+		[Test]
+		public async Task Selected_email_call_units_with_none_of_the_departments_units_is_not_saved()
+		{
+			Post(new Dictionary<string, StringValues>());
+			var model = Model();
+			model.EmailCallUnitDispatchMode = (int)EmailCallUnitDispatchModes.SelectedUnits;
+			model.EmailCallUnitDispatchUnitIds = new List<int> { 77 };
+
+			await _controller.CallSettings(model, CancellationToken.None);
+
+			_controller.ModelState.IsValid.Should().BeFalse();
+			_controller.ModelState.Keys.Should().Contain(nameof(CallSettingsView.EmailCallUnitDispatchUnitIds));
+			_unitDispatchSaved.Should().BeNull("nothing on the form is saved while it has an error");
+			_saved.Should().BeNull();
+		}
+
+		[Test]
+		public async Task Selected_email_call_units_with_nothing_picked_is_a_form_error_not_a_crash()
+		{
+			// A multi-select with no option picked posts nothing, and the binder can leave the list null.
+			Post(new Dictionary<string, StringValues>());
+			var model = Model();
+			model.EmailCallUnitDispatchMode = (int)EmailCallUnitDispatchModes.SelectedUnits;
+			model.EmailCallUnitDispatchUnitIds = null;
+
+			var view = (CallSettingsView)((ViewResult)await _controller.CallSettings(model, CancellationToken.None)).Model;
+
+			_controller.ModelState.Keys.Should().Contain(nameof(CallSettingsView.EmailCallUnitDispatchUnitIds));
+			_unitDispatchSaved.Should().BeNull();
+			view.EmailCallUnitDispatchUnitIds.Should().NotBeNull("the page renders the picker from it").And.BeEmpty();
+		}
+
+		[Test]
+		public async Task Saving_all_units_stores_no_unit_list()
+		{
+			Post(new Dictionary<string, StringValues>());
+			var model = Model();
+			model.EmailCallUnitDispatchMode = (int)EmailCallUnitDispatchModes.AllUnits;
+			model.EmailCallUnitDispatchUnitIds = new List<int> { 31 };
+
+			await _controller.CallSettings(model, CancellationToken.None);
+
+			_unitDispatchSaved.GetMode().Should().Be(EmailCallUnitDispatchModes.AllUnits);
+			_unitDispatchSaved.UnitIds.Should().BeEmpty("a unit list is kept only for Selected units");
 		}
 	}
 }

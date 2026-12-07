@@ -1284,4 +1284,13 @@
   <data name="EscalateNoResources" xml:space="preserve">
     <value>Il piano di risposta non prevede risorse aggiuntive per l'allarme successivo.</value>
   </data>
+  <data name="CallCustomFieldsChanged" xml:space="preserve">
+    <value>I campi personalizzati del dipartimento sono cambiati mentre questo modulo era aperto. Controllali qui sotto e invia di nuovo.</value>
+  </data>
+  <data name="CallCustomFieldsNotSaved" xml:space="preserve">
+    <value>La chiamata è stata salvata, ma i suoi campi personalizzati no: i campi personalizzati del dipartimento sono cambiati mentre il modulo era aperto. Inseriscili di nuovo qui sotto e salva.</value>
+  </data>
+  <data name="LinkedCallUnavailable" xml:space="preserve">
+    <value>Una chiamata collegata non è più disponibile ed è stata rimossa dall'elenco. Controlla le chiamate collegate e invia di nuovo.</value>
+  </data>
 </root>

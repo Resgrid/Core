@@ -887,7 +887,9 @@ namespace Resgrid.Services.AiDestination
 				DepartmentId = call.DepartmentId,
 				DepartmentCode = department?.Code,
 				// "NC:" opens the call in the Responder, Unit and IC apps with a notification sound; a code starting with "C" would ring as a dispatch.
-				Id = "NC:" + call.CallId.ToString(CultureInfo.InvariantCulture)
+				Id = "NC:" + call.CallId.ToString(CultureInfo.InvariantCulture),
+				// The reporting user is the dispatcher who logged the call, so the advice reaches their Dispatch app too.
+				ToDispatchApp = true
 			};
 
 			if (call.CallSource == (int)CallSources.User && !string.IsNullOrWhiteSpace(call.ReportingUserId))

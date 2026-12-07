@@ -24,6 +24,351 @@ namespace Resgrid.Tests.Framework
 		private static T RoundTrip<T>(T value) =>
 			ObjectSerialization.Deserialize<T>(ObjectSerialization.Serialize(value));
 
+		// The root type of everything handed to ICacheProvider (Retrieve, RetrieveAsync, GetAsync) across Core, Providers,
+		// Web and Workers, as of 2026-11-12 (re-swept 2026-12-06); a cached List<T> is listed as T, and string/int/bool roots
+		// need no contract. PlatformReportingService's report DTOs have their own guard. Add the root here when caching a new type.
+		private static readonly Type[] CachedRootTypes =
+		{
+			typeof(ActionLog), typeof(Address), typeof(Call), typeof(ChatbotDepartmentConfig), typeof(ChatChannel),
+			typeof(MarineBuoyObservation), typeof(MarineForecastOffice), typeof(MarineStationList), typeof(MarineSurfForecastProduct),
+			typeof(MarineTidePredictions), typeof(MarineWaterTemperature),
+			typeof(Resgrid.Services.ChatPermissionService.GroupRosterCache), typeof(Coordinates), typeof(CustomState),
+			typeof(Department), typeof(DepartmentApiKey), typeof(DepartmentCallPriority), typeof(DepartmentDataProtectionPolicy),
+			typeof(DepartmentEmailBranding), typeof(DepartmentGroup), typeof(DepartmentLimits), typeof(DepartmentMember),
+			typeof(DepartmentModuleSettings), typeof(DepartmentOperationLock), typeof(DepartmentProtectedDataEgressPolicy),
+			typeof(DepartmentSetting), typeof(DepartmentSuppressStaffingInfo), typeof(FeatureFlag), typeof(FeatureFlagOverride),
+			typeof(FeatureFlagPrerequisite), typeof(FeatureFlagTargetingRule), typeof(GifSearchResult),
+			typeof(Resgrid.Model.Identity.IdentityUser), typeof(IncidentWeather), typeof(Resgrid.Model.Security.IpLocationResult),
+			typeof(Payment), typeof(PersonName), typeof(Plan), typeof(PlanAddon), typeof(RecordsModuleState),
+			typeof(ReferenceCacheEnvelope), typeof(ResponsePackage), typeof(RouteInformation), typeof(RunCard), typeof(ScheduledTask),
+			typeof(TypeIconVariant), typeof(UnitTrackingAuthenticationResult), typeof(UnitTrackingCredential), typeof(UnitTrackingDevice),
+			typeof(UserProfile), typeof(UserState), typeof(Resgrid.Model.Custom.ValidateUserForDepartmentResult),
+			typeof(VisibilityPayloadUnits), typeof(VisibilityPayloadUsers), typeof(WeatherAlertSeverityCounts)
+		};
+
+		/// <summary>
+		/// Walks every [ProtoMember] reachable from a cached root. A class without [ProtoContract] makes the cache write
+		/// throw ("Type is not expected, and no contract can be inferred" / "No serializer for type ... is available"), which
+		/// the provider logs as "Cache write failed for key ..." on every request while the key never caches. A non-zero
+		/// value-type initializer without a matching [DefaultValue] is the quieter failure: protobuf-net never writes the
+		/// zero, so a cached 0/false reads back as the initializer.
+		/// </summary>
+		[TestCaseSource(nameof(CachedRootTypes))]
+		public void CachedType_EveryTypeInTheGraphIsProtobufSafe(Type root)
+		{
+			var problems = new List<string>();
+			var seen = new HashSet<Type>();
+			var pending = new Stack<Type>();
+			pending.Push(root);
+
+			while (pending.Count > 0)
+			{
+				var type = pending.Pop();
+				if (!seen.Add(type))
+					continue;
+
+				if (!Attribute.IsDefined(type, typeof(ProtoBuf.ProtoContractAttribute), false))
+				{
+					problems.Add($"{type.FullName} has no [ProtoContract]");
+					continue;
+				}
+
+				var instance = type.GetConstructor(Type.EmptyTypes) != null ? Activator.CreateInstance(type) : null;
+
+				foreach (var property in type.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance))
+				{
+					// Declared attributes only, as protobuf-net reads them: an override does not inherit its base's [ProtoMember]
+					// (IdentityUser.LockoutEnd, a DateTimeOffset, is left out that way on purpose).
+					var member = (ProtoBuf.ProtoMemberAttribute)property.GetCustomAttributes(typeof(ProtoBuf.ProtoMemberAttribute), false).FirstOrDefault();
+					if (member == null)
+						continue;
+
+					var propertyType = property.PropertyType;
+					if (instance != null && property.CanRead && !member.IsRequired && (propertyType.IsPrimitive || propertyType.IsEnum || propertyType == typeof(decimal)))
+					{
+						var initial = property.GetValue(instance);
+						var declared = (System.ComponentModel.DefaultValueAttribute)property.GetCustomAttributes(typeof(System.ComponentModel.DefaultValueAttribute), false).FirstOrDefault();
+						if (!Equals(initial, Activator.CreateInstance(propertyType)) && !SameValue(declared?.Value, initial))
+							problems.Add($"{type.Name}.{property.Name} initializes to {initial} without a matching [DefaultValue]");
+					}
+
+					foreach (var memberType in ProtobufMemberTypes(propertyType))
+						pending.Push(memberType);
+				}
+			}
+
+			problems.Should().BeEmpty($"{root.Name} is cached through ICacheProvider, which serializes it with protobuf-net");
+		}
+
+		/// <summary>[DefaultValue(true)] on a bool, [DefaultValue(1)] on an int, [DefaultValue((int)X.Y)] on an int or enum.</summary>
+		private static bool SameValue(object declared, object initial) =>
+			declared != null && (Equals(declared, initial) || (!(initial is bool) && !(declared is bool) && Convert.ToDecimal(declared) == Convert.ToDecimal(initial)));
+
+		/// <summary>The types protobuf-net needs a contract for to write a member of this type.</summary>
+		private static IEnumerable<Type> ProtobufMemberTypes(Type type)
+		{
+			type = Nullable.GetUnderlyingType(type) ?? type;
+
+			if (type.IsPrimitive || type.IsEnum || type == typeof(string) || type == typeof(decimal) || type == typeof(DateTime) ||
+				type == typeof(TimeSpan) || type == typeof(Guid) || type == typeof(byte[]))
+				return Enumerable.Empty<Type>();
+
+			if (type.IsArray)
+				return ProtobufMemberTypes(type.GetElementType());
+
+			if (type.IsGenericType && typeof(System.Collections.IEnumerable).IsAssignableFrom(type))
+				return type.GetGenericArguments().SelectMany(ProtobufMemberTypes);
+
+			return new[] { type };
+		}
+
+		[Test]
+		public void IncidentWeather_RoundTripsThroughTheCacheSerializer()
+		{
+			var generated = new DateTime(2026, 11, 12, 20, 15, 0, DateTimeKind.Utc);
+
+			var result = RoundTrip(new IncidentWeather
+			{
+				Latitude = 39.7392m,
+				Longitude = -104.9903m,
+				Source = "National Weather Service",
+				Attribution = "NOAA / National Weather Service",
+				GeneratedAtUtc = generated,
+				UpdatedAtUtc = generated.AddMinutes(-20),
+				ExpiresAtUtc = generated.AddMinutes(10),
+				Current = new IncidentWeatherObservation
+				{
+					StationId = "KDEN",
+					Description = "Clear",
+					ObservedAtUtc = generated.AddMinutes(-5),
+					TemperatureCelsius = -2.5m,
+					WindSpeedKph = 0m
+				},
+				HourlyForecast = new List<IncidentWeatherForecastPeriod>
+				{
+					new IncidentWeatherForecastPeriod
+					{
+						Number = 1, Name = "This Afternoon", StartsAtUtc = generated, EndsAtUtc = generated.AddHours(1), IsDaytime = true,
+						TemperatureCelsius = 3m, PrecipitationProbabilityPercent = 0, WindSpeed = "10 mph", ShortForecast = "Sunny"
+					},
+					// NWS left the times off, so the provider fell back to MinValue.
+					new IncidentWeatherForecastPeriod { Number = 2, StartsAtUtc = DateTime.MinValue, EndsAtUtc = DateTime.MinValue }
+				},
+				Overlays = new List<IncidentWeatherOverlay>
+				{
+					new IncidentWeatherOverlay { Id = "radar", Name = "Radar", OverlayType = "arcgis-export", DefaultOpacity = 0.6m, RefreshSeconds = 300 }
+				}
+			});
+
+			result.Latitude.Should().Be(39.7392m);
+			result.Longitude.Should().Be(-104.9903m);
+			result.Source.Should().Be("National Weather Service");
+			result.GeneratedAtUtc.Should().Be(generated);
+			result.UpdatedAtUtc.Should().Be(generated.AddMinutes(-20));
+			result.ExpiresAtUtc.Should().Be(generated.AddMinutes(10));
+			// The panel JSON is built straight from this object: a hit must keep the "Z" a miss has.
+			result.GeneratedAtUtc.Kind.Should().Be(DateTimeKind.Utc);
+			result.UpdatedAtUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
+			result.ExpiresAtUtc.Kind.Should().Be(DateTimeKind.Utc);
+
+			result.Current.StationId.Should().Be("KDEN");
+			result.Current.ObservedAtUtc.Should().Be(generated.AddMinutes(-5));
+			result.Current.ObservedAtUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
+			result.Current.TemperatureCelsius.Should().Be(-2.5m);
+			result.Current.WindSpeedKph.Should().Be(0m);
+			result.Current.WindGustKph.Should().BeNull();
+
+			result.HourlyForecast.Should().HaveCount(2);
+			var hour = result.HourlyForecast[0];
+			hour.Name.Should().Be("This Afternoon");
+			hour.StartsAtUtc.Should().Be(generated);
+			hour.StartsAtUtc.Kind.Should().Be(DateTimeKind.Utc);
+			hour.EndsAtUtc.Kind.Should().Be(DateTimeKind.Utc);
+			hour.IsDaytime.Should().BeTrue();
+			hour.PrecipitationProbabilityPercent.Should().Be(0);
+			result.HourlyForecast[1].StartsAtUtc.Should().Be(DateTime.MinValue);
+
+			var overlay = result.Overlays.Single();
+			overlay.Id.Should().Be("radar");
+			overlay.DefaultOpacity.Should().Be(0.6m);
+			overlay.RefreshSeconds.Should().Be(300);
+		}
+
+		[TestCase(true)]
+		[TestCase(false)] // IsEnabled initializes to true: a disabled device must not come back from the cache enabled
+		public void UnitTrackingAuthenticationResult_RoundTripsThroughTheCacheSerializer(bool enabled)
+		{
+			var validFrom = new DateTime(2026, 11, 1, 6, 0, 0);
+
+			var result = RoundTrip(new UnitTrackingAuthenticationResult
+			{
+				Device = new UnitTrackingDevice
+				{
+					UnitTrackingDeviceId = "device-1", DepartmentId = 42, UnitId = 7, DisplayName = "Engine 1 AVL", ProtocolKey = "osmand",
+					DeviceIdentifier = "358000000000001", IsEnabled = enabled, SourcePriority = 0, LastStatus = (int)UnitTrackingDeviceStatus.Online,
+					LastSeenOn = validFrom.AddDays(1), CreatedByUserId = "user-1", CreatedOn = validFrom
+				},
+				Credential = new UnitTrackingCredential
+				{
+					UnitTrackingCredentialId = "credential-1", UnitTrackingDeviceId = "device-1", AuthMode = 1, KeyPrefix = "rgt_ab12",
+					SecretHash = "5f2b", ValidFrom = validFrom, RevokedOn = validFrom.AddDays(3), CreatedByUserId = "user-1", CreatedOn = validFrom
+				}
+			});
+
+			result.Device.UnitTrackingDeviceId.Should().Be("device-1");
+			result.Device.UnitId.Should().Be(7);
+			result.Device.DeviceIdentifier.Should().Be("358000000000001");
+			result.Device.IsEnabled.Should().Be(enabled);
+			result.Device.IsDeleted.Should().BeFalse();
+			result.Device.SourcePriority.Should().Be(0); // initializes to 100
+			result.Device.LastStatus.Should().Be((int)UnitTrackingDeviceStatus.Online);
+			result.Device.LastSeenOn.Should().Be(validFrom.AddDays(1));
+
+			result.Credential.UnitTrackingCredentialId.Should().Be("credential-1");
+			result.Credential.AuthMode.Should().Be(1);
+			result.Credential.SecretHash.Should().Be("5f2b");
+			result.Credential.ValidFrom.Should().Be(validFrom);
+			result.Credential.ExpiresOn.Should().BeNull();
+			result.Credential.RevokedOn.Should().Be(validFrom.AddDays(3));
+		}
+
+		[Test]
+		public void UnitTrackingDeviceAndCredentials_RoundTripThroughTheCacheSerializer()
+		{
+			var device = RoundTrip(new UnitTrackingDevice { UnitTrackingDeviceId = "device-2", DepartmentId = 42, UnitId = 8 });
+			device.IsEnabled.Should().BeTrue();
+			device.SourcePriority.Should().Be(100);
+
+			var credentials = RoundTrip(new List<UnitTrackingCredential>
+			{
+				new UnitTrackingCredential { UnitTrackingCredentialId = "credential-2", UnitTrackingDeviceId = "device-2", KeyPrefix = "rgt_cd34", ExpiresOn = new DateTime(2027, 1, 1) }
+			});
+			credentials.Single().KeyPrefix.Should().Be("rgt_cd34");
+			credentials.Single().ExpiresOn.Should().Be(new DateTime(2027, 1, 1));
+		}
+
+		[Test]
+		public void DepartmentApiKey_RoundTripsThroughTheCacheSerializer()
+		{
+			var created = new DateTime(2026, 10, 1, 12, 0, 0);
+
+			var result = RoundTrip(new DepartmentApiKey
+			{
+				DepartmentApiKeyId = "key-1",
+				DepartmentId = 42,
+				Name = "Follow-up scheduling system",
+				KeyPrefix = "rgk_ab12",
+				SecretHash = "9c1e",
+				Scopes = "calls:read units:read",
+				AllowedIpRanges = "203.0.113.0/24",
+				CreatedByUserId = "user-1",
+				CreatedOn = created,
+				ExpiresOn = created.AddYears(1),
+				LastUsedOn = created.AddDays(2),
+				LastUsedIp = "203.0.113.9"
+			});
+
+			result.DepartmentApiKeyId.Should().Be("key-1");
+			result.DepartmentId.Should().Be(42);
+			// AuthenticateAsync compares SecretHash after the cache read: without it every cached key would be rejected.
+			result.SecretHash.Should().Be("9c1e");
+			result.GetScopes().Should().BeEquivalentTo(DepartmentApiKeyScopes.Parse("calls:read units:read"));
+			result.AllowedIpRanges.Should().Be("203.0.113.0/24");
+			result.ExpiresOn.Should().Be(created.AddYears(1));
+			result.LastUsedOn.Should().Be(created.AddDays(2));
+			result.RevokedOn.Should().BeNull();
+			result.IsActiveAt(created.AddDays(3)).Should().BeTrue();
+		}
+
+		[Test]
+		public void IpLocationResult_RoundTripsThroughTheCacheSerializer()
+		{
+			var result = RoundTrip(new Resgrid.Model.Security.IpLocationResult { Country = "US", Region = "California", City = null });
+
+			result.Country.Should().Be("US");
+			result.Region.Should().Be("California");
+			result.City.Should().BeNull();
+			result.IsKnown.Should().BeTrue();
+		}
+
+		[Test]
+		public void CallWithVideoFeeds_RoundTripsThroughTheCacheSerializer()
+		{
+			var added = new DateTime(2026, 11, 12, 9, 30, 0);
+
+			var result = RoundTrip(new Call
+			{
+				CallId = 9,
+				VideoFeeds = new List<CallVideoFeed>
+				{
+					new CallVideoFeed
+					{
+						CallVideoFeedId = "feed-1", CallId = 9, DepartmentId = 42, Name = "Drone 1", Url = "rtsp://203.0.113.5/live", FeedType = 2,
+						Latitude = 39.1234567m, Longitude = -104.7654321m, AddedOn = added, SortOrder = 1, IsFlagged = true, FlaggedReason = "Graphic"
+					}
+				}
+			});
+
+			var feed = result.VideoFeeds.Single();
+			feed.CallVideoFeedId.Should().Be("feed-1");
+			feed.Name.Should().Be("Drone 1");
+			feed.Url.Should().Be("rtsp://203.0.113.5/live");
+			feed.FeedType.Should().Be(2);
+			feed.FeedFormat.Should().BeNull();
+			feed.Latitude.Should().Be(39.1234567m);
+			feed.Longitude.Should().Be(-104.7654321m);
+			feed.AddedOn.Should().Be(added);
+			feed.IsFlagged.Should().BeTrue();
+			feed.FlaggedReason.Should().Be("Graphic");
+		}
+
+		[TestCase(0)] // the value an initializer of 1 would lose without [DefaultValue(1)]
+		[TestCase(1)]
+		[TestCase(3)]
+		public void CallAlarmLevel_RoundTripsThroughTheCacheSerializer(int alarmLevel)
+		{
+			RoundTrip(new Call { CallId = 1, AlarmLevel = alarmLevel }).AlarmLevel.Should().Be(alarmLevel);
+		}
+
+		[TestCase(0, 0)] // the values initializers of 3 and 30 would lose without [DefaultValue]
+		[TestCase(3, 30)]
+		[TestCase(5, 60)]
+		public void ChatbotDepartmentConfigSessionLimits_RoundTripThroughTheCacheSerializer(int maxSessions, int ttlMinutes)
+		{
+			var result = RoundTrip(new ChatbotDepartmentConfig { Id = "config-1", DepartmentId = 42, MaxSessionsPerUser = maxSessions, SessionTtlMinutes = ttlMinutes });
+
+			result.MaxSessionsPerUser.Should().Be(maxSessions);
+			result.SessionTtlMinutes.Should().Be(ttlMinutes);
+		}
+
+		[TestCase(0)] // the value an initializer of 1 would lose without [DefaultValue]
+		[TestCase(1)]
+		[TestCase(4)]
+		public void PackageRowAndDecisionNodeCounts_RoundTripThroughTheCacheSerializer(int value)
+		{
+			var package = RoundTrip(new List<ResponsePackage>
+			{
+				new ResponsePackage { ResponsePackageId = 1, Rows = new List<ResponsePackageRow> { new ResponsePackageRow { ResponsePackageRowId = 2, FillMode = value, RequiredCount = value } } }
+			}).Single();
+
+			package.Rows.Single().FillMode.Should().Be(value);
+			package.Rows.Single().RequiredCount.Should().Be(value);
+
+			var card = RoundTrip(new List<RunCard>
+			{
+				new RunCard
+				{
+					RunCardId = 3,
+					AlarmLevels = new List<RunCardAlarmLevel>
+					{
+						new RunCardAlarmLevel { RunCardAlarmLevelId = 4, AlarmLevel = 1, DecisionNodes = new List<RunCardDecisionNode> { new RunCardDecisionNode { RunCardDecisionNodeId = 5, NodeKey = "root", IsRoot = true, RequiredCount = value } } }
+					}
+				}
+			}).Single();
+
+			card.AlarmLevels.Single().DecisionNodes.Single().RequiredCount.Should().Be(value);
+		}
+
 		[Test]
 		public void GifSearchResultList_RoundTripsThroughTheCacheSerializer()
 		{

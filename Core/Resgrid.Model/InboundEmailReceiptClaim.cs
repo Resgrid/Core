@@ -23,12 +23,22 @@ namespace Resgrid.Model
 	{
 		public static readonly InboundEmailReceiptClaim Untracked = new InboundEmailReceiptClaim(InboundEmailClaimOutcomes.Untracked, null, null, InboundEmailPendingSteps.None);
 
-		public InboundEmailReceiptClaim(InboundEmailClaimOutcomes outcome, string receiptId, int? entityId, InboundEmailPendingSteps pendingSteps)
+		/// <summary>
+		/// The receipt store failed while claiming: untracked like <see cref="Untracked"/>, so a caller that fails open (email intake)
+		/// processes it unguarded as before, but marked <see cref="StoreFailed"/> so a v4 request that sent an Idempotency-Key can ask
+		/// for a retry instead of saving what may be a second copy.
+		/// </summary>
+		public static readonly InboundEmailReceiptClaim StoreUnavailable = new InboundEmailReceiptClaim(InboundEmailClaimOutcomes.Untracked, null, null,
+			InboundEmailPendingSteps.None, storeFailed: true);
+
+		public InboundEmailReceiptClaim(InboundEmailClaimOutcomes outcome, string receiptId, int? entityId, InboundEmailPendingSteps pendingSteps,
+			bool storeFailed = false)
 		{
 			Outcome = outcome;
 			ReceiptId = receiptId;
 			EntityId = entityId;
 			PendingSteps = pendingSteps;
+			StoreFailed = storeFailed;
 		}
 
 		public InboundEmailClaimOutcomes Outcome { get; }
@@ -42,6 +52,9 @@ namespace Resgrid.Model
 		public InboundEmailPendingSteps PendingSteps { get; }
 
 		public bool IsTracked => ReceiptId != null;
+
+		/// <summary>True when the claim is untracked because the receipt store could not be read or written, not because no key was sent.</summary>
+		public bool StoreFailed { get; }
 
 		public bool Has(InboundEmailPendingSteps step) => step != InboundEmailPendingSteps.None && (PendingSteps & step) == step;
 	}

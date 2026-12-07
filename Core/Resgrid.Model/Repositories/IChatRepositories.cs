@@ -39,10 +39,19 @@ namespace Resgrid.Model.Repositories
 		/// </summary>
 		Task<long> AllocateNextMessageSeqAsync(string chatChannelId, DateTime lastMessageOn);
 
-		/// <summary>Archives (or unarchives) every channel anchored to a call; returns affected channel ids.</summary>
+		/// <summary>
+		/// Archives every channel anchored to a call, or unarchives the call's own Incident channel only (never a closed command's
+		/// channels), checking the call in the same statement: archiving applies only while the call is deleted, in a closing state
+		/// or gone, unarchiving only while it is live, so a close or reopen handled late cannot undo a later one. Returns the ids of
+		/// the channels whose flag moved.
+		/// </summary>
 		Task<IEnumerable<string>> SetArchivedByCallIdAsync(int callId, bool archived, DateTime? archivedOn);
 
-		/// <summary>Archives/unarchives every channel anchored to one incident command (the command channel and its lane channels), returning the affected channel ids.</summary>
+		/// <summary>
+		/// Archives/unarchives every channel anchored to one incident command (the command channel and its lane channels), checking
+		/// the command in the same statement: archiving applies only while the command is not active, unarchiving only while it is.
+		/// Returns the ids of the channels whose flag moved.
+		/// </summary>
 		Task<IEnumerable<string>> SetArchivedByIncidentCommandIdAsync(string incidentCommandId, bool archived, DateTime? archivedOn);
 
 		/// <summary>Channels in the department carrying a per-channel retention override.</summary>
@@ -65,7 +74,8 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>
 		/// Rebinds a reused command-scoped channel (command/leads/dispatch) to a new incident command and
-		/// clears its archived state in one targeted update (see <see cref="UpdateChannelInfoAsync"/>).
+		/// clears its archived state in one targeted update (see <see cref="UpdateChannelInfoAsync"/>). Only while that command is
+		/// active (checked in the same statement): false, and nothing changed, for a command closed since it was read.
 		/// </summary>
 		Task<bool> RebindToIncidentCommandAsync(string chatChannelId, string incidentCommandId, DateTime modifiedOn, CancellationToken cancellationToken);
 

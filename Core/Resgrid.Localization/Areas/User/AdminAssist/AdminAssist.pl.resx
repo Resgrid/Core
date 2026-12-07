@@ -10844,4 +10844,10 @@
   <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
     <value>Kto może wprowadzać zliczenia ręczne na stronie Liczenie osób. Bez ustawienia administratorzy działu i grup, każdy tylko dla obszarów własnej stacji lub obiektu. Obszary, pojemności i klucze API pozostają w gestii administratorów działu.</value>
   </data>
+  <data name="Setting.EmailCallUnitDispatch" xml:space="preserve">
+    <value>Dysponuj jednostki do zgłoszeń z e-maili</value>
+  </data>
+  <data name="SettingHelp.EmailCallUnitDispatch" xml:space="preserve">
+    <value>Gdy zgłoszenie utworzone z e-maila dyspozytorskiego nie ma jednostek, dysponowane są również wszystkie lub wybrane jednostki, aby aplikacja Unit zaalarmowała. Jednostki poza służbą lub przy innym zgłoszeniu są pomijane; adres dyspozytorski grupy dodaje tylko jej jednostki.</value>
+  </data>
 </root>

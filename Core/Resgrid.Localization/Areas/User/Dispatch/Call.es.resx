@@ -1342,4 +1342,13 @@
   <data name="EscalateNoResources" xml:space="preserve">
     <value>El plan de respuesta no tiene recursos adicionales para la siguiente alarma.</value>
   </data>
+  <data name="CallCustomFieldsChanged" xml:space="preserve">
+    <value>Los campos personalizados del departamento cambiaron mientras este formulario estaba abierto. Revíselos a continuación y envíelo de nuevo.</value>
+  </data>
+  <data name="CallCustomFieldsNotSaved" xml:space="preserve">
+    <value>La llamada se guardó, pero sus campos personalizados no: los campos personalizados del departamento cambiaron mientras el formulario estaba abierto. Introdúzcalos de nuevo a continuación y guarde.</value>
+  </data>
+  <data name="LinkedCallUnavailable" xml:space="preserve">
+    <value>Una llamada vinculada ya no está disponible y se quitó de la lista. Revise las llamadas vinculadas y envíelo de nuevo.</value>
+  </data>
 </root>

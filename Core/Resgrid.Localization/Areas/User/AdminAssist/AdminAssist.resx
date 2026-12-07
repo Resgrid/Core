@@ -9609,4 +9609,10 @@
   <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
     <value>Who can enter head counts on the People Counts page. With no setting, department and group admins, each for their own station's or venue's areas only. Areas, capacities and API keys stay with department admins.</value>
   </data>
+  <data name="Setting.EmailCallUnitDispatch" xml:space="preserve">
+    <value>Dispatch units on email calls</value>
+  </data>
+  <data name="SettingHelp.EmailCallUnitDispatch" xml:space="preserve">
+    <value>When a call created from a dispatch email has no units, all units or the selected units are dispatched too, so the Unit app alerts. Units out of service or on another call are skipped; a group's dispatch address adds only that group's units.</value>
+  </data>
 </root>

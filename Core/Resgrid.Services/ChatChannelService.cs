@@ -1091,7 +1091,10 @@ namespace Resgrid.Services
 			if (!commandChanged && !channel.IsArchived)
 				return channel;
 
-			await _chatChannelRepository.RebindToIncidentCommandAsync(channel.ChatChannelId, incidentCommandId, DateTime.UtcNow, cancellationToken);
+			// Refused when the command is no longer active (closed, or a later command took the call's channels over): the row is left
+			// as stored, so nothing is announced and the channel is handed back as it was read.
+			if (!await _chatChannelRepository.RebindToIncidentCommandAsync(channel.ChatChannelId, incidentCommandId, DateTime.UtcNow, cancellationToken))
+				return channel;
 
 			channel.IncidentCommandId = incidentCommandId;
 			channel.IsArchived = false;

@@ -366,7 +366,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (tasks != null && tasks.Count > 0)
 			{
 				model.EnableStaffingReset = true;
-				model.TimeToResetStaffing = tasks[0].Time;
+				model.TimeToResetStaffing = ScheduledTask.NormalizeTime(tasks[0].Time);
 				model.ResetStaffingTo = tasks[0].Data;
 			}
 			else
@@ -382,7 +382,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (statusTask != null && statusTask.Count > 0)
 			{
 				model.EnableStatusReset = true;
-				model.TimeToResetStatus = statusTask[0].Time;
+				model.TimeToResetStatus = ScheduledTask.NormalizeTime(statusTask[0].Time);
 				model.ResetStatusTo = statusTask[0].Data;
 			}
 			else
@@ -670,7 +670,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					task.TaskType = (int)TaskTypes.DepartmentStaffingReset;
 					task.Data = model.ResetStaffingTo;
 					task.AddedOn = DateTime.UtcNow;
-					task.Time = model.TimeToResetStaffing;
+					task.Time = ScheduledTask.NormalizeTime(model.TimeToResetStaffing);
 					task.Monday = true;
 					task.Tuesday = true;
 					task.Wednesday = true;
@@ -699,7 +699,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					task.TaskType = (int)TaskTypes.DepartmentStatusReset;
 					task.Data = model.ResetStatusTo;
 					task.AddedOn = DateTime.UtcNow;
-					task.Time = model.TimeToResetStatus;
+					task.Time = ScheduledTask.NormalizeTime(model.TimeToResetStatus);
 					task.Monday = true;
 					task.Tuesday = true;
 					task.Wednesday = true;
@@ -1255,9 +1255,39 @@ namespace Resgrid.Web.Areas.User.Controllers
 					model.MinutesTillPrune = callPruning.EmailImportCallPruneInterval.Value;
 			}
 
+			var unitDispatch = await _departmentSettingsService.GetEmailCallUnitDispatchConfigAsync(DepartmentId, true) ?? new EmailCallUnitDispatchConfig();
+			model.EmailCallUnitDispatchMode = (int)unitDispatch.GetMode();
+			model.EmailCallUnitDispatchUnitIds = unitDispatch.UnitIds ?? new List<int>();
+			await FillEmailCallUnitDispatchUnitsAsync(model);
+
 			await FillCallNumberingAsync(model);
 
 			return View(model);
+		}
+
+		/// <summary>The department's units for the "Email calls page units" picker (setting 154).</summary>
+		private async Task FillEmailCallUnitDispatchUnitsAsync(CallSettingsView model)
+		{
+			model.Units = (await _unitsService.GetUnitsForDepartmentAsync(DepartmentId) ?? new List<Unit>())
+				.Where(x => x != null && !x.IsDeleted)
+				.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase)
+				.ToList();
+			model.EmailCallUnitDispatchUnitIds = model.EmailCallUnitDispatchUnitIds ?? new List<int>();
+		}
+
+		/// <summary>Saves setting 154: the mode, and for Selected only this department's units (a posted id is not trusted).</summary>
+		private async Task SaveEmailCallUnitDispatchAsync(CallSettingsView model, CancellationToken cancellationToken)
+		{
+			var departmentUnitIds = new HashSet<int>((model.Units ?? new List<Unit>()).Select(x => x.UnitId));
+			await _departmentSettingsService.SetEmailCallUnitDispatchConfigAsync(DepartmentId, new EmailCallUnitDispatchConfig
+			{
+				Mode = model.EmailCallUnitDispatchMode,
+				UnitIds = (model.EmailCallUnitDispatchUnitIds ?? new List<int>()).Where(departmentUnitIds.Contains).ToList()
+			}, cancellationToken);
+
+			var stored = await _departmentSettingsService.GetEmailCallUnitDispatchConfigAsync(DepartmentId, true) ?? new EmailCallUnitDispatchConfig();
+			model.EmailCallUnitDispatchMode = (int)stored.GetMode();
+			model.EmailCallUnitDispatchUnitIds = stored.UnitIds ?? new List<int>();
 		}
 
 		/// <summary>
@@ -1353,6 +1383,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			//if (String.IsNullOrWhiteSpace(model.EmailSettings.Hostname) && !String.IsNullOrWhiteSpace(_emailService.TestEmailSettings(model.EmailSettings)))
 			//	ModelState.AddModelError("", "Call Email Settings appear incorrect. Check your email settings and try again.");
 
+			await FillEmailCallUnitDispatchUnitsAsync(model);
+			var departmentUnitIds = new HashSet<int>(model.Units.Select(x => x.UnitId));
+			if (model.EmailCallUnitDispatchMode == (int)EmailCallUnitDispatchModes.SelectedUnits && !model.EmailCallUnitDispatchUnitIds.Any(departmentUnitIds.Contains))
+				ModelState.AddModelError(nameof(model.EmailCallUnitDispatchUnitIds), _departmentLocalizer["EmailCallUnitDispatchNoUnits"]);
+
 			if (ModelState.IsValid)
 			{
 				DepartmentCallEmail emailSettings = await _departmentsService.GetDepartmentEmailSettingsAsync(DepartmentId);
@@ -1393,6 +1428,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				if (pruningSettings.EmailImportCallPruneInterval.HasValue)
 					model.MinutesTillPrune = pruningSettings.EmailImportCallPruneInterval.Value;
+
+				await SaveEmailCallUnitDispatchAsync(model, cancellationToken);
 
 				await _departmentsService.InvalidateAllDepartmentsCache(DepartmentId);
 

@@ -2691,4 +2691,28 @@
   <data name="OrgType.lifeguard" xml:space="preserve">
     <value>Lifeguard and Aquatic Safety</value>
   </data>
+  <data name="EmailCallUnitDispatch" xml:space="preserve">
+    <value>Dispatch Units on Email Calls</value>
+  </data>
+  <data name="EmailCallUnitDispatchHelp" xml:space="preserve">
+    <value>When a call created from a dispatch email has no units (the email named none and no run card picked any), units are dispatched too, so the Unit app alerts. Units that are out of service or on another call are skipped, and each unit gets the department's unit dispatch status. A group's dispatch address only adds that group's units. Calls held as pending for a dispatcher are not changed.</value>
+  </data>
+  <data name="EmailCallUnitDispatchOff" xml:space="preserve">
+    <value>Off (only the units the email names)</value>
+  </data>
+  <data name="EmailCallUnitDispatchAll" xml:space="preserve">
+    <value>All units</value>
+  </data>
+  <data name="EmailCallUnitDispatchSelected" xml:space="preserve">
+    <value>Selected units</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnits" xml:space="preserve">
+    <value>Units to Dispatch</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnitsHelp" xml:space="preserve">
+    <value>Only these units are added, for example the apparatus that carry a device with the Unit app.</value>
+  </data>
+  <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
+    <value>Choose at least one unit, or pick another option for Dispatch Units on Email Calls.</value>
+  </data>
 </root>

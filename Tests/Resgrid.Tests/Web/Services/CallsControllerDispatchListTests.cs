@@ -19,6 +19,7 @@ using Resgrid.Services;
 using Resgrid.Tests.Mocks;
 using Resgrid.Web.Services.Controllers.v4;
 using Resgrid.Web.Services.Models.v4.Calls;
+using Resgrid.Web.Services.Models.v4.UserDefinedFields;
 using Resgrid.Web.ServicesCore.Helpers;
 
 namespace Resgrid.Tests.Web.Services
@@ -43,6 +44,7 @@ namespace Resgrid.Tests.Web.Services
 		private Mock<IContactsService> _contacts;
 		private Mock<ICallDispatchStatusService> _dispatchStatuses;
 		private Mock<ICallResourceReleaseService> _releases;
+		private Mock<IUserDefinedFieldsService> _customFields;
 		private InMemoryCallBroadcastOutboxRepository _outbox;
 		private List<Call> _saved;
 		private int _broadcasts;
@@ -94,6 +96,7 @@ namespace Resgrid.Tests.Web.Services
 			_contacts = new Mock<IContactsService>();
 			_dispatchStatuses = new Mock<ICallDispatchStatusService>();
 			_releases = new Mock<ICallResourceReleaseService>();
+			_customFields = new Mock<IUserDefinedFieldsService>();
 			_outbox = new InMemoryCallBroadcastOutboxRepository();
 			_activity = new Activity(nameof(CallsControllerDispatchListTests)).Start();
 		}
@@ -157,7 +160,7 @@ namespace Resgrid.Tests.Web.Services
 			return new CallsController(_callsService.Object, departments.Object, profiles.Object, Mock.Of<IGeoLocationProvider>(), authorization.Object,
 				_queue.Object, Mock.Of<IUsersService>(), units.Object, Mock.Of<IActionLogsService>(), groups.Object, roles.Object, Mock.Of<IProtocolsService>(),
 				Mock.Of<IEventAggregator>(), Mock.Of<ICustomStateService>(), _settings.Object, Mock.Of<IShiftsService>(), Mock.Of<IMappingService>(),
-				Mock.Of<IUserDefinedFieldsService>(), Mock.Of<ICommunicationService>(), Mock.Of<IWeatherAlertService>(), _dispatchStatuses.Object,
+				_customFields.Object, Mock.Of<ICommunicationService>(), Mock.Of<IWeatherAlertService>(), _dispatchStatuses.Object,
 				Mock.Of<IDispatchRecommendationService>(), Mock.Of<IFeatureToggleService>(), Mock.Of<IDepartmentDataProtectionService>(),
 				Mock.Of<IProtectedReadService>(), protectedWrite.Object, _contacts.Object, Mock.Of<IDispatchScopeService>(),
 				Mock.Of<ICallLocationHistoryService>(), Mock.Of<IPendingCallsService>(), Mock.Of<ICallClosureService>(),
@@ -201,6 +204,44 @@ namespace Resgrid.Tests.Web.Services
 			// The broadcast is still queued, as for "|": with no dispatches on the call it pages no one.
 			result.Result.Should().BeOfType<CreatedAtActionResult>();
 			DispatchCount(_saved.Should().ContainSingle().Subject).Should().Be(0);
+		}
+
+		[Test]
+		public async Task EditCall_refuses_a_null_custom_field_entry_instead_of_clearing_the_stored_values()
+		{
+			StoreActiveCall();
+
+			var result = await Controller().EditCall(new EditCallInput
+			{
+				Id = CallId.ToString(), Priority = 1, Name = "Fuel spill", Nature = "Logged for the record", DispatchList = "",
+				UdfValues = new List<UdfFieldValueInput> { null }
+			}, CancellationToken.None);
+
+			result.Result.Should().BeOfType<BadRequestObjectResult>();
+			_customFields.Verify(x => x.SaveFieldValuesForEntityAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<List<UdfFieldValue>>(),
+				It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task EditCall_names_the_call_when_its_custom_field_values_are_refused_at_save()
+		{
+			StoreActiveCall();
+			// The definition changed between the check and the save: the save refuses them and writes none.
+			_customFields.Setup(x => x.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, CallId.ToString(), It.IsAny<List<UdfFieldValue>>(),
+					It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new Dictionary<string, List<string>> { ["field-1"] = new List<string> { "Field is not visible to the current caller." } });
+
+			var result = await Controller().EditCall(new EditCallInput
+			{
+				Id = CallId.ToString(), Priority = 1, Name = "Fuel spill", Nature = "Logged for the record", DispatchList = "",
+				UdfValues = new List<UdfFieldValueInput> { new UdfFieldValueInput { UdfFieldId = "field-1", Value = "P-1234" } }
+			}, CancellationToken.None);
+
+			var problem = result.Result.Should().BeOfType<ObjectResult>().Subject;
+			problem.StatusCode.Should().Be(StatusCodes.Status409Conflict);
+			var details = problem.Value.Should().BeOfType<ProblemDetails>().Subject;
+			details.Type.Should().Be("custom_fields_refused");
+			details.Extensions["callId"].Should().Be(CallId);
 		}
 
 		[Test]
@@ -741,6 +782,48 @@ namespace Resgrid.Tests.Web.Services
 
 			result.IndoorMapZoneId.Should().Be("zone-14");
 			result.IndoorMapFloorId.Should().Be("floor-1");
+		}
+
+		private void StoreActiveCall() =>
+			_stored = new Call
+			{
+				CallId = CallId,
+				DepartmentId = DepartmentId,
+				State = (int)CallStates.Active,
+				Name = "Fuel spill",
+				NatureOfCall = "Logged for the record",
+				HasBeenDispatched = true,
+				Dispatches = new List<CallDispatch>(),
+				GroupDispatches = new List<CallDispatchGroup>(),
+				RoleDispatches = new List<CallDispatchRole>(),
+				UnitDispatches = new List<CallDispatchUnit>()
+			};
+
+		[Test]
+		public async Task EditCall_with_an_empty_custom_field_list_clears_the_values_the_caller_can_see()
+		{
+			StoreActiveCall();
+
+			var result = await Controller().EditCall(new EditCallInput { Id = CallId.ToString(), Priority = 1, Name = "Fuel spill", Nature = "Logged for the record",
+				DispatchList = "", UdfValues = new List<UdfFieldValueInput>() }, CancellationToken.None);
+
+			result.Result.Should().BeOfType<OkObjectResult>();
+			_customFields.Verify(x => x.SaveFieldValuesForEntityAsync(DepartmentId, (int)UdfEntityType.Call, CallId.ToString(),
+				It.Is<List<UdfFieldValue>>(v => v.Count == 0), UserId, It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once,
+				"the list replaces what the caller can see, so an empty one clears it");
+		}
+
+		[Test]
+		public async Task EditCall_without_a_custom_field_list_keeps_the_stored_values()
+		{
+			StoreActiveCall();
+
+			var result = await Controller().EditCall(new EditCallInput { Id = CallId.ToString(), Priority = 1, Name = "Fuel spill", Nature = "Logged for the record",
+				DispatchList = "" }, CancellationToken.None);
+
+			result.Result.Should().BeOfType<OkObjectResult>();
+			_customFields.Verify(x => x.SaveFieldValuesForEntityAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<List<UdfFieldValue>>(),
+				It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 	}
 }

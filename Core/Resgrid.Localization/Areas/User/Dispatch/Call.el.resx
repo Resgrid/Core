@@ -1196,4 +1196,13 @@
   <data name="EscalateNoResources" xml:space="preserve">
     <value>Το σχέδιο απόκρισης δεν έχει επιπλέον πόρους για τον επόμενο συναγερμό.</value>
   </data>
+  <data name="CallCustomFieldsChanged" xml:space="preserve">
+    <value>Τα προσαρμοσμένα πεδία του τμήματος άλλαξαν όσο αυτή η φόρμα ήταν ανοιχτή. Ελέγξτε τα παρακάτω και υποβάλετε ξανά.</value>
+  </data>
+  <data name="CallCustomFieldsNotSaved" xml:space="preserve">
+    <value>Η κλήση αποθηκεύτηκε, αλλά όχι τα προσαρμοσμένα πεδία της: τα προσαρμοσμένα πεδία του τμήματος άλλαξαν όσο η φόρμα ήταν ανοιχτή. Εισαγάγετέ τα ξανά παρακάτω και αποθηκεύστε.</value>
+  </data>
+  <data name="LinkedCallUnavailable" xml:space="preserve">
+    <value>Μια συνδεδεμένη κλήση δεν είναι πλέον διαθέσιμη και αφαιρέθηκε από τη λίστα. Ελέγξτε τις συνδεδεμένες κλήσεις και υποβάλετε ξανά.</value>
+  </data>
 </root>

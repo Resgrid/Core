@@ -34,7 +34,8 @@ namespace Resgrid.Tests.Services
 				Mock.Of<IPushLogsService>(),
 				Mock.Of<IUserProfileService>(),
 				_novuProvider.Object,
-				Mock.Of<IUnitsService>());
+				Mock.Of<IUnitsService>(),
+				Mock.Of<ICacheProvider>());
 		}
 
 		[Test]

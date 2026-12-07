@@ -1,5 +1,4 @@
-﻿UPDATE wrk 
+﻿UPDATE public.work
 SET visibleon = @VisibleOn,
     status = @Faulted
-FROM public.work wrk
 WHERE id = @Id

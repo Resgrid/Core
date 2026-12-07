@@ -2698,4 +2698,28 @@
   <data name="OrgType.lifeguard" xml:space="preserve">
     <value>المنقذون والسلامة المائية</value>
   </data>
+  <data name="EmailCallUnitDispatch" xml:space="preserve">
+    <value>إرسال الوحدات في البلاغات الواردة بالبريد</value>
+  </data>
+  <data name="EmailCallUnitDispatchHelp" xml:space="preserve">
+    <value>عندما لا يحتوي بلاغ أُنشئ من بريد إرسال على أي وحدة (لم يذكر البريد أي وحدة ولم تختر أي بطاقة استجابة وحدات)، تُرسل وحدات أيضًا حتى ينبّه تطبيق Unit. تُتخطى الوحدات الخارجة عن الخدمة أو المشغولة ببلاغ آخر، وتحصل كل وحدة على حالة الإرسال الخاصة بالإدارة. عنوان الإرسال الخاص بمجموعة يضيف وحدات تلك المجموعة فقط. لا تتغير البلاغات المعلّقة بانتظار مُرسِل.</value>
+  </data>
+  <data name="EmailCallUnitDispatchOff" xml:space="preserve">
+    <value>إيقاف (الوحدات التي يذكرها البريد فقط)</value>
+  </data>
+  <data name="EmailCallUnitDispatchAll" xml:space="preserve">
+    <value>كل الوحدات</value>
+  </data>
+  <data name="EmailCallUnitDispatchSelected" xml:space="preserve">
+    <value>وحدات محددة</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnits" xml:space="preserve">
+    <value>الوحدات المراد إرسالها</value>
+  </data>
+  <data name="EmailCallUnitDispatchUnitsHelp" xml:space="preserve">
+    <value>تُضاف هذه الوحدات فقط، مثل الآليات التي تحمل جهازًا عليه تطبيق Unit.</value>
+  </data>
+  <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
+    <value>اختر وحدة واحدة على الأقل، أو خيارًا آخر لـ «إرسال الوحدات في البلاغات الواردة بالبريد».</value>
+  </data>
 </root>

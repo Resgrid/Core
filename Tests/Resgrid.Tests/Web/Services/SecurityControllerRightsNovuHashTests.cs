@@ -62,6 +62,7 @@ namespace Resgrid.Tests.Web.Services
 			var novu = new Mock<INovuProvider>();
 			novu.Setup(x => x.GetUserSubscriberHash(UserId, DepartmentCode)).Returns("user-hash");
 			novu.Setup(x => x.GetICUserSubscriberHash(UserId, DepartmentCode)).Returns("ic-hash");
+			novu.Setup(x => x.GetDispatchUserSubscriberHash(UserId, DepartmentCode)).Returns("dispatch-hash");
 
 			var controller = new SecurityController(departments.Object, Mock.Of<IDepartmentGroupsService>(), Mock.Of<IPermissionsService>(),
 				roles.Object, profiles.Object, novu.Object, Mock.Of<IDepartmentTasksService>())
@@ -73,7 +74,9 @@ namespace Resgrid.Tests.Web.Services
 
 			result.Value.Data.NovuSubscriberHash.Should().Be("user-hash");
 			result.Value.Data.NovuICSubscriberHash.Should().Be("ic-hash");
+			result.Value.Data.NovuDispatchSubscriberHash.Should().Be("dispatch-hash");
 			novu.Verify(x => x.GetUserSubscriberHash(It.Is<string>(id => id != UserId), It.IsAny<string>()), Times.Never);
+			novu.Verify(x => x.GetDispatchUserSubscriberHash(It.Is<string>(id => id != UserId), It.IsAny<string>()), Times.Never);
 			novu.Verify(x => x.GetUnitSubscriberHash(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
 		}
 	}

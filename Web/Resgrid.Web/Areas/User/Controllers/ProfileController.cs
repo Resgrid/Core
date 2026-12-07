@@ -338,7 +338,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				else
 				{
 					task.ScheduleType = (int)ScheduleTypes.Weekly;
-					task.Time = model.Time;
+					task.Time = ScheduledTask.NormalizeTime(model.Time);
 				}
 
 				task.Sunday = model.Sunday;
@@ -389,7 +389,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			else
 			{
-				model.Time = schedule.Time;
+				model.Time = ScheduledTask.NormalizeTime(schedule.Time);
 			}
 
 			model.ScheduleId = scheduleId;
@@ -471,7 +471,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				else
 				{
 					task.ScheduleType = (int)ScheduleTypes.Weekly;
-					task.Time = model.Time;
+					task.Time = ScheduledTask.NormalizeTime(model.Time);
 				}
 
 				task.Sunday = model.Sunday;
@@ -649,7 +649,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				else
 				{
 					task.ScheduleType = (int)ScheduleTypes.Weekly;
-					task.Time = model.Time;
+					task.Time = ScheduledTask.NormalizeTime(model.Time);
 				}
 
 				task.Sunday = model.Sunday;
@@ -779,7 +779,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			else
 			{
-				model.Time = schedule.Time;
+				model.Time = ScheduledTask.NormalizeTime(schedule.Time);
 			}
 
 			model.ScheduleId = scheduleId;
@@ -860,7 +860,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				else
 				{
 					task.ScheduleType = (int)ScheduleTypes.Weekly;
-					task.Time = model.Time;
+					task.Time = ScheduledTask.NormalizeTime(model.Time);
 				}
 
 				task.Sunday = model.Sunday;

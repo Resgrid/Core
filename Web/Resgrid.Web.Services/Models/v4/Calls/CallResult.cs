@@ -310,6 +310,9 @@ namespace Resgrid.Web.Services.Models.v4.Calls
 		[JsonConverter(typeof(UtcDateTimeConverter))]
 		public DateTime? ClosedOnUtc { get; set; }
 
+		/// <summary>Id of the user who closed the call; null when the call has not been closed.</summary>
+		public string ClosedByUserId { get; set; }
+
 		/// <summary>
 		/// Geolocation (Latitude)
 		/// </summary>

@@ -1284,4 +1284,13 @@
   <data name="EscalateNoResources" xml:space="preserve">
     <value>Der Alarmierungsplan sieht für die nächste Alarmstufe keine weiteren Kräfte vor.</value>
   </data>
+  <data name="CallCustomFieldsChanged" xml:space="preserve">
+    <value>Die benutzerdefinierten Felder der Organisation wurden geändert, während dieses Formular geöffnet war. Prüfen Sie sie unten und senden Sie das Formular erneut ab.</value>
+  </data>
+  <data name="CallCustomFieldsNotSaved" xml:space="preserve">
+    <value>Der Einsatz wurde gespeichert, seine benutzerdefinierten Felder jedoch nicht: Die benutzerdefinierten Felder der Organisation wurden geändert, während das Formular geöffnet war. Geben Sie sie unten erneut ein und speichern Sie.</value>
+  </data>
+  <data name="LinkedCallUnavailable" xml:space="preserve">
+    <value>Ein verknüpfter Einsatz ist nicht mehr verfügbar und wurde aus der Liste entfernt. Prüfen Sie die verknüpften Einsätze und senden Sie das Formular erneut ab.</value>
+  </data>
 </root>

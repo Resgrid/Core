@@ -29,6 +29,7 @@ namespace Resgrid.Services
 		private static string DestinationSuggestionsCacheKey = "DSetDestinationSuggestions_{0}";
 		private static string EmailCallUpdatesCacheKey = "DSetEmailCallUpdates_{0}";
 		private static string EmailLabeledFieldsCacheKey = "DSetEmailLabeledFields_{0}";
+		private static string EmailCallUnitDispatchCacheKey = "DSetEmailCallUnitDispatch_{0}";
 		private static string TrainingRecordSettingsCacheKey = "DSetTrainingRecords_{0}";
 		private static string RequirePasswordResetViaEmailCacheKey = "DSetRequirePasswordResetViaEmail_{0}";
 		private static string ForceChatbotSecurityPinCacheKey = "DSetForceChatbotSecurityPin_{0}";
@@ -1974,6 +1975,44 @@ namespace Resgrid.Services
 			return await SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(stored), DepartmentSettingTypes.EmailLabeledFields, cancellationToken);
 		}
 
+		public async Task<EmailCallUnitDispatchConfig> GetEmailCallUnitDispatchConfigAsync(int departmentId, bool bypassCache = false)
+		{
+			async Task<string> getSetting()
+			{
+				var setting = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.EmailCallUnitDispatch);
+				return setting?.Setting ?? string.Empty;
+			}
+
+			var value = Config.SystemBehaviorConfig.CacheEnabled && !bypassCache
+				? await _cacheProvider.RetrieveAsync<string>(string.Format(EmailCallUnitDispatchCacheKey, departmentId), getSetting, LongCacheLength)
+				: await getSetting();
+
+			if (!String.IsNullOrWhiteSpace(value))
+			{
+				try
+				{
+					var config = ObjectSerialization.Deserialize<EmailCallUnitDispatchConfig>(value);
+					if (config != null)
+						return config.Normalized();
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Unreadable email call unit dispatch setting for department {departmentId}");
+				}
+			}
+
+			return new EmailCallUnitDispatchConfig();
+		}
+
+		public async Task<DepartmentSetting> SetEmailCallUnitDispatchConfigAsync(int departmentId, EmailCallUnitDispatchConfig config,
+			CancellationToken cancellationToken = default(CancellationToken))
+		{
+			var stored = (config ?? new EmailCallUnitDispatchConfig()).Normalized();
+
+			// SaveOrUpdateSettingAsync invalidates the cached value (the EmailCallUnitDispatch case in its cache switch).
+			return await SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(stored), DepartmentSettingTypes.EmailCallUnitDispatch, cancellationToken);
+		}
+
 		public async Task<TrainingRecordSettings> GetTrainingRecordSettingsAsync(int departmentId, bool bypassCache = false)
 		{
 			async Task<string> getSetting()
@@ -2219,6 +2258,9 @@ namespace Resgrid.Services
 					break;
 				case DepartmentSettingTypes.EmailLabeledFields:
 					cacheKey = string.Format(EmailLabeledFieldsCacheKey, departmentId);
+					break;
+				case DepartmentSettingTypes.EmailCallUnitDispatch:
+					cacheKey = string.Format(EmailCallUnitDispatchCacheKey, departmentId);
 					break;
 				case DepartmentSettingTypes.TrainingRecordSettings:
 					cacheKey = string.Format(TrainingRecordSettingsCacheKey, departmentId);

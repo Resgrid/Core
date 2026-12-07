@@ -75,6 +75,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			// enforces HMAC. Unit inboxes are fetched per unit (Inbox/GetUnitSubscriberHash).
 			result.Data.NovuSubscriberHash = _novuProvider.GetUserSubscriberHash(UserId, department.Code);
 			result.Data.NovuICSubscriberHash = _novuProvider.GetICUserSubscriberHash(UserId, department.Code);
+			result.Data.NovuDispatchSubscriberHash = _novuProvider.GetDispatchUserSubscriberHash(UserId, department.Code);
 
 			var profile = await _userProfileService.GetProfileByUserIdAsync(UserId);
 			result.Data.EmailAddress = profile.MembershipEmail;

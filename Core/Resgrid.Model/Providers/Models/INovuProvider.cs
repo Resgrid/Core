@@ -173,8 +173,8 @@ public interface INovuProvider
 		bool enableCustomSounds, int count, string color);
 
 	/// <summary>
-	/// Deletes a message from the user's own inbox: the subscriber the Responder and Dispatch apps share,
-	/// then the IC app's. A message in anyone else's inbox is reported as not found and left alone.
+	/// Deletes a message from the user's own inbox: the Responder app's user subscriber, then the IC app's, then
+	/// the Dispatch app's. A message in anyone else's inbox is reported as not found and left alone.
 	/// </summary>
 	/// <param name="userId">The user whose inbox the message must be in.</param>
 	/// <param name="code">The user's department code.</param>
@@ -192,10 +192,15 @@ public interface INovuProvider
 
 	/// <summary>
 	/// The HMAC a client passes as <c>subscriberHash</c> when it opens an inbox session as the user's
-	/// subscriber (Responder and Dispatch apps). Once HMAC is enabled on the Novu environment a session without
+	/// subscriber (Responder app). Once HMAC is enabled on the Novu environment a session without
 	/// it is refused, so only hand it to that user. Null when Novu is not configured.
 	/// </summary>
 	string GetUserSubscriberHash(string userId, string code);
+
+	/// <summary>
+	/// As <see cref="GetUserSubscriberHash"/>, for the user's Dispatch app subscriber ({code}_Dispatch_User_{userId}).
+	/// </summary>
+	string GetDispatchUserSubscriberHash(string userId, string code);
 
 	/// <summary>
 	/// As <see cref="GetUserSubscriberHash"/>, for the user's IC app subscriber.
@@ -239,29 +244,29 @@ public interface INovuProvider
 	/// <summary>Chat push to a unit-device subscriber ({depCode}_Unit_{unitId}), e.g. the Unit app on the rig.</summary>
 	Task<bool> SendUnitChatMessage(string title, string body, int unitId, string depCode, string eventCode, string type, int count);
 
-	// Dispatcher desk (M0324): the Dispatch app's own subscriber, {code}_Dispatch_User_{userId}. Only the Dispatch app
-	// registers on it (with the same integrations its tokens use on the shared user subscriber), so desk pushes never reach
-	// the Responder app. Everything else the Dispatch app receives still comes through {code}_User_{userId}.
+	// The Dispatch app's own subscriber, {code}_Dispatch_User_{userId}: the Dispatch app registers its devices and reads
+	// its inbox here, never on {code}_User_{userId} (the Responder app's), with its own Novu integrations
+	// (ChatConfig.NovuDispatch*ProviderId). Desk pushes (M0324) go here, so they never reach the Responder app.
 
-	/// <summary>Creates the user's Dispatch desk subscriber ({code}_Dispatch_User_{userId}); an existing one counts as created.</summary>
+	/// <summary>Creates the user's Dispatch app subscriber ({code}_Dispatch_User_{userId}); an existing one counts as created.</summary>
 	Task<bool> CreateDispatchUserSubscriber(string userId, string code, int departmentId, string email, string firstName, string lastName);
 
-	/// <summary>Sets the FCM token of the Dispatch desk subscriber (the Dispatch app on Android), on the Responder FCM integration.</summary>
+	/// <summary>Sets the FCM token of the Dispatch app subscriber (the Dispatch app on Android), on the Dispatch FCM integration.</summary>
 	Task<bool> UpdateDispatchUserSubscriberFcm(string userId, string code, string token);
 
-	/// <summary>Sets the APNs token of the Dispatch desk subscriber (the Dispatch app on iOS), on the Responder APNs integration.</summary>
+	/// <summary>Sets the APNs token of the Dispatch app subscriber (the Dispatch app on iOS), on the Dispatch APNs integration.</summary>
 	Task<bool> UpdateDispatchUserSubscriberApns(string userId, string code, string token);
 
-	/// <summary>Adds a browser or desktop token to the Dispatch desk subscriber's web channel.</summary>
+	/// <summary>Adds a browser or desktop token to the Dispatch app subscriber's web channel.</summary>
 	Task<bool> AddDispatchUserSubscriberWebPushToken(string userId, string code, string token);
 
-	/// <summary>Removes a browser or desktop token from the Dispatch desk subscriber's web channel.</summary>
+	/// <summary>Removes a browser or desktop token from the Dispatch app subscriber's web channel.</summary>
 	Task<bool> RemoveDispatchUserSubscriberWebPushToken(string userId, string code, string token);
 
-	/// <summary>Removes an iOS or Android token from the Dispatch desk subscriber's native channels (only this token).</summary>
+	/// <summary>Removes an iOS or Android token from the Dispatch app subscriber's native channels (only this token).</summary>
 	Task<bool> RemoveDispatchUserSubscriberNativeToken(string userId, string code, string token);
 
-	/// <summary>Deletes the user's Dispatch desk subscriber and every device token on it (member removed, department deleted).</summary>
+	/// <summary>Deletes the user's Dispatch app subscriber and every device token on it (member removed, department deleted).</summary>
 	Task<bool> DeleteDispatchUserSubscriber(string userId, string code);
 
 	/// <summary>
@@ -271,4 +276,19 @@ public interface INovuProvider
 	/// <param name="eventCode">What the app opens: DQ:{itemId} or DB:{breakId}.</param>
 	/// <param name="type">The desk sound type as its integer string (PushSoundTypes 28-32).</param>
 	Task<bool> SendDispatchUserDeskPush(string title, string body, string userId, string depCode, string eventCode, string type);
+
+	/// <summary>As <see cref="SendUserMessage"/>, to the user's Dispatch app subscriber ({depCode}_Dispatch_User_{userId}).</summary>
+	Task<bool> SendDispatchUserMessage(string title, string body, string userId, string depCode, string eventCode, string type);
+
+	/// <summary>As <see cref="SendUserNotification"/>, to the user's Dispatch app subscriber ({depCode}_Dispatch_User_{userId}).</summary>
+	Task<bool> SendDispatchUserNotification(string title, string body, string userId, string depCode, string eventCode, string type);
+
+	/// <summary>As <see cref="SendUserChatMessage"/>, to the user's Dispatch app subscriber ({depCode}_Dispatch_User_{userId}).</summary>
+	Task<bool> SendDispatchUserChatMessage(string title, string body, string userId, string depCode, string eventCode, string type, int count);
+
+	/// <summary>
+	/// Whether the user's Dispatch app subscriber exists in Novu, without creating it (a trigger would). Null when Novu could
+	/// not be read.
+	/// </summary>
+	Task<bool?> DispatchUserSubscriberExists(string userId, string code);
 }

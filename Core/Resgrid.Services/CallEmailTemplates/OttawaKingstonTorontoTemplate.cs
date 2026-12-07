@@ -87,6 +87,14 @@ namespace Resgrid.Services.CallEmailTemplates
 				Call c = new Call();
 				c.Name = email.Subject;
 				c.NatureOfCall = $"ERROR PROCESSING DISPATCH EMAIL, Unprocessed email body: {email.TextBody}";
+				c.Notes = email.TextBody;
+				c.LoggedOn = DateTime.UtcNow;
+				c.Priority = priority;
+				c.ReportingUserId = managingUser;
+				// Never set before, so a page this format couldn't read threw here with any user to dispatch and was lost.
+				c.Dispatches = new Collection<CallDispatch>();
+				c.CallSource = (int)CallSources.EmailImport;
+				c.SourceIdentifier = email.MessageId;
 
 				if (users != null && users.Any())
 				{

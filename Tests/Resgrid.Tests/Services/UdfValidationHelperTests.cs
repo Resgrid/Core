@@ -37,6 +37,57 @@ namespace Resgrid.Tests.Services
 				};
 		}
 
+		// ── Describing a refused save ────────────────────────────────────────────
+
+		[TestFixture]
+		public class when_describing_field_errors
+		{
+			private static readonly List<UdfField> Fields = new List<UdfField>
+			{
+				new UdfField { UdfFieldId = "referral", Name = "referral", Label = "Referral Source", FieldDataType = (int)UdfFieldDataType.Dropdown, IsRequired = true, IsEnabled = true },
+				new UdfField { UdfFieldId = "count", Name = "count", Label = "Count", FieldDataType = (int)UdfFieldDataType.Number, IsEnabled = true },
+				new UdfField { UdfFieldId = "mrn", Name = "clientMrn", Label = "", FieldDataType = (int)UdfFieldDataType.Text, IsRequired = true, IsEnabled = true }
+			};
+
+			[Test]
+			public void should_name_the_required_fields_left_blank_after_the_prefix()
+			{
+				var values = new List<UdfFieldValue>
+				{
+					new UdfFieldValue { UdfFieldId = "referral", Value = "" },
+					new UdfFieldValue { UdfFieldId = "count", Value = "3" }
+				};
+				var errors = UdfValidationHelper.ValidateAllFieldValues(Fields, values);
+
+				UdfValidationHelper.DescribeFieldErrors(Fields, values, errors, "Required call fields are missing: ")
+					.Should().Be("Required call fields are missing: Referral Source, clientMrn");
+			}
+
+			[Test]
+			public void should_list_every_problem_when_one_is_not_a_blank_required_field()
+			{
+				var values = new List<UdfFieldValue>
+				{
+					new UdfFieldValue { UdfFieldId = "count", Value = "lots" },
+					new UdfFieldValue { UdfFieldId = "mrn", Value = "A-1" }
+				};
+				var errors = UdfValidationHelper.ValidateAllFieldValues(Fields, values);
+
+				var message = UdfValidationHelper.DescribeFieldErrors(Fields, values, errors, "Required call fields are missing: ");
+
+				message.Should().NotStartWith("Required call fields are missing");
+				message.Should().Contain("Referral Source");
+				message.Should().Contain("Count");
+			}
+
+			[Test]
+			public void should_be_empty_without_errors()
+			{
+				UdfValidationHelper.DescribeFieldErrors(Fields, new List<UdfFieldValue>(), new Dictionary<string, List<string>>(), "Missing: ")
+					.Should().BeEmpty();
+			}
+		}
+
 		// ── Required ─────────────────────────────────────────────────────────────
 
 		[TestFixture]

@@ -3,14 +3,28 @@
 
 ARG BUILD_VERSION=3.5.0
 
+## docker-compose-wait is a static binary published per architecture. Each wait-<arch> stage
+## pins that asset's checksum and "FROM wait-${TARGETARCH}" selects the one for the image being
+## built (amd64 or arm64); BuildKit only fetches the stage that is actually used.
+FROM scratch AS wait-amd64
+ADD --checksum=sha256:2241be671073520e028b2f12df1e9ef0419014cffb5670b7a80b2080804be17d https://github.com/ufoscout/docker-compose-wait/releases/download/2.12.1/wait /wait
+FROM scratch AS wait-arm64
+ADD --checksum=sha256:507ad24ae0b653202c742fae4e6efd361e80d28aab374ad0cb801c454af7edf9 https://github.com/ufoscout/docker-compose-wait/releases/download/2.12.1/wait_aarch64 /wait
+FROM wait-${TARGETARCH} AS wait
+
 #FROM mcr.microsoft.com/dotnet/runtime:9.0.3-noble-amd64 AS base
-FROM dhi.io/aspnetcore:9.0.16-debian13@sha256:961647e80202ce33fc06472dda4e7ae2d2bc56d819aee6742602f70047b13dc7 AS base
+## Pinned to the multi-arch index digest (linux/amd64 + linux/arm64) of the tag.
+FROM dhi.io/aspnetcore:9.0.16-debian13@sha256:0a6e8b0922f074cfadd25a53975e9e34f2a499487e3eb06e9343ae035d4ea77f AS base
 ARG BUILD_VERSION
 WORKDIR /app
 EXPOSE 80
 
 #FROM mcr.microsoft.com/dotnet/sdk:9.0.202-noble-amd64 AS build
-FROM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a3acd51de0af79878e26292b3053aab513c6ca4476ddb2f9f11adb9c04aa7c89 AS build
+## The SDK stages run on the build host's platform (BUILDPLATFORM) even for an arm64 image, so
+## restore and publish never run under QEMU. The publish output is portable IL (no RID, no
+## apphost) that runs on either architecture; only the native wkhtmltopdf below is installed
+## for the target platform.
+FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS build
 ARG BUILD_VERSION
 WORKDIR /src
 ## Root MSBuild files must be present for the restore layer, otherwise the
@@ -51,10 +65,17 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get update \
     && test -f /usr/share/zoneinfo/America/New_York \
     && test -f /usr/share/zoneinfo/Asia/Kolkata \
     && rm -rf /var/lib/apt/lists/*
-RUN dotnet publish "Resgrid.Web.Services.csproj" -c Release -o /app/publish -p:Version=${BUILD_VERSION}
-ADD --checksum=sha256:2241be671073520e028b2f12df1e9ef0419014cffb5670b7a80b2080804be17d https://github.com/ufoscout/docker-compose-wait/releases/download/2.12.1/wait /app/publish/wait
+## UseAppHost=false: the native launcher would be built for the build host's architecture, and the
+## image starts the app with "dotnet Resgrid.Web.Services.dll" anyway.
+RUN dotnet publish "Resgrid.Web.Services.csproj" -c Release -o /app/publish -p:Version=${BUILD_VERSION} -p:UseAppHost=false
+COPY --from=wait /wait /app/publish/wait
 RUN chmod +x /app/publish/wait
 
+## wkhtmltopdf is a native binary, so it is installed (and its libraries captured) in a stage that
+## runs on the TARGET platform (under QEMU when cross-building), from the same SDK image as the build.
+## TARGETARCH (amd64/arm64) matches the Debian architecture in the release .deb names.
+FROM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS wkhtmltopdf
+ARG TARGETARCH
 ## Install wkhtmltopdf and capture its runtime libraries. IPdfProvider (NRecoProvider) shells out to
 ## /usr/local/bin/wkhtmltopdf for the API's PDF endpoints (invoices, bids, time reports, records
 ## export templates, bulk packets).
@@ -77,9 +98,9 @@ RUN apt-get update \
         libxext6 \
         libxrender1 \
         zlib1g \
-    && wget -q https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.bookworm_amd64.deb \
-    && (dpkg -i wkhtmltox_0.12.6.1-3.bookworm_amd64.deb || apt-get install -fy) \
-    && rm -f wkhtmltox_0.12.6.1-3.bookworm_amd64.deb \
+    && wget -q https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.bookworm_${TARGETARCH}.deb \
+    && (dpkg -i wkhtmltox_0.12.6.1-3.bookworm_${TARGETARCH}.deb || apt-get install -fy) \
+    && rm -f wkhtmltox_0.12.6.1-3.bookworm_${TARGETARCH}.deb \
     && ! ldd /usr/local/bin/wkhtmltopdf | grep -q 'not found' \
     && mkdir -p /tmp/wkdeps \
     && ldd /usr/local/bin/wkhtmltopdf | awk '/=>/ {print $3}' \
@@ -94,11 +115,11 @@ WORKDIR /app
 ## so TimeZoneInfo (and TZConvert) can't resolve any zone -> TimeZoneNotFoundException.
 COPY --from=publish /usr/share/zoneinfo /usr/share/zoneinfo
 ENV TZ=Etc/UTC
-## Copy wkhtmltopdf binary + runtime libraries + fonts from publish stage
-COPY --from=publish /usr/local/bin/wkhtmltopdf /usr/local/bin/wkhtmltopdf
-COPY --from=publish /tmp/wkdeps/ /usr/local/lib/wkhtmltopdf/
-COPY --from=publish /etc/fonts/ /etc/fonts/
-COPY --from=publish /usr/share/fonts/ /usr/share/fonts/
+## Copy wkhtmltopdf binary + runtime libraries + fonts from the wkhtmltopdf stage
+COPY --from=wkhtmltopdf /usr/local/bin/wkhtmltopdf /usr/local/bin/wkhtmltopdf
+COPY --from=wkhtmltopdf /tmp/wkdeps/ /usr/local/lib/wkhtmltopdf/
+COPY --from=wkhtmltopdf /etc/fonts/ /etc/fonts/
+COPY --from=wkhtmltopdf /usr/share/fonts/ /usr/share/fonts/
 ## Fail the build, not the first PDF request, if the binary can't load here (exec form: no shell).
 RUN ["/usr/local/bin/wkhtmltopdf", "--version"]
 COPY --from=publish /app/publish .

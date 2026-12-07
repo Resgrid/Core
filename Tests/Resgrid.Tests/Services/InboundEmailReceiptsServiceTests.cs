@@ -154,10 +154,70 @@ namespace Resgrid.Tests.Services
 				.ThrowsAsync(new InvalidOperationException("down"));
 			var service = new InboundEmailReceiptsService(repository.Object, new Clock());
 
-			(await service.ClaimAsync("pm-1", InboundEmailKinds.Dispatch)).Outcome.Should().Be(InboundEmailClaimOutcomes.Untracked);
+			var failed = await service.ClaimAsync("pm-1", InboundEmailKinds.Dispatch);
+			failed.Outcome.Should().Be(InboundEmailClaimOutcomes.Untracked, "email intake processes it unguarded, as before receipts");
+			failed.IsTracked.Should().BeFalse();
+			failed.StoreFailed.Should().BeTrue("a keyed v4 request can tell a store failure from a request that sent no key");
 
 			var tracked = new InboundEmailReceiptClaim(InboundEmailClaimOutcomes.Process, "r-1", null, InboundEmailPendingSteps.None);
-			await service.Invoking(s => s.MarkSavedAsync(tracked, 900, InboundEmailPendingSteps.CallBroadcast)).Should().NotThrowAsync();
+			(await service.Invoking(s => s.MarkSavedAsync(tracked, 900, InboundEmailPendingSteps.CallBroadcast)).Should().NotThrowAsync())
+				.Which.Should().BeFalse("the receipt did not record the save");
+		}
+
+		[Test]
+		public async Task A_claim_without_a_key_is_untracked_but_not_a_store_failure()
+		{
+			var claim = await _service.ClaimApiRequestAsync(InboundEmailKinds.ApiArchivedCall, 10, null);
+
+			claim.Outcome.Should().Be(InboundEmailClaimOutcomes.Untracked);
+			claim.StoreFailed.Should().BeFalse();
+		}
+
+		[Test]
+		public async Task Marking_a_claim_saved_reports_whether_the_receipt_recorded_it()
+		{
+			var claim = await _service.ClaimApiRequestAsync(InboundEmailKinds.ApiArchivedCall, 10, "key-1");
+
+			(await _service.MarkSavedAsync(claim, 900, InboundEmailPendingSteps.CallAddedEvent)).Should().BeTrue();
+			(await _service.MarkSavedAsync(claim, 900, InboundEmailPendingSteps.CallAddedEvent)).Should().BeFalse("only a Processing receipt is marked saved");
+			(await _service.MarkSavedAsync(InboundEmailReceiptClaim.Untracked, 900, InboundEmailPendingSteps.CallAddedEvent)).Should().BeFalse();
+		}
+
+		[Test]
+		public async Task A_saved_or_completed_api_request_is_found_by_its_key_without_claiming_it()
+		{
+			var claim = await _service.ClaimApiRequestAsync(InboundEmailKinds.ApiArchivedCall, 10, "key-1");
+
+			(await _service.FindSavedApiRequestAsync(InboundEmailKinds.ApiArchivedCall, 10, "key-1")).Should().BeNull("nothing is saved yet: the claim decides");
+
+			await _service.MarkSavedAsync(claim, 900, InboundEmailPendingSteps.CallAddedEvent);
+
+			var saved = await _service.FindSavedApiRequestAsync(InboundEmailKinds.ApiArchivedCall, 10, "key-1");
+			saved.Should().NotBeNull();
+			saved.State.Should().Be((int)InboundEmailReceiptStates.Saved, "a saved but unfinished request is resumed, not refused");
+			saved.EntityId.Should().Be(900);
+
+			await _service.MarkCompletedAsync(claim);
+			var deliveries = _repository.Receipts[0].Deliveries;
+
+			var completed = await _service.FindSavedApiRequestAsync(InboundEmailKinds.ApiArchivedCall, 10, " key-1 ");
+			completed.State.Should().Be((int)InboundEmailReceiptStates.Completed);
+			completed.EntityId.Should().Be(900);
+			(await _service.FindSavedApiRequestAsync(InboundEmailKinds.ApiArchivedCall, 11, "key-1")).Should().BeNull("another department's key");
+			(await _service.FindSavedApiRequestAsync(InboundEmailKinds.ApiCall, 10, "key-1")).Should().BeNull("another kind of request");
+			(await _service.FindSavedApiRequestAsync(InboundEmailKinds.ApiArchivedCall, 10, null)).Should().BeNull();
+			_repository.Receipts[0].Deliveries.Should().Be(deliveries, "a lookup claims and counts nothing");
+		}
+
+		[Test]
+		public async Task A_failing_lookup_finds_nothing_and_does_not_throw()
+		{
+			var repository = new Mock<IInboundEmailReceiptsRepository>();
+			repository.Setup(r => r.GetByProviderMessageIdAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ThrowsAsync(new InvalidOperationException("down"));
+			var service = new InboundEmailReceiptsService(repository.Object, new Clock());
+
+			(await service.FindSavedApiRequestAsync(InboundEmailKinds.ApiArchivedCall, 10, "key-1")).Should().BeNull();
 		}
 
 		[Test]
@@ -172,7 +232,7 @@ namespace Resgrid.Tests.Services
 			await service.ReleaseAsync(claim);
 
 			repository.Verify(r => r.MarkSavedAsync("r-1", 900, (int)InboundEmailPendingSteps.CallBroadcast, Now, CancellationToken.None), Times.Once);
-			repository.Verify(r => r.MarkCompletedAsync("r-1", Now, CancellationToken.None), Times.Once);
+			repository.Verify(r => r.MarkCompletedAsync("r-1", Now, null, CancellationToken.None), Times.Once);
 			repository.Verify(r => r.ReleaseAsync("r-1", CancellationToken.None), Times.Once);
 		}
 

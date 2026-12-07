@@ -166,7 +166,10 @@ namespace Resgrid.Model.Services
 		/// <summary>Provisions the per-user chatbot channel; only call when a chatbot session starts (never on the channel-list path).</summary>
 		Task<ChatChannel> EnsureChatbotChannelAsync(int departmentId, string userId, CancellationToken cancellationToken = default(CancellationToken));
 
-		/// <summary>Archives every channel anchored to a call (call closed); unarchive on reopen.</summary>
+		/// <summary>
+		/// Archives every channel anchored to a call while the call is over (closed or deleted); on reopen restores only the call's own
+		/// incident channel while the call is live, leaving closed commands' channels frozen. The call's state is checked in the write.
+		/// </summary>
 		Task<bool> SetIncidentChannelsArchivedAsync(int callId, bool archived, CancellationToken cancellationToken = default(CancellationToken));
 
 		/// <summary>

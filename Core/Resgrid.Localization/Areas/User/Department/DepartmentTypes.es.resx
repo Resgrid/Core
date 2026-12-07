@@ -233,17 +233,11 @@
   <data name="PriorityNameText" xml:space="preserve">
     <value>Nombre de la prioridad</value>
   </data>
-  <data name="PriorityPersonnelLabel" xml:space="preserve">
-    <value>Despachar personal</value>
-  </data>
   <data name="PrioritySortLabel" xml:space="preserve">
     <value>Orden</value>
   </data>
   <data name="PrioritySoundLabel" xml:space="preserve">
     <value>Sonido de alerta</value>
-  </data>
-  <data name="PriorityUnitsLabel" xml:space="preserve">
-    <value>Despachar unidades</value>
   </data>
   <data name="UnitTypeActionsLabel" xml:space="preserve">
     <value>Acciones (estados de unidad personalizados)</value>

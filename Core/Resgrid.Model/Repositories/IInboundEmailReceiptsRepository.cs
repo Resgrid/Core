@@ -30,8 +30,11 @@ namespace Resgrid.Model.Repositories
 		/// <summary>Clears finished steps from a Saved receipt's pending steps.</summary>
 		Task<bool> CompleteStepsAsync(string receiptId, int steps, CancellationToken cancellationToken = default);
 
-		/// <summary>Any unfinished state to Completed, giving back the claim.</summary>
-		Task<bool> MarkCompletedAsync(string receiptId, DateTime now, CancellationToken cancellationToken = default);
+		/// <summary>
+		/// Any unfinished state to Completed, giving back the claim. <paramref name="entityId"/>, when given, is recorded if the receipt has
+		/// none yet (a save whose MarkSaved write failed), so a retry is still answered with the saved call.
+		/// </summary>
+		Task<bool> MarkCompletedAsync(string receiptId, DateTime now, int? entityId = null, CancellationToken cancellationToken = default);
 
 		/// <summary>Gives back the claim on an unfinished receipt so the next delivery can take it at once.</summary>
 		Task<bool> ReleaseAsync(string receiptId, CancellationToken cancellationToken = default);

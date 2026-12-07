@@ -475,6 +475,15 @@ namespace Resgrid.Model.Services
 		/// <summary>Stores the Labeled Fields email format's labels (normalised).</summary>
 		Task<DepartmentSetting> SetEmailLabeledFieldsConfigAsync(int departmentId, EmailLabeledFieldsConfig config, CancellationToken cancellationToken = default(CancellationToken));
 
+		/// <summary>
+		/// Whether email-created calls also page units (<see cref="DepartmentSettingTypes.EmailCallUnitDispatch"/>); Off when unset or
+		/// unreadable. Cached.
+		/// </summary>
+		Task<EmailCallUnitDispatchConfig> GetEmailCallUnitDispatchConfigAsync(int departmentId, bool bypassCache = false);
+
+		/// <summary>Stores whether email-created calls also page units (normalised).</summary>
+		Task<DepartmentSetting> SetEmailCallUnitDispatchConfigAsync(int departmentId, EmailCallUnitDispatchConfig config, CancellationToken cancellationToken = default(CancellationToken));
+
 		/// <summary>Training record settings (<see cref="DepartmentSettingTypes.TrainingRecordSettings"/>, T1); defaults when unset. Cached.</summary>
 		Task<TrainingRecordSettings> GetTrainingRecordSettingsAsync(int departmentId, bool bypassCache = false);
 

@@ -10844,4 +10844,10 @@
   <data name="PermissionHelp.RecordPeopleCounts" xml:space="preserve">
     <value>Wer Kopfzählungen auf der Seite Personenzählung eingeben darf. Ohne Einstellung Administratoren der Abteilung und der Gruppen, jeweils nur für die Bereiche der eigenen Station oder des eigenen Veranstaltungsorts. Bereiche, Kapazitäten und API-Schlüssel bleiben den Abteilungsadministratoren vorbehalten.</value>
   </data>
+  <data name="Setting.EmailCallUnitDispatch" xml:space="preserve">
+    <value>Einheiten bei E-Mail-Einsätzen alarmieren</value>
+  </data>
+  <data name="SettingHelp.EmailCallUnitDispatch" xml:space="preserve">
+    <value>Hat ein aus einer Alarmierungs-E-Mail erstellter Einsatz keine Einheiten, werden alle oder die ausgewählten Einheiten zusätzlich alarmiert, damit die Unit-App alarmiert. Einheiten außer Dienst oder in einem anderen Einsatz werden übersprungen; die Alarmierungsadresse einer Gruppe fügt nur deren Einheiten hinzu.</value>
+  </data>
 </root>

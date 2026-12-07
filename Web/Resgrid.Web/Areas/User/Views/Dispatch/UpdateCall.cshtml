@@ -126,6 +126,11 @@
                                 {
                                     <div class="alert alert-danger">@dispatchNowError</div>
                                 }
+                                @* Set by the call forms when the call was saved but its custom field values were refused (DispatchController.CallCustomFieldsNotSavedKey). *@
+                                @if (TempData["CallCustomFieldsNotSaved"] is string customFieldsNotSaved && !string.IsNullOrEmpty(customFieldsNotSaved))
+                                {
+                                    <div class="alert alert-danger">@customFieldsNotSaved</div>
+                                }
                                 @if (Model.IsWaitingForDispatch)
                                 {
                                     <div class="alert alert-warning">@(Model.Call.State == (int)Resgrid.Model.CallStates.Pending ? localizer["PendingCallBanner"] : localizer["ScheduledCallBanner"])</div>

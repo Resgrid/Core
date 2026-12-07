@@ -4,10 +4,10 @@ using System.Threading.Tasks;
 namespace Resgrid.Model.Providers
 {
 	/// <summary>
-	/// Push to the Dispatch app only (M0324). The Responder and Dispatch apps share the user's Novu subscriber, so desk pushes
-	/// (offers, break reminders, queue alerts) go to a separate Dispatch subscriber, <c>{code}_Dispatch_User_{userId}</c>, which
-	/// only the Dispatch app registers its device on. Everything else the Dispatch app receives still comes through the user
-	/// subscriber, unchanged.
+	/// Push to the Dispatch app only (M0324). Desk pushes (offers, break reminders, queue alerts) go to the Dispatch app's own
+	/// subscriber, <c>{code}_Dispatch_User_{userId}</c>, which only the Dispatch app registers its devices on (Devices/RegisterDevice
+	/// with Source "Dispatch", which Omni's Dispatch app sends), so they never reach the Responder app on
+	/// <c>{code}_User_{userId}</c>.
 	/// </summary>
 	public interface IDispatcherDeskPushProvider
 	{

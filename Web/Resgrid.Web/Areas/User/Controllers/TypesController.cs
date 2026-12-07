@@ -663,6 +663,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				model.CallPriority.DepartmentId = DepartmentId;
 				model.CallPriority.BaseType = ValidClass<CallPriority>(model.CallPriority.BaseType);
+				// No dispatch code reads these flags, so the form no longer shows them; a new priority stores the values the
+				// built-in priorities and the onboarding import use (email calls page units through DepartmentSettingTypes 154).
+				model.CallPriority.DispatchPersonnel = true;
+				model.CallPriority.DispatchUnits = true;
+				model.CallPriority.ForceNotifyAllPersonnel = false;
 
 				var auditEvent = new AuditEvent();
 				auditEvent.DepartmentId = DepartmentId;
@@ -809,9 +814,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				priority.Name = model.CallPriority.Name;
 				priority.Color = model.CallPriority.Color;
 				priority.IsDefault = model.CallPriority.IsDefault;
-				priority.DispatchPersonnel = model.CallPriority.DispatchPersonnel;
-				priority.DispatchUnits = model.CallPriority.DispatchUnits;
-				priority.ForceNotifyAllPersonnel = model.CallPriority.ForceNotifyAllPersonnel;
+				// DispatchPersonnel, DispatchUnits and ForceNotifyAllPersonnel are not on the form (no dispatch code reads them):
+				// the stored values are kept, as the APIs still return them.
 				priority.Tone = model.CallPriority.Tone;
 				priority.BaseType = ValidClass<CallPriority>(model.CallPriority.BaseType);
 

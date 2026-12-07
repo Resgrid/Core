@@ -252,17 +252,11 @@
   <data name="PriorityNameText" xml:space="preserve">
     <value>اسم الأولوية</value>
   </data>
-  <data name="PriorityPersonnelLabel" xml:space="preserve">
-    <value>توزيع الأفراد</value>
-  </data>
   <data name="PrioritySortLabel" xml:space="preserve">
     <value>ترتيب الفرز</value>
   </data>
   <data name="PrioritySoundLabel" xml:space="preserve">
     <value>صوت التنبيه</value>
-  </data>
-  <data name="PriorityUnitsLabel" xml:space="preserve">
-    <value>توزيع الوحدات</value>
   </data>
   <data name="UnitTypeActionsLabel" xml:space="preserve">
     <value>الإجراءات (حالات الوحدة المخصصة)</value>

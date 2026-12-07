@@ -1284,4 +1284,13 @@
   <data name="EscalateNoResources" xml:space="preserve">
     <value>Plan zadysponowania nie przewiduje dodatkowych zasobów dla kolejnego alarmu.</value>
   </data>
+  <data name="CallCustomFieldsChanged" xml:space="preserve">
+    <value>Pola niestandardowe organizacji zmieniły się, gdy ten formularz był otwarty. Sprawdź je poniżej i prześlij ponownie.</value>
+  </data>
+  <data name="CallCustomFieldsNotSaved" xml:space="preserve">
+    <value>Zgłoszenie zostało zapisane, ale jego pola niestandardowe nie: pola niestandardowe organizacji zmieniły się, gdy formularz był otwarty. Wprowadź je ponownie poniżej i zapisz.</value>
+  </data>
+  <data name="LinkedCallUnavailable" xml:space="preserve">
+    <value>Powiązane zgłoszenie nie jest już dostępne i zostało usunięte z listy. Sprawdź powiązane zgłoszenia i prześlij ponownie.</value>
+  </data>
 </root>

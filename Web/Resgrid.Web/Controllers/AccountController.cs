@@ -430,7 +430,7 @@ namespace Resgrid.Web.Controllers
 		public IActionResult Register(string returnUrl = null, string partnerCode = null, string accountCode = null, string affiliateCode = null,
 			string aid = null, string discountCode = null, string discount = null)
 		{
-			if (String.IsNullOrWhiteSpace(SystemBehaviorConfig.BillingApiBaseUrl) || String.IsNullOrWhiteSpace(ApiConfig.BackendInternalApikey))
+			if (!SignupAvailability.IsAvailable)
 				return RedirectToAction("LogOn", "Account");
 
 			RegisterViewModel model = new RegisterViewModel();
@@ -475,7 +475,7 @@ namespace Resgrid.Web.Controllers
 		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> Register(RegisterViewModel model, CancellationToken cancellationToken, string returnUrl = null)
 		{
-			if (String.IsNullOrWhiteSpace(SystemBehaviorConfig.BillingApiBaseUrl) || String.IsNullOrWhiteSpace(ApiConfig.BackendInternalApikey))
+			if (!SignupAvailability.IsAvailable)
 				return RedirectToAction("LogOn", "Account");
 
 			model.SiteKey = WebConfig.RecaptchaPublicKey;
@@ -570,8 +570,9 @@ namespace Resgrid.Web.Controllers
 					}
 				}
 
-				// Only provision free plan when paid plan selection is not required
-				if (!SystemBehaviorConfig.RequirePlanSelectionDuringSignup)
+				// Only provision free plan when paid plan selection is not required. Without a Billing API (self-hosted signup) no
+				// paid plan can be selected, so the department starts on the free plan either way (RequireActivePlanFilter agrees).
+				if (!SystemBehaviorConfig.RequirePlanSelectionDuringSignup || !SignupAvailability.IsBillingConfigured)
 					await _subscriptionsService.CreateFreePlanPaymentAsync(department.DepartmentId, user.Id, cancellationToken);
 
 				// Guard, in case testing has caching turned on for the shared redis cache there can be artifacts
@@ -615,7 +616,7 @@ namespace Resgrid.Web.Controllers
 					}
 
 					// The plan picker takes the discount code to its checkout.
-					if (String.IsNullOrWhiteSpace(returnUrl) && SystemBehaviorConfig.RequirePlanSelectionDuringSignup)
+					if (String.IsNullOrWhiteSpace(returnUrl) && SystemBehaviorConfig.RequirePlanSelectionDuringSignup && SignupAvailability.IsBillingConfigured)
 						return RedirectToAction("SelectRegistrationPlan", "Subscription", new { Area = "User", discountCode = model.DiscountCode?.Trim() });
 
 					var discountEntered = await HoldSignupDiscountCodeAsync(department.DepartmentId, user.Id, model.DiscountCode);

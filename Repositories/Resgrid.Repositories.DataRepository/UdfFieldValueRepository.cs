@@ -163,6 +163,57 @@ namespace Resgrid.Repositories.DataRepository
 				throw;
 			}
 		}
+
+		public async Task<bool> DeleteFieldValuesByEntityDefinitionAndFieldsAsync(int entityType, string entityId, string definitionId,
+			IEnumerable<string> fieldIds, CancellationToken cancellationToken)
+		{
+			try
+			{
+				var fieldIdList = fieldIds?.Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList() ?? new List<string>();
+				if (fieldIdList.Count == 0)
+					return true;
+
+				var deleteFunction = new Func<DbConnection, Task<bool>>(async x =>
+				{
+					var schema = _sqlConfiguration.SchemaName;
+					var table = _sqlConfiguration.UdfFieldValuesTableName;
+
+					// Postgres takes the list as one array via = ANY() (Dapper does not expand IN on Npgsql); the id columns are
+					// citext, so the parameters are cast for the case-insensitive, indexed comparison SQL Server's collation gives.
+					var sql = DataConfig.DatabaseType == DatabaseTypes.Postgres
+						? $"DELETE FROM {schema}.{table} WHERE EntityType = @EntityType AND EntityId = @EntityId::citext " +
+							"AND UdfDefinitionId = @UdfDefinitionId::citext AND UdfFieldId = ANY(@UdfFieldIds::citext[])"
+						: $"DELETE FROM {schema}.{table} WHERE [EntityType] = @EntityType AND [EntityId] = @EntityId " +
+							"AND [UdfDefinitionId] = @UdfDefinitionId AND [UdfFieldId] IN @UdfFieldIds";
+
+					var result = await x.ExecuteAsync(new Dapper.CommandDefinition(sql,
+						new { EntityType = entityType, EntityId = entityId, UdfDefinitionId = definitionId, UdfFieldIds = fieldIdList },
+						_unitOfWork.Transaction, cancellationToken: cancellationToken));
+
+					return result >= 0;
+				});
+
+				DbConnection conn = null;
+				if (_unitOfWork?.Connection == null)
+				{
+					using (conn = _connectionProvider.Create())
+					{
+						await conn.OpenAsync(cancellationToken);
+						return await deleteFunction(conn);
+					}
+				}
+				else
+				{
+					conn = _unitOfWork.CreateOrGetConnection();
+					return await deleteFunction(conn);
+				}
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex);
+				throw;
+			}
+		}
 	}
 }
 

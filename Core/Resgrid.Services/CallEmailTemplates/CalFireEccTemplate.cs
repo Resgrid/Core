@@ -19,10 +19,15 @@ namespace Resgrid.Services.CallEmailTemplates
 			if (String.IsNullOrEmpty(email.Body))
 				return null;
 
+			string[] data = email.Body.Split(char.Parse(";"));
+
+			// "Inc# n; type; address; ...; map link; nature": a body without all eight segments isn't this format.
+			if (data.Length < 8)
+				return null;
+
 			Call c = new Call();
 			c.Notes = email.Body;
 
-			string[] data = email.Body.Split(char.Parse(";"));
 			c.IncidentNumber = data[0].Replace("Inc# ", "").Trim();
 			c.Type = data[1].Trim();
 

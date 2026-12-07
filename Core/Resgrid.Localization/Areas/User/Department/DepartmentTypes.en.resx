@@ -252,17 +252,11 @@
   <data name="PriorityNameText" xml:space="preserve">
     <value>Name of the Priority</value>
   </data>
-  <data name="PriorityPersonnelLabel" xml:space="preserve">
-    <value>Dispatch Personnel</value>
-  </data>
   <data name="PrioritySortLabel" xml:space="preserve">
     <value>Sort Order</value>
   </data>
   <data name="PrioritySoundLabel" xml:space="preserve">
     <value>Alert Sound</value>
-  </data>
-  <data name="PriorityUnitsLabel" xml:space="preserve">
-    <value>Dispatch Units</value>
   </data>
   <data name="UnitTypeActionsLabel" xml:space="preserve">
     <value>Actions (Custom Unit Statuses)</value>

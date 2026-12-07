@@ -18,6 +18,17 @@
 		public static string NovuICApnsProviderId = "ic-apns";
 
 		/// <summary>
+		/// Novu integrations for the Dispatch app's own subscriber, {code}_Dispatch_User_{userId}. The Dispatch app is a
+		/// separate app from Responder: its iOS bundle (com.resgrid.dispatch) needs an APNs integration sending for that
+		/// topic, or APNs answers every token with DeviceTokenNotForTopic, and its Android build ships its own
+		/// google-services.json, so its FCM tokens are only accepted by an integration on that Firebase project. Point the
+		/// FCM identifier at <see cref="NovuResponderFcmProviderId"/> only if the Dispatch Android app is in the Responder
+		/// Firebase project.
+		/// </summary>
+		public static string NovuDispatchFcmProviderId = "dispatch-firebase-cloud-messaging";
+		public static string NovuDispatchApnsProviderId = "dispatch-apns";
+
+		/// <summary>
 		/// Most native (iOS/Android) device tokens kept on one subscriber's channel for one integration: a person's
 		/// phone and tablet, or every device crewing a unit. A registration moves its token to the newest end and
 		/// drops the oldest past the cap, which bounds the tokens an uninstalled app leaves behind (the apps
@@ -37,6 +48,7 @@
 		public static string NovuResponderWebFcmProviderId = "resgrid-web-fcm";
 		public static string NovuICWebFcmProviderId = "resgrid-web-fcm";
 		public static string NovuUnitWebFcmProviderId = "resgrid-web-fcm";
+		public static string NovuDispatchWebFcmProviderId = "resgrid-web-fcm";
 
 		public static string NovuDispatchUnitWorkflowId = "unit-dispatch";
 		public static string NovuDispatchUserWorkflowId = "user-dispatch";

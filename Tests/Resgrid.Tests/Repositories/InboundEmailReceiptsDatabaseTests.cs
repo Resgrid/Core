@@ -229,7 +229,7 @@ namespace Resgrid.Tests.Repositories
 			saved.SavedOn.Should().Be(At(Base.AddMinutes(1)));
 			saved.ClaimedOn.Should().Be(At(Base.AddMinutes(1)), "saving renews the claim");
 
-			(await repository.MarkCompletedAsync(receipt.InboundEmailReceiptId, Base.AddMinutes(3))).Should().BeTrue();
+			(await repository.MarkCompletedAsync(receipt.InboundEmailReceiptId, Base.AddMinutes(3), 5)).Should().BeTrue();
 			(await repository.MarkCompletedAsync(receipt.InboundEmailReceiptId, Base.AddMinutes(4))).Should().BeFalse();
 			(await repository.ReleaseAsync(receipt.InboundEmailReceiptId)).Should().BeFalse("a completed receipt holds no claim");
 
@@ -238,8 +238,22 @@ namespace Resgrid.Tests.Repositories
 			completed.State.Should().Be((int)InboundEmailReceiptStates.Completed);
 			completed.PendingSteps.Should().Be(0);
 			completed.CompletedOn.Should().Be(At(Base.AddMinutes(3)));
-			completed.EntityId.Should().Be(271737, "the call stays recorded for investigation");
+			completed.EntityId.Should().Be(271737, "the call stays recorded for investigation, and an id passed at completion does not replace it");
 			completed.Deliveries.Should().Be(2);
+		}
+
+		[Test]
+		public async Task Completing_a_receipt_whose_save_was_never_recorded_records_the_entity()
+		{
+			// MarkSaved failed after the insert: completion still records the call, so a retry is answered with it.
+			var receipt = await ClaimedAsync("pm-complete-entity", Base);
+			var repository = Repository();
+
+			(await repository.MarkCompletedAsync(receipt.InboundEmailReceiptId, Base.AddMinutes(1), 4242)).Should().BeTrue();
+
+			var completed = await repository.GetByIdAsync(receipt.InboundEmailReceiptId);
+			completed.State.Should().Be((int)InboundEmailReceiptStates.Completed);
+			completed.EntityId.Should().Be(4242);
 		}
 
 		[Test]

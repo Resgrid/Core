@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Resgrid.Config
 {
@@ -49,6 +51,23 @@ namespace Resgrid.Config
 				AllowsFreeAccounts = false
 			}
 		};
+
+		/// <summary>
+		/// True when this deployment is one of the Resgrid-hosted <see cref="Locations"/>, i.e.
+		/// <see cref="SystemBehaviorConfig.ResgridBaseUrl"/> is that location's AppUrl (case-insensitive,
+		/// trailing slash ignored). Self-hosted installs are not, so they must not offer the region
+		/// switcher, which navigates to resgrid.com.
+		/// </summary>
+		public static bool IsHostedLocation()
+		{
+			var baseUrl = SystemBehaviorConfig.ResgridBaseUrl?.Trim().TrimEnd('/');
+
+			if (String.IsNullOrEmpty(baseUrl) || Locations == null)
+				return false;
+
+			return Locations.Any(l => l?.AppUrl != null &&
+				String.Equals(l.AppUrl.Trim().TrimEnd('/'), baseUrl, StringComparison.OrdinalIgnoreCase));
+		}
 	}
 
 	public class ResgridSystemLocation

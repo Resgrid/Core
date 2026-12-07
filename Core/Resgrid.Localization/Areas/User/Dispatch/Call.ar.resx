@@ -726,4 +726,13 @@
   <data name="EscalateNoResources" xml:space="preserve">
     <value>لا تتضمن خطة الاستجابة موارد إضافية للإنذار التالي.</value>
   </data>
+  <data name="CallCustomFieldsChanged" xml:space="preserve">
+    <value>تغيرت الحقول المخصصة للقسم أثناء فتح هذا النموذج. راجعها أدناه ثم أرسل النموذج مرة أخرى.</value>
+  </data>
+  <data name="CallCustomFieldsNotSaved" xml:space="preserve">
+    <value>تم حفظ البلاغ، لكن لم تُحفظ قيم حقوله المخصصة: تغيرت الحقول المخصصة للقسم أثناء فتح النموذج. أدخلها مرة أخرى أدناه ثم احفظ.</value>
+  </data>
+  <data name="LinkedCallUnavailable" xml:space="preserve">
+    <value>لم يعد أحد البلاغات المرتبطة متاحًا وأُزيل من القائمة. راجع البلاغات المرتبطة ثم أرسل النموذج مرة أخرى.</value>
+  </data>
 </root>

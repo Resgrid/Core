@@ -31,8 +31,12 @@ namespace Resgrid.Web.Filters
 
 		public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
 		{
-			// Feature is off — skip entirely
-			if (!SystemBehaviorConfig.RequirePlanSelectionDuringSignup)
+			// Feature is off — skip entirely. Without a Billing API (a self-hosted install that allows signup) there is no paid
+			// plan to select, so enforcing it would lock every department out; such a registration provisions the free plan instead
+			// (AccountController.Register). Only a missing Billing API URL means that: with the URL set but the internal API key
+			// blank (SignupAvailability.IsBillingConfigured false) this is a hosted install whose sign up is off, and the plan is
+			// still enforced, from the local payments as before.
+			if (!SystemBehaviorConfig.RequirePlanSelectionDuringSignup || String.IsNullOrWhiteSpace(SystemBehaviorConfig.BillingApiBaseUrl))
 			{
 				await next();
 				return;

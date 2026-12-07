@@ -143,69 +143,50 @@ namespace Resgrid.Web.Services.Controllers.v4
 				{
 					await _systemAuditsService.SaveSystemAuditAsync(audit);
 					await _loginThrottle.RecordFailureAsync(audit.IpAddress, request.Username);
-
-					var properties = new AuthenticationProperties(new Dictionary<string, string>
-					{
-						[OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
-						[OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
-							"The username or password is invalid."
-					});
-
-					return Forbid(properties, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+					return LoginRefused(LoginErrors.InvalidCredentials, LoginErrors.InvalidCredentialsDescription);
 				}
-
-				var userDepartment = await _departmentsService.GetDepartmentByUserIdAsync(user.Id);
-				if (userDepartment == null)
-				{
-					audit.UserId = user.Id;
-					await _systemAuditsService.SaveSystemAuditAsync(audit);
-					await _loginThrottle.RecordFailureAsync(audit.IpAddress, request.Username);
-					return InvalidGrant("The username or password is invalid.");
-				}
-				var activeMembership = await _departmentsService.GetDepartmentMemberAsync(user.Id,
-					userDepartment.DepartmentId, bypassCache: true);
-				if (activeMembership == null || activeMembership.IsDeleted || activeMembership.IsDisabled == true || activeMembership.IsImportDormant)
-				{
-					audit.UserId = user.Id;
-					await _systemAuditsService.SaveSystemAuditAsync(audit);
-					await _loginThrottle.RecordFailureAsync(audit.IpAddress, request.Username);
-					return InvalidGrant("The username or password is invalid.");
-				}
-
-				if (!await IsLocalLoginAllowedAsync(user.Id, userDepartment.DepartmentId))
-				{
-					audit.UserId = user.Id;
-					await _systemAuditsService.SaveSystemAuditAsync(audit);
-					await _loginThrottle.RecordFailureAsync(audit.IpAddress, request.Username);
-					var properties = new AuthenticationProperties(new Dictionary<string, string>
-					{
-						[OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
-						[OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
-							"The username or password is invalid."
-					});
-					return Forbid(properties, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
-				}
-
-				// Validate the username/password parameters and ensure the account is not locked out.
-				var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
 
 				audit.UserId = user.Id;
-				audit.Successful = result.Succeeded;
-				await _systemAuditsService.SaveSystemAuditAsync(audit);
 
+				// Whether a password may sign this account in at all is settled before the password is checked. An account that
+				// must use SSO has its password checked without counting a failure toward the Identity lockout: SSO sign-in honors
+				// that lockout too (SsoController refuses a locked-out user), so wrong guesses here must never shut the member
+				// out of the SSO sign-in they are required to use.
+				var userDepartment = await _departmentsService.GetDepartmentByUserIdAsync(user.Id);
+				var ssoRequired = userDepartment != null && !await IsLocalLoginAllowedAsync(user.Id, userDepartment.DepartmentId);
+
+				// Validate the username/password parameters and ensure the account is not locked out. The password is checked
+				// before anything about the account or its membership is reported, so only someone who already knows it learns
+				// why the account cannot sign in.
+				var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: !ssoRequired);
 				if (!result.Succeeded)
 				{
+					audit.Data += result.IsLockedOut ? $" ({LoginErrors.AccountLockedOut})" : $" ({LoginErrors.InvalidCredentials})";
+					await _systemAuditsService.SaveSystemAuditAsync(audit);
 					await _loginThrottle.RecordFailureAsync(audit.IpAddress, request.Username);
 
-					var properties = new AuthenticationProperties(new Dictionary<string, string>
-					{
-						[OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
-						[OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
-							"The username or password is invalid."
-					});
-
-					return Forbid(properties, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+					// A lockout is the one reason reported before the password is verified (Identity checks it first), which tells
+					// the caller the account exists. Accepted deliberately: the address throttle above limits how many accounts one
+					// network can probe, and a member who is locked out needs to know how long to wait.
+					return result.IsLockedOut
+						? await LockedOutAsync(user)
+						: LoginRefused(LoginErrors.InvalidCredentials, LoginErrors.InvalidCredentialsDescription);
 				}
+
+				// The password is right, so why the account still cannot sign in is the caller's to know. None of these refusals
+				// counts against the address throttle: they are not guesses.
+				var activeMembership = userDepartment == null ? null : await _departmentsService.GetDepartmentMemberAsync(user.Id,
+					userDepartment.DepartmentId, bypassCache: true);
+				var membershipRefusal = LoginErrors.ForMembership(activeMembership) ?? (ssoRequired ? LoginErrors.SsoRequired : null);
+				if (membershipRefusal != null)
+				{
+					audit.Data += $" ({membershipRefusal})";
+					await _systemAuditsService.SaveSystemAuditAsync(audit);
+					return LoginRefused(membershipRefusal, LoginErrors.Describe(membershipRefusal));
+				}
+
+				audit.Successful = true;
+				await _systemAuditsService.SaveSystemAuditAsync(audit);
 
 				// ── Resgrid 2FA challenge ────────────────────────────────────────────────
 				// A password alone is insufficient for an account with Two-Factor enabled: the
@@ -333,9 +314,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 					}
 					catch (SessionCreationDeniedException ex)
 					{
-						return InvalidGrant(ex.FailureCode == "maximum_sessions"
-							? "The department's maximum number of active sessions has been reached."
-							: "The user is no longer allowed to sign in to this department.");
+						var refusal = ex.FailureCode == "maximum_sessions" ? LoginErrors.MaximumSessions : LoginErrors.DepartmentAccessDenied;
+						return LoginRefused(refusal, LoginErrors.Describe(refusal));
 					}
 				}
 
@@ -969,6 +949,33 @@ namespace Resgrid.Web.Services.Controllers.v4
 				[OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = description
 			});
 			return Forbid(properties, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+		}
+
+		/// <summary>
+		/// A refused password sign-in: the standard invalid_grant, plus the <see cref="LoginErrors"/> reason the Resgrid apps
+		/// turn into what to do next.
+		/// </summary>
+		private IActionResult LoginRefused(string loginError, string description, int? lockoutMinutesRemaining = null)
+		{
+			var properties = new AuthenticationProperties(new Dictionary<string, string>
+			{
+				[OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
+				[OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = description
+			});
+			properties.Parameters[LoginErrors.Parameter] = loginError;
+			if (lockoutMinutesRemaining != null)
+				properties.Parameters[LoginErrors.LockoutMinutesParameter] = (long)lockoutMinutesRemaining.Value;
+			return Forbid(properties, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+		}
+
+		/// <summary>
+		/// The refusal for a locked-out account, with the whole minutes left when the lockout is a temporary one from failed
+		/// sign-ins (none for one an administrator set). Reveals that the account exists; see the password grant.
+		/// </summary>
+		private async Task<IActionResult> LockedOutAsync(Model.Identity.IdentityUser user)
+		{
+			var minutes = LoginErrors.LockoutMinutesRemaining(await _userManager.GetLockoutEndDateAsync(user), DateTimeOffset.UtcNow);
+			return LoginRefused(LoginErrors.AccountLockedOut, LoginErrors.LockedOutDescription(minutes), minutes);
 		}
 
 		/// <summary>

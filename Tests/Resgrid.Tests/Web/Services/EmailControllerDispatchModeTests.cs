@@ -56,6 +56,9 @@ NARR: SMOKE SHOWING";
 		private FakeCallEmailUpdatesRepository _ledger;
 		private EmailCallUpdateConfig _stored;
 		private Mock<ICallBroadcastOutboxService> _outbox;
+		private Mock<IEmailCallUnitDispatchService> _unitDispatch;
+		private Mock<ICallDispatchStatusService> _dispatchStatus;
+		private List<CallQueueItem> _queued;
 
 		[SetUp]
 		public void SetUp()
@@ -118,11 +121,20 @@ NARR: SMOKE SHOWING";
 			units.Setup(u => u.GetUnitsForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<Unit>());
 			var profiles = new Mock<IUserProfileService>();
 			profiles.Setup(p => p.GetSelectedUserProfilesAsync(It.IsAny<List<string>>())).ReturnsAsync(new List<UserProfile>());
+			profiles.Setup(p => p.GetAllProfilesForDepartmentAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new Dictionary<string, UserProfile>());
+
+			// Email calls page units (setting 154): a pass-through by default; the tests below make it add a unit.
+			_unitDispatch = new Mock<IEmailCallUnitDispatchService>();
+			_unitDispatch.Setup(u => u.FillAsync(It.IsAny<Call>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((Call call, int? groupId, CancellationToken ct) => call);
+			_dispatchStatus = new Mock<ICallDispatchStatusService>();
+			_queued = new List<CallQueueItem>();
 
 			_queue = new Mock<IQueueService>();
 			_queue.Setup(q => q.EnqueueCallBroadcastAsync(It.IsAny<CallQueueItem>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync((CallQueueItem item, CancellationToken ct) =>
 				{
+					_queued.Add(item);
 					_broadcasts++;
 					if (_failBroadcast)
 						throw new TimeoutException("bus unavailable");
@@ -144,10 +156,10 @@ NARR: SMOKE SHOWING";
 			_controller = new EmailController(settings.Object, Mock.Of<INumbersService>(), Mock.Of<ILimitsService>(), calls.Object, _queue.Object,
 				departments.Object, profiles.Object, Mock.Of<ITextCommandService>(), Mock.Of<IActionLogsService>(), Mock.Of<IUserStateService>(),
 				Mock.Of<ICommunicationService>(), Mock.Of<IDistributionListsService>(), Mock.Of<IUsersService>(), Mock.Of<IEmailService>(), Mock.Of<IDepartmentGroupsService>(),
-				Mock.Of<IMessageService>(), Mock.Of<IFileService>(), units.Object, Mock.Of<IGeoLocationProvider>(), Mock.Of<ICallDispatchStatusService>(),
+				Mock.Of<IMessageService>(), Mock.Of<IFileService>(), units.Object, Mock.Of<IGeoLocationProvider>(), _dispatchStatus.Object,
 				Mock.Of<IDispatchRecommendationService>(), Mock.Of<IFeatureToggleService>(), aiAdmin.Object,
 				new InboundEmailReceiptsService(_receipts, TimeProvider.System), Mock.Of<IIntakeService>(), Mock.Of<Resgrid.Model.Providers.IEmailSender>(), emailCalls,
-				EmailCallUpdateServices.Create(calls.Object, _ledger, () => _stored, _outbox, departments: departments.Object));
+				EmailCallUpdateServices.Create(calls.Object, _ledger, () => _stored, _outbox, departments: departments.Object), _unitDispatch.Object);
 		}
 
 		[TearDown]
@@ -185,6 +197,92 @@ NARR: SMOKE SHOWING";
 			_broadcasts.Should().Be(1);
 			_routing.Verify(r => r.EnqueueAsync(It.IsAny<DispatcherEnqueueRequest>(), It.IsAny<CancellationToken>()), Times.Never);
 			VerifyAiQueued(Times.Never());
+		}
+
+		/// <summary>Makes the unit dispatch service add unit 31, as the department's "all units" setting would (email-call-unit-dispatch-plan.md).</summary>
+		private void AddUnitWhenFilled()
+		{
+			_unitDispatch.Setup(u => u.FillAsync(It.IsAny<Call>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((Call call, int? groupId, CancellationToken ct) =>
+				{
+					if (call.UnitDispatches == null || !call.UnitDispatches.Any())
+						call.UnitDispatches = new List<CallDispatchUnit> { new CallDispatchUnit { CallId = call.CallId, UnitId = 31 } };
+					return call;
+				});
+		}
+
+		[Test]
+		public async Task Auto_dispatch_pages_the_units_the_email_setting_adds_and_gives_them_their_dispatch_status()
+		{
+			AddUnitWhenFilled();
+
+			(await ReceiveAsync(Email())).Should().Be(200);
+
+			_unitDispatch.Verify(u => u.FillAsync(It.Is<Call>(c => c.CallId == _saved[0].CallId), null, It.IsAny<CancellationToken>()), Times.Once,
+				"the department address takes its units from the whole department");
+			_queued.Should().ContainSingle().Which.Call.UnitDispatches.Should().ContainSingle(d => d.UnitId == 31, "the queued page carries the added unit");
+			_dispatchStatus.Verify(s => s.ApplyDispatchStatusesAsync(It.Is<Call>(c => c.CallId == _saved[0].CallId), null, null, It.IsAny<CancellationToken>()), Times.Once,
+				"the added unit gets the department's dispatch status like any dispatched unit");
+		}
+
+		[Test]
+		public async Task A_dispatch_status_failure_never_holds_up_the_page()
+		{
+			// A call that named only members: the units the email setting adds are what make the status step run at all.
+			AddUnitWhenFilled();
+			_dispatchStatus.Setup(s => s.ApplyDispatchStatusesAsync(It.IsAny<Call>(), It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+				.ThrowsAsync(new TimeoutException("status store unavailable"));
+
+			(await ReceiveAsync(Email())).Should().Be(200, "the call is paged and the delivery is done, not sent back for redelivery");
+
+			_saved.Should().ContainSingle();
+			_queued.Should().ContainSingle().Which.Call.UnitDispatches.Should().ContainSingle(d => d.UnitId == 31);
+		}
+
+		[Test]
+		public async Task A_request_cancelled_while_applying_dispatch_statuses_still_cancels()
+		{
+			AddUnitWhenFilled();
+			using var cancellation = new CancellationTokenSource();
+			_dispatchStatus.Setup(s => s.ApplyDispatchStatusesAsync(It.IsAny<Call>(), It.IsAny<IEnumerable<int>>(), It.IsAny<IEnumerable<int>>(), It.IsAny<CancellationToken>()))
+				.Callback(() => cancellation.Cancel())
+				.ThrowsAsync(new OperationCanceledException(cancellation.Token));
+
+			var status = ((await _controller.Receive(Email(), cancellation.Token)) as IStatusCodeActionResult)?.StatusCode;
+
+			status.Should().Be(400, "a cancelled request is not answered as delivered");
+			_broadcasts.Should().Be(0, "nothing is paged for a request that was cancelled");
+		}
+
+		[Test]
+		public async Task A_call_held_for_a_dispatcher_never_gains_units_from_the_email_setting()
+		{
+			AddUnitWhenFilled();
+			_desk.EmailCallMode = (int)DispatcherEmailCallModes.Pending;
+
+			(await ReceiveAsync(Email())).Should().Be(200);
+
+			_unitDispatch.Verify(u => u.FillAsync(It.IsAny<Call>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()), Times.Never, "a dispatcher picks the pending call's resources");
+			_saved.Single().UnitDispatches.Should().BeNullOrEmpty();
+		}
+
+		[Test]
+		public async Task A_failed_page_retried_after_its_units_were_added_pages_them_once_without_adding_more()
+		{
+			AddUnitWhenFilled();
+			var id = Guid.NewGuid().ToString();
+			_failBroadcast = true;
+
+			(await ReceiveAsync(Email(id))).Should().Be(400);
+			_saved.Should().ContainSingle();
+			_saved[0].UnitDispatches.Should().ContainSingle(d => d.UnitId == 31);
+
+			_failBroadcast = false;
+			(await ReceiveAsync(Email(id))).Should().Be(200);
+
+			_saved.Should().ContainSingle("the retry finished the first call");
+			_saved[0].UnitDispatches.Should().ContainSingle("a call that already has a unit is never filled again");
+			_queued.Last().Call.UnitDispatches.Should().ContainSingle(d => d.UnitId == 31);
 		}
 
 		[Test]

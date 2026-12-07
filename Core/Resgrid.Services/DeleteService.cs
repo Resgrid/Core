@@ -233,7 +233,7 @@ namespace Resgrid.Services
 
 		/// <summary>
 		/// Nothing tells a removed member's phones and browsers that the membership is gone, so their Novu subscribers in
-		/// each department they left (Responder/Dispatch user, IC user and Dispatch desk) are deleted, taking every device token with
+		/// each department they left (Responder user, IC user and Dispatch user) are deleted, taking every device token with
 		/// them. Best-effort and never throws: the membership is already gone. A reactivated member's apps create the
 		/// subscribers again the next time they register.
 		/// </summary>
@@ -698,7 +698,7 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// Deletes the department's Novu subscribers (Responder/Dispatch user, IC user, Dispatch desk and unit), taking every phone's
+		/// Deletes the department's Novu subscribers (Responder user, IC user, Dispatch user and unit), taking every phone's
 		/// and browser's token with them, so nothing keeps receiving a deleted department's pushes. Best-effort and
 		/// never throws: the department is already gone, and nothing is left to name these subscribers on a retry.
 		/// </summary>

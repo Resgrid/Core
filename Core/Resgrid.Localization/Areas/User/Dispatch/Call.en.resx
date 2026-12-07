@@ -1196,4 +1196,13 @@
   <data name="EscalateNoResources" xml:space="preserve">
     <value>The run card has no additional resources for the next alarm level.</value>
   </data>
+  <data name="CallCustomFieldsChanged" xml:space="preserve">
+    <value>The department's custom fields changed while this form was open. Check them below and submit again.</value>
+  </data>
+  <data name="CallCustomFieldsNotSaved" xml:space="preserve">
+    <value>The call was saved, but its custom field values were not: the department's custom fields changed while the form was open. Enter them again below and save.</value>
+  </data>
+  <data name="LinkedCallUnavailable" xml:space="preserve">
+    <value>A linked call is no longer available and was removed from the list. Check the linked calls and submit again.</value>
+  </data>
 </root>

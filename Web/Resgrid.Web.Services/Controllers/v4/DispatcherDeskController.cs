@@ -527,8 +527,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 		}
 
 		/// <summary>
-		/// Puts this device's push token on the caller's Dispatch-only desk subscriber (offers, queue alerts, break reminders). Only
-		/// the Dispatch app calls it; its ordinary Devices/RegisterDevice registration stays as it is.
+		/// Puts this device's push token on the caller's Dispatch app subscriber (offers, queue alerts, break reminders).
+		/// Devices/RegisterDevice with Source "Dispatch" (Omni's Dispatch app) writes the same subscriber and integrations and
+		/// also takes the token off the Responder subscriber, so this one is redundant for Omni, which still calls it.
 		/// </summary>
 		[HttpPost("RegisterDevice")]
 		[Consumes(MediaTypeNames.Application.Json)]
@@ -548,9 +549,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 		}
 
 		/// <summary>
-		/// Takes this device's push token off the desk subscriber (signing out of the Dispatch app). Open to a caller who may no
-		/// longer dispatch too: it only ever removes the caller's own token, and a revoked dispatcher's device must be able to stop
-		/// desk pushes.
+		/// Takes this device's push token off the Dispatch app subscriber. Open to a caller who may no longer dispatch too: it
+		/// only ever removes the caller's own token, and a revoked dispatcher's device must be able to stop desk pushes.
+		/// Superseded by Devices/UnRegisterNativePush and Devices/UnRegisterWebPush from the Dispatch app.
 		/// </summary>
 		[HttpPost("UnregisterDevice")]
 		[Consumes(MediaTypeNames.Application.Json)]

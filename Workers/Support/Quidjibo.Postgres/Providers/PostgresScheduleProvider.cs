@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,6 +20,9 @@ namespace Quidjibo.Postgres.Providers
         private readonly string[] _queues;
 
         private string _receiveSql;
+
+        /// <summary>How long a received schedule stays hidden from other polls (SqlScheduleProvider uses the same 60 seconds).</summary>
+        public static readonly TimeSpan ClaimLease = TimeSpan.FromSeconds(60);
 
         public PostgresScheduleProvider(
             ILogger logger,
@@ -42,15 +46,23 @@ namespace Quidjibo.Postgres.Providers
                     _receiveSql = _receiveSql.Replace("@Queue1",
                         string.Join(",", _queues.Select((x, i) => $"@Queue{i}")));
                 }
-
-				_receiveSql = _receiveSql.Replace("@ReceiveOn", $"'{receiveOn.ToString()}'");
-				_receiveSql = _receiveSql.Replace("@VisibleOn", $"'{receiveOn.ToString()}'");
 			}
+
+			// The receive time is written into the SQL as a literal (the timestamp columns have no time zone), so it
+			// must be substituted on every poll. Substituting it once into the cached script froze it at the first
+			// poll: schedules whose next run came after that moment were never received again.
+			// A received schedule is hidden for ClaimLease, as the SQL Server provider does: until CompleteAsync moves its
+			// next run forward, an overlapping poll (another worker, or the next poll here) must not enqueue it again. A
+			// claim whose worker died comes back once the lease runs out. Completing ends the hold (Schedule.Complete brings
+			// visibleon back to the next run), so a next run due inside the lease is not received late.
+			var receiveOnLiteral = $"'{receiveOn.ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)}'";
+			var visibleOnLiteral = $"'{receiveOn.Add(ClaimLease).ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)}'";
+			var receiveSql = _receiveSql.Replace("@ReceiveOn", receiveOnLiteral).Replace("@VisibleOn", visibleOnLiteral);
 
             var items = new List<ScheduleItem>(100);
             await ExecuteAsync(async cmd =>
             {
-                cmd.CommandText = _receiveSql;
+                cmd.CommandText = receiveSql;
                 cmd.AddParameter("@Take", 100);
                 //cmd.AddParameter("@ReceiveOn", receiveOn);
                 //cmd.AddParameter("@VisibleOn", receiveOn);

@@ -18,7 +18,10 @@
     </form>
 </div>
 @section Scripts {
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-    <script src="~/js/app/public/resgrid.recaptcha-field.js" asp-append-version="true"></script>
+    @if (Model.ReCaptchaEnabled)
+    {
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script src="~/js/app/public/resgrid.recaptcha-field.js" asp-append-version="true"></script>
+    }
 }
 

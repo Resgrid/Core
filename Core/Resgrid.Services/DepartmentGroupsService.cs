@@ -340,6 +340,8 @@ namespace Resgrid.Services
 				await _departmentGroupMembersRepository.DeleteAsync(departmentGroupMember, cancellationToken);
 			}
 
+			// Shift people, sign-ups, staffing and alerts keep their rows; they just stop naming the group.
+			await _departmentGroupsRepository.ClearOptionalGroupReferencesAsync(groupId, group.DepartmentId, cancellationToken);
 			await _departmentGroupsRepository.DeleteAsync(group, cancellationToken);
 			await InvalidateGroupInCache(groupId);
 			SendGroupVisibilityRefresh(group?.DepartmentId ?? 0);

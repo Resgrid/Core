@@ -31,7 +31,9 @@
 		public string Prefix { get; set; }
 
 		/// <summary>
-		/// Source app of the registration (e.g. "IC" for the Incident Command app). Null/empty means the default Responder app.
+		/// Source app of the registration: "IC" for the Incident Command app, "Dispatch" for the Dispatch app, each
+		/// registered on its own Novu subscriber. Null/empty means the Responder app (and the legacy Dispatch app, which sends
+		/// none and stays there).
 		/// </summary>
 		public string Source { get; set; }
 	}

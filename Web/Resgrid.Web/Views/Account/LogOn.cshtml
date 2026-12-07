@@ -65,7 +65,7 @@
             </div>
             <div class="col-md-6">
                 <div class="ibox-content">
-                    @if (Resgrid.Config.InfoConfig.Locations != null && Resgrid.Config.InfoConfig.Locations.Count > 1)
+                    @if (Resgrid.Config.InfoConfig.Locations != null && Resgrid.Config.InfoConfig.Locations.Count > 1 && Resgrid.Config.InfoConfig.IsHostedLocation())
                     {
                         <div class="form-group m-t">
                             <label><small>@localizer["Region"]</small></label>
@@ -127,7 +127,7 @@
                             </p>
                         }
 
-                        @if (!Resgrid.Config.SystemBehaviorConfig.RedirectHomeToLogin)
+                        @if (!Resgrid.Config.SystemBehaviorConfig.RedirectHomeToLogin || Resgrid.Web.Helpers.SignupAvailability.IsSelfHostedSignupEnabled)
                         {
                             <p class="text-muted text-center">
                                 <small>@localizer["DontHaveAccount"]</small>
@@ -197,15 +197,13 @@
             </div>
         </div>
     </div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.12.3/jquery.min.js"
-            asp-fallback-src="lib/jquery/jquery-1.12.3.min.js"
-            asp-fallback-test="window.jQuery"
+    @* jQuery 2.2.4 and Bootstrap 3.4.0 from this site (libman, wwwroot/lib), so pages work without internet access. The integrity
+       values are the ones _ScriptsPartial carries, which AccountPageScriptsTests pins to these files; OfflineSelfHostTests keeps them equal. *@
+    <script src="~/lib/jquery/dist/jquery.min.js"
             crossorigin="anonymous"
-            integrity="sha384-ugqypGWrzPLdx2zEQTF17cVktjb01piRKaDNnbYGRSxyEoeAm+MKZVtbDUYjxfZ6">
+            integrity="sha384-rY/jv8mMhqDabXSo+UCggqKtdmBfd3qC2/KvyTDNQ6PcUJXaxK1tMepoQda4g5vB">
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.0/js/bootstrap.min.js"
-            asp-fallback-src="~/lib/bootstrap/js/bootstrap.min.js"
-            asp-fallback-test="window.jQuery && window.jQuery.fn && window.jQuery.fn.modal"
+    <script src="~/lib/bootstrap/dist/js/bootstrap.min.js"
             crossorigin="anonymous"
             integrity="sha384-vhJnz1OVIdLktyixHY4Uk3OHEwdQqPppqYR8+5mjsauETgLOcEynD9oPHhhz18Nw">
     </script>

@@ -355,6 +355,41 @@ namespace Resgrid.Model.Helpers
 		}
 
 		/// <summary>
+		/// One message for a save refused by <see cref="ValidateAllFieldValues"/>. When every problem is a required field
+		/// left blank it is <paramref name="missingPrefix"/> followed by their labels, in the fields' order (for calls,
+		/// the call field policy's own wording, which the apps already turn into a message naming the fields);
+		/// otherwise every problem is listed.
+		/// </summary>
+		public static string DescribeFieldErrors(IEnumerable<UdfField> fields, IEnumerable<UdfFieldValue> values,
+			Dictionary<string, List<string>> errors, string missingPrefix)
+		{
+			if (errors == null || errors.Count == 0)
+				return string.Empty;
+
+			var valueMap = values?
+				.Where(v => v != null && !string.IsNullOrEmpty(v.UdfFieldId))
+				.GroupBy(v => v.UdfFieldId)
+				.ToDictionary(g => g.Key, g => g.Last().Value)
+				?? new Dictionary<string, string>();
+
+			var missingLabels = new List<string>();
+			foreach (var field in fields ?? Enumerable.Empty<UdfField>())
+			{
+				if (field == null || string.IsNullOrEmpty(field.UdfFieldId) || !errors.ContainsKey(field.UdfFieldId))
+					continue;
+
+				valueMap.TryGetValue(field.UdfFieldId, out var value);
+				if (field.IsRequired && string.IsNullOrWhiteSpace(value))
+					missingLabels.Add(string.IsNullOrWhiteSpace(field.Label) ? field.Name : field.Label);
+			}
+
+			if (missingLabels.Count == errors.Count)
+				return missingPrefix + string.Join(", ", missingLabels);
+
+			return string.Join(" ", errors.Values.SelectMany(messages => messages));
+		}
+
+		/// <summary>
 		/// Returns HTML5 input attributes as a dictionary for the given field, based on its
 		/// data type and validation rules. Used by <see cref="IUdfRenderingService"/> to emit
 		/// matching client-side validation attributes.

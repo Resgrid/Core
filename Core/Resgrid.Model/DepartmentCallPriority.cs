@@ -45,12 +45,19 @@ namespace Resgrid.Model
 
 		public byte[] ShortNotificationSound { get; set; }
 
+		/// <summary>
+		/// Stored, imported and returned by the v3/v4 APIs, but no dispatch code reads it, so the priority pages do not show it.
+		/// Do not start reading it: the built-in priorities and most departments' own have it set, and wiring it would change who
+		/// is paged for them. Email calls page units through DepartmentSettingTypes.EmailCallUnitDispatch instead.
+		/// </summary>
 		[ProtoMember(8)]
 		public bool DispatchPersonnel { get; set; }
 
+		/// <inheritdoc cref="DispatchPersonnel"/>
 		[ProtoMember(9)]
 		public bool DispatchUnits { get; set; }
 
+		/// <inheritdoc cref="DispatchPersonnel"/>
 		[ProtoMember(10)]
 		public bool ForceNotifyAllPersonnel { get; set; }
 

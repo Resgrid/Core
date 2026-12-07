@@ -2,6 +2,7 @@
 using FluentAssertions;
 using NUnit.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Helpers;
 
 namespace Resgrid.Tests.Models
 {
@@ -188,6 +189,28 @@ namespace Resgrid.Tests.Models
 			timeOfDay.Should().Be(TimeSpan.Zero);
 		}
 
+		// Digits of other scripts match .NET's \d but not Int32.Parse: these must read as unreadable, never throw (PR #598).
+		[TestCase("١:00")]
+		[TestCase("١٤:٣٠")]
+		[TestCase("１４:00")]
+		[TestCase("१०")]
+		[TestCase("١٤٣٠")]
+		[TestCase("٥ PM")]
+		public void TryParseTimeOfDay_rejects_non_ascii_digits_without_throwing(string value)
+		{
+			Action parse = () => ScheduledTask.TryParseTimeOfDay(value, out _);
+			parse.Should().NotThrow();
+
+			ScheduledTask.TryParseTimeOfDay(value, out var timeOfDay).Should().BeFalse();
+			timeOfDay.Should().Be(TimeSpan.Zero);
+		}
+
+		[Test]
+		public void NormalizeTime_keeps_a_non_ascii_digit_time_as_stored()
+		{
+			ScheduledTask.NormalizeTime("١:00").Should().Be("١:00");
+		}
+
 		private static ScheduledTask EveryDay(string time) => new ScheduledTask
 		{
 			ScheduledTaskId = 1, ScheduleType = (int)ScheduleTypes.Weekly, Time = time, Active = true,
@@ -355,6 +378,47 @@ namespace Resgrid.Tests.Models
 			// Added at 19:20 UTC (14:20 EST), after the time had passed: not caught up at 14:30 EST.
 			task.AddedOn = new DateTime(2026, 11, 23, 19, 20, 0, DateTimeKind.Utc);
 			task.GetDueOccurrence(department, new DateTime(2026, 11, 23, 19, 30, 0, DateTimeKind.Utc), LookAhead, CatchUp).Should().BeNull();
+		}
+
+		// ---- Stored 12-hour times shown and saved as the 24-hour "HH:mm" the H:i time pickers read ----
+
+		[TestCase("7:30 PM", "19:30")]
+		[TestCase("12:00 AM", "00:00")]
+		[TestCase("12:45 PM", "12:45")]
+		[TestCase("5 PM", "17:00")]
+		[TestCase("9:00", "09:00")]
+		[TestCase("19:30", "19:30")]
+		[TestCase("not a time", "not a time")]
+		[TestCase(null, null)]
+		public void NormalizeTime_returns_the_pickers_twenty_four_hour_format(string time, string expected)
+		{
+			ScheduledTask.NormalizeTime(time).Should().Be(expected);
+		}
+
+		// The window StaffingScheduleTask and StatusScheduleTask pick a run time up in.
+		private static bool InScheduleWorkerWindow(DateTime? runTime, DateTime now)
+		{
+			return runTime.HasValue && runTime.Value >= now && runTime.Value <= now.AddMinutes(5).AddSeconds(30);
+		}
+
+		// US Eastern changed clocks on 2026-03-08 (02:00 EST to 03:00 EDT) and 2026-11-01 (02:00 EDT to 01:00 EST). The
+		// worker converts UTC now to the department's wall clock and the run lands on that wall clock, not an hour off.
+		[TestCase(2026, 3, 8, 17, 57, "14:00", 14, 0)]
+		[TestCase(2026, 3, 8, 17, 57, "2:00 PM", 14, 0)]
+		[TestCase(2026, 3, 8, 12, 57, "09:00", 9, 0)]
+		[TestCase(2026, 11, 1, 18, 57, "14:00", 14, 0)]
+		[TestCase(2026, 11, 1, 10, 57, "06:00", 6, 0)]
+		[TestCase(2026, 11, 2, 4, 57, "00:00", 0, 0)]
+		public void WhenShouldJobBeRun_runs_on_the_departments_wall_clock_on_a_dst_day(int year, int month, int day, int utcHour, int utcMinute, string time, int runHour, int runMinute)
+		{
+			var department = new Department { TimeZone = "Eastern Standard Time" };
+			var localNow = new DateTime(year, month, day, utcHour, utcMinute, 0, DateTimeKind.Utc).TimeConverter(department);
+
+			var runTime = EveryDay(time).WhenShouldJobBeRun(localNow);
+
+			runTime.Should().NotBeNull();
+			runTime.Value.TimeOfDay.Should().Be(new TimeSpan(runHour, runMinute, 0));
+			InScheduleWorkerWindow(runTime, localNow).Should().BeTrue();
 		}
 	}
 }

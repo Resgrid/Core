@@ -33,7 +33,8 @@ namespace Resgrid.Services.CallEmailTemplates
 
 			string[] data = emailBody.Split(char.Parse(";"));
 
-			if (data == null || data.Length <= 2)
+			// Type, address and the two nature segments: fewer isn't this format.
+			if (data == null || data.Length < 4)
 				return null;
 
 			var incidentNumber = data.FirstOrDefault(x => x.Contains("Inc#"));

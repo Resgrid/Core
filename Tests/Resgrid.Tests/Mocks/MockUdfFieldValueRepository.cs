@@ -11,6 +11,12 @@ namespace Resgrid.Tests.Mocks
 	{
 		private readonly List<UdfFieldValue> _values = new List<UdfFieldValue>();
 
+		/// <summary>
+		/// Runs just before either delete, to stand in for another writer committing between a save's start and its write
+		/// (set it in a test and clear it in a finally: the instance is shared by the test container).
+		/// </summary>
+		public System.Action BeforeDelete { get; set; }
+
 		public Task<IEnumerable<UdfFieldValue>> GetFieldValuesByEntityAsync(int entityType, string entityId, string definitionId)
 		{
 			var result = _values.Where(v => v.EntityType == entityType && v.EntityId == entityId && v.UdfDefinitionId == definitionId);
@@ -26,7 +32,18 @@ namespace Resgrid.Tests.Mocks
 
 		public Task<bool> DeleteFieldValuesByEntityAndDefinitionAsync(int entityType, string entityId, string definitionId, CancellationToken cancellationToken)
 		{
+			BeforeDelete?.Invoke();
 			_values.RemoveAll(v => v.EntityType == entityType && v.EntityId == entityId && v.UdfDefinitionId == definitionId);
+			return Task.FromResult(true);
+		}
+
+		public Task<bool> DeleteFieldValuesByEntityDefinitionAndFieldsAsync(int entityType, string entityId, string definitionId,
+			IEnumerable<string> fieldIds, CancellationToken cancellationToken)
+		{
+			BeforeDelete?.Invoke();
+			var fieldIdSet = new HashSet<string>(fieldIds ?? Enumerable.Empty<string>());
+			_values.RemoveAll(v => v.EntityType == entityType && v.EntityId == entityId && v.UdfDefinitionId == definitionId &&
+				fieldIdSet.Contains(v.UdfFieldId));
 			return Task.FromResult(true);
 		}
 
@@ -65,6 +82,10 @@ namespace Resgrid.Tests.Mocks
 
 		public Task<UdfFieldValue> SaveOrUpdateAsync(UdfFieldValue entity, CancellationToken cancellationToken, bool firstLevelOnly = false)
 		{
+			// As RepositoryBase does: a row without an id is new and gets a GUID, rather than replacing another new row.
+			if (string.IsNullOrWhiteSpace(entity.UdfFieldValueId))
+				entity.UdfFieldValueId = System.Guid.NewGuid().ToString();
+
 			var existing = _values.FirstOrDefault(v => v.UdfFieldValueId == entity.UdfFieldValueId);
 			if (existing != null) _values.Remove(existing);
 			_values.Add(entity);

@@ -35,10 +35,13 @@ namespace Resgrid.Model
 		[ProtoMember(4)]
 		public string AllowedPlatforms { get; set; } = "*";
 
+		// [DefaultValue]s match the initializers: without them a cached 0 reads back as 3 / 30.
 		[ProtoMember(5)]
+		[DefaultValue(3)]
 		public int MaxSessionsPerUser { get; set; } = 3;
 
 		[ProtoMember(6)]
+		[DefaultValue(30)]
 		public int SessionTtlMinutes { get; set; } = 30;
 
 		[ProtoMember(7)]

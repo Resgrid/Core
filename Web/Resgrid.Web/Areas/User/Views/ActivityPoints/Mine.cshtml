@@ -1,0 +1,216 @@
+@using Resgrid.Web.Areas.User.Models.ActivityPoints
+@using Resgrid.Model.ShiftPacks
+@model ActivityMineView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ActivityPoints.ActivityPoints> text
+@*
+    The member's own program year: points per category after caps, the total against the threshold, their credits, a correction request
+    (a missing credit, or a credit they dispute: pick it from the list) and their requests with Withdraw while pending.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["ActivityPointsSubtitle"] = text["MineIntro"].Value;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    var me = Model.Me;
+    var disputed = string.IsNullOrWhiteSpace(Model.CorrectEntryId) ? null : Model.Credits.Items.FirstOrDefault(i => i.Entry.Id == Model.CorrectEntryId && !i.IsReversal && !i.IsReversed);
+    var invariant = System.Globalization.CultureInfo.InvariantCulture;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="ap-mine">
+        <div class="ibox-content">
+            <form method="get" asp-controller="ActivityPoints" asp-action="Mine" asp-route-area="User" class="ap-filters" id="ap-mine-filters">
+                <div class="form-group">
+                    <label for="ap-mine-year">@text["ProgramYear"]</label>
+                    <select id="ap-mine-year" name="year" class="form-control input-sm">
+                        @foreach (var year in Model.Years)
+                        {
+                            <option value="@year" selected="@(year == Model.Year ? "selected" : null)">@year</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">@text["Show"]</button>
+            </form>
+
+            @if (me == null)
+            {
+                <p id="ap-mine-none">@text["NoMembers"]</p>
+            }
+            else
+            {
+                <h3 id="ap-mine-total">
+                    @string.Format(culture, text["MyTotalFormat"].Value, me.TotalPoints.ToString("0.##", culture), me.Threshold.ToString("0.##", culture))
+                    @if (me.MeetsThreshold)
+                    {
+                        <span class="ap-met">@text["ThresholdMet"]</span>
+                    }
+                    else
+                    {
+                        <span class="ap-short">@string.Format(culture, text["PointsShortFormat"].Value, me.PointsShort.ToString("0.##", culture))</span>
+                    }
+                </h3>
+                @if (Model.Report.YearInProgress)
+                {
+                    <p class="text-muted">@text["YearInProgress"]</p>
+                }
+                <div class="table-responsive">
+                    <table class="table table-striped table-condensed" id="ap-mine-categories">
+                        <thead>
+                            <tr>
+                                <th>@text["Category"]</th>
+                                <th class="ap-num">@text["Quantity"]</th>
+                                <th class="ap-num">@text["RawPoints"]</th>
+                                <th class="ap-num">@text["Points"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in me.Categories)
+                            {
+                                <tr>
+                                    <td>@row.Name</td>
+                                    <td class="ap-num">@row.Quantity.ToString("0.##", culture)@(row.Percent.HasValue ? " (" + row.Percent.Value.ToString("0.##", culture) + "%)" : string.Empty)</td>
+                                    <td class="ap-num">@row.RawPoints.ToString("0.##", culture)</td>
+                                    <td class="ap-num">@row.Points.ToString("0.##", culture)@(row.Capped ? " *" : string.Empty)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="ap-small">@text["CappedNote"]</p>
+            }
+            @await Html.PartialAsync("_LegalNotice", Model.Report.PresetKey)
+
+            <h3>@text["MyCredits"]</h3>
+            @if (Model.Credits.Items.Count == 0)
+            {
+                <p id="ap-mine-no-credits">@text["NoCredits"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-condensed" id="ap-mine-credits">
+                        <thead>
+                            <tr>
+                                <th>@text["Date"]</th>
+                                <th>@text["Category"]</th>
+                                <th class="ap-num">@text["Quantity"]</th>
+                                <th>@text["Source"]</th>
+                                <th>@text["Label"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Credits.Items)
+                            {
+                                <tr class="@(item.IsReversed ? "ap-reversed" : null)">
+                                    <td>@item.Entry.OccurredOn.ToString("d", culture)</td>
+                                    <td>@item.CategoryName</td>
+                                    <td class="ap-num">@item.Entry.Quantity.ToString("0.##", culture)</td>
+                                    <td>@Resgrid.Services.ShiftPackReportDocuments.SourceName(item.Entry.SourceKind, culture)</td>
+                                    <td>
+                                        @item.Entry.Label
+                                        @if (item.IsReversal) { <span class="label label-default">@text["ReversalBadge"]</span> }
+                                        @if (item.HasPendingCorrection) { <span class="label label-warning">@text["CorrectionPendingBadge"]</span> }
+                                    </td>
+                                    <td>
+                                        @if (!item.IsReversal && !item.IsReversed && !item.HasPendingCorrection)
+                                        {
+                                            <a asp-controller="ActivityPoints" asp-action="Mine" asp-route-area="User" asp-route-year="@Model.Year" asp-route-correct="@item.Entry.Id" asp-fragment="ap-request">@text["Dispute"]</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            <h3 id="ap-request">@(disputed == null ? text["RequestMissingCredit"] : text["RequestCorrection"])</h3>
+            @if (disputed != null)
+            {
+                <p>@string.Format(culture, text["DisputingFormat"].Value, disputed.CategoryName, disputed.Entry.OccurredOn.ToString("d", culture), disputed.Entry.Quantity.ToString("0.##", culture))
+                    <a asp-controller="ActivityPoints" asp-action="Mine" asp-route-area="User" asp-route-year="@Model.Year">@text["Cancel"]</a></p>
+            }
+            <p class="ap-small">@(disputed == null ? text["RequestMissingHelp"] : text["RequestDisputeHelp"])</p>
+            <form method="post" asp-controller="ActivityPoints" asp-action="RequestCorrection" asp-route-area="User" id="ap-request-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="year" value="@Model.Year" />
+                @if (disputed != null)
+                {
+                    <input type="hidden" name="entryId" value="@disputed.Entry.Id" />
+                }
+                <div class="ap-filters">
+                    <div class="form-group">
+                        <label for="ap-request-category">@text["Category"]</label>
+                        <select id="ap-request-category" name="categoryKey" class="form-control input-sm">
+                            @foreach (var category in Model.Categories.Where(c => c != null && c.Enabled))
+                            {
+                                <option value="@category.Key" selected="@(disputed != null && string.Equals(disputed.Entry.CategoryKey, category.Key, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@category.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ap-request-date">@text["Date"]</label>
+                        <input id="ap-request-date" type="date" name="occurredOn" class="form-control input-sm" required max="@Model.TodayLocal.ToString("yyyy-MM-dd", invariant)"
+                               value="@((disputed?.Entry.OccurredOn ?? Model.TodayLocal).ToString("yyyy-MM-dd", invariant))" />
+                    </div>
+                    <div class="form-group">
+                        <label for="ap-request-quantity">@text["CorrectQuantity"]</label>
+                        <input id="ap-request-quantity" name="quantity" class="form-control input-sm" inputmode="decimal" required size="6"
+                               value="@((disputed?.Entry.Quantity ?? 1m).ToString("0.##", invariant))" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="ap-request-reason">@text["Reason"]</label>
+                    <textarea id="ap-request-reason" name="reason" class="form-control" rows="3" maxlength="500" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">@text["SendRequest"]</button>
+            </form>
+
+            <h3>@text["MyRequests"]</h3>
+            @if (Model.Corrections.Count == 0)
+            {
+                <p id="ap-mine-no-requests">@text["NoCorrections"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-condensed" id="ap-mine-requests">
+                        <thead>
+                            <tr>
+                                <th>@text["Requested"]</th>
+                                <th>@text["Reason"]</th>
+                                <th>@text["State"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Corrections)
+                            {
+                                var correction = item.Correction;
+                                <tr>
+                                    <td>@item.CategoryName · @correction.OccurredOn.ToString("d", culture) · @correction.Quantity.ToString("0.##", culture)</td>
+                                    <td>@correction.Reason</td>
+                                    <td>@Resgrid.Services.ShiftPackReportDocuments.CorrectionStateName(correction.State, culture)</td>
+                                    <td>
+                                        @if (correction.State == (int)ActivityCorrectionStates.Pending)
+                                        {
+                                            <form method="post" asp-controller="ActivityPoints" asp-action="Withdraw" asp-route-area="User" class="ap-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="correctionId" value="@correction.Id" />
+                                                <input type="hidden" name="revision" value="@correction.Revision" />
+                                                <input type="hidden" name="year" value="@Model.Year" />
+                                                <button type="submit" class="btn btn-xs btn-default">@text["Withdraw"]</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

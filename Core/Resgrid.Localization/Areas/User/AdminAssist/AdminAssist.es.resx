@@ -11035,7 +11035,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.workforce-time-pay" xml:space="preserve">
-    <value>Hojas de horas generadas a partir del cuadrante de turnos, las ausencias aprobadas y el reloj de fichaje, calculadas según sus reglas de pago y cumplimiento (periodos de trabajo para horas extra, límites de descanso y reglas de convenio o sindicales), aprobadas y bloqueadas por periodo de pago, con bolsas de permisos, costo laboral y un archivo de exportación que su proveedor de nómina importa. Resgrid calcula; su departamento confirma.</value>
+    <value>Hojas de horas generadas a partir del cuadrante de turnos, las ausencias aprobadas y el reloj de fichaje, calculadas según sus reglas de pago y cumplimiento (periodos de trabajo para horas extra, límites de descanso y reglas de convenio o sindicales), aprobadas y bloqueadas por periodo de pago, con bolsas de permisos, un costo laboral estimado (horas × tarifa) y un archivo de exportación con horas, códigos de pago y tarifas que su proveedor de nómina importa; su sistema de nómina calcula el pago, los impuestos y las deducciones. Resgrid calcula; su departamento confirma.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
@@ -11580,6 +11580,165 @@
   </data>
   <data name="FeatureSetup.shift-sharing" xml:space="preserve">
     <value>Los miembros abren Turnos, luego Compartir, y eligen «Suscribirme a mis turnos». Dé el permiso «Compartir cuadrantes de turnos» a los roles que publican cuadrantes; ellos crean feeds del departamento, enlaces en vivo y pantallas de estación en la misma página. Cada enlace se muestra una vez y puede sustituirse o desactivarse.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageShiftBids" xml:space="preserve">
+    <value>Gestionar la elección de turnos y la antigüedad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageShiftBids" xml:space="preserve">
+    <value>Quién puede dirigir rondas de elección de turnos (configurar, abrir, pausar, cerrar y cancelar una ronda, saltar a un participante, ampliar el plazo de un participante, anular una elección y registrar una elección en nombre de un miembro) y editar la lista de antigüedad, los rangos y las reglas de antigüedad. El miembro que actúa también necesita un puesto de Workforce Pro. Los miembros eligen cuando les toca, sin este permiso. Sin ajuste, solo los administradores del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-shift-bids" xml:space="preserve">
+    <value>Pujas y antigüedad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-shift-bids" xml:space="preserve">
+    <value>Los miembros pujan por orden de antigüedad por días de vacaciones, asignaciones de turno, días de relevo o puestos. Cada elección se aplica al instante, un turno que se agota pasa al siguiente miembro y cada salto queda registrado con su motivo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-shift-bids" xml:space="preserve">
+    <value>Active las pujas en Workforce Pro y complete la lista de antigüedad y los rangos. Después cree una ronda, revise la vista previa del orden y ábrala. Resgrid ordena a los miembros según las fechas de antigüedad y los rangos que introduce su departamento; no decide qué significa la antigüedad según su convenio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.bid-round-stalled" xml:space="preserve">
+    <value>Una ronda de pujas no avanza</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.bid-round-stalled" xml:space="preserve">
+    <value>Una ronda de pujas en curso tiene un turno o su plazo vencido hace más de 30 minutos, o miembros esperando sin nadie en turno, o una ronda lleva más de 3 días en pausa. Los turnos avanzan normalmente cada 5 minutos, así que una ronda en curso que sigue atascada indica que el proceso de pujas no se ejecuta o que el complemento Workforce Pro ha vencido.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.bid-round-stalled" xml:space="preserve">
+    <value>Abra Turnos, luego Pujas, luego Rondas y el tablero de la ronda. Reanude o cierre una ronda en pausa, o amplíe u omita el turno actual. Si las rondas en curso siguen atascadas, pida a su administrador que revise el proceso de pujas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.bid-bidder-timed-out" xml:space="preserve">
+    <value>Los turnos de puja se están agotando</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.bid-bidder-timed-out" xml:space="preserve">
+    <value>En los últimos 7 días, turnos de miembros en una ronda de pujas activa se agotaron antes de que eligieran, así que se omitieron o pasaron al final de su fila. Cada salto queda registrado con su motivo, pero el miembro perdió su lugar en el orden de antigüedad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.bid-bidder-timed-out" xml:space="preserve">
+    <value>Abra Turnos, luego Pujas, luego Rondas y el tablero de la ronda para ver qué turnos se agotaron. Considere una duración de turno mayor, activar avisos para que los miembros sepan cuándo empieza su turno o registrar una elección en nombre de un miembro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageActivityPoints" xml:space="preserve">
+    <value>Gestionar puntos de actividad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageActivityPoints" xml:space="preserve">
+    <value>Quién puede configurar el programa de puntos de actividad, acreditar y revertir puntos, resolver solicitudes de corrección y leer los puntos de todos y el informe anual de créditos de servicio. Los miembros ven sus propios puntos cuando el programa lo permite. Sin configuración, solo los administradores del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ViewLaborAnalytics" xml:space="preserve">
+    <value>Ver análisis laboral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ViewLaborAnalytics" xml:space="preserve">
+    <value>Quién puede leer el análisis laboral de Workforce Pro con costes estimados (gasto y previsión de horas extra, presupuestos, pasivo por permisos, previsiones, equiparación), registrar presupuestos y fuentes de financiación, asignar horas, guardar informes compartidos y exportar. Los gestores de nómina, exportadores de nómina y aprobadores de partes de horas también ven las vistas de los miembros cuya paga ven. Sin configuración, solo los administradores del departamento. Coste estimado = horas × (tarifa base × multiplicador del código de pago); su sistema de nóminas calcula la paga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-packs" xml:space="preserve">
+    <value>Paquetes de turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-packs" xml:space="preserve">
+    <value>Herramientas opcionales para tipos de servicio concretos: puntos de actividad de voluntarios, informes de objetivos de respuesta, un paquete de centro de comunicaciones de emergencia (ECC), curvas de demanda de EMS, un paquete de COE y alertas de rotación de despliegues de SAR/incendios forestales.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-packs" xml:space="preserve">
+    <value>Abra Turnos › Paquetes. Desactive el indicador de un paquete para ocultarlo. Los administradores del departamento configuran cada paquete; los valores predefinidos son iniciales y deben confirmarse para su jurisdicción.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-activity-points" xml:space="preserve">
+    <value>Puntos de actividad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-activity-points" xml:space="preserve">
+    <value>Acredita como puntos las llamadas, la formación, los simulacros, las guardias y otras actividades de los voluntarios, con topes anuales y un umbral anual, y genera el informe anual de créditos de servicio (por ejemplo, para un programa de premios por antigüedad).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-activity-points" xml:space="preserve">
+    <value>Abra Turnos › Paquetes › Puntos de actividad, elija un valor predefinido o un programa propio, asigne las categorías a llamadas, formación, tipos de calendario y turnos y sincronice. Conceda Gestionar puntos de actividad a quienes llevan el programa.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-response-objectives" xml:space="preserve">
+    <value>Objetivos de respuesta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-response-objectives" xml:space="preserve">
+    <value>Mide los tiempos de gestión de la alarma, salida, desplazamiento y reunión de personal frente a los objetivos que fije (con valores iniciales al estilo de NFPA 1710 y 1720) e informa de con qué frecuencia se cumplió cada uno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-response-objectives" xml:space="preserve">
+    <value>Abra Turnos › Paquetes › Objetivos de respuesta, parta de un valor predefinido, ajuste tiempos, tipos de llamada y porcentajes a su propio estándar y ejecute el informe para un periodo. Informa de con qué frecuencia se cumplió un objetivo; nunca certifica el cumplimiento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-labor-analytics" xml:space="preserve">
+    <value>Análisis laboral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-labor-analytics" xml:space="preserve">
+    <value>Horas extra y coste estimado por miembro, rango, puesto, causa y estación, previsión de horas extra frente a su presupuesto, pasivo estimado por permisos, previsiones de permisos y vacantes, equiparación por rango y asignación a fuentes de financiación para reembolsos, con informes guardados y exportaciones. Coste estimado = horas × (tarifa base × multiplicador del código de pago); su sistema de nóminas calcula la paga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-labor-analytics" xml:space="preserve">
+    <value>Active Workforce.LaborAnalytics junto con Tiempo y pago, abra Turnos › Análisis laboral, registre un presupuesto anual y las subvenciones o reclamaciones de reembolso y asígneles horas extra. Conceda Ver análisis laboral a quienes gestionan el gasto en horas extra.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.ai-schedule-assistant" xml:space="preserve">
+    <value>Asistente de turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.ai-schedule-assistant" xml:space="preserve">
+    <value>Redacta un orden para una convocatoria y propuestas para huecos de cobertura (ascensos, intercambios, coberturas), con un motivo para cada una. Solo orientativo: decide una persona y nada cambia hasta que lo haga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.ai-schedule-assistant" xml:space="preserve">
+    <value>Los mandos ven una lista corta lista y un borrador del mensaje de oferta en lugar de revisar el cuadrante a mano.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureExample.ai-schedule-assistant" xml:space="preserve">
+    <value>Un técnico sanitario avisa de que está enfermo esta noche: el asistente ordena a los miembros elegibles por horas de servicio en las dos últimas semanas y redacta la oferta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.ai-schedule-assistant" xml:space="preserve">
+    <value>Con el complemento Enhanced AI, active Ai.ScheduleAssistant. Después use Preguntar al asistente en la página de una convocatoria abierta o en Turnos › Cobertura. El modelo no ve nombres ni datos de contacto.</value>
+  </data>
+  <data name="Feature.hiring-assistant" xml:space="preserve">
+    <value>Listas de prioridad de llamada (Hiring Assistant)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.hiring-assistant" xml:space="preserve">
+    <value>Listas de prioridad (de llamada, de horas extra o de contratación) que deciden a quién se pregunta primero para horas extra voluntarias y a quién se obliga a entrar o a prolongar el turno cuando nadie se ofrece. Una llamada por orden de lista ofrece una vacante miembro a miembro, la publica para candidaturas o asigna de forma obligatoria al siguiente miembro de una lista obligatoria, y cada oferta, rechazo y turno trabajado se carga en un registro que no se puede editar y que se puede reproducir. Resgrid ordena según sus reglas; su departamento confirma.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.hiring-assistant" xml:space="preserve">
+    <value>Con Workforce Pro y el Hiring Assistant activos para su departamento, abra Turnos, Llamadas, Listas de llamada y cree una lista a partir de una plantilla: menos horas, rotación por antigüedad, orden de prolongación, asignación obligatoria por antigüedad inversa o publicación de horas extra. Compruebe a quién cubre la lista, cómo se carga cada respuesta, cuándo se reinicia y su cadena de respaldo, y luego inicie una llamada por orden de lista desde una vacante. Conceda Gestionar listas de llamada a los roles que mantienen las listas; iniciar llamadas por orden de lista requiere Gestionar vacantes y llamadas, y las asignaciones obligatorias requieren ambos. Las plantillas son ejemplos, no asesoramiento legal ni contractual: confírmelas con su convenio y su jurisdicción.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageCallbackLists" xml:space="preserve">
+    <value>Gestionar listas de llamada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageCallbackLists" xml:space="preserve">
+    <value>Quién puede crear y editar las listas de prioridad del Hiring Assistant, fijar niveles y exenciones, mover miembros, reiniciar una lista, corregir un cargo (nunca el propio) y consultar el orden, los cargos, las reproducciones y las métricas de cada lista. Las asignaciones obligatorias requieren este permiso junto con Gestionar vacantes y llamadas en la vacante; las llamadas por orden de lista y las publicaciones solo requieren Gestionar vacantes y llamadas, y cada miembro ve su propio puesto sin él. Sin bloqueo de grupo: las listas son de todo el departamento. Sin configuración, solo los administradores del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.callback-ledger-broken" xml:space="preserve">
+    <value>El registro de cargos de las listas de llamada no superó la verificación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.callback-ledger-broken" xml:space="preserve">
+    <value>La cadena de hash del registro de cargos de las listas de llamada del departamento no se verifica, por lo que una fila se cambió o eliminó fuera de Resgrid. El registro de a quién se cargó cada oferta, rechazo o turno, y por tanto el orden de cada lista, ya no es fiable.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.callback-ledger-broken" xml:space="preserve">
+    <value>Abra Turnos, luego Llamadas y luego Listas de llamada, ejecute Verificar para encontrar la primera entrada errónea y contacte con el soporte de Resgrid. No edite la base de datos a mano.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

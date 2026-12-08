@@ -1,0 +1,77 @@
+@using Resgrid.Web.Areas.User.Models.ScheduleAssistant
+@model ScheduleAssistantPanelModel
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ScheduleAssistant.ScheduleAssistant> text
+@*
+    Shifts SM9 AI (Enhanced AI, VS29): "Ask the assistant" on the vacancy detail page (a ranked callback shortlist with a draft offer message)
+    and on the coverage look-ahead (proposals for the gaps ahead). Advisory only: the draft is written into the page with text nodes by
+    resgrid.shifts.scheduleassistant.js; every action is a link to the page that applies it, and the fill form below posts to the existing
+    ShiftCallbacks/Fill action (its own checks, a labor rule confirmation when one applies) only when the person submits it.
+*@
+@{
+    var panelId = Model.IsCallback ? "schedule-assistant-callback" : "schedule-assistant-schedule";
+    var texts = new
+    {
+        working = text["Working"].Value,
+        failed = text["Failed"].Value,
+        colRank = text["Col.Rank"].Value,
+        colMember = text["Col.Member"].Value,
+        colChecks = text["Col.Checks"].Value,
+        colReason = text["Col.Reason"].Value,
+        messageHeading = text["MessageHeading"].Value,
+        messageNote = text["MessageNote"].Value,
+        aiLabel = text["AiLabel"].Value
+    };
+}
+<div class="ibox rgw-schedule-assistant" id="@panelId" data-assistant-kind="@Model.Kind"
+     data-url="@Url.Action(Model.IsCallback ? "Callback" : "Schedule", "ScheduleAssistant", new { area = "User" })"
+     data-text='@Html.ScriptJson(texts)'>
+    <div class="ibox-title">
+        <h5><i class="fa fa-magic" aria-hidden="true"></i> @text["PanelTitle"] <span class="label label-info">@text["AiLabel"]</span></h5>
+    </div>
+    <div class="ibox-content">
+        <p class="text-muted">@text[Model.IsCallback ? "CallbackIntro" : "ScheduleIntro"]</p>
+        <form data-role="assistant-form" class="hidden-print" novalidate>
+            @Html.AntiForgeryToken()
+            @if (Model.IsCallback)
+            {
+                <input type="hidden" name="id" value="@Model.Id" />
+            }
+            else
+            {
+                <input type="hidden" name="days" value="@Model.Days" />
+                @if (Model.GroupId.HasValue)
+                {
+                    <input type="hidden" name="groupId" value="@Model.GroupId" />
+                }
+            }
+            <button type="submit" class="btn btn-default btn-sm" id="@(panelId)-draft"><i class="fa fa-magic" aria-hidden="true"></i> @text["DraftButton"]</button>
+            <span class="small text-muted m-l-sm" data-role="assistant-status" role="status" aria-live="polite"></span>
+        </form>
+        <div data-role="assistant-result" class="m-t-sm" hidden></div>
+        @if (Model.IsCallback)
+        {
+            <form method="post" action="@Url.Action("Fill", "ShiftCallbacks", new { area = "User", id = Model.Id })" data-role="assistant-fill" class="m-t-md hidden-print" hidden>
+                @Html.AntiForgeryToken()
+                <h4>@text["FillHeading"]</h4>
+                <p class="small text-muted">@text["FillHelp"]</p>
+                <div class="form-group">
+                    <label for="@(panelId)-member">@text["FillMember"]</label>
+                    <select class="form-control input-sm" id="@(panelId)-member" name="memberUserId" required="required" data-role="assistant-fill-member"></select>
+                </div>
+                <div class="form-group">
+                    <label for="@(panelId)-reason">@text["FillReason"]</label>
+                    <select class="form-control input-sm" id="@(panelId)-reason" name="reason" required="required">
+                        <option value="">@text["ChooseReason"]</option>
+                        @foreach (var reason in Model.FillReasons)
+                        {
+                            <option value="@reason.Key">@reason.Value</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" id="@(panelId)-fill">@text["FillButton"]</button>
+                <a class="btn btn-white btn-sm" asp-controller="ShiftCallbacks" asp-action="Start" asp-route-area="User" asp-route-id="@Model.Id">@text["Link.StartCallback"]</a>
+            </form>
+        }
+    </div>
+</div>
+<script src="~/js/app/internal/shifts/resgrid.shifts.scheduleassistant.js" asp-append-version="true" defer></script>

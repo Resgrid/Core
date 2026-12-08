@@ -794,4 +794,12 @@
     <value>Detta är inte juridisk rådgivning.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Pack.CA-ON-ESA.Name" xml:space="preserve">
+    <value>Ontarios lag om anställningsvillkor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-ON-ESA.Description" xml:space="preserve">
+    <value>Ontarios lag om anställningsvillkor (2000): 11 timmars vila varje dag, 24 timmar ledigt varje vecka och högst 48 timmars arbete per vecka om inte medlemmen skriftligen gått med på mer (varningar), med noteringar efter en 8-timmarsdag och när en 30 minuters måltidspaus ska ges efter 5 timmar. Brandmän enligt Fire Protection and Prevention Act är undantagna från dessa regler; kontrollera vilka som gäller era medlemmar.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

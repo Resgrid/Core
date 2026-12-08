@@ -1,0 +1,1305 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>الحزم التشغيلية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Hub" xml:space="preserve">
+    <value>الحزم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Ecc" xml:space="preserve">
+    <value>مركز الاتصالات الطارئة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.EmsDemand" xml:space="preserve">
+    <value>الطلب على الإسعاف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Eoc" xml:space="preserve">
+    <value>مركز عمليات الطوارئ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Deployments" xml:space="preserve">
+    <value>تنبيهات الانتشار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>حفظ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>عرض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>إزالة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>تم الحفظ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDay" xml:space="preserve">
+    <value>فتح اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>عضو غير معروف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToEcc" xml:space="preserve">
+    <value>العودة إلى مركز الاتصالات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>لا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.Intro" xml:space="preserve">
+    <value>تضيف الحزم أدوات جاهزة لأنواع الجهات الشائعة فوق مناوباتك. افتح الحزم التي تستخدمها إدارتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.None" xml:space="preserve">
+    <value>لا توجد حزم مفعّلة لإدارتك، أو ليست لديك صلاحية فتحها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.Open" xml:space="preserve">
+    <value>فتح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.ElsewhereIntro" xml:space="preserve">
+    <value>بعض الحزم موجودة مع الميزة التي تغيّرها:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.LaborRulesLink" xml:space="preserve">
+    <value>قواعد العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.LaborRulesNote" xml:space="preserve">
+    <value>حزم قواعد العمل الخاصة بكندا وقانون معايير التوظيف في أونتاريو موجودة ضمن قواعد العمل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.TimePayLink" xml:space="preserve">
+    <value>الوقت والأجر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.TimePayNote" xml:space="preserve">
+    <value>إعدادات الأجر المسبقة موجودة في إعداد الوقت والأجر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.activity-points.Title" xml:space="preserve">
+    <value>نقاط النشاط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.activity-points.Description" xml:space="preserve">
+    <value>نقاط للمكالمات والتدريبات والاجتماعات والجاهزية، لاحتساب رصيد خدمة سنوي للمتطوعين.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.response-objectives.Title" xml:space="preserve">
+    <value>أهداف الاستجابة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.response-objectives.Description" xml:space="preserve">
+    <value>أهداف وقت الخروج والانتقال حسب نوع المكالمة والمنطقة، ومدى تحقيقها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Title" xml:space="preserve">
+    <value>مركز الاتصالات الطارئة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Description" xml:space="preserve">
+    <value>مواقع وحدات التحكم، وفحوص اقتران المدرّب والمتدرّب، وحاسبة التوظيف بالساعات الصافية المتاحة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Note" xml:space="preserve">
+    <value>طريقة الحاسبة: مشروع APCO RETAINS.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ems-demand.Title" xml:space="preserve">
+    <value>الطلب على الإسعاف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ems-demand.Description" xml:space="preserve">
+    <value>المكالمات حسب ساعة الأسبوع، وساعات الوحدات المشغولة، واستخدام ساعات الوحدات مقارنة بالوحدات المخططة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Title" xml:space="preserve">
+    <value>مركز عمليات الطوارئ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Description" xml:space="preserve">
+    <value>مستويات التفعيل، والمواقع التي يحتاجها كل مستوى، والعمق لكل موقع، والفترات التشغيلية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Note" xml:space="preserve">
+    <value>الهيكل المبدئي: نمط مراكز عمليات الطوارئ في NIMS.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Title" xml:space="preserve">
+    <value>تنبيهات تناوب الانتشار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Description" xml:space="preserve">
+    <value>عدّ الأيام للأعضاء في الانتشار، وتنبيهات في الأيام التي تختارها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Note" xml:space="preserve">
+    <value>الأيام المقترحة: مدة المهمة وفق NWCG PMS 902.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>ليست استشارة قانونية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeBody" xml:space="preserve">
+    <value>هذه الأرقام مأخوذة من طرق ومعايير منشورة، وهي نقاط بداية فقط. تحقق من كل رقم مقابل قانون ولايتك القضائية واتفاقياتك وسجلاتك قبل الاعتماد عليه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Retains" xml:space="preserve">
+    <value>المصدر: طريقة ساعات العمل الصافية المتاحة في دليل التوظيف لمشروع APCO RETAINS (2005)، الجدولان II-1 وII-3. كل رقم يخص إدارتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Nims" xml:space="preserve">
+    <value>المصدر: هياكل مراكز عمليات الطوارئ في NIMS (النظام الوطني لإدارة الحوادث التابع لـ FEMA، الطبعة الثالثة، 2017). تختلف أسماء مستويات التفعيل وأرقامها ومواقعها حسب الولاية القضائية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Nwcg" xml:space="preserve">
+    <value>المصدر: معايير NWCG لإدارة أعمال الحوادث بين الوكالات (PMS 902، مايو 2025)، الفصل 10: مهام مدتها 14 يومًا والتمديدات وأيام الراحة الإلزامية. تحقق من الطبعة الحالية ودليل منطقتك الجغرافية واتفاقياتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>تعذّر تنفيذ ذلك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>هذه الحزمة غير مفعّلة لإدارتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>يمكن لمسؤولي الإدارة فقط تغيير هذه الحزمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>بعض الإعدادات تحتاج إلى تصحيح:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>حفظ شخص آخر هذه الإعدادات أثناء تعديلك. افتح الصفحة مجددًا وكرّر تغييراتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ShiftNotFound" xml:space="preserve">
+    <value>لم يتم العثور على تلك المناوبة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ScheduledHoursPerYear" xml:space="preserve">
+    <value>يجب أن تكون الساعات المجدولة سنويًا أكثر من 0 وبحد أقصى 8784.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.WeeksPerYear" xml:space="preserve">
+    <value>يجب أن تكون الأسابيع سنويًا أكثر من 0 وبحد أقصى 53.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TurnoverPercent" xml:space="preserve">
+    <value>يجب أن يكون معدل الدوران بين 0 و100 بالمئة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Deductions" xml:space="preserve">
+    <value>يحتاج كل خصم إلى ساعات بين 0 و8784 واسم لا يتجاوز 100 حرف.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.DeductionsExceedSchedule" xml:space="preserve">
+    <value>مجموع الخصومات يساوي الساعات المجدولة أو يزيد عليها، فلا تبقى ساعات متاحة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Positions" xml:space="preserve">
+    <value>يحتاج كل موقع إلى 0 إلى 24 ساعة يوميًا، و0 إلى 7 أيام أسبوعيًا، و1 إلى 100 موظف، واسم لا يتجاوز 100 حرف.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TooMany" xml:space="preserve">
+    <value>يوجد عدد كبير جدًا من الصفوف أو الاختيارات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.RoleIds" xml:space="preserve">
+    <value>دور مختار لا ينتمي إلى إدارتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.SameRole" xml:space="preserve">
+    <value>لا يمكن أن يكون الدور دور متدرّب ودور مدرّب معًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PairingRoles" xml:space="preserve">
+    <value>تحتاج فحوص الاقتران إلى دور متدرّب واحد ودور مدرّب واحد على الأقل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ShiftIds" xml:space="preserve">
+    <value>مناوبة مختارة لا تنتمي إلى إدارتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ShiftId" xml:space="preserve">
+    <value>اختر مناوبة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PresetKeys" xml:space="preserve">
+    <value>اختر موقع وحدة تحكم واحدًا على الأقل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Settings" xml:space="preserve">
+    <value>الإعدادات مفقودة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.SettingsType" xml:space="preserve">
+    <value>الإعدادات لا تطابق هذه الحزمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TooLarge" xml:space="preserve">
+    <value>الإعدادات كبيرة جدًا بحيث لا يمكن حفظها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Calculator" xml:space="preserve">
+    <value>أرقام الحاسبة مفقودة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Weeks" xml:space="preserve">
+    <value>يجب أن تكون أسابيع السجل بين 1 و52.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PlannedUnits" xml:space="preserve">
+    <value>يجب أن تكون الوحدات المخططة من 0 إلى 500 في كل ساعة، أو فارغة في كل الساعات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.UhuHighWater" xml:space="preserve">
+    <value>يجب أن يكون الحد الأعلى أكثر من 0 وبحد أقصى 100 بالمئة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TypeName" xml:space="preserve">
+    <value>اسم نوع مكالمة أو وحدة طويل جدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Levels" xml:space="preserve">
+    <value>أضف من 1 إلى 10 مستويات تفعيل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelNumbers" xml:space="preserve">
+    <value>يحتاج كل مستوى تفعيل إلى رقم خاص به.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelName" xml:space="preserve">
+    <value>يحتاج كل مستوى تفعيل إلى اسم لا يتجاوز 100 حرف.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelPositions" xml:space="preserve">
+    <value>يمكن أن يحتوي مستوى التفعيل على 60 موقعًا كحد أقصى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Position" xml:space="preserve">
+    <value>يحتاج كل موقع إلى اسم، ومن 1 إلى 50 مقعدًا، وهدف عمق من 1 إلى 10.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplates" xml:space="preserve">
+    <value>يمكن أن يكون هناك 10 قوالب فترات كحد أقصى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplate" xml:space="preserve">
+    <value>يحتاج كل قالب فترة إلى اسم، ومن 1 إلى 48 ساعة، ووقت بدء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplateKeys" xml:space="preserve">
+    <value>قالبا فترة لهما نفس المدة ووقت البدء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Level" xml:space="preserve">
+    <value>اختر مستوى تفعيل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Periods" xml:space="preserve">
+    <value>خطط لعدد من الفترات بين 1 و60.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.AlertDays" xml:space="preserve">
+    <value>يجب أن تكون أيام التنبيه أعدادًا صحيحة من 1 إلى 365، و10 أيام كحد أقصى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.AlertDaysDuplicate" xml:space="preserve">
+    <value>يوم تنبيه مذكور مرتين.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PresetKey" xml:space="preserve">
+    <value>اختر أيام NWCG أو أيامك الخاصة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.None" xml:space="preserve">
+    <value>لا يوجد خطأ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.Disabled" xml:space="preserve">
+    <value>التناوبات معطّلة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotAllowed" xml:space="preserve">
+    <value>تحتاج إلى صلاحية إدارة التناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotFound" xml:space="preserve">
+    <value>غير موجود</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidName" xml:space="preserve">
+    <value>الاسم غير صالح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidGrid" xml:space="preserve">
+    <value>النمط غير صالح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.PatternInUse" xml:space="preserve">
+    <value>النمط قيد الاستخدام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidCrew" xml:space="preserve">
+    <value>الطاقم غير صالح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidCode" xml:space="preserve">
+    <value>الرمز غير صالح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidAnchor" xml:space="preserve">
+    <value>تاريخ البدء غير صالح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidHorizon" xml:space="preserve">
+    <value>الأفق الزمني غير صالح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidException" xml:space="preserve">
+    <value>الاستثناء غير صالح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidRule" xml:space="preserve">
+    <value>قاعدة مقعد غير صالحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidGroups" xml:space="preserve">
+    <value>محطة أو مجموعة غير صالحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotARotationShift" xml:space="preserve">
+    <value>المناوبة ليست مناوبة تناوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.AlreadyCancelled" xml:space="preserve">
+    <value>أُلغي بالفعل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotBlocked" xml:space="preserve">
+    <value>العضو غير ممنوع من ذلك المقعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidTimeOffType" xml:space="preserve">
+    <value>نوع الإجازة غير صالح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Title" xml:space="preserve">
+    <value>مركز الاتصالات الطارئة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Intro" xml:space="preserve">
+    <value>مواقع وحدات التحكم واقتران المتدرّبين وحاسبة التوظيف لمركز الاتصالات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsTitle" xml:space="preserve">
+    <value>مواقع وحدات التحكم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsIntro" xml:space="preserve">
+    <value>أضف مواقع وحدات التحكم المعتادة إلى مناوبة كمواقع مقاعد. لا يُضاف موقع موجود مسبقًا في المناوبة (بنفس الاسم) مرة أخرى؛ أعد تسميتها أو احذفها من التناوبات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Added" xml:space="preserve">
+    <value>تمت الإضافة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Exists" xml:space="preserve">
+    <value>موجود بالفعل في المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Unknown" xml:space="preserve">
+    <value>ليس إعدادًا مسبقًا معروفًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Failed" xml:space="preserve">
+    <value>لم تتم الإضافة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.NoShifts" xml:space="preserve">
+    <value>لا توجد مناوبات لإدارتك بعد. أنشئ مناوبة أولًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Shift" xml:space="preserve">
+    <value>المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Presets" xml:space="preserve">
+    <value>المواقع المراد إضافتها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Optional" xml:space="preserve">
+    <value>اختياري</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PresetsHint" xml:space="preserve">
+    <value>الأسماء نقطة بداية؛ أعد تسميتها بأسمائك بعد الإضافة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.AddPositions" xml:space="preserve">
+    <value>إضافة المواقع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.OpenRotations" xml:space="preserve">
+    <value>فتح التناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.HoldoverNote" xml:space="preserve">
+    <value>التمديد: عندما يصبح مقعد شاغرًا عند تبديل المناوبة، استخدم قائمة الاستدعاء (مساعد التوظيف) لمعرفة من يمكنه البقاء أو الحضور. قواعد التمديد الإلزامي تخص إدارتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsAdded" xml:space="preserve">
+    <value>تمت إضافة {0} من المواقع.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsFailed" xml:space="preserve">
+    <value>تعذّرت إضافة بعض المواقع. راجع القائمة أدناه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.RosterUnavailable" xml:space="preserve">
+    <value>تعذّرت قراءة جدول المناوبات الآن. حاول مرة أخرى بعد قليل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.call-taker" xml:space="preserve">
+    <value>متلقي المكالمات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.fire-ems-dispatch" xml:space="preserve">
+    <value>مرسل الإطفاء والإسعاف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.law-dispatch" xml:space="preserve">
+    <value>مرسل الشرطة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.tac-radio" xml:space="preserve">
+    <value>تكتيكي / لاسلكي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.supervisor" xml:space="preserve">
+    <value>مشرف الاتصالات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.cto" xml:space="preserve">
+    <value>مدرّب الاتصالات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Title" xml:space="preserve">
+    <value>حاسبة التوظيف (الساعات الصافية المتاحة)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Intro" xml:space="preserve">
+    <value>عدد الأعضاء بدوام كامل اللازم لتغطية مواقعك بعد خصم الإجازات والتدريب والغيابات الأخرى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Open" xml:space="preserve">
+    <value>فتح الحاسبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.NetAvailableHours" xml:space="preserve">
+    <value>الساعات الصافية المتاحة لكل عضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.CoverageHours" xml:space="preserve">
+    <value>ساعات التغطية سنويًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.BaseFte" xml:space="preserve">
+    <value>الأعضاء بدوام كامل (قبل الدوران)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.TotalFte" xml:space="preserve">
+    <value>الأعضاء بدوام كامل (مع الدوران)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.RoundedUp" xml:space="preserve">
+    <value>{0} بعد التقريب لأعلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ScheduledHours" xml:space="preserve">
+    <value>الساعات المجدولة سنويًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ScheduledHoursHint" xml:space="preserve">
+    <value>الساعات المدفوعة لعضو واحد بدوام كامل (2080 لأسبوع من 40 ساعة).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Weeks" xml:space="preserve">
+    <value>الأسابيع سنويًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.WeeksHint" xml:space="preserve">
+    <value>تُستخدم لساعات التغطية (52، أو 52.14 لسنة كاملة من الأيام).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Turnover" xml:space="preserve">
+    <value>هامش الدوران (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.TurnoverHint" xml:space="preserve">
+    <value>يُضاف لتغطية الشواغر والأعضاء تحت التدريب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Deductions" xml:space="preserve">
+    <value>الغياب سنويًا (ساعات)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductionsHint" xml:space="preserve">
+    <value>متوسط الساعات لكل عضو بدوام كامل، من سجلات الإجازات والتدريب والاستراحات لديك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductionName" xml:space="preserve">
+    <value>السبب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Hours" xml:space="preserve">
+    <value>الساعات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AddDeduction" xml:space="preserve">
+    <value>إضافة سطر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Positions" xml:space="preserve">
+    <value>المواقع المطلوب تغطيتها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.PositionsHint" xml:space="preserve">
+    <value>المقعد المفتوح 24 ساعة طوال 7 أيام في الأسبوع يحتاج 8736 ساعة سنويًا على أساس 52 أسبوعًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.PositionName" xml:space="preserve">
+    <value>الموقع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.HoursPerDay" xml:space="preserve">
+    <value>الساعات يوميًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DaysPerWeek" xml:space="preserve">
+    <value>الأيام أسبوعيًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Staff" xml:space="preserve">
+    <value>الموظفون في الوقت نفسه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AddPosition" xml:space="preserve">
+    <value>إضافة موقع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Calculate" xml:space="preserve">
+    <value>احسب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Result" xml:space="preserve">
+    <value>النتيجة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.NoResult" xml:space="preserve">
+    <value>أدخل أرقامك ثم احسب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Unsaved" xml:space="preserve">
+    <value>هذه الأرقام لم تُحفظ بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductedHours" xml:space="preserve">
+    <value>ساعات الغياب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AvailabilityFactor" xml:space="preserve">
+    <value>التوافر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ToHire" xml:space="preserve">
+    <value>الأعضاء المطلوبون (بالتقريب لأعلى)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Fte" xml:space="preserve">
+    <value>الأعضاء بدوام كامل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Method" xml:space="preserve">
+    <value>الساعات الصافية المتاحة = الساعات المجدولة ناقص الغياب. الأعضاء بدوام كامل = ساعات التغطية ÷ الساعات الصافية المتاحة، ثم يُضاف هامش الدوران.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Title" xml:space="preserve">
+    <value>اقتران المدرّب والمتدرّب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Intro" xml:space="preserve">
+    <value>تحقق من وجود مدرّب اتصالات في اليوم نفسه لكل متدرّب في يوم مناوبة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Enabled" xml:space="preserve">
+    <value>فحص الاقتران</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NoRoles" xml:space="preserve">
+    <value>لا توجد أدوار لإدارتك بعد. أضف أدوار المتدرّب والمدرّب من شؤون الأفراد أولًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.TraineeRoles" xml:space="preserve">
+    <value>أدوار المتدرّب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.CtoRoles" xml:space="preserve">
+    <value>أدوار المدرّب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.SamePosition" xml:space="preserve">
+    <value>يجب أن يكون المدرّب في الموقع نفسه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.SamePositionHint" xml:space="preserve">
+    <value>يستخدم ملء المقاعد للمناوبات التي لها مواقع؛ المناوبات بدون مواقع تُفحص حسب اليوم فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Shifts" xml:space="preserve">
+    <value>المناوبات المطلوب فحصها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.ShiftsHint" xml:space="preserve">
+    <value>عدم اختيار أي مناوبة يعني كل المناوبات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.OpenFindings" xml:space="preserve">
+    <value>عرض النتائج</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsTitle" xml:space="preserve">
+    <value>نتائج الاقتران</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsIntro" xml:space="preserve">
+    <value>المتدرّبون الذين ليس لديهم مدرّب في يوم مناوبتهم خلال الأيام القادمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Days" xml:space="preserve">
+    <value>الأيام القادمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.EditSettings" xml:space="preserve">
+    <value>إعدادات الاقتران</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NotConfigured" xml:space="preserve">
+    <value>فحوص الاقتران متوقفة. فعّلها واختر أدوار المتدرّب والمدرّب في إعدادات الاقتران.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Checked" xml:space="preserve">
+    <value>تم فحص {0} من أيام المناوبات من {1} إلى {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.PositionsUnavailable" xml:space="preserve">
+    <value>تعذّرت قراءة مواقع المقاعد لبعض الأيام، لذا فُحصت تلك الأيام حسب اليوم فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NoFindings" xml:space="preserve">
+    <value>لكل متدرّب مدرّب في أيام مناوبته.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsCount" xml:space="preserve">
+    <value>{0} من أيام مناوبات المتدرّبين بلا مدرّب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Trainee" xml:space="preserve">
+    <value>المتدرّب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.CtosOnDay" xml:space="preserve">
+    <value>المدرّبون في ذلك اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Title" xml:space="preserve">
+    <value>الطلب على الإسعاف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Intro" xml:space="preserve">
+    <value>المكالمات حسب ساعة الأسبوع، وساعات الوحدات التي استغرقتها، واستخدام ساعات الوحدات مقارنة بخطتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Settings" xml:space="preserve">
+    <value>الإعدادات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Summary" xml:space="preserve">
+    <value>{0} أسابيع، من {1} إلى {2}: {3} مكالمة، {4} استجابة وحدات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CallTypes" xml:space="preserve">
+    <value>أنواع المكالمات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UnitTypes" xml:space="preserve">
+    <value>أنواع الوحدات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TotalCommitted" xml:space="preserve">
+    <value>ساعات الوحدات المشغولة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TotalPlanned" xml:space="preserve">
+    <value>ساعات الوحدات المخططة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.OverallUhu" xml:space="preserve">
+    <value>استخدام ساعات الوحدات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HoursOver" xml:space="preserve">
+    <value>الساعات فوق الحد الأعلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Peak" xml:space="preserve">
+    <value>أكثر ساعة ازدحامًا: {0}، بمتوسط {1} مكالمة (بحد أقصى {2} في أسبوع واحد).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoPlan" xml:space="preserve">
+    <value>لم تُحدّد وحدات مخططة، لذا لا يُعرض استخدام ساعات الوحدات. أضف وحداتك المخططة في الإعدادات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CurveTitle" xml:space="preserve">
+    <value>الطلب حسب ساعة الأسبوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UhuTitle" xml:space="preserve">
+    <value>استخدام ساعات الوحدات حسب ساعة الأسبوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TableTitle" xml:space="preserve">
+    <value>كل ساعة في الأسبوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SuggestedHint" xml:space="preserve">
+    <value>الوحدات التي تخفض استخدام الساعة إلى الحد الأعلى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Method" xml:space="preserve">
+    <value>تُحسب المكالمات حسب بدايتها بتوقيت إدارتك ويُحسب متوسطها أسبوعيًا. تُعدّ الوحدة مشغولة من الإرسال حتى عودتها للخدمة (أو إغلاق المكالمة)، بحد أقصى 24 ساعة. الاستخدام = ساعات الوحدات المشغولة ÷ ساعات الوحدات المخططة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.AverageCalls" xml:space="preserve">
+    <value>متوسط المكالمات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CommittedUnitHours" xml:space="preserve">
+    <value>ساعات الوحدات المشغولة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlannedUnits" xml:space="preserve">
+    <value>الوحدات المخططة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UhuPercent" xml:space="preserve">
+    <value>الاستخدام (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWater" xml:space="preserve">
+    <value>الحد الأعلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SettingsTitle" xml:space="preserve">
+    <value>إعدادات الطلب على الإسعاف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SettingsIntro" xml:space="preserve">
+    <value>أي المكالمات والوحدات تُحتسب، وإلى أي مدى ننظر للخلف، والوحدات التي تخطط لها لكل ساعة في الأسبوع.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Weeks" xml:space="preserve">
+    <value>أسابيع السجل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.WeeksHint" xml:space="preserve">
+    <value>أسابيع كاملة قبل اليوم، من 1 إلى 52.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWaterPercent" xml:space="preserve">
+    <value>الحد الأعلى للاستخدام (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWaterHint" xml:space="preserve">
+    <value>تُميَّز الساعات التي تتجاوزه. اختر الرقم الذي يتفق عليه نظامك وطواقمك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoCallTypes" xml:space="preserve">
+    <value>لا توجد أنواع مكالمات لإدارتك؛ كل المكالمات تُحتسب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoUnitTypes" xml:space="preserve">
+    <value>لا توجد أنواع وحدات لإدارتك؛ كل الوحدات تُحتسب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TypesHint" xml:space="preserve">
+    <value>عدم اختيار أي نوع يعني الكل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillTitle" xml:space="preserve">
+    <value>تعبئة سريعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillIntro" xml:space="preserve">
+    <value>ضع خطة ثابتة مع ذروة يومية في الجدول. لا تُحفظ حتى تضغط حفظ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillUnits" xml:space="preserve">
+    <value>الوحدات طوال اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakUnits" xml:space="preserve">
+    <value>الوحدات في الذروة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakStart" xml:space="preserve">
+    <value>بداية الذروة (ساعة)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakEnd" xml:space="preserve">
+    <value>نهاية الذروة (ساعة)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Fill" xml:space="preserve">
+    <value>تعبئة الجدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlanTitle" xml:space="preserve">
+    <value>الوحدات المخططة حسب الساعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Filled" xml:space="preserve">
+    <value>تمت تعبئة الجدول. راجعه ثم احفظ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlanIntro" xml:space="preserve">
+    <value>الوحدات العاملة في كل ساعة من أسبوع نموذجي، بتوقيت إدارتك. اترك كل الخانات فارغة لعدم وجود خطة؛ الخانة الفارغة في خطة تُحتسب 0.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Download" xml:space="preserve">
+    <value>تنزيل CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.HourOfWeek" xml:space="preserve">
+    <value>ساعة الأسبوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Day" xml:space="preserve">
+    <value>اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Hour" xml:space="preserve">
+    <value>الساعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.AverageCalls" xml:space="preserve">
+    <value>متوسط المكالمات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.PeakCalls" xml:space="preserve">
+    <value>الأكثر في أسبوع واحد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.CommittedUnitHours" xml:space="preserve">
+    <value>ساعات الوحدات المشغولة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.PlannedUnits" xml:space="preserve">
+    <value>الوحدات المخططة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Uhu" xml:space="preserve">
+    <value>الاستخدام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.OverHighWater" xml:space="preserve">
+    <value>فوق الحد الأعلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.SuggestedUnits" xml:space="preserve">
+    <value>الوحدات للوصول إلى الحد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Title" xml:space="preserve">
+    <value>مركز عمليات الطوارئ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Intro" xml:space="preserve">
+    <value>خطط لتفعيل: المواقع التي يحتاجها المستوى، وعمق أعضائك المؤهلين، والفترات التشغيلية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PresetNotSaved" xml:space="preserve">
+    <value>هذا هو الهيكل المبدئي بنمط NIMS. غيّره واحفظه في الإعدادات ليصبح خاصًا بك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Level" xml:space="preserve">
+    <value>مستوى التفعيل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Template" xml:space="preserve">
+    <value>الفترات التشغيلية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.StartDay" xml:space="preserve">
+    <value>اليوم الأول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Periods" xml:space="preserve">
+    <value>الفترات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Plan" xml:space="preserve">
+    <value>خطط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.EditSettings" xml:space="preserve">
+    <value>المستويات والفترات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ActiveMembers" xml:space="preserve">
+    <value>{0} من الأعضاء النشطين.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PlanTitle" xml:space="preserve">
+    <value>المستوى {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PositionsShort" xml:space="preserve">
+    <value>{0} من أصل {1} مواقع أقل من هدف العمق.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AllDeep" xml:space="preserve">
+    <value>كل موقع يحقق هدف العمق.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Position" xml:space="preserve">
+    <value>الموقع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Role" xml:space="preserve">
+    <value>الدور المؤهِّل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AnyMember" xml:space="preserve">
+    <value>أي عضو نشط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Seats" xml:space="preserve">
+    <value>المقاعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.DepthTarget" xml:space="preserve">
+    <value>هدف العمق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Wanted" xml:space="preserve">
+    <value>المؤهلون المطلوبون</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Qualified" xml:space="preserve">
+    <value>المؤهلون</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Depth" xml:space="preserve">
+    <value>العمق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Gap" xml:space="preserve">
+    <value>النقص</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.EveryPeriod" xml:space="preserve">
+    <value>كل فترة في اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SeatsPerPeriod" xml:space="preserve">
+    <value>المقاعد لكل فترة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodsTitle" xml:space="preserve">
+    <value>الفترات التشغيلية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodStart" xml:space="preserve">
+    <value>البداية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodEnd" xml:space="preserve">
+    <value>النهاية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Method" xml:space="preserve">
+    <value>المؤهلون المطلوبون = المقاعد × هدف العمق. المؤهلون = الأعضاء النشطون الذين يحملون الدور (لا يُحتسب الأعضاء المحذوفون أو المعطّلون أو المخفيون). كل فترة في اليوم = عدد كافٍ من المؤهلين لملء المقاعد في كل فترات يوم واحد دون أن يعمل أحد مرتين.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SettingsTitle" xml:space="preserve">
+    <value>مستويات وفترات مركز عمليات الطوارئ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SettingsIntro" xml:space="preserve">
+    <value>مستويات التفعيل لديك، والمواقع التي يحتاجها كل مستوى، وقوالب الفترات التشغيلية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Levels" xml:space="preserve">
+    <value>مستويات التفعيل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelsHint" xml:space="preserve">
+    <value>رقّم المستويات كما تفعل ولايتك القضائية (مثلًا 3 مراقبة، 2 جزئي، 1 كامل).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelNumber" xml:space="preserve">
+    <value>رقم المستوى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelName" xml:space="preserve">
+    <value>اسم المستوى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.RemoveLevel" xml:space="preserve">
+    <value>إزالة المستوى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddPosition" xml:space="preserve">
+    <value>إضافة موقع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddLevel" xml:space="preserve">
+    <value>إضافة مستوى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Templates" xml:space="preserve">
+    <value>قوالب الفترات التشغيلية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplatesHint" xml:space="preserve">
+    <value>مدة الفترة الواحدة ووقت بدء الأولى كل يوم، بتوقيت إدارتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateName" xml:space="preserve">
+    <value>الاسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateHours" xml:space="preserve">
+    <value>الساعات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateStart" xml:space="preserve">
+    <value>البداية الأولى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddTemplate" xml:space="preserve">
+    <value>إضافة قالب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ResetHint" xml:space="preserve">
+    <value>أعد الهيكل المبدئي بنمط NIMS. ستُستبدل مستوياتك وقوالبك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Reset" xml:space="preserve">
+    <value>إعادة التعيين إلى هيكل NIMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ResetDone" xml:space="preserve">
+    <value>تمت إعادة هيكل NIMS.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Title" xml:space="preserve">
+    <value>تنبيهات تناوب الانتشار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Intro" xml:space="preserve">
+    <value>عدد الأيام التي قضاها كل عضو في الانتشار، وتنبيهات في الأيام التي تختارها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotSaved" xml:space="preserve">
+    <value>لن يُرسل شيء حتى تحفظ هذه الإعدادات. أيام NWCG معبأة كاقتراح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.SettingsTitle" xml:space="preserve">
+    <value>إعدادات التنبيه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Days" xml:space="preserve">
+    <value>التنبيه في هذه الأيام من المهمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.PresetNwcg" xml:space="preserve">
+    <value>مدة المهمة وفق NWCG: الأيام 14 و21 و28</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.PresetCustom" xml:space="preserve">
+    <value>أيامنا الخاصة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.CustomDays" xml:space="preserve">
+    <value>أيام التنبيه الخاصة بنا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.DaysHint" xml:space="preserve">
+    <value>لأيامنا الخاصة: أيام كاملة مفصولة بفواصل (اليوم 1 هو اليوم الأول). حتى 10.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotifyMember" xml:space="preserve">
+    <value>إبلاغ العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotifyManagers" xml:space="preserve">
+    <value>إبلاغ مسؤولي الإدارة وحاملي صلاحية إدارة الانتشارات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.SendRule" xml:space="preserve">
+    <value>تُرسل التنبيهات مرة يوميًا بعد الساعة 08:00 بتوقيت الانتشار. عند بلوغ عدة أيام تنبيه معًا، يُرسل الأحدث فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.MembersTitle" xml:space="preserve">
+    <value>الأعضاء في الانتشار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Today" xml:space="preserve">
+    <value>اليوم هو {0}. الانتشارات المفتوحة: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NoMembers" xml:space="preserve">
+    <value>لا يوجد أعضاء نشطون في انتشار نشط أو قيد الإنهاء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Deployment" xml:space="preserve">
+    <value>الانتشار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Member" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Started" xml:space="preserve">
+    <value>البدء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Day" xml:space="preserve">
+    <value>اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.MaxDays" xml:space="preserve">
+    <value>الحد الأقصى لأيام الانتشار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NextAlert" xml:space="preserve">
+    <value>يوم التنبيه التالي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Reached" xml:space="preserve">
+    <value>أيام التنبيه التي تم بلوغها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Method" xml:space="preserve">
+    <value>اليوم 1 هو الأحدث بين بداية الانتشار واليوم الذي أُضيف فيه العضو، ويُحتسب بالمنطقة الزمنية للانتشار (أو لإدارتك). لا تُستبعد أيام السفر من العد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.Title" xml:space="preserve">
+    <value>اليوم {0} من الانتشار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.MemberMessage" xml:space="preserve">
+    <value>{0}: اليوم هو اليوم {1} من مهمتك (يوم التنبيه {2}). راجع تناوبك وأيام راحتك مع مديرك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.ManagerMessage" xml:space="preserve">
+    <value>{0}: {1} في اليوم {2} من مهمته (يوم التنبيه {3}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.AMember" xml:space="preserve">
+    <value>عضو</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

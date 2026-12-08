@@ -29,6 +29,14 @@ namespace Resgrid.Services
 			public bool AmountsResolved { get; set; } = true;
 		}
 
+		/// <summary>The preview warning of a layout that still has an amount column (saved before amounts left the export): the column is written
+		/// empty, because the payroll system calculates amounts from the hours, units and rates.</summary>
+		public const string AmountColumnEmptyWarning = "amount_column_empty";
+
+		/// <summary>The preview warning of lines that carry only an amount (no hours or units): export files carry hours, units and rates, never
+		/// an amount, so those lines are not in the file and are entered in the payroll system.</summary>
+		public const string AmountOnlyLinesWarning = "amount_only_lines";
+
 		/// <summary>Download and history need Lock and export payroll and the payroll export flag; a licensed department also needs the actor's seat
 		/// (after a lapse the batches stay downloadable, read-only).</summary>
 		private static void RequireExportRead(Ctx ctx)
@@ -49,9 +57,10 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// The rows of a period's locked (and already exported) cards: the payroll employee id and money through the workload lane (purpose
-		/// payroll-export, §12.5), names and e-mail from the profiles, the payroll code from the layout's map, then the pay code's own payroll code.
-		/// The cards returned carry revealed Content: never write them back.
+		/// The rows of a period's locked (and already exported) cards: the payroll employee id and (with Include rates) the line rates through the
+		/// workload lane (purpose payroll-export, §12.5), names and e-mail from the profiles, the payroll code from the layout's map, then the pay
+		/// code's own payroll code. Rows carry hours, units and rates, never an amount: the payroll system calculates pay. The cards returned carry
+		/// revealed Content: never write them back.
 		/// </summary>
 		private async Task<ExportData> ExportRowsAsync(Ctx ctx, WorkforcePayrollExportProfile profile, WorkforcePayCalendar calendar, PayPeriod period)
 		{
@@ -77,9 +86,11 @@ namespace Resgrid.Services
 				data.AmountsResolved = await RevealForWorkloadAsync(ctx.DepartmentId, data.Cards.Where(c => !string.IsNullOrEmpty(c.Content)).ToList(), default, WorkforcePayTables.ExportWorkloadPurpose);
 				if (!data.AmountsResolved) data.Warnings.Add("amounts_withheld");
 			}
+			if (PayrollExportFormatter.HasAmountColumn(PayrollExportLayout.From(profile))) data.Warnings.Add(AmountColumnEmptyWarning);
 			var profiles = (await _profiles.GetAllProfilesForDepartmentAsync(ctx.DepartmentId)) ?? new Dictionary<string, UserProfile>();
 			var groups = await GroupsByUserAsync(ctx.DepartmentId);
 			var missingIds = 0;
+			var amountOnly = 0;
 			foreach (var card in data.Cards)
 			{
 				pays.TryGetValue(card.UserId, out var pay);
@@ -93,9 +104,13 @@ namespace Resgrid.Services
 				{
 					var line = lines[index];
 					priced.TryGetValue(index, out var lineMoney);
-					// A line with no hours or units is only exported for the amount it carries (an amount-only adjustment), when amounts are.
-					if (line.Hours == 0 && (line.Units ?? 0m) == 0 && !(profile.IncludeAmounts && lineMoney != null && lineMoney.Amount != 0m)) continue;
 					codes.TryGetValue(line.PayCodeId ?? string.Empty, out var code);
+					// A line with no hours or units (an amount-only adjustment) has nothing the file carries: payroll enters its amount.
+					if (line.Hours == 0 && (line.Units ?? 0m) == 0)
+					{
+						if (code == null || code.IsPaid) amountOnly++;
+						continue;
+					}
 					// The profile's map is keyed by the Resgrid pay code (or its id); then the code's own payroll code; then the code itself.
 					var payrollCode = code != null && (map2.TryGetValue(code.Id, out var mapped) || map2.TryGetValue(code.Code ?? string.Empty, out mapped)) && !string.IsNullOrWhiteSpace(mapped) ? mapped
 						: !string.IsNullOrWhiteSpace(code?.ExternalCode) ? code.ExternalCode : code?.Code ?? line.PayCodeId;
@@ -104,11 +119,12 @@ namespace Resgrid.Services
 						EmployeeId = employeeId, FirstName = person?.FirstName, LastName = person?.LastName, Email = person?.MembershipEmail, CostCenter = pay?.CostCenter,
 						Group = groups.TryGetValue(card.UserId, out var group) ? group.Name : null, TimecardId = card.Id, PeriodStart = card.PeriodStart, PeriodEnd = card.PeriodEnd,
 						WorkDate = line.Date, PayCode = payrollCode, PayCodeName = code?.Name, Hours = line.Hours, Units = line.Units,
-						Rate = profile.IncludeAmounts ? lineMoney?.Rate : null, Amount = profile.IncludeAmounts ? lineMoney?.Amount : null
+						Rate = profile.IncludeAmounts ? lineMoney?.Rate : null
 					});
 				}
 			}
 			if (missingIds > 0) data.Warnings.Add("employee_ids_missing");
+			if (amountOnly > 0) data.Warnings.Add(AmountOnlyLinesWarning);
 			// A layout whose hours columns each pick pay codes (regular, overtime ...) drops the hours of any other code: say so before the batch.
 			if (PayrollExportFormatter.UncoveredPayCodes(PayrollExportLayout.From(profile), data.Rows).Count > 0) data.Warnings.Add("pay_codes_not_in_layout");
 			return data;
@@ -240,8 +256,9 @@ namespace Resgrid.Services
 				.Where(c => c.PeriodStart.Date <= to && c.PeriodEnd.Date >= from)
 				.Where(c => wide || ctx.GroupId.HasValue && groups.TryGetValue(c.UserId, out var g) && g.Id == ctx.GroupId.Value).ToList();
 			report.TimecardCount = cards.Count;
-			// Pay amounts in a report are a person reading pay: they resolve under the reader's own grant (never the costing workload lane), and a
-			// card that stays withheld leaves every amount out (a total missing some members would read as the whole) with CostsWithheld set.
+			// Estimated labor costs (hours × rate, never pay) read the cards' protected rates: they resolve under the reader's own grant (never the
+			// costing workload lane), and a card that stays withheld leaves every estimate out (a total missing some members would read as the whole)
+			// with CostsWithheld set.
 			if (ctx.HoldsManagePay)
 			{
 				var withheld = await RevealAsync(ctx.Actor, cards.Where(c => !string.IsNullOrEmpty(c.Content)).ToList());
@@ -278,7 +295,6 @@ namespace Resgrid.Services
 				var money = moneyByCard.TryGetValue(card.Id, out var found) ? found : null;
 				card.Content = null;
 				var priced = money?.Lines?.ToDictionary(l => l.Index) ?? new Dictionary<int, TimecardLineMoney>();
-				var loadFactor = money?.Money == null || money.Money.GrossPay == 0 ? 0m : (money.Money.PayComponents + money.Money.EmployerCost) / money.Money.GrossPay;
 				var lines = Decode<List<PayLine>>(card.PayLinesJson) ?? new List<PayLine>();
 				for (var index = 0; index < lines.Count; index++)
 				{
@@ -295,8 +311,8 @@ namespace Resgrid.Services
 					if (!rows.TryGetValue(key, out var bucket)) rows[key] = bucket = (new WorkforceLaborCostRow { Key = key, Label = label }, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
 					bucket.Members.Add(card.UserId);
 					allMembers.Add(card.UserId);
-					AddLine(bucket.Row, line, priced.TryGetValue(index, out var lm) ? lm : null, loadFactor, report.CostsIncluded);
-					AddLine(report.Totals, line, lm, loadFactor, report.CostsIncluded);
+					AddLine(bucket.Row, line, priced.TryGetValue(index, out var lm) ? lm : null, report.CostsIncluded);
+					AddLine(report.Totals, line, lm, report.CostsIncluded);
 				}
 			}
 			foreach (var bucket in rows.Values) bucket.Row.Members = bucket.Members.Count;
@@ -306,7 +322,9 @@ namespace Resgrid.Services
 			return report;
 		}
 
-		private static void AddLine(WorkforceLaborCostRow row, PayLine line, TimecardLineMoney money, decimal loadFactor, bool costs)
+		/// <summary>Adds a line's hours by kind and, with costs, its estimated cost (hours × rate as the card priced it; never loaded with pay
+		/// components or employer costs: those are not Workforce Pro's to calculate).</summary>
+		private static void AddLine(WorkforceLaborCostRow row, PayLine line, TimecardLineMoney money, bool costs)
 		{
 			var kind = (PayLineKinds)line.Kind;
 			switch (kind)
@@ -327,10 +345,9 @@ namespace Resgrid.Services
 			if (kind != PayLineKinds.Premium && kind != PayLineKinds.Flat) row.TotalHours += line.Hours;
 			if (!costs) return;
 			var amount = money?.Amount ?? 0m;
-			row.GrossPay = (row.GrossPay ?? 0m) + amount;
-			if (kind == PayLineKinds.Overtime || kind == PayLineKinds.DoubleTime || kind == PayLineKinds.Premium) row.PremiumPay = (row.PremiumPay ?? 0m) + amount;
-			else row.PremiumPay ??= 0m;
-			row.LoadedCost = Math.Round((row.LoadedCost ?? 0m) + amount * (1m + loadFactor), 2, MidpointRounding.AwayFromZero);
+			row.EstimatedLaborCost = (row.EstimatedLaborCost ?? 0m) + amount;
+			if (kind == PayLineKinds.Overtime || kind == PayLineKinds.DoubleTime || kind == PayLineKinds.Premium) row.EstimatedPremiumCost = (row.EstimatedPremiumCost ?? 0m) + amount;
+			else row.EstimatedPremiumCost ??= 0m;
 		}
 
 		// ---------------------------------------------------------------- sweep (worker 103 phase)

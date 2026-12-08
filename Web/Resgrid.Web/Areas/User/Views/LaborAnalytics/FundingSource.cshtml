@@ -1,0 +1,76 @@
+@model Resgrid.Web.Areas.User.Models.LaborAnalytics.LaborFundingSourceEditView
+@using Resgrid.Model.LaborAnalytics
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
+@*
+    A funding source (Workforce Pro SM9): a grant, a deployment or a mutual-aid / reimbursement claim, with its reference and optional period.
+*@
+@{
+    var source = Model.Source ?? new WorkforceFundingSource { Kind = (int)FundingSourceKinds.Grant };
+    ViewBag.Title = "Resgrid | " + (Model.IsNew ? L["NewFundingSource"].Value : source.Name);
+    var canEdit = Model.Access.CanManage;
+}
+@await Html.PartialAsync("_Shell")
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-content">
+            <form method="post" action="@Url.Action("SaveFundingSource", "LaborAnalytics", new { area = "User" })" id="labor-source-form" class="form-horizontal">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@source.Id" />
+                <input type="hidden" name="Revision" value="@source.Revision" />
+                <fieldset disabled="@(!canEdit)">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="source-name">@L["Name"]</label>
+                        <div class="col-sm-6"><input type="text" class="form-control" id="source-name" name="Name" maxlength="100" required value="@source.Name" /></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="source-kind">@L["Kind"]</label>
+                        <div class="col-sm-6">
+                            <select class="form-control" id="source-kind" name="Kind">
+                                @foreach (FundingSourceKinds kind in Enum.GetValues(typeof(FundingSourceKinds)))
+                                {
+                                    <option value="@((int)kind)" selected="@((int)kind == source.Kind)">@Resgrid.Services.LaborAnalyticsService.KindLabel((int)kind, System.Globalization.CultureInfo.CurrentUICulture)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="source-reference">@L["Reference"]</label>
+                        <div class="col-sm-6"><input type="text" class="form-control" id="source-reference" name="Reference" maxlength="100" value="@source.Reference" /><span class="help-block">@L["ReferenceHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="source-deployment">@L["DeploymentId"]</label>
+                        <div class="col-sm-6"><input type="text" class="form-control" id="source-deployment" name="DeploymentId" maxlength="36" value="@source.DeploymentId" /><span class="help-block">@L["DeploymentIdHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="source-start">@L["PeriodStart"]</label>
+                        <div class="col-sm-3"><input type="date" class="form-control" id="source-start" name="StartDate" value="@TimePayForm.DateInput(source.StartDate)" /></div>
+                        <label class="col-sm-1 control-label" for="source-end">@L["PeriodEnd"]</label>
+                        <div class="col-sm-3"><input type="date" class="form-control" id="source-end" name="EndDate" value="@TimePayForm.DateInput(source.EndDate)" /></div>
+                    </div>
+                    @if (!Model.IsNew)
+                    {
+                        <div class="form-group">
+                            <div class="col-sm-offset-3 col-sm-6"><label class="checkbox-inline"><input type="checkbox" name="IsArchived" value="true" checked="@source.IsArchived" /> @L["Archived"]</label></div>
+                        </div>
+                    }
+                    <div class="form-group">
+                        <div class="col-sm-offset-3 col-sm-6">
+                            @if (canEdit) { <button type="submit" class="btn btn-primary">@L["Save"]</button> }
+                            <a class="btn btn-default" asp-action="FundingSources" asp-route-area="User">@L["Cancel"]</a>
+                        </div>
+                    </div>
+                </fieldset>
+            </form>
+            @if (canEdit && !Model.IsNew)
+            {
+                <form method="post" action="@Url.Action("DeleteFundingSource", "LaborAnalytics", new { area = "User" })" id="labor-source-delete">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@source.Id" />
+                    <button type="submit" class="btn btn-danger btn-sm">@L["Delete"]</button>
+                    <span class="text-muted small">@L["DeleteSourceHelp"]</span>
+                </form>
+            }
+        </div>
+    </div>
+</div>

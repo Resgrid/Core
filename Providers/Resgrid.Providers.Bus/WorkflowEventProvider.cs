@@ -214,6 +214,11 @@ namespace Resgrid.Providers.Bus
 			_eventAggregator.AddListener<VacancyWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 			// Shifts SM0/SM1 F1 shift_event (351-356): ids, names, counts, kinds and instants; never a trade note or reason.
 			_eventAggregator.AddListener<ShiftWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// Workforce Pro SM8 bids F11 bid_event (358-361): ids, kinds, reason codes, counts and instants; never a name or a note. Raised only while
+			// the add-on is licensed.
+			_eventAggregator.AddListener<ShiftBidWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// Workforce Pro SM6 F9 callback_event (362-364): ids, list version and ordering, counts and instants; never a reason or hours.
+			_eventAggregator.AddListener<CallbackWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 
 			// Records (RMS) lifecycle triggers 100-107 arrive through the DomainEventOutbox dispatcher (post-commit in
 			// the producing process, or worker command 40's sweep), never straight from the Records transaction

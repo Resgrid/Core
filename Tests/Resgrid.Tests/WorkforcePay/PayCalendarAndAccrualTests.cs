@@ -146,6 +146,19 @@ namespace Resgrid.Tests.WorkforcePay
 	public class PayRuleTests
 	{
 		[Test]
+		public void CanadianPresets_CarryTheirOvertimeThresholds()
+		{
+			// SM9 rule packs: Canada Labour Code Part III (8 a day, 40 a week) and the Ontario ESA (44 a week); time and a half by default.
+			var federal = PayRulePresets.Rules(PayRulePresets.CanadaFederal, PayRulePresets.WorkPeriodDays(PayRulePresets.CanadaFederal));
+			federal.Single(r => r.Kind == (int)PayRuleKinds.DailyOvertime).Hours.Should().Be(8);
+			federal.Single(r => r.Kind == (int)PayRuleKinds.WorkPeriodOvertime).Hours.Should().Be(40);
+			var ontario = PayRulePresets.Rules(PayRulePresets.OntarioEsa, PayRulePresets.WorkPeriodDays(PayRulePresets.OntarioEsa));
+			ontario.Should().ContainSingle().Which.Should().Match<PayRuleDefinition>(r => r.Kind == (int)PayRuleKinds.WorkPeriodOvertime && r.Hours == 44 && r.Citation.Contains("O. Reg. 285/01"));
+			PayRulePresets.WorkPeriodDays(PayRulePresets.OntarioEsa).Should().Be(7);
+			PayRulePresets.DisplayName(PayRulePresets.OntarioEsa).Should().Be("Ontario Employment Standards Act");
+		}
+
+		[Test]
 		public void Presets_AreValid_AndRoundTripThroughJson()
 		{
 			foreach (var key in PayRulePresets.All)
@@ -194,7 +207,7 @@ namespace Resgrid.Tests.WorkforcePay
 			new PayrollExportRow { EmployeeId = "E200", FirstName = "Ana", LastName = "Zeller", TimecardId = "tc2", PeriodStart = Start, PeriodEnd = End, WorkDate = Start.AddDays(1), PayCode = "REG", Hours = 12m, CostCenter = "St 2" },
 			new PayrollExportRow { EmployeeId = "E100", FirstName = "Bo", LastName = "Adams, Jr.", TimecardId = "tc1", PeriodStart = Start, PeriodEnd = End, WorkDate = Start, PayCode = "REG", Hours = 8m, CostCenter = "=HYPERLINK(1)" },
 			new PayrollExportRow { EmployeeId = "E100", FirstName = "Bo", LastName = "Adams, Jr.", TimecardId = "tc1", PeriodStart = Start, PeriodEnd = End, WorkDate = Start, PayCode = "REG", Hours = 4.125m, CostCenter = "=HYPERLINK(1)" },
-			new PayrollExportRow { EmployeeId = "E100", FirstName = "Bo", LastName = "Adams, Jr.", TimecardId = "tc1", PeriodStart = Start, PeriodEnd = End, WorkDate = Start.AddDays(3), PayCode = "OT", Hours = 6m, CostCenter = "=HYPERLINK(1)", Rate = 45m, Amount = 270m }
+			new PayrollExportRow { EmployeeId = "E100", FirstName = "Bo", LastName = "Adams, Jr.", TimecardId = "tc1", PeriodStart = Start, PeriodEnd = End, WorkDate = Start.AddDays(3), PayCode = "OT", Hours = 6m, CostCenter = "=HYPERLINK(1)", Rate = 45m }
 		};
 
 		[Test]
@@ -234,14 +247,14 @@ namespace Resgrid.Tests.WorkforcePay
 		}
 
 		[Test]
-		public void Amounts_AreRenderedOnlyWhenTheProfileIncludesThem()
+		public void Rates_AreRenderedOnlyWhenTheProfileIncludesThem()
 		{
 			var layout = new PayrollExportLayout
 			{
 				Format = PayrollExportFormats.Csv, Grouping = PayrollExportGroupings.PerLine, IncludeAmounts = true,
-				Columns = new List<PayrollExportColumn> { new PayrollExportColumn { Field = PayrollExportFields.PayCode }, new PayrollExportColumn { Field = PayrollExportFields.Amount } }
+				Columns = new List<PayrollExportColumn> { new PayrollExportColumn { Field = PayrollExportFields.PayCode }, new PayrollExportColumn { Field = PayrollExportFields.Rate } }
 			};
-			PayrollExportFormatter.Render(layout, Rows().Skip(3)).Should().Be("payCode,amount\r\nOT,270.00\r\n");
+			PayrollExportFormatter.Render(layout, Rows().Skip(3)).Should().Be("payCode,rate\r\nOT,45.00\r\n");
 			layout.IncludeAmounts = false;
 			PayrollExportFormatter.Validate(layout).Should().Contain("export_amounts_off");
 			PayrollExportFormatter.Render(layout, Rows().Skip(3)).Should().Be("payCode\r\nOT\r\n");

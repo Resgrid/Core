@@ -1,0 +1,1465 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Sola lettura.</value>
+  </data>
+  <data name="ReadOnlyBanner" xml:space="preserve">
+    <value>Il componente Workforce Pro non è attivo: gli elenchi di priorità si possono consultare ma non modificare, e i richiami in ordine di elenco e l'assegnazione obbligatoria sono disattivati.</value>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>Vedi il componente</value>
+  </data>
+  <data name="SeatMissingBanner" xml:space="preserve">
+    <value>Non hai un posto Workforce Pro: puoi consultare gli elenchi di priorità, ma non modificarli né avviare richiami in ordine di elenco.</value>
+  </data>
+  <data name="ManageSeats" xml:space="preserve">
+    <value>Gestisci i posti</value>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Questi sono esempi, non consulenza legale o contrattuale; verifica con il tuo accordo e con la tua giurisdizione.</value>
+  </data>
+  <data name="ListsTitle" xml:space="preserve">
+    <value>Elenchi di priorità</value>
+  </data>
+  <data name="ListsSubtitle" xml:space="preserve">
+    <value>Elenchi di richiamo e di straordinario che decidono a chi viene offerto per primo un turno</value>
+  </data>
+  <data name="ListsHelp" xml:space="preserve">
+    <value>Ogni elenco ordina i membri che comprende. I richiami in ordine di elenco offrono seguendo l'elenco e l'assegnazione obbligatoria prende il membro successivo di un elenco obbligatorio. Ogni modifica è conservata in un registro a prova di manomissione.</value>
+  </data>
+  <data name="ArchivedListsHeader" xml:space="preserve">
+    <value>Elenchi archiviati</value>
+  </data>
+  <data name="NewList" xml:space="preserve">
+    <value>Nuovo elenco</value>
+  </data>
+  <data name="MetricsLink" xml:space="preserve">
+    <value>Metriche</value>
+  </data>
+  <data name="VerifyChain" xml:space="preserve">
+    <value>Verifica registro</value>
+  </data>
+  <data name="ShowArchived" xml:space="preserve">
+    <value>Mostra archiviati</value>
+  </data>
+  <data name="ShowActive" xml:space="preserve">
+    <value>Mostra attivi</value>
+  </data>
+  <data name="NoLists" xml:space="preserve">
+    <value>Non ci sono ancora elenchi di priorità.</value>
+  </data>
+  <data name="NoArchivedLists" xml:space="preserve">
+    <value>Non ci sono elenchi archiviati.</value>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="Col.Priority" xml:space="preserve">
+    <value>Priorità</value>
+  </data>
+  <data name="Col.Style" xml:space="preserve">
+    <value>Criterio</value>
+  </data>
+  <data name="Col.FillKinds" xml:space="preserve">
+    <value>Tipi di copertura</value>
+  </data>
+  <data name="Col.Mode" xml:space="preserve">
+    <value>Tipo di richiamo</value>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Turno</value>
+  </data>
+  <data name="Col.Members" xml:space="preserve">
+    <value>Membri</value>
+  </data>
+  <data name="Col.LastCharged" xml:space="preserve">
+    <value>Ultimo addebito</value>
+  </data>
+  <data name="ExemptCount" xml:space="preserve">
+    <value>{0} esenti</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Apri</value>
+  </data>
+  <data name="NewListTitle" xml:space="preserve">
+    <value>Nuovo elenco di priorità</value>
+  </data>
+  <data name="EditListTitle" xml:space="preserve">
+    <value>Modifica elenco di priorità</value>
+  </data>
+  <data name="EditSubtitle" xml:space="preserve">
+    <value>Chi è nell'elenco, come è ordinato e quanto costa ogni risposta</value>
+  </data>
+  <data name="PresetsHeader" xml:space="preserve">
+    <value>Parti da un modello</value>
+  </data>
+  <data name="UsePreset" xml:space="preserve">
+    <value>Usa questo modello</value>
+  </data>
+  <data name="StartBlank" xml:space="preserve">
+    <value>Parti da zero</value>
+  </data>
+  <data name="Section.General" xml:space="preserve">
+    <value>Generale</value>
+  </data>
+  <data name="Section.Members" xml:space="preserve">
+    <value>Chi è nell'elenco</value>
+  </data>
+  <data name="Section.Order" xml:space="preserve">
+    <value>Ordine</value>
+  </data>
+  <data name="Section.Charges" xml:space="preserve">
+    <value>Cosa sposta un membro e cosa viene addebitato</value>
+  </data>
+  <data name="Section.Reset" xml:space="preserve">
+    <value>Azzeramenti</value>
+  </data>
+  <data name="Section.Callback" xml:space="preserve">
+    <value>Richiamo</value>
+  </data>
+  <data name="Section.Fallback" xml:space="preserve">
+    <value>Alternative ed escalation</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="Field.Priority" xml:space="preserve">
+    <value>Priorità</value>
+  </data>
+  <data name="Help.Priority" xml:space="preserve">
+    <value>Quando più elenchi corrispondono a un posto vacante, si usa quello con la priorità più alta.</value>
+  </data>
+  <data name="Field.Shift" xml:space="preserve">
+    <value>Turno</value>
+  </data>
+  <data name="AnyShift" xml:space="preserve">
+    <value>Qualsiasi turno</value>
+  </data>
+  <data name="Field.FillKinds" xml:space="preserve">
+    <value>Tipi di copertura</value>
+  </data>
+  <data name="Help.FillKinds" xml:space="preserve">
+    <value>Gli elenchi volontari vengono offerti in ordine; quelli obbligatori servono per l'assegnazione obbligatoria.</value>
+  </data>
+  <data name="Field.RoleIds" xml:space="preserve">
+    <value>Ruoli</value>
+  </data>
+  <data name="Help.RoleIds" xml:space="preserve">
+    <value>Solo i membri con uno di questi ruoli (nessuno selezionato: qualsiasi ruolo).</value>
+  </data>
+  <data name="NoRoles" xml:space="preserve">
+    <value>Il dipartimento non ha ruoli.</value>
+  </data>
+  <data name="Field.GroupIds" xml:space="preserve">
+    <value>Gruppi</value>
+  </data>
+  <data name="Help.GroupIds" xml:space="preserve">
+    <value>Solo i membri di questi gruppi (nessuno selezionato: qualsiasi gruppo).</value>
+  </data>
+  <data name="NoGroups" xml:space="preserve">
+    <value>Il dipartimento non ha gruppi.</value>
+  </data>
+  <data name="Field.LaborClassKinds" xml:space="preserve">
+    <value>Categorie di impiego</value>
+  </data>
+  <data name="Help.LaborClassKinds" xml:space="preserve">
+    <value>Solo i membri di queste categorie di impiego (nessuna selezionata: qualsiasi).</value>
+  </data>
+  <data name="Field.ProbationDays" xml:space="preserve">
+    <value>Giorni di prova</value>
+  </data>
+  <data name="Help.ProbationDays" xml:space="preserve">
+    <value>I membri entrati da meno giorni di questi restano fuori dall'elenco (0: nessun limite).</value>
+  </data>
+  <data name="Field.NewMemberPlacement" xml:space="preserve">
+    <value>Posizione dei nuovi membri</value>
+  </data>
+  <data name="Field.Style" xml:space="preserve">
+    <value>Criterio</value>
+  </data>
+  <data name="Field.SeedSource" xml:space="preserve">
+    <value>Ordine iniziale</value>
+  </data>
+  <data name="Field.RankFirst" xml:space="preserve">
+    <value>Ordina prima per grado, poi per data di anzianità</value>
+  </data>
+  <data name="Help.SeedSource" xml:space="preserve">
+    <value>L'ordine da cui parte un elenco nuovo o azzerato.</value>
+  </data>
+  <data name="Field.HoursBasis" xml:space="preserve">
+    <value>Ore conteggiate</value>
+  </data>
+  <data name="Help.HoursBasis" xml:space="preserve">
+    <value>Usato dagli elenchi basati sulle ore.</value>
+  </data>
+  <data name="Field.UseTiers" xml:space="preserve">
+    <value>Usa livelli</value>
+  </data>
+  <data name="Help.UseTiers" xml:space="preserve">
+    <value>I membri di livello 1 ricevono l'offerta prima di quelli di livello 2, e così via.</value>
+  </data>
+  <data name="Field.MoveIf" xml:space="preserve">
+    <value>Sposta un membro in fondo quando</value>
+  </data>
+  <data name="Help.MoveIf" xml:space="preserve">
+    <value>Gli elenchi a rotazione spostano il membro in fondo dopo questi esiti.</value>
+  </data>
+  <data name="Help.HoursCharges" xml:space="preserve">
+    <value>Ore addebitate al membro per ogni risposta (elenchi basati sulle ore).</value>
+  </data>
+  <data name="Field.AcceptedHours" xml:space="preserve">
+    <value>Ore se accetta</value>
+  </data>
+  <data name="Field.DeclinedHours" xml:space="preserve">
+    <value>Ore se rifiuta</value>
+  </data>
+  <data name="Field.NoAnswerHours" xml:space="preserve">
+    <value>Ore se non risponde</value>
+  </data>
+  <data name="Field.ContactErrorHours" xml:space="preserve">
+    <value>Ore se non raggiungibile</value>
+  </data>
+  <data name="Field.ForcedHireHours" xml:space="preserve">
+    <value>Ore per assegnazione obbligatoria</value>
+  </data>
+  <data name="Field.ResetSchedule" xml:space="preserve">
+    <value>Azzeramento</value>
+  </data>
+  <data name="Field.ResetMonth" xml:space="preserve">
+    <value>Mese di azzeramento</value>
+  </data>
+  <data name="Help.ResetMonth" xml:space="preserve">
+    <value>Per gli azzeramenti annuali.</value>
+  </data>
+  <data name="Field.ResetKeepsOrder" xml:space="preserve">
+    <value>Mantieni l'ordine all'azzeramento</value>
+  </data>
+  <data name="Help.ResetKeepsOrder" xml:space="preserve">
+    <value>Azzera le ore ma mantiene le posizioni.</value>
+  </data>
+  <data name="Field.CampaignMode" xml:space="preserve">
+    <value>Tipo di richiamo</value>
+  </data>
+  <data name="Field.PostingMinutes" xml:space="preserve">
+    <value>Minuti di pubblicazione</value>
+  </data>
+  <data name="Help.PostingMinutes" xml:space="preserve">
+    <value>Per quanto tempo i membri possono candidarsi a una pubblicazione (da {0} a {1} minuti).</value>
+  </data>
+  <data name="Field.AutoStart" xml:space="preserve">
+    <value>Avvia automaticamente un richiamo in ordine di elenco per</value>
+  </data>
+  <data name="Help.AutoStart" xml:space="preserve">
+    <value>I posti vacanti aperti da queste fonti partono su questo elenco senza l'intervento di un responsabile.</value>
+  </data>
+  <data name="Field.Fallback" xml:space="preserve">
+    <value>Alternative</value>
+  </data>
+  <data name="Help.Fallback" xml:space="preserve">
+    <value>Quando l'elenco si esaurisce, prova queste in ordine (fino a {0} passaggi).</value>
+  </data>
+  <data name="Col.FallbackKind" xml:space="preserve">
+    <value>Poi</value>
+  </data>
+  <data name="Col.FallbackList" xml:space="preserve">
+    <value>Elenco</value>
+  </data>
+  <data name="NoStep" xml:space="preserve">
+    <value>(nessun passaggio)</value>
+  </data>
+  <data name="NotApplicable" xml:space="preserve">
+    <value>n.d.</value>
+  </data>
+  <data name="Field.MandatoryListId" xml:space="preserve">
+    <value>Elenco obbligatorio per l'assegnazione obbligatoria</value>
+  </data>
+  <data name="ThisList" xml:space="preserve">
+    <value>Questo elenco</value>
+  </data>
+  <data name="Help.MandatoryListId" xml:space="preserve">
+    <value>Usato da un passaggio alternativo di assegnazione obbligatoria e dall'escalation automatica.</value>
+  </data>
+  <data name="Field.EscalationMode" xml:space="preserve">
+    <value>Tipo di escalation</value>
+  </data>
+  <data name="Field.EscalationLeadHours" xml:space="preserve">
+    <value>Escalation queste ore prima dell'inizio</value>
+  </data>
+  <data name="Help.EscalationLeadHours" xml:space="preserve">
+    <value>Si applica quando il posto vacante è ancora aperto queste ore prima dell'inizio.</value>
+  </data>
+  <data name="CreateList" xml:space="preserve">
+    <value>Crea elenco</value>
+  </data>
+  <data name="SaveList" xml:space="preserve">
+    <value>Salva elenco</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="EditList" xml:space="preserve">
+    <value>Modifica</value>
+  </data>
+  <data name="ConfirmReset" xml:space="preserve">
+    <value>Azzerare questo elenco? Le ore vengono azzerate, e anche le posizioni a meno che le regole non le mantengano. Viene conservata un'istantanea.</value>
+  </data>
+  <data name="ResetList" xml:space="preserve">
+    <value>Azzera</value>
+  </data>
+  <data name="ArchiveList" xml:space="preserve">
+    <value>Archivia</value>
+  </data>
+  <data name="RestoreList" xml:space="preserve">
+    <value>Ripristina</value>
+  </data>
+  <data name="AllCharges" xml:space="preserve">
+    <value>Registro</value>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Stato</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Attivo</value>
+  </data>
+  <data name="Archived" xml:space="preserve">
+    <value>Archiviato</value>
+  </data>
+  <data name="VersionValue" xml:space="preserve">
+    <value>Versione {0}</value>
+  </data>
+  <data name="PeriodStarted" xml:space="preserve">
+    <value>Inizio periodo</value>
+  </data>
+  <data name="NextReset" xml:space="preserve">
+    <value>Prossimo azzeramento</value>
+  </data>
+  <data name="LastResetValue" xml:space="preserve">
+    <value>Ultimo azzeramento {0}</value>
+  </data>
+  <data name="ChainNotVerified" xml:space="preserve">
+    <value>Il registro non è ancora stato verificato.</value>
+  </data>
+  <data name="ChainBrokenAt" xml:space="preserve">
+    <value>Il registro non ha superato il controllo di integrità alla voce {0}.</value>
+  </data>
+  <data name="ChainVerifiedOn" xml:space="preserve">
+    <value>Registro verificato fino alla voce {0} il {1}.</value>
+  </data>
+  <data name="ChainIntact" xml:space="preserve">
+    <value>Registro verificato: {0} voci integre.</value>
+  </data>
+  <data name="PolicyHeader" xml:space="preserve">
+    <value>Regole</value>
+  </data>
+  <data name="RankingHeader" xml:space="preserve">
+    <value>Graduatoria</value>
+  </data>
+  <data name="NoRanking" xml:space="preserve">
+    <value>Nessuno è in graduatoria in questo elenco.</value>
+  </data>
+  <data name="Col.Position" xml:space="preserve">
+    <value>Posizione</value>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Membro</value>
+  </data>
+  <data name="Col.Tier" xml:space="preserve">
+    <value>Livello</value>
+  </data>
+  <data name="Col.Hours" xml:space="preserve">
+    <value>Ore</value>
+  </data>
+  <data name="Col.Charged" xml:space="preserve">
+    <value>Addebitate</value>
+  </data>
+  <data name="Col.Worked" xml:space="preserve">
+    <value>Lavorate</value>
+  </data>
+  <data name="Col.SeniorityDate" xml:space="preserve">
+    <value>Data di anzianità</value>
+  </data>
+  <data name="Col.SeniorityPosition" xml:space="preserve">
+    <value>Anzianità</value>
+  </data>
+  <data name="Col.Rank" xml:space="preserve">
+    <value>Grado</value>
+  </data>
+  <data name="ManageMember" xml:space="preserve">
+    <value>Gestisci</value>
+  </data>
+  <data name="ViewMember" xml:space="preserve">
+    <value>Visualizza</value>
+  </data>
+  <data name="OthersHeader" xml:space="preserve">
+    <value>Esenti e non idonei</value>
+  </data>
+  <data name="NoOthers" xml:space="preserve">
+    <value>Nessun membro è esente o non idoneo.</value>
+  </data>
+  <data name="ExemptBadge" xml:space="preserve">
+    <value>Esente</value>
+  </data>
+  <data name="IneligibleBadge" xml:space="preserve">
+    <value>Non idoneo</value>
+  </data>
+  <data name="RecentChargesHeader" xml:space="preserve">
+    <value>Voci recenti del registro</value>
+  </data>
+  <data name="BackToLists" xml:space="preserve">
+    <value>Torna agli elenchi</value>
+  </data>
+  <data name="NoCharges" xml:space="preserve">
+    <value>Nessuna voce nel registro.</value>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Quando</value>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Voce</value>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Motivo</value>
+  </data>
+  <data name="Col.Actor" xml:space="preserve">
+    <value>Da</value>
+  </data>
+  <data name="Col.Vacancy" xml:space="preserve">
+    <value>Posto vacante</value>
+  </data>
+  <data name="Col.Hash" xml:space="preserve">
+    <value>Hash</value>
+  </data>
+  <data name="MovesBadge" xml:space="preserve">
+    <value>Sposta</value>
+  </data>
+  <data name="VoidedBadge" xml:space="preserve">
+    <value>Annullata</value>
+  </data>
+  <data name="CorrectedBadge" xml:space="preserve">
+    <value>Corretta</value>
+  </data>
+  <data name="CorrectsCharge" xml:space="preserve">
+    <value>Corregge la voce {0}</value>
+  </data>
+  <data name="VacancyNumber" xml:space="preserve">
+    <value>Posto vacante {0}</value>
+  </data>
+  <data name="Correct" xml:space="preserve">
+    <value>Correggi</value>
+  </data>
+  <data name="AdjustHours" xml:space="preserve">
+    <value>Aggiungi o togli ore</value>
+  </data>
+  <data name="HoursDeltaPlaceholder" xml:space="preserve">
+    <value>es. -2,5</value>
+  </data>
+  <data name="VoidCharge" xml:space="preserve">
+    <value>Annulla la voce</value>
+  </data>
+  <data name="ChooseReason" xml:space="preserve">
+    <value>Scegli un motivo</value>
+  </data>
+  <data name="SaveCorrection" xml:space="preserve">
+    <value>Salva correzione</value>
+  </data>
+  <data name="PositionOf" xml:space="preserve">
+    <value>{0} di {1}</value>
+  </data>
+  <data name="ExemptNow" xml:space="preserve">
+    <value>Esente</value>
+  </data>
+  <data name="NotRankedNow" xml:space="preserve">
+    <value>Non in graduatoria</value>
+  </data>
+  <data name="ChargedWorked" xml:space="preserve">
+    <value>(addebitate {0}, lavorate {1})</value>
+  </data>
+  <data name="SeniorityPositionValue" xml:space="preserve">
+    <value>anzianità {0}</value>
+  </data>
+  <data name="MemberCharges" xml:space="preserve">
+    <value>Registro di questo membro</value>
+  </data>
+  <data name="TierExemptHeader" xml:space="preserve">
+    <value>Livello ed esenzione</value>
+  </data>
+  <data name="Help.Tier" xml:space="preserve">
+    <value>Il livello 1 riceve l'offerta per primo; fino a {0}.</value>
+  </data>
+  <data name="TiersOff" xml:space="preserve">
+    <value>Questo elenco non usa livelli.</value>
+  </data>
+  <data name="Field.Exempt" xml:space="preserve">
+    <value>Esente</value>
+  </data>
+  <data name="Field.ExemptReason" xml:space="preserve">
+    <value>Motivo dell'esenzione</value>
+  </data>
+  <data name="Help.Exempt" xml:space="preserve">
+    <value>A un membro esente non vengono fatte offerte né addebitate ore finché l'esenzione non viene rimossa.</value>
+  </data>
+  <data name="SaveMember" xml:space="preserve">
+    <value>Salva</value>
+  </data>
+  <data name="MoveHeader" xml:space="preserve">
+    <value>Sposta nell'elenco</value>
+  </data>
+  <data name="MoveHelp" xml:space="preserve">
+    <value>Sposta il membro in un'altra posizione. Lo spostamento e il suo motivo vengono annotati nel registro.</value>
+  </data>
+  <data name="Field.NewPosition" xml:space="preserve">
+    <value>Nuova posizione</value>
+  </data>
+  <data name="Field.OverrideReason" xml:space="preserve">
+    <value>Motivo della deroga</value>
+  </data>
+  <data name="MoveMember" xml:space="preserve">
+    <value>Sposta</value>
+  </data>
+  <data name="BackToList" xml:space="preserve">
+    <value>Torna all'elenco</value>
+  </data>
+  <data name="ChargesTitle" xml:space="preserve">
+    <value>Registro</value>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Tutti i membri</value>
+  </data>
+  <data name="FilterApply" xml:space="preserve">
+    <value>Applica</value>
+  </data>
+  <data name="Newer" xml:space="preserve">
+    <value>Più recenti</value>
+  </data>
+  <data name="Older" xml:space="preserve">
+    <value>Meno recenti</value>
+  </data>
+  <data name="ReplayTitle" xml:space="preserve">
+    <value>Ricostruzione dell'offerta</value>
+  </data>
+  <data name="SnapshotsHeader" xml:space="preserve">
+    <value>Istantanee dell'elenco</value>
+  </data>
+  <data name="BackToVacancy" xml:space="preserve">
+    <value>Torna al posto vacante</value>
+  </data>
+  <data name="NoSnapshots" xml:space="preserve">
+    <value>Per questo posto vacante non sono state acquisite istantanee dell'elenco.</value>
+  </data>
+  <data name="Col.Taken" xml:space="preserve">
+    <value>Acquisita</value>
+  </data>
+  <data name="Col.Purpose" xml:space="preserve">
+    <value>Scopo</value>
+  </data>
+  <data name="Col.List" xml:space="preserve">
+    <value>Elenco</value>
+  </data>
+  <data name="Col.Version" xml:space="preserve">
+    <value>Versione</value>
+  </data>
+  <data name="ReplayThis" xml:space="preserve">
+    <value>Ricostruisci</value>
+  </data>
+  <data name="ReplayChecksHeader" xml:space="preserve">
+    <value>Controlli</value>
+  </data>
+  <data name="ReplayIntact" xml:space="preserve">
+    <value>L'istantanea corrisponde al suo hash e il registro riproduce lo stesso ordine.</value>
+  </data>
+  <data name="ReplayNotIntact" xml:space="preserve">
+    <value>La ricostruzione non corrisponde. Esamina i controlli qui sotto.</value>
+  </data>
+  <data name="Check.Hash" xml:space="preserve">
+    <value>Hash dell'istantanea</value>
+  </data>
+  <data name="Check.Order" xml:space="preserve">
+    <value>Ordine</value>
+  </data>
+  <data name="Check.Ledger" xml:space="preserve">
+    <value>Registro</value>
+  </data>
+  <data name="CheckPassed" xml:space="preserve">
+    <value>Corrisponde</value>
+  </data>
+  <data name="CheckFailed" xml:space="preserve">
+    <value>Differisce</value>
+  </data>
+  <data name="CheckNotRun" xml:space="preserve">
+    <value>Non verificato</value>
+  </data>
+  <data name="OrderDiffersFor" xml:space="preserve">
+    <value>Differisce per: {0}</value>
+  </data>
+  <data name="LedgerThrough" xml:space="preserve">
+    <value>fino alla voce {0}</value>
+  </data>
+  <data name="PolicyUsed" xml:space="preserve">
+    <value>Regole usate</value>
+  </data>
+  <data name="FilledBy" xml:space="preserve">
+    <value>Coperto da</value>
+  </data>
+  <data name="GapsHeader" xml:space="preserve">
+    <value>Lacune di equità</value>
+  </data>
+  <data name="NoGaps" xml:space="preserve">
+    <value>Ogni membro sopra quello che ha ottenuto il posto ha un esito registrato.</value>
+  </data>
+  <data name="GapsHelp" xml:space="preserve">
+    <value>Questi membri erano sopra quello che ha ottenuto il posto e non hanno un esito registrato:</value>
+  </data>
+  <data name="GapLine" xml:space="preserve">
+    <value>Posizione {0}: {1}</value>
+  </data>
+  <data name="ReplayLinesHeader" xml:space="preserve">
+    <value>L'elenco com'era</value>
+  </data>
+  <data name="Col.Notes" xml:space="preserve">
+    <value>Annotazioni</value>
+  </data>
+  <data name="FilledSeatBadge" xml:space="preserve">
+    <value>Ha ottenuto il posto</value>
+  </data>
+  <data name="GapBadge" xml:space="preserve">
+    <value>Nessun esito</value>
+  </data>
+  <data name="OrderDiffersBadge" xml:space="preserve">
+    <value>Ordine diverso</value>
+  </data>
+  <data name="RelatedChargesHeader" xml:space="preserve">
+    <value>Voci del registro correlate</value>
+  </data>
+  <data name="MetricsTitle" xml:space="preserve">
+    <value>Metriche dell'assistente di copertura</value>
+  </data>
+  <data name="MetricsSubtitle" xml:space="preserve">
+    <value>Ultimi {0} giorni</value>
+  </data>
+  <data name="Field.Window" xml:space="preserve">
+    <value>Periodo</value>
+  </data>
+  <data name="DaysValue" xml:space="preserve">
+    <value>{0} giorni</value>
+  </data>
+  <data name="AllLists" xml:space="preserve">
+    <value>Tutti gli elenchi</value>
+  </data>
+  <data name="Tile.Vacancies" xml:space="preserve">
+    <value>Posti vacanti</value>
+  </data>
+  <data name="Tile.Filled" xml:space="preserve">
+    <value>Coperti</value>
+  </data>
+  <data name="FilledBreakdown" xml:space="preserve">
+    <value>{0} volontari · {1} pubblicazione · {2} obbligatori</value>
+  </data>
+  <data name="Tile.Unfilled" xml:space="preserve">
+    <value>Non coperti</value>
+  </data>
+  <data name="Tile.FillRate" xml:space="preserve">
+    <value>Tasso di copertura</value>
+  </data>
+  <data name="Tile.MedianToFill" xml:space="preserve">
+    <value>Tempo mediano di copertura</value>
+  </data>
+  <data name="Tile.OffersPerFill" xml:space="preserve">
+    <value>Offerte per copertura</value>
+  </data>
+  <data name="Tile.MedianResponse" xml:space="preserve">
+    <value>Tempo mediano di risposta</value>
+  </data>
+  <data name="OutcomesHeader" xml:space="preserve">
+    <value>Esiti delle offerte</value>
+  </data>
+  <data name="Outcome.Offers" xml:space="preserve">
+    <value>Offerte</value>
+  </data>
+  <data name="Outcome.Accepted" xml:space="preserve">
+    <value>Accettate</value>
+  </data>
+  <data name="Outcome.Declined" xml:space="preserve">
+    <value>Rifiutate</value>
+  </data>
+  <data name="Outcome.NoAnswer" xml:space="preserve">
+    <value>Nessuna risposta</value>
+  </data>
+  <data name="Outcome.ContactErrors" xml:space="preserve">
+    <value>Non raggiungibili</value>
+  </data>
+  <data name="Outcome.Skipped" xml:space="preserve">
+    <value>Escluse</value>
+  </data>
+  <data name="Outcome.Bypassed" xml:space="preserve">
+    <value>Scavalcate</value>
+  </data>
+  <data name="ByRankHeader" xml:space="preserve">
+    <value>Ore per grado</value>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>Nessun dato per questo periodo.</value>
+  </data>
+  <data name="Col.HoursOffered" xml:space="preserve">
+    <value>Ore offerte</value>
+  </data>
+  <data name="EqualizationHeader" xml:space="preserve">
+    <value>Perequazione</value>
+  </data>
+  <data name="EqualizationHelp" xml:space="preserve">
+    <value>Quanto sono distribuite in modo uniforme le ore tra i membri di ogni elenco in questo periodo. Uno scarto più basso indica una distribuzione più uniforme.</value>
+  </data>
+  <data name="Col.Average" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="Col.Spread" xml:space="preserve">
+    <value>Scarto</value>
+  </data>
+  <data name="Col.StandardDeviation" xml:space="preserve">
+    <value>Dev. standard</value>
+  </data>
+  <data name="ShowMembers" xml:space="preserve">
+    <value>Membri</value>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="MinutesValue" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>Nessun grado</value>
+  </data>
+  <data name="MyListsTitle" xml:space="preserve">
+    <value>I miei elenchi</value>
+  </data>
+  <data name="MyListsSubtitle" xml:space="preserve">
+    <value>La tua posizione in ogni elenco di priorità</value>
+  </data>
+  <data name="MyListsHelp" xml:space="preserve">
+    <value>La tua posizione, le ore e lo stato in ogni elenco di cui fai parte, e la cronologia delle tue offerte. Sono mostrate solo le tue voci.</value>
+  </data>
+  <data name="NoMyLists" xml:space="preserve">
+    <value>Non fai parte di nessun elenco di priorità.</value>
+  </data>
+  <data name="SincePeriod" xml:space="preserve">
+    <value>dal {0}</value>
+  </data>
+  <data name="MyChargesHeader" xml:space="preserve">
+    <value>Le mie voci del registro ({0})</value>
+  </data>
+  <data name="MyHistoryHeader" xml:space="preserve">
+    <value>Cronologia delle mie offerte</value>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Ancora nessuna offerta.</value>
+  </data>
+  <data name="Col.ListRank" xml:space="preserve">
+    <value>Posizione nell'elenco</value>
+  </data>
+  <data name="Col.OfferStatus" xml:space="preserve">
+    <value>Offerta</value>
+  </data>
+  <data name="Col.Recorded" xml:space="preserve">
+    <value>Registrata</value>
+  </data>
+  <data name="MyListsLink" xml:space="preserve">
+    <value>I miei elenchi</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Membro sconosciuto</value>
+  </data>
+  <data name="SystemActor" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="MovedTo" xml:space="preserve">
+    <value>Spostato alla posizione {0}</value>
+  </data>
+  <data name="ListSaved" xml:space="preserve">
+    <value>L'elenco è stato salvato.</value>
+  </data>
+  <data name="ListCreated" xml:space="preserve">
+    <value>L'elenco è stato creato.</value>
+  </data>
+  <data name="MemberSaved" xml:space="preserve">
+    <value>Dati di {0} salvati.</value>
+  </data>
+  <data name="MemberMoved" xml:space="preserve">
+    <value>{0} è stato spostato alla posizione {1}.</value>
+  </data>
+  <data name="ListReset" xml:space="preserve">
+    <value>L'elenco è stato azzerato.</value>
+  </data>
+  <data name="ListRestored" xml:space="preserve">
+    <value>L'elenco è stato ripristinato.</value>
+  </data>
+  <data name="ListArchived" xml:space="preserve">
+    <value>L'elenco è stato archiviato.</value>
+  </data>
+  <data name="HoursDeltaInvalid" xml:space="preserve">
+    <value>Inserisci le ore da aggiungere o togliere, ad esempio 2 o -1,5.</value>
+  </data>
+  <data name="ChargeVoided" xml:space="preserve">
+    <value>La voce è stata annullata.</value>
+  </data>
+  <data name="ChargeAdjusted" xml:space="preserve">
+    <value>Le ore sono state corrette.</value>
+  </data>
+  <data name="ListNumber" xml:space="preserve">
+    <value>Elenco {0}</value>
+  </data>
+  <data name="Any" xml:space="preserve">
+    <value>Qualsiasi</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Nessuno</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Sì</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="LeadHoursValue" xml:space="preserve">
+    <value>{0} ore prima dell'inizio</value>
+  </data>
+  <data name="FallbackTo" xml:space="preserve">
+    <value>Elenco: {0}</value>
+  </data>
+  <data name="BatchTitle" xml:space="preserve">
+    <value>Richiamo in ordine di elenco per più posti vacanti</value>
+  </data>
+  <data name="BatchHelp" xml:space="preserve">
+    <value>Ogni membro riceve un solo avviso per tutti questi posti e ne sceglie uno; accettarne uno ritira gli altri.</value>
+  </data>
+  <data name="BatchSeats" xml:space="preserve">
+    <value>{0} posti vacanti</value>
+  </data>
+  <data name="BatchNoneSelected" xml:space="preserve">
+    <value>Seleziona i posti vacanti aperti da offrire insieme.</value>
+  </data>
+  <data name="BatchTooMany" xml:space="preserve">
+    <value>Seleziona al massimo {0} posti vacanti.</value>
+  </data>
+  <data name="BatchStarted" xml:space="preserve">
+    <value>Sono stati avviati {0} richiami collegati.</value>
+  </data>
+  <data name="BatchPickHelp" xml:space="preserve">
+    <value>Seleziona fino a {0} posti vacanti aperti e imminenti da offrire insieme in ordine di elenco.</value>
+  </data>
+  <data name="BatchStart" xml:space="preserve">
+    <value>Richiamo in ordine di elenco per i selezionati</value>
+  </data>
+  <data name="BatchSelect" xml:space="preserve">
+    <value>Seleziona per un richiamo di gruppo in ordine di elenco</value>
+  </data>
+  <data name="BatchBadge" xml:space="preserve">
+    <value>Gruppo</value>
+  </data>
+  <data name="Field.List" xml:space="preserve">
+    <value>Elenco di priorità</value>
+  </data>
+  <data name="FirstMatchingList" xml:space="preserve">
+    <value>Primo elenco corrispondente</value>
+  </data>
+  <data name="Field.FillKind" xml:space="preserve">
+    <value>Tipo di copertura</value>
+  </data>
+  <data name="CampaignModeHelp" xml:space="preserve">
+    <value>Primo che accetta offre a tutti a ondate; in ordine di elenco offre seguendo l'elenco; con una pubblicazione i membri si candidano e l'ordine dell'elenco assegna il posto.</value>
+  </data>
+  <data name="PostingMinutesHelp" xml:space="preserve">
+    <value>Solo pubblicazione: per quanto tempo i membri possono candidarsi (vuoto: l'impostazione dell'elenco).</value>
+  </data>
+  <data name="TilePostingCloses" xml:space="preserve">
+    <value>Chiusura candidature</value>
+  </data>
+  <data name="ChainLabel" xml:space="preserve">
+    <value>Elenchi in ordine: {0}</value>
+  </data>
+  <data name="PostingHelp" xml:space="preserve">
+    <value>Il turno viene offerto a tutti gli idonei contemporaneamente; accettare equivale a candidarsi, e l'ordine dell'elenco assegna il posto alla chiusura delle candidature.</value>
+  </data>
+  <data name="StartRankedButton" xml:space="preserve">
+    <value>Avvia richiamo in ordine di elenco</value>
+  </data>
+  <data name="StartPostingButton" xml:space="preserve">
+    <value>Pubblica straordinario</value>
+  </data>
+  <data name="StartBatchButton" xml:space="preserve">
+    <value>Avvia richiamo di gruppo</value>
+  </data>
+  <data name="RankedStarted" xml:space="preserve">
+    <value>Il richiamo in ordine di elenco è stato avviato.</value>
+  </data>
+  <data name="PostingStarted" xml:space="preserve">
+    <value>La pubblicazione dello straordinario è stata avviata.</value>
+  </data>
+  <data name="StartRankedCampaign" xml:space="preserve">
+    <value>Richiamo in ordine di elenco</value>
+  </data>
+  <data name="ForceHire" xml:space="preserve">
+    <value>Assegnazione obbligatoria</value>
+  </data>
+  <data name="ReplayLink" xml:space="preserve">
+    <value>Ricostruisci</value>
+  </data>
+  <data name="PostingClosesAt" xml:space="preserve">
+    <value>Chiusura candidature: {0}</value>
+  </data>
+  <data name="ListRankOn" xml:space="preserve">
+    <value>Posizione {0} in {1}</value>
+  </data>
+  <data name="BypassedLabel" xml:space="preserve">
+    <value>Scavalcato da una deroga</value>
+  </data>
+  <data name="Mode.FirstValidAccept" xml:space="preserve">
+    <value>Primo che accetta</value>
+  </data>
+  <data name="Mode.Ranked" xml:space="preserve">
+    <value>In ordine di elenco</value>
+  </data>
+  <data name="Mode.Posting" xml:space="preserve">
+    <value>Pubblicazione straordinario</value>
+  </data>
+  <data name="BatchOfferHeader" xml:space="preserve">
+    <value>Scegli uno dei {0} posti</value>
+  </data>
+  <data name="DeclineAll" xml:space="preserve">
+    <value>Rifiuta tutti</value>
+  </data>
+  <data name="BatchOfferHelp" xml:space="preserve">
+    <value>Accettare un posto ritira gli altri. Rifiutare li rifiuta tutti.</value>
+  </data>
+  <data name="BatchPostingHelp" xml:space="preserve">
+    <value>Candidati per il posto che vuoi; l'ordine dell'elenco assegna i posti alla chiusura delle candidature. Rifiutare li rifiuta tutti.</value>
+  </data>
+  <data name="BidPlaced" xml:space="preserve">
+    <value>Candidatura inviata</value>
+  </data>
+  <data name="Bid" xml:space="preserve">
+    <value>Candidati</value>
+  </data>
+  <data name="NoOtherOffers" xml:space="preserve">
+    <value>Nessun'altra offerta aperta.</value>
+  </data>
+  <data name="PostingMemberHelp" xml:space="preserve">
+    <value>In una pubblicazione di straordinario, accettare equivale a candidarsi; l'ordine dell'elenco assegna il posto alla chiusura delle candidature.</value>
+  </data>
+  <data name="ForceHireTitle" xml:space="preserve">
+    <value>Assegnazione obbligatoria</value>
+  </data>
+  <data name="ForceHireWarning" xml:space="preserve">
+    <value>L'assegnazione obbligatoria assegna subito il membro al posto e lo avvisa. Usala solo quando il posto deve essere coperto.</value>
+  </data>
+  <data name="NextOnList" xml:space="preserve">
+    <value>Successivo nell'elenco obbligatorio</value>
+  </data>
+  <data name="PositionValue" xml:space="preserve">
+    <value>posizione {0}</value>
+  </data>
+  <data name="PassedOverHeader" xml:space="preserve">
+    <value>Scavalcati</value>
+  </data>
+  <data name="ForceHireOptions" xml:space="preserve">
+    <value>Opzioni</value>
+  </data>
+  <data name="Field.MandatoryList" xml:space="preserve">
+    <value>Elenco obbligatorio</value>
+  </data>
+  <data name="FirstMandatoryList" xml:space="preserve">
+    <value>Primo elenco obbligatorio corrispondente</value>
+  </data>
+  <data name="Field.ChosenMember" xml:space="preserve">
+    <value>Un altro membro</value>
+  </data>
+  <data name="NextOnListOption" xml:space="preserve">
+    <value>Il successivo nell'elenco</value>
+  </data>
+  <data name="ChosenMemberHelp" xml:space="preserve">
+    <value>Scegliere qualcuno diverso dal membro successivo richiede un motivo di deroga; i membri sopra di lui vengono registrati come scavalcati.</value>
+  </data>
+  <data name="Field.Holdover" xml:space="preserve">
+    <value>Prolungamento</value>
+  </data>
+  <data name="HoldoverHelp" xml:space="preserve">
+    <value>Il membro resta in servizio dopo il turno che sta finendo ora.</value>
+  </data>
+  <data name="ChosenHeader" xml:space="preserve">
+    <value>Scelto: {0}</value>
+  </data>
+  <data name="BypassWarning" xml:space="preserve">
+    <value>Questi membri verrebbero registrati come scavalcati:</value>
+  </data>
+  <data name="ConfirmForceHire" xml:space="preserve">
+    <value>Assegna d'obbligo {0}</value>
+  </data>
+  <data name="ForceHired" xml:space="preserve">
+    <value>{0} è stato assegnato con assegnazione obbligatoria.</value>
+  </data>
+  <data name="Error.Unavailable" xml:space="preserve">
+    <value>L'assistente di copertura non è disponibile per questo dipartimento.</value>
+  </data>
+  <data name="Error.WorkforceProRequired" xml:space="preserve">
+    <value>I richiami in ordine di elenco, l'assegnazione obbligatoria e le modifiche agli elenchi richiedono che il componente Workforce Pro sia attivo.</value>
+  </data>
+  <data name="Error.SeatRequired" xml:space="preserve">
+    <value>Per questo ti serve un posto Workforce Pro.</value>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Non sei autorizzato a farlo.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Elemento non trovato.</value>
+  </data>
+  <data name="Error.InvalidPolicy" xml:space="preserve">
+    <value>Le impostazioni dell'elenco non sono valide.</value>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Inserisci un nome per l'elenco.</value>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Qualcun altro ha modificato questo elenco. Ricaricalo e riprova.</value>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>Quel membro non può essere scelto qui.</value>
+  </data>
+  <data name="Error.InvalidReason" xml:space="preserve">
+    <value>Scegli un motivo.</value>
+  </data>
+  <data name="Error.OwnCharge" xml:space="preserve">
+    <value>Non puoi correggere una tua voce del registro.</value>
+  </data>
+  <data name="Error.InvalidPosition" xml:space="preserve">
+    <value>Quella posizione non è nell'elenco.</value>
+  </data>
+  <data name="Error.Vacancy" xml:space="preserve">
+    <value>Il posto vacante non può essere usato per questo.</value>
+  </data>
+  <data name="Error.NoCandidates" xml:space="preserve">
+    <value>Nessuno nell'elenco può ricevere questo posto.</value>
+  </data>
+  <data name="Error.ListMismatch" xml:space="preserve">
+    <value>Quell'elenco non copre questo posto vacante.</value>
+  </data>
+  <data name="Error.Inactive" xml:space="preserve">
+    <value>L'elenco è archiviato.</value>
+  </data>
+  <data name="PolicyError.UnknownStyle" xml:space="preserve">
+    <value>Scegli un criterio per l'elenco.</value>
+  </data>
+  <data name="PolicyError.UnknownSeed" xml:space="preserve">
+    <value>Scegli un ordine iniziale.</value>
+  </data>
+  <data name="PolicyError.NoFillKind" xml:space="preserve">
+    <value>Scegli almeno un tipo di copertura.</value>
+  </data>
+  <data name="PolicyError.UnknownHoursCharge" xml:space="preserve">
+    <value>Scegli come vengono addebitate le ore per ogni risposta.</value>
+  </data>
+  <data name="PolicyError.UnknownReset" xml:space="preserve">
+    <value>Scegli una pianificazione degli azzeramenti.</value>
+  </data>
+  <data name="PolicyError.ResetMonthOutOfRange" xml:space="preserve">
+    <value>Scegli un mese per l'azzeramento annuale.</value>
+  </data>
+  <data name="PolicyError.UnknownPlacement" xml:space="preserve">
+    <value>Scegli dove vanno i nuovi membri.</value>
+  </data>
+  <data name="PolicyError.AverageHoursNeedsHoursList" xml:space="preserve">
+    <value>Inserire i nuovi membri alla media delle ore richiede un elenco basato sulle ore.</value>
+  </data>
+  <data name="PolicyError.UnknownFallback" xml:space="preserve">
+    <value>Un passaggio alternativo non è valido.</value>
+  </data>
+  <data name="PolicyError.FallbackListMissing" xml:space="preserve">
+    <value>Un passaggio verso un altro elenco richiede quell'elenco.</value>
+  </data>
+  <data name="PolicyError.FallbackLoopsToItself" xml:space="preserve">
+    <value>Un'alternativa non può riportare a questo elenco.</value>
+  </data>
+  <data name="PolicyError.ForcedHireNotLast" xml:space="preserve">
+    <value>L'assegnazione obbligatoria deve essere l'ultimo passaggio alternativo.</value>
+  </data>
+  <data name="PolicyError.UnknownEscalation" xml:space="preserve">
+    <value>Scegli un tipo di escalation.</value>
+  </data>
+  <data name="PolicyError.EscalationNeedsMandatoryList" xml:space="preserve">
+    <value>L'escalation richiede un elenco obbligatorio: rendi obbligatorio questo elenco o scegline uno.</value>
+  </data>
+  <data name="PolicyError.EscalationLeadOutOfRange" xml:space="preserve">
+    <value>Le ore di escalation sono fuori intervallo.</value>
+  </data>
+  <data name="PolicyError.UnknownCampaignMode" xml:space="preserve">
+    <value>Scegli un tipo di richiamo.</value>
+  </data>
+  <data name="PolicyError.PostingMinutesOutOfRange" xml:space="preserve">
+    <value>I minuti di pubblicazione sono fuori intervallo.</value>
+  </data>
+  <data name="PolicyError.ProbationOutOfRange" xml:space="preserve">
+    <value>I giorni di prova sono fuori intervallo.</value>
+  </data>
+  <data name="PolicyError.UnknownHoursBasis" xml:space="preserve">
+    <value>Scegli quali ore vengono conteggiate.</value>
+  </data>
+  <data name="PolicyError.TooManyFallbackSteps" xml:space="preserve">
+    <value>Ci sono troppi passaggi alternativi.</value>
+  </data>
+  <data name="PolicyError.UnknownList" xml:space="preserve">
+    <value>Un elenco scelto non esiste.</value>
+  </data>
+  <data name="PolicyError.UnknownShift" xml:space="preserve">
+    <value>Il turno scelto non esiste.</value>
+  </data>
+  <data name="Style.Rotating" xml:space="preserve">
+    <value>A rotazione</value>
+  </data>
+  <data name="Style.HoursBased" xml:space="preserve">
+    <value>In base alle ore</value>
+  </data>
+  <data name="Style.Seniority" xml:space="preserve">
+    <value>Anzianità</value>
+  </data>
+  <data name="Style.Static" xml:space="preserve">
+    <value>Ordine fisso</value>
+  </data>
+  <data name="StyleHelp.Rotating" xml:space="preserve">
+    <value>Offerto in ordine; dopo gli esiti scelti qui sotto, il membro passa in fondo.</value>
+  </data>
+  <data name="StyleHelp.HoursBased" xml:space="preserve">
+    <value>Prima chi ha meno ore; ogni risposta addebita le ore impostate qui sotto.</value>
+  </data>
+  <data name="StyleHelp.Seniority" xml:space="preserve">
+    <value>Sempre in ordine di anzianità; nessuno si sposta.</value>
+  </data>
+  <data name="StyleHelp.Static" xml:space="preserve">
+    <value>Un ordine fisso che solo un responsabile modifica.</value>
+  </data>
+  <data name="Seed.MostSeniorFirst" xml:space="preserve">
+    <value>Prima i più anziani</value>
+  </data>
+  <data name="Seed.LeastSeniorFirst" xml:space="preserve">
+    <value>Prima i meno anziani</value>
+  </data>
+  <data name="FillKind.Voluntary" xml:space="preserve">
+    <value>Volontaria</value>
+  </data>
+  <data name="FillKind.Mandatory" xml:space="preserve">
+    <value>Obbligatoria</value>
+  </data>
+  <data name="HoursBasis.Charged" xml:space="preserve">
+    <value>Ore addebitate</value>
+  </data>
+  <data name="HoursBasis.ChargedPlusWorked" xml:space="preserve">
+    <value>Ore addebitate più ore lavorate</value>
+  </data>
+  <data name="MoveIf.Offered" xml:space="preserve">
+    <value>Offerto</value>
+  </data>
+  <data name="MoveIf.Accepted" xml:space="preserve">
+    <value>Accettato</value>
+  </data>
+  <data name="MoveIf.Declined" xml:space="preserve">
+    <value>Rifiutato</value>
+  </data>
+  <data name="MoveIf.NoAnswer" xml:space="preserve">
+    <value>Nessuna risposta</value>
+  </data>
+  <data name="MoveIf.ContactError" xml:space="preserve">
+    <value>Non raggiungibile</value>
+  </data>
+  <data name="MoveIf.ForcedHire" xml:space="preserve">
+    <value>Assegnazione obbligatoria</value>
+  </data>
+  <data name="HoursCharge.None" xml:space="preserve">
+    <value>Nessuna ora</value>
+  </data>
+  <data name="HoursCharge.Actual" xml:space="preserve">
+    <value>Ore del turno</value>
+  </data>
+  <data name="HoursCharge.HighestOffered" xml:space="preserve">
+    <value>Massimo delle ore offerte</value>
+  </data>
+  <data name="Reset.Never" xml:space="preserve">
+    <value>Mai</value>
+  </data>
+  <data name="Reset.Monthly" xml:space="preserve">
+    <value>Mensile</value>
+  </data>
+  <data name="Reset.Yearly" xml:space="preserve">
+    <value>Annuale</value>
+  </data>
+  <data name="Placement.Bottom" xml:space="preserve">
+    <value>In fondo</value>
+  </data>
+  <data name="Placement.Top" xml:space="preserve">
+    <value>In cima</value>
+  </data>
+  <data name="Placement.BySeniority" xml:space="preserve">
+    <value>Per anzianità</value>
+  </data>
+  <data name="Placement.AverageHours" xml:space="preserve">
+    <value>Alla media delle ore</value>
+  </data>
+  <data name="Fallback.NextList" xml:space="preserve">
+    <value>Un altro elenco</value>
+  </data>
+  <data name="Fallback.OncomingShiftList" xml:space="preserve">
+    <value>L'elenco del turno entrante</value>
+  </data>
+  <data name="Fallback.ForcedHire" xml:space="preserve">
+    <value>Assegnazione obbligatoria</value>
+  </data>
+  <data name="Escalation.None" xml:space="preserve">
+    <value>Nessuna</value>
+  </data>
+  <data name="Escalation.Notify" xml:space="preserve">
+    <value>Avvisa i responsabili</value>
+  </data>
+  <data name="Escalation.Automatic" xml:space="preserve">
+    <value>Assegnazione obbligatoria automatica</value>
+  </data>
+  <data name="AutoStart.Analyzer" xml:space="preserve">
+    <value>Carenze di organico rilevate dall'analisi</value>
+  </data>
+  <data name="AutoStart.TimeOff" xml:space="preserve">
+    <value>Permessi approvati</value>
+  </data>
+  <data name="CampaignMode.FirstValidAccept" xml:space="preserve">
+    <value>Primo che accetta</value>
+  </data>
+  <data name="CampaignMode.Ranked" xml:space="preserve">
+    <value>In ordine di elenco</value>
+  </data>
+  <data name="CampaignMode.Posting" xml:space="preserve">
+    <value>Pubblicazione straordinario</value>
+  </data>
+  <data name="LaborClass.Career" xml:space="preserve">
+    <value>Professionista</value>
+  </data>
+  <data name="LaborClass.PartTime" xml:space="preserve">
+    <value>Tempo parziale</value>
+  </data>
+  <data name="LaborClass.PerDiem" xml:space="preserve">
+    <value>A giornata</value>
+  </data>
+  <data name="LaborClass.Volunteer" xml:space="preserve">
+    <value>Volontario</value>
+  </data>
+  <data name="LaborClass.PaidOnCall" xml:space="preserve">
+    <value>Pagato a chiamata</value>
+  </data>
+  <data name="LaborClass.Dispatcher" xml:space="preserve">
+    <value>Operatore di centrale</value>
+  </data>
+  <data name="LaborClass.Contractor" xml:space="preserve">
+    <value>Collaboratore esterno</value>
+  </data>
+  <data name="LaborClass.Custom" xml:space="preserve">
+    <value>Personalizzata</value>
+  </data>
+  <data name="ChargeKind.Placed" xml:space="preserve">
+    <value>Inserito</value>
+  </data>
+  <data name="ChargeKind.Offered" xml:space="preserve">
+    <value>Offerto</value>
+  </data>
+  <data name="ChargeKind.Accepted" xml:space="preserve">
+    <value>Accettato</value>
+  </data>
+  <data name="ChargeKind.Declined" xml:space="preserve">
+    <value>Rifiutato</value>
+  </data>
+  <data name="ChargeKind.NoAnswer" xml:space="preserve">
+    <value>Nessuna risposta</value>
+  </data>
+  <data name="ChargeKind.ContactError" xml:space="preserve">
+    <value>Non raggiungibile</value>
+  </data>
+  <data name="ChargeKind.ForcedHire" xml:space="preserve">
+    <value>Assegnazione obbligatoria</value>
+  </data>
+  <data name="ChargeKind.Skipped" xml:space="preserve">
+    <value>Escluso</value>
+  </data>
+  <data name="ChargeKind.Bypassed" xml:space="preserve">
+    <value>Scavalcato</value>
+  </data>
+  <data name="ChargeKind.Reset" xml:space="preserve">
+    <value>Azzeramento</value>
+  </data>
+  <data name="ChargeKind.ManualMove" xml:space="preserve">
+    <value>Spostato da un responsabile</value>
+  </data>
+  <data name="ChargeKind.Removed" xml:space="preserve">
+    <value>Rimosso</value>
+  </data>
+  <data name="ChargeKind.Correction" xml:space="preserve">
+    <value>Correzione</value>
+  </data>
+  <data name="Flag.KeepOrder" xml:space="preserve">
+    <value>Ordine mantenuto</value>
+  </data>
+  <data name="Flag.Void" xml:space="preserve">
+    <value>Annullata</value>
+  </data>
+  <data name="Flag.Reseed" xml:space="preserve">
+    <value>Riordinato</value>
+  </data>
+  <data name="Flag.Mandatory" xml:space="preserve">
+    <value>Obbligatorio</value>
+  </data>
+  <data name="Flag.Posting" xml:space="preserve">
+    <value>Pubblicazione</value>
+  </data>
+  <data name="OverrideReason.SupervisorChoice" xml:space="preserve">
+    <value>Scelta del supervisore</value>
+  </data>
+  <data name="OverrideReason.QualificationNeed" xml:space="preserve">
+    <value>Qualifica necessaria</value>
+  </data>
+  <data name="OverrideReason.ContinuityOfAssignment" xml:space="preserve">
+    <value>Continuità dell'incarico</value>
+  </data>
+  <data name="OverrideReason.MemberRequest" xml:space="preserve">
+    <value>Richiesta del membro</value>
+  </data>
+  <data name="OverrideReason.ContractRequirement" xml:space="preserve">
+    <value>Requisito dell'accordo</value>
+  </data>
+  <data name="OverrideReason.Other" xml:space="preserve">
+    <value>Altro</value>
+  </data>
+  <data name="CorrectionReason.RecordedInError" xml:space="preserve">
+    <value>Registrato per errore</value>
+  </data>
+  <data name="CorrectionReason.WrongHours" xml:space="preserve">
+    <value>Ore errate</value>
+  </data>
+  <data name="CorrectionReason.GrievanceSettlement" xml:space="preserve">
+    <value>Composizione di una vertenza</value>
+  </data>
+  <data name="CorrectionReason.Other" xml:space="preserve">
+    <value>Altro</value>
+  </data>
+  <data name="ResetReason.Scheduled" xml:space="preserve">
+    <value>Programmato</value>
+  </data>
+  <data name="ResetReason.Manual" xml:space="preserve">
+    <value>Manuale</value>
+  </data>
+  <data name="ResetReason.RulesChanged" xml:space="preserve">
+    <value>Regole modificate</value>
+  </data>
+  <data name="ExemptReason.Leave" xml:space="preserve">
+    <value>Permesso</value>
+  </data>
+  <data name="ExemptReason.LightDuty" xml:space="preserve">
+    <value>Mansioni ridotte</value>
+  </data>
+  <data name="ExemptReason.Training" xml:space="preserve">
+    <value>Formazione</value>
+  </data>
+  <data name="ExemptReason.MemberRequest" xml:space="preserve">
+    <value>Richiesta del membro</value>
+  </data>
+  <data name="ExemptReason.Other" xml:space="preserve">
+    <value>Altro</value>
+  </data>
+  <data name="Purpose.CampaignStart" xml:space="preserve">
+    <value>Avvio del richiamo</value>
+  </data>
+  <data name="Purpose.ForcedHire" xml:space="preserve">
+    <value>Assegnazione obbligatoria</value>
+  </data>
+  <data name="Purpose.Reset" xml:space="preserve">
+    <value>Azzeramento</value>
+  </data>
+  <data name="Preset.lowest-hours.Name" xml:space="preserve">
+    <value>Prima chi ha meno ore</value>
+  </data>
+  <data name="Preset.lowest-hours.Help" xml:space="preserve">
+    <value>Straordinario volontario bilanciato sulle ore: un'accettazione addebita le ore del turno, un rifiuto il massimo delle ore offerte. Azzeramento annuale.</value>
+  </data>
+  <data name="Preset.seniority-rotation.Name" xml:space="preserve">
+    <value>Rotazione per anzianità</value>
+  </data>
+  <data name="Preset.seniority-rotation.Help" xml:space="preserve">
+    <value>Parte in ordine di anzianità; chi accetta, rifiuta o non risponde passa in fondo.</value>
+  </data>
+  <data name="Preset.holdover-order.Name" xml:space="preserve">
+    <value>Ordine di prolungamento</value>
+  </data>
+  <data name="Preset.holdover-order.Help" xml:space="preserve">
+    <value>Ordine obbligatorio per i prolungamenti, prima i meno anziani; essere trattenuti in servizio ti sposta in fondo. Azzeramento annuale con ordine mantenuto.</value>
+  </data>
+  <data name="Preset.inverse-seniority-forced-hire.Name" xml:space="preserve">
+    <value>Assegnazione obbligatoria per anzianità inversa</value>
+  </data>
+  <data name="Preset.inverse-seniority-forced-hire.Help" xml:space="preserve">
+    <value>Elenco obbligatorio, sempre prima i meno anziani; nessuno si sposta e non vengono addebitate ore.</value>
+  </data>
+  <data name="Preset.overtime-posting.Name" xml:space="preserve">
+    <value>Pubblicazione straordinario</value>
+  </data>
+  <data name="Preset.overtime-posting.Help" xml:space="preserve">
+    <value>Pubblicato per 24 ore; i membri si candidano e il posto va al candidato con meno ore.</value>
+  </data>
+</root>

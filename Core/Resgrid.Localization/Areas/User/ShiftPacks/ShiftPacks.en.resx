@@ -1,0 +1,994 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Operational packs</value>
+  </data>
+  <data name="Tab.Hub" xml:space="preserve">
+    <value>Packs</value>
+  </data>
+  <data name="Tab.Ecc" xml:space="preserve">
+    <value>ECC</value>
+  </data>
+  <data name="Tab.EmsDemand" xml:space="preserve">
+    <value>EMS demand</value>
+  </data>
+  <data name="Tab.Eoc" xml:space="preserve">
+    <value>EOC</value>
+  </data>
+  <data name="Tab.Deployments" xml:space="preserve">
+    <value>Deployment alerts</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="OpenDay" xml:space="preserve">
+    <value>Open day</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Unknown member</value>
+  </data>
+  <data name="BackToEcc" xml:space="preserve">
+    <value>Back to ECC</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Hub.Intro" xml:space="preserve">
+    <value>Packs add ready-made tools for common kinds of agency on top of your shifts. Open the ones your department uses.</value>
+  </data>
+  <data name="Hub.None" xml:space="preserve">
+    <value>No packs are turned on for your department, or you do not have the permission to open them.</value>
+  </data>
+  <data name="Hub.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Hub.ElsewhereIntro" xml:space="preserve">
+    <value>Some packs live with the feature they change:</value>
+  </data>
+  <data name="Hub.LaborRulesLink" xml:space="preserve">
+    <value>Labor rules</value>
+  </data>
+  <data name="Hub.LaborRulesNote" xml:space="preserve">
+    <value>The Canada and Ontario ESA labor packs are under Labor rules.</value>
+  </data>
+  <data name="Hub.TimePayLink" xml:space="preserve">
+    <value>Time &amp; pay</value>
+  </data>
+  <data name="Hub.TimePayNote" xml:space="preserve">
+    <value>Pay presets are under Time &amp; pay setup.</value>
+  </data>
+  <data name="Pack.activity-points.Title" xml:space="preserve">
+    <value>Activity points</value>
+  </data>
+  <data name="Pack.activity-points.Description" xml:space="preserve">
+    <value>Points for calls, drills, meetings and standby, toward a yearly service credit for volunteers.</value>
+  </data>
+  <data name="Pack.response-objectives.Title" xml:space="preserve">
+    <value>Response objectives</value>
+  </data>
+  <data name="Pack.response-objectives.Description" xml:space="preserve">
+    <value>Turnout and travel objectives by call type and area, and how often they were met.</value>
+  </data>
+  <data name="Pack.ecc.Title" xml:space="preserve">
+    <value>Emergency communications center</value>
+  </data>
+  <data name="Pack.ecc.Description" xml:space="preserve">
+    <value>Console positions, CTO and trainee pairing checks, and a net-available-hours staffing calculator.</value>
+  </data>
+  <data name="Pack.ecc.Note" xml:space="preserve">
+    <value>Calculator method: APCO Project RETAINS.</value>
+  </data>
+  <data name="Pack.ems-demand.Title" xml:space="preserve">
+    <value>EMS demand</value>
+  </data>
+  <data name="Pack.ems-demand.Description" xml:space="preserve">
+    <value>Calls by hour of the week, unit-hours committed and unit hour utilization against your planned units.</value>
+  </data>
+  <data name="Pack.eoc.Title" xml:space="preserve">
+    <value>Emergency operations center</value>
+  </data>
+  <data name="Pack.eoc.Description" xml:space="preserve">
+    <value>Activation levels, the positions each needs, depth per position and operational periods.</value>
+  </data>
+  <data name="Pack.eoc.Note" xml:space="preserve">
+    <value>Starting structure: NIMS EOC style.</value>
+  </data>
+  <data name="Pack.deployment-alerts.Title" xml:space="preserve">
+    <value>Deployment rotation alerts</value>
+  </data>
+  <data name="Pack.deployment-alerts.Description" xml:space="preserve">
+    <value>Day counts for members on deployment, and alerts on the days you choose.</value>
+  </data>
+  <data name="Pack.deployment-alerts.Note" xml:space="preserve">
+    <value>Suggested days: NWCG PMS 902 length of assignment.</value>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Not legal advice.</value>
+  </data>
+  <data name="LegalNoticeBody" xml:space="preserve">
+    <value>These numbers come from published methods and standards and are starting points only. Confirm each one against the law of your jurisdiction, your agreements and your own records before you rely on it.</value>
+  </data>
+  <data name="Source.Retains" xml:space="preserve">
+    <value>Source: the net available work hours method of the APCO Project RETAINS Staffing Workbook (2005), Tables II-1 and II-3. Every figure is your department's own.</value>
+  </data>
+  <data name="Source.Nims" xml:space="preserve">
+    <value>Source: NIMS EOC structures (FEMA National Incident Management System, 3rd edition, 2017). Activation level names, numbers and positions vary by jurisdiction.</value>
+  </data>
+  <data name="Source.Nwcg" xml:space="preserve">
+    <value>Source: NWCG Standards for Interagency Incident Business Management (PMS 902, May 2025), chapter 10: 14-day assignments, extensions and mandatory days off. Confirm against the current edition, your geographic-area guide and your agreements.</value>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>That could not be done.</value>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>This pack is not turned on for your department.</value>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Only department admins can change this pack.</value>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Some settings need fixing:</value>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Someone else saved these settings while you were editing. Open the page again and repeat your changes.</value>
+  </data>
+  <data name="Error.ShiftNotFound" xml:space="preserve">
+    <value>That shift was not found.</value>
+  </data>
+  <data name="Invalid.ScheduledHoursPerYear" xml:space="preserve">
+    <value>Scheduled hours a year must be more than 0 and at most 8,784.</value>
+  </data>
+  <data name="Invalid.WeeksPerYear" xml:space="preserve">
+    <value>Weeks a year must be more than 0 and at most 53.</value>
+  </data>
+  <data name="Invalid.TurnoverPercent" xml:space="preserve">
+    <value>Turnover must be between 0 and 100 percent.</value>
+  </data>
+  <data name="Invalid.Deductions" xml:space="preserve">
+    <value>Each deduction needs hours between 0 and 8,784 and a name of at most 100 characters.</value>
+  </data>
+  <data name="Invalid.DeductionsExceedSchedule" xml:space="preserve">
+    <value>The deductions add up to the scheduled hours or more, which leaves no available hours.</value>
+  </data>
+  <data name="Invalid.Positions" xml:space="preserve">
+    <value>Each position needs 0 to 24 hours a day, 0 to 7 days a week, 1 to 100 staff and a name of at most 100 characters.</value>
+  </data>
+  <data name="Invalid.TooMany" xml:space="preserve">
+    <value>There are too many rows or selections.</value>
+  </data>
+  <data name="Invalid.RoleIds" xml:space="preserve">
+    <value>A chosen role does not belong to your department.</value>
+  </data>
+  <data name="Invalid.SameRole" xml:space="preserve">
+    <value>A role cannot be both a trainee role and a CTO role.</value>
+  </data>
+  <data name="Invalid.PairingRoles" xml:space="preserve">
+    <value>Pairing checks need at least one trainee role and one CTO role.</value>
+  </data>
+  <data name="Invalid.ShiftIds" xml:space="preserve">
+    <value>A chosen shift does not belong to your department.</value>
+  </data>
+  <data name="Invalid.ShiftId" xml:space="preserve">
+    <value>Choose a shift.</value>
+  </data>
+  <data name="Invalid.PresetKeys" xml:space="preserve">
+    <value>Choose at least one console position.</value>
+  </data>
+  <data name="Invalid.Settings" xml:space="preserve">
+    <value>The settings are missing.</value>
+  </data>
+  <data name="Invalid.SettingsType" xml:space="preserve">
+    <value>The settings do not match this pack.</value>
+  </data>
+  <data name="Invalid.TooLarge" xml:space="preserve">
+    <value>The settings are too large to save.</value>
+  </data>
+  <data name="Invalid.Calculator" xml:space="preserve">
+    <value>The calculator figures are missing.</value>
+  </data>
+  <data name="Invalid.Weeks" xml:space="preserve">
+    <value>Weeks of history must be between 1 and 52.</value>
+  </data>
+  <data name="Invalid.PlannedUnits" xml:space="preserve">
+    <value>Planned units must be 0 to 500 in every hour, or blank in every hour.</value>
+  </data>
+  <data name="Invalid.UhuHighWater" xml:space="preserve">
+    <value>The high-water mark must be more than 0 and at most 100 percent.</value>
+  </data>
+  <data name="Invalid.TypeName" xml:space="preserve">
+    <value>A call or unit type name is too long.</value>
+  </data>
+  <data name="Invalid.Levels" xml:space="preserve">
+    <value>Add between 1 and 10 activation levels.</value>
+  </data>
+  <data name="Invalid.LevelNumbers" xml:space="preserve">
+    <value>Each activation level needs its own number.</value>
+  </data>
+  <data name="Invalid.LevelName" xml:space="preserve">
+    <value>Each activation level needs a name of at most 100 characters.</value>
+  </data>
+  <data name="Invalid.LevelPositions" xml:space="preserve">
+    <value>An activation level can have at most 60 positions.</value>
+  </data>
+  <data name="Invalid.Position" xml:space="preserve">
+    <value>Each position needs a name, 1 to 50 seats and a depth target of 1 to 10.</value>
+  </data>
+  <data name="Invalid.PeriodTemplates" xml:space="preserve">
+    <value>There can be at most 10 period templates.</value>
+  </data>
+  <data name="Invalid.PeriodTemplate" xml:space="preserve">
+    <value>Each period template needs a name, 1 to 48 hours and a start time.</value>
+  </data>
+  <data name="Invalid.PeriodTemplateKeys" xml:space="preserve">
+    <value>Two period templates have the same length and start time.</value>
+  </data>
+  <data name="Invalid.Level" xml:space="preserve">
+    <value>Choose an activation level.</value>
+  </data>
+  <data name="Invalid.Periods" xml:space="preserve">
+    <value>Plan between 1 and 60 periods.</value>
+  </data>
+  <data name="Invalid.AlertDays" xml:space="preserve">
+    <value>Alert days must be whole numbers from 1 to 365, at most 10 of them.</value>
+  </data>
+  <data name="Invalid.AlertDaysDuplicate" xml:space="preserve">
+    <value>An alert day is listed twice.</value>
+  </data>
+  <data name="Invalid.PresetKey" xml:space="preserve">
+    <value>Choose the NWCG days or your own days.</value>
+  </data>
+  <data name="RotationError.None" xml:space="preserve">
+    <value>No error</value>
+  </data>
+  <data name="RotationError.Disabled" xml:space="preserve">
+    <value>rotations are turned off</value>
+  </data>
+  <data name="RotationError.NotAllowed" xml:space="preserve">
+    <value>you need the Manage rotations permission</value>
+  </data>
+  <data name="RotationError.NotFound" xml:space="preserve">
+    <value>not found</value>
+  </data>
+  <data name="RotationError.InvalidName" xml:space="preserve">
+    <value>the name is not valid</value>
+  </data>
+  <data name="RotationError.InvalidGrid" xml:space="preserve">
+    <value>the pattern is not valid</value>
+  </data>
+  <data name="RotationError.PatternInUse" xml:space="preserve">
+    <value>the pattern is in use</value>
+  </data>
+  <data name="RotationError.InvalidCrew" xml:space="preserve">
+    <value>the crew is not valid</value>
+  </data>
+  <data name="RotationError.InvalidCode" xml:space="preserve">
+    <value>the code is not valid</value>
+  </data>
+  <data name="RotationError.InvalidAnchor" xml:space="preserve">
+    <value>the start date is not valid</value>
+  </data>
+  <data name="RotationError.InvalidHorizon" xml:space="preserve">
+    <value>the horizon is not valid</value>
+  </data>
+  <data name="RotationError.InvalidException" xml:space="preserve">
+    <value>the exception is not valid</value>
+  </data>
+  <data name="RotationError.InvalidRule" xml:space="preserve">
+    <value>a seat rule is not valid</value>
+  </data>
+  <data name="RotationError.InvalidGroups" xml:space="preserve">
+    <value>a station or group is not valid</value>
+  </data>
+  <data name="RotationError.NotARotationShift" xml:space="preserve">
+    <value>the shift is not a rotation shift</value>
+  </data>
+  <data name="RotationError.AlreadyCancelled" xml:space="preserve">
+    <value>already cancelled</value>
+  </data>
+  <data name="RotationError.NotBlocked" xml:space="preserve">
+    <value>the member is not kept out of that seat</value>
+  </data>
+  <data name="RotationError.InvalidTimeOffType" xml:space="preserve">
+    <value>the time-off type is not valid</value>
+  </data>
+  <data name="Ecc.Title" xml:space="preserve">
+    <value>Emergency communications center</value>
+  </data>
+  <data name="Ecc.Intro" xml:space="preserve">
+    <value>Console positions, trainee pairing and the staffing calculator for a communications center.</value>
+  </data>
+  <data name="Ecc.PositionsTitle" xml:space="preserve">
+    <value>Console positions</value>
+  </data>
+  <data name="Ecc.PositionsIntro" xml:space="preserve">
+    <value>Add the usual console positions to a shift as seat positions. A position the shift already has (same name) is not added again; rename or remove them under Rotations.</value>
+  </data>
+  <data name="Ecc.Outcome.Added" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="Ecc.Outcome.Exists" xml:space="preserve">
+    <value>Already on the shift</value>
+  </data>
+  <data name="Ecc.Outcome.Unknown" xml:space="preserve">
+    <value>Not a known preset</value>
+  </data>
+  <data name="Ecc.Outcome.Failed" xml:space="preserve">
+    <value>Not added</value>
+  </data>
+  <data name="Ecc.NoShifts" xml:space="preserve">
+    <value>Your department has no shifts yet. Create a shift first.</value>
+  </data>
+  <data name="Ecc.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Ecc.Presets" xml:space="preserve">
+    <value>Positions to add</value>
+  </data>
+  <data name="Ecc.Optional" xml:space="preserve">
+    <value>optional</value>
+  </data>
+  <data name="Ecc.PresetsHint" xml:space="preserve">
+    <value>The names are a starting point; rename them to your own after adding.</value>
+  </data>
+  <data name="Ecc.AddPositions" xml:space="preserve">
+    <value>Add positions</value>
+  </data>
+  <data name="Ecc.OpenRotations" xml:space="preserve">
+    <value>Open rotations</value>
+  </data>
+  <data name="Ecc.HoldoverNote" xml:space="preserve">
+    <value>Holdovers: when a seat goes empty at shift change, use a callback list (Hiring Assistant) to find who can stay or come in. Mandatory holdover rules are your department's own.</value>
+  </data>
+  <data name="Ecc.PositionsAdded" xml:space="preserve">
+    <value>{0} positions added.</value>
+  </data>
+  <data name="Ecc.PositionsFailed" xml:space="preserve">
+    <value>Some positions could not be added. See the list below.</value>
+  </data>
+  <data name="Ecc.RosterUnavailable" xml:space="preserve">
+    <value>The roster could not be read right now. Try again in a moment.</value>
+  </data>
+  <data name="Ecc.Preset.call-taker" xml:space="preserve">
+    <value>Call taker</value>
+  </data>
+  <data name="Ecc.Preset.fire-ems-dispatch" xml:space="preserve">
+    <value>Fire/EMS dispatcher</value>
+  </data>
+  <data name="Ecc.Preset.law-dispatch" xml:space="preserve">
+    <value>Law enforcement dispatcher</value>
+  </data>
+  <data name="Ecc.Preset.tac-radio" xml:space="preserve">
+    <value>Tactical / radio</value>
+  </data>
+  <data name="Ecc.Preset.supervisor" xml:space="preserve">
+    <value>Communications supervisor</value>
+  </data>
+  <data name="Ecc.Preset.cto" xml:space="preserve">
+    <value>Communications training officer</value>
+  </data>
+  <data name="Calc.Title" xml:space="preserve">
+    <value>Staffing calculator (net available hours)</value>
+  </data>
+  <data name="Calc.Intro" xml:space="preserve">
+    <value>How many full-time members it takes to cover your positions once leave, training and other time away are taken out.</value>
+  </data>
+  <data name="Calc.Open" xml:space="preserve">
+    <value>Open the calculator</value>
+  </data>
+  <data name="Calc.NetAvailableHours" xml:space="preserve">
+    <value>Net available hours per member</value>
+  </data>
+  <data name="Calc.CoverageHours" xml:space="preserve">
+    <value>Coverage hours a year</value>
+  </data>
+  <data name="Calc.BaseFte" xml:space="preserve">
+    <value>Full-time members (before turnover)</value>
+  </data>
+  <data name="Calc.TotalFte" xml:space="preserve">
+    <value>Full-time members (with turnover)</value>
+  </data>
+  <data name="Calc.RoundedUp" xml:space="preserve">
+    <value>{0} rounded up</value>
+  </data>
+  <data name="Calc.ScheduledHours" xml:space="preserve">
+    <value>Scheduled hours a year</value>
+  </data>
+  <data name="Calc.ScheduledHoursHint" xml:space="preserve">
+    <value>One full-time member's paid hours (2,080 for a 40-hour week).</value>
+  </data>
+  <data name="Calc.Weeks" xml:space="preserve">
+    <value>Weeks a year</value>
+  </data>
+  <data name="Calc.WeeksHint" xml:space="preserve">
+    <value>Used for coverage hours (52, or 52.14 for a full year of days).</value>
+  </data>
+  <data name="Calc.Turnover" xml:space="preserve">
+    <value>Turnover allowance (%)</value>
+  </data>
+  <data name="Calc.TurnoverHint" xml:space="preserve">
+    <value>Added on top for vacancies and members in training.</value>
+  </data>
+  <data name="Calc.Deductions" xml:space="preserve">
+    <value>Time away a year (hours)</value>
+  </data>
+  <data name="Calc.DeductionsHint" xml:space="preserve">
+    <value>Average hours per full-time member, from your own leave, training and break records.</value>
+  </data>
+  <data name="Calc.DeductionName" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Calc.Hours" xml:space="preserve">
+    <value>Hours</value>
+  </data>
+  <data name="Calc.AddDeduction" xml:space="preserve">
+    <value>Add a line</value>
+  </data>
+  <data name="Calc.Positions" xml:space="preserve">
+    <value>Positions to cover</value>
+  </data>
+  <data name="Calc.PositionsHint" xml:space="preserve">
+    <value>A seat open 24 hours, 7 days a week takes 8,736 hours a year at 52 weeks.</value>
+  </data>
+  <data name="Calc.PositionName" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Calc.HoursPerDay" xml:space="preserve">
+    <value>Hours a day</value>
+  </data>
+  <data name="Calc.DaysPerWeek" xml:space="preserve">
+    <value>Days a week</value>
+  </data>
+  <data name="Calc.Staff" xml:space="preserve">
+    <value>Staff at once</value>
+  </data>
+  <data name="Calc.AddPosition" xml:space="preserve">
+    <value>Add a position</value>
+  </data>
+  <data name="Calc.Calculate" xml:space="preserve">
+    <value>Calculate</value>
+  </data>
+  <data name="Calc.Result" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Calc.NoResult" xml:space="preserve">
+    <value>Enter your figures and calculate.</value>
+  </data>
+  <data name="Calc.Unsaved" xml:space="preserve">
+    <value>These figures are not saved yet.</value>
+  </data>
+  <data name="Calc.DeductedHours" xml:space="preserve">
+    <value>Hours away</value>
+  </data>
+  <data name="Calc.AvailabilityFactor" xml:space="preserve">
+    <value>Availability</value>
+  </data>
+  <data name="Calc.ToHire" xml:space="preserve">
+    <value>Members to staff (rounded up)</value>
+  </data>
+  <data name="Calc.Fte" xml:space="preserve">
+    <value>Full-time members</value>
+  </data>
+  <data name="Calc.Method" xml:space="preserve">
+    <value>Net available hours = scheduled hours less time away. Full-time members = coverage hours ÷ net available hours, then the turnover allowance is added.</value>
+  </data>
+  <data name="Pairing.Title" xml:space="preserve">
+    <value>CTO and trainee pairing</value>
+  </data>
+  <data name="Pairing.Intro" xml:space="preserve">
+    <value>Check that every trainee on a shift day has a communications training officer (CTO) on the same day.</value>
+  </data>
+  <data name="Pairing.Enabled" xml:space="preserve">
+    <value>Check pairing</value>
+  </data>
+  <data name="Pairing.NoRoles" xml:space="preserve">
+    <value>Your department has no roles yet. Add trainee and CTO roles under Personnel first.</value>
+  </data>
+  <data name="Pairing.TraineeRoles" xml:space="preserve">
+    <value>Trainee roles</value>
+  </data>
+  <data name="Pairing.CtoRoles" xml:space="preserve">
+    <value>CTO roles</value>
+  </data>
+  <data name="Pairing.SamePosition" xml:space="preserve">
+    <value>CTO must be on the same position</value>
+  </data>
+  <data name="Pairing.SamePositionHint" xml:space="preserve">
+    <value>Uses the seat fill of shifts that have positions; shifts without positions are checked by day only.</value>
+  </data>
+  <data name="Pairing.Shifts" xml:space="preserve">
+    <value>Shifts to check</value>
+  </data>
+  <data name="Pairing.ShiftsHint" xml:space="preserve">
+    <value>None selected means every shift.</value>
+  </data>
+  <data name="Pairing.OpenFindings" xml:space="preserve">
+    <value>See findings</value>
+  </data>
+  <data name="Pairing.FindingsTitle" xml:space="preserve">
+    <value>Pairing findings</value>
+  </data>
+  <data name="Pairing.FindingsIntro" xml:space="preserve">
+    <value>Trainees with no CTO on their shift day in the days ahead.</value>
+  </data>
+  <data name="Pairing.Days" xml:space="preserve">
+    <value>Days ahead</value>
+  </data>
+  <data name="Pairing.EditSettings" xml:space="preserve">
+    <value>Pairing settings</value>
+  </data>
+  <data name="Pairing.NotConfigured" xml:space="preserve">
+    <value>Pairing checks are off. Turn them on and choose trainee and CTO roles in the pairing settings.</value>
+  </data>
+  <data name="Pairing.Checked" xml:space="preserve">
+    <value>Checked {0} shift days from {1} to {2}.</value>
+  </data>
+  <data name="Pairing.PositionsUnavailable" xml:space="preserve">
+    <value>Seat positions could not be read for some days, so those days were checked by day only.</value>
+  </data>
+  <data name="Pairing.NoFindings" xml:space="preserve">
+    <value>Every trainee has a CTO on their shift days.</value>
+  </data>
+  <data name="Pairing.FindingsCount" xml:space="preserve">
+    <value>{0} trainee shift days have no CTO.</value>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Col.Trainee" xml:space="preserve">
+    <value>Trainee</value>
+  </data>
+  <data name="Col.CtosOnDay" xml:space="preserve">
+    <value>CTOs that day</value>
+  </data>
+  <data name="Ems.Title" xml:space="preserve">
+    <value>EMS demand</value>
+  </data>
+  <data name="Ems.Intro" xml:space="preserve">
+    <value>Calls by hour of the week, the unit-hours they took and unit hour utilization against your plan.</value>
+  </data>
+  <data name="Ems.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Ems.Summary" xml:space="preserve">
+    <value>{0} weeks, {1} to {2}: {3} calls, {4} unit responses.</value>
+  </data>
+  <data name="Ems.CallTypes" xml:space="preserve">
+    <value>Call types</value>
+  </data>
+  <data name="Ems.UnitTypes" xml:space="preserve">
+    <value>Unit types</value>
+  </data>
+  <data name="Ems.TotalCommitted" xml:space="preserve">
+    <value>Unit-hours committed</value>
+  </data>
+  <data name="Ems.TotalPlanned" xml:space="preserve">
+    <value>Unit-hours planned</value>
+  </data>
+  <data name="Ems.OverallUhu" xml:space="preserve">
+    <value>Unit hour utilization</value>
+  </data>
+  <data name="Ems.HoursOver" xml:space="preserve">
+    <value>Hours over the high-water mark</value>
+  </data>
+  <data name="Ems.Peak" xml:space="preserve">
+    <value>Busiest hour: {0}, {1} calls on average (at most {2} in one week).</value>
+  </data>
+  <data name="Ems.NoPlan" xml:space="preserve">
+    <value>No planned units are set, so unit hour utilization is not shown. Add your planned units in the settings.</value>
+  </data>
+  <data name="Ems.CurveTitle" xml:space="preserve">
+    <value>Demand by hour of the week</value>
+  </data>
+  <data name="Ems.UhuTitle" xml:space="preserve">
+    <value>Unit hour utilization by hour of the week</value>
+  </data>
+  <data name="Ems.TableTitle" xml:space="preserve">
+    <value>Every hour of the week</value>
+  </data>
+  <data name="Ems.SuggestedHint" xml:space="preserve">
+    <value>Units that would bring the hour's utilization down to the high-water mark.</value>
+  </data>
+  <data name="Ems.Method" xml:space="preserve">
+    <value>Calls are counted by their start in your department's time and averaged per week. A unit is committed from dispatch until it is back in service (or the call closes), at most 24 hours. Utilization = committed unit-hours ÷ planned unit-hours.</value>
+  </data>
+  <data name="Ems.AverageCalls" xml:space="preserve">
+    <value>Average calls</value>
+  </data>
+  <data name="Ems.CommittedUnitHours" xml:space="preserve">
+    <value>Committed unit-hours</value>
+  </data>
+  <data name="Ems.PlannedUnits" xml:space="preserve">
+    <value>Planned units</value>
+  </data>
+  <data name="Ems.UhuPercent" xml:space="preserve">
+    <value>Utilization (%)</value>
+  </data>
+  <data name="Ems.HighWater" xml:space="preserve">
+    <value>High-water mark</value>
+  </data>
+  <data name="Ems.SettingsTitle" xml:space="preserve">
+    <value>EMS demand settings</value>
+  </data>
+  <data name="Ems.SettingsIntro" xml:space="preserve">
+    <value>Which calls and units count, how far back to look, and the units you plan for each hour of the week.</value>
+  </data>
+  <data name="Ems.Weeks" xml:space="preserve">
+    <value>Weeks of history</value>
+  </data>
+  <data name="Ems.WeeksHint" xml:space="preserve">
+    <value>Whole weeks before today, from 1 to 52.</value>
+  </data>
+  <data name="Ems.HighWaterPercent" xml:space="preserve">
+    <value>Utilization high-water mark (%)</value>
+  </data>
+  <data name="Ems.HighWaterHint" xml:space="preserve">
+    <value>Hours above this are marked. Pick the figure your system and crews agree on.</value>
+  </data>
+  <data name="Ems.NoCallTypes" xml:space="preserve">
+    <value>Your department has no call types; every call counts.</value>
+  </data>
+  <data name="Ems.NoUnitTypes" xml:space="preserve">
+    <value>Your department has no unit types; every unit counts.</value>
+  </data>
+  <data name="Ems.TypesHint" xml:space="preserve">
+    <value>None checked means all.</value>
+  </data>
+  <data name="Ems.FillTitle" xml:space="preserve">
+    <value>Quick fill</value>
+  </data>
+  <data name="Ems.FillIntro" xml:space="preserve">
+    <value>Put a flat plan with a daily peak into the grid. It is not saved until you save.</value>
+  </data>
+  <data name="Ems.FillUnits" xml:space="preserve">
+    <value>Units all day</value>
+  </data>
+  <data name="Ems.FillPeakUnits" xml:space="preserve">
+    <value>Units at the peak</value>
+  </data>
+  <data name="Ems.FillPeakStart" xml:space="preserve">
+    <value>Peak starts (hour)</value>
+  </data>
+  <data name="Ems.FillPeakEnd" xml:space="preserve">
+    <value>Peak ends (hour)</value>
+  </data>
+  <data name="Ems.Fill" xml:space="preserve">
+    <value>Fill the grid</value>
+  </data>
+  <data name="Ems.PlanTitle" xml:space="preserve">
+    <value>Planned units by hour</value>
+  </data>
+  <data name="Ems.Filled" xml:space="preserve">
+    <value>The grid was filled. Check it, then save.</value>
+  </data>
+  <data name="Ems.PlanIntro" xml:space="preserve">
+    <value>Units staffed in each hour of a typical week, in your department's time. Leave every cell blank for no plan; a blank cell in a plan counts as 0.</value>
+  </data>
+  <data name="Csv.Download" xml:space="preserve">
+    <value>Download CSV</value>
+  </data>
+  <data name="Csv.HourOfWeek" xml:space="preserve">
+    <value>Hour of week</value>
+  </data>
+  <data name="Csv.Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Csv.Hour" xml:space="preserve">
+    <value>Hour</value>
+  </data>
+  <data name="Csv.AverageCalls" xml:space="preserve">
+    <value>Average calls</value>
+  </data>
+  <data name="Csv.PeakCalls" xml:space="preserve">
+    <value>Most in one week</value>
+  </data>
+  <data name="Csv.CommittedUnitHours" xml:space="preserve">
+    <value>Committed unit-hours</value>
+  </data>
+  <data name="Csv.PlannedUnits" xml:space="preserve">
+    <value>Planned units</value>
+  </data>
+  <data name="Csv.Uhu" xml:space="preserve">
+    <value>Utilization</value>
+  </data>
+  <data name="Csv.OverHighWater" xml:space="preserve">
+    <value>Over high-water mark</value>
+  </data>
+  <data name="Csv.SuggestedUnits" xml:space="preserve">
+    <value>Units to reach the mark</value>
+  </data>
+  <data name="Eoc.Title" xml:space="preserve">
+    <value>Emergency operations center</value>
+  </data>
+  <data name="Eoc.Intro" xml:space="preserve">
+    <value>Plan an activation: the positions a level needs, how deep your qualified members are, and the operational periods.</value>
+  </data>
+  <data name="Eoc.PresetNotSaved" xml:space="preserve">
+    <value>This is the NIMS-style starting structure. Change and save it in the settings to make it your own.</value>
+  </data>
+  <data name="Eoc.Level" xml:space="preserve">
+    <value>Activation level</value>
+  </data>
+  <data name="Eoc.Template" xml:space="preserve">
+    <value>Operational periods</value>
+  </data>
+  <data name="Eoc.StartDay" xml:space="preserve">
+    <value>First day</value>
+  </data>
+  <data name="Eoc.Periods" xml:space="preserve">
+    <value>Periods</value>
+  </data>
+  <data name="Eoc.Plan" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="Eoc.EditSettings" xml:space="preserve">
+    <value>Levels and periods</value>
+  </data>
+  <data name="Eoc.ActiveMembers" xml:space="preserve">
+    <value>{0} active members.</value>
+  </data>
+  <data name="Eoc.PlanTitle" xml:space="preserve">
+    <value>Level {0}: {1}</value>
+  </data>
+  <data name="Eoc.PositionsShort" xml:space="preserve">
+    <value>{0} of {1} positions are short of their depth target.</value>
+  </data>
+  <data name="Eoc.AllDeep" xml:space="preserve">
+    <value>Every position meets its depth target.</value>
+  </data>
+  <data name="Eoc.Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Eoc.Role" xml:space="preserve">
+    <value>Qualifying role</value>
+  </data>
+  <data name="Eoc.AnyMember" xml:space="preserve">
+    <value>Any active member</value>
+  </data>
+  <data name="Eoc.Seats" xml:space="preserve">
+    <value>Seats</value>
+  </data>
+  <data name="Eoc.DepthTarget" xml:space="preserve">
+    <value>Depth target</value>
+  </data>
+  <data name="Eoc.Wanted" xml:space="preserve">
+    <value>Qualified wanted</value>
+  </data>
+  <data name="Eoc.Qualified" xml:space="preserve">
+    <value>Qualified</value>
+  </data>
+  <data name="Eoc.Depth" xml:space="preserve">
+    <value>Deep</value>
+  </data>
+  <data name="Eoc.Gap" xml:space="preserve">
+    <value>Short</value>
+  </data>
+  <data name="Eoc.EveryPeriod" xml:space="preserve">
+    <value>Every period of a day</value>
+  </data>
+  <data name="Eoc.SeatsPerPeriod" xml:space="preserve">
+    <value>Seats per period</value>
+  </data>
+  <data name="Eoc.PeriodsTitle" xml:space="preserve">
+    <value>Operational periods</value>
+  </data>
+  <data name="Eoc.PeriodStart" xml:space="preserve">
+    <value>Starts</value>
+  </data>
+  <data name="Eoc.PeriodEnd" xml:space="preserve">
+    <value>Ends</value>
+  </data>
+  <data name="Eoc.Method" xml:space="preserve">
+    <value>Qualified wanted = seats × depth target. Qualified = active members holding the role (deleted, disabled and hidden members never count). Every period of a day = enough qualified members to fill the seats in every period of one day without anyone working twice.</value>
+  </data>
+  <data name="Eoc.SettingsTitle" xml:space="preserve">
+    <value>EOC levels and periods</value>
+  </data>
+  <data name="Eoc.SettingsIntro" xml:space="preserve">
+    <value>Your activation levels, the positions each needs, and your operational period templates.</value>
+  </data>
+  <data name="Eoc.Levels" xml:space="preserve">
+    <value>Activation levels</value>
+  </data>
+  <data name="Eoc.LevelsHint" xml:space="preserve">
+    <value>Number the levels the way your jurisdiction does (for example 3 monitoring, 2 partial, 1 full).</value>
+  </data>
+  <data name="Eoc.LevelNumber" xml:space="preserve">
+    <value>Level number</value>
+  </data>
+  <data name="Eoc.LevelName" xml:space="preserve">
+    <value>Level name</value>
+  </data>
+  <data name="Eoc.RemoveLevel" xml:space="preserve">
+    <value>Remove level</value>
+  </data>
+  <data name="Eoc.AddPosition" xml:space="preserve">
+    <value>Add a position</value>
+  </data>
+  <data name="Eoc.AddLevel" xml:space="preserve">
+    <value>Add a level</value>
+  </data>
+  <data name="Eoc.Templates" xml:space="preserve">
+    <value>Operational period templates</value>
+  </data>
+  <data name="Eoc.TemplatesHint" xml:space="preserve">
+    <value>The length of one period and when the first one starts each day, in your department's time.</value>
+  </data>
+  <data name="Eoc.TemplateName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Eoc.TemplateHours" xml:space="preserve">
+    <value>Hours</value>
+  </data>
+  <data name="Eoc.TemplateStart" xml:space="preserve">
+    <value>First start</value>
+  </data>
+  <data name="Eoc.AddTemplate" xml:space="preserve">
+    <value>Add a template</value>
+  </data>
+  <data name="Eoc.ResetHint" xml:space="preserve">
+    <value>Put the NIMS-style starting structure back. Your levels and templates are replaced.</value>
+  </data>
+  <data name="Eoc.Reset" xml:space="preserve">
+    <value>Reset to the NIMS-style structure</value>
+  </data>
+  <data name="Eoc.ResetDone" xml:space="preserve">
+    <value>The NIMS-style structure was put back.</value>
+  </data>
+  <data name="Deploy.Title" xml:space="preserve">
+    <value>Deployment rotation alerts</value>
+  </data>
+  <data name="Deploy.Intro" xml:space="preserve">
+    <value>How many days each member has been on deployment, and alerts on the days you choose.</value>
+  </data>
+  <data name="Deploy.NotSaved" xml:space="preserve">
+    <value>Nothing is sent until you save these settings. The NWCG days are filled in as a suggestion.</value>
+  </data>
+  <data name="Deploy.SettingsTitle" xml:space="preserve">
+    <value>Alert settings</value>
+  </data>
+  <data name="Deploy.Days" xml:space="preserve">
+    <value>Alert on these days of an assignment</value>
+  </data>
+  <data name="Deploy.PresetNwcg" xml:space="preserve">
+    <value>NWCG length of assignment: days 14, 21 and 28</value>
+  </data>
+  <data name="Deploy.PresetCustom" xml:space="preserve">
+    <value>Our own days</value>
+  </data>
+  <data name="Deploy.CustomDays" xml:space="preserve">
+    <value>Our own alert days</value>
+  </data>
+  <data name="Deploy.DaysHint" xml:space="preserve">
+    <value>For our own days: whole days separated by commas (day 1 is the first day). Up to 10.</value>
+  </data>
+  <data name="Deploy.NotifyMember" xml:space="preserve">
+    <value>Tell the member</value>
+  </data>
+  <data name="Deploy.NotifyManagers" xml:space="preserve">
+    <value>Tell department admins and Manage deployments holders</value>
+  </data>
+  <data name="Deploy.SendRule" xml:space="preserve">
+    <value>Alerts go once a day after 08:00 in the deployment's time. When several alert days are reached at once, only the latest is sent.</value>
+  </data>
+  <data name="Deploy.MembersTitle" xml:space="preserve">
+    <value>Members on deployment</value>
+  </data>
+  <data name="Deploy.Today" xml:space="preserve">
+    <value>Today is {0}. Open deployments: {1}.</value>
+  </data>
+  <data name="Deploy.NoMembers" xml:space="preserve">
+    <value>No active members are on an active or demobilizing deployment.</value>
+  </data>
+  <data name="Deploy.Deployment" xml:space="preserve">
+    <value>Deployment</value>
+  </data>
+  <data name="Deploy.Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Deploy.Started" xml:space="preserve">
+    <value>Started</value>
+  </data>
+  <data name="Deploy.Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Deploy.MaxDays" xml:space="preserve">
+    <value>Deployment's maximum days</value>
+  </data>
+  <data name="Deploy.NextAlert" xml:space="preserve">
+    <value>Next alert day</value>
+  </data>
+  <data name="Deploy.Reached" xml:space="preserve">
+    <value>Alert days reached</value>
+  </data>
+  <data name="Deploy.Method" xml:space="preserve">
+    <value>Day 1 is the later of the deployment's start and the day the member was added, counted in the deployment's time zone (or your department's). Travel days are not taken out of the count.</value>
+  </data>
+  <data name="Alert.Title" xml:space="preserve">
+    <value>Deployment day {0}</value>
+  </data>
+  <data name="Alert.MemberMessage" xml:space="preserve">
+    <value>{0}: today is day {1} of your assignment (alert day {2}). Check your rotation and days off with your manager.</value>
+  </data>
+  <data name="Alert.ManagerMessage" xml:space="preserve">
+    <value>{0}: {1} is on day {2} of their assignment (alert day {3}).</value>
+  </data>
+  <data name="Alert.AMember" xml:space="preserve">
+    <value>A member</value>
+  </data>
+</root>

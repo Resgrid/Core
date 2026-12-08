@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Hiring;
 using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Roster;
@@ -504,7 +505,11 @@ namespace Resgrid.Services
 				case VacancyOfferStatuses.TooLate:
 					return Result(OfferResponseOutcomes.AlreadyAnswered);
 				case VacancyOfferStatuses.NoAnswer:
+				case VacancyOfferStatuses.NotAwarded:
 					return Result(OfferResponseOutcomes.Expired);
+				case VacancyOfferStatuses.Bid:
+					// Workforce Pro SM6 posting: a bid stands until bidding closes and list order awards the seat.
+					return Result(accept ? OfferResponseOutcomes.BidRecorded : OfferResponseOutcomes.AlreadyAnswered);
 				case VacancyOfferStatuses.Withdrawn:
 					if (accept && vacancy.Status == (int)VacancyStatuses.Filled)
 					{
@@ -528,7 +533,11 @@ namespace Resgrid.Services
 			{
 				if (await _offerRows.TryTransitionAsync(departmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Sent, (int)VacancyOfferStatuses.NoAnswer, now, null,
 					    cancellationToken))
+				{
+					offer.Status = (int)VacancyOfferStatuses.NoAnswer;
 					await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.NoAnswer, now, offer: offer, cancellationToken: cancellationToken);
+					await ChargeAsync(campaign, vacancy, offer, CallbackChargeKinds.NoAnswer, null, cancellationToken);
+				}
 				return Result(OfferResponseOutcomes.Expired);
 			}
 
@@ -537,8 +546,12 @@ namespace Resgrid.Services
 				if (!await _offerRows.TryTransitionAsync(departmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Sent, (int)VacancyOfferStatuses.Declined, now,
 					    channelValue, cancellationToken))
 					return Result(OfferResponseOutcomes.AlreadyAnswered);
+				offer.Status = (int)VacancyOfferStatuses.Declined;
 				await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.Declined, now, offer: offer, channel: channelValue,
 					actorUserId: offer.UserId, cancellationToken: cancellationToken);
+				// Workforce Pro SM6: a decline in a batch declines the member's other seats of it (one refusal, charged once).
+				await CloseBatchSiblingsAsync(campaign, offer, VacancyOfferStatuses.Declined, now, cancellationToken);
+				await ChargeAsync(campaign, vacancy, offer, CallbackChargeKinds.Declined, offer.UserId, cancellationToken);
 				return Result(OfferResponseOutcomes.Declined);
 			}
 
@@ -565,6 +578,18 @@ namespace Resgrid.Services
 					return Result(OfferResponseOutcomes.Blocked);
 			}
 
+			// Workforce Pro SM6 posting: the accept is a bid; list order awards the seat when bidding closes.
+			if (campaign.Mode == (int)VacancyCampaignModes.Posting)
+			{
+				if (!await _offerRows.TryTransitionAsync(departmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Sent, (int)VacancyOfferStatuses.Bid, now,
+					    channelValue, cancellationToken))
+					return Result(OfferResponseOutcomes.AlreadyAnswered);
+				offer.Status = (int)VacancyOfferStatuses.Bid;
+				await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.Bid, now, offer: offer, channel: channelValue, actorUserId: offer.UserId,
+					cancellationToken: cancellationToken);
+				return Result(OfferResponseOutcomes.BidRecorded);
+			}
+
 			if (!await _vacancyRows.TryFillAsync(departmentId, vacancy.StaffingVacancyId, offer.UserId, (int)VacancyFillMethods.Offer, now, offer.UserId,
 				    cancellationToken))
 				return await TooLateAsync(campaign, vacancy, offer, channelValue, names, now, cancellationToken, Result);
@@ -581,6 +606,8 @@ namespace Resgrid.Services
 			vacancy.FilledOn = now;
 			await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.Accepted, now, offer: offer, channel: channelValue, actorUserId: offer.UserId,
 				cancellationToken: cancellationToken);
+			await ChargeAsync(campaign, vacancy, offer, CallbackChargeKinds.Accepted, offer.UserId, cancellationToken);
+			await CloseBatchSiblingsAsync(campaign, offer, VacancyOfferStatuses.Withdrawn, now, cancellationToken);
 			Publish(vacancy, VacancyWorkflowChanges.OfferAccepted, campaign, offer.UserId, now);
 
 			await AssignAsync(vacancy, offer.UserId, campaign.StartedByUserId, cancellationToken);

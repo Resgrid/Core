@@ -106,8 +106,8 @@
     <value>Να επιτρέπεται αρνητικό υπόλοιπο</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="Amount" xml:space="preserve">
-    <value>Ποσό</value>
+  <data name="EstimatedCost" xml:space="preserve">
+    <value>Εκτιμ. κόστος</value>
     <comment>machine-translated</comment>
   </data>
   <data name="AmountOverride" xml:space="preserve">
@@ -219,7 +219,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="CalculatesConfirms" xml:space="preserve">
-    <value>Το Resgrid υπολογίζει ώρες, αμοιβές και ευρήματα με βάση τους κανόνες του τμήματός σας· το τμήμα σας ελέγχει και επιβεβαιώνει κάθε στοιχείο πριν από τη μισθοδοσία.</value>
+    <value>Το Resgrid υπολογίζει ώρες, τιμές και ευρήματα με βάση τους κανόνες του τμήματός σας· το τμήμα σας ελέγχει και επιβεβαιώνει κάθε στοιχείο και το σύστημα μισθοδοσίας σας υπολογίζει τις αποδοχές.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="CalendarHelp" xml:space="preserve">
@@ -536,10 +536,6 @@
   </data>
   <data name="EmployeeIdHelp" xml:space="preserve">
     <value>Ο κωδικός με τον οποίο ο πάροχος μισθοδοσίας γνωρίζει αυτό το μέλος· περιλαμβάνεται στο αρχείο εξαγωγής.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="EmployerCost" xml:space="preserve">
-    <value>Κόστος εργοδότη</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Ends" xml:space="preserve">
@@ -919,7 +915,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ExportPreset_earnings_per_period_csv" xml:space="preserve">
-    <value>CSV, μία γραμμή ανά μέλος και κωδικό αμοιβής, με τιμή μονάδας και ποσό</value>
+    <value>CSV, μία γραμμή ανά μέλος και κωδικό αμοιβής, με τιμή μονάδας</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ExportPreset_fixed_width_per_period" xml:space="preserve">
@@ -1136,8 +1132,12 @@
     <value>Η πληρωμή του Workforce Pro έχει καθυστερήσει. Ο χρόνος και οι αμοιβές παραμένουν διαθέσιμα έως {0}.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="GrossPay" xml:space="preserve">
-    <value>Μεικτές αποδοχές</value>
+  <data name="EstimatedLaborCost" xml:space="preserve">
+    <value>Εκτιμώμενο κόστος εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimatedLaborCostNote" xml:space="preserve">
+    <value>Ώρες × τιμή, μια εκτίμηση για τον προγραμματισμό. Το σύστημα μισθοδοσίας σας υπολογίζει τις αποδοχές.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Group" xml:space="preserve">
@@ -1217,11 +1217,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeAmounts" xml:space="preserve">
-    <value>Συμπερίληψη ποσών</value>
+    <value>Συμπερίληψη τιμών</value>
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeAmountsHelp" xml:space="preserve">
-    <value>Τα ποσά είναι προστατευμένα δεδομένα αμοιβών: συμπεριλάβετέ τα μόνο αν ο πάροχός σας εισάγει ποσά αντί για ώρες.</value>
+    <value>Οι τιμές είναι προστατευμένα δεδομένα αμοιβών: συμπεριλάβετέ τες μόνο αν ο πάροχός σας εισάγει μια τιμή μαζί με τις ώρες. Το αρχείο δεν περιέχει ποτέ ποσό: το σύστημα μισθοδοσίας σας υπολογίζει τις αποδοχές.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeHeader" xml:space="preserve">
@@ -1274,10 +1274,6 @@
   </data>
   <data name="LineSaved" xml:space="preserve">
     <value>Η γραμμή αποθηκεύτηκε.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="LoadedCost" xml:space="preserve">
-    <value>Συνολικό κόστος</value>
     <comment>machine-translated</comment>
   </data>
   <data name="LockApproved" xml:space="preserve">
@@ -1349,11 +1345,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="MoneyNeedsReview" xml:space="preserve">
-    <value>Ελέγξτε αυτή την αμοιβή πριν από την έγκριση:</value>
+    <value>Ελέγξτε αυτές τις τιμές πριν από την έγκριση:</value>
     <comment>machine-translated</comment>
   </data>
   <data name="MoneyWithheld" xml:space="preserve">
-    <value>Τα ποσά αμοιβών είναι προστατευμένα. Επαληθεύστε για να εμφανιστούν.</value>
+    <value>Οι τιμές και οι εκτιμήσεις κόστους είναι προστατευμένες. Επαληθεύστε για να εμφανιστούν.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Multiplier" xml:space="preserve">
@@ -1572,8 +1568,8 @@
     <value>Περίοδος που περιέχει</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PremiumPay" xml:space="preserve">
-    <value>Πρόσθετη αμοιβή</value>
+  <data name="EstimatedPremiumCost" xml:space="preserve">
+    <value>Εκτιμώμενο κόστος υπερωριών και προσαυξήσεων</value>
     <comment>machine-translated</comment>
   </data>
   <data name="PresetDisclaimer" xml:space="preserve">
@@ -1757,7 +1753,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ReportMixedCurrencies" xml:space="preserve">
-    <value>Τα επιλεγμένα φύλλα χρόνου τιμολογήθηκαν σε περισσότερα από ένα νομίσματα, επομένως τα ποσά αμοιβών δεν εμφανίζονται. Οι ώρες εμφανίζονται κανονικά.</value>
+    <value>Τα επιλεγμένα φύλλα χρόνου τιμολογήθηκαν σε περισσότερα από ένα νομίσματα, επομένως τα εκτιμώμενα κόστη δεν εμφανίζονται. Οι ώρες εμφανίζονται κανονικά.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Restore" xml:space="preserve">
@@ -2164,8 +2160,16 @@
     <value>Ημέρες αναμονής</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Warning_amount_column_empty" xml:space="preserve">
+    <value>Αυτή η διάταξη έχει στήλη ποσού. Τα αρχεία εξαγωγής δεν περιέχουν ποτέ ποσό: η στήλη γράφεται κενή και το σύστημα μισθοδοσίας σας υπολογίζει τα ποσά από τις ώρες, τις μονάδες και τις τιμές. Αφαιρέστε τη στήλη από το προφίλ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_amount_only_lines" xml:space="preserve">
+    <value>Ορισμένες γραμμές έχουν μόνο ποσό, χωρίς ώρες ή μονάδες. Τα αρχεία εξαγωγής περιέχουν ώρες, μονάδες και τιμές, ποτέ ποσό, οπότε αυτές οι γραμμές δεν περιλαμβάνονται στο αρχείο: καταχωρίστε τες στο σύστημα μισθοδοσίας σας.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Warning_amounts_withheld" xml:space="preserve">
-    <value>Δεν ήταν δυνατή η ανάγνωση των ποσών· ελέγξτε τις ρυθμίσεις προστατευμένων δεδομένων.</value>
+    <value>Δεν ήταν δυνατή η ανάγνωση των τιμών· ελέγξτε τις ρυθμίσεις προστατευμένων δεδομένων.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_cards_already_exported" xml:space="preserve">
@@ -2185,7 +2189,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
-    <value>Ορισμένοι κωδικοί αμοιβής δεν έχουν στήλη για τις ώρες, τις μονάδες ή το ποσό τους σε αυτή τη διάταξη, οπότε αυτές οι τιμές δεν περιλαμβάνονται στο αρχείο. Προσθέστε τους κωδικούς στα PayCodes μιας στήλης ή αντιστοιχίστε τους σε κωδικό που παίρνει μια στήλη.</value>
+    <value>Ορισμένοι κωδικοί αμοιβής δεν έχουν στήλη για τις ώρες ή τις μονάδες τους σε αυτή τη διάταξη, οπότε αυτές οι τιμές δεν περιλαμβάνονται στο αρχείο. Προσθέστε τους κωδικούς στα PayCodes μιας στήλης ή αντιστοιχίστε τους σε κωδικό που παίρνει μια στήλη.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="When" xml:space="preserve">
@@ -2352,5 +2356,13 @@
   </data>
   <data name="OpenApproval" xml:space="preserve">
     <value>Άνοιγμα της έγκρισης</value>
+  </data>
+  <data name="Preset_ca_federal" xml:space="preserve">
+    <value>Κώδικας Εργασίας του Καναδά (ομοσπονδιακός)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_ca_on_esa" xml:space="preserve">
+    <value>Νόμος Προτύπων Απασχόλησης του Οντάριο</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

@@ -1,0 +1,309 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PanelTitle" xml:space="preserve">
+    <value>Demander à l'assistant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallbackIntro" xml:space="preserve">
+    <value>Rédige une liste restreinte classée des membres à qui un rappel proposerait ce poste, avec une raison pour chacun et un brouillon de message d'offre. Seuls les membres admis par les contrôles du rappel lui-même sont listés.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleIntro" xml:space="preserve">
+    <value>Rédige des propositions pour les manques de couverture à venir : déplacer un membre, échanger un jour ou pourvoir avec un membre nommé. Seuls les membres admis par les contrôles du planning, de la disponibilité, des congés, des rôles et des règles de travail sont proposés.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DraftButton" xml:space="preserve">
+    <value>Rédiger avec l'assistant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Working" xml:space="preserve">
+    <value>Rédaction…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdvisoryNotice" xml:space="preserve">
+    <value>Brouillon d'IA, à titre indicatif uniquement. Rien n'a été modifié : une personne le vérifie et l'applique sur les pages liées.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiLabel" xml:space="preserve">
+    <value>Brouillon d'IA</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandardLabel" xml:space="preserve">
+    <value>Ordre standard</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Le brouillon n'a pas pu être fait. Réessayez.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Unconfigured" xml:space="preserve">
+    <value>IA indisponible : le modèle de l'assistant n'est pas configuré. L'ordre standard est affiché.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.BudgetExhausted" xml:space="preserve">
+    <value>IA indisponible : le budget Enhanced AI de ce mois est épuisé. L'ordre standard est affiché.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Busy" xml:space="preserve">
+    <value>IA indisponible : l'assistant est occupé. L'ordre standard est affiché ; réessayez dans un instant.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Unavailable" xml:space="preserve">
+    <value>IA indisponible : l'assistant n'a pas répondu. L'ordre standard est affiché.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.InvalidOutput" xml:space="preserve">
+    <value>IA indisponible : la réponse de l'assistant n'a pas pu être utilisée. L'ordre standard est affiché.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCandidates" xml:space="preserve">
+    <value>Ce poste ne peut être proposé à aucun membre pour le moment.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGaps" xml:space="preserve">
+    <value>Aucun manque de couverture à venir.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoProposals" xml:space="preserve">
+    <value>Aucune proposition ne peut être faite pour les manques à venir.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoProposalsForGap" xml:space="preserve">
+    <value>Aucune proposition pour ce manque.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dropped" xml:space="preserve">
+    <value>{0} élément(s) cité(s) par l'assistant sans lui avoir été montré(s) ont été écartés.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.NotEntitled" xml:space="preserve">
+    <value>L'assistant n'est pas disponible pour ce service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.NotAllowed" xml:space="preserve">
+    <value>Vous n'avez pas le droit nécessaire.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.NotFound" xml:space="preserve">
+    <value>Le poste vacant est introuvable.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.NotOpen" xml:space="preserve">
+    <value>Le poste vacant n'est plus ouvert ou commence trop tôt pour être proposé.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.CampaignRunning" xml:space="preserve">
+    <value>Un rappel est déjà en cours pour ce poste vacant ; ses offres constituent désormais la liste restreinte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.RosterUnavailable" xml:space="preserve">
+    <value>Le planning n'a pas pu être lu, rien n'est donc proposé. Réessayez.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.Disabled" xml:space="preserve">
+    <value>Cette partie des Gardes est désactivée.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.AvailableWhole" xml:space="preserve">
+    <value>Disponible sur toute la plage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.InGroup" xml:space="preserve">
+    <value>Dans le groupe du poste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.LaborWarning" xml:space="preserve">
+    <value>Avertissement de règle de travail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.CertificationWarning" xml:space="preserve">
+    <value>Avertissement de certification</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.RecentHours" xml:space="preserve">
+    <value>{0} h en service ces {1} derniers jours</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.CampaignOrder" xml:space="preserve">
+    <value>Ordre de rappel {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Rank" xml:space="preserve">
+    <value>#</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Checks" xml:space="preserve">
+    <value>Contrôles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Raison de l'assistant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Summary.Callback" xml:space="preserve">
+    <value>{0} admissibles, {1} écartés par les contrôles du rappel. Les {2} premiers sont affichés.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Summary.Schedule" xml:space="preserve">
+    <value>{0} manque(s) trouvé(s) dans les prévisions. Brouillon pour les {1} premiers.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageHeading" xml:space="preserve">
+    <value>Brouillon du message d'offre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageNote" xml:space="preserve">
+    <value>Un rappel envoie son propre texte d'offre. Copiez ceci uniquement si vous contactez vous-même les membres.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageTemplate" xml:space="preserve">
+    <value>Un poste doit être pourvu {0}. Pouvez-vous le prendre ? Acceptez-le dans l'offre de rappel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillHeading" xml:space="preserve">
+    <value>Pourvoir manuellement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillHelp" xml:space="preserve">
+    <value>Pourvoit le poste avec le membre choisi, via les contrôles de la page de remplissage. Rien n'est pourvu avant votre envoi.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillMember" xml:space="preserve">
+    <value>Membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillReason" xml:space="preserve">
+    <value>Motif</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseReason" xml:space="preserve">
+    <value>Choisissez un motif</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Pourvoir manuellement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MoveUp" xml:space="preserve">
+    <value>Déplacer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Swap" xml:space="preserve">
+    <value>Échange</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Fill" xml:space="preserve">
+    <value>Pourvoir</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Proposal.MoveUp" xml:space="preserve">
+    <value>En service au même moment sur {0} ; ce groupe reste couvert sans lui.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Proposal.Swap" xml:space="preserve">
+    <value>Assure ce manque au lieu de {0} ; ce groupe reste couvert sans lui.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Proposal.Fill" xml:space="preserve">
+    <value>Hors service pendant le manque : heures supplémentaires.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShortBy" xml:space="preserve">
+    <value>Manque {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Link.OpenDay" xml:space="preserve">
+    <value>Ouvrir le jour de garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Link.OpenSourceDay" xml:space="preserve">
+    <value>Ouvrir son jour de garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Link.OpenVacancy" xml:space="preserve">
+    <value>Ouvrir le poste vacant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Link.NewVacancy" xml:space="preserve">
+    <value>Créer un poste vacant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Link.FillVacancy" xml:space="preserve">
+    <value>Pourvoir manuellement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Link.StartCallback" xml:space="preserve">
+    <value>Lancer un rappel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>Aucun groupe</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

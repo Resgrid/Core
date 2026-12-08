@@ -367,6 +367,56 @@ namespace Resgrid.Tests.Web.Services
 			});
 		}
 
+		/// <summary>
+		/// Owner rule 2026-12-08: Workforce Pro never calculates pay. The timecard, the board and the labor cost report carry hours × rate as an
+		/// estimated labor cost and never a gross pay, pay components, employer cost or loaded cost; a pay line carries its rate and estimated cost.
+		/// </summary>
+		[Test]
+		public async Task Money_on_the_wire_is_an_estimated_labor_cost_never_gross_pay_components_employer_or_loaded_cost()
+		{
+			var card = Card((int)TimecardStates.Open, 2);
+			card.Money = new WorkforceTimecardMoney { Currency = "USD", BaseRate = 20m, RateSource = "member", EstimatedLaborCost = 860m };
+			card.Lines.Add(new WorkforcePayLineView { Date = new DateTime(2026, 12, 1), PayCodeCode = "REG", Hours = 40m, Rate = 20m, EstimatedCost = 800m });
+			card.Lines.Add(new WorkforcePayLineView { Date = new DateTime(2026, 12, 2), PayCodeCode = "OT", Hours = 2m, Rate = 30m, EstimatedCost = 60m });
+			_pay.Setup(s => s.GetTimecardAsync(It.IsAny<WorkforcePayActor>(), CardId)).ReturnsAsync(card);
+			_pay.Setup(s => s.GetBoardAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<string>(), It.IsAny<DateTime?>())).ReturnsAsync(new WorkforceTimecardBoardView
+			{
+				MoneyVisible = true, Rows = new List<WorkforceTimecardBoardRow> { new WorkforceTimecardBoardRow { UserId = Member, TimecardId = CardId, TotalHours = 42m, EstimatedLaborCost = 860m } }
+			});
+			_pay.Setup(s => s.GetLaborCostReportAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<string>())).ReturnsAsync(new WorkforceLaborCostReport
+			{
+				CostsIncluded = true, Totals = new WorkforceLaborCostRow { Key = "total", TotalHours = 42m, EstimatedLaborCost = 860m, EstimatedPremiumCost = 60m }
+			});
+			var removed = new[] { "GrossPay", "PremiumPay", "PayComponents", "EmployerCost", "LoadedCost", "LegacyEstimatedLaborCost" };
+
+			await WithServer(async client =>
+			{
+				var timecard = await client.GetAsync(Route + "GetTimecard/" + CardId);
+				await Success(timecard);
+				var data = (JObject)Prop(await Body(timecard), "Data");
+				var money = (JObject)data["Money"];
+				money["EstimatedLaborCost"].Value<decimal>().Should().Be(860m);
+				money["BaseRate"].Value<decimal>().Should().Be(20m);
+				money.Properties().Select(p => p.Name).Should().NotContain(removed);
+				var lines = ((JArray)data["Lines"]).Cast<JObject>().ToList();
+				lines.Select(l => l["EstimatedCost"].Value<decimal>()).Should().Equal(800m, 60m);
+				lines.Should().OnlyContain(l => l.Property("Amount") == null, "a pay line's hours × rate is an estimated cost, not an amount");
+
+				var board = await client.GetAsync(Route + "GetBoard");
+				await Success(board);
+				var row = (JObject)Prop(await Body(board), "Data")["Rows"][0];
+				row["EstimatedLaborCost"].Value<decimal>().Should().Be(860m);
+				row.Properties().Select(p => p.Name).Should().NotContain(removed);
+
+				var report = await client.GetAsync(Route + "GetLaborCost?from=2026-12-01&to=2026-12-14");
+				await Success(report);
+				var totals = (JObject)Prop(await Body(report), "Data")["Totals"];
+				totals["EstimatedLaborCost"].Value<decimal>().Should().Be(860m);
+				totals["EstimatedPremiumCost"].Value<decimal>().Should().Be(60m);
+				totals.Properties().Select(p => p.Name).Should().NotContain(removed);
+			});
+		}
+
 		private static StringContent Json(object value) => new StringContent(JsonConvert.SerializeObject(value), Encoding.UTF8, "application/json");
 		private static async Task<JObject> Body(HttpResponseMessage response) => JObject.Parse(await response.Content.ReadAsStringAsync());
 		private static JToken Prop(JObject body, string name) => body.GetValue(name, StringComparison.OrdinalIgnoreCase) ?? throw new AssertionException($"'{name}' missing from {body}");

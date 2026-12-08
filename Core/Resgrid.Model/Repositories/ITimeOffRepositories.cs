@@ -58,6 +58,10 @@ namespace Resgrid.Model.Repositories
 
 		Task<TimeOffRequest> GetForApprovalRequestAsync(int departmentId, int approvalRequestId);
 
+		/// <summary>The request an owning record wrote (<see cref="TimeOffRequest.SourceKey"/>, e.g. "bid:{pickId}"), any state; null when none.</summary>
+		Task<TimeOffRequest> GetBySourceKeyAsync(int departmentId, string sourceKey);
+
+
 		/// <summary>
 		/// Across departments, the rows the sweep has work on: approved and started with leave staffing not yet decided; approved, ended
 		/// and leave staffing applied with return staffing not yet decided; pending in Supervisors mode and not escalated, in a department

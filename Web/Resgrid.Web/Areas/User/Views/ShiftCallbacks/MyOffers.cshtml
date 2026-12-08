@@ -1,28 +1,119 @@
 ﻿@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
 @model MyOffersView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> hiring
 @*
     The member's open callback offers (SM5): accept or decline each. The first member to accept gets the seat; a late accept is told so.
+    Workforce Pro SM6: on an overtime posting an accept is a bid (list order awards the seat at the close); a multi-vacancy batch lists its
+    seats together (accepting one withdraws the rest; declining declines them all).
 *@
 @{
     ViewBag.Title = "Resgrid | " + text["MyOffersTitle"];
     ViewData["CallbacksTitle"] = text["MyOffersTitle"].Value;
     ViewData["CallbacksSubtitle"] = text["MyOffersSubtitle"].Value;
     ViewData["CallbacksSection"] = "MyOffers";
+
+    async Task OfferRow(MyOfferRow offer, bool declineButton)
+    {
+        <tr>
+            <td>@offer.When</td>
+            <td>@offer.ShiftName</td>
+            <td>@offer.Seat</td>
+            <td>
+                @offer.Expires
+                @if (offer.IsPosting && !string.IsNullOrEmpty(offer.PostingCloses))
+                {
+                    <div class="rgw-sub">@hiring["PostingClosesAt", offer.PostingCloses]</div>
+                }
+            </td>
+            <td class="rgw-row-actions">
+                @if (offer.HasBid)
+                {
+                    <span class="label label-info callback-badge">@hiring["BidPlaced"]</span>
+                }
+                else
+                {
+                    <form method="post" asp-controller="ShiftCallbacks" asp-action="Respond" asp-route-area="User" asp-route-id="@offer.OfferId" class="callback-inline-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="accept" value="true" />
+                        <button type="submit" class="btn btn-primary btn-xs"><i class="fa fa-check" aria-hidden="true"></i> @(offer.IsPosting ? hiring["Bid"].Value : text["Accept"].Value)</button>
+                    </form>
+                    @if (declineButton)
+                    {
+                        <form method="post" asp-controller="ShiftCallbacks" asp-action="Respond" asp-route-area="User" asp-route-id="@offer.OfferId" class="callback-inline-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="accept" value="false" />
+                            <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-times" aria-hidden="true"></i> @text["Decline"]</button>
+                        </form>
+                    }
+                }
+            </td>
+        </tr>
+    }
 }
 
 @await Html.PartialAsync("_Shell")
 
 <div class="wrapper wrapper-content rgw-page">
+    @foreach (var batch in Model.Batches)
+    {
+        <div class="ibox callbacks-mybatch">
+            <div class="ibox-title">
+                <h5>@hiring["BatchOfferHeader", batch.Seats.Count]</h5>
+                <div class="ibox-tools">
+                    <form method="post" asp-controller="ShiftCallbacks" asp-action="Respond" asp-route-area="User" asp-route-id="@batch.DeclineOfferId" class="callback-inline-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="accept" value="false" />
+                        <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-times" aria-hidden="true"></i> @hiring["DeclineAll"]</button>
+                    </form>
+                </div>
+            </div>
+            <div class="ibox-content">
+                <p class="text-muted">@(batch.IsPosting ? hiring["BatchPostingHelp"].Value : hiring["BatchOfferHelp"].Value)</p>
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table">
+                        <thead>
+                            <tr>
+                                <th>@text["Col.When"]</th>
+                                <th>@text["Col.Shift"]</th>
+                                <th>@text["Col.Seat"]</th>
+                                <th>@text["Col.AnswerBy"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var offer in batch.Seats)
+                            {
+                                await OfferRow(offer, false);
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
     <div class="ibox" id="callbacks-myoffers">
-        <div class="ibox-title"><h5>@text["MyOffersTitle"]</h5></div>
+        <div class="ibox-title">
+            <h5>@text["MyOffersTitle"]</h5>
+            @if (Model.ListsOffered)
+            {
+                <div class="ibox-tools">
+                    <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="MyLists" asp-route-area="User" id="callbacks-mylists-link"><i class="fa fa-list-ol" aria-hidden="true"></i> @hiring["MyListsLink"]</a>
+                </div>
+            }
+        </div>
         <div class="ibox-content">
             @if (Model.Offers.Count == 0)
             {
-                <p class="text-muted" id="callbacks-myoffers-none">@text["NoOffersForMe"]</p>
+                <p class="text-muted" id="callbacks-myoffers-none">@(Model.Batches.Count == 0 ? text["NoOffersForMe"].Value : hiring["NoOtherOffers"].Value)</p>
             }
             else
             {
+                @if (Model.Offers.Any(o => o.IsPosting))
+                {
+                    <p class="text-muted" id="callbacks-myoffers-posting">@hiring["PostingMemberHelp"]</p>
+                }
                 <div class="table-responsive">
                     <table class="table table-striped rgw-table" id="callbacks-myoffers-table">
                         <thead>
@@ -37,24 +128,7 @@
                         <tbody>
                             @foreach (var offer in Model.Offers)
                             {
-                                <tr>
-                                    <td>@offer.When</td>
-                                    <td>@offer.ShiftName</td>
-                                    <td>@offer.Seat</td>
-                                    <td>@offer.Expires</td>
-                                    <td class="rgw-row-actions">
-                                        <form method="post" asp-controller="ShiftCallbacks" asp-action="Respond" asp-route-area="User" asp-route-id="@offer.OfferId" class="callback-inline-form">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="accept" value="true" />
-                                            <button type="submit" class="btn btn-primary btn-xs"><i class="fa fa-check" aria-hidden="true"></i> @text["Accept"]</button>
-                                        </form>
-                                        <form method="post" asp-controller="ShiftCallbacks" asp-action="Respond" asp-route-area="User" asp-route-id="@offer.OfferId" class="callback-inline-form">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="accept" value="false" />
-                                            <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-times" aria-hidden="true"></i> @text["Decline"]</button>
-                                        </form>
-                                    </td>
-                                </tr>
+                                await OfferRow(offer, true);
                             }
                         </tbody>
                     </table>

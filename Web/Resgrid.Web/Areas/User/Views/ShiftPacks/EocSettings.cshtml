@@ -1,0 +1,201 @@
+@using Resgrid.Web.Areas.User.Models.ShiftPacks
+@model EocSettingsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftPacks.ShiftPacks> text
+@*
+    EOC pack settings (SM9, R22): activation levels, each with the positions it needs (name, the role that qualifies a member, seats per period,
+    depth target), and the operational-period templates (length and first start of the day, department local). Starts from the NIMS-style
+    preset; the reset puts that preset back.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["Eoc.SettingsTitle"];
+    ViewData["PacksSection"] = "Eoc";
+    ViewData["PacksTitle"] = text["Eoc.SettingsTitle"].Value;
+    ViewData["PacksSubtitle"] = text["Eoc.SettingsIntro"].Value;
+    var input = Model.Input ?? new EocSettingsInput();
+    var roles = Model.Pack.Roles.OrderBy(r => r.Value, StringComparer.CurrentCultureIgnoreCase).ToList();
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @await Html.PartialAsync("_LegalNotice", "Source.Nims")
+    <form method="post" asp-controller="ShiftPacks" asp-action="EocSettings" asp-route-area="User" id="eoc-settings-form" data-sp-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Revision" value="@input.Revision" />
+        <div class="ibox" data-sp-box>
+            <div class="ibox-title"><h5>@text["Eoc.Levels"]</h5></div>
+            <div class="ibox-content">
+                <p class="text-muted">@text["Eoc.LevelsHint"]</p>
+                <div data-sp-list id="eoc-levels">
+                    @for (var i = 0; i < input.Levels.Count; i++)
+                    {
+                        var level = input.Levels[i];
+                        <div class="packs-level" data-sp-item>
+                            <div class="packs-inline">
+                                <div class="form-group">
+                                    <label>@text["Eoc.LevelNumber"]</label>
+                                    <input class="form-control input-sm packs-short-input" type="number" min="0" max="99" step="1" name="Levels[@i].Level" data-sp-name="Levels[{0}].Level" value="@level.Level" required />
+                                </div>
+                                <div class="form-group">
+                                    <label>@text["Eoc.LevelName"]</label>
+                                    <input class="form-control input-sm" maxlength="100" name="Levels[@i].Name" data-sp-name="Levels[{0}].Name" value="@level.Name" required />
+                                </div>
+                                <button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Eoc.RemoveLevel"]"><i class="fa fa-times" aria-hidden="true"></i> @text["Eoc.RemoveLevel"]</button>
+                            </div>
+                            <div data-sp-box>
+                                <table class="table table-condensed">
+                                    <thead>
+                                        <tr>
+                                            <th>@text["Eoc.Position"]</th>
+                                            <th>@text["Eoc.Role"]</th>
+                                            <th class="packs-num">@text["Eoc.Seats"]</th>
+                                            <th class="packs-num">@text["Eoc.DepthTarget"]</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody data-sp-list>
+                                        @for (var j = 0; j < level.Positions.Count; j++)
+                                        {
+                                            var position = level.Positions[j];
+                                            <tr data-sp-item>
+                                                <td><input class="form-control input-sm" maxlength="100" aria-label="@text["Eoc.Position"]" name="Levels[@i].Positions[@j].Name" data-sp-name="Levels[{0}].Positions[{1}].Name" value="@position.Name" /></td>
+                                                <td>
+                                                    <select class="form-control input-sm" aria-label="@text["Eoc.Role"]" name="Levels[@i].Positions[@j].RoleId" data-sp-name="Levels[{0}].Positions[{1}].RoleId">
+                                                        <option value="">@text["Eoc.AnyMember"]</option>
+                                                        @foreach (var role in roles)
+                                                        {
+                                                            <option value="@role.Key" selected="@(position.RoleId == role.Key ? "selected" : null)">@role.Value</option>
+                                                        }
+                                                        @if (position.RoleId.HasValue && !Model.Pack.Roles.ContainsKey(position.RoleId.Value))
+                                                        {
+                                                            <option value="@position.RoleId" selected="selected">#@position.RoleId</option>
+                                                        }
+                                                    </select>
+                                                </td>
+                                                <td><input class="form-control input-sm packs-num" type="number" min="1" max="50" step="1" aria-label="@text["Eoc.Seats"]" name="Levels[@i].Positions[@j].Count" data-sp-name="Levels[{0}].Positions[{1}].Count" value="@position.Count" /></td>
+                                                <td><input class="form-control input-sm packs-num" type="number" min="1" max="10" step="1" aria-label="@text["Eoc.DepthTarget"]" name="Levels[@i].Positions[@j].DepthTarget" data-sp-name="Levels[{0}].Positions[{1}].DepthTarget" value="@position.DepthTarget" /></td>
+                                                <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                                <button type="button" class="btn btn-xs btn-default" data-sp-add="tpl-eoc-position"><i class="fa fa-plus" aria-hidden="true"></i> @text["Eoc.AddPosition"]</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <button type="button" class="btn btn-sm btn-default" data-sp-add="tpl-eoc-level" id="eoc-add-level"><i class="fa fa-plus" aria-hidden="true"></i> @text["Eoc.AddLevel"]</button>
+            </div>
+        </div>
+
+        <div class="ibox" data-sp-box>
+            <div class="ibox-title"><h5>@text["Eoc.Templates"]</h5></div>
+            <div class="ibox-content">
+                <p class="text-muted">@text["Eoc.TemplatesHint"]</p>
+                <table class="table table-condensed">
+                    <thead>
+                        <tr>
+                            <th>@text["Eoc.TemplateName"]</th>
+                            <th class="packs-num">@text["Eoc.TemplateHours"]</th>
+                            <th>@text["Eoc.TemplateStart"]</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody data-sp-list id="eoc-templates">
+                        @for (var i = 0; i < input.Templates.Count; i++)
+                        {
+                            var template = input.Templates[i];
+                            <tr data-sp-item>
+                                <td>
+                                    <input type="hidden" name="Templates[@i].Key" data-sp-name="Templates[{0}].Key" value="@template.Key" />
+                                    <input class="form-control input-sm" maxlength="100" aria-label="@text["Eoc.TemplateName"]" name="Templates[@i].Name" data-sp-name="Templates[{0}].Name" value="@template.Name" />
+                                </td>
+                                <td><input class="form-control input-sm packs-num" type="number" min="1" max="48" step="1" aria-label="@text["Eoc.TemplateHours"]" name="Templates[@i].Hours" data-sp-name="Templates[{0}].Hours" value="@template.Hours" /></td>
+                                <td><input class="form-control input-sm" type="time" aria-label="@text["Eoc.TemplateStart"]" name="Templates[@i].Start" data-sp-name="Templates[{0}].Start" value="@template.Start" /></td>
+                                <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <button type="button" class="btn btn-sm btn-default" data-sp-add="tpl-eoc-template" id="eoc-add-template"><i class="fa fa-plus" aria-hidden="true"></i> @text["Eoc.AddTemplate"]</button>
+            </div>
+        </div>
+
+        <div class="form-group packs-actions">
+            <button type="submit" class="btn btn-primary" id="eoc-save">@text["Save"]</button>
+            <a class="btn btn-link" asp-controller="ShiftPacks" asp-action="Eoc" asp-route-area="User">@text["Cancel"]</a>
+        </div>
+    </form>
+
+    <form method="post" asp-controller="ShiftPacks" asp-action="EocReset" asp-route-area="User" id="eoc-reset-form" class="packs-actions">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="revision" value="@input.Revision" />
+        <p class="text-muted">@text["Eoc.ResetHint"]</p>
+        <button type="submit" class="btn btn-sm btn-warning" id="eoc-reset"><i class="fa fa-undo" aria-hidden="true"></i> @text["Eoc.Reset"]</button>
+    </form>
+</div>
+
+<template id="tpl-eoc-position">
+    <tr data-sp-item>
+        <td><input class="form-control input-sm" maxlength="100" aria-label="@text["Eoc.Position"]" data-sp-name="Levels[{0}].Positions[{1}].Name" /></td>
+        <td>
+            <select class="form-control input-sm" aria-label="@text["Eoc.Role"]" data-sp-name="Levels[{0}].Positions[{1}].RoleId">
+                <option value="">@text["Eoc.AnyMember"]</option>
+                @foreach (var role in roles)
+                {
+                    <option value="@role.Key">@role.Value</option>
+                }
+            </select>
+        </td>
+        <td><input class="form-control input-sm packs-num" type="number" min="1" max="50" step="1" aria-label="@text["Eoc.Seats"]" data-sp-name="Levels[{0}].Positions[{1}].Count" value="1" /></td>
+        <td><input class="form-control input-sm packs-num" type="number" min="1" max="10" step="1" aria-label="@text["Eoc.DepthTarget"]" data-sp-name="Levels[{0}].Positions[{1}].DepthTarget" value="3" /></td>
+        <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
+    </tr>
+</template>
+
+<template id="tpl-eoc-level">
+    <div class="packs-level" data-sp-item>
+        <div class="packs-inline">
+            <div class="form-group">
+                <label>@text["Eoc.LevelNumber"]</label>
+                <input class="form-control input-sm packs-short-input" type="number" min="0" max="99" step="1" data-sp-name="Levels[{0}].Level" required />
+            </div>
+            <div class="form-group">
+                <label>@text["Eoc.LevelName"]</label>
+                <input class="form-control input-sm" maxlength="100" data-sp-name="Levels[{0}].Name" required />
+            </div>
+            <button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Eoc.RemoveLevel"]"><i class="fa fa-times" aria-hidden="true"></i> @text["Eoc.RemoveLevel"]</button>
+        </div>
+        <div data-sp-box>
+            <table class="table table-condensed">
+                <thead>
+                    <tr>
+                        <th>@text["Eoc.Position"]</th>
+                        <th>@text["Eoc.Role"]</th>
+                        <th class="packs-num">@text["Eoc.Seats"]</th>
+                        <th class="packs-num">@text["Eoc.DepthTarget"]</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody data-sp-list></tbody>
+            </table>
+            <button type="button" class="btn btn-xs btn-default" data-sp-add="tpl-eoc-position"><i class="fa fa-plus" aria-hidden="true"></i> @text["Eoc.AddPosition"]</button>
+        </div>
+    </div>
+</template>
+
+<template id="tpl-eoc-template">
+    <tr data-sp-item>
+        <td>
+            <input type="hidden" data-sp-name="Templates[{0}].Key" value="" />
+            <input class="form-control input-sm" maxlength="100" aria-label="@text["Eoc.TemplateName"]" data-sp-name="Templates[{0}].Name" />
+        </td>
+        <td><input class="form-control input-sm packs-num" type="number" min="1" max="48" step="1" aria-label="@text["Eoc.TemplateHours"]" data-sp-name="Templates[{0}].Hours" value="12" /></td>
+        <td><input class="form-control input-sm" type="time" aria-label="@text["Eoc.TemplateStart"]" data-sp-name="Templates[{0}].Start" value="07:00" /></td>
+        <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
+    </tr>
+</template>
+
+@section Scripts {
+    <script src="~/js/app/internal/shiftpacks/resgrid.shiftpacks.rows.js" asp-append-version="true"></script>
+}

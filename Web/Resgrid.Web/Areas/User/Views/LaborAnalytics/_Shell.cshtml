@@ -1,0 +1,83 @@
+@using Resgrid.Web.Areas.User.Models
+@using Resgrid.Web.Areas.User.Models.LaborAnalytics
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
+@*
+    Heading, section strip and banners of the labor analytics pages (Workforce Pro SM9, shifts plan §7.3). ViewData["Title"] heading,
+    ViewData["LaborAnalyticsSection"] the current section (the controller's action name for a view; Dashboard, Budgets, FundingSources, Saved).
+*@
+@{
+    var shell = ViewData["LaborAnalyticsShell"] as LaborShellView ?? new LaborShellView();
+    var access = shell.Access;
+    var moduleName = L["LaborAnalytics"].Value;
+    var title = (string)ViewData["Title"] ?? moduleName;
+    const string browserTitlePrefix = "Resgrid | ";
+    if (title.StartsWith(browserTitlePrefix, StringComparison.Ordinal))
+    {
+        title = title.Substring(browserTitlePrefix.Length);
+    }
+    var section = (string)ViewData["LaborAnalyticsSection"] ?? "Dashboard";
+    var tabs = new ModuleTabsView { FormClass = "labor-analytics-navigation", Label = moduleName };
+    tabs.Tabs.Add(new ModuleTab(L["Dashboard"].Value, "fa-tachometer", "LaborAnalytics", "Index", section == "Dashboard"));
+    tabs.Tabs.Add(new ModuleTab(L["View_overtime-spend"].Value, "fa-clock-o", "LaborAnalytics", "OvertimeSpend", section == "OvertimeSpend"));
+    tabs.Tabs.Add(new ModuleTab(L["View_overtime-forecast"].Value, "fa-line-chart", "LaborAnalytics", "OvertimeForecast", section == "OvertimeForecast"));
+    tabs.Tabs.Add(new ModuleTab(L["View_leave-liability"].Value, "fa-suitcase", "LaborAnalytics", "LeaveLiability", section == "LeaveLiability"));
+    tabs.Tabs.Add(new ModuleTab(L["View_leave-forecast"].Value, "fa-calendar", "LaborAnalytics", "LeaveForecast", section == "LeaveForecast"));
+    tabs.Tabs.Add(new ModuleTab(L["View_vacancy-forecast"].Value, "fa-calendar-o", "LaborAnalytics", "VacancyForecast", section == "VacancyForecast"));
+    tabs.Tabs.Add(new ModuleTab(L["View_equalization"].Value, "fa-balance-scale", "LaborAnalytics", "Equalization", section == "Equalization"));
+    tabs.Tabs.Add(new ModuleTab(L["View_funding"].Value, "fa-money", "LaborAnalytics", "Funding", section == "Funding"));
+    tabs.Tabs.Add(new ModuleTab(L["Budgets"].Value, "fa-bullseye", "LaborAnalytics", "Budgets", section == "Budgets"));
+    tabs.Tabs.Add(new ModuleTab(L["FundingSources"].Value, "fa-tags", "LaborAnalytics", "FundingSources", section == "FundingSources"));
+    tabs.Tabs.Add(new ModuleTab(L["SavedReports"].Value, "fa-bookmark", "LaborAnalytics", "Saved", section == "Saved"));
+}
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            @if (title == moduleName)
+            {
+                <li class="active"><strong>@moduleName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="LaborAnalytics" asp-action="Index" asp-route-area="User">@moduleName</a></li>
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+    </div>
+    <div class="col-sm-12 rgw-module-navigation">
+        @await Component.InvokeAsync("ShiftWorkspaceTabs", new { active = "LaborAnalytics" })
+        @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
+    </div>
+</div>
+<p class="text-muted small m-t-sm" id="labor-analytics-confirms"><i class="fa fa-info-circle" aria-hidden="true"></i> @L["CalculatesConfirms"]</p>
+@if (access.CanSeeMoney)
+{
+    @* Shifts plan §8 "Hours and rate only" (owner rule 2026-12-08): every amount here is hours × (base rate × multiplier), never pay. *@
+    <p class="text-muted small" id="labor-analytics-estimate"><i class="fa fa-calculator" aria-hidden="true"></i> @L["EstimateNote"]</p>
+}
+@if (access.ReadOnly)
+{
+    <div class="alert alert-warning m-t-sm" role="status" id="labor-analytics-read-only">
+        <strong><i class="fa fa-lock" aria-hidden="true"></i> @L["ReadOnlyTitle"]</strong>
+        @L["ReadOnly"]
+        @if (access.IsDepartmentAdmin)
+        {
+            <a asp-controller="WorkforceProBilling" asp-action="Index" asp-route-area="User">@L["ViewAddon"]</a>
+        }
+    </div>
+}
+@if (!access.DepartmentWide)
+{
+    <div class="alert alert-info m-t-sm" role="status" id="labor-analytics-group-scope"><i class="fa fa-users" aria-hidden="true"></i> @L["GroupScopeNote"]</div>
+}
+@if (!string.IsNullOrEmpty(shell.Message))
+{
+    <div class="alert alert-success m-t-sm" role="status"><i class="fa fa-check" aria-hidden="true"></i> @shell.Message</div>
+}
+@if (!string.IsNullOrEmpty(shell.Error))
+{
+    <div class="alert alert-danger m-t-sm" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @shell.Error</div>
+}

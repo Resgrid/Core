@@ -49,6 +49,9 @@ namespace Resgrid.Model.Rotations
 
 		/// <summary>The override row that seated the member; null when not overridden.</summary>
 		public int? ShiftSeatOverrideId { get; set; }
+
+		/// <summary>Seated as the seat's standing holder (a Workforce Pro SM8 position bid), ahead of the usual order.</summary>
+		public bool Holder { get; set; }
 	}
 
 	/// <summary>What a seat suggestion proposes (§4.5: move-up and backfill follow the coverage hierarchy).</summary>
@@ -120,7 +123,8 @@ namespace Resgrid.Model.Rotations
 	/// Seats members in a shift day's positions (SM3: R09, R10, R22, VS16). Pure. Holders of a seat's role sit first; then members whose
 	/// role covers it through the coverage hierarchy (transitively; acting when any link in the chain is acting). Each member sits once.
 	/// Scarce seats (fewest eligible members) are filled first so a member who holds two roles is not spent on the easy one. In Block mode
-	/// a member whose qualification is not current cannot sit; in Warn mode they sit with a warning.
+	/// a member whose qualification is not current cannot sit; in Warn mode they sit with a warning. Standing seat holders (SM8 position
+	/// bids) on the day's roster sit in their seat before anyone else, when they are eligible for it under the same rules.
 	/// </summary>
 	public static class ShiftPositionEvaluator
 	{
@@ -137,7 +141,7 @@ namespace Resgrid.Model.Rotations
 
 		public static List<PositionFill> Evaluate(IEnumerable<ShiftPosition> positions, IEnumerable<SeatCandidate> candidates,
 			IEnumerable<PersonnelRoleCoverage> coverages, Func<string, int, SeatQualification> qualification = null, int? minuteOfShiftDay = null,
-			IEnumerable<ShiftSeatOverride> overrides = null)
+			IEnumerable<ShiftSeatOverride> overrides = null, IEnumerable<(int ShiftPositionId, string UserId)> holders = null)
 		{
 			var list = (positions ?? Enumerable.Empty<ShiftPosition>()).Where(p => p != null && !p.IsDeleted).ToList();
 			var people = (candidates ?? Enumerable.Empty<SeatCandidate>()).Where(c => c != null && !String.IsNullOrWhiteSpace(c.UserId))
@@ -168,44 +172,73 @@ namespace Resgrid.Model.Rotations
 				.ThenBy(p => p.RequiredRoleId.HasValue ? 0 : 1)
 				.ThenBy(p => eligibleByPosition[p].Count - Math.Max(1, p.MinimumCount))
 				.ThenBy(p => p.SortOrder)
-				.ThenBy(p => p.ShiftPositionId);
+				.ThenBy(p => p.ShiftPositionId)
+				.ToList();
+
+			int Needed(ShiftPosition position) => Math.Max(0, Math.Min(ShiftPosition.MaxMinimumCount, position.MinimumCount));
+
+			void TrySeat(ShiftPosition position, PositionFill fill, SeatCandidate person, Route route, bool holder)
+			{
+				var state = position.RequiredRoleId.HasValue && qualification != null
+					? qualification(person.UserId, route.ViaRoleId)
+					: SeatQualification.Qualified;
+				int? overrideId = null;
+				if (state == SeatQualification.Unqualified && position.QualificationMode == (int)SeatQualificationModes.Block)
+				{
+					if (!overrideIds.TryGetValue((position.ShiftPositionId, person.UserId.ToUpperInvariant()), out var id))
+					{
+						if (!fill.BlockedUserIds.Contains(person.UserId, StringComparer.OrdinalIgnoreCase))
+							fill.BlockedUserIds.Add(person.UserId);
+						return;
+					}
+					overrideId = id;
+				}
+
+				fill.Seats.Add(new SeatAssignment
+				{
+					UserId = person.UserId,
+					ViaRoleId = position.RequiredRoleId.HasValue ? route.ViaRoleId : (int?)null,
+					Acting = route.Acting,
+					PayCode = route.Acting ? route.PayCode : null,
+					QualificationWarning = state != SeatQualification.Qualified,
+					Overridden = overrideId.HasValue,
+					ShiftSeatOverrideId = overrideId,
+					Holder = holder
+				});
+				seated.Add(person.UserId);
+			}
+
+			// Standing seat holders first (SM8 position bids): each sits in the seat they hold when they are on the roster and eligible.
+			var held = new HashSet<(int, string)>();
+			foreach (var h in holders ?? Enumerable.Empty<(int ShiftPositionId, string UserId)>())
+				if (!String.IsNullOrWhiteSpace(h.UserId))
+					held.Add((h.ShiftPositionId, h.UserId.ToUpperInvariant()));
+			if (held.Count > 0)
+			{
+				foreach (var position in order)
+				{
+					var fill = fills[position];
+					foreach (var (person, route) in eligibleByPosition[position])
+					{
+						if (fill.Seats.Count >= Needed(position))
+							break;
+						if (!seated.Contains(person.UserId) && held.Contains((position.ShiftPositionId, person.UserId.ToUpperInvariant())))
+							TrySeat(position, fill, person, route, true);
+					}
+				}
+			}
 
 			foreach (var position in order)
 			{
 				var fill = fills[position];
-				var needed = Math.Max(0, Math.Min(ShiftPosition.MaxMinimumCount, position.MinimumCount));
+				var needed = Needed(position);
 				foreach (var (person, route) in eligibleByPosition[position])
 				{
 					if (fill.Seats.Count >= needed)
 						break;
 					if (seated.Contains(person.UserId))
 						continue;
-
-					var state = position.RequiredRoleId.HasValue && qualification != null
-						? qualification(person.UserId, route.ViaRoleId)
-						: SeatQualification.Qualified;
-					int? overrideId = null;
-					if (state == SeatQualification.Unqualified && position.QualificationMode == (int)SeatQualificationModes.Block)
-					{
-						if (!overrideIds.TryGetValue((position.ShiftPositionId, person.UserId.ToUpperInvariant()), out var id))
-						{
-							fill.BlockedUserIds.Add(person.UserId);
-							continue;
-						}
-						overrideId = id;
-					}
-
-					fill.Seats.Add(new SeatAssignment
-					{
-						UserId = person.UserId,
-						ViaRoleId = position.RequiredRoleId.HasValue ? route.ViaRoleId : (int?)null,
-						Acting = route.Acting,
-						PayCode = route.Acting ? route.PayCode : null,
-						QualificationWarning = state != SeatQualification.Qualified,
-						Overridden = overrideId.HasValue,
-						ShiftSeatOverrideId = overrideId
-					});
-					seated.Add(person.UserId);
+					TrySeat(position, fill, person, route, false);
 				}
 
 				fill.Shortfall = Math.Max(0, needed - fill.Seats.Count);

@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resgrid.Model;
+using Resgrid.Model.Hiring;
+using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
 using Resgrid.Model.Vacancies;
 using Resgrid.Providers.Claims;
@@ -23,6 +25,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 	/// offers and offer log, opening, cancelling and filling a vacancy by hand, the campaign preview, start and stop, and the member's own
 	/// offers with the answer (by offer id, or by the token a "VO:{token}" push carried). Every action is 404 while the department's
 	/// Shifts.Vacancies flag (or the Shifts module) is off; <see cref="IVacancyService"/> decides every right (Manage Shifts, group-scoped).
+	/// Workforce Pro SM6 (shifts plan §4.11) adds ranked and posting campaigns (one vacancy or a multi-vacancy batch), forced hire and the
+	/// member's batch offers; those also need Workforce.HiringAssistant, the add-on in force and the caller's seat (forced hire also Manage
+	/// Callback Lists), and answer a refusal in <c>Error</c> (snake_case HiringErrors, or VacancyErrors when the vacancy refused). The ranking
+	/// lists themselves are on the CallbackLists controller.
 	/// </summary>
 	[Route("api/v{VersionId:apiVersion}/[controller]")]
 	[ApiVersion("4.0")]
@@ -113,7 +119,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 						SentOn = o.SentOn,
 						ExpiresOn = o.ExpiresOn,
 						RespondedOn = o.RespondedOn,
-						ResponseChannel = o.ResponseChannel
+						ResponseChannel = o.ResponseChannel,
+						CallbackListId = o.CallbackListId,
+						CallbackListSnapshotId = o.CallbackListSnapshotId,
+						ListRank = o.ListRank
 					}).ToList(),
 					Log = (detail.Log ?? new List<VacancyOfferEvent>()).Select(e => new VacancyOfferEventData
 					{
@@ -286,39 +295,32 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			if (!await IsEnabledAsync())
 				return NotFound();
-			var offers = (await _vacancies.GetMyOffersAsync(DepartmentId, UserId) ?? new List<MyVacancyOffer>())
-				.Where(o => o?.Offer != null && o.Vacancy != null && string.Equals(o.Offer.UserId, UserId, StringComparison.OrdinalIgnoreCase))
-				.ToList();
-			var lookups = offers.Count > 0 ? await LookupsAsync(people: false) : Lookups.Empty;
-			var result = new GetMyOffersResult
-			{
-				Data = offers.Select(o => new MyOfferData
-				{
-					VacancyOfferId = o.Offer.VacancyOfferId,
-					StaffingVacancyId = o.Vacancy.StaffingVacancyId,
-					Token = o.Offer.Token,
-					PushCode = VacancyOffer.PushCodePrefix + o.Offer.Token,
-					SentOn = o.Offer.SentOn,
-					ExpiresOn = o.Offer.ExpiresOn,
-					ShiftId = o.Vacancy.ShiftId,
-					ShiftName = lookups.Shift(o.Vacancy.ShiftId),
-					ShiftDayId = o.Vacancy.ShiftDayId,
-					ShiftPositionId = o.Vacancy.ShiftPositionId,
-					RoleId = o.Vacancy.RoleId,
-					RoleName = lookups.Role(o.Vacancy.RoleId),
-					DepartmentGroupId = o.Vacancy.DepartmentGroupId,
-					GroupName = lookups.Group(o.Vacancy.DepartmentGroupId),
-					StartsOnUtc = o.Vacancy.StartsOnUtc,
-					EndsOnUtc = o.Vacancy.EndsOnUtc,
-					Cause = o.Vacancy.Cause
-				}).ToList()
-			};
+			var result = new GetMyOffersResult { Data = await MyOffersDataAsync(await _vacancies.GetMyOffersAsync(DepartmentId, UserId)) };
+			return Reply(result, result.Data.Count);
+		}
+
+		/// <summary>
+		/// Workforce Pro SM6 multi-vacancy callbacks: the caller's own open offers of one batch (MyOfferData.BatchKey), soonest seat first: the
+		/// seats to pick between. Accepting one (RespondToOffer) withdraws the rest; declining declines them all.
+		/// </summary>
+		[HttpGet("GetBatchOffers")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<GetMyOffersResult>> GetBatchOffers(string batchKey)
+		{
+			if (!await IsEnabledAsync())
+				return NotFound();
+			if (string.IsNullOrWhiteSpace(batchKey) || batchKey.Length > 64)
+				return BadRequest("A batchKey is required.");
+			var result = new GetMyOffersResult { Data = await MyOffersDataAsync(await _vacancies.GetBatchOffersAsync(DepartmentId, batchKey.Trim(), UserId)) };
 			return Reply(result, result.Data.Count);
 		}
 
 		/// <summary>
 		/// Answers one of the caller's offers: by VacancyOfferId, or by the token a "VO:{token}" push carried (the offer must be the caller's
-		/// and still open). Accepting fills the seat when it is the first valid accept. The outcome is snake_case OfferResponseOutcomes.
+		/// and still open). Accepting fills the seat when it is the first valid accept; on a Workforce Pro posting it records a bid
+		/// (bid_recorded, a success: list order awards the seat when bidding closes). The outcome is snake_case OfferResponseOutcomes.
 		/// </summary>
 		[HttpPost("RespondToOffer")]
 		[Consumes("application/json")]
@@ -337,7 +339,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				? await _vacancies.RespondAsync(DepartmentId, input.VacancyOfferId.Value, UserId, input.Accept, OutreachResponseChannels.Api, cancellationToken)
 				: await _vacancies.RespondByTokenAsync(DepartmentId, input.Token, UserId, input.Accept, OutreachResponseChannels.Api, cancellationToken);
 			var outcome = response?.Outcome ?? OfferResponseOutcomes.NotFound;
-			var answered = outcome == OfferResponseOutcomes.Filled || outcome == OfferResponseOutcomes.Declined;
+			// Workforce Pro SM6 posting: an accept records a bid (bid_recorded); the list order awards the seat when bidding closes.
+			var answered = outcome == OfferResponseOutcomes.Filled || outcome == OfferResponseOutcomes.Declined || outcome == OfferResponseOutcomes.BidRecorded;
 			var result = new RespondToOfferResult
 			{
 				Data = new OfferResponseData
@@ -356,6 +359,123 @@ namespace Resgrid.Web.Services.Controllers.v4
 		}
 
 		#endregion Member offers
+
+		#region Workforce Pro SM6 ranked campaigns and forced hire
+
+		/// <summary>
+		/// What a ranked or posting start would do (no writes): the list and its fallback chain, the members in list order with their list
+		/// place and wave, the skips with reasons (Exempt included), the posting close, and the delivery counts for the first vacancy.
+		/// </summary>
+		[HttpPost("PreviewRankedCampaign")]
+		[Consumes("application/json")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<RankedPreviewResult>> PreviewRankedCampaign([FromBody] RankedCampaignInput input, CancellationToken cancellationToken)
+		{
+			if (!await IsEnabledAsync())
+				return NotFound();
+			if (input == null)
+				return BadRequest("A body is required.");
+			var outcome = await _vacancies.PreviewRankedCampaignAsync(RankedRequest(input), UserId, cancellationToken);
+			var success = outcome != null && outcome.Succeeded && outcome.Value != null;
+			var preview = success ? outcome.Value : null;
+			var result = new RankedPreviewResult
+			{
+				Data = new RankedPreviewResultData
+				{
+					Success = success,
+					Error = success ? null : HiringCode(outcome),
+					Preview = preview == null ? null : new RankedCampaignPreviewData
+					{
+						List = ListRef(preview.List),
+						Mode = preview.Mode,
+						Chain = (preview.Chain ?? new List<CallbackList>()).Where(l => l != null).Select(ListRef).ToList(),
+						Candidates = (preview.Candidates ?? new List<CampaignCandidate>()).Select(CandidateData).ToList(),
+						Skipped = (preview.Skipped ?? new List<CampaignCandidate>()).Select(CandidateData).ToList(),
+						PostingClosesOnUtc = preview.PostingClosesOnUtc,
+						Delivery = preview.Delivery == null ? null : PreviewData(preview.Delivery)
+					}
+				},
+				PageSize = 1,
+				Status = success ? ResponseHelper.Success : ResponseHelper.Failure
+			};
+			ResponseHelper.PopulateV4ResponseData(result);
+			return Ok(result);
+		}
+
+		/// <summary>
+		/// Starts a ranked (list order, wave by wave) or posting (members bid until the close; list order awards) campaign for one vacancy, or a
+		/// batch of linked campaigns for several (each member hears once and picks a seat). Every list in the fallback chain is snapshotted.
+		/// </summary>
+		[HttpPost("StartRankedCampaign")]
+		[Consumes("application/json")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<RankedCampaignResult>> StartRankedCampaign([FromBody] RankedCampaignInput input, CancellationToken cancellationToken)
+		{
+			if (!await IsEnabledAsync())
+				return NotFound();
+			if (input == null)
+				return BadRequest("A body is required.");
+			var outcome = await _vacancies.StartRankedCampaignAsync(RankedRequest(input), Actor(), cancellationToken);
+			var success = outcome != null && outcome.Succeeded && outcome.Value != null;
+			var campaigns = success ? outcome.Value.Where(c => c != null).ToList() : new List<VacancyCampaign>();
+			var result = new RankedCampaignResult
+			{
+				Data = new RankedCampaignResultData
+				{
+					Success = success,
+					Error = success ? null : HiringCode(outcome),
+					Campaigns = campaigns.Select(CampaignData).ToList(),
+					BatchKey = campaigns.Select(c => c.BatchKey).FirstOrDefault(k => !string.IsNullOrWhiteSpace(k))
+				},
+				PageSize = 1,
+				Status = success ? ResponseHelper.Success : ResponseHelper.Failure
+			};
+			ResponseHelper.PopulateV4ResponseData(result);
+			return Ok(result);
+		}
+
+		/// <summary>What a forced hire would pick now (no writes): the mandatory list's next member who can sit in the seat, and who is passed over and why.</summary>
+		[HttpPost("PreviewForcedHire")]
+		[Consumes("application/json")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<ForcedHireActionResult>> PreviewForcedHire([FromBody] ForcedHireInput input, CancellationToken cancellationToken)
+		{
+			if (!await IsEnabledAsync())
+				return NotFound();
+			if (input == null)
+				return BadRequest("A body is required.");
+			var outcome = await _vacancies.PreviewForcedHireAsync(ToForcedHireRequest(input), UserId, cancellationToken);
+			return ForcedHireReply(outcome, input.StaffingVacancyId);
+		}
+
+		/// <summary>
+		/// Forced hire (mandatory overtime, holdover order): fills the vacancy with the mandatory list's next member, or a chosen one with an
+		/// override reason (members above are recorded Bypassed). Needs Manage Vacancies on the vacancy and Manage Callback Lists (not_allowed).
+		/// A labor rule that needs a reason answers labor_rule_reason_required with NeedsReason and the findings (send LaborRuleReason to go
+		/// ahead); a blocking rule answers labor_rule_blocked.
+		/// </summary>
+		[HttpPost("ForceHire")]
+		[Consumes("application/json")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<ForcedHireActionResult>> ForceHire([FromBody] ForcedHireInput input, CancellationToken cancellationToken)
+		{
+			if (!await IsEnabledAsync())
+				return NotFound();
+			if (input == null)
+				return BadRequest("A body is required.");
+			var outcome = await _vacancies.ForceHireAsync(ToForcedHireRequest(input), Actor(), cancellationToken);
+			return ForcedHireReply(outcome, input.StaffingVacancyId);
+		}
+
+		#endregion Workforce Pro SM6 ranked campaigns and forced hire
 
 		#region Helpers
 
@@ -436,7 +556,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 			StartedOn = c.StartedOn,
 			StartedByUserId = c.StartedByUserId,
 			EndedOn = c.EndedOn,
-			ReasonCode = c.ReasonCode
+			ReasonCode = c.ReasonCode,
+			CallbackListId = c.CallbackListId,
+			CallbackListSnapshotId = c.CallbackListSnapshotId,
+			BatchKey = c.BatchKey,
+			FillKind = c.FillKind,
+			PostingClosesOnUtc = c.PostingClosesOnUtc
 		};
 
 		private static CampaignPreviewData PreviewData(CampaignPreview p) => new CampaignPreviewData
@@ -477,8 +602,137 @@ namespace Resgrid.Web.Services.Controllers.v4
 			Channels = c.Channels,
 			AvailableWholeWindow = c.AvailableWholeWindow,
 			InVacancyGroup = c.InVacancyGroup,
-			LaborWarning = c.LaborWarning
+			LaborWarning = c.LaborWarning,
+			CallbackListId = c.CallbackListId,
+			ListRank = c.ListRank,
+			Bypassed = c.Bypassed
 		};
+
+		/// <summary>The member's own offers as MyOfferData (owner-checked again), with the campaign's mode, batch and posting close.</summary>
+		private async Task<List<MyOfferData>> MyOffersDataAsync(List<MyVacancyOffer> source)
+		{
+			var offers = (source ?? new List<MyVacancyOffer>())
+				.Where(o => o?.Offer != null && o.Vacancy != null && o.Offer.DepartmentId == DepartmentId &&
+				            string.Equals(o.Offer.UserId, UserId, StringComparison.OrdinalIgnoreCase))
+				.ToList();
+			if (offers.Count == 0)
+				return new List<MyOfferData>();
+			var lookups = await LookupsAsync(people: false);
+			// The member's view of a campaign: its mode, batch and posting close only.
+			return offers.Select(o =>
+			{
+				var campaign = o.Campaign != null && o.Campaign.DepartmentId == DepartmentId ? o.Campaign : null;
+				return new MyOfferData
+				{
+					VacancyOfferId = o.Offer.VacancyOfferId,
+					StaffingVacancyId = o.Vacancy.StaffingVacancyId,
+					Token = o.Offer.Token,
+					PushCode = VacancyOffer.PushCodePrefix + o.Offer.Token,
+					SentOn = o.Offer.SentOn,
+					ExpiresOn = o.Offer.ExpiresOn,
+					ShiftId = o.Vacancy.ShiftId,
+					ShiftName = lookups.Shift(o.Vacancy.ShiftId),
+					ShiftDayId = o.Vacancy.ShiftDayId,
+					ShiftPositionId = o.Vacancy.ShiftPositionId,
+					RoleId = o.Vacancy.RoleId,
+					RoleName = lookups.Role(o.Vacancy.RoleId),
+					DepartmentGroupId = o.Vacancy.DepartmentGroupId,
+					GroupName = lookups.Group(o.Vacancy.DepartmentGroupId),
+					StartsOnUtc = o.Vacancy.StartsOnUtc,
+					EndsOnUtc = o.Vacancy.EndsOnUtc,
+					Cause = o.Vacancy.Cause,
+					Status = o.Offer.Status,
+					Mode = campaign?.Mode ?? (int)VacancyCampaignModes.FirstValidAccept,
+					BatchKey = string.IsNullOrWhiteSpace(campaign?.BatchKey) ? null : campaign.BatchKey,
+					PostingClosesOnUtc = campaign?.PostingClosesOnUtc,
+					ListRank = o.Offer.ListRank
+				};
+			}).ToList();
+		}
+
+		private RankedCampaignRequest RankedRequest(RankedCampaignInput input) => new RankedCampaignRequest
+		{
+			DepartmentId = DepartmentId,
+			StaffingVacancyIds = (input.StaffingVacancyIds ?? new List<int>()).ToList(),
+			CallbackListId = input.CallbackListId,
+			Mode = input.Mode,
+			FillKind = input.FillKind,
+			PostingMinutes = input.PostingMinutes,
+			Options = new CampaignOptions
+			{
+				Channels = input.Channels,
+				WaveSize = input.WaveSize,
+				WaveMinutes = input.WaveMinutes,
+				OfferMinutes = input.OfferMinutes,
+				RespectQuietHours = input.RespectQuietHours,
+				SmsCap = input.SmsCap,
+				VoiceCap = input.VoiceCap
+			}
+		};
+
+		private ForcedHireRequest ToForcedHireRequest(ForcedHireInput input) => new ForcedHireRequest
+		{
+			DepartmentId = DepartmentId,
+			StaffingVacancyId = input.StaffingVacancyId,
+			CallbackListId = input.CallbackListId,
+			ChosenUserId = string.IsNullOrWhiteSpace(input.ChosenUserId) ? null : input.ChosenUserId,
+			OverrideReason = input.OverrideReason,
+			LaborRuleReason = string.IsNullOrWhiteSpace(input.LaborRuleReason) ? null : input.LaborRuleReason,
+			IsHoldover = input.IsHoldover
+		};
+
+		/// <summary>A Hiring Assistant refusal's code: the vacancy's own error when the SM5 action refused, else the HiringErrors.</summary>
+		private static string HiringCode<T>(HiringOutcome<T> outcome)
+		{
+			if (outcome == null)
+				return Code(HiringErrors.NotFound);
+			if (outcome.Error == HiringErrors.Vacancy && outcome.VacancyError != VacancyErrors.None)
+				return Code(outcome.VacancyError);
+			return Code(outcome.Error == HiringErrors.None ? HiringErrors.NotFound : outcome.Error);
+		}
+
+		private static CallbackListRefData ListRef(CallbackList list) => list == null ? null : new CallbackListRefData
+		{
+			CallbackListId = list.CallbackListId,
+			Name = list.Name,
+			Style = list.Style,
+			FillKinds = list.FillKinds
+		};
+
+		private ActionResult<ForcedHireActionResult> ForcedHireReply(HiringOutcome<Resgrid.Model.Hiring.ForcedHireResult> outcome, int staffingVacancyId)
+		{
+			var success = outcome != null && outcome.Succeeded && outcome.Value != null;
+			var value = success ? outcome.Value : null;
+			var vacancyError = outcome?.Error == HiringErrors.Vacancy ? outcome.VacancyError : VacancyErrors.None;
+			var labor = vacancyError == VacancyErrors.LaborRuleReasonRequired || vacancyError == VacancyErrors.LaborRuleBlocked;
+			var result = new ForcedHireActionResult
+			{
+				Data = new ForcedHireResultData
+				{
+					Success = success,
+					Error = success ? null : HiringCode(outcome),
+					NeedsReason = vacancyError == VacancyErrors.LaborRuleReasonRequired,
+					Findings = labor && outcome.LaborGate != null
+						? LaborRulesController.FindingsData(outcome.LaborGate)
+						: new List<Models.v4.LaborRules.LaborRuleFindingData>(),
+					Result = value == null ? null : new ForcedHireData
+					{
+						StaffingVacancyId = value.Vacancy?.StaffingVacancyId ?? staffingVacancyId,
+						Status = value.Vacancy?.Status,
+						UserId = value.UserId,
+						Name = value.Name,
+						ListPosition = value.ListPosition,
+						CallbackListId = value.CallbackListId > 0 ? value.CallbackListId : value.Snapshot?.CallbackListId,
+						CallbackListSnapshotId = value.Snapshot?.CallbackListSnapshotId,
+						PassedOver = (value.PassedOver ?? new List<CampaignCandidate>()).Where(c => c != null).Select(CandidateData).ToList()
+					}
+				},
+				PageSize = 1,
+				Status = success ? ResponseHelper.Success : ResponseHelper.Failure
+			};
+			ResponseHelper.PopulateV4ResponseData(result);
+			return Ok(result);
+		}
 
 		private ActionResult<VacancyActionResult> ActionReply(VacancyErrors error, LaborRuleGate gate, int? staffingVacancyId, int? campaignId, int? status)
 		{

@@ -23,7 +23,7 @@ namespace Resgrid.Tests.WorkforcePay
 		private static PayrollExportRow Adams(int day, string code, string name, decimal hours, decimal rate) => new PayrollExportRow
 		{
 			EmployeeId = "100", FirstName = "Ana", LastName = "Adams", Email = "ana@example.test", CostCenter = "200", Group = "Station 1", TimecardId = "tc1",
-			PeriodStart = Start, PeriodEnd = End, WorkDate = Start.AddDays(day - 1), PayCode = code, PayCodeName = name, Hours = hours, Rate = rate, Amount = hours * rate
+			PeriodStart = Start, PeriodEnd = End, WorkDate = Start.AddDays(day - 1), PayCode = code, PayCodeName = name, Hours = hours, Rate = rate
 		};
 
 		private static List<PayrollExportRow> Rows() => new List<PayrollExportRow>
@@ -31,7 +31,7 @@ namespace Resgrid.Tests.WorkforcePay
 			new PayrollExportRow
 			{
 				EmployeeId = "47", FirstName = "Bo", LastName = "Baker", Group = "Station 2", TimecardId = "tc2", PeriodStart = Start, PeriodEnd = End, WorkDate = Start.AddDays(1),
-				PayCode = "REG", PayCodeName = "Regular", Hours = 16m, Rate = 25m, Amount = 400m
+				PayCode = "REG", PayCodeName = "Regular", Hours = 16m, Rate = 25m
 			},
 			Adams(2, "REG", "Regular", 8m, 30m), Adams(2, "REG", "Regular", 4m, 30m), Adams(3, "OT", "Overtime", 6m, 45m), Adams(4, "DT", "Double time", 2m, 60m),
 			Adams(5, "LV", "Paid leave", 12m, 30m)
@@ -49,16 +49,19 @@ namespace Resgrid.Tests.WorkforcePay
 		// ---------------------------------------------------------------- generic layouts
 
 		[Test]
-		public void EarningsPerPeriodCsv_WritesCodeNameHoursRateAndAmount()
+		public void EarningsPerPeriodCsv_WritesCodeNameHoursAndRate_NeverAnAmount()
 		{
-			PayrollExportPresets.Create(PayrollExportPresets.EarningsPerPeriodCsv, "Payroll").IncludeAmounts.Should().BeTrue();
+			// Owner rule 2026-12-08: the file carries hours at the rate; the payroll system calculates the amount.
+			var profile = PayrollExportPresets.Create(PayrollExportPresets.EarningsPerPeriodCsv, "Payroll");
+			profile.IncludeAmounts.Should().BeTrue("Include rates");
+			PayrollExportLayout.From(profile).Columns.Should().NotContain(c => c.Field == PayrollExportFields.LegacyAmount);
 			Render(PayrollExportPresets.EarningsPerPeriodCsv).Should().Be(Lines(
-				"Employee ID,Last Name,First Name,Period Start,Period End,Earning Code,Earning Name,Hours,Rate,Amount",
-				"100,Adams,Ana,2026-11-01,2026-11-30,DT,Double time,2.00,60.00,120.00",
-				"100,Adams,Ana,2026-11-01,2026-11-30,LV,Paid leave,12.00,30.00,360.00",
-				"100,Adams,Ana,2026-11-01,2026-11-30,OT,Overtime,6.00,45.00,270.00",
-				"100,Adams,Ana,2026-11-01,2026-11-30,REG,Regular,12.00,30.00,360.00",
-				"47,Baker,Bo,2026-11-01,2026-11-30,REG,Regular,16.00,25.00,400.00"));
+				"Employee ID,Last Name,First Name,Period Start,Period End,Earning Code,Earning Name,Hours,Rate",
+				"100,Adams,Ana,2026-11-01,2026-11-30,DT,Double time,2.00,60.00",
+				"100,Adams,Ana,2026-11-01,2026-11-30,LV,Paid leave,12.00,30.00",
+				"100,Adams,Ana,2026-11-01,2026-11-30,OT,Overtime,6.00,45.00",
+				"100,Adams,Ana,2026-11-01,2026-11-30,REG,Regular,12.00,30.00",
+				"47,Baker,Bo,2026-11-01,2026-11-30,REG,Regular,16.00,25.00"));
 		}
 
 		[Test]

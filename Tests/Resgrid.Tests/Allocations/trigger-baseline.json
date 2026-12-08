@@ -345,5 +345,12 @@
   "ShiftSignupAdded": 354,
   "ShiftSignupRemoved": 355,
   "ShiftDayStarting": 356,
-  "AccrualPosted": 357
+  "AccrualPosted": 357,
+  "BidRoundOpened": 358,
+  "BidTurnStarted": 359,
+  "BidPicked": 360,
+  "BidRoundClosed": 361,
+  "CallbackListChanged": 362,
+  "CallbackListReset": 363,
+  "ForcedHireAssigned": 364
 }

@@ -1321,6 +1321,8 @@ namespace Resgrid.Providers.Messaging
 				channel = "notifications";
 			else if (IsShiftNoticeEventCode(eventCode)) // Shifts SM1 shift notices ("SH:{shiftDayId}"; "s" would fall to "calls")
 				channel = "notifications";
+			else if (IsShiftBidEventCode(eventCode)) // Workforce Pro SM8 bid turns ("BT:{roundId}"; "b" would fall to "calls")
+				channel = "notifications";
 			else if (eventCode.ToLower().StartsWith("m")) // message
 				channel = "messages";
 			else if (eventCode.ToLower().StartsWith("c")) //call
@@ -1345,6 +1347,10 @@ namespace Resgrid.Providers.Messaging
 		/// <summary>Shifts SM1 shift notices: "SH:{shiftDayId}" (ShiftNotificationGate.PushCodeFor).</summary>
 		private static bool IsShiftNoticeEventCode(string eventCode) =>
 			eventCode != null && eventCode.StartsWith("sh:", StringComparison.OrdinalIgnoreCase);
+
+		/// <summary>Workforce Pro SM8 bid round notices: "BT:{roundId}" (round opened, your turn, your turn ran out; ShiftBidService.EventCodePrefix).</summary>
+		private static bool IsShiftBidEventCode(string eventCode) =>
+			eventCode != null && eventCode.StartsWith("bt:", StringComparison.OrdinalIgnoreCase);
 
 		private JObject CreateAndroidNotification(string title, string subTitle, string eventCode, string type,
 			int count, string color, string channel)
@@ -1401,6 +1407,8 @@ namespace Resgrid.Providers.Messaging
 			if (IsTimeOffEventCode(eventCode)) // Shifts time off (before "t", which is a 1 on 1 chat)
 				category = "notifications";
 			else if (IsShiftNoticeEventCode(eventCode)) // Shifts SM1 shift notices ("SH:{shiftDayId}")
+				category = "notifications";
+			else if (IsShiftBidEventCode(eventCode)) // Workforce Pro SM8 bid turns ("BT:{roundId}")
 				category = "notifications";
 			else if (eventCode.ToLower().StartsWith("m")) // message
 				category = "messages";

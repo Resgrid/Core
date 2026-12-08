@@ -22,6 +22,9 @@ namespace Resgrid.Tests.Providers
 		// Shifts SM1 shift notices: "SH:{shiftDayId}" is an ordinary notification, never the "calls" default an "s" code would fall to.
 		[TestCase("SH:42", "notifications")]
 		[TestCase("sh:42", "notifications")]
+		// Workforce Pro SM8 bid turns: "BT:{roundId}" is an ordinary notification, never the "calls" default a "b" code would fall to.
+		[TestCase("BT:5f0c1e2a-0000-4000-8000-000000000001", "notifications")]
+		[TestCase("bt:5f0c1e2a-0000-4000-8000-000000000001", "notifications")]
 		public void Event_codes_map_to_their_channel(string eventCode, string channel)
 		{
 			NovuProvider.GetAndroidChannelName(eventCode).Should().Be(channel);

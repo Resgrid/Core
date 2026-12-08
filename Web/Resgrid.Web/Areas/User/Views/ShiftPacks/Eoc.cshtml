@@ -1,0 +1,134 @@
+@using Resgrid.Web.Areas.User.Models.ShiftPacks
+@model EocPlannerView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftPacks.ShiftPacks> text
+@*
+    EOC pack planner (SM9, R22): pick an activation level, an operational-period template, a start day and how many periods; each position's
+    seats, depth target, the active members who hold its role (deleted, disabled and hidden members never count), how deep the department is,
+    the gap, and whether every period of a day can be staffed; then the periods themselves.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["Eoc.Title"];
+    ViewData["PacksSection"] = "Eoc";
+    ViewData["PacksTitle"] = text["Eoc.Title"].Value;
+    ViewData["PacksSubtitle"] = text["Eoc.Intro"].Value;
+    var settings = Model.Pack.Settings;
+    var plan = Model.Plan;
+    string RoleName(int? roleId) => roleId.HasValue ? (Model.Pack.Roles.TryGetValue(roleId.Value, out var name) ? name : "#" + roleId.Value) : text["Eoc.AnyMember"].Value;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @await Html.PartialAsync("_LegalNotice", "Source.Nims")
+    @if (Model.Pack.IsPreset)
+    {
+        <div class="alert alert-info" id="eoc-preset">@text["Eoc.PresetNotSaved"]</div>
+    }
+    <div class="ibox" id="eoc-planner">
+        <div class="ibox-content">
+            <form method="get" asp-controller="ShiftPacks" asp-action="Eoc" asp-route-area="User" class="packs-filters" id="eoc-plan-form">
+                <div class="form-group">
+                    <label for="eoc-level">@text["Eoc.Level"]</label>
+                    <select id="eoc-level" name="level" class="form-control input-sm">
+                        @foreach (var level in settings.Levels)
+                        {
+                            <option value="@level.Level" selected="@(Model.Level == level.Level ? "selected" : null)">@level.Level &middot; @level.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="eoc-template">@text["Eoc.Template"]</label>
+                    <select id="eoc-template" name="templateKey" class="form-control input-sm">
+                        @foreach (var template in settings.PeriodTemplates)
+                        {
+                            <option value="@template.Key" selected="@(string.Equals(Model.TemplateKey, template.Key, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@template.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="eoc-start">@text["Eoc.StartDay"]</label>
+                    <input id="eoc-start" name="startDay" type="date" class="form-control input-sm" value="@Model.StartDay" />
+                </div>
+                <div class="form-group">
+                    <label for="eoc-periods">@text["Eoc.Periods"]</label>
+                    <input id="eoc-periods" name="periods" type="number" min="1" max="60" class="form-control input-sm" value="@Model.Periods" />
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">@text["Eoc.Plan"]</button>
+                <a class="btn btn-sm btn-default" asp-controller="ShiftPacks" asp-action="EocSettings" asp-route-area="User" id="eoc-edit"><i class="fa fa-cog" aria-hidden="true"></i> @text["Eoc.EditSettings"]</a>
+            </form>
+            <p class="text-muted">@string.Format(text["Eoc.ActiveMembers"].Value, Model.Pack.ActiveMembers)</p>
+
+            @if (plan != null)
+            {
+                <h3 id="eoc-plan-title">@string.Format(text["Eoc.PlanTitle"].Value, plan.Level, plan.LevelName)</h3>
+                @if (plan.PositionsShort > 0)
+                {
+                    <div class="alert alert-warning" id="eoc-short"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @string.Format(text["Eoc.PositionsShort"].Value, plan.PositionsShort, plan.Positions.Count)</div>
+                }
+                else
+                {
+                    <div class="alert alert-success" id="eoc-deep"><i class="fa fa-check" aria-hidden="true"></i> @text["Eoc.AllDeep"]</div>
+                }
+                <div class="table-responsive">
+                    <table class="table table-striped" id="eoc-positions">
+                        <thead>
+                            <tr>
+                                <th>@text["Eoc.Position"]</th>
+                                <th>@text["Eoc.Role"]</th>
+                                <th class="packs-num">@text["Eoc.Seats"]</th>
+                                <th class="packs-num">@text["Eoc.DepthTarget"]</th>
+                                <th class="packs-num">@text["Eoc.Wanted"]</th>
+                                <th class="packs-num">@text["Eoc.Qualified"]</th>
+                                <th class="packs-num">@text["Eoc.Depth"]</th>
+                                <th class="packs-num">@text["Eoc.Gap"]</th>
+                                <th>@text["Eoc.EveryPeriod"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var position in plan.Positions)
+                            {
+                                <tr>
+                                    <td>@position.Name</td>
+                                    <td>@RoleName(position.RoleId)</td>
+                                    <td class="packs-num">@position.Count</td>
+                                    <td class="packs-num">@position.DepthTarget</td>
+                                    <td class="packs-num">@position.Wanted</td>
+                                    <td class="packs-num">@position.Qualified</td>
+                                    <td class="packs-num">@position.Depth.ToString("0.0")</td>
+                                    <td class="packs-num">
+                                        @if (position.Gap > 0)
+                                        {
+                                            <span class="packs-short">@position.Gap</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="packs-ok">0</span>
+                                        }
+                                    </td>
+                                    <td>@(position.CanStaffEveryPeriod ? text["Yes"].Value : text["No"].Value)</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr><th colspan="2">@text["Eoc.SeatsPerPeriod"]</th><th class="packs-num">@plan.SeatsPerPeriod</th><th colspan="6"></th></tr>
+                        </tfoot>
+                    </table>
+                </div>
+                @if (plan.Periods.Count > 0)
+                {
+                    <h4>@text["Eoc.PeriodsTitle"]</h4>
+                    <table class="table table-condensed" id="eoc-periods-table">
+                        <thead><tr><th class="packs-num">#</th><th>@text["Eoc.PeriodStart"]</th><th>@text["Eoc.PeriodEnd"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var period in plan.Periods)
+                            {
+                                <tr><td class="packs-num">@period.Number</td><td>@period.StartLocal.ToString("g")</td><td>@period.EndLocal.ToString("g")</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                <p class="text-muted"><small>@text["Eoc.Method"]</small></p>
+            }
+        </div>
+    </div>
+</div>

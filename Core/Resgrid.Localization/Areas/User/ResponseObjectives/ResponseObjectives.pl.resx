@@ -1,0 +1,429 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Cele reagowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksBreadcrumb" xml:space="preserve">
+    <value>Pakiety</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Report" xml:space="preserve">
+    <value>Raport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Settings" xml:space="preserve">
+    <value>Cele</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>To nie jest porada prawna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Te cele są ustawieniami Twojej jednostki. Nie są poradą prawną. Raport pokazuje, jak często każdy cel został osiągnięty; nie stwierdza zgodności z żadną normą. Sprawdź wartości z wydaniem przyjętym przez właściwy organ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetSourceFormat" xml:space="preserve">
+    <value>Źródło szablonu: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Source" xml:space="preserve">
+    <value>Wartości w stylu NFPA 1710 (wydanie 2020), §4.1.2: obsługa alarmu 64 s, wyjazd 60 s (ratownictwo medyczne) / 80 s (pożar), dojazd 240 s (pierwszy zastęp) i 480 s (ALS), w 90% przypadków; NFPA 1750 (2026) łączy 1710 i 1720. Sprawdź z wydaniem przyjętym przez właściwy organ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Source" xml:space="preserve">
+    <value>Wartości w stylu NFPA 1720 (wydanie 2020), tabela 4.3.2: obsada i czas reakcji według strefy zapotrzebowania, liczone od zakończenia powiadomienia o dysponowaniu; NFPA 1750 (2026) łączy 1710 i 1720. Sprawdź z wydaniem przyjętym przez właściwy organ i przypisz każdą strefę do jej strażnic</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Title" xml:space="preserve">
+    <value>Styl NFPA 1710 (zawodowi)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Title" xml:space="preserve">
+    <value>Styl NFPA 1720 (ochotnicy)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Title" xml:space="preserve">
+    <value>Własne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Name" xml:space="preserve">
+    <value>Cele reagowania (styl NFPA 1710)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Name" xml:space="preserve">
+    <value>Cele reagowania (styl NFPA 1720)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Name" xml:space="preserve">
+    <value>Cele reagowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.alarm-processing" xml:space="preserve">
+    <value>Obsługa alarmu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.turnout-ems" xml:space="preserve">
+    <value>Wyjazd, ratownictwo medyczne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.turnout-fire" xml:space="preserve">
+    <value>Wyjazd, pożar i działania specjalne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.travel-first" xml:space="preserve">
+    <value>Dojazd, pierwszy przybywający zastęp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.travel-als" xml:space="preserve">
+    <value>Dojazd, zespół ALS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.urban" xml:space="preserve">
+    <value>Strefa miejska</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.suburban" xml:space="preserve">
+    <value>Strefa podmiejska</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.rural" xml:space="preserve">
+    <value>Strefa wiejska</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.remote" xml:space="preserve">
+    <value>Strefa odległa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.turnout" xml:space="preserve">
+    <value>Wyjazd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.AlarmHandling" xml:space="preserve">
+    <value>Obsługa alarmu (rejestracja zdarzenia do pierwszego dysponowania)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Turnout" xml:space="preserve">
+    <value>Wyjazd (pierwsze dysponowanie do pierwszego zastępu w drodze)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Travel" xml:space="preserve">
+    <value>Dojazd (pierwszy zastęp w drodze do pierwszego zastępu na miejscu)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.DispatchToArrival" xml:space="preserve">
+    <value>Od dysponowania do przybycia (pierwsze dysponowanie do pierwszego zastępu na miejscu)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.CallToArrival" xml:space="preserve">
+    <value>Od zgłoszenia do przybycia (rejestracja zdarzenia do pierwszego zastępu na miejscu)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.StaffAssembled" xml:space="preserve">
+    <value>Zebrana obsada (pierwsze dysponowanie do minimalnej obsady na miejscu)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportIntro" xml:space="preserve">
+    <value>Jak często każdy cel był osiągany dla zdarzeń w zakresie dat. Czasy pochodzą z zapisów zdarzeń, dysponowań i statusów.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Od</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Do</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Pokaż</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Pobierz CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Cele reagowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportSummaryFormat" xml:space="preserve">
+    <value>Od {0} do {1}: zdarzeń {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TruncatedFormat" xml:space="preserve">
+    <value>Odczytano tylko pierwsze {0} zdarzeń z zakresu. Wybierz krótszy zakres.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotReadNotice" xml:space="preserve">
+    <value>Nie udało się odczytać niektórych zapisów dysponowania; dotknięte czasy są pokazane jako brak danych.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoObjectives" xml:space="preserve">
+    <value>Żaden cel nie jest włączony.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Objective" xml:space="preserve">
+    <value>Cel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric" xml:space="preserve">
+    <value>Mierzone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Target" xml:space="preserve">
+    <value>Wartość docelowa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetFormat" xml:space="preserve">
+    <value>{0} dla {1}% zdarzeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumStaffFormat" xml:space="preserve">
+    <value>obsada: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsInScope" xml:space="preserve">
+    <value>Zdarzenia w zakresie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Samples" xml:space="preserve">
+    <value>Zmierzone zdarzenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>Brak danych</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Wynik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeAtTargetShort" xml:space="preserve">
+    <value>Czas przy docelowym percentylu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetSentenceFormat" xml:space="preserve">
+    <value>Cel osiągnięto w {0}% przypadków (wartość docelowa {1}%).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSamples" xml:space="preserve">
+    <value>Nie zmierzono żadnego zdarzenia dla tego celu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverAssembledFormat" xml:space="preserve">
+    <value>Zdarzenia bez minimalnej obsady: {0} (liczone jako nieosiągnięte).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeasuredFrom" xml:space="preserve">
+    <value>Czasy mierzone są od rejestracji i dysponowania zdarzenia oraz ze zmian statusu zastępów (w drodze, na miejscu); zebrana obsada liczy pierwszy status na miejscu każdego członka.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDataHelp" xml:space="preserve">
+    <value>Brak danych oznacza, że w zdarzeniu brakuje czasu potrzebnego do pomiaru (np. żaden zastęp nie oznaczył przybycia); takie zdarzenia nie liczą się ani na plus, ani na minus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetTime" xml:space="preserve">
+    <value>Czas docelowy (sekundy)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetPercent" xml:space="preserve">
+    <value>Procent docelowy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumStaff" xml:space="preserve">
+    <value>Minimalna obsada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverAssembled" xml:space="preserve">
+    <value>Obsada nigdy niezebrana</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetCount" xml:space="preserve">
+    <value>Zdarzenia w normie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetPercent" xml:space="preserve">
+    <value>Procent w normie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeAtTarget" xml:space="preserve">
+    <value>Czas przy docelowym percentylu (sekundy)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Cele reagowania jednostki: co jest mierzone, czas docelowy i jak często ma być osiągany. Zacznij od szablonu i zmień dowolną wartość.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>Szablon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPreset" xml:space="preserve">
+    <value>Wczytaj szablon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPresetHelp" xml:space="preserve">
+    <value>Wczytanie szablonu wypełnia poniższy formularz; nic nie jest zapisywane, dopóki nie zapiszesz celów.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLoaded" xml:space="preserve">
+    <value>Szablon wczytano poniżej. Sprawdź każdą wartość, a potem zapisz.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetName" xml:space="preserve">
+    <value>Nazwa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Objectives" xml:space="preserve">
+    <value>Cele</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ObjectiveKey" xml:space="preserve">
+    <value>Klucz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSeconds" xml:space="preserve">
+    <value>Cel (sekundy)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypes" xml:space="preserve">
+    <value>Typy zdarzeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Priorities" xml:space="preserve">
+    <value>Priorytety</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Grupy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Włączone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Usuń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpMetrics" xml:space="preserve">
+    <value>Obsługa alarmu trwa od rejestracji zdarzenia do pierwszego dysponowania; wyjazd od pierwszego dysponowania do pierwszego zastępu w drodze; dojazd od statusu w drodze do przybycia; zebrana obsada do chwili, gdy minimalna liczba członków jest na miejscu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpScope" xml:space="preserve">
+    <value>Zostaw puste typy zdarzeń, priorytety i grupy, aby uwzględnić wszystkie zdarzenia. Grupa pasuje, gdy została zadysponowana lub jeden z jej zastępów wyjechał.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpStaff" xml:space="preserve">
+    <value>Minimalna obsada dotyczy tylko celów typu zebrana obsada; członkowie liczą się od własnego statusu na miejscu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpPercentile" xml:space="preserve">
+    <value>Cel jest osiągnięty dla zdarzenia, gdy czas nie przekracza wartości docelowej. Raport pokazuje odsetek zmierzonych zdarzeń, które go osiągnęły, i czas przy docelowym percentylu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>Zapisz cele</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Cele zostały zapisane.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleName" xml:space="preserve">
+    <value>Cele reagowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>Nie można zaplanować raportu celów reagowania: cele reagowania są wyłączone lub nie jesteś administratorem jednostki. Wybierz inny raport albo wróć i wyłącz ten harmonogram.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>Nie udało się wykonać żądania.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Cele reagowania nie są włączone dla tej jednostki.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Tylko administratorzy jednostki mogą korzystać z celów reagowania.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Niektóre wartości są nieprawidłowe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Ktoś inny zmienił to wcześniej. Odśwież i spróbuj ponownie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRange" xml:space="preserve">
+    <value>Wybierz zakres najwyżej 366 dni, z końcem nie wcześniej niż początek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoSettings" xml:space="preserve">
+    <value>Jednostka nie ma jeszcze celów reagowania.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

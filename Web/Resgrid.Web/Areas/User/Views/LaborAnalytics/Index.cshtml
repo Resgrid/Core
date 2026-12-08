@@ -1,0 +1,93 @@
+@model Resgrid.Web.Areas.User.Models.LaborAnalytics.LaborDashboardView
+@using System.Globalization
+@using Resgrid.Model.LaborAnalytics
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
+@*
+    Labor analytics dashboard (Workforce Pro SM9): the last 30 days of overtime, a card per view, budgets and funding, and saved reports.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["LaborAnalytics"];
+    var recent = Model.Recent;
+    var cards = new[]
+    {
+        (LaborAnalyticsViews.OvertimeSpend, "OvertimeSpend", "fa-clock-o"),
+        (LaborAnalyticsViews.OvertimeForecast, "OvertimeForecast", "fa-line-chart"),
+        (LaborAnalyticsViews.LeaveLiability, "LeaveLiability", "fa-suitcase"),
+        (LaborAnalyticsViews.LeaveForecast, "LeaveForecast", "fa-calendar"),
+        (LaborAnalyticsViews.VacancyForecast, "VacancyForecast", "fa-calendar-o"),
+        (LaborAnalyticsViews.Equalization, "Equalization", "fa-balance-scale"),
+        (LaborAnalyticsViews.Funding, "Funding", "fa-money")
+    };
+}
+@await Html.PartialAsync("_Shell")
+<div class="wrapper wrapper-content rgw-page">
+    @if (recent != null)
+    {
+        <div class="ibox" id="labor-recent">
+            <div class="ibox-title"><h5>@L["Last30Days"]</h5></div>
+            <div class="ibox-content">
+                <dl class="dl-horizontal">
+                    <dt>@L["OvertimeHours"]</dt><dd>@TimePayForm.Hours(recent.Totals.OvertimeHours)</dd>
+                    <dt>@L["DoubleTimeHours"]</dt><dd>@TimePayForm.Hours(recent.Totals.DoubleTimeHours)</dd>
+                    <dt>@L["CompHours"]</dt><dd>@TimePayForm.Hours(recent.Totals.CompHours)</dd>
+                    <dt>@L["Members"]</dt><dd>@recent.Totals.Members</dd>
+                    @if (recent.MoneyIncluded) { <dt>@L["Amount"]</dt><dd>@TimePayForm.Money(recent.Totals.Amount, recent.Currency)</dd> }
+                </dl>
+                @if (recent.MoneyWithheld)
+                {
+                    <p class="text-muted small">@L["AmountsWithheldDashboard"]</p>
+                }
+                else if (!Model.Access.CanSeeMoney)
+                {
+                    <p class="text-muted small">@L["HoursOnlyNote"]</p>
+                }
+            </div>
+        </div>
+    }
+    <div class="row">
+        @foreach (var (view, action, icon) in cards)
+        {
+            <div class="col-sm-6 col-md-4">
+                <div class="ibox">
+                    <div class="ibox-content">
+                        <h3><i class="fa @icon" aria-hidden="true"></i> <a asp-action="@action" asp-route-area="User">@L["View_" + view]</a></h3>
+                        <p class="text-muted">@L["About_" + view]</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@L["BudgetsAndFunding"]</h5></div>
+                <div class="ibox-content">
+                    <p><a asp-action="Budgets" asp-route-area="User">@L["Budgets"]</a> &middot; <a asp-action="FundingSources" asp-route-area="User">@L["FundingSources"]</a> &middot; <a asp-action="Tagging" asp-route-area="User">@L["Tagging"]</a></p>
+                    <p class="text-muted small">@L["BudgetsAndFundingHelp"]</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@L["SavedReports"]</h5></div>
+                <div class="ibox-content" id="labor-dashboard-saved">
+                    @if (Model.SavedReports.Count == 0)
+                    {
+                        <p class="text-muted">@L["NoSavedReports"]</p>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled">
+                            @foreach (var report in Model.SavedReports)
+                            {
+                                <li><a asp-action="Open" asp-route-area="User" asp-route-id="@report.Id">@report.Name</a> <small class="text-muted">@L["View_" + report.ViewKey]@(report.IsShared ? " · " + L["Shared"].Value : "")</small></li>
+                            }
+                        </ul>
+                    }
+                    <a asp-action="Saved" asp-route-area="User">@L["AllSavedReports"]</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

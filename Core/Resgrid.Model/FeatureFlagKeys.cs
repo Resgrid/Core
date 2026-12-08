@@ -329,5 +329,58 @@ namespace Resgrid.Model
 
 		/// <summary>Workforce Pro SM7 payroll export (child of <see cref="WorkforceTimecards"/>): off hides and refuses export profiles and batches. Seeded off.</summary>
 		public const string WorkforcePayrollExport = "Workforce.PayrollExport";
+
+		/// <summary>
+		/// Workforce Pro SM8 bids and seniority (child of <see cref="WorkforcePro"/>): off hides the seniority list, bid rounds and their v4
+		/// routes and skips the round timers; the data is kept, and seats members won keep seating. Seeded off.
+		/// </summary>
+		public const string WorkforceBids = "Workforce.Bids";
+
+		/// <summary>
+		/// Shifts SM9 volunteer activity points and the annual service-credit report (free tier, R15, D5): off hides the points pages, the v4
+		/// routes and the scheduled service-credit report; programs, ledger entries and corrections stay. Seeded on by M0461.
+		/// </summary>
+		public const string ShiftsActivityPoints = "Shifts.ActivityPoints";
+
+		/// <summary>
+		/// Shifts SM9 response-objective reports (free tier, R19): NFPA 1710- and 1720-style objectives with editable preset values. Off hides
+		/// the page, the v4 routes and the scheduled report; saved objectives stay. Seeded on by M0461.
+		/// </summary>
+		public const string ShiftsResponseObjectives = "Shifts.ResponseObjectives";
+
+		/// <summary>Shifts SM9 ECC pack (free tier, R18): console position presets, CTO/trainee pairing, net-available-hours/FTE calculator. Seeded on by M0461.</summary>
+		public const string ShiftsEccPack = "Shifts.EccPack";
+
+		/// <summary>Shifts SM9 EMS demand pack (free tier, R18): hourly demand curves, planned units and unit hour utilization. Seeded on by M0461.</summary>
+		public const string ShiftsEmsDemand = "Shifts.EmsDemand";
+
+		/// <summary>Shifts SM9 EOC pack (free tier, R22): activation levels, required positions, depth targets, operational periods. Seeded on by M0461.</summary>
+		public const string ShiftsEocPack = "Shifts.EocPack";
+
+		/// <summary>
+		/// Shifts SM9 SAR/WL deployment rotation alerts (free tier, R20): day-count alerts on open deployments at days the department sets (NWCG
+		/// presets). Off hides the page and v4 routes and the sweep sends nothing; alerts already sent stay. Seeded on by M0461.
+		/// </summary>
+		public const string ShiftsDeploymentAlerts = "Shifts.DeploymentAlerts";
+
+		/// <summary>
+		/// Workforce Pro SM9 labor analytics (child of <see cref="WorkforcePro"/>, shifts plan §7.1, §7.3): overtime spend and forecast against a
+		/// budget, leave liability, leave and vacancy forecasts, equalization by rank, funding-source tags, saved reports and exports. Off hides
+		/// the pages and v4 routes; budgets, tags and saved reports are kept. Seeded off by M0462.
+		/// </summary>
+		public const string WorkforceLaborAnalytics = "Workforce.LaborAnalytics";
+
+		/// <summary>
+		/// Enhanced AI child (shifts plan SM9, VS29): the callback and schedule assistant that drafts proposals a person confirms (advisory only,
+		/// never commits). Requires Ai.Enhanced and the Enhanced AI add-on. Seeded off by M0462.
+		/// </summary>
+		public const string AiScheduleAssistant = "Ai.ScheduleAssistant";
+
+		/// <summary>
+		/// Workforce Pro SM6 hiring assistant (child of <see cref="WorkforcePro"/>, shifts plan §4.11): ranking lists, their charge ledger, ranked
+		/// and posting callbacks, forced hire and holdover order. Off hides the list pages and v4 routes and vacancies use first-come callbacks; the
+		/// lists and ledger are kept. Seeded off by M0463.
+		/// </summary>
+		public const string WorkforceHiringAssistant = "Workforce.HiringAssistant";
 	}
 }

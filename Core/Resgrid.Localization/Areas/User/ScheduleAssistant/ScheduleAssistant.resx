@@ -1,0 +1,247 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PanelTitle" xml:space="preserve">
+    <value>Ask the assistant</value>
+  </data>
+  <data name="CallbackIntro" xml:space="preserve">
+    <value>Drafts a ranked shortlist of the members a callback would offer this seat to, with a reason for each and a draft offer message. Only members the callback's own checks allow are listed.</value>
+  </data>
+  <data name="ScheduleIntro" xml:space="preserve">
+    <value>Drafts proposals for the coverage gaps ahead: move a member up, swap a day, or fill from a named member. Only members the roster, availability, leave, role and labor rule checks allow are proposed.</value>
+  </data>
+  <data name="DraftButton" xml:space="preserve">
+    <value>Draft with the assistant</value>
+  </data>
+  <data name="Working" xml:space="preserve">
+    <value>Drafting…</value>
+  </data>
+  <data name="AdvisoryNotice" xml:space="preserve">
+    <value>AI draft, advisory only. Nothing was changed: a person reviews it and applies it on the linked pages.</value>
+  </data>
+  <data name="AiLabel" xml:space="preserve">
+    <value>AI draft</value>
+  </data>
+  <data name="StandardLabel" xml:space="preserve">
+    <value>Standard order</value>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>The draft could not be made. Try again.</value>
+  </data>
+  <data name="State.Unconfigured" xml:space="preserve">
+    <value>AI unavailable: the assistant's model is not set up. The standard order is shown.</value>
+  </data>
+  <data name="State.BudgetExhausted" xml:space="preserve">
+    <value>AI unavailable: this month's Enhanced AI budget is used up. The standard order is shown.</value>
+  </data>
+  <data name="State.Busy" xml:space="preserve">
+    <value>AI unavailable: the assistant is busy. The standard order is shown; try again in a moment.</value>
+  </data>
+  <data name="State.Unavailable" xml:space="preserve">
+    <value>AI unavailable: the assistant did not answer. The standard order is shown.</value>
+  </data>
+  <data name="State.InvalidOutput" xml:space="preserve">
+    <value>AI unavailable: the assistant's answer could not be used. The standard order is shown.</value>
+  </data>
+  <data name="NoCandidates" xml:space="preserve">
+    <value>No member can be offered this seat right now.</value>
+  </data>
+  <data name="NoGaps" xml:space="preserve">
+    <value>No coverage gaps ahead.</value>
+  </data>
+  <data name="NoProposals" xml:space="preserve">
+    <value>No proposal can be made for the gaps ahead.</value>
+  </data>
+  <data name="NoProposalsForGap" xml:space="preserve">
+    <value>No proposal for this gap.</value>
+  </data>
+  <data name="Dropped" xml:space="preserve">
+    <value>{0} item(s) the assistant named without being shown them were left out.</value>
+  </data>
+  <data name="Err.NotEntitled" xml:space="preserve">
+    <value>The assistant is not available for this department.</value>
+  </data>
+  <data name="Err.NotAllowed" xml:space="preserve">
+    <value>You do not have the right this needs.</value>
+  </data>
+  <data name="Err.NotFound" xml:space="preserve">
+    <value>The vacancy was not found.</value>
+  </data>
+  <data name="Err.NotOpen" xml:space="preserve">
+    <value>The vacancy is no longer open, or it starts too soon to offer.</value>
+  </data>
+  <data name="Err.CampaignRunning" xml:space="preserve">
+    <value>A callback is already running for this vacancy; its offers are the shortlist now.</value>
+  </data>
+  <data name="Err.RosterUnavailable" xml:space="preserve">
+    <value>The roster could not be read, so nothing is proposed. Try again.</value>
+  </data>
+  <data name="Err.Disabled" xml:space="preserve">
+    <value>This part of Shifts is turned off.</value>
+  </data>
+  <data name="Fact.AvailableWhole" xml:space="preserve">
+    <value>Available for the whole window</value>
+  </data>
+  <data name="Fact.InGroup" xml:space="preserve">
+    <value>In the seat's group</value>
+  </data>
+  <data name="Fact.LaborWarning" xml:space="preserve">
+    <value>Labor rule warning</value>
+  </data>
+  <data name="Fact.CertificationWarning" xml:space="preserve">
+    <value>Certification warning</value>
+  </data>
+  <data name="Fact.RecentHours" xml:space="preserve">
+    <value>{0} h on duty in the last {1} days</value>
+  </data>
+  <data name="Fact.CampaignOrder" xml:space="preserve">
+    <value>Callback order {0}</value>
+  </data>
+  <data name="Col.Rank" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Col.Checks" xml:space="preserve">
+    <value>Checks</value>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Assistant's reason</value>
+  </data>
+  <data name="Summary.Callback" xml:space="preserve">
+    <value>{0} eligible, {1} left out by the callback's checks. The first {2} are shown.</value>
+  </data>
+  <data name="Summary.Schedule" xml:space="preserve">
+    <value>{0} gap(s) found in the look-ahead. Drafting for the first {1}.</value>
+  </data>
+  <data name="MessageHeading" xml:space="preserve">
+    <value>Draft offer message</value>
+  </data>
+  <data name="MessageNote" xml:space="preserve">
+    <value>A callback sends its own offer text. Copy this only if you contact members yourself.</value>
+  </data>
+  <data name="MessageTemplate" xml:space="preserve">
+    <value>A seat needs cover {0}. Can you work it? Accept it on the callback offer.</value>
+  </data>
+  <data name="FillHeading" xml:space="preserve">
+    <value>Fill by hand</value>
+  </data>
+  <data name="FillHelp" xml:space="preserve">
+    <value>Fills the seat with the member you choose, through the fill page's own checks. Nothing is filled until you submit.</value>
+  </data>
+  <data name="FillMember" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="FillReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="ChooseReason" xml:space="preserve">
+    <value>Choose a reason</value>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Fill by hand</value>
+  </data>
+  <data name="Kind.MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Kind.Swap" xml:space="preserve">
+    <value>Swap</value>
+  </data>
+  <data name="Kind.Fill" xml:space="preserve">
+    <value>Fill</value>
+  </data>
+  <data name="Proposal.MoveUp" xml:space="preserve">
+    <value>On duty at the same time on {0}; that group stays covered without them.</value>
+  </data>
+  <data name="Proposal.Swap" xml:space="preserve">
+    <value>Works this gap instead of {0}; that group stays covered without them.</value>
+  </data>
+  <data name="Proposal.Fill" xml:space="preserve">
+    <value>Off duty over the gap: extra hours.</value>
+  </data>
+  <data name="ShortBy" xml:space="preserve">
+    <value>Short by {0}</value>
+  </data>
+  <data name="Link.OpenDay" xml:space="preserve">
+    <value>Open shift day</value>
+  </data>
+  <data name="Link.OpenSourceDay" xml:space="preserve">
+    <value>Open their shift day</value>
+  </data>
+  <data name="Link.OpenVacancy" xml:space="preserve">
+    <value>Open vacancy</value>
+  </data>
+  <data name="Link.NewVacancy" xml:space="preserve">
+    <value>Open a vacancy</value>
+  </data>
+  <data name="Link.FillVacancy" xml:space="preserve">
+    <value>Fill by hand</value>
+  </data>
+  <data name="Link.StartCallback" xml:space="preserve">
+    <value>Start a callback</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>No group</value>
+  </data>
+</root>

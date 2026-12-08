@@ -12,6 +12,8 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Localization;
 using Resgrid.Model;
 using Resgrid.Model.Helpers;
+using Resgrid.Model.Hiring;
+using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
 using Resgrid.Model.Vacancies;
 using Resgrid.Providers.Claims;
@@ -28,6 +30,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 	/// rest (a group-locked holder the vacancies of their own groups; the delivery settings and the offer log check need department-wide
 	/// rights). Every page 404s while the Shifts.Vacancies flag or the Shifts module is off. <see cref="IVacancyService"/> enforces every
 	/// rule; this controller shapes pages.
+	/// Workforce Pro SM6 Hiring Assistant (§4.11) rides on top while Workforce.HiringAssistant is on: ranked (list order) and overtime posting
+	/// callbacks with a list, fill kind and posting window, multi-vacancy batches from the overview, forced hire with its confirmation, the
+	/// replay link, bids and batch seat choice on My offers, and the Ranking lists / My lists tabs. They need the add-on in force and the
+	/// acting member's seat; after a lapse first-come callbacks keep working (D34).
 	/// </summary>
 	[Area("User")]
 	[Authorize(Policy = ResgridResources.Shift_View)]
@@ -50,15 +56,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IDepartmentGroupsService _groups;
 		private readonly IPersonnelRolesService _roles;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> _text;
+		private readonly ICallbackListService _hiring;
+		private readonly IWorkforceProAccessService _workforcePro;
+		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> _hiringText;
 
 		private VacancyAccess _access;
+		private CallbackListAccess _hiringAccess;
 		private Department _department;
 		private Dictionary<string, string> _names;
+		private Dictionary<int, string> _listNames;
 		private SeatNames _seats;
 
 		public ShiftCallbacksController(IVacancyService vacancies, IRosterService roster, IShiftsService shifts, IShiftPositionsService positions,
 			IDepartmentsService departments, IDepartmentGroupsService groups, IPersonnelRolesService roles,
-			IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text)
+			IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text, ICallbackListService hiring,
+			IWorkforceProAccessService workforcePro,
+			IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> hiringText)
 		{
 			_vacancies = vacancies;
 			_roster = roster;
@@ -68,6 +81,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			_groups = groups;
 			_roles = roles;
 			_text = text;
+			_hiring = hiring;
+			_workforcePro = workforcePro;
+			_hiringText = hiringText;
 		}
 
 		// ---------------------------------------------------------------- request plumbing
@@ -87,17 +103,102 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return;
 			}
 
+			_hiringAccess = await HiringAccessAsync();
 			var isGet = HttpMethods.IsGet(Request?.Method ?? "GET");
 			ViewData[ShellKey] = new CallbacksShellView
 			{
 				CanManage = _access.CanManageAny,
 				CanManageDepartment = _access.CanManageDepartment,
+				ListsOffered = _hiringAccess.Offered && _hiringAccess.IsMember,
+				CanViewLists = _hiringAccess.CanView && _hiringAccess.IsMember,
 				Message = isGet ? TempData?[MessageKey] as string : null,
 				Error = isGet ? TempData?[ErrorKey] as string : null
 			};
 
 			await next();
 		}
+
+		/// <summary>Workforce Pro SM6: the member's Hiring Assistant access (not offered when Workforce.Pro is off or it cannot be read).</summary>
+		private async Task<CallbackListAccess> HiringAccessAsync()
+		{
+			try
+			{
+				if (!await WorkforceProRequestGate.IsOfferedAsync(HttpContext, _workforcePro, DepartmentId))
+					return new CallbackListAccess();
+				return await _hiring.GetAccessAsync(DepartmentId, UserId) ?? new CallbackListAccess();
+			}
+			catch (Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Shifts callbacks: the hiring assistant access could not be read; ranked callbacks stay off.");
+				return new CallbackListAccess();
+			}
+		}
+
+		/// <summary>Ranked and posting callbacks and forced hire: Manage Vacancies plus the add-on in force and the actor's seat (D33).</summary>
+		private bool CanRunRanked => _access.CanManageAny && _hiringAccess != null && _hiringAccess.Licensed && _hiringAccess.HoldsSeat && _hiringAccess.IsMember;
+
+		/// <summary>Forced hire also needs Manage Callback Lists (plan §9): Manage Vacancies, licensed, seated and permitted.</summary>
+		private bool CanForceHireAny => CanRunRanked && _hiringAccess.CanManage;
+
+		/// <summary>Why ranked callbacks are not available to this manager (empty when they are, or when the Hiring Assistant is not offered).</summary>
+		private string RankedUnavailableText()
+		{
+			if (_hiringAccess == null || !_hiringAccess.Offered || CanRunRanked)
+				return string.Empty;
+			return HiringErrorText(!_hiringAccess.Licensed ? HiringErrors.WorkforceProRequired : HiringErrors.SeatRequired);
+		}
+
+		private string H(string key) => _hiringText[key].Value;
+
+		private string H(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, _hiringText[key].Value, args);
+
+		private string HiringLookup(string key, string fallback)
+		{
+			var text = _hiringText[key];
+			return text == null || text.ResourceNotFound ? fallback : text.Value;
+		}
+
+		private string HiringErrorText(HiringErrors error) => HiringLookup("Error." + error, H("Error.NotAllowed"));
+
+		/// <summary>A Hiring Assistant refusal as text: the SM5 vacancy refusal when the vacancy refused, else the hiring code.</summary>
+		private string HiringErrorText<T>(HiringOutcome<T> outcome)
+		{
+			if (outcome == null)
+				return H("Error.NotFound");
+			if (outcome.Error == HiringErrors.Vacancy)
+				return ErrorText(outcome.VacancyError);
+			if (outcome.Error == HiringErrors.InvalidPolicy && outcome.PolicyErrors != null && outcome.PolicyErrors.Count > 0)
+				return string.Join(" ", outcome.PolicyErrors.Distinct().Select(e => HiringLookup("PolicyError." + e, H("Error.InvalidPolicy"))));
+			return HiringErrorText(outcome.Error);
+		}
+
+		/// <summary>The department's list names when the member may read lists (campaign rows and pickers); empty otherwise.</summary>
+		private async Task<Dictionary<int, string>> ListNamesAsync()
+		{
+			if (_listNames != null)
+				return _listNames;
+			_listNames = new Dictionary<int, string>();
+			if (_hiringAccess?.CanView != true)
+				return _listNames;
+			try
+			{
+				var lists = await _hiring.GetListsAsync(DepartmentId, UserId, true);
+				if (lists.Succeeded)
+					foreach (var summary in lists.Value ?? new List<CallbackListSummary>())
+						if (summary?.List != null)
+							_listNames[summary.List.CallbackListId] = summary.List.Name;
+			}
+			catch (Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Shifts callbacks: the ranking list names could not be read.");
+			}
+			return _listNames;
+		}
+
+		private string ListName(int? callbackListId) =>
+			!callbackListId.HasValue ? string.Empty
+			: _listNames != null && _listNames.TryGetValue(callbackListId.Value, out var name) && !string.IsNullOrWhiteSpace(name) ? name
+			: H("ListNumber", callbackListId.Value);
 
 		private string L(string key) => _text[key].Value;
 
@@ -142,7 +243,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private string NameFor(string userId) =>
 			string.IsNullOrWhiteSpace(userId) ? string.Empty : _names != null && _names.TryGetValue(userId, out var name) && !string.IsNullOrWhiteSpace(name) ? name : L("UnknownMember");
 
-		private static string FormatInstant(DateTime? utc, Department department)
+		public static string FormatInstant(DateTime? utc, Department department)
 		{
 			if (!utc.HasValue || utc.Value == default)
 				return string.Empty;
@@ -326,9 +427,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Statuses = Enum.GetValues(typeof(VacancyStatuses)).Cast<VacancyStatuses>()
 					.Select(s => new CallbackChoice(((int)s).ToString(CultureInfo.InvariantCulture), L("Status." + s), status == (int)s)).ToList(),
 				Groups = await GroupChoicesAsync(groupId),
-				Causes = CauseChoices(cause)
+				Causes = CauseChoices(cause),
+				CanBatch = CanRunRanked,
+				MaxBatch = MaxBatchVacancies
 			};
 
+			var now = DateTime.UtcNow;
 			var rows = await _vacancies.GetVacanciesAsync(DepartmentId, UserId, new VacancyFilter { Status = status, GroupId = groupId, Cause = cause })
 			           ?? new List<StaffingVacancy>();
 			foreach (var vacancy in rows)
@@ -346,11 +450,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 					StatusClass = StatusClass(vacancy.Status),
 					ReplacesName = NameFor(vacancy.ReplacesUserId),
 					FilledByName = NameFor(vacancy.FilledByUserId),
-					IsOpen = vacancy.IsOpen
+					IsOpen = vacancy.IsOpen,
+					CanSelect = model.CanBatch && vacancy.Status == (int)VacancyStatuses.Open && vacancy.StartsOnUtc > now
 				});
 			}
 			return View(model);
 		}
+
+		/// <summary>Most vacancies one ranked batch offers together (the service's limit).</summary>
+		public const int MaxBatchVacancies = 10;
 
 		// ---------------------------------------------------------------- new vacancy
 
@@ -487,6 +595,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				CanFill = vacancy.IsOpen,
 				CanCancel = vacancy.IsOpen,
 				CanVerify = _access.CanManageDepartment,
+				CanStartRanked = CanRunRanked && vacancy.Status == (int)VacancyStatuses.Open && vacancy.StartsOnUtc > now,
+				CanForceHire = CanForceHireAny && vacancy.IsOpen && vacancy.EndsOnUtc > now,
 				TamperedCount = detail.TamperedSequences?.Count ?? 0,
 				ChainVerified = detail.Chain?.Verified == true,
 				ChainBroken = detail.Chain?.IsBroken == true,
@@ -494,10 +604,33 @@ namespace Resgrid.Web.Areas.User.Controllers
 				ChainVerifiedOn = FormatInstant(detail.Chain?.VerifiedOn, department)
 			};
 
+			// Workforce Pro SM6: the replay link when the vacancy has ranking snapshots and the member may read lists.
+			if (_hiringAccess?.CanView == true)
+			{
+				try
+				{
+					var snapshots = await _hiring.GetSnapshotsForVacancyAsync(DepartmentId, vacancy.StaffingVacancyId, UserId);
+					model.HasSnapshots = snapshots.Succeeded && snapshots.Value != null && snapshots.Value.Count > 0;
+				}
+				catch (Exception ex)
+				{
+					Resgrid.Framework.Logging.LogException(ex, "Shifts callbacks: a vacancy's ranking snapshots could not be read.");
+				}
+			}
+			if (detail.Campaigns.Any(c => c.CallbackListId.HasValue) || detail.Offers.Any(o => o.CallbackListId.HasValue))
+				await ListNamesAsync();
+
 			foreach (var c in detail.Campaigns)
 			{
+				var ranked = c.Mode == (int)VacancyCampaignModes.Ranked || c.Mode == (int)VacancyCampaignModes.Posting;
 				model.Campaigns.Add(new CampaignRow
 				{
+					ModeName = Enum.IsDefined(typeof(VacancyCampaignModes), c.Mode) ? H("Mode." + (VacancyCampaignModes)c.Mode) : string.Empty,
+					IsRanked = ranked,
+					ListName = ranked ? ListName(c.CallbackListId) : string.Empty,
+					FillKindName = ranked && Enum.IsDefined(typeof(CallbackFillKinds), c.FillKind) && c.FillKind != 0 ? H("FillKind." + (CallbackFillKinds)c.FillKind) : string.Empty,
+					PostingCloses = c.Mode == (int)VacancyCampaignModes.Posting ? FormatInstant(c.PostingClosesOnUtc, department) : string.Empty,
+					IsBatch = !string.IsNullOrWhiteSpace(c.BatchKey),
 					Id = c.VacancyCampaignId,
 					StatusName = EnumText<VacancyCampaignStatuses>("CampaignStatus", c.Status),
 					StatusClass = CampaignStatusClass(c.Status),
@@ -527,6 +660,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					Member = NameFor(o.UserId),
 					Wave = o.Wave,
 					ListPosition = o.ListPosition,
+					ListRank = o.ListRank.HasValue ? H("ListRankOn", o.ListRank.Value, ListName(o.CallbackListId)) : string.Empty,
 					StatusName = EnumText<VacancyOfferStatuses>("OfferStatus", o.Status),
 					StatusClass = OfferStatusClass(o.Status),
 					SkipReason = o.SkipReason != (int)VacancySkipReasons.None ? EnumText<VacancySkipReasons>("Skip", o.SkipReason) : string.Empty,
@@ -568,6 +702,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				case VacancyOfferActions.Accepted:
 				case VacancyOfferActions.Declined:
 				case VacancyOfferActions.TooLate:
+				case VacancyOfferActions.Bid:
 					return EnumText<OutreachResponseChannels>("Response", e.Channel.Value);
 				default:
 					return ChannelsText(e.Channel.Value);
@@ -583,9 +718,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				case VacancyOfferActions.Skipped:
 				case VacancyOfferActions.Bounced:
+				case VacancyOfferActions.NotAwarded:
 					return EnumText<VacancySkipReasons>("Skip", e.ReasonCode.Value);
 				case VacancyOfferActions.CampaignEnded:
 					return EnumText<VacancyCampaignStatuses>("CampaignStatus", e.ReasonCode.Value);
+				case VacancyOfferActions.ForcedHire:
+					return Enum.IsDefined(typeof(CallbackOverrideReasons), e.ReasonCode.Value) ? H("OverrideReason." + (CallbackOverrideReasons)e.ReasonCode.Value) : string.Empty;
+				case VacancyOfferActions.Escalated:
+					return Enum.IsDefined(typeof(CallbackEscalationModes), e.ReasonCode.Value) ? H("Escalation." + (CallbackEscalationModes)e.ReasonCode.Value) : string.Empty;
 				default:
 					return EnumText<VacancyReasonCodes>("Reason", e.ReasonCode.Value);
 			}
@@ -651,34 +791,33 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		// ---------------------------------------------------------------- campaigns
 
-		[HttpGet]
-		public async Task<IActionResult> Start(int id, CampaignForm form, CancellationToken cancellationToken)
+		/// <summary>The mode a start form asks for: <see cref="VacancyCampaignModes.Ranked"/>, Posting, or 0 (first come).</summary>
+		private static int RequestedMode(CampaignForm form) =>
+			form?.Mode == (int)VacancyCampaignModes.Ranked || form?.Mode == (int)VacancyCampaignModes.Posting ? form.Mode.Value : 0;
+
+		private RankedCampaignRequest RankedRequest(List<int> ids, CampaignForm form, int mode)
 		{
-			if (!_access.CanManageAny)
-				return NotFound();
-			var detail = await _vacancies.GetVacancyAsync(DepartmentId, id, UserId);
-			if (detail?.Vacancy == null)
-				return NotFound();
-
-			var department = await DepartmentAsync();
-			await NamesAsync();
-			var (shift, seat) = await LabelAsync(detail.Vacancy);
-			var model = new CampaignStartView
+			var options = Options(form);
+			// Switching modes on the page posts the previous mode's wave size; a ranked start then keeps its own default (one member per wave).
+			if (form?.ModeShown != null && form.ModeShown.Value != mode)
+				options.WaveSize = null;
+			return new RankedCampaignRequest
 			{
-				Id = id,
-				ShiftName = shift,
-				Seat = seat,
-				When = FormatWindow(detail.Vacancy.StartsOnUtc, detail.Vacancy.EndsOnUtc, department)
+				DepartmentId = DepartmentId,
+				StaffingVacancyIds = ids ?? new List<int>(),
+				CallbackListId = form?.ListId > 0 ? form.ListId : null,
+				Mode = mode,
+				FillKind = form?.FillKind == (int)CallbackFillKinds.Mandatory ? (int)CallbackFillKinds.Mandatory : (int)CallbackFillKinds.Voluntary,
+				PostingMinutes = mode == (int)VacancyCampaignModes.Posting ? form?.PostingMinutes : null,
+				Options = options
 			};
+		}
 
-			var outcome = await _vacancies.PreviewCampaignAsync(DepartmentId, id, Options(form), UserId, cancellationToken);
-			if (!outcome.Succeeded)
-			{
-				Flash(error: ErrorText(outcome.Error));
-				return RedirectToAction(nameof(Details), new { id });
-			}
-
-			var preview = outcome.Value;
+		/// <summary>The delivery fields of the start page from a preview (candidates only when asked: a ranked page fills its own).</summary>
+		private void FillDelivery(CampaignStartView model, CampaignPreview preview, Department department, bool candidates)
+		{
+			if (preview == null)
+				return;
 			model.Channels = preview.Channels;
 			model.ChannelChoices = ChannelChoices(preview.Channels);
 			model.WaveSize = preview.WaveSize;
@@ -699,10 +838,142 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.SmsCapped = preview.SmsCapped;
 			model.VoiceCapped = preview.VoiceCapped;
 			model.QuietNow = preview.QuietNow;
+			if (!candidates)
+				return;
 			model.Candidates = preview.Candidates.Select(CandidateRowFor).ToList();
 			model.Skipped = preview.Skipped.Select(CandidateRowFor).OrderBy(c => c.SkipReason).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+		}
+
+		/// <summary>The delivery fields from the department's settings when there is no preview to show (a ranked start that cannot run).</summary>
+		private async Task FillFromPolicyAsync(CampaignStartView model, CampaignForm form)
+		{
+			var policy = await _vacancies.GetDeliveryPolicyAsync(DepartmentId) ?? new VacancyDeliveryPolicy();
+			var channels = form?.Channels != null && form.Channels.Length > 0 ? ChannelsValue(form.Channels) : policy.DefaultChannels;
+			model.Channels = channels;
+			model.ChannelChoices = ChannelChoices(channels);
+			model.WaveSize = form?.WaveSize ?? policy.WaveSize;
+			model.WaveMinutes = form?.WaveMinutes ?? policy.WaveMinutes;
+			model.OfferMinutes = form?.OfferMinutes ?? policy.OfferMinutes;
+			model.RespectQuietHours = form?.RespectQuietHours ?? policy.QuietHoursEnabled;
+		}
+
+		/// <summary>The ranked preview on the start page: the list's chain, the ordered members with their list place, skips and the posting close.</summary>
+		private async Task FillRankedAsync(CampaignStartView model, CampaignForm form, int mode, RankedCampaignPreview preview, Department department)
+		{
+			await ListNamesAsync();
+			foreach (var link in preview.Chain ?? new List<CallbackList>())
+				if (link != null)
+					_listNames[link.CallbackListId] = link.Name;
+			if (preview.List != null)
+				_listNames[preview.List.CallbackListId] = preview.List.Name;
+
+			FillDelivery(model, preview.Delivery, department, false);
+			model.Candidates = (preview.Candidates ?? new List<CampaignCandidate>()).Select(CandidateRowFor).ToList();
+			model.Skipped = (preview.Skipped ?? new List<CampaignCandidate>()).Select(CandidateRowFor)
+				.OrderBy(c => c.SkipReason).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+			model.Chain = (preview.Chain ?? new List<CallbackList>()).Where(l => l != null).Select(l => l.Name).ToList();
+			model.PostingCloses = preview.PostingClosesOnUtc.HasValue ? FormatInstant(preview.PostingClosesOnUtc, department) : string.Empty;
+			model.Mode = preview.Mode == (int)VacancyCampaignModes.Posting ? (int)VacancyCampaignModes.Posting : mode;
+			model.ListId = form?.ListId > 0 ? form.ListId : null;
+			model.PostingMinutes = form?.PostingMinutes ?? (preview.List == null ? (int?)null : CallbackListPolicy.FromJson(preview.List.Policy).PostingMinutes);
 			if (model.Candidates.Count == 0)
 				model.Error = ErrorText(VacancyErrors.NoCandidates);
+		}
+
+		/// <summary>The mode, list and fill kind pickers of the start page (ranked modes only when licensed and seated).</summary>
+		private async Task RankedChoicesAsync(CampaignStartView model, CampaignForm form, int mode)
+		{
+			model.CanRanked = CanRunRanked;
+			model.RankedUnavailable = RankedUnavailableText();
+			model.Mode = mode;
+			model.FillKind = form?.FillKind == (int)CallbackFillKinds.Mandatory ? (int)CallbackFillKinds.Mandatory : (int)CallbackFillKinds.Voluntary;
+			model.ListId = form?.ListId > 0 ? form.ListId : model.ListId;
+			model.MinPostingMinutes = CallbackListPolicyRules.MinPostingMinutes;
+			model.MaxPostingMinutes = CallbackListPolicyRules.MaxPostingMinutes;
+			if (!model.IsBatch)
+				model.ModeChoices.Add(new CallbackChoice("0", H("Mode.FirstValidAccept"), mode == 0));
+			if (model.CanRanked)
+			{
+				model.ModeChoices.Add(new CallbackChoice(((int)VacancyCampaignModes.Ranked).ToString(CultureInfo.InvariantCulture), H("Mode.Ranked"), mode == (int)VacancyCampaignModes.Ranked));
+				model.ModeChoices.Add(new CallbackChoice(((int)VacancyCampaignModes.Posting).ToString(CultureInfo.InvariantCulture), H("Mode.Posting"), mode == (int)VacancyCampaignModes.Posting));
+			}
+			model.FillKindChoices = new List<CallbackChoice>
+			{
+				new CallbackChoice(((int)CallbackFillKinds.Voluntary).ToString(CultureInfo.InvariantCulture), H("FillKind.Voluntary"), model.FillKind == (int)CallbackFillKinds.Voluntary),
+				new CallbackChoice(((int)CallbackFillKinds.Mandatory).ToString(CultureInfo.InvariantCulture), H("FillKind.Mandatory"), model.FillKind == (int)CallbackFillKinds.Mandatory)
+			};
+			if (!model.CanRanked)
+				return;
+			model.ListChoices.Add(new CallbackChoice(string.Empty, H("FirstMatchingList"), !model.ListId.HasValue));
+			foreach (var list in (await ListNamesAsync()).OrderBy(l => l.Value, StringComparer.CurrentCultureIgnoreCase))
+				model.ListChoices.Add(new CallbackChoice(list.Key.ToString(CultureInfo.InvariantCulture), list.Value, model.ListId == list.Key));
+		}
+
+		[HttpGet]
+		public async Task<IActionResult> Start(int id, CampaignForm form, CancellationToken cancellationToken)
+		{
+			if (!_access.CanManageAny)
+				return NotFound();
+			var detail = await _vacancies.GetVacancyAsync(DepartmentId, id, UserId);
+			if (detail?.Vacancy == null)
+				return NotFound();
+
+			var department = await DepartmentAsync();
+			await NamesAsync();
+			var (shift, seat) = await LabelAsync(detail.Vacancy);
+			var model = new CampaignStartView
+			{
+				Id = id,
+				ShiftName = shift,
+				Seat = seat,
+				When = FormatWindow(detail.Vacancy.StartsOnUtc, detail.Vacancy.EndsOnUtc, department),
+				Ids = new List<int> { id }
+			};
+
+			var mode = RequestedMode(form);
+			string rankedError = null;
+			if (mode != 0 && !CanRunRanked)
+			{
+				rankedError = RankedUnavailableText();
+				if (string.IsNullOrEmpty(rankedError))
+					rankedError = HiringErrorText(HiringErrors.Unavailable);
+				mode = 0;
+			}
+
+			if (mode != 0)
+			{
+				var ranked = await _vacancies.PreviewRankedCampaignAsync(RankedRequest(model.Ids, form, mode), UserId, cancellationToken);
+				if (!ranked.Succeeded && ranked.Error == HiringErrors.Vacancy && ranked.VacancyError != VacancyErrors.NoCandidates &&
+				    ranked.VacancyError != VacancyErrors.RosterUnavailable)
+				{
+					Flash(error: HiringErrorText(ranked));
+					return RedirectToAction(nameof(Details), new { id });
+				}
+				if (ranked.Succeeded && ranked.Value != null)
+					await FillRankedAsync(model, form, mode, ranked.Value, department);
+				else
+				{
+					// Nothing to start ranked (no matching list, no candidates): the reason, the settings, no candidates.
+					await FillFromPolicyAsync(model, form);
+					model.Error = HiringErrorText(ranked);
+				}
+				await RankedChoicesAsync(model, form, mode);
+				return View(model);
+			}
+
+			var outcome = await _vacancies.PreviewCampaignAsync(DepartmentId, id, Options(form), UserId, cancellationToken);
+			if (!outcome.Succeeded)
+			{
+				Flash(error: ErrorText(outcome.Error));
+				return RedirectToAction(nameof(Details), new { id });
+			}
+
+			FillDelivery(model, outcome.Value, department, true);
+			if (model.Candidates.Count == 0)
+				model.Error = ErrorText(VacancyErrors.NoCandidates);
+			if (!string.IsNullOrEmpty(rankedError))
+				model.Error = string.IsNullOrEmpty(model.Error) ? rankedError : rankedError + " " + model.Error;
+			await RankedChoicesAsync(model, form, 0);
 			return View(model);
 		}
 
@@ -712,10 +983,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			ListPosition = c.ListPosition,
 			Wave = c.Wave,
 			Channels = c.IsSkipped ? string.Empty : ChannelsText(c.Channels),
-			SkipReason = c.IsSkipped ? L("Skip." + c.SkipReason) : string.Empty,
+			SkipReason = c.IsSkipped ? L("Skip." + c.SkipReason) : c.Bypassed ? H("BypassedLabel") : string.Empty,
 			AvailableWholeWindow = c.AvailableWholeWindow,
 			InVacancyGroup = c.InVacancyGroup,
-			LaborWarning = c.LaborWarning
+			LaborWarning = c.LaborWarning,
+			ListName = c.CallbackListId.HasValue ? ListName(c.CallbackListId) : string.Empty,
+			ListRank = c.ListRank.HasValue ? c.ListRank.Value.ToString(CultureInfo.CurrentCulture) : string.Empty,
+			Bypassed = c.Bypassed
 		};
 
 		private static CampaignOptions Options(CampaignForm form) => form == null ? new CampaignOptions() : new CampaignOptions
@@ -727,6 +1001,31 @@ namespace Resgrid.Web.Areas.User.Controllers
 			RespectQuietHours = form.RespectQuietHours
 		};
 
+		/// <summary>The query of a start page (single or batch) with the posted settings, to show it again after a refusal.</summary>
+		private string StartUrl(string action, IEnumerable<int> ids, CampaignForm form, int mode)
+		{
+			var query = new List<string>();
+			void Add(string name, object value)
+			{
+				if (value != null)
+					query.Add(name + "=" + Uri.EscapeDataString(Convert.ToString(value, CultureInfo.InvariantCulture)));
+			}
+			foreach (var id in ids ?? Enumerable.Empty<int>())
+				Add(action == nameof(Batch) ? "ids" : "id", id);
+			Add("Mode", mode);
+			Add("ListId", form?.ListId);
+			Add("FillKind", form?.FillKind);
+			Add("PostingMinutes", form?.PostingMinutes);
+			Add("WaveSize", form?.WaveSize);
+			Add("WaveMinutes", form?.WaveMinutes);
+			Add("OfferMinutes", form?.OfferMinutes);
+			if (form?.RespectQuietHours != null)
+				Add("RespectQuietHours", form.RespectQuietHours.Value ? "true" : "false");
+			foreach (var channel in form?.Channels ?? Array.Empty<int>())
+				Add("Channels", channel);
+			return Url.Action(action, "ShiftCallbacks", new { area = "User" }) + "?" + string.Join("&", query);
+		}
+
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[ActionName("Start")]
@@ -734,6 +1033,28 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			if (!_access.CanManageAny)
 				return NotFound();
+
+			var mode = RequestedMode(form);
+			if (mode != 0)
+			{
+				if (!CanRunRanked)
+				{
+					var refusal = RankedUnavailableText();
+					Flash(error: string.IsNullOrEmpty(refusal) ? HiringErrorText(HiringErrors.Unavailable) : refusal);
+					return RedirectToAction(nameof(Start), new { id });
+				}
+				var ranked = await _vacancies.StartRankedCampaignAsync(RankedRequest(new List<int> { id }, form, mode), Actor, cancellationToken);
+				if (!ranked.Succeeded)
+				{
+					Flash(error: HiringErrorText(ranked));
+					return ranked.Error == HiringErrors.Vacancy && ranked.VacancyError != VacancyErrors.NoCandidates && ranked.VacancyError != VacancyErrors.RosterUnavailable
+						? RedirectToAction(nameof(Details), new { id })
+						: Redirect(StartUrl(nameof(Start), new[] { id }, form, mode));
+				}
+				Flash(mode == (int)VacancyCampaignModes.Posting ? H("PostingStarted") : H("RankedStarted"));
+				return RedirectToAction(nameof(Details), new { id });
+			}
+
 			var outcome = await _vacancies.StartCampaignAsync(DepartmentId, id, Options(form), Actor, cancellationToken);
 			if (!outcome.Succeeded)
 			{
@@ -744,6 +1065,252 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			Flash(L("CampaignStarted"));
 			return RedirectToAction(nameof(Details), new { id });
+		}
+
+		// ---------------------------------------------------------------- multi-vacancy batches (Workforce Pro SM6)
+
+		private static List<int> BatchIds(IEnumerable<int> ids) => (ids ?? Enumerable.Empty<int>()).Where(i => i > 0).Distinct().ToList();
+
+		/// <summary>Several open vacancies offered together in list order: each member hears once and picks one seat.</summary>
+		[HttpGet]
+		public async Task<IActionResult> Batch(int[] ids, CampaignForm form, CancellationToken cancellationToken)
+		{
+			if (!_access.CanManageAny)
+				return NotFound();
+			var chosen = BatchIds(ids);
+			if (chosen.Count == 0)
+			{
+				Flash(error: H("BatchNoneSelected"));
+				return RedirectToAction(nameof(Index));
+			}
+			if (chosen.Count > MaxBatchVacancies)
+			{
+				Flash(error: H("BatchTooMany", MaxBatchVacancies));
+				return RedirectToAction(nameof(Index));
+			}
+			if (!CanRunRanked)
+			{
+				var refusal = RankedUnavailableText();
+				Flash(error: string.IsNullOrEmpty(refusal) ? HiringErrorText(HiringErrors.Unavailable) : refusal);
+				return RedirectToAction(nameof(Index));
+			}
+			if (chosen.Count == 1)
+				return RedirectToAction(nameof(Start), new { id = chosen[0], mode = (int)VacancyCampaignModes.Ranked });
+
+			var department = await DepartmentAsync();
+			await NamesAsync();
+			var model = new CampaignStartView { Id = chosen[0], Ids = chosen };
+			foreach (var vacancyId in chosen)
+			{
+				var detail = await _vacancies.GetVacancyAsync(DepartmentId, vacancyId, UserId);
+				if (detail?.Vacancy == null)
+					return NotFound();
+				var (shift, seat) = await LabelAsync(detail.Vacancy);
+				model.Seats.Add(shift + " · " + seat + " · " + FormatWindow(detail.Vacancy.StartsOnUtc, detail.Vacancy.EndsOnUtc, department));
+			}
+			model.ShiftName = H("BatchSeats", chosen.Count);
+			model.Seat = string.Empty;
+			model.When = string.Empty;
+
+			var mode = RequestedMode(form);
+			if (mode == 0)
+				mode = (int)VacancyCampaignModes.Ranked;
+			var ranked = await _vacancies.PreviewRankedCampaignAsync(RankedRequest(chosen, form, mode), UserId, cancellationToken);
+			if (ranked.Succeeded && ranked.Value != null)
+				await FillRankedAsync(model, form, mode, ranked.Value, department);
+			else
+			{
+				await FillFromPolicyAsync(model, form);
+				model.Error = HiringErrorText(ranked);
+			}
+			await RankedChoicesAsync(model, form, mode);
+			return View("Start", model);
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		[ActionName("Batch")]
+		public async Task<IActionResult> BatchPost(int[] ids, CampaignForm form, CancellationToken cancellationToken)
+		{
+			if (!_access.CanManageAny)
+				return NotFound();
+			var chosen = BatchIds(ids);
+			var mode = RequestedMode(form);
+			if (mode == 0)
+				mode = (int)VacancyCampaignModes.Ranked;
+			if (chosen.Count < 2 || chosen.Count > MaxBatchVacancies || !CanRunRanked)
+			{
+				Flash(error: chosen.Count == 0 ? H("BatchNoneSelected") : chosen.Count > MaxBatchVacancies ? H("BatchTooMany", MaxBatchVacancies)
+					: !CanRunRanked ? (string.IsNullOrEmpty(RankedUnavailableText()) ? HiringErrorText(HiringErrors.Unavailable) : RankedUnavailableText())
+					: H("BatchNoneSelected"));
+				return RedirectToAction(nameof(Index));
+			}
+
+			var outcome = await _vacancies.StartRankedCampaignAsync(RankedRequest(chosen, form, mode), Actor, cancellationToken);
+			if (!outcome.Succeeded)
+			{
+				Flash(error: HiringErrorText(outcome));
+				return outcome.Error == HiringErrors.Vacancy && outcome.VacancyError != VacancyErrors.NoCandidates && outcome.VacancyError != VacancyErrors.RosterUnavailable
+					? RedirectToAction(nameof(Index))
+					: Redirect(StartUrl(nameof(Batch), chosen, form, mode));
+			}
+			Flash(H("BatchStarted", outcome.Value?.Count ?? 0));
+			return RedirectToAction(nameof(Index));
+		}
+
+		// ---------------------------------------------------------------- forced hire (Workforce Pro SM6)
+
+		private ForcedHireRequest ForcedRequest(int id, ForceHireForm form, string laborReason = null) => new ForcedHireRequest
+		{
+			DepartmentId = DepartmentId,
+			StaffingVacancyId = id,
+			CallbackListId = form?.ListId > 0 ? form.ListId : null,
+			ChosenUserId = string.IsNullOrWhiteSpace(form?.ChosenUserId) ? null : form.ChosenUserId.Trim(),
+			OverrideReason = form?.OverrideReason ?? 0,
+			LaborRuleReason = string.IsNullOrWhiteSpace(laborReason) ? null : laborReason.Trim(),
+			IsHoldover = form?.Holdover == true
+		};
+
+		/// <summary>The forced hire confirmation: the mandatory list's next member, who is passed over and why, and an optional other member with a reason.</summary>
+		[HttpGet]
+		public async Task<IActionResult> ForceHire(int id, ForceHireForm form, CancellationToken cancellationToken)
+		{
+			if (!_access.CanManageAny)
+				return NotFound();
+			if (!CanForceHireAny)
+			{
+				var refusal = RankedUnavailableText();
+				Flash(error: !string.IsNullOrEmpty(refusal) ? refusal
+					: HiringErrorText(_hiringAccess?.Offered == true ? HiringErrors.NotAllowed : HiringErrors.Unavailable));
+				return RedirectToAction(nameof(Details), new { id });
+			}
+			var detail = await _vacancies.GetVacancyAsync(DepartmentId, id, UserId);
+			if (detail?.Vacancy == null)
+				return NotFound();
+
+			form ??= new ForceHireForm();
+			var department = await DepartmentAsync();
+			await NamesAsync();
+			await ListNamesAsync();
+			var next = await _vacancies.PreviewForcedHireAsync(ForcedRequest(id, new ForceHireForm { ListId = form.ListId, Holdover = form.Holdover }), UserId, cancellationToken);
+			if (!next.Succeeded || next.Value == null)
+			{
+				Flash(error: HiringErrorText(next));
+				return RedirectToAction(nameof(Details), new { id });
+			}
+
+			var (shift, seat) = await LabelAsync(detail.Vacancy);
+			var preview = next.Value;
+			var listId = preview.CallbackListId > 0 ? preview.CallbackListId : preview.PassedOver.Select(p => p.CallbackListId).FirstOrDefault(l => l.HasValue) ?? form.ListId;
+			var model = new ForceHireView
+			{
+				Id = id,
+				ShiftName = shift,
+				Seat = seat,
+				When = FormatWindow(detail.Vacancy.StartsOnUtc, detail.Vacancy.EndsOnUtc, department),
+				Form = form,
+				ListName = listId.HasValue ? ListName(listId) : string.Empty,
+				NextUserId = preview.UserId,
+				NextName = string.IsNullOrWhiteSpace(preview.Name) ? NameFor(preview.UserId) : preview.Name,
+				NextPosition = preview.ListPosition,
+				PassedOver = preview.PassedOver.Select(CandidateRowFor).ToList(),
+				OverrideReasons = Enum.GetValues(typeof(CallbackOverrideReasons)).Cast<CallbackOverrideReasons>().Where(r => r != CallbackOverrideReasons.None)
+					.Select(r => new CallbackChoice(((int)r).ToString(CultureInfo.InvariantCulture), H("OverrideReason." + r), form.OverrideReason == (int)r)).ToList()
+			};
+			model.Lists.Add(new CallbackChoice(string.Empty, H("FirstMandatoryList"), !(form.ListId > 0)));
+			foreach (var list in _listNames.OrderBy(l => l.Value, StringComparer.CurrentCultureIgnoreCase))
+				model.Lists.Add(new CallbackChoice(list.Key.ToString(CultureInfo.InvariantCulture), list.Value, form.ListId == list.Key));
+			foreach (var person in await _departments.GetSelectablePersonnelNamesAsync(DepartmentId) ?? new List<PersonName>())
+				if (person != null && !string.IsNullOrWhiteSpace(person.UserId) && !string.Equals(person.UserId, detail.Vacancy.ReplacesUserId, StringComparison.OrdinalIgnoreCase))
+					model.Members.Add(new CallbackChoice(person.UserId, person.Name, string.Equals(person.UserId, form.ChosenUserId, StringComparison.OrdinalIgnoreCase)));
+
+			var chosen = string.IsNullOrWhiteSpace(form.ChosenUserId) ? null : form.ChosenUserId.Trim();
+			if (chosen != null && !string.Equals(chosen, preview.UserId, StringComparison.OrdinalIgnoreCase))
+			{
+				// A preview only: a placeholder reason lets it show who would be bypassed; the reason is required when confirming.
+				var probe = new ForceHireForm { ListId = form.ListId, ChosenUserId = chosen, Holdover = form.Holdover,
+					OverrideReason = form.OverrideReason > 0 ? form.OverrideReason : (int)CallbackOverrideReasons.Other };
+				var other = await _vacancies.PreviewForcedHireAsync(ForcedRequest(id, probe), UserId, cancellationToken);
+				model.HasChosen = true;
+				if (other.Succeeded && other.Value != null)
+				{
+					model.ChosenName = string.IsNullOrWhiteSpace(other.Value.Name) ? NameFor(other.Value.UserId) : other.Value.Name;
+					model.ChosenPosition = other.Value.ListPosition;
+					model.ChosenPassedOver = other.Value.PassedOver.Select(CandidateRowFor).ToList();
+				}
+				else
+				{
+					model.ChosenName = NameFor(chosen);
+					model.ChosenError = HiringErrorText(other);
+				}
+			}
+			return View(model);
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		[ActionName("ForceHire")]
+		public async Task<IActionResult> ForceHirePost(int id, ForceHireForm form, CancellationToken cancellationToken)
+		{
+			if (!_access.CanManageAny)
+				return NotFound();
+			if (!CanForceHireAny)
+			{
+				Flash(error: HiringErrorText(_hiringAccess?.Offered == true ? HiringErrors.NotAllowed : HiringErrors.Unavailable));
+				return RedirectToAction(nameof(Details), new { id });
+			}
+			form ??= new ForceHireForm();
+			if (!string.IsNullOrWhiteSpace(form.ChosenUserId) && form.OverrideReason <= 0)
+			{
+				// Choosing a member other than the next needs a reason; the service refuses without one when anyone is bypassed.
+				var next = await _vacancies.PreviewForcedHireAsync(ForcedRequest(id, new ForceHireForm { ListId = form.ListId, Holdover = form.Holdover }), UserId, cancellationToken);
+				if (!next.Succeeded || next.Value == null || !string.Equals(next.Value.UserId, form.ChosenUserId.Trim(), StringComparison.OrdinalIgnoreCase))
+				{
+					Flash(error: HiringErrorText(HiringErrors.InvalidReason));
+					return RedirectToAction(nameof(ForceHire), new { id, form.ListId, form.ChosenUserId, form.Holdover });
+				}
+			}
+
+			var laborReason = Request != null && Request.HasFormContentType ? Request.Form[LaborRuleFormat.ReasonField].ToString() : null;
+			var outcome = await _vacancies.ForceHireAsync(ForcedRequest(id, form, laborReason), Actor, cancellationToken);
+			if (outcome.Succeeded && outcome.Value != null)
+			{
+				await NamesAsync();
+				Flash(H("ForceHired", string.IsNullOrWhiteSpace(outcome.Value.Name) ? NameFor(outcome.Value.UserId) : outcome.Value.Name));
+				return RedirectToAction(nameof(Details), new { id });
+			}
+
+			if (outcome.Error == HiringErrors.Vacancy && (outcome.VacancyError == VacancyErrors.LaborRuleReasonRequired || outcome.VacancyError == VacancyErrors.LaborRuleBlocked) &&
+			    outcome.LaborGate != null)
+			{
+				// The SM4 labor rule check page: the findings, then a reason that posts the forced hire again, or the refusal.
+				var names = await NamesAsync();
+				var clock = Resgrid.Model.LaborRules.LaborRuleClock.For(await DepartmentAsync());
+				var gate = outcome.LaborGate;
+				return View("LaborRuleConfirm", new LaborRuleConfirmView
+				{
+					Controller = "ShiftCallbacks",
+					Action = "ForceHire",
+					Fields = new List<KeyValuePair<string, string>>
+					{
+						new KeyValuePair<string, string>("id", id.ToString(CultureInfo.InvariantCulture)),
+						new KeyValuePair<string, string>("ListId", form.ListId?.ToString(CultureInfo.InvariantCulture) ?? string.Empty),
+						new KeyValuePair<string, string>("ChosenUserId", form.ChosenUserId ?? string.Empty),
+						new KeyValuePair<string, string>("OverrideReason", form.OverrideReason.ToString(CultureInfo.InvariantCulture)),
+						new KeyValuePair<string, string>("Holdover", form.Holdover ? "true" : "false")
+					},
+					Findings = LaborRuleFormat.Findings(gate, u => names.TryGetValue(u ?? string.Empty, out var n) ? n : u, clock),
+					Outcome = gate.Outcome,
+					IsOverride = gate.Items.Any(i => i.Result != null && i.Result.IsBlocked && i.CanOverride),
+					CancelUrl = Url.Action(nameof(ForceHire), new { id, form.ListId, form.ChosenUserId, form.OverrideReason, form.Holdover }),
+					Reason = gate.Reason
+				});
+			}
+
+			Flash(error: HiringErrorText(outcome));
+			return outcome.Error == HiringErrors.InvalidReason || outcome.Error == HiringErrors.InvalidMember || outcome.Error == HiringErrors.ListMismatch
+				? RedirectToAction(nameof(ForceHire), new { id, form.ListId, form.ChosenUserId, form.OverrideReason, form.Holdover })
+				: RedirectToAction(nameof(Details), new { id });
 		}
 
 		[HttpGet]
@@ -891,24 +1458,60 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		// ---------------------------------------------------------------- my offers
 
+		/// <summary>One of the member's offers (posting: the close and whether they already bid).</summary>
+		private async Task<MyOfferRow> OfferRowAsync(MyVacancyOffer offer, VacancyCampaign campaign, Department department)
+		{
+			var (shift, seat) = await LabelAsync(offer.Vacancy);
+			var posting = campaign?.Mode == (int)VacancyCampaignModes.Posting;
+			return new MyOfferRow
+			{
+				OfferId = offer.Offer.VacancyOfferId,
+				ShiftName = shift,
+				Seat = seat,
+				When = FormatWindow(offer.Vacancy.StartsOnUtc, offer.Vacancy.EndsOnUtc, department),
+				Expires = FormatInstant(offer.Offer.ExpiresOn, department),
+				IsPosting = posting,
+				PostingCloses = posting && campaign.PostingClosesOnUtc.HasValue ? FormatInstant(campaign.PostingClosesOnUtc, department) : string.Empty,
+				HasBid = offer.Offer.Status == (int)VacancyOfferStatuses.Bid
+			};
+		}
+
 		[HttpGet]
 		public async Task<IActionResult> MyOffers()
 		{
 			var department = await DepartmentAsync();
-			var model = new MyOffersView();
+			var model = new MyOffersView { ListsOffered = _hiringAccess.Offered && _hiringAccess.IsMember };
+			var seen = new HashSet<int>();
+			var batches = new HashSet<string>(StringComparer.Ordinal);
 			foreach (var offer in await _vacancies.GetMyOffersAsync(DepartmentId, UserId) ?? new List<MyVacancyOffer>())
 			{
-				if (offer?.Offer == null || offer.Vacancy == null)
+				if (offer?.Offer == null || offer.Vacancy == null || !seen.Add(offer.Offer.VacancyOfferId))
 					continue;
-				var (shift, seat) = await LabelAsync(offer.Vacancy);
-				model.Offers.Add(new MyOfferRow
+				var campaign = offer.Campaign;
+				if (string.IsNullOrWhiteSpace(campaign?.BatchKey))
 				{
-					OfferId = offer.Offer.VacancyOfferId,
-					ShiftName = shift,
-					Seat = seat,
-					When = FormatWindow(offer.Vacancy.StartsOnUtc, offer.Vacancy.EndsOnUtc, department),
-					Expires = FormatInstant(offer.Offer.ExpiresOn, department)
-				});
+					model.Offers.Add(await OfferRowAsync(offer, campaign, department));
+					continue;
+				}
+
+				// Workforce Pro SM6 multi-vacancy batch: every open seat of the batch together; the member picks one.
+				if (!batches.Add(campaign.BatchKey))
+					continue;
+				var batch = new MyOfferBatch { IsPosting = campaign.Mode == (int)VacancyCampaignModes.Posting };
+				foreach (var seatOffer in await _vacancies.GetBatchOffersAsync(DepartmentId, campaign.BatchKey, UserId) ?? new List<MyVacancyOffer>())
+				{
+					if (seatOffer?.Offer == null || seatOffer.Vacancy == null)
+						continue;
+					seen.Add(seatOffer.Offer.VacancyOfferId);
+					batch.Seats.Add(await OfferRowAsync(seatOffer, seatOffer.Campaign, department));
+				}
+				if (batch.Seats.All(s => s.OfferId != offer.Offer.VacancyOfferId))
+					batch.Seats.Insert(0, await OfferRowAsync(offer, campaign, department));
+				batch.DeclineOfferId = (batch.Seats.FirstOrDefault(s => !s.HasBid) ?? batch.Seats[0]).OfferId;
+				if (batch.Seats.Count == 1)
+					model.Offers.Add(batch.Seats[0]);
+				else
+					model.Batches.Add(batch);
 			}
 			return View(model);
 		}
@@ -920,7 +1523,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var result = await _vacancies.RespondAsync(DepartmentId, id, UserId, accept, OutreachResponseChannels.Web, cancellationToken)
 			             ?? new OfferResponseResult { Outcome = OfferResponseOutcomes.NotFound };
 			var text = Lookup("Outcome." + result.Outcome, L("Outcome.NotFound"));
-			if (result.Outcome == OfferResponseOutcomes.Filled || result.Outcome == OfferResponseOutcomes.Declined)
+			// Workforce Pro SM6 posting: an accept is a bid; list order awards the seat when bidding closes.
+			if (result.Outcome == OfferResponseOutcomes.Filled || result.Outcome == OfferResponseOutcomes.Declined || result.Outcome == OfferResponseOutcomes.BidRecorded)
 				Flash(text);
 			else
 				Flash(error: text);

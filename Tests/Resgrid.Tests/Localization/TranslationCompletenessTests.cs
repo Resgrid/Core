@@ -126,6 +126,8 @@ namespace Resgrid.Tests.Localization
 			"Areas/User/ShiftTimeOff/ShiftTimeOff",
 			// Workforce Pro SM7 time and pay (2026-12-06): timecards, the board, time clock, balances, members' pay, pay setup, payroll export, labor cost.
 			"Areas/User/TimePay/TimePay",
+			// Workforce Pro SM8 bids and seniority (2026-12-08): my bids, my turn, rounds, the live board, round setup, the seniority list and ranks.
+			"Areas/User/ShiftBids/ShiftBids",
 			// Shifts SM4 trade ledger (2026-12-07): my ledger, a member's ledger, the department ledger with adjustments and the trade rules.
 			"Areas/User/ShiftTradeLedger/ShiftTradeLedger",
 			// Shifts SM3 rotations (2026-12-07): patterns and presets, a shift's rotation, exceptions, relief days, positions and role coverage.
@@ -143,6 +145,9 @@ namespace Resgrid.Tests.Localization
 			// Shifts SM5 callbacks (2026-12-07): vacancies, the callback preview and start, the offer log and its chain check, fill by hand, my offers,
 			// the delivery settings, metrics, the refusals and the admin notices.
 			"Areas/User/ShiftCallbacks/ShiftCallbacks",
+			// Workforce Pro SM6 Hiring Assistant (2026-12-08): ranking lists, the list page and policy editor, the ledger and corrections, replay,
+			// ranked and posting starts, batches, forced hire, escalation and the member's lists and offer history.
+			"Areas/User/CallbackLists/CallbackLists",
 			// Shifts SM1 notices (2026-12-07): the department notification settings (setting 158) and My shift notifications.
 			"Areas/User/ShiftNotifications/ShiftNotifications",
 			// Shifts SM1/SM2 sharing (2026-12-07): the shift calendar feeds, live roster links, station displays, the day roster printout, the
@@ -154,6 +159,13 @@ namespace Resgrid.Tests.Localization
 			// Workforce Pro SM7 labor reports (2026-12-07): labor hours by member and pay period, the working time average (EU WTD / UK WTR),
 			// its method and notice, and the scheduled report names.
 			"Areas/User/TimePay/TimePayReports",
+			// Shifts SM9 segment packs, analytics and AI (2026-12-08): the packs hub and the ECC, EMS demand, EOC and deployment alert packs,
+			// activity points, response objectives, Workforce Pro labor analytics and the AI schedule assistant.
+			"Areas/User/ShiftPacks/ShiftPacks",
+			"Areas/User/ActivityPoints/ActivityPoints",
+			"Areas/User/ResponseObjectives/ResponseObjectives",
+			"Areas/User/LaborAnalytics/LaborAnalytics",
+			"Areas/User/ScheduleAssistant/ScheduleAssistant",
 		};
 
 		private static string LocalizationRoot()
@@ -232,6 +244,8 @@ namespace Resgrid.Tests.Localization
 			"ShiftTimeOff|RosteredDayFormat",
 			// Shifts SM2 workspace (2026-12-07): screen-reader announcements and need / certification lines are format only.
 			"ShiftWorkspace|Board.AnnounceCell", "ShiftWorkspace|Board.AnnounceMember", "ShiftWorkspace|Board.NeedLine", "ShiftWorkspace|Day.CertLine",
+			// Shifts SM9 (2026-12-08): the add-on names a leave rate came from (kept in English like the add-ons) and the "#" rank column.
+			"LaborAnalytics|RateSourceBusinessOps", "LaborAnalytics|RateSourceWorkforcePro", "ScheduleAssistant|Col.Rank",
 		};
 
 		private static readonly HashSet<string> KnownIdentical = new HashSet<string>(StringComparer.Ordinal)
@@ -678,6 +692,16 @@ namespace Resgrid.Tests.Localization
 			"ShiftAvailability|fr|HoursFormat", "ShiftAvailability|es|No", "ShiftAvailability|it|No",
 			// Shifts SM5 callbacks (2026-12-07), checked side by side: "Status" is the same column word in German, Polish and Swedish.
 			"ShiftCallbacks|de|Col.Status", "ShiftCallbacks|pl|Col.Status", "ShiftCallbacks|sv|Col.Status",
+			// Workforce Pro SM6 hiring assistant (2026-12-08), checked side by side: the same word in these languages (Status, Name, Version, Hash,
+			// System; French Active, Spanish Roles and Manual, Spanish and Italian No) and the same "{0} h" and "{0} min" abbreviations.
+			"CallbackLists|fr|Active", "CallbackLists|de|Col.Hash", "CallbackLists|es|Col.Hash", "CallbackLists|it|Col.Hash", "CallbackLists|sv|Col.Hash",
+			"CallbackLists|de|Col.Name", "CallbackLists|de|Field.Name", "CallbackLists|de|Col.Status", "CallbackLists|pl|Col.Status", "CallbackLists|sv|Col.Status",
+			"CallbackLists|de|Col.Version", "CallbackLists|fr|Col.Version", "CallbackLists|sv|Col.Version", "CallbackLists|de|VersionValue",
+			"CallbackLists|fr|VersionValue", "CallbackLists|sv|VersionValue", "CallbackLists|es|Field.RoleIds", "CallbackLists|es|Purpose.Manual",
+			"CallbackLists|es|ResetReason.Manual", "CallbackLists|es|No", "CallbackLists|it|No", "CallbackLists|pl|SystemActor",
+			"CallbackLists|es|HoursValue", "CallbackLists|fr|HoursValue", "CallbackLists|it|HoursValue", "CallbackLists|sv|HoursValue",
+			"CallbackLists|es|MinutesValue", "CallbackLists|fr|MinutesValue", "CallbackLists|it|MinutesValue", "CallbackLists|pl|MinutesValue",
+			"CallbackLists|sv|MinutesValue",
 			// Shifts SM2 workspace (2026-12-07), checked side by side: the same word in these languages (Status, Name, Code, Minimum, Date,
 			// Type, Mode, Actions, Rotations, Notifications, Certification; Spanish Color).
 			"ShiftWorkspace|de|Board.ColStatus", "ShiftWorkspace|pl|Board.ColStatus", "ShiftWorkspace|sv|Board.ColStatus",
@@ -690,6 +714,21 @@ namespace Resgrid.Tests.Localization
 			"TimePayReports|es|OptOutNone", "TimePayReports|it|OptOutNone",
 			// Workforce Pro SM7 time clock geofence (2026-12-07), checked side by side: "Station" is the same word in Swedish.
 			"TimePay|sv|Station",
+			// Workforce Pro SM8 bids and seniority (2026-12-08), checked side by side: the same word in these languages.
+			"ShiftBids|de|KindPosition", "ShiftBids|de|Name", "ShiftBids|de|Status", "ShiftBids|de|TieBreakName", "ShiftBids|fr|Code",
+			"ShiftBids|fr|MinutesN", "ShiftBids|fr|Places", "ShiftBids|pl|Status", "ShiftBids|sv|Full", "ShiftBids|sv|KindPosition",
+			"ShiftBids|sv|Period", "ShiftBids|sv|Status",
+			// Shifts SM9 packs, activity points, response objectives and labor analytics (2026-12-08), checked side by side: the same word in
+			// the language ("optional", "Position", "Name", "Budget" in German; "No" in Spanish and Italian; "Points", "Date", "Total", "Absence",
+			// "Note" in French; "Program" in Polish and Swedish; "Period", "Start", "Station" in Swedish; "Dashboard" as Italian uses it).
+			"ShiftPacks|de|Ecc.Optional", "ShiftPacks|de|Calc.PositionName", "ShiftPacks|de|Eoc.TemplateName", "ShiftPacks|es|No", "ShiftPacks|it|No",
+			"ShiftPacks|fr|Tab.Hub", "ActivityPoints|es|No", "ActivityPoints|it|No", "ActivityPoints|fr|PacksBreadcrumb", "ActivityPoints|fr|Points",
+			"ActivityPoints|fr|PointsPerUnit", "ActivityPoints|fr|Date", "ActivityPoints|pl|Tab.Setup", "ActivityPoints|sv|Tab.Setup",
+			"ResponseObjectives|fr|PacksBreadcrumb", "LaborAnalytics|de|Budget", "LaborAnalytics|de|Budgets", "LaborAnalytics|de|Name",
+			"LaborAnalytics|de|PositionNumber", "LaborAnalytics|de|Dim_position", "LaborAnalytics|es|No", "LaborAnalytics|es|Total",
+			"LaborAnalytics|fr|Budget", "LaborAnalytics|fr|Budgets", "LaborAnalytics|fr|CauseAbsence", "LaborAnalytics|fr|Note", "LaborAnalytics|fr|Total",
+			"LaborAnalytics|it|Budget", "LaborAnalytics|it|Dashboard", "LaborAnalytics|it|No", "LaborAnalytics|sv|Budget", "LaborAnalytics|sv|Period",
+			"LaborAnalytics|sv|PeriodStart", "LaborAnalytics|sv|PositionNumber", "LaborAnalytics|sv|Dim_position", "LaborAnalytics|sv|Dim_station",
 		};
 
 		[Test]

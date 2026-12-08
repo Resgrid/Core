@@ -1,15 +1,21 @@
 ﻿@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
 @model CampaignStartView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> hiring
 @*
-    Start a first-come callback (SM5): the settings (refresh the preview with GET), then who would be offered in which wave, who is skipped
-    and why, and the message counts against the caps. Counts only, never money. Start posts the previewed settings.
+    Start a callback (SM5): the settings (refresh the preview with GET), then who would be offered in which wave, who is skipped and why,
+    and the message counts against the caps. Counts only, never money. Start posts the previewed settings.
+    Workforce Pro SM6: with the Hiring Assistant licensed and the manager seated, "Ranked" (list order, wave by wave) and "Overtime posting"
+    (everyone bids; list order awards at the close) with the list, fill kind and posting minutes; several vacancies form a batch (Batch action).
 *@
 @{
-    ViewBag.Title = "Resgrid | " + text["StartTitle"];
-    ViewData["CallbacksTitle"] = text["StartTitle"].Value;
-    ViewData["CallbacksSubtitle"] = Model.ShiftName + " · " + Model.Seat + " · " + Model.When;
+    var title = Model.IsBatch ? hiring["BatchTitle"].Value : text["StartTitle"].Value;
+    var action = Model.IsBatch ? "Batch" : "Start";
+    ViewBag.Title = "Resgrid | " + title;
+    ViewData["CallbacksTitle"] = title;
+    ViewData["CallbacksSubtitle"] = Model.IsBatch ? Model.ShiftName : Model.ShiftName + " · " + Model.Seat + " · " + Model.When;
     ViewData["CallbacksSection"] = "Index";
+    var isPosting = Model.Mode == (int)Resgrid.Model.VacancyCampaignModes.Posting;
 }
 
 @await Html.PartialAsync("_Shell")
@@ -18,8 +24,71 @@
     <div class="ibox" id="callbacks-start-options">
         <div class="ibox-title"><h5>@text["OptionsHeader"]</h5></div>
         <div class="ibox-content">
-            <form method="get" asp-controller="ShiftCallbacks" asp-action="Start" asp-route-area="User" id="callbacks-start-preview">
-                <input type="hidden" name="id" value="@Model.Id" />
+            @if (Model.IsBatch)
+            {
+                <p class="text-muted" id="callbacks-batch-help">@hiring["BatchHelp"]</p>
+                <ul id="callbacks-batch-seats">
+                    @foreach (var seat in Model.Seats)
+                    {
+                        <li>@seat</li>
+                    }
+                </ul>
+            }
+            <form method="get" asp-controller="ShiftCallbacks" asp-action="@action" asp-route-area="User" id="callbacks-start-preview">
+                @if (Model.IsBatch)
+                {
+                    @foreach (var vacancyId in Model.Ids)
+                    {
+                        <input type="hidden" name="ids" value="@vacancyId" />
+                    }
+                }
+                else
+                {
+                    <input type="hidden" name="id" value="@Model.Id" />
+                }
+                <input type="hidden" name="ModeShown" value="@Model.Mode" />
+                @if (Model.ModeChoices.Count > 1 || Model.IsBatch)
+                {
+                    <fieldset class="callback-fieldset" id="callbacks-start-mode">
+                        <legend>@hiring["Field.CampaignMode"]</legend>
+                        @foreach (var mode in Model.ModeChoices)
+                        {
+                            <label class="radio-inline">
+                                <input type="radio" name="Mode" value="@mode.Value" checked="@mode.Selected" /> @mode.Text
+                            </label>
+                        }
+                        <p class="help-block">@hiring["CampaignModeHelp"]</p>
+                    </fieldset>
+                    <div class="row" id="callbacks-start-ranked">
+                        <div class="col-sm-4 form-group">
+                            <label for="callbacks-start-list">@hiring["Field.List"]</label>
+                            <select class="form-control" id="callbacks-start-list" name="ListId">
+                                @foreach (var list in Model.ListChoices)
+                                {
+                                    <option value="@list.Value" selected="@list.Selected">@list.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-4 form-group">
+                            <label for="callbacks-start-fillkind">@hiring["Field.FillKind"]</label>
+                            <select class="form-control" id="callbacks-start-fillkind" name="FillKind">
+                                @foreach (var kind in Model.FillKindChoices)
+                                {
+                                    <option value="@kind.Value" selected="@kind.Selected">@kind.Text</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-4 form-group">
+                            <label for="callbacks-start-posting">@hiring["Field.PostingMinutes"]</label>
+                            <input type="number" class="form-control" id="callbacks-start-posting" name="PostingMinutes" min="@Model.MinPostingMinutes" max="@Model.MaxPostingMinutes" value="@Model.PostingMinutes" />
+                            <span class="help-block">@hiring["PostingMinutesHelp"]</span>
+                        </div>
+                    </div>
+                }
+                else if (!Model.CanRanked && !string.IsNullOrEmpty(Model.RankedUnavailable))
+                {
+                    <p class="text-muted" id="callbacks-start-ranked-unavailable"><i class="fa fa-info-circle" aria-hidden="true"></i> @Model.RankedUnavailable</p>
+                }
                 <fieldset class="callback-fieldset">
                     <legend>@text["Label.Channels"]</legend>
                     @foreach (var channel in Model.ChannelChoices)
@@ -59,7 +128,22 @@
         <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["TileWaves"]</div><div class="rgw-stat-value">@Model.Waves</div></div>
         <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["TileSkipped"]</div><div class="rgw-stat-value">@Model.Skipped.Count</div></div>
         <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["TileFirstWave"]</div><div class="rgw-stat-value">@Model.FirstWave</div>@if (!string.IsNullOrEmpty(Model.LastWave)) {<div class="rgw-sub">@text["LastWave", Model.LastWave]</div>}</div>
+        @if (isPosting && !string.IsNullOrEmpty(Model.PostingCloses))
+        {
+            <div class="rgw-stat-tile"><div class="rgw-stat-label">@hiring["TilePostingCloses"]</div><div class="rgw-stat-value">@Model.PostingCloses</div></div>
+        }
     </div>
+
+    @if (Model.IsRanked && Model.Chain.Count > 0)
+    {
+        <div class="alert alert-info" role="status" id="callbacks-start-chain">
+            <i class="fa fa-list-ol" aria-hidden="true"></i> @hiring["ChainLabel", string.Join(" › ", Model.Chain)]
+            @if (isPosting)
+            {
+                <div class="m-t-xs">@hiring["PostingHelp"]</div>
+            }
+        </div>
+    }
 
     <div class="ibox" id="callbacks-start-estimate">
         <div class="ibox-title"><h5>@text["EstimatesHeader"]</h5></div>
@@ -132,6 +216,11 @@
                                 <th class="callback-num">@text["Col.Order"]</th>
                                 <th class="callback-num">@text["Col.Wave"]</th>
                                 <th>@text["Col.Member"]</th>
+                                @if (Model.IsRanked)
+                                {
+                                    <th>@hiring["Col.List"]</th>
+                                    <th class="callback-num">@hiring["Col.ListRank"]</th>
+                                }
                                 <th>@text["Col.Channels"]</th>
                                 <th>@text["Col.Notes"]</th>
                             </tr>
@@ -143,6 +232,11 @@
                                     <td class="callback-num">@c.ListPosition</td>
                                     <td class="callback-num">@c.Wave</td>
                                     <td>@c.Name</td>
+                                    @if (Model.IsRanked)
+                                    {
+                                        <td>@c.ListName</td>
+                                        <td class="callback-num">@c.ListRank</td>
+                                    }
                                     <td>@c.Channels</td>
                                     <td>
                                         @if (c.AvailableWholeWindow)
@@ -203,8 +297,26 @@
             {
                 <div class="alert alert-warning" role="alert">@Model.Error</div>
             }
-            <form method="post" asp-controller="ShiftCallbacks" asp-action="Start" asp-route-area="User" asp-route-id="@Model.Id" class="callback-inline-form" id="callbacks-start-form">
+            <form method="post" asp-controller="ShiftCallbacks" asp-action="@action" asp-route-area="User" asp-route-id="@(Model.IsBatch ? (int?)null : Model.Id)" class="callback-inline-form" id="callbacks-start-form">
                 @Html.AntiForgeryToken()
+                @if (Model.IsBatch)
+                {
+                    @foreach (var vacancyId in Model.Ids)
+                    {
+                        <input type="hidden" name="ids" value="@vacancyId" />
+                    }
+                }
+                @if (Model.IsRanked)
+                {
+                    <input type="hidden" name="Mode" value="@Model.Mode" />
+                    <input type="hidden" name="ModeShown" value="@Model.Mode" />
+                    <input type="hidden" name="ListId" value="@Model.ListId" />
+                    <input type="hidden" name="FillKind" value="@Model.FillKind" />
+                    @if (isPosting)
+                    {
+                        <input type="hidden" name="PostingMinutes" value="@Model.PostingMinutes" />
+                    }
+                }
                 @foreach (var channel in Model.ChannelChoices.Where(c => c.Selected))
                 {
                     <input type="hidden" name="Channels" value="@channel.Value" />
@@ -213,9 +325,16 @@
                 <input type="hidden" name="WaveMinutes" value="@Model.WaveMinutes" />
                 <input type="hidden" name="OfferMinutes" value="@Model.OfferMinutes" />
                 <input type="hidden" name="RespectQuietHours" value="@(Model.RespectQuietHours ? "true" : "false")" />
-                <button type="submit" class="btn btn-primary" disabled="@(Model.Candidates.Count == 0)"><i class="fa fa-bullhorn" aria-hidden="true"></i> @text["StartButton"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@(Model.Candidates.Count == 0)"><i class="fa fa-bullhorn" aria-hidden="true"></i> @(Model.IsBatch ? hiring["StartBatchButton"].Value : isPosting ? hiring["StartPostingButton"].Value : Model.IsRanked ? hiring["StartRankedButton"].Value : text["StartButton"].Value)</button>
             </form>
-            <a class="btn btn-default" asp-controller="ShiftCallbacks" asp-action="Details" asp-route-area="User" asp-route-id="@Model.Id">@text["Back"]</a>
+            @if (Model.IsBatch)
+            {
+                <a class="btn btn-default" asp-controller="ShiftCallbacks" asp-action="Index" asp-route-area="User">@text["Back"]</a>
+            }
+            else
+            {
+                <a class="btn btn-default" asp-controller="ShiftCallbacks" asp-action="Details" asp-route-area="User" asp-route-id="@Model.Id">@text["Back"]</a>
+            }
         </div>
     </div>
 </div>

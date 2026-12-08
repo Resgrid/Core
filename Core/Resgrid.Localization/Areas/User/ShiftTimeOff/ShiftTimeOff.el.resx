@@ -1529,4 +1529,13 @@
     <value>Δεν μπορεί να ζητηθεί άδεια στις: {0} (ημερομηνίες αποκλεισμού).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Outcome.GrantedByBid" xml:space="preserve">
+    <value>Χορηγήθηκε από γύρο επιλογών</value>
+  </data>
+  <data name="BidBadge" xml:space="preserve">
+    <value>Επιλογή γύρου</value>
+  </data>
+  <data name="BidHelp" xml:space="preserve">
+    <value>Μια επιλογή άδειας σε γύρο επιλογών χορήγησε αυτές τις ημέρες. Μόνο ο γύρος μπορεί να την αλλάξει: ένας υπεύθυνος ακυρώνει την επιλογή από Βάρδιες &gt; Γύροι επιλογών.</value>
+  </data>
 </root>

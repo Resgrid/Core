@@ -1354,4 +1354,55 @@
     <value>Журнал пропозицій викликів не пройшов перевірку цілісності на записі {0}. Перегляньте його в розділі Зміни, Виклики.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Notice.ForcedHire.Title" xml:space="preserve">
+    <value>Вам призначено зміну</value>
+  </data>
+  <data name="Notice.ForcedHire.Message" xml:space="preserve">
+    <value>Вас призначено на {0} ({1} – {2}) з обов'язкового списку.</value>
+  </data>
+  <data name="Notice.Escalation.Title" xml:space="preserve">
+    <value>Виклик потребує обов'язкового призначення</value>
+  </data>
+  <data name="Notice.Escalation.Message" xml:space="preserve">
+    <value>{0} ({1} – {2}) досі не заповнено, і настав час ескалації.</value>
+  </data>
+  <data name="OfferStatus.Bid" xml:space="preserve">
+    <value>Заявка</value>
+  </data>
+  <data name="OfferStatus.NotAwarded" xml:space="preserve">
+    <value>Не надано</value>
+  </data>
+  <data name="Skip.Exempt" xml:space="preserve">
+    <value>Звільнено від списку</value>
+  </data>
+  <data name="Skip.OutrankedBid" xml:space="preserve">
+    <value>Інша заявка вища в черговості</value>
+  </data>
+  <data name="Action.ForcedHire" xml:space="preserve">
+    <value>Примусове призначення</value>
+  </data>
+  <data name="Action.Bid" xml:space="preserve">
+    <value>Подано заявку</value>
+  </data>
+  <data name="Action.Awarded" xml:space="preserve">
+    <value>Надано</value>
+  </data>
+  <data name="Action.NotAwarded" xml:space="preserve">
+    <value>Не надано</value>
+  </data>
+  <data name="Action.Escalated" xml:space="preserve">
+    <value>Ескальовано</value>
+  </data>
+  <data name="Reason.Escalated" xml:space="preserve">
+    <value>Ескалація</value>
+  </data>
+  <data name="Outcome.BidRecorded" xml:space="preserve">
+    <value>Вашу заявку прийнято; місце надається за порядком списку, коли прийом заявок закривається.</value>
+  </data>
+  <data name="TabRankingLists" xml:space="preserve">
+    <value>Списки черговості</value>
+  </data>
+  <data name="TabMyLists" xml:space="preserve">
+    <value>Мої списки</value>
+  </data>
 </root>

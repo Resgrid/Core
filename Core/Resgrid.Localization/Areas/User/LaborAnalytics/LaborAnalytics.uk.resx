@@ -1,0 +1,949 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AboveThreshold" xml:space="preserve">
+    <value>Вище порогу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveBudget" xml:space="preserve">
+    <value>Бюджет, що діє сьогодні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActualAmount" xml:space="preserve">
+    <value>Орієнтовна вартість досі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActualHours" xml:space="preserve">
+    <value>Фактичні години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Усі групи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllSavedReports" xml:space="preserve">
+    <value>Усі збережені звіти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Орієнтовна вартість</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AmountsWithheldDashboard" xml:space="preserve">
+    <value>Орієнтовну вартість захищено. Відкрийте подання та підтвердьте, щоб її показати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnySource" xml:space="preserve">
+    <value>Будь-яке джерело</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Застосувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Archived" xml:space="preserve">
+    <value>Архівовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AsOf" xml:space="preserve">
+    <value>Станом на</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BalanceHours" xml:space="preserve">
+    <value>Залишок годин</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Bank" xml:space="preserve">
+    <value>Банк відпусток</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Budget" xml:space="preserve">
+    <value>Бюджет</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetAmount" xml:space="preserve">
+    <value>Бюджет понаднормових</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetDeleted" xml:space="preserve">
+    <value>Бюджет видалено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetFiguresHidden" xml:space="preserve">
+    <value>Суми бюджету бачать учасники, яким дозволено бачити оплату.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetHours" xml:space="preserve">
+    <value>Заплановані години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetKeepFigures" xml:space="preserve">
+    <value>Залиште суму порожньою, щоб зберегти поточні значення. Нова сума замінює суму, години й примітку разом.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetSaved" xml:space="preserve">
+    <value>Бюджет збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetWithheld" xml:space="preserve">
+    <value>Суми бюджету захищено, їх не порівнюють, доки ви не підтвердите й не покажете їх.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Budgets" xml:space="preserve">
+    <value>Бюджети</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetsAndFunding" xml:space="preserve">
+    <value>Бюджети та фінансування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetsAndFundingHelp" xml:space="preserve">
+    <value>Встановіть бюджет понаднормових на період і позначте години грантами, відрядженнями та вимогами, що їх оплачують.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ByBank" xml:space="preserve">
+    <value>За банком відпусток</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ByMember" xml:space="preserve">
+    <value>За учасником</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid обчислює ці дані з табелів, графіків і записів про відпустки; ваша організація перевіряє та підтверджує їх.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseAbsence" xml:space="preserve">
+    <value>Відсутність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseDeployment" xml:space="preserve">
+    <value>Відрядження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseEvent" xml:space="preserve">
+    <value>Подія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseNone" xml:space="preserve">
+    <value>Не з вакансії</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseOther" xml:space="preserve">
+    <value>Інша вакансія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseUnderstaffed" xml:space="preserve">
+    <value>Недоукомплектовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseUpstaff" xml:space="preserve">
+    <value>Посилення складу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompHours" xml:space="preserve">
+    <value>Години компенсаційного часу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Панель</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Видалити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteSourceHelp" xml:space="preserve">
+    <value>Джерело з позначеними годинами не можна видалити; заархівуйте його.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeltaFromMean" xml:space="preserve">
+    <value>Відхилення від середнього</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentId" xml:space="preserve">
+    <value>Відрядження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentIdHelp" xml:space="preserve">
+    <value>Необов'язково: відрядження, яке оплачує це джерело.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DimensionPartial" xml:space="preserve">
+    <value>Деякі дні змін не вдалося знайти, тому частина понаднормових у цьому групуванні показана як невідома. Звузьте період для повної деталізації.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoubleTimeHours" xml:space="preserve">
+    <value>Години за подвійною ставкою</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Редагувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ElapsedDays" xml:space="preserve">
+    <value>Минуло днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EqualizationScopeNote" xml:space="preserve">
+    <value>Це подання порівнює відпрацьовані понаднормові години. Запропоновані або відхилені години (нараховані години) зі списків вирівнювання понаднормових не враховано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EqualizationThreshold" xml:space="preserve">
+    <value>Позначено учасників, що перевищують середнє свого звання більш ніж на {0}%.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>Експорт CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Forecast" xml:space="preserve">
+    <value>Прогноз</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForecastHelp" xml:space="preserve">
+    <value>Прогноз = орієнтовна вартість досі + (орієнтовна вартість досі ÷ минуло днів) × днів залишилось. Лінійна оцінка, а не передбачення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>З</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingHelp" xml:space="preserve">
+    <value>Години за кожним джерелом і понаднормові, ще не позначені джерелом. Позначайте години на сторінці позначення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSource" xml:space="preserve">
+    <value>Джерело фінансування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSourceDeleted" xml:space="preserve">
+    <value>Джерело фінансування видалено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSourceSaved" xml:space="preserve">
+    <value>Джерело фінансування збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSources" xml:space="preserve">
+    <value>Джерела фінансування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSourcesHelp" xml:space="preserve">
+    <value>Гранти, відрядження та вимоги про відшкодування. Кожен запис часу можна позначити одним джерелом.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Група</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy" xml:space="preserve">
+    <value>Групувати за</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupScopeNote" xml:space="preserve">
+    <value>Ви бачите лише учасників своєї групи.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideArchived" xml:space="preserve">
+    <value>Приховати архівні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HourlyRate" xml:space="preserve">
+    <value>Базова погодинна ставка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursOnlyNote" xml:space="preserve">
+    <value>Орієнтовну вартість бачать лише учасники, яким дозволено бачити ставки оплати. Ви бачите години.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Тип</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindDeployment" xml:space="preserve">
+    <value>Відрядження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindGrant" xml:space="preserve">
+    <value>Грант</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindMutualAidClaim" xml:space="preserve">
+    <value>Вимога про взаємодопомогу або відшкодування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindOther" xml:space="preserve">
+    <value>Інше</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Known" xml:space="preserve">
+    <value>Відомо</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KnownUnavailable" xml:space="preserve">
+    <value>Частину відомих даних не вдалося прочитати; прогноз може бути заниженим.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborAnalytics" xml:space="preserve">
+    <value>Аналітика праці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>Понаднормові, останні 30 днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>Останні N днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveForecastHelp" xml:space="preserve">
+    <value>Відомо: схвалені відпустки щотижня. Шаблон: середні схвалені відпустки того ж тижня за останні три роки. Прогноз: більше з двох значень.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LiabilityHelp" xml:space="preserve">
+    <value>Орієнтовне зобов'язання = додатний залишок відпустки × базова погодинна ставка. Ставки беруться з компенсацій Business Ops, інакше зі ставки Workforce Pro. Від'ємний залишок не є зобов'язанням.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Lines" xml:space="preserve">
+    <value>Рядки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeanHours" xml:space="preserve">
+    <value>Середні години звання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Учасник</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Учасники</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersWithoutRate" xml:space="preserve">
+    <value>{0} учасник(ів) із залишком не мають погодинної ставки й не оцінені.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MixedCurrencies" xml:space="preserve">
+    <value>Ставки оплати записано в кількох валютах, тому орієнтовна вартість не додається.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>Місяць</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Назва</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewBudget" xml:space="preserve">
+    <value>Новий бюджет</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewFundingSource" xml:space="preserve">
+    <value>Нове джерело фінансування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextDays" xml:space="preserve">
+    <value>Наступні N днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Ні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBudget" xml:space="preserve">
+    <value>Жоден бюджет не охоплює цей період. Прогноз показує лише темп витрат.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBudgets" xml:space="preserve">
+    <value>Бюджетів ще немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFundingRows" xml:space="preserve">
+    <value>Немає позначених чи непозначених понаднормових у цьому періоді.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFundingSources" xml:space="preserve">
+    <value>Джерел фінансування ще немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Немає учасників із табелями в цьому періоді.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOvertime" xml:space="preserve">
+    <value>Немає понаднормових у цьому періоді.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPayCode" xml:space="preserve">
+    <value>Без коду оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPosition" xml:space="preserve">
+    <value>Без посади</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>Без звання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRate" xml:space="preserve">
+    <value>Немає ставки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSavedReports" xml:space="preserve">
+    <value>Збережених звітів ще немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Без частини</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTaggableEntries" xml:space="preserve">
+    <value>Немає відповідних записів понаднормових.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotTagged" xml:space="preserve">
+    <value>Не позначено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Примітка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeHours" xml:space="preserve">
+    <value>Понаднормові години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeSpendHelp" xml:space="preserve">
+    <value>Понаднормові включають години за подвійною ставкою та компенсаційний час замість оплати. Причина, посада й частина беруться з вакансії, яку заповнив учасник, інакше з місця чи групи в графіку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pattern" xml:space="preserve">
+    <value>Шаблон</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternYears" xml:space="preserve">
+    <value>Років у шаблоні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Період</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeriodEnd" xml:space="preserve">
+    <value>Кінець</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeriodStart" xml:space="preserve">
+    <value>Початок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionNumber" xml:space="preserve">
+    <value>Посада {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Private" xml:space="preserve">
+    <value>Приватний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProjectedAmount" xml:space="preserve">
+    <value>Прогнозована орієнтовна вартість</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProjectedHours" xml:space="preserve">
+    <value>Прогнозовані години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProjectedOfBudget" xml:space="preserve">
+    <value>Прогнозована частка бюджету</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProjectedOverBudget" xml:space="preserve">
+    <value>Прогнозовано перевищення бюджету</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedLaborData" xml:space="preserve">
+    <value>Захищені дані оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rank" xml:space="preserve">
+    <value>Звання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankNamesNote" xml:space="preserve">
+    <value>Звання показано номерами, доки не налаштовано їх назви.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankNumber" xml:space="preserve">
+    <value>Звання {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankSummary" xml:space="preserve">
+    <value>Середнє {0} год · мін. {1} год · макс. {2} год · розкид {3} год</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSource" xml:space="preserve">
+    <value>Джерело ставки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSourceBusinessOps" xml:space="preserve">
+    <value>Business Ops</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSourceWorkforcePro" xml:space="preserve">
+    <value>Workforce Pro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RatesWithheld" xml:space="preserve">
+    <value>Деякі погодинні ставки захищено, і їх не вдалося показати; цих учасників не оцінено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Термін дії доповнення Workforce Pro минув. Ви можете читати й експортувати звіти; зміни призупинено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Лише читання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reference" xml:space="preserve">
+    <value>Посилання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReferenceHelp" xml:space="preserve">
+    <value>Номер гранту, вимоги або наказу на інцидент.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveTag" xml:space="preserve">
+    <value>Зняти позначку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportFrom" xml:space="preserve">
+    <value>З {0} табел(ів).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportName" xml:space="preserve">
+    <value>Назва звіту</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportRange" xml:space="preserve">
+    <value>З {0} по {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Зберегти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAsReport" xml:space="preserve">
+    <value>Зберегти як звіт</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedReportDeleted" xml:space="preserve">
+    <value>Збережений звіт видалено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedReportHint" xml:space="preserve">
+    <value>Збережений звіт зберігає подання та його фільтри, а не цифри. Використовуйте «Останні N днів», щоб він залишався актуальним.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedReportSaved" xml:space="preserve">
+    <value>Звіт збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedReports" xml:space="preserve">
+    <value>Збережені звіти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Вибрати все</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShareWithReaders" xml:space="preserve">
+    <value>Поділитися з усіма, хто може переглядати аналітику праці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Shared" xml:space="preserve">
+    <value>Спільний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Показати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowArchived" xml:space="preserve">
+    <value>Показати архівні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpentAmount" xml:space="preserve">
+    <value>Орієнтовна вартість досі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpentHours" xml:space="preserve">
+    <value>Використані години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagLimit" xml:space="preserve">
+    <value>До {0} записів за раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagResult" xml:space="preserve">
+    <value>{0} позначено, {1} перенесено, {2} знято, {3} без змін.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagSelectedTo" xml:space="preserve">
+    <value>Позначити вибрані записи як</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagUntagged" xml:space="preserve">
+    <value>Позначити непозначені понаднормові</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaggedEntries" xml:space="preserve">
+    <value>Позначені записи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tagging" xml:space="preserve">
+    <value>Позначити години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaggingTruncated" xml:space="preserve">
+    <value>Показано лише перші {0} записів. Звузьте період.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThresholdPercent" xml:space="preserve">
+    <value>Поріг %</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>По</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Разом</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>Усього годин</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalTagged" xml:space="preserve">
+    <value>Усього позначено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitHours" xml:space="preserve">
+    <value>год</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitVacancies" xml:space="preserve">
+    <value>вакансій</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UntaggedOnly" xml:space="preserve">
+    <value>Лише непозначені</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Updated" xml:space="preserve">
+    <value>Оновлено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyForecastHelp" xml:space="preserve">
+    <value>Відомо: місця в графіку, чий учасник у схваленій відпустці. Шаблон: середня кількість вакансій, відкритих того ж тижня за останні три роки. Прогноз: більше з двох значень.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Подання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>Переглянути доповнення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Visibility" xml:space="preserve">
+    <value>Видимість</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeekStart" xml:space="preserve">
+    <value>Тиждень з</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDepartment" xml:space="preserve">
+    <value>Уся організація</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withheld" xml:space="preserve">
+    <value>Захищено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkDate" xml:space="preserve">
+    <value>Дата роботи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Так</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_member" xml:space="preserve">
+    <value>Учасник</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_rank" xml:space="preserve">
+    <value>Звання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_position" xml:space="preserve">
+    <value>Посада</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_cause" xml:space="preserve">
+    <value>Причина</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_station" xml:space="preserve">
+    <value>Частина</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_pay-code" xml:space="preserve">
+    <value>Код оплати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_month" xml:space="preserve">
+    <value>Місяць</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_funding-source" xml:space="preserve">
+    <value>Джерело фінансування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_overtime-spend" xml:space="preserve">
+    <value>Понаднормові</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_overtime-forecast" xml:space="preserve">
+    <value>Прогноз понаднормових</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_leave-liability" xml:space="preserve">
+    <value>Орієнтовні зобов'язання з відпусток</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_leave-forecast" xml:space="preserve">
+    <value>Прогноз відпусток</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_vacancy-forecast" xml:space="preserve">
+    <value>Прогноз вакансій</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_equalization" xml:space="preserve">
+    <value>Вирівнювання понаднормових</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_funding" xml:space="preserve">
+    <value>Зведення фінансування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_overtime-spend" xml:space="preserve">
+    <value>Понаднормові години й орієнтовна вартість за учасником, званням, посадою, частиною, причиною, кодом оплати, місяцем або джерелом фінансування.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_overtime-forecast" xml:space="preserve">
+    <value>Понаднормові за період досі та прогноз за поточним темпом відносно бюджету.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_leave-liability" xml:space="preserve">
+    <value>Накопичені залишки відпусток, орієнтовно оцінені за базовою погодинною ставкою кожного учасника.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_leave-forecast" xml:space="preserve">
+    <value>Майбутні схвалені відпустки поряд із тими ж тижнями минулих років.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_vacancy-forecast" xml:space="preserve">
+    <value>Місця, що звільняться через схвалені відпустки, поряд із минулими шаблонами вакансій.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_equalization" xml:space="preserve">
+    <value>Відпрацьовані понаднормові, порівняні в межах кожного звання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_funding" xml:space="preserve">
+    <value>Години та орієнтовна вартість за грантом, відрядженням або вимогою про відшкодування.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Не вдалося виконати запит.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAmountRequired" xml:space="preserve">
+    <value>Введіть суму бюджету понаднормових.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBudgetNotFound" xml:space="preserve">
+    <value>Цей бюджет не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorConflict" xml:space="preserve">
+    <value>Хтось інший змінив це раніше. Перезавантажте й спробуйте ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFundingSourceArchived" xml:space="preserve">
+    <value>Це джерело фінансування архівовано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFundingSourceExists" xml:space="preserve">
+    <value>Джерело фінансування з такою назвою вже існує.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFundingSourceInUse" xml:space="preserve">
+    <value>До цього джерела прив'язано години. Заархівуйте його.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFundingSourceNotFound" xml:space="preserve">
+    <value>Це джерело фінансування не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGroupNotFound" xml:space="preserve">
+    <value>Цю групу не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidAmount" xml:space="preserve">
+    <value>Введіть суму від нуля.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidFilter" xml:space="preserve">
+    <value>Перевірте фільтри.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidInput" xml:space="preserve">
+    <value>Перевірте введені дані.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidKind" xml:space="preserve">
+    <value>Виберіть тип.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidRange" xml:space="preserve">
+    <value>Перевірте дати: початок має бути не пізніше кінця, у межах десяти років.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLaborAnalyticsUnavailable" xml:space="preserve">
+    <value>Аналітика праці недоступна для цієї організації.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayUnavailable" xml:space="preserve">
+    <value>Аналітика праці недоступна для цієї організації.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMembershipRequired" xml:space="preserve">
+    <value>Ви маєте бути активним учасником цієї організації.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNameRequired" xml:space="preserve">
+    <value>Введіть назву.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>У вас немає дозволу на це.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve">
+    <value>Не вдалося захистити дані. Підтвердьте й спробуйте ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSavedReportInvalid" xml:space="preserve">
+    <value>Перевірте назву, подання та фільтри звіту.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSavedReportNotFound" xml:space="preserve">
+    <value>Цей збережений звіт не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSeatRequired" xml:space="preserve">
+    <value>Для цього потрібне місце Workforce Pro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTextTooLong" xml:space="preserve">
+    <value>Один із текстів задовгий.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimeEntryNotFound" xml:space="preserve">
+    <value>Один або кілька записів часу не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorUnknownView" xml:space="preserve">
+    <value>Невідоме подання звіту.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve">
+    <value>Термін дії доповнення Workforce Pro минув. Зміни призупинено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimateNote" xml:space="preserve">
+    <value>Орієнтовна вартість = години × (базова погодинна ставка × множник коду оплати). Це планова оцінка, а не нарахування: ваша система розрахунку зарплати обчислює оплату, податки, утримання й пільги.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

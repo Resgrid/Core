@@ -1,0 +1,429 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Insatsmål</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksBreadcrumb" xml:space="preserve">
+    <value>Paket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Report" xml:space="preserve">
+    <value>Rapport</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Settings" xml:space="preserve">
+    <value>Mål</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Inte juridisk rådgivning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Dessa mål är er organisations egna inställningar. De är inte juridisk rådgivning. Rapporten visar hur ofta varje mål uppnåddes; den anger inte att någon standard följs. Kontrollera värdena mot den utgåva som er ansvariga myndighet har antagit.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetSourceFormat" xml:space="preserve">
+    <value>Källa för förinställningen: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Source" xml:space="preserve">
+    <value>Värden i stil med NFPA 1710 (utgåva 2020), §4.1.2: larmbehandling 64 s, utryckning 60 s (ambulans) / 80 s (brand), körtid 240 s (första släckbil) och 480 s (ALS), 90 % av tiden; NFPA 1750 (2026) slår samman 1710 och 1720. Kontrollera mot den utgåva som er ansvariga myndighet har antagit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Source" xml:space="preserve">
+    <value>Värden i stil med NFPA 1720 (utgåva 2020), tabell 4.3.2: personal och insatstid per behovszon, räknat från avslutad larmning; NFPA 1750 (2026) slår samman 1710 och 1720. Kontrollera mot den utgåva som er ansvariga myndighet har antagit och koppla varje zon till dess stationer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Title" xml:space="preserve">
+    <value>NFPA 1710-stil (heltid)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Title" xml:space="preserve">
+    <value>NFPA 1720-stil (frivilliga)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Title" xml:space="preserve">
+    <value>Anpassat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Name" xml:space="preserve">
+    <value>Insatsmål (NFPA 1710-stil)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Name" xml:space="preserve">
+    <value>Insatsmål (NFPA 1720-stil)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Name" xml:space="preserve">
+    <value>Insatsmål</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.alarm-processing" xml:space="preserve">
+    <value>Larmbehandling</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.turnout-ems" xml:space="preserve">
+    <value>Utryckning, ambulans</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.turnout-fire" xml:space="preserve">
+    <value>Utryckning, brand och särskilda insatser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.travel-first" xml:space="preserve">
+    <value>Körtid, första enhet på plats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.travel-als" xml:space="preserve">
+    <value>Körtid, ALS-enhet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.urban" xml:space="preserve">
+    <value>Tätortszon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.suburban" xml:space="preserve">
+    <value>Förortszon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.rural" xml:space="preserve">
+    <value>Landsbygdszon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.remote" xml:space="preserve">
+    <value>Glesbygdszon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.turnout" xml:space="preserve">
+    <value>Utryckning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.AlarmHandling" xml:space="preserve">
+    <value>Larmbehandling (larm registrerat till första larmning)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Turnout" xml:space="preserve">
+    <value>Utryckning (första larmning till första enhet på väg)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Travel" xml:space="preserve">
+    <value>Körtid (första enhet på väg till första enhet på plats)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.DispatchToArrival" xml:space="preserve">
+    <value>Larmning till ankomst (första larmning till första enhet på plats)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.CallToArrival" xml:space="preserve">
+    <value>Larm till ankomst (larm registrerat till första enhet på plats)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.StaffAssembled" xml:space="preserve">
+    <value>Personal samlad (första larmning till minsta bemanning på plats)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportIntro" xml:space="preserve">
+    <value>Hur ofta varje mål uppnåddes för larm i ett datumintervall. Tiderna kommer från larm-, larmnings- och statusposter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Från</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Till</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Visa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Ladda ned CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Insatsmål</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportSummaryFormat" xml:space="preserve">
+    <value>{0} till {1}: {2} larm.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TruncatedFormat" xml:space="preserve">
+    <value>Endast de första {0} larmen i intervallet lästes. Välj ett kortare intervall.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotReadNotice" xml:space="preserve">
+    <value>Vissa larmningsposter kunde inte läsas; berörda tider visas som inga data.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoObjectives" xml:space="preserve">
+    <value>Inga mål är aktiverade.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Objective" xml:space="preserve">
+    <value>Mål</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric" xml:space="preserve">
+    <value>Mäts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Target" xml:space="preserve">
+    <value>Målvärde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetFormat" xml:space="preserve">
+    <value>{0} för {1} % av larmen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumStaffFormat" xml:space="preserve">
+    <value>{0} personer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsInScope" xml:space="preserve">
+    <value>Larm som omfattas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Samples" xml:space="preserve">
+    <value>Uppmätta larm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>Inga data</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Resultat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeAtTargetShort" xml:space="preserve">
+    <value>Tid vid målpercentilen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetSentenceFormat" xml:space="preserve">
+    <value>Målet uppnåddes {0} % av tiden (målvärde {1} %).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSamples" xml:space="preserve">
+    <value>Inga larm kunde mätas för det här målet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverAssembledFormat" xml:space="preserve">
+    <value>{0} larm nådde aldrig minsta bemanning (räknas som ej uppnådda).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeasuredFrom" xml:space="preserve">
+    <value>Tiderna mäts från när larmet registrerades och larmades och från enheternas statusändringar (på väg, på plats); personal samlad räknar varje medlems första på plats-status.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDataHelp" xml:space="preserve">
+    <value>Inga data betyder att larmet saknar en tid som mätningen behöver (till exempel markerades ingen enhet på plats); sådana larm räknas varken för eller emot.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetTime" xml:space="preserve">
+    <value>Måltid (sekunder)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetPercent" xml:space="preserve">
+    <value>Målprocent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumStaff" xml:space="preserve">
+    <value>Minsta bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverAssembled" xml:space="preserve">
+    <value>Personal aldrig samlad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetCount" xml:space="preserve">
+    <value>Larm inom målvärdet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetPercent" xml:space="preserve">
+    <value>Andel inom målvärdet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeAtTarget" xml:space="preserve">
+    <value>Tid vid målpercentilen (sekunder)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Organisationens insatsmål: vad som mäts, måltiden och hur ofta den ska nås. Börja från en förinställning och ändra valfritt värde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>Förinställning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPreset" xml:space="preserve">
+    <value>Läs in förinställning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPresetHelp" xml:space="preserve">
+    <value>En förinställning fyller i formuläret nedan; inget sparas förrän du sparar målen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLoaded" xml:space="preserve">
+    <value>Förinställningen är inläst nedan. Granska varje värde och spara sedan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetName" xml:space="preserve">
+    <value>Namn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Objectives" xml:space="preserve">
+    <value>Mål</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ObjectiveKey" xml:space="preserve">
+    <value>Nyckel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSeconds" xml:space="preserve">
+    <value>Mål (sekunder)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypes" xml:space="preserve">
+    <value>Larmtyper</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Priorities" xml:space="preserve">
+    <value>Prioriteter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Grupper</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Aktiverad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Ta bort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpMetrics" xml:space="preserve">
+    <value>Larmbehandling räknas från att larmet registreras till första larmning; utryckning från första larmning till första enhet på väg; körtid från på väg till på plats; personal samlad tills minsta antal medlemmar är på plats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpScope" xml:space="preserve">
+    <value>Lämna larmtyper, prioriteter och grupper tomma för att ta med alla larm. En grupp matchar när den larmades eller en av dess enheter ryckte ut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpStaff" xml:space="preserve">
+    <value>Minsta bemanning används bara av mål för personal samlad; medlemmar räknas från sin egen på plats-status.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpPercentile" xml:space="preserve">
+    <value>Ett mål uppnås för ett larm när tiden är lika med eller under målvärdet. Rapporten visar andelen uppmätta larm som nådde det och tiden vid målpercentilen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>Spara mål</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Målen sparades.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleName" xml:space="preserve">
+    <value>Insatsmål</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>Rapporten om insatsmål kan inte schemaläggas: insatsmål är avstängt eller så är du inte administratör för organisationen. Välj en annan rapport, eller gå tillbaka och inaktivera schemat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>Begäran kunde inte slutföras.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Insatsmål är inte aktiverat för den här organisationen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Endast organisationens administratörer kan använda insatsmål.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Vissa värden är ogiltiga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Någon annan ändrade detta först. Läs in igen och försök på nytt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRange" xml:space="preserve">
+    <value>Välj ett intervall på högst 366 dagar där slutet inte ligger före början.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoSettings" xml:space="preserve">
+    <value>Organisationen har inga insatsmål ännu.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

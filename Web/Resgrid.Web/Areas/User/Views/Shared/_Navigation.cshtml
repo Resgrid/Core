@@ -21,6 +21,7 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Reviews.Reviews> reviewsLocalizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftLogs.ShiftLogs> shiftLogsLocalizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> timePayLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftBids.ShiftBids> shiftBidsLocalizer
 @inject Resgrid.Model.Services.ITimeOffService timeOffService
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTimeOff.ShiftTimeOff> timeOffLocalizer
 @inject Resgrid.Model.Services.IShiftTradeLedgerService tradeLedgerService
@@ -134,6 +135,9 @@
 		await featureToggleService.IsEnabledAsync(FeatureFlagKeys.WorkforceShiftLog, ClaimsAuthorizationHelper.GetDepartmentId());
 	var showTimePay = workforceProOffered &&
 		await featureToggleService.IsEnabledAsync(FeatureFlagKeys.WorkforceTimecards, ClaimsAuthorizationHelper.GetDepartmentId());
+	// Workforce Pro SM8 bids and seniority: Workforce.Pro plus its Workforce.Bids child flag (the module decides read or write).
+	var showShiftBids = workforceProOffered &&
+		await featureToggleService.IsEnabledAsync(FeatureFlagKeys.WorkforceBids, ClaimsAuthorizationHelper.GetDepartmentId());
 }
 <nav class="navbar-default navbar-static-side module-navigation" role="navigation">
 	<div class="nav-header">
@@ -305,6 +309,12 @@
 			{
 				<li class="@Html.IsSelected(controller: "TimePay")">
 					<a asp-controller="TimePay" asp-action="Index" asp-route-area="User"><i class="fa fa-clock-o"></i> <span class="nav-label">@timePayLocalizer["TimeAndPay"]</span></a>
+				</li>
+			}
+			@if (showShiftBids)
+			{
+				<li class="@Html.IsSelected(controller: "ShiftBids")">
+					<a asp-controller="ShiftBids" asp-action="Index" asp-route-area="User"><i class="fa fa-hand-paper-o"></i> <span class="nav-label">@shiftBidsLocalizer["ShiftBidsNav"]</span></a>
 				</li>
 			}
 			@if (showRecords)

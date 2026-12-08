@@ -718,6 +718,44 @@ namespace Resgrid.Services
 					return "Workforce Payroll Export Profile Changed";
 				case AuditLogTypes.WorkforcePayrollExportDownloaded:
 					return "Workforce Payroll Export Downloaded";
+				case AuditLogTypes.WorkforceSeniorityChanged:
+					return "Workforce Seniority Changed";
+				case AuditLogTypes.WorkforceBidRoundChanged:
+					return "Workforce Bid Round Changed";
+				case AuditLogTypes.WorkforceBidRoundOpened:
+					return "Workforce Bid Round Opened";
+				case AuditLogTypes.WorkforceBidRoundClosed:
+					return "Workforce Bid Round Closed";
+				case AuditLogTypes.WorkforceBidPickOverridden:
+					return "Workforce Bid Pick Overridden";
+				case AuditLogTypes.ActivityPointsProgramChanged:
+					return "Activity Points Program Changed";
+				case AuditLogTypes.ActivityPointsManualCredit:
+					return "Activity Points Manual Credit";
+				case AuditLogTypes.ActivityPointsCorrectionDecided:
+					return "Activity Points Correction Decided";
+				case AuditLogTypes.ShiftPackSettingsChanged:
+					return "Shift Pack Settings Changed";
+				case AuditLogTypes.LaborBudgetChanged:
+					return "Labor Budget Changed";
+				case AuditLogTypes.LaborReportExported:
+					return "Labor Report Exported";
+				case AuditLogTypes.LaborFundingSourceChanged:
+					return "Labor Funding Source Changed";
+				case AuditLogTypes.LaborFundingTagsChanged:
+					return "Labor Funding Tags Changed";
+				case AuditLogTypes.LaborSavedReportChanged:
+					return "Labor Saved Report Changed";
+				case AuditLogTypes.CallbackListChanged:
+					return "Callback List Changed";
+				case AuditLogTypes.CallbackListReset:
+					return "Callback List Reset";
+				case AuditLogTypes.CallbackChargeCorrected:
+					return "Callback Charge Corrected";
+				case AuditLogTypes.ForcedHireAssigned:
+					return "Forced Hire Assigned";
+				case AuditLogTypes.CallbackOrderOverridden:
+					return "Callback Order Overridden";
 				case AuditLogTypes.ShiftTradeLedgerAdjusted:
 					return "Shift Trade Ledger Adjusted";
 				case AuditLogTypes.ShiftTradeRulesChanged:

@@ -1,0 +1,1305 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Verksamhetspaket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Hub" xml:space="preserve">
+    <value>Paket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Ecc" xml:space="preserve">
+    <value>Larmcentral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.EmsDemand" xml:space="preserve">
+    <value>Ambulansbehov</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Eoc" xml:space="preserve">
+    <value>Ledningscentral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Deployments" xml:space="preserve">
+    <value>Insatsvarningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Spara</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Avbryt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Visa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Ta bort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Sparat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDay" xml:space="preserve">
+    <value>Öppna dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Okänd medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToEcc" xml:space="preserve">
+    <value>Tillbaka till larmcentralen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nej</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.Intro" xml:space="preserve">
+    <value>Paketen lägger färdiga verktyg för vanliga typer av organisationer ovanpå era pass. Öppna de som er organisation använder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.None" xml:space="preserve">
+    <value>Inga paket är påslagna för er organisation, eller så saknar du behörighet att öppna dem.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.Open" xml:space="preserve">
+    <value>Öppna</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.ElsewhereIntro" xml:space="preserve">
+    <value>Vissa paket finns vid den funktion de ändrar:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.LaborRulesLink" xml:space="preserve">
+    <value>Arbetstidsregler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.LaborRulesNote" xml:space="preserve">
+    <value>Arbetsrättspaketen för Kanada och Ontarios ESA finns under Arbetstidsregler.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.TimePayLink" xml:space="preserve">
+    <value>Tid &amp; lön</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.TimePayNote" xml:space="preserve">
+    <value>Lönemallar finns under inställningarna för Tid &amp; lön.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.activity-points.Title" xml:space="preserve">
+    <value>Aktivitetspoäng</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.activity-points.Description" xml:space="preserve">
+    <value>Poäng för larm, övningar, möten och beredskap, mot en årlig tjänstemerit för frivilliga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.response-objectives.Title" xml:space="preserve">
+    <value>Insatsmål</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.response-objectives.Description" xml:space="preserve">
+    <value>Mål för utryckning och körtid per larmtyp och område, och hur ofta de nåddes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Title" xml:space="preserve">
+    <value>Larmcentral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Description" xml:space="preserve">
+    <value>Konsolplatser, kontroll av handledare och elev i par, och en bemanningskalkylator med nettotillgängliga timmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Note" xml:space="preserve">
+    <value>Kalkylatorns metod: APCO Project RETAINS.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ems-demand.Title" xml:space="preserve">
+    <value>Ambulansbehov</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ems-demand.Description" xml:space="preserve">
+    <value>Larm per veckotimme, bundna enhetstimmar och enhetstimmesutnyttjande mot planerade enheter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Title" xml:space="preserve">
+    <value>Krisledningscentral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Description" xml:space="preserve">
+    <value>Aktiveringsnivåer, de befattningar varje nivå kräver, djup per befattning och operativa perioder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Note" xml:space="preserve">
+    <value>Startstruktur: NIMS EOC-stil.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Title" xml:space="preserve">
+    <value>Varningar om insatslängd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Description" xml:space="preserve">
+    <value>Dagräkning för medlemmar på insats och varningar på de dagar ni väljer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Note" xml:space="preserve">
+    <value>Föreslagna dagar: uppdragslängd enligt NWCG PMS 902.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Inte juridisk rådgivning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeBody" xml:space="preserve">
+    <value>De här siffrorna kommer från publicerade metoder och standarder och är bara utgångspunkter. Kontrollera var och en mot lagen i er jurisdiktion, era avtal och era egna register innan ni förlitar er på den.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Retains" xml:space="preserve">
+    <value>Källa: metoden med nettotillgängliga arbetstimmar i APCO Project RETAINS Staffing Workbook (2005), tabell II-1 och II-3. Varje siffra är er organisations egen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Nims" xml:space="preserve">
+    <value>Källa: NIMS EOC-strukturer (FEMA National Incident Management System, 3:e upplagan, 2017). Namn, nummer och befattningar för aktiveringsnivåer varierar mellan jurisdiktioner.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Nwcg" xml:space="preserve">
+    <value>Källa: NWCG Standards for Interagency Incident Business Management (PMS 902, maj 2025), kapitel 10: 14-dagarsuppdrag, förlängningar och obligatoriska vilodagar. Kontrollera mot gällande utgåva, er regionala vägledning och era avtal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>Det gick inte att utföra.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Det här paketet är inte påslaget för er organisation.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Endast organisationens administratörer kan ändra det här paketet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Vissa inställningar behöver rättas:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Någon annan sparade inställningarna medan du redigerade. Öppna sidan igen och gör om dina ändringar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ShiftNotFound" xml:space="preserve">
+    <value>Passet hittades inte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ScheduledHoursPerYear" xml:space="preserve">
+    <value>Schemalagda timmar per år måste vara mer än 0 och högst 8 784.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.WeeksPerYear" xml:space="preserve">
+    <value>Veckor per år måste vara mer än 0 och högst 53.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TurnoverPercent" xml:space="preserve">
+    <value>Personalomsättningen måste vara mellan 0 och 100 procent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Deductions" xml:space="preserve">
+    <value>Varje avdrag behöver timmar mellan 0 och 8 784 och ett namn på högst 100 tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.DeductionsExceedSchedule" xml:space="preserve">
+    <value>Avdragen blir lika med eller mer än de schemalagda timmarna, så inga tillgängliga timmar återstår.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Positions" xml:space="preserve">
+    <value>Varje befattning behöver 0 till 24 timmar per dag, 0 till 7 dagar per vecka, 1 till 100 personer och ett namn på högst 100 tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TooMany" xml:space="preserve">
+    <value>Det finns för många rader eller val.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.RoleIds" xml:space="preserve">
+    <value>En vald roll tillhör inte er organisation.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.SameRole" xml:space="preserve">
+    <value>En roll kan inte vara både elevroll och handledarroll.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PairingRoles" xml:space="preserve">
+    <value>Parkontrollen behöver minst en elevroll och en handledarroll.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ShiftIds" xml:space="preserve">
+    <value>Ett valt pass tillhör inte er organisation.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ShiftId" xml:space="preserve">
+    <value>Välj ett pass.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PresetKeys" xml:space="preserve">
+    <value>Välj minst en konsolplats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Settings" xml:space="preserve">
+    <value>Inställningarna saknas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.SettingsType" xml:space="preserve">
+    <value>Inställningarna passar inte det här paketet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TooLarge" xml:space="preserve">
+    <value>Inställningarna är för stora för att sparas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Calculator" xml:space="preserve">
+    <value>Kalkylatorns värden saknas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Weeks" xml:space="preserve">
+    <value>Veckor av historik måste vara mellan 1 och 52.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PlannedUnits" xml:space="preserve">
+    <value>Planerade enheter måste vara 0 till 500 varje timme, eller tomma alla timmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.UhuHighWater" xml:space="preserve">
+    <value>Högvattenmärket måste vara mer än 0 och högst 100 procent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TypeName" xml:space="preserve">
+    <value>Ett namn på larmtyp eller enhetstyp är för långt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Levels" xml:space="preserve">
+    <value>Lägg till mellan 1 och 10 aktiveringsnivåer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelNumbers" xml:space="preserve">
+    <value>Varje aktiveringsnivå behöver ett eget nummer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelName" xml:space="preserve">
+    <value>Varje aktiveringsnivå behöver ett namn på högst 100 tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelPositions" xml:space="preserve">
+    <value>En aktiveringsnivå kan ha högst 60 befattningar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Position" xml:space="preserve">
+    <value>Varje befattning behöver ett namn, 1 till 50 platser och ett djupmål på 1 till 10.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplates" xml:space="preserve">
+    <value>Det kan finnas högst 10 periodmallar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplate" xml:space="preserve">
+    <value>Varje periodmall behöver ett namn, 1 till 48 timmar och en starttid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplateKeys" xml:space="preserve">
+    <value>Två periodmallar har samma längd och starttid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Level" xml:space="preserve">
+    <value>Välj en aktiveringsnivå.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Periods" xml:space="preserve">
+    <value>Planera mellan 1 och 60 perioder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.AlertDays" xml:space="preserve">
+    <value>Varningsdagar måste vara heltal från 1 till 365, högst 10 stycken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.AlertDaysDuplicate" xml:space="preserve">
+    <value>En varningsdag finns med två gånger.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PresetKey" xml:space="preserve">
+    <value>Välj NWCG-dagarna eller egna dagar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.None" xml:space="preserve">
+    <value>Inget fel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.Disabled" xml:space="preserve">
+    <value>rotationer är avstängda</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotAllowed" xml:space="preserve">
+    <value>du behöver behörigheten Hantera rotationer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotFound" xml:space="preserve">
+    <value>hittades inte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidName" xml:space="preserve">
+    <value>namnet är ogiltigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidGrid" xml:space="preserve">
+    <value>mönstret är ogiltigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.PatternInUse" xml:space="preserve">
+    <value>mönstret används</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidCrew" xml:space="preserve">
+    <value>skiftlaget är ogiltigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidCode" xml:space="preserve">
+    <value>koden är ogiltig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidAnchor" xml:space="preserve">
+    <value>startdatumet är ogiltigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidHorizon" xml:space="preserve">
+    <value>horisonten är ogiltig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidException" xml:space="preserve">
+    <value>undantaget är ogiltigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidRule" xml:space="preserve">
+    <value>en platsregel är ogiltig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidGroups" xml:space="preserve">
+    <value>en station eller grupp är ogiltig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotARotationShift" xml:space="preserve">
+    <value>passet är inte ett rotationspass</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.AlreadyCancelled" xml:space="preserve">
+    <value>redan avbokad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotBlocked" xml:space="preserve">
+    <value>medlemmen är inte utestängd från platsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidTimeOffType" xml:space="preserve">
+    <value>frånvarotypen är ogiltig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Title" xml:space="preserve">
+    <value>Larmcentral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Intro" xml:space="preserve">
+    <value>Konsolplatser, elevpar och bemanningskalkylator för en larmcentral.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsTitle" xml:space="preserve">
+    <value>Konsolplatser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsIntro" xml:space="preserve">
+    <value>Lägg till de vanliga konsolplatserna i ett pass som platser. En befattning som passet redan har (samma namn) läggs inte till igen; byt namn eller ta bort dem under Rotationer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Added" xml:space="preserve">
+    <value>Tillagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Exists" xml:space="preserve">
+    <value>Finns redan i passet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Unknown" xml:space="preserve">
+    <value>Ingen känd mall</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Failed" xml:space="preserve">
+    <value>Inte tillagd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.NoShifts" xml:space="preserve">
+    <value>Er organisation har inga pass ännu. Skapa ett pass först.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Shift" xml:space="preserve">
+    <value>Pass</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Presets" xml:space="preserve">
+    <value>Befattningar att lägga till</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Optional" xml:space="preserve">
+    <value>valfri</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PresetsHint" xml:space="preserve">
+    <value>Namnen är en utgångspunkt; byt till egna namn efter att de lagts till.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.AddPositions" xml:space="preserve">
+    <value>Lägg till befattningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.OpenRotations" xml:space="preserve">
+    <value>Öppna rotationer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.HoldoverNote" xml:space="preserve">
+    <value>Kvarstående: när en plats blir tom vid passbyte, använd en återkallningslista (Rekryteringsassistent) för att hitta vem som kan stanna eller komma in. Regler för obligatoriskt kvarstående är er organisations egna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsAdded" xml:space="preserve">
+    <value>{0} befattningar har lagts till.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsFailed" xml:space="preserve">
+    <value>Vissa befattningar kunde inte läggas till. Se listan nedan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.RosterUnavailable" xml:space="preserve">
+    <value>Schemat kunde inte läsas just nu. Försök igen om en stund.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.call-taker" xml:space="preserve">
+    <value>Larmoperatör</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.fire-ems-dispatch" xml:space="preserve">
+    <value>Utalarmerare räddningstjänst/ambulans</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.law-dispatch" xml:space="preserve">
+    <value>Utalarmerare polis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.tac-radio" xml:space="preserve">
+    <value>Taktisk / radio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.supervisor" xml:space="preserve">
+    <value>Vakthavande larmcentral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.cto" xml:space="preserve">
+    <value>Handledare larmcentral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Title" xml:space="preserve">
+    <value>Bemanningskalkylator (nettotillgängliga timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Intro" xml:space="preserve">
+    <value>Hur många heltidsmedlemmar som krävs för att täcka era befattningar när ledighet, utbildning och annan frånvaro dragits av.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Open" xml:space="preserve">
+    <value>Öppna kalkylatorn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.NetAvailableHours" xml:space="preserve">
+    <value>Nettotillgängliga timmar per medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.CoverageHours" xml:space="preserve">
+    <value>Täckningstimmar per år</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.BaseFte" xml:space="preserve">
+    <value>Heltidsmedlemmar (före omsättning)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.TotalFte" xml:space="preserve">
+    <value>Heltidsmedlemmar (med omsättning)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.RoundedUp" xml:space="preserve">
+    <value>{0} avrundat uppåt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ScheduledHours" xml:space="preserve">
+    <value>Schemalagda timmar per år</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ScheduledHoursHint" xml:space="preserve">
+    <value>En heltidsmedlems betalda timmar (2 080 vid 40-timmarsvecka).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Weeks" xml:space="preserve">
+    <value>Veckor per år</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.WeeksHint" xml:space="preserve">
+    <value>Används för täckningstimmar (52, eller 52,14 för ett helt år av dagar).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Turnover" xml:space="preserve">
+    <value>Påslag för omsättning (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.TurnoverHint" xml:space="preserve">
+    <value>Läggs till för vakanser och medlemmar under utbildning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Deductions" xml:space="preserve">
+    <value>Frånvaro per år (timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductionsHint" xml:space="preserve">
+    <value>Genomsnittliga timmar per heltidsmedlem, från era egna register över ledighet, utbildning och raster.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductionName" xml:space="preserve">
+    <value>Orsak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Hours" xml:space="preserve">
+    <value>Timmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AddDeduction" xml:space="preserve">
+    <value>Lägg till rad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Positions" xml:space="preserve">
+    <value>Befattningar att täcka</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.PositionsHint" xml:space="preserve">
+    <value>En plats som är öppen dygnet runt alla dagar kräver 8 736 timmar per år vid 52 veckor.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.PositionName" xml:space="preserve">
+    <value>Befattning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.HoursPerDay" xml:space="preserve">
+    <value>Timmar per dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DaysPerWeek" xml:space="preserve">
+    <value>Dagar per vecka</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Staff" xml:space="preserve">
+    <value>Personal samtidigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AddPosition" xml:space="preserve">
+    <value>Lägg till befattning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Calculate" xml:space="preserve">
+    <value>Beräkna</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Result" xml:space="preserve">
+    <value>Resultat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.NoResult" xml:space="preserve">
+    <value>Ange era siffror och beräkna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Unsaved" xml:space="preserve">
+    <value>De här siffrorna är inte sparade ännu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductedHours" xml:space="preserve">
+    <value>Frånvarotimmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AvailabilityFactor" xml:space="preserve">
+    <value>Tillgänglighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ToHire" xml:space="preserve">
+    <value>Medlemmar som behövs (avrundat uppåt)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Fte" xml:space="preserve">
+    <value>Heltidsmedlemmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Method" xml:space="preserve">
+    <value>Nettotillgängliga timmar = schemalagda timmar minus frånvaro. Heltidsmedlemmar = täckningstimmar ÷ nettotillgängliga timmar, sedan läggs påslaget för omsättning till.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Title" xml:space="preserve">
+    <value>Handledare och elev i par</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Intro" xml:space="preserve">
+    <value>Kontrollera att varje elev på en passdag har en handledare samma dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Enabled" xml:space="preserve">
+    <value>Kontrollera par</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NoRoles" xml:space="preserve">
+    <value>Er organisation har inga roller ännu. Lägg först till elev- och handledarroller under Personal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.TraineeRoles" xml:space="preserve">
+    <value>Elevroller</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.CtoRoles" xml:space="preserve">
+    <value>Handledarroller</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.SamePosition" xml:space="preserve">
+    <value>Handledaren måste vara på samma befattning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.SamePositionHint" xml:space="preserve">
+    <value>Använder platsfyllnaden för pass med befattningar; pass utan befattningar kontrolleras bara per dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Shifts" xml:space="preserve">
+    <value>Pass att kontrollera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.ShiftsHint" xml:space="preserve">
+    <value>Inget val betyder alla pass.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.OpenFindings" xml:space="preserve">
+    <value>Visa avvikelser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsTitle" xml:space="preserve">
+    <value>Avvikelser i paren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsIntro" xml:space="preserve">
+    <value>Elever utan handledare på sin passdag de kommande dagarna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Days" xml:space="preserve">
+    <value>Dagar framåt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.EditSettings" xml:space="preserve">
+    <value>Parinställningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NotConfigured" xml:space="preserve">
+    <value>Parkontrollen är avstängd. Slå på den och välj elev- och handledarroller i parinställningarna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Checked" xml:space="preserve">
+    <value>Kontrollerade {0} passdagar från {1} till {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.PositionsUnavailable" xml:space="preserve">
+    <value>Befattningar kunde inte läsas för vissa dagar, så de dagarna kontrollerades bara per dag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NoFindings" xml:space="preserve">
+    <value>Varje elev har en handledare på sina passdagar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsCount" xml:space="preserve">
+    <value>{0} passdagar för elever saknar handledare.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Pass</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Trainee" xml:space="preserve">
+    <value>Elev</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.CtosOnDay" xml:space="preserve">
+    <value>Handledare den dagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Title" xml:space="preserve">
+    <value>Ambulansbehov</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Intro" xml:space="preserve">
+    <value>Larm per veckotimme, de enhetstimmar de tog och utnyttjandet mot er plan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Settings" xml:space="preserve">
+    <value>Inställningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Summary" xml:space="preserve">
+    <value>{0} veckor, {1} till {2}: {3} larm, {4} enhetsinsatser.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CallTypes" xml:space="preserve">
+    <value>Larmtyper</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UnitTypes" xml:space="preserve">
+    <value>Enhetstyper</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TotalCommitted" xml:space="preserve">
+    <value>Bundna enhetstimmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TotalPlanned" xml:space="preserve">
+    <value>Planerade enhetstimmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.OverallUhu" xml:space="preserve">
+    <value>Enhetstimmesutnyttjande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HoursOver" xml:space="preserve">
+    <value>Timmar över högvattenmärket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Peak" xml:space="preserve">
+    <value>Mest belastade timme: {0}, i snitt {1} larm (högst {2} på en vecka).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoPlan" xml:space="preserve">
+    <value>Inga planerade enheter är angivna, så utnyttjandet visas inte. Lägg till planerade enheter i inställningarna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CurveTitle" xml:space="preserve">
+    <value>Behov per veckotimme</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UhuTitle" xml:space="preserve">
+    <value>Utnyttjande per veckotimme</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TableTitle" xml:space="preserve">
+    <value>Varje timme i veckan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SuggestedHint" xml:space="preserve">
+    <value>Enheter som skulle sänka timmens utnyttjande till högvattenmärket.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Method" xml:space="preserve">
+    <value>Larm räknas efter start i er organisations tid och medelvärdesbildas per vecka. En enhet är bunden från utlarmning tills den är tillgänglig igen (eller larmet stängs), högst 24 timmar. Utnyttjande = bundna ÷ planerade enhetstimmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.AverageCalls" xml:space="preserve">
+    <value>Genomsnittliga larm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CommittedUnitHours" xml:space="preserve">
+    <value>Bundna enhetstimmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlannedUnits" xml:space="preserve">
+    <value>Planerade enheter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UhuPercent" xml:space="preserve">
+    <value>Utnyttjande (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWater" xml:space="preserve">
+    <value>Högvattenmärke</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SettingsTitle" xml:space="preserve">
+    <value>Inställningar för ambulansbehov</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SettingsIntro" xml:space="preserve">
+    <value>Vilka larm och enheter som räknas, hur långt bakåt att titta och de enheter ni planerar för varje veckotimme.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Weeks" xml:space="preserve">
+    <value>Veckor av historik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.WeeksHint" xml:space="preserve">
+    <value>Hela veckor före i dag, från 1 till 52.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWaterPercent" xml:space="preserve">
+    <value>Högvattenmärke för utnyttjande (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWaterHint" xml:space="preserve">
+    <value>Timmar över detta markeras. Välj den siffra ert system och era besättningar enas om.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoCallTypes" xml:space="preserve">
+    <value>Er organisation har inga larmtyper; alla larm räknas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoUnitTypes" xml:space="preserve">
+    <value>Er organisation har inga enhetstyper; alla enheter räknas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TypesHint" xml:space="preserve">
+    <value>Inget markerat betyder alla.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillTitle" xml:space="preserve">
+    <value>Snabbfyllning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillIntro" xml:space="preserve">
+    <value>Lägger in en jämn plan med en daglig topp i rutnätet. Den sparas inte förrän du sparar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillUnits" xml:space="preserve">
+    <value>Enheter hela dygnet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakUnits" xml:space="preserve">
+    <value>Enheter vid toppen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakStart" xml:space="preserve">
+    <value>Toppen börjar (timme)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakEnd" xml:space="preserve">
+    <value>Toppen slutar (timme)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Fill" xml:space="preserve">
+    <value>Fyll rutnätet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlanTitle" xml:space="preserve">
+    <value>Planerade enheter per timme</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Filled" xml:space="preserve">
+    <value>Rutnätet har fyllts. Kontrollera det och spara sedan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlanIntro" xml:space="preserve">
+    <value>Bemannade enheter varje timme i en vanlig vecka, i er organisations tid. Lämna alla celler tomma för ingen plan; en tom cell i en plan räknas som 0.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Download" xml:space="preserve">
+    <value>Ladda ned CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.HourOfWeek" xml:space="preserve">
+    <value>Veckotimme</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Day" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Hour" xml:space="preserve">
+    <value>Timme</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.AverageCalls" xml:space="preserve">
+    <value>Genomsnittliga larm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.PeakCalls" xml:space="preserve">
+    <value>Flest på en vecka</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.CommittedUnitHours" xml:space="preserve">
+    <value>Bundna enhetstimmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.PlannedUnits" xml:space="preserve">
+    <value>Planerade enheter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Uhu" xml:space="preserve">
+    <value>Utnyttjande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.OverHighWater" xml:space="preserve">
+    <value>Över högvattenmärket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.SuggestedUnits" xml:space="preserve">
+    <value>Enheter för att nå märket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Title" xml:space="preserve">
+    <value>Krisledningscentral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Intro" xml:space="preserve">
+    <value>Planera en aktivering: de befattningar en nivå kräver, hur djupt era kvalificerade medlemmar räcker och de operativa perioderna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PresetNotSaved" xml:space="preserve">
+    <value>Det här är startstrukturen i NIMS-stil. Ändra och spara den i inställningarna för att göra den till er egen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Level" xml:space="preserve">
+    <value>Aktiveringsnivå</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Template" xml:space="preserve">
+    <value>Operativa perioder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.StartDay" xml:space="preserve">
+    <value>Första dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Periods" xml:space="preserve">
+    <value>Perioder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Plan" xml:space="preserve">
+    <value>Planera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.EditSettings" xml:space="preserve">
+    <value>Nivåer och perioder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ActiveMembers" xml:space="preserve">
+    <value>{0} aktiva medlemmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PlanTitle" xml:space="preserve">
+    <value>Nivå {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PositionsShort" xml:space="preserve">
+    <value>{0} av {1} befattningar når inte sitt djupmål.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AllDeep" xml:space="preserve">
+    <value>Varje befattning når sitt djupmål.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Position" xml:space="preserve">
+    <value>Befattning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Role" xml:space="preserve">
+    <value>Kvalificerande roll</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AnyMember" xml:space="preserve">
+    <value>Valfri aktiv medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Seats" xml:space="preserve">
+    <value>Platser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.DepthTarget" xml:space="preserve">
+    <value>Djupmål</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Wanted" xml:space="preserve">
+    <value>Kvalificerade som behövs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Qualified" xml:space="preserve">
+    <value>Kvalificerade</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Depth" xml:space="preserve">
+    <value>Djup</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Gap" xml:space="preserve">
+    <value>Saknas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.EveryPeriod" xml:space="preserve">
+    <value>Varje period under ett dygn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SeatsPerPeriod" xml:space="preserve">
+    <value>Platser per period</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodsTitle" xml:space="preserve">
+    <value>Operativa perioder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodStart" xml:space="preserve">
+    <value>Börjar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodEnd" xml:space="preserve">
+    <value>Slutar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Method" xml:space="preserve">
+    <value>Kvalificerade som behövs = platser × djupmål. Kvalificerade = aktiva medlemmar med rollen (borttagna, inaktiverade och dolda medlemmar räknas aldrig). Varje period under ett dygn = tillräckligt många kvalificerade för att fylla platserna i alla perioder under ett dygn utan att någon arbetar två gånger.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SettingsTitle" xml:space="preserve">
+    <value>Nivåer och perioder för krisledning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SettingsIntro" xml:space="preserve">
+    <value>Era aktiveringsnivåer, de befattningar varje nivå kräver och era mallar för operativa perioder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Levels" xml:space="preserve">
+    <value>Aktiveringsnivåer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelsHint" xml:space="preserve">
+    <value>Numrera nivåerna som er jurisdiktion gör (till exempel 3 bevakning, 2 delvis, 1 full).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelNumber" xml:space="preserve">
+    <value>Nivånummer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelName" xml:space="preserve">
+    <value>Nivåns namn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.RemoveLevel" xml:space="preserve">
+    <value>Ta bort nivå</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddPosition" xml:space="preserve">
+    <value>Lägg till befattning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddLevel" xml:space="preserve">
+    <value>Lägg till nivå</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Templates" xml:space="preserve">
+    <value>Mallar för operativa perioder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplatesHint" xml:space="preserve">
+    <value>Längden på en period och när den första börjar varje dag, i er organisations tid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateName" xml:space="preserve">
+    <value>Namn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateHours" xml:space="preserve">
+    <value>Timmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateStart" xml:space="preserve">
+    <value>Första start</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddTemplate" xml:space="preserve">
+    <value>Lägg till mall</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ResetHint" xml:space="preserve">
+    <value>Återställer startstrukturen i NIMS-stil. Era nivåer och mallar ersätts.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Reset" xml:space="preserve">
+    <value>Återställ till NIMS-strukturen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ResetDone" xml:space="preserve">
+    <value>Strukturen i NIMS-stil har återställts.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Title" xml:space="preserve">
+    <value>Varningar om insatslängd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Intro" xml:space="preserve">
+    <value>Hur många dagar varje medlem har varit på insats, och varningar på de dagar ni väljer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotSaved" xml:space="preserve">
+    <value>Inget skickas förrän ni sparar inställningarna. NWCG-dagarna är ifyllda som förslag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.SettingsTitle" xml:space="preserve">
+    <value>Varningsinställningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Days" xml:space="preserve">
+    <value>Varna på dessa dagar av ett uppdrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.PresetNwcg" xml:space="preserve">
+    <value>NWCG uppdragslängd: dag 14, 21 och 28</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.PresetCustom" xml:space="preserve">
+    <value>Egna dagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.CustomDays" xml:space="preserve">
+    <value>Egna varningsdagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.DaysHint" xml:space="preserve">
+    <value>För egna dagar: hela dagar åtskilda med kommatecken (dag 1 är första dagen). Upp till 10.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotifyMember" xml:space="preserve">
+    <value>Meddela medlemmen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotifyManagers" xml:space="preserve">
+    <value>Meddela administratörer och de som har Hantera insatser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.SendRule" xml:space="preserve">
+    <value>Varningar skickas en gång per dag efter 08:00 i insatsens tid. Nås flera varningsdagar samtidigt skickas bara den senaste.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.MembersTitle" xml:space="preserve">
+    <value>Medlemmar på insats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Today" xml:space="preserve">
+    <value>I dag är det {0}. Öppna insatser: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NoMembers" xml:space="preserve">
+    <value>Inga aktiva medlemmar är på en aktiv insats eller en insats under avveckling.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Deployment" xml:space="preserve">
+    <value>Insats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Member" xml:space="preserve">
+    <value>Medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Started" xml:space="preserve">
+    <value>Började</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Day" xml:space="preserve">
+    <value>Dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.MaxDays" xml:space="preserve">
+    <value>Insatsens högsta antal dagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NextAlert" xml:space="preserve">
+    <value>Nästa varningsdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Reached" xml:space="preserve">
+    <value>Uppnådda varningsdagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Method" xml:space="preserve">
+    <value>Dag 1 är det senare av insatsens start och dagen medlemmen lades till, räknat i insatsens tidszon (eller er organisations). Resdagar dras inte av.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.Title" xml:space="preserve">
+    <value>Insatsdag {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.MemberMessage" xml:space="preserve">
+    <value>{0}: i dag är dag {1} av ditt uppdrag (varningsdag {2}). Stäm av avlösning och vilodagar med din chef.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.ManagerMessage" xml:space="preserve">
+    <value>{0}: {1} är på dag {2} av sitt uppdrag (varningsdag {3}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.AMember" xml:space="preserve">
+    <value>En medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

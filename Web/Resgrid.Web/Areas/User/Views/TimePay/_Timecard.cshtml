@@ -3,7 +3,8 @@
 @using Resgrid.Web.Areas.User.Models.TimePay
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
 @*
-    A timecard (Workforce Pro SM7, shifts plan §4.13): totals and pay, compliance findings with their overrides, the pay lines the engine
+    A timecard (Workforce Pro SM7, shifts plan §4.13): totals, rates and the estimated labor cost (hours × rate, never pay: the payroll
+    system calculates pay), compliance findings with their overrides, the pay lines the engine
     wrote, the time lines (roster, time off, punches, manual lines) with the add / change form, comp-time election, balances and the history.
     The sign-off buttons follow the card's state and the member's rights; the service enforces every one of them again.
 *@
@@ -75,14 +76,13 @@
                 @if (money != null)
                 {
                     <dl class="dl-horizontal" id="timecard-money">
-                        <dt>@L["GrossPay"]</dt><dd><strong>@TimePayForm.Money(money.GrossPay, currency)</strong></dd>
-                        <dt>@L["EmployerCost"]</dt><dd>@TimePayForm.Money(money.EmployerCost, currency)</dd>
-                        <dt>@L["LoadedCost"]</dt><dd>@TimePayForm.Money(money.LoadedCost, currency)</dd>
+                        <dt>@L["EstimatedLaborCost"]</dt><dd id="timecard-estimated-labor-cost"><strong>@TimePayForm.Money(money.EstimatedLaborCost, currency)</strong></dd>
                         @if (money.BaseRate.HasValue)
                         {
                             <dt>@L["BaseRate"]</dt><dd>@TimePayForm.Money(money.BaseRate, currency) <small class="text-muted">(@L["RateSource_" + (money.RateSource ?? "none")])</small></dd>
                         }
                     </dl>
+                    <p class="text-muted small" id="timecard-estimate-note">@L["EstimatedLaborCostNote"]</p>
                     @if (money.NeedsReview)
                     {
                         <div class="alert alert-warning small" role="status" id="timecard-money-review"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> @L["MoneyNeedsReview"]
@@ -212,7 +212,7 @@
             <table class="table table-striped table-condensed">
                 <caption class="sr-only">@L["PayLines"]</caption>
                 <thead><tr><th>@L["Date"]</th><th>@L["PayCode"]</th><th class="text-right">@L["Hours"]</th><th class="text-right">@L["Units"]</th>
-                    @if (money != null) { <th class="text-right">@L["Rate"]</th><th class="text-right">@L["Amount"]</th> }</tr></thead>
+                    @if (money != null) { <th class="text-right">@L["Rate"]</th><th class="text-right" title="@L["EstimatedLaborCostNote"]">@L["EstimatedCost"]</th> }</tr></thead>
                 <tbody>
                     @foreach (var line in detail.Lines.OrderBy(l => l.Date))
                     {
@@ -221,7 +221,7 @@
                             <td>@line.PayCodeName <small class="text-muted">@line.PayCodeCode</small></td>
                             <td class="text-right">@TimePayForm.Hours(line.Hours)</td>
                             <td class="text-right">@(line.Units.HasValue ? TimePayForm.Hours(line.Units.Value) : "")</td>
-                            @if (money != null) { <td class="text-right">@TimePayForm.Money(line.Rate, null)</td><td class="text-right">@TimePayForm.Money(line.Amount, null)</td> }
+                            @if (money != null) { <td class="text-right">@TimePayForm.Money(line.Rate, null)</td><td class="text-right">@TimePayForm.Money(line.EstimatedCost, null)</td> }
                         </tr>
                     }
                 </tbody>

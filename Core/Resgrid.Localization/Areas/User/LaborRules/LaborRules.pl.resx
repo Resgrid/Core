@@ -794,4 +794,12 @@
     <value>To nie jest porada prawna.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Pack.CA-ON-ESA.Name" xml:space="preserve">
+    <value>Ustawa o standardach zatrudnienia Ontario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-ON-ESA.Description" xml:space="preserve">
+    <value>Ustawa o standardach zatrudnienia Ontario z 2000 r.: 11 godzin odpoczynku każdego dnia, 24 godziny wolne w każdym tygodniu i najwyżej 48 godzin pracy tygodniowo, chyba że członek zgodził się na piśmie (ostrzeżenia), z uwagami po 8-godzinnym dniu i gdy po 5 godzinach należy się 30-minutowa przerwa na posiłek. Strażacy objęci Fire Protection and Prevention Act są wyłączeni z tych zasad; potwierdź, które dotyczą Twoich członków.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -3972,4 +3972,116 @@
     <value>Creare e disattivare i feed del calendario del dipartimento, i link ai turni in tempo reale e gli schermi di caserma (nomi, gruppi e posizioni scoperte; mai recapiti). Con il blocco di gruppo, solo sui gruppi del membro. Ogni membro può sempre iscriversi ai propri turni.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PermShiftBidsSectionHeader" xml:space="preserve">
+    <value>Workforce Pro: scelta dei turni e anzianità</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermShiftBidsSectionNote" xml:space="preserve">
+    <value>Tornate di scelta dei turni e lista di anzianità. I membri scelgono quando è il loro turno, senza questo permesso.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageShiftBidsLabel" xml:space="preserve">
+    <value>Gestire la scelta dei turni e l'anzianità</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageShiftBidsNote" xml:space="preserve">
+    <value>Configurare, aprire, sospendere, chiudere e annullare le tornate di scelta, saltare un partecipante, prolungare un turno di scelta, annullare una scelta e registrare una scelta per conto di un membro, e modificare la lista di anzianità, i gradi e le regole di anzianità. Ogni modifica è registrata. Il membro che agisce deve avere anche un posto Workforce Pro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceSeniorityChanged" xml:space="preserve">
+    <value>Anzianità modificata</value>
+  </data>
+  <data name="AuditLogTypeWorkforceBidRoundChanged" xml:space="preserve">
+    <value>Tornata di scelta dei turni modificata</value>
+  </data>
+  <data name="AuditLogTypeWorkforceBidRoundOpened" xml:space="preserve">
+    <value>Tornata di scelta dei turni aperta</value>
+  </data>
+  <data name="AuditLogTypeWorkforceBidRoundClosed" xml:space="preserve">
+    <value>Tornata di scelta dei turni chiusa</value>
+  </data>
+  <data name="AuditLogTypeWorkforceBidPickOverridden" xml:space="preserve">
+    <value>Scelta del turno forzata</value>
+  </data>
+  <data name="PermActivityPointsSectionHeader" xml:space="preserve">
+    <value>Turni: punti attività</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageActivityPointsLabel" xml:space="preserve">
+    <value>Gestire i punti attività</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageActivityPointsNote" xml:space="preserve">
+    <value>Configurare il programma dei punti attività, accreditare punti manualmente, decidere le richieste di correzione dei membri e vedere i punti di tutti e il rapporto annuale dei crediti di servizio. I membri vedono sempre i propri punti quando il programma lo consente.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermLaborAnalyticsSectionHeader" xml:space="preserve">
+    <value>Workforce Pro: analisi del lavoro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsViewLaborAnalyticsLabel" xml:space="preserve">
+    <value>Visualizzare le analisi del lavoro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsViewLaborAnalyticsNote" xml:space="preserve">
+    <value>Vedere la spesa per straordinari, la previsione degli straordinari e i budget, la passività per ferie, le previsioni di assenze e posti vacanti e il bilanciamento per grado, con importi; inserire budget e fonti di finanziamento, assegnarvi ore, salvare rapporti condivisi ed esportare. I gestori delle paghe, gli esportatori delle paghe e gli approvatori dei fogli ore (entro il blocco di gruppo) vedono queste viste per i membri di cui già vedono la paga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeActivityPointsProgramChanged" xml:space="preserve">
+    <value>Programma punti attività modificato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeActivityPointsManualCredit" xml:space="preserve">
+    <value>Accredito manuale punti attività</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeActivityPointsCorrectionDecided" xml:space="preserve">
+    <value>Correzione punti attività decisa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftPackSettingsChanged" xml:space="preserve">
+    <value>Impostazioni del pacchetto turni modificate</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborBudgetChanged" xml:space="preserve">
+    <value>Budget del lavoro modificato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborReportExported" xml:space="preserve">
+    <value>Rapporto del lavoro esportato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborFundingSourceChanged" xml:space="preserve">
+    <value>Fonte di finanziamento modificata</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborFundingTagsChanged" xml:space="preserve">
+    <value>Assegnazioni di finanziamento modificate</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborSavedReportChanged" xml:space="preserve">
+    <value>Rapporto sul lavoro salvato modificato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeCallbackListChanged" xml:space="preserve">
+    <value>Lista di richiamo modificata</value>
+  </data>
+  <data name="AuditLogTypeCallbackListReset" xml:space="preserve">
+    <value>Lista di richiamo azzerata</value>
+  </data>
+  <data name="AuditLogTypeCallbackChargeCorrected" xml:space="preserve">
+    <value>Addebito di richiamo corretto</value>
+  </data>
+  <data name="AuditLogTypeForcedHireAssigned" xml:space="preserve">
+    <value>Assegnazione obbligatoria effettuata</value>
+  </data>
+  <data name="AuditLogTypeCallbackOrderOverridden" xml:space="preserve">
+    <value>Ordine di richiamo scavalcato</value>
+  </data>
+  <data name="PermRecordsManageCallbackListsLabel" xml:space="preserve">
+    <value>Gestire le liste di richiamo</value>
+  </data>
+  <data name="PermRecordsManageCallbackListsNote" xml:space="preserve">
+    <value>Creare e modificare le liste di graduatoria, impostare livelli ed esenzioni, spostare membri, azzerare le liste, correggere gli addebiti (mai i propri) e disporre assegnazioni obbligatorie (Workforce Pro; il membro deve avere anche un posto Workforce Pro). I membri vedono la propria posizione anche senza questo permesso.</value>
+  </data>
 </root>

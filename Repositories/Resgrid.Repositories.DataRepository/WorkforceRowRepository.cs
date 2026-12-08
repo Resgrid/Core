@@ -44,7 +44,11 @@ namespace Resgrid.Repositories.DataRepository
 			// M0443 time and pay: the member a pay row, card, entry, punch or ledger line belongs to, and who submitted, approved and locked a card.
 			"UserId", "SubmittedByUserId", "ApprovedByUserId", "LockedByUserId",
 			// M0457 crew anchors: the SM3 crew label on a shift-log anchor and a task recurrence ("A" matches "a", as the rotations compare it).
-			"Crew"
+			"Crew",
+			// SM8 bids and seniority: who recorded a pick, opened and closed a round (the bidder and seniority member are UserId, above).
+			"ActorUserId", "OpenedBy", "ClosedBy",
+			// M0461 activity points: who decided a correction.
+			"DecidedByUserId"
 		};
 
 		private static readonly int[] OpenStates =

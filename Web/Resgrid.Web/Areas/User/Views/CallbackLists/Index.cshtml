@@ -1,0 +1,94 @@
+﻿@using Resgrid.Web.Areas.User.Models.CallbackLists
+@model CallbackListsIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> text
+@*
+    Shifts → Callbacks → Ranking lists (Workforce Pro SM6 hiring assistant): every list with its style, fill kinds, callback type, members
+    and last charge; the archived lists on their own view. Needs Manage Callback Lists (department admins always).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ListsTitle"];
+    ViewData["CallbacksTitle"] = text["ListsTitle"].Value;
+    ViewData["CallbacksSubtitle"] = text["ListsSubtitle"].Value;
+    ViewData["CallbacksSection"] = "Lists";
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftCallbacks/_Shell.cshtml")
+@await Html.PartialAsync("_Banners")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="callback-lists">
+        <div class="ibox-title">
+            <h5>@(Model.Archived ? text["ArchivedListsHeader"] : text["ListsTitle"])</h5>
+            <div class="ibox-tools">
+                @if (Model.CanManage && !Model.Archived)
+                {
+                    <a class="btn btn-primary btn-xs" asp-controller="CallbackLists" asp-action="New" asp-route-area="User" id="callback-lists-new"><i class="fa fa-plus" aria-hidden="true"></i> @text["NewList"]</a>
+                }
+                <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="Metrics" asp-route-area="User" id="callback-lists-metrics"><i class="fa fa-bar-chart" aria-hidden="true"></i> @text["MetricsLink"]</a>
+                <form method="post" asp-controller="CallbackLists" asp-action="VerifyChain" asp-route-area="User" class="callback-inline-form" id="callback-lists-verify">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-shield" aria-hidden="true"></i> @text["VerifyChain"]</button>
+                </form>
+                @if (Model.Archived)
+                {
+                    <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="Index" asp-route-area="User" id="callback-lists-active">@text["ShowActive"]</a>
+                }
+                else
+                {
+                    <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="Index" asp-route-area="User" asp-route-archived="true" id="callback-lists-archived">@text["ShowArchived"]</a>
+                }
+            </div>
+        </div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["ListsHelp"]</p>
+            @if (Model.Lists.Count == 0)
+            {
+                <p class="text-muted" id="callback-lists-none">@(Model.Archived ? text["NoArchivedLists"] : text["NoLists"])</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table" id="callback-lists-table">
+                        <thead>
+                            <tr>
+                                <th>@text["Col.Name"]</th>
+                                <th class="callback-num">@text["Col.Priority"]</th>
+                                <th>@text["Col.Style"]</th>
+                                <th>@text["Col.FillKinds"]</th>
+                                <th>@text["Col.Mode"]</th>
+                                <th>@text["Col.Shift"]</th>
+                                <th class="callback-num">@text["Col.Members"]</th>
+                                <th>@text["Col.LastCharged"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Lists)
+                            {
+                                <tr>
+                                    <td>@row.Name</td>
+                                    <td class="callback-num">@row.Priority</td>
+                                    <td>@row.StyleName</td>
+                                    <td>@row.FillKinds</td>
+                                    <td>@row.ModeName</td>
+                                    <td>@row.ShiftName</td>
+                                    <td class="callback-num">
+                                        @row.Members
+                                        @if (row.Exempt > 0)
+                                        {
+                                            <div class="rgw-sub">@text["ExemptCount", row.Exempt]</div>
+                                        }
+                                    </td>
+                                    <td>@row.LastCharged</td>
+                                    <td class="rgw-row-actions">
+                                        <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="Details" asp-route-area="User" asp-route-id="@row.Id">@text["Open"]</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

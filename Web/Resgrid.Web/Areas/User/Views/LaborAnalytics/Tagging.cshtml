@@ -1,0 +1,101 @@
+@model Resgrid.Web.Areas.User.Models.LaborAnalytics.LaborTaggingView
+@using System.Globalization
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
+@*
+    Funding tags (Workforce Pro SM9): the overtime time entries of a range (hours only) with their current funding source; pick entries and tag
+    them to a source (one source per entry: tagging to another source moves the entry) or remove their tags.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["Tagging"];
+    var tagPage = Model.Page;
+    var canTag = Model.Access.CanManage;
+    var active = tagPage.Sources.Where(s => !s.IsArchived).ToList();
+}
+@await Html.PartialAsync("_Shell")
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-content">
+            <form method="get" action="@Url.Action("Tagging", "LaborAnalytics", new { area = "User" })" class="form-inline m-b-sm" id="labor-tagging-filter">
+                <label for="tag-from">@L["From"]</label><input type="date" class="form-control input-sm" id="tag-from" name="from" value="@TimePayForm.DateInput(tagPage.From)" />
+                <label for="tag-to">@L["To"]</label><input type="date" class="form-control input-sm" id="tag-to" name="to" value="@TimePayForm.DateInput(tagPage.To)" />
+                <label for="tag-source">@L["FundingSource"]</label>
+                <select class="form-control input-sm" id="tag-source" name="source">
+                    <option value="">@L["AnySource"]</option>
+                    @foreach (var source in tagPage.Sources)
+                    {
+                        <option value="@source.Id" selected="@(source.Id == tagPage.FundingSourceId)">@source.Name</option>
+                    }
+                </select>
+                <label class="checkbox-inline"><input type="checkbox" name="untagged" value="true" checked="@tagPage.UntaggedOnly" /> @L["UntaggedOnly"]</label>
+                <button type="submit" class="btn btn-default btn-sm">@L["Show"]</button>
+            </form>
+            @if (tagPage.Truncated)
+            {
+                <div class="alert alert-warning" role="status" id="labor-tagging-truncated">@string.Format(CultureInfo.CurrentCulture, L["TaggingTruncated"].Value, Resgrid.Model.LaborAnalytics.LaborTaggingPage.MaxEntries)</div>
+            }
+            @if (tagPage.Entries.Count == 0)
+            {
+                <p class="text-muted" id="labor-empty">@L["NoTaggableEntries"]</p>
+            }
+            else
+            {
+                <form method="post" action="@Url.Action("Tag", "LaborAnalytics", new { area = "User" })" id="labor-tag-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="from" value="@TimePayForm.DateInput(tagPage.From)" />
+                    <input type="hidden" name="to" value="@TimePayForm.DateInput(tagPage.To)" />
+                    <input type="hidden" name="source" value="@tagPage.FundingSourceId" />
+                    <input type="hidden" name="untagged" value="@(tagPage.UntaggedOnly ? "true" : "false")" />
+                    @if (canTag)
+                    {
+                        <div class="form-inline m-b-sm">
+                            <label for="tag-target">@L["TagSelectedTo"]</label>
+                            <select class="form-control input-sm" id="tag-target" name="fundingSourceId">
+                                @foreach (var source in active)
+                                {
+                                    <option value="@source.Id">@source.Name</option>
+                                }
+                                <option value="">@L["RemoveTag"]</option>
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">@L["Apply"]</button>
+                            <span class="text-muted small">@string.Format(CultureInfo.CurrentCulture, L["TagLimit"].Value, Resgrid.Model.LaborAnalytics.LaborTagInput.MaxEntries)</span>
+                        </div>
+                    }
+                    <table class="table table-striped table-condensed" id="labor-tagging">
+                        <thead>
+                            <tr>
+                                @if (canTag) { <th><input type="checkbox" id="labor-tag-all" aria-label="@L["SelectAll"]" /></th> }
+                                <th>@L["WorkDate"]</th><th>@L["Member"]</th><th class="text-right">@L["OvertimeHours"]</th><th class="text-right">@L["TotalHours"]</th><th>@L["FundingSource"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var entry in tagPage.Entries)
+                            {
+                                <tr>
+                                    @if (canTag) { <td><input type="checkbox" class="labor-tag-entry" name="entryIds" value="@entry.EntryId" aria-label="@entry.Name" /></td> }
+                                    <td>@entry.WorkDate.ToString("d", CultureInfo.CurrentCulture)</td>
+                                    <td>@entry.Name</td>
+                                    <td class="text-right">@TimePayForm.Hours(entry.OvertimeHours)</td>
+                                    <td class="text-right">@TimePayForm.Hours(entry.TotalHours)</td>
+                                    <td>@(entry.FundingSourceName ?? L["NotTagged"].Value)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script type="text/javascript">
+        (function () {
+            var all = document.getElementById('labor-tag-all');
+            if (!all) return;
+            all.addEventListener('change', function () {
+                var boxes = document.querySelectorAll('.labor-tag-entry');
+                for (var i = 0; i < boxes.length; i++) boxes[i].checked = all.checked;
+            });
+        })();
+    </script>
+}

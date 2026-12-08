@@ -73,11 +73,16 @@ namespace Resgrid.Tests.Services
 				PayLinesJson = JsonConvert.SerializeObject(new[] { new PayLine { Date = new DateTime(2026, 10, 25), PayCodeId = "pc-ot", Category = (int)PayCodeCategories.Overtime, Kind = (int)PayLineKinds.Overtime, Hours = 2m, EntryId = "te-1" } }),
 				FindingsJson = JsonConvert.SerializeObject(new[] { new PayFinding { Key = "102:20261025", RuleKind = (int)PayRuleKinds.MinRestBetweenShifts, Severity = (int)PayRuleSeverities.RequireReason,
 					Date = new DateTime(2026, 10, 25), Value = 6m, Limit = 8m, Label = "Rest between shifts", Overridden = true, OverriddenByUserId = PayApprover, OverriddenOn = PayDay } }),
-				Content = Content(new { Money = new WorkforceTimecardMoney { Currency = "USD", BaseRate = 30m, GrossPay = 812.5m }, Lines = new[] { new { Index = 0, Rate = 45m, Amount = 90m } } }, sealedContent),
+				// Stored before 2026-12-08: the estimate under its old name, with the component, employer and loaded totals the export never carries.
+				Content = Content(new
+				{
+					Money = new { Currency = "USD", BaseRate = 30m, GrossPay = 812.5m, PayComponents = 40m, EmployerCost = 60m, LoadedCost = 912.5m },
+					Lines = new[] { new { Index = 0, Rate = 45m, Amount = 90m } }
+				}, sealedContent),
 				IsProtected = sealedContent
 			});
 			Add(new WorkforceTimecard { Id = "tc-peer", UserId = PayPeer, PeriodStart = new DateTime(2026, 10, 19), PeriodEnd = new DateTime(2026, 11, 1), ExportBatchId = "batch-peer",
-				Content = Content(new { Money = new WorkforceTimecardMoney { GrossPay = 1234567m } }, sealedContent) });
+				Content = Content(new { Money = new WorkforceTimecardMoney { EstimatedLaborCost = 1234567m } }, sealedContent) });
 
 			Add(new WorkforceTimeEntry { Id = "te-1", TimecardId = "tc-1", UserId = UserId, WorkDate = new DateTime(2026, 10, 25), Hours = 2m, PayCodeId = "pc-ot", Source = (int)TimeEntrySources.Holdover,
 				Content = Content(new TimeEntryContent { Note = "Held over on the Main St fire" }, sealedContent), IsProtected = sealedContent });
@@ -182,11 +187,15 @@ namespace Resgrid.Tests.Services
 			card["OvertimeHours"].Value<decimal>().Should().Be(2m);
 			card["SubmittedBy"].Value<string>().Should().Be("Dana Reed");
 			card["ApprovedBy"].Value<string>().Should().Be("Pat Chief", "people are named as the timecard page names them");
-			card["Money"]["GrossPay"].Value<decimal>().Should().Be(812.5m);
+			card["Money"]["EstimatedLaborCost"].Value<decimal>().Should().Be(812.5m, "read from the estimate's old name");
+			card["Money"]["BaseRate"].Value<decimal>().Should().Be(30m);
+			((JObject)card["Money"]).Properties().Select(p => p.Name).Should().BeEquivalentTo(new[] { "Currency", "BaseRate", "EstimatedLaborCost" },
+				"the export carries the estimate and the base rate only: never gross pay, pay components, employer or loaded cost");
 			card["Lines"][0]["PayCode"].Value<string>().Should().Be("OT");
 			card["Lines"][0]["Kind"].Value<string>().Should().Be("Overtime");
 			card["Lines"][0]["Rate"].Value<decimal>().Should().Be(45m);
-			card["Lines"][0]["Amount"].Value<decimal>().Should().Be(90m);
+			card["Lines"][0]["EstimatedCost"].Value<decimal>().Should().Be(90m);
+			((JObject)card["Lines"][0]).Property("Amount").Should().BeNull();
 			card["Findings"][0]["Rule"].Value<string>().Should().Be("MinRestBetweenShifts");
 			card["Findings"][0]["OverriddenBy"].Value<string>().Should().Be("Pat Chief");
 			var entry = card["Entries"].Should().ContainSingle().Subject;
@@ -258,7 +267,7 @@ namespace Resgrid.Tests.Services
 
 			NoPeerRows(data.ToString());
 			data["PayProfile"]["ExternalEmployeeId"].Value<string>().Should().Be("EMP-0042");
-			data["Timecards"][0]["Money"]["GrossPay"].Value<decimal>().Should().Be(812.5m);
+			data["Timecards"][0]["Money"]["EstimatedLaborCost"].Value<decimal>().Should().Be(812.5m);
 			data["Timecards"][0]["Entries"][0]["Note"].Value<string>().Should().Be("Held over on the Main St fire");
 			data["Timecards"][0]["History"][0]["Note"].Value<string>().Should().Be("Looks right");
 			data["LeaveLedger"][1]["PayoutAmount"].Value<decimal>().Should().Be(180m);

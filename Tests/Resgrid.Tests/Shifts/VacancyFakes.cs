@@ -208,6 +208,9 @@ namespace Resgrid.Tests.Shifts
 		public Task<List<VacancyCampaign>> GetForVacancyAsync(int departmentId, int staffingVacancyId) =>
 			Where(c => c.DepartmentId == departmentId && c.StaffingVacancyId == staffingVacancyId);
 
+		public Task<List<VacancyCampaign>> GetForBatchAsync(int departmentId, string batchKey) =>
+			Where(c => c.DepartmentId == departmentId && batchKey != null && c.BatchKey == batchKey);
+
 		public Task<List<VacancyCampaign>> GetDueAsync(DateTime nowUtc, CancellationToken cancellationToken = default) =>
 			Where(c => c.IsRunning && c.NextWaveOnUtc.HasValue && c.NextWaveOnUtc.Value <= nowUtc);
 
@@ -268,6 +271,10 @@ namespace Resgrid.Tests.Shifts
 		public Task<List<VacancyOffer>> GetOpenForUserAsync(int departmentId, string userId, DateTime nowUtc) =>
 			Where(o => o.DepartmentId == departmentId && string.Equals(o.UserId, userId, StringComparison.OrdinalIgnoreCase) &&
 			           o.Status == (int)VacancyOfferStatuses.Sent && (!o.ExpiresOn.HasValue || o.ExpiresOn.Value > nowUtc));
+
+		public Task<List<VacancyOffer>> GetBidsForUserAsync(int departmentId, string userId) =>
+			Where(o => o.DepartmentId == departmentId && string.Equals(o.UserId, userId, StringComparison.OrdinalIgnoreCase) &&
+			           o.Status == (int)VacancyOfferStatuses.Bid);
 
 		public Task<List<VacancyOffer>> GetSentExpiredAsync(DateTime nowUtc, CancellationToken cancellationToken = default) =>
 			Where(o => o.Status == (int)VacancyOfferStatuses.Sent && o.ExpiresOn.HasValue && o.ExpiresOn.Value <= nowUtc);

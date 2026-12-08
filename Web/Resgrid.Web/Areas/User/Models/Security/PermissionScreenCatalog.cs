@@ -173,10 +173,18 @@ namespace Resgrid.Web.Areas.User.Models.Security
 			// Shifts sharing (152 Share shift rosters, SM2, free tier): department calendar feeds, live roster links and station displays;
 			// offered 0, 1, 2, 4 with the group lock; no row means department admins.
 			Resgrid.Model.ShiftSharing.ShiftSharingPermissionCatalog.All,
+			// Shifts activity points (154 Manage activity points, SM9, free tier): offered 0, 1, 2, 4; no group lock; no row means department admins.
+			ActivityPointsPermissionCatalog.All,
 			// Workforce Pro (139 Manage tasks, SM10): offered 0, 1, 2, 4 with the group lock; no row means department and group admins.
 			WorkforceProPermissionCatalog.All,
 			// Workforce Pro time and pay (143 Manage pay setup, 144 Approve timecards with the group lock, 145 Export payroll; SM7).
-			WorkforcePayPermissionCatalog.All
+			WorkforcePayPermissionCatalog.All,
+			// Workforce Pro bids and seniority (153 Manage bids and seniority, SM8): offered 0, 1, 2, 4 without the group lock; no row means
+			// department admins.
+			Resgrid.Model.ShiftBids.ShiftBidPermissionCatalog.All,
+			// Workforce Pro labor analytics (155 View labor analytics, money included; SM9): offered 0, 1, 2, 4; no group lock; no row means
+			// department admins.
+			LaborAnalyticsPermissionCatalog.All
 		};
 
 		public static readonly IReadOnlyList<PermissionScreenEntry> All = Fixed

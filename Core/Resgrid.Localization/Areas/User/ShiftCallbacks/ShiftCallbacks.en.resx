@@ -1030,4 +1030,55 @@
   <data name="Notice.ChainBroken.Message" xml:space="preserve">
     <value>The callback offer log failed its integrity check at entry {0}. Review it under Shifts, Callbacks.</value>
   </data>
+  <data name="Notice.ForcedHire.Title" xml:space="preserve">
+    <value>You have been assigned a shift</value>
+  </data>
+  <data name="Notice.ForcedHire.Message" xml:space="preserve">
+    <value>You were assigned to {0} ({1} to {2}) from the mandatory list.</value>
+  </data>
+  <data name="Notice.Escalation.Title" xml:space="preserve">
+    <value>A callback needs a forced hire</value>
+  </data>
+  <data name="Notice.Escalation.Message" xml:space="preserve">
+    <value>{0} ({1} to {2}) is still not filled and has reached its escalation time.</value>
+  </data>
+  <data name="OfferStatus.Bid" xml:space="preserve">
+    <value>Bid</value>
+  </data>
+  <data name="OfferStatus.NotAwarded" xml:space="preserve">
+    <value>Not awarded</value>
+  </data>
+  <data name="Skip.Exempt" xml:space="preserve">
+    <value>Exempt from the list</value>
+  </data>
+  <data name="Skip.OutrankedBid" xml:space="preserve">
+    <value>Another bid ranked higher</value>
+  </data>
+  <data name="Action.ForcedHire" xml:space="preserve">
+    <value>Forced hire</value>
+  </data>
+  <data name="Action.Bid" xml:space="preserve">
+    <value>Bid</value>
+  </data>
+  <data name="Action.Awarded" xml:space="preserve">
+    <value>Awarded</value>
+  </data>
+  <data name="Action.NotAwarded" xml:space="preserve">
+    <value>Not awarded</value>
+  </data>
+  <data name="Action.Escalated" xml:space="preserve">
+    <value>Escalated</value>
+  </data>
+  <data name="Reason.Escalated" xml:space="preserve">
+    <value>Escalated</value>
+  </data>
+  <data name="Outcome.BidRecorded" xml:space="preserve">
+    <value>Your bid is in; list order awards the seat when bidding closes.</value>
+  </data>
+  <data name="TabRankingLists" xml:space="preserve">
+    <value>Ranking lists</value>
+  </data>
+  <data name="TabMyLists" xml:space="preserve">
+    <value>My lists</value>
+  </data>
 </root>

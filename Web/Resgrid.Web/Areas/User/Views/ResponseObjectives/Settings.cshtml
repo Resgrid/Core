@@ -1,0 +1,146 @@
+@using Resgrid.Web.Areas.User.Models.ResponseObjectives
+@using Resgrid.Model.ShiftPacks
+@model ObjectiveSetEditView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ResponseObjectives.ResponseObjectives> text
+@*
+    The objective set editor (department admins): a preset picker (NFPA 1710 style, NFPA 1720 style, custom) that fills the form without
+    saving, the set's name, and one row per objective (key, name, what is measured, target time in seconds, target percent, staff minimum for
+    staff-assembled objectives, and the call types, priorities and groups it applies to; none selected = every call). Two blank rows add
+    objectives. No script: the form posts as is.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["ResponseObjectivesSubtitle"] = text["SettingsIntro"].Value;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    var form = Model.Form;
+    var metrics = Enum.GetValues<ResponseObjectiveMetrics>();
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="ro-settings">
+        <div class="ibox-content">
+            @await Html.PartialAsync("_LegalNotice", form.PresetKey)
+
+            <form method="get" asp-controller="ResponseObjectives" asp-action="Settings" asp-route-area="User" class="ro-filters" id="ro-preset-form">
+                <div class="form-group">
+                    <label for="ro-preset">@text["PresetLabel"]</label>
+                    <select id="ro-preset" name="preset" class="form-control input-sm">
+                        @foreach (var preset in ResponseObjectivePresets.All)
+                        {
+                            <option value="@preset" selected="@(preset == form.PresetKey ? "selected" : null)">@text["Preset." + preset + ".Title"]</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-sm btn-default">@text["LoadPreset"]</button>
+                <span class="ro-small">@text["LoadPresetHelp"]</span>
+            </form>
+            @if (Model.FromPreset)
+            {
+                <div class="alert alert-info" id="ro-preset-loaded">@text["PresetLoaded"]</div>
+            }
+
+            <form method="post" asp-controller="ResponseObjectives" asp-action="Settings" asp-route-area="User" id="ro-settings-form">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" name="PresetKey" value="@form.PresetKey" />
+                @if (form.Revision.HasValue)
+                {
+                    <input type="hidden" name="Revision" value="@form.Revision" />
+                }
+                <div class="row">
+                    <div class="col-sm-6 form-group">
+                        <label for="ro-name">@text["SetName"]</label>
+                        <input id="ro-name" name="Name" class="form-control" maxlength="100" required value="@form.Name" />
+                    </div>
+                </div>
+
+                <h3>@text["Objectives"]</h3>
+                <div class="table-responsive">
+                    <table class="table table-condensed ro-objectives" id="ro-objectives">
+                        <thead>
+                            <tr>
+                                <th>@text["ObjectiveKey"]</th>
+                                <th>@text["Objective"]</th>
+                                <th>@text["Metric"]</th>
+                                <th>@text["TargetSeconds"]</th>
+                                <th>@text["TargetPercent"]</th>
+                                <th>@text["MinimumStaff"]</th>
+                                <th>@text["CallTypes"]</th>
+                                <th>@text["Priorities"]</th>
+                                <th>@text["Groups"]</th>
+                                <th>@text["Enabled"]</th>
+                                <th>@text["Remove"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < form.Objectives.Count; i++)
+                            {
+                                var row = form.Objectives[i];
+                                var prefix = "Objectives[" + i + "].";
+                                <tr>
+                                    <td><input name="@(prefix)Key" class="form-control input-sm" maxlength="50" value="@row.Key" aria-label="@text["ObjectiveKey"]" /></td>
+                                    <td><input name="@(prefix)Name" class="form-control input-sm" maxlength="100" value="@row.Name" aria-label="@text["Objective"]" /></td>
+                                    <td>
+                                        <select name="@(prefix)Metric" class="form-control input-sm" aria-label="@text["Metric"]">
+                                            @foreach (var metric in metrics)
+                                            {
+                                                <option value="@((int)metric)" selected="@((int)metric == row.Metric ? "selected" : null)">@Resgrid.Services.ShiftPackReportDocuments.MetricName((int)metric, culture)</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td><input name="@(prefix)Seconds" type="number" min="1" max="86400" class="form-control input-sm" value="@row.Seconds" aria-label="@text["TargetSeconds"]" /></td>
+                                    <td><input name="@(prefix)TargetPercent" class="form-control input-sm" inputmode="decimal" value="@row.TargetPercent" aria-label="@text["TargetPercent"]" /></td>
+                                    <td><input name="@(prefix)MinimumStaff" type="number" min="0" max="500" class="form-control input-sm" value="@row.MinimumStaff" aria-label="@text["MinimumStaff"]" /></td>
+                                    <td>
+                                        <select name="@(prefix)CallTypes" class="form-control input-sm" multiple aria-label="@text["CallTypes"]">
+                                            @foreach (var type in Model.CallTypes)
+                                            {
+                                                <option value="@type" selected="@(row.CallTypes.Contains(type, StringComparer.OrdinalIgnoreCase) ? "selected" : null)">@type</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select name="@(prefix)Priorities" class="form-control input-sm" multiple aria-label="@text["Priorities"]">
+                                            @foreach (var priority in Model.Priorities)
+                                            {
+                                                <option value="@priority.Key" selected="@(row.Priorities.Contains(priority.Key) ? "selected" : null)">@priority.Value</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select name="@(prefix)GroupIds" class="form-control input-sm" multiple aria-label="@text["Groups"]">
+                                            @foreach (var group in Model.Groups)
+                                            {
+                                                <option value="@group.Key" selected="@(row.GroupIds.Contains(group.Key) ? "selected" : null)">@group.Value</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="checkbox" name="@(prefix)Enabled" value="true" checked="@(row.Enabled ? "checked" : null)" aria-label="@text["Enabled"]" />
+                                        <input type="hidden" name="@(prefix)Enabled" value="false" />
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(row.Key))
+                                        {
+                                            <input type="checkbox" name="@(prefix)Remove" value="true" aria-label="@text["Remove"]" />
+                                            <input type="hidden" name="@(prefix)Remove" value="false" />
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <ul class="ro-small" id="ro-settings-help">
+                    <li>@text["HelpMetrics"]</li>
+                    <li>@text["HelpScope"]</li>
+                    <li>@text["HelpStaff"]</li>
+                    <li>@text["HelpPercentile"]</li>
+                </ul>
+                <button type="submit" class="btn btn-primary">@text["SaveSettings"]</button>
+            </form>
+        </div>
+    </div>
+</div>

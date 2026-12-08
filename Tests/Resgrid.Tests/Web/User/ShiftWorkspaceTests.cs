@@ -37,7 +37,7 @@ namespace Resgrid.Tests.Web.User
 		{
 			WorkspaceOn = workspaceOn, IsDepartmentAdmin = true, CanCreateShift = true, IsSupervisor = true, HasApprovals = true, TimeOff = true,
 			TradeLedger = true, Rotations = true, Availability = true, Callbacks = true, Recall = true, Coverage = true, LaborRules = true,
-			DispatcherDesk = true, ShiftLogs = true, TimePay = true
+			DispatcherDesk = true, ShiftLogs = true, TimePay = true, Bids = true
 		};
 
 		// ---------------------------------------------------------------- tabs
@@ -49,7 +49,7 @@ namespace Resgrid.Tests.Web.User
 
 			tabs.Should().StartWith(new[] { "ShiftWorkspace/Board", "ShiftSchedule/Calendar", "ShiftSchedule/Signups", "ShiftSchedule/MySchedule", "ShiftSchedule/Approvals" });
 			tabs.Should().Contain(new[] { "Shifts/OnDuty", "Shifts/Index", "ShiftTimeOff/Index", "ShiftTradeLedger/Index", "ShiftCallbacks/Index", "ShiftRecall/Index",
-				"ShiftAvailability/Index", "ShiftCoverage/Index", "DispatcherDesk/Index", "ShiftLogs/Index", "TimePay/Index" });
+				"ShiftAvailability/Index", "ShiftCoverage/Index", "DispatcherDesk/Index", "ShiftLogs/Index", "TimePay/Index", "ShiftBids/Index" });
 			tabs.Last().Should().Be("ShiftWorkspace/Settings");
 			tabs.Should().NotContain(new[] { "ShiftRotations/Index", "LaborRules/Index", "ShiftRosterSettings/Index", "Shifts/YourShifts", "ShiftNotifications/Mine" },
 				"configuration pages live in the settings hub while the workspace is on");
@@ -79,7 +79,7 @@ namespace Resgrid.Tests.Web.User
 			var tabs = Labels(new ShiftWorkspaceAccess { WorkspaceOn = true, IsSupervisor = true });
 
 			tabs.Should().NotContain(new[] { "ShiftTimeOff/Index", "ShiftTradeLedger/Index", "ShiftCallbacks/Index", "ShiftRecall/Index", "ShiftAvailability/Index",
-				"ShiftCoverage/Index", "DispatcherDesk/Index", "ShiftLogs/Index", "TimePay/Index", "ShiftSchedule/Approvals" });
+				"ShiftCoverage/Index", "DispatcherDesk/Index", "ShiftLogs/Index", "TimePay/Index", "ShiftBids/Index", "ShiftSchedule/Approvals" });
 		}
 
 		[TestCase(ShiftWorkspaceTabKeys.Rotations)]
@@ -190,7 +190,7 @@ namespace Resgrid.Tests.Web.User
 		private static readonly string[] ModuleShells =
 		{
 			"ShiftRotations", "ShiftCallbacks", "ShiftRecall", "ShiftAvailability", "LaborRules", "ShiftCoverage", "ShiftTimeOff", "ShiftTradeLedger",
-			"ShiftLogs", "TimePay", "ShiftNotifications", "ShiftSharing", "ShiftWorkspace"
+			"ShiftLogs", "TimePay", "ShiftBids", "ShiftNotifications", "ShiftSharing", "ShiftWorkspace"
 		};
 
 		[TestCaseSource(nameof(ModuleShells))]

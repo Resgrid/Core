@@ -118,6 +118,22 @@ namespace Resgrid.Model.LaborRules
 			new LaborRuleTemplate(LaborRuleKinds.WeeklyRest, new LaborRuleParameters { Hours = 24m, WindowDays = 7 }, LaborRuleSeverities.RequireReason));
 
 		/// <summary>
+		/// Ontario Employment Standards Act, 2000 (SM9, as read 2026-12-08): s. 18(1) at least 11 consecutive hours free from work each day →
+		/// Warn (modelled as rest between shifts; s. 18(3) asks 8 h between shifts, which the 11 h covers); s. 18(4) 24 consecutive hours off
+		/// each work week → Warn; s. 17(1) at most 48 hours of work a week unless the member agreed in writing → Warn; s. 17(1) at most 8 hours a
+		/// day or the department's established regular day → Info; s. 20 a 30-minute eating period after 5 hours → Info. Firefighters under the
+		/// Fire Protection and Prevention Act, 1997 are exempt from these hours-of-work parts (O. Reg. 285/01); overtime (44 h, s. 22) is the
+		/// Workforce Pro pay preset "ca-on-esa". Confirm against the current Act and regulations.
+		/// </summary>
+		public static readonly LaborRulePack OntarioEsa = new LaborRulePack(LaborRulePackKeys.OntarioEsa,
+			"Employment Standards Act, 2000 (Ontario), ss. 17, 18 and 20; firefighters exempt under O. Reg. 285/01",
+			new LaborRuleTemplate(LaborRuleKinds.MinRestBetweenShifts, new LaborRuleParameters { Hours = 11m, JoinGapMinutes = 60 }, LaborRuleSeverities.Warn),
+			new LaborRuleTemplate(LaborRuleKinds.WeeklyRest, new LaborRuleParameters { Hours = 24m, WindowDays = 7 }, LaborRuleSeverities.Warn),
+			new LaborRuleTemplate(LaborRuleKinds.RollingAverageHours, new LaborRuleParameters { Hours = 48m, ReferenceWeeks = 1 }, LaborRuleSeverities.Warn),
+			new LaborRuleTemplate(LaborRuleKinds.MaxShiftLength, new LaborRuleParameters { Hours = 8m }, LaborRuleSeverities.Info),
+			new LaborRuleTemplate(LaborRuleKinds.BreakAfterHours, new LaborRuleParameters { Hours = 5m }, LaborRuleSeverities.Info));
+
+		/// <summary>
 		/// Generic fatigue guard for departments without a binding rule: no shift over 24 h (EMS fatigue guideline, Prehosp Emerg Care 2018,
 		/// recommends shifts under 24 h), at least 8 h of rest between shifts, at most 7 consecutive work days. All warnings.
 		/// </summary>
@@ -131,7 +147,7 @@ namespace Resgrid.Model.LaborRules
 		public static readonly LaborRulePack Custom = new LaborRulePack(LaborRulePackKeys.Custom, string.Empty);
 
 		/// <summary>Every pack, in the order the add form lists them.</summary>
-		public static IReadOnlyList<LaborRulePack> All { get; } = new[] { NwcgWorkRest, EuWtd, UkWtr, CanadaFederal, FatigueBasics, Custom };
+		public static IReadOnlyList<LaborRulePack> All { get; } = new[] { NwcgWorkRest, EuWtd, UkWtr, CanadaFederal, OntarioEsa, FatigueBasics, Custom };
 
 		/// <summary>The pack with the key (case-insensitive), or null.</summary>
 		public static LaborRulePack Find(string key) =>

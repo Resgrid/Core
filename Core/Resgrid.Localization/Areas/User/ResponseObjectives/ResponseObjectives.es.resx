@@ -1,0 +1,429 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Objetivos de respuesta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksBreadcrumb" xml:space="preserve">
+    <value>Paquetes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Report" xml:space="preserve">
+    <value>Informe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Settings" xml:space="preserve">
+    <value>Objetivos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>No es asesoramiento legal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Estos objetivos son la configuración propia de su departamento. No son asesoramiento legal. El informe muestra con qué frecuencia se cumplió cada objetivo; no declara el cumplimiento de ninguna norma. Confirme los valores con la edición que adoptó su autoridad competente.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetSourceFormat" xml:space="preserve">
+    <value>Fuente del preajuste: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Source" xml:space="preserve">
+    <value>Valores al estilo de NFPA 1710 (edición 2020), §4.1.2: procesamiento de alarma 64 s, salida 60 s (EMS) / 80 s (incendios), desplazamiento 240 s (primera autobomba) y 480 s (ALS), el 90 % de las veces; NFPA 1750 (2026) consolida 1710 y 1720. Confírmelo con la edición que adoptó su autoridad competente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Source" xml:space="preserve">
+    <value>Valores al estilo de NFPA 1720 (edición 2020), tabla 4.3.2: personal y tiempo de respuesta por zona de demanda, medidos desde la notificación completa del despacho; NFPA 1750 (2026) consolida 1710 y 1720. Confírmelo con la edición que adoptó su autoridad competente y asigne cada zona a sus estaciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Title" xml:space="preserve">
+    <value>Estilo NFPA 1710 (profesionales)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Title" xml:space="preserve">
+    <value>Estilo NFPA 1720 (voluntarios)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Title" xml:space="preserve">
+    <value>Personalizado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Name" xml:space="preserve">
+    <value>Objetivos de respuesta (estilo NFPA 1710)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Name" xml:space="preserve">
+    <value>Objetivos de respuesta (estilo NFPA 1720)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Name" xml:space="preserve">
+    <value>Objetivos de respuesta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.alarm-processing" xml:space="preserve">
+    <value>Procesamiento de la alarma</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.turnout-ems" xml:space="preserve">
+    <value>Salida, EMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.turnout-fire" xml:space="preserve">
+    <value>Salida, incendios y operaciones especiales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.travel-first" xml:space="preserve">
+    <value>Desplazamiento, primera unidad en llegar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.travel-als" xml:space="preserve">
+    <value>Desplazamiento, unidad ALS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.urban" xml:space="preserve">
+    <value>Zona urbana</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.suburban" xml:space="preserve">
+    <value>Zona suburbana</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.rural" xml:space="preserve">
+    <value>Zona rural</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.remote" xml:space="preserve">
+    <value>Zona remota</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.turnout" xml:space="preserve">
+    <value>Salida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.AlarmHandling" xml:space="preserve">
+    <value>Gestión de la alarma (registro de la llamada a primer despacho)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Turnout" xml:space="preserve">
+    <value>Salida (primer despacho a primera unidad en camino)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Travel" xml:space="preserve">
+    <value>Desplazamiento (primera unidad en camino a primera unidad en el lugar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.DispatchToArrival" xml:space="preserve">
+    <value>Despacho a llegada (primer despacho a primera unidad en el lugar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.CallToArrival" xml:space="preserve">
+    <value>Llamada a llegada (registro de la llamada a primera unidad en el lugar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.StaffAssembled" xml:space="preserve">
+    <value>Personal reunido (primer despacho a mínimo de personal en el lugar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportIntro" xml:space="preserve">
+    <value>Con qué frecuencia se cumplió cada objetivo en las llamadas de un intervalo de fechas. Los tiempos salen de los registros de llamadas, despachos y estados.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Desde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Hasta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Mostrar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Descargar CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Objetivos de respuesta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportSummaryFormat" xml:space="preserve">
+    <value>Del {0} al {1}: {2} llamadas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TruncatedFormat" xml:space="preserve">
+    <value>Solo se leyeron las primeras {0} llamadas del intervalo. Elija un intervalo más corto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotReadNotice" xml:space="preserve">
+    <value>Algunos registros de despacho no se pudieron leer; los tiempos afectados aparecen sin datos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoObjectives" xml:space="preserve">
+    <value>No hay objetivos activados.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Objective" xml:space="preserve">
+    <value>Objetivo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric" xml:space="preserve">
+    <value>Medido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Target" xml:space="preserve">
+    <value>Meta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetFormat" xml:space="preserve">
+    <value>{0} en el {1} % de las llamadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumStaffFormat" xml:space="preserve">
+    <value>{0} efectivos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsInScope" xml:space="preserve">
+    <value>Llamadas incluidas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Samples" xml:space="preserve">
+    <value>Llamadas medidas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>Sin datos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Resultado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeAtTargetShort" xml:space="preserve">
+    <value>Tiempo en el percentil objetivo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetSentenceFormat" xml:space="preserve">
+    <value>Se cumplió el objetivo el {0} % de las veces (meta {1} %).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSamples" xml:space="preserve">
+    <value>No se pudo medir ninguna llamada para este objetivo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverAssembledFormat" xml:space="preserve">
+    <value>{0} llamadas nunca alcanzaron el mínimo de personal (cuentan como no cumplidas).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeasuredFrom" xml:space="preserve">
+    <value>Los tiempos se miden desde el registro y el despacho de la llamada y desde los cambios de estado de las unidades (en camino, en el lugar); personal reunido cuenta el primer estado en el lugar de cada miembro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDataHelp" xml:space="preserve">
+    <value>Sin datos significa que a la llamada le falta un tiempo que la medida necesita (por ejemplo, ninguna unidad se marcó en el lugar); esas llamadas no cuentan ni a favor ni en contra.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetTime" xml:space="preserve">
+    <value>Tiempo objetivo (segundos)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetPercent" xml:space="preserve">
+    <value>Porcentaje objetivo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumStaff" xml:space="preserve">
+    <value>Personal mínimo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverAssembled" xml:space="preserve">
+    <value>Personal nunca reunido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetCount" xml:space="preserve">
+    <value>Llamadas dentro de la meta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetPercent" xml:space="preserve">
+    <value>Porcentaje dentro de la meta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeAtTarget" xml:space="preserve">
+    <value>Tiempo en el percentil objetivo (segundos)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Los objetivos de respuesta del departamento: qué se mide, el tiempo objetivo y con qué frecuencia debe cumplirse. Empiece con un preajuste y cambie cualquier valor.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>Preajuste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPreset" xml:space="preserve">
+    <value>Cargar preajuste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPresetHelp" xml:space="preserve">
+    <value>Cargar un preajuste rellena el formulario de abajo; no se guarda nada hasta que guarde los objetivos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLoaded" xml:space="preserve">
+    <value>El preajuste está cargado abajo. Revise cada valor y luego guarde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetName" xml:space="preserve">
+    <value>Nombre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Objectives" xml:space="preserve">
+    <value>Objetivos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ObjectiveKey" xml:space="preserve">
+    <value>Clave</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSeconds" xml:space="preserve">
+    <value>Meta (segundos)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypes" xml:space="preserve">
+    <value>Tipos de llamada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Priorities" xml:space="preserve">
+    <value>Prioridades</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Grupos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Activado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Quitar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpMetrics" xml:space="preserve">
+    <value>La gestión de la alarma va del registro de la llamada al primer despacho; la salida, del primer despacho a la primera unidad en camino; el desplazamiento, de en camino a en el lugar; personal reunido, hasta que el mínimo de miembros está en el lugar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpScope" xml:space="preserve">
+    <value>Deje vacíos los tipos de llamada, prioridades y grupos para incluir todas las llamadas. Un grupo coincide cuando fue despachado o una de sus unidades respondió.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpStaff" xml:space="preserve">
+    <value>El personal mínimo solo se usa en objetivos de personal reunido; los miembros cuentan desde su propio estado en el lugar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpPercentile" xml:space="preserve">
+    <value>Un objetivo se cumple en una llamada cuando el tiempo es igual o inferior a la meta. El informe muestra el porcentaje de llamadas medidas que lo cumplieron y el tiempo en el percentil objetivo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>Guardar objetivos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Se guardaron los objetivos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleName" xml:space="preserve">
+    <value>Objetivos de respuesta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>No se puede programar el informe de objetivos de respuesta: los objetivos de respuesta están desactivados o no es administrador del departamento. Elija otro informe o vuelva y desactive esta programación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>No se pudo completar la solicitud.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Los objetivos de respuesta no están activados para este departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Solo los administradores del departamento pueden usar los objetivos de respuesta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Algunos valores no son válidos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Otra persona lo cambió antes. Vuelva a cargar e inténtelo de nuevo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRange" xml:space="preserve">
+    <value>Elija un intervalo de 366 días como máximo, con el final igual o posterior al inicio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoSettings" xml:space="preserve">
+    <value>El departamento aún no tiene objetivos de respuesta.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

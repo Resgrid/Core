@@ -2830,4 +2830,16 @@
     <value>Nota: {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Ws.Tab.Bids" xml:space="preserve">
+    <value>Pujas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Packs" xml:space="preserve">
+    <value>Paquetes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.LaborAnalytics" xml:space="preserve">
+    <value>Análisis laboral</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

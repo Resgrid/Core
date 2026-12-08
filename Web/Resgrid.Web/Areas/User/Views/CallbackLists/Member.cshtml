@@ -1,0 +1,126 @@
+﻿@using Resgrid.Web.Areas.User.Models.CallbackLists
+@model CallbackMemberView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> text
+@*
+    One member on a ranking list (Workforce Pro SM6): their place and hours; a manager with a seat sets the tier (tiered lists) or an exemption
+    with its reason, and on a rotating or static list moves the member to another position with an override reason (recorded on the ledger).
+*@
+@{
+    var line = Model.Line ?? new CallbackLineRow();
+    ViewBag.Title = "Resgrid | " + line.Name;
+    ViewData["CallbacksTitle"] = line.Name;
+    ViewData["CallbacksSubtitle"] = Model.ListName;
+    ViewData["CallbacksSection"] = "Lists";
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftCallbacks/_Shell.cshtml")
+@await Html.PartialAsync("_Banners")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="callback-member">
+        <div class="ibox-title"><h5>@line.Name</h5></div>
+        <div class="ibox-content">
+            <dl class="dl-horizontal">
+                <dt>@text["Col.Position"]</dt>
+                <dd>@(line.Position > 0 ? text["PositionOf", line.Position, Model.Members].Value : line.IsExempt ? text["ExemptNow"].Value : text["NotRankedNow"].Value)</dd>
+                <dt>@text["Col.Tier"]</dt>
+                <dd>@line.Tier</dd>
+                <dt>@text["Col.Hours"]</dt>
+                <dd>@line.Hours <span class="text-muted">@text["ChargedWorked", line.ChargedHours, line.WorkedHours]</span></dd>
+                <dt>@text["Col.SeniorityDate"]</dt>
+                <dd>@line.SeniorityDate @if (!string.IsNullOrEmpty(line.SeniorityPosition)) {<span class="text-muted">(@text["SeniorityPositionValue", line.SeniorityPosition])</span>}</dd>
+                <dt>@text["Col.Rank"]</dt>
+                <dd>@line.RankName</dd>
+                <dt>@text["Col.LastCharged"]</dt>
+                <dd>@line.LastCharged</dd>
+                @if (line.IsExempt)
+                {
+                    <dt>@text["Col.Status"]</dt>
+                    <dd><span class="label label-warning">@text["ExemptBadge"]</span> @line.ExemptReason</dd>
+                }
+            </dl>
+            <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="Charges" asp-route-area="User" asp-route-id="@Model.ListId" asp-route-member="@line.UserId">@text["MemberCharges"]</a>
+        </div>
+    </div>
+
+    @if (Model.CanManage)
+    {
+        <div class="ibox" id="callback-member-set">
+            <div class="ibox-title"><h5>@text["TierExemptHeader"]</h5></div>
+            <div class="ibox-content">
+                <form method="post" asp-controller="CallbackLists" asp-action="SetMember" asp-route-area="User" asp-route-id="@Model.ListId" id="callback-member-set-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="memberUserId" value="@line.UserId" />
+                    <div class="row">
+                        <div class="col-sm-3 form-group">
+                            <label for="callback-member-tier">@text["Col.Tier"]</label>
+                            @if (Model.UseTiers)
+                            {
+                                <input type="number" class="form-control" id="callback-member-tier" name="tier" min="1" max="@Model.MaxTier" value="@(line.Tier > 0 ? line.Tier : 1)" />
+                                <span class="help-block">@text["Help.Tier", Model.MaxTier]</span>
+                            }
+                            else
+                            {
+                                <input type="hidden" name="tier" value="@(line.Tier > 0 ? line.Tier : 1)" />
+                                <p class="form-control-static text-muted">@text["TiersOff"]</p>
+                            }
+                        </div>
+                        <div class="col-sm-3 form-group">
+                            <div class="checkbox">
+                                <label>
+                                    <input type="checkbox" name="exempt" value="true" checked="@line.IsExempt" id="callback-member-exempt" /> @text["Field.Exempt"]
+                                </label>
+                                <input type="hidden" name="exempt" value="false" />
+                            </div>
+                        </div>
+                        <div class="col-sm-6 form-group">
+                            <label for="callback-member-exempt-reason">@text["Field.ExemptReason"]</label>
+                            <select class="form-control" id="callback-member-exempt-reason" name="exemptReason">
+                                <option value="0">@text["ChooseReason"]</option>
+                                @foreach (var reason in Model.ExemptReasons)
+                                {
+                                    <option value="@reason.Value" selected="@reason.Selected">@reason.Text</option>
+                                }
+                            </select>
+                            <span class="help-block">@text["Help.Exempt"]</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">@text["SaveMember"]</button>
+                </form>
+            </div>
+        </div>
+    }
+
+    @if (Model.CanMove)
+    {
+        <div class="ibox" id="callback-member-move">
+            <div class="ibox-title"><h5>@text["MoveHeader"]</h5></div>
+            <div class="ibox-content">
+                <p class="text-muted">@text["MoveHelp"]</p>
+                <form method="post" asp-controller="CallbackLists" asp-action="Move" asp-route-area="User" asp-route-id="@Model.ListId" id="callback-member-move-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="memberUserId" value="@line.UserId" />
+                    <div class="row">
+                        <div class="col-sm-3 form-group">
+                            <label for="callback-member-position">@text["Field.NewPosition"]</label>
+                            <input type="number" class="form-control" id="callback-member-position" name="position" min="1" max="@Math.Max(1, Model.Members)" value="@(line.Position > 0 ? line.Position : 1)" required />
+                        </div>
+                        <div class="col-sm-6 form-group">
+                            <label for="callback-member-move-reason">@text["Field.OverrideReason"]</label>
+                            <select class="form-control" id="callback-member-move-reason" name="reason" required>
+                                <option value="">@text["ChooseReason"]</option>
+                                @foreach (var reason in Model.OverrideReasons)
+                                {
+                                    <option value="@reason.Value">@reason.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-warning">@text["MoveMember"]</button>
+                </form>
+            </div>
+        </div>
+    }
+
+    <a class="btn btn-default" asp-controller="CallbackLists" asp-action="Details" asp-route-area="User" asp-route-id="@Model.ListId">@text["BackToList"]</a>
+</div>

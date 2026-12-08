@@ -535,4 +535,22 @@
   <data name="ShiftCoverage.Need.InGroup" xml:space="preserve">
     <value>{0} in {1}</value>
   </data>
+  <data name="ShiftBids.Turn.Title" xml:space="preserve">
+    <value>Your bid turn</value>
+  </data>
+  <data name="ShiftBids.Turn.Message" xml:space="preserve">
+    <value>It is your turn in {0}. Your turn ends {1}. {2}</value>
+  </data>
+  <data name="ShiftBids.TimedOut.Message" xml:space="preserve">
+    <value>Your turn in {0} ran out, so the next member's turn has started. {1}</value>
+  </data>
+  <data name="ShiftBids.MovedToEnd.Message" xml:space="preserve">
+    <value>Your turn in {0} ran out. You have been moved to the end of your order and will get one more turn. {1}</value>
+  </data>
+  <data name="ShiftBids.Opened.Title" xml:space="preserve">
+    <value>Bid round open</value>
+  </data>
+  <data name="ShiftBids.Opened.Message" xml:space="preserve">
+    <value>{0} is open for bidding. We will tell you when your turn starts. {1}</value>
+  </data>
 </root>

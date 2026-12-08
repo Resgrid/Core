@@ -94,8 +94,8 @@
   <data name="AllowNegative" xml:space="preserve">
     <value>Allow a negative balance</value>
   </data>
-  <data name="Amount" xml:space="preserve">
-    <value>Amount</value>
+  <data name="EstimatedCost" xml:space="preserve">
+    <value>Est. cost</value>
   </data>
   <data name="AmountOverride" xml:space="preserve">
     <value>Amount (overrides the rate)</value>
@@ -179,7 +179,7 @@
     <value>calculated</value>
   </data>
   <data name="CalculatesConfirms" xml:space="preserve">
-    <value>Resgrid calculates hours, pay and findings from your department's rules; your department reviews and confirms every figure before payroll.</value>
+    <value>Resgrid calculates hours, rates and findings from your department's rules; your department reviews and confirms every figure, and your payroll system calculates pay.</value>
   </data>
   <data name="CalendarHelp" xml:space="preserve">
     <value>Semi-monthly calendars start on the 1st and on the day set here. Changing the dates after timecards exist is refused.</value>
@@ -417,9 +417,6 @@
   </data>
   <data name="EmployeeIdHelp" xml:space="preserve">
     <value>The id your payroll provider knows this member by; it goes into the export file.</value>
-  </data>
-  <data name="EmployerCost" xml:space="preserve">
-    <value>Employer cost</value>
   </data>
   <data name="Ends" xml:space="preserve">
     <value>Ends</value>
@@ -707,7 +704,7 @@
     <value>DATEV LODAS Bewegungsdaten import layout (verify against your provider)</value>
   </data>
   <data name="ExportPreset_earnings_per_period_csv" xml:space="preserve">
-    <value>CSV, one row per member and earning code, with rate and amount</value>
+    <value>CSV, one row per member and earning code, with rate</value>
   </data>
   <data name="ExportPreset_fixed_width_per_period" xml:space="preserve">
     <value>Fixed width, one row per member and pay code</value>
@@ -877,8 +874,11 @@
   <data name="Grace" xml:space="preserve">
     <value>The Workforce Pro payment is past due. Time and pay stays available until {0}.</value>
   </data>
-  <data name="GrossPay" xml:space="preserve">
-    <value>Gross pay</value>
+  <data name="EstimatedLaborCost" xml:space="preserve">
+    <value>Estimated labor cost</value>
+  </data>
+  <data name="EstimatedLaborCostNote" xml:space="preserve">
+    <value>Hours × rate, an estimate for planning. Your payroll system calculates pay.</value>
   </data>
   <data name="Group" xml:space="preserve">
     <value>Group</value>
@@ -938,10 +938,10 @@
     <value>{0} balances imported, {1} skipped.</value>
   </data>
   <data name="IncludeAmounts" xml:space="preserve">
-    <value>Include amounts</value>
+    <value>Include rates</value>
   </data>
   <data name="IncludeAmountsHelp" xml:space="preserve">
-    <value>Amounts are protected pay data: only include them if your provider imports amounts rather than hours.</value>
+    <value>Rates are protected pay data: include them only if your provider imports a rate with the hours. The file never carries an amount: your payroll system calculates pay.</value>
   </data>
   <data name="IncludeHeader" xml:space="preserve">
     <value>Header row</value>
@@ -981,9 +981,6 @@
   </data>
   <data name="LineSaved" xml:space="preserve">
     <value>Line saved.</value>
-  </data>
-  <data name="LoadedCost" xml:space="preserve">
-    <value>Loaded cost</value>
   </data>
   <data name="LockApproved" xml:space="preserve">
     <value>Lock approved ({0})</value>
@@ -1037,10 +1034,10 @@
     <value>From months of service</value>
   </data>
   <data name="MoneyNeedsReview" xml:space="preserve">
-    <value>Check this pay before approving:</value>
+    <value>Check these rates before approving:</value>
   </data>
   <data name="MoneyWithheld" xml:space="preserve">
-    <value>Pay amounts are protected. Verify to show them.</value>
+    <value>Rates and cost estimates are protected. Verify to show them.</value>
   </data>
   <data name="Multiplier" xml:space="preserve">
     <value>Multiplier</value>
@@ -1204,8 +1201,8 @@
   <data name="PeriodContaining" xml:space="preserve">
     <value>Period containing</value>
   </data>
-  <data name="PremiumPay" xml:space="preserve">
-    <value>Premium pay</value>
+  <data name="EstimatedPremiumCost" xml:space="preserve">
+    <value>Estimated overtime and premium cost</value>
   </data>
   <data name="PresetDisclaimer" xml:space="preserve">
     <value>Presets are starting points written from published rules. Check every threshold against your own law, contract and labor agreements, and set your own labels and citations.</value>
@@ -1343,7 +1340,7 @@
     <value>From {0} timecards.</value>
   </data>
   <data name="ReportMixedCurrencies" xml:space="preserve">
-    <value>The selected timecards were priced in more than one currency, so pay amounts are not shown. Hours are still reported.</value>
+    <value>The selected timecards were priced in more than one currency, so estimated costs are not shown. Hours are still reported.</value>
   </data>
   <data name="Restore" xml:space="preserve">
     <value>Put back</value>
@@ -1648,8 +1645,14 @@
   <data name="WaitingDays" xml:space="preserve">
     <value>Waiting days</value>
   </data>
+  <data name="Warning_amount_column_empty" xml:space="preserve">
+    <value>This layout has an amount column. Export files never carry an amount: the column is written empty and your payroll system calculates amounts from the hours, units and rates. Remove the column from the profile.</value>
+  </data>
+  <data name="Warning_amount_only_lines" xml:space="preserve">
+    <value>Some lines carry only an amount, with no hours or units. Export files carry hours, units and rates, never an amount, so these lines are not in the file: enter them in your payroll system.</value>
+  </data>
   <data name="Warning_amounts_withheld" xml:space="preserve">
-    <value>Amounts could not be read; check the protected data settings.</value>
+    <value>Rates could not be read; check the protected data settings.</value>
   </data>
   <data name="Warning_cards_already_exported" xml:space="preserve">
     <value>{1} timecards were exported before; this batch supersedes the earlier one.</value>
@@ -1664,7 +1667,7 @@
     <value>Payroll employee ids could not be read; check the protected data settings.</value>
   </data>
   <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
-    <value>Some pay codes have no column for their hours, units or amount in this layout, so those values are not in the file. Add the codes to a column's PayCodes or map them to a code a column takes.</value>
+    <value>Some pay codes have no column for their hours or units in this layout, so those values are not in the file. Add the codes to a column's PayCodes or map them to a code a column takes.</value>
   </data>
   <data name="When" xml:space="preserve">
     <value>When</value>
@@ -1824,5 +1827,11 @@
   </data>
   <data name="OpenApproval" xml:space="preserve">
     <value>Open the approval</value>
+  </data>
+  <data name="Preset_ca_federal" xml:space="preserve">
+    <value>Canada Labour Code (federal)</value>
+  </data>
+  <data name="Preset_ca_on_esa" xml:space="preserve">
+    <value>Ontario Employment Standards Act</value>
   </data>
 </root>

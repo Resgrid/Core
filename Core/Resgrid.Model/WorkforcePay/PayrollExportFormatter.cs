@@ -76,7 +76,6 @@ namespace Resgrid.Model.WorkforcePay
 		public const string Hours = "hours";
 		public const string Units = "units";
 		public const string Rate = "rate";
-		public const string Amount = "amount";
 		public const string CostCenter = "costCenter";
 		public const string Group = "group";
 		public const string TimecardId = "timecardId";
@@ -88,14 +87,23 @@ namespace Resgrid.Model.WorkforcePay
 		/// </summary>
 		public const string FileLine = "fileLine";
 
+		/// <summary>
+		/// Not a field a layout may use: export files carry hours, units, pay codes and rates, never an amount (the payroll system calculates pay
+		/// from them; owner rule 2026-12-08). A profile saved before then may still hold an "amount" column: it is written empty and the preview
+		/// warns, and validation refuses it, so a saved layout loses it the next time it is edited.
+		/// </summary>
+		public const string LegacyAmount = "amount";
+
+		/// <summary>The fields a layout may use (no amount).</summary>
 		public static readonly IReadOnlyList<string> All = new[]
 		{
-			EmployeeId, FirstName, LastName, FullName, Email, PeriodStart, PeriodEnd, WorkDate, PayCode, PayCodeName, Hours, Units, Rate, Amount, CostCenter, Group,
+			EmployeeId, FirstName, LastName, FullName, Email, PeriodStart, PeriodEnd, WorkDate, PayCode, PayCodeName, Hours, Units, Rate, CostCenter, Group,
 			TimecardId, Constant, FileLine
 		};
 
-		public static readonly IReadOnlyCollection<string> Money = new HashSet<string>(StringComparer.Ordinal) { Rate, Amount };
-		private static readonly HashSet<string> Numbers = new HashSet<string>(StringComparer.Ordinal) { Hours, Units, Rate, Amount };
+		/// <summary>The protected pay values a layout carries only with Include rates on (the profile's IncludeAmounts).</summary>
+		public static readonly IReadOnlyCollection<string> Money = new HashSet<string>(StringComparer.Ordinal) { Rate };
+		private static readonly HashSet<string> Numbers = new HashSet<string>(StringComparer.Ordinal) { Hours, Units, Rate };
 		public static bool IsNumber(string field) => Numbers.Contains(field);
 	}
 
@@ -116,8 +124,9 @@ namespace Resgrid.Model.WorkforcePay
 		public string PayCodeName { get; set; }
 		public decimal Hours { get; set; }
 		public decimal? Units { get; set; }
+		/// <summary>Base rate × the pay code's multiplier, or the unit rate (with Include rates on). There is no amount: the payroll system
+		/// calculates pay.</summary>
 		public decimal? Rate { get; set; }
-		public decimal? Amount { get; set; }
 	}
 
 	public sealed class PayrollExportLayout
@@ -127,6 +136,8 @@ namespace Resgrid.Model.WorkforcePay
 		public bool IncludeHeader { get; set; } = true;
 		public string DateFormat { get; set; } = "yyyy-MM-dd";
 		public int DecimalPlaces { get; set; } = 2;
+		/// <summary>Include rates: the file may carry the line rates (<see cref="PayrollExportFields.Money"/>). The name is the stored profile
+		/// column's; it never adds an amount.</summary>
 		public bool IncludeAmounts { get; set; }
 		public List<PayrollExportColumn> Columns { get; set; } = new List<PayrollExportColumn>();
 
@@ -166,6 +177,8 @@ namespace Resgrid.Model.WorkforcePay
 			if ((layout.Columns ?? new List<PayrollExportColumn>()).Count > 0 && layout.Columns.All(c => c.Field == PayrollExportFields.FileLine)) errors.Add("export_columns_required");
 			foreach (var column in layout.Columns ?? new List<PayrollExportColumn>())
 			{
+				// An amount column (a layout saved before amounts left the export) is refused, never kept: the payroll system calculates amounts.
+				if (column.Field == PayrollExportFields.LegacyAmount) { errors.Add("export_amount_removed"); continue; }
 				if (!PayrollExportFields.All.Contains(column.Field)) errors.Add("export_field_invalid");
 				if (column.Field == PayrollExportFields.FileLine)
 				{
@@ -186,6 +199,10 @@ namespace Resgrid.Model.WorkforcePay
 			return errors.Distinct().ToList();
 		}
 
+		/// <summary>The layout still has an amount column (saved before amounts left the export): it is written empty.</summary>
+		public static bool HasAmountColumn(PayrollExportLayout layout) =>
+			(layout?.Columns ?? new List<PayrollExportColumn>()).Any(c => c.Field == PayrollExportFields.LegacyAmount);
+
 		private static bool DateFormatValid(string format)
 		{
 			try { _ = DateTime.MinValue.ToString(format, CultureInfo.InvariantCulture); return true; }
@@ -193,7 +210,7 @@ namespace Resgrid.Model.WorkforcePay
 		}
 
 		/// <summary>
-		/// Groups rows per line (as given), per day or per period (employee and pay code), summing hours, units and amounts. Per member totals each
+		/// Groups rows per line (as given), per day or per period (employee and pay code), summing hours and units. Per member totals each
 		/// member's period across its pay codes (the file's own rows then come from <see cref="Render"/>, which splits the codes into their columns).
 		/// </summary>
 		public static List<PayrollExportRow> Group(IEnumerable<PayrollExportRow> rows, PayrollExportGroupings grouping)
@@ -243,13 +260,12 @@ namespace Resgrid.Model.WorkforcePay
 			var first = rows[0];
 			var hours = rows.Sum(r => r.Hours);
 			var units = rows.Any(r => r.Units.HasValue) ? rows.Sum(r => r.Units ?? 0m) : (decimal?)null;
-			var amount = rows.All(r => r.Amount.HasValue) ? rows.Sum(r => r.Amount.Value) : (decimal?)null;
 			var rates = rows.Where(r => r.Rate.HasValue).Select(r => r.Rate.Value).Distinct().ToList();
 			return new PayrollExportRow
 			{
 				EmployeeId = first.EmployeeId, FirstName = first.FirstName, LastName = first.LastName, Email = first.Email, CostCenter = first.CostCenter, Group = first.Group,
 				TimecardId = first.TimecardId, PeriodStart = first.PeriodStart, PeriodEnd = first.PeriodEnd, WorkDate = date, PayCode = keepCode ? first.PayCode : null,
-				PayCodeName = keepCode ? first.PayCodeName : null, Hours = hours, Units = units, Amount = amount, Rate = rates.Count == 1 ? rates[0] : (decimal?)null
+				PayCodeName = keepCode ? first.PayCodeName : null, Hours = hours, Units = units, Rate = rates.Count == 1 ? rates[0] : (decimal?)null
 			};
 		}
 
@@ -264,29 +280,24 @@ namespace Resgrid.Model.WorkforcePay
 		};
 
 		/// <summary>
-		/// The payroll codes of rows with a value no column of its kind takes: hours no hours column takes, units no units column takes, an amount
-		/// no amount column takes. Those values would not reach the file (a "time and a half" column without a column for leave, say; or the hours
-		/// of a code only an amount column picks). A value kind the layout has no column for is checked against every value column instead, except
-		/// an amount-only row (an adjustment with no hours or units): nothing but an Amount column can carry it, so with amounts in the file only an
-		/// Amount column that takes its code covers it. Empty when the columns take every value.
+		/// The payroll codes of rows with a value no column of its kind takes: hours no hours column takes, units no units column takes. Those
+		/// values would not reach the file (a "time and a half" column without a column for leave, say). A value kind the layout has no column for
+		/// is checked against every value column instead. Empty when the columns take every value.
 		/// </summary>
 		public static List<string> UncoveredPayCodes(PayrollExportLayout layout, IEnumerable<PayrollExportRow> rows)
 		{
-			var values = (layout.Columns ?? new List<PayrollExportColumn>()).Where(c => c.Field == PayrollExportFields.Hours || c.Field == PayrollExportFields.Units
-				|| (layout.IncludeAmounts && c.Field == PayrollExportFields.Amount)).ToList();
+			var values = (layout.Columns ?? new List<PayrollExportColumn>()).Where(c => c.Field == PayrollExportFields.Hours || c.Field == PayrollExportFields.Units).ToList();
 			if (values.Count == 0) return new List<string>();
 			// An unfiltered column matches every code.
-			bool Takes(string field, string code, bool ownKindOnly = false)
+			bool Takes(string field, string code)
 			{
 				var kind = values.Where(c => c.Field == field).ToList();
-				return (kind.Count == 0 && !ownKindOnly ? values : kind).Any(c => c.Matches(code));
+				return (kind.Count == 0 ? values : kind).Any(c => c.Matches(code));
 			}
 			bool Covered(PayrollExportRow r)
 			{
 				var code = r.PayCode ?? string.Empty;
-				var amountOnly = r.Hours == 0 && (r.Units ?? 0m) == 0;
-				return (r.Hours == 0 || Takes(PayrollExportFields.Hours, code)) && ((r.Units ?? 0m) == 0 || Takes(PayrollExportFields.Units, code))
-					&& (!layout.IncludeAmounts || (r.Amount ?? 0m) == 0 || Takes(PayrollExportFields.Amount, code, ownKindOnly: amountOnly));
+				return (r.Hours == 0 || Takes(PayrollExportFields.Hours, code)) && ((r.Units ?? 0m) == 0 || Takes(PayrollExportFields.Units, code));
 			}
 			return (rows ?? Enumerable.Empty<PayrollExportRow>()).Where(r => !Covered(r)).Select(r => r.PayCode ?? string.Empty)
 				.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(code => code, StringComparer.Ordinal).ToList();
@@ -463,7 +474,6 @@ namespace Resgrid.Model.WorkforcePay
 				PayrollExportFields.Hours => row.Hours,
 				PayrollExportFields.Units => row.Units,
 				PayrollExportFields.Rate => row.Rate,
-				PayrollExportFields.Amount => row.Amount,
 				_ => null
 			};
 			return value.HasValue ? Math.Round(value.Value, decimals, MidpointRounding.AwayFromZero) : (decimal?)null;
@@ -492,6 +502,8 @@ namespace Resgrid.Model.WorkforcePay
 			PayrollExportFields.Group => row.Group,
 			PayrollExportFields.TimecardId => row.TimecardId,
 			PayrollExportFields.Constant => column.Constant,
+			// A saved layout's amount column is written empty: the file never carries an amount.
+			PayrollExportFields.LegacyAmount => null,
 			_ => null
 		} ?? string.Empty;
 
@@ -628,8 +640,8 @@ namespace Resgrid.Model.WorkforcePay
 
 				// ------------------------------------------------------------ generic layouts for mapped imports
 
-				// Hours by earning code with the rate and amount Resgrid calculated (Include amounts on): drop Rate and Amount and turn Include amounts
-				// off when the provider applies its own rates.
+				// Hours by earning code with each code's rate (Include rates on: base rate × the code's multiplier). Never an amount: the payroll
+				// system calculates pay. Drop Rate and turn Include rates off when the provider applies its own rates.
 				case EarningsPerPeriodCsv:
 					Shape(PayrollExportFormats.Csv, PayrollExportGroupings.PerPeriod);
 					profile.IncludeAmounts = true;
@@ -637,8 +649,7 @@ namespace Resgrid.Model.WorkforcePay
 					{
 						Column("Employee ID", PayrollExportFields.EmployeeId), Column("Last Name", PayrollExportFields.LastName), Column("First Name", PayrollExportFields.FirstName),
 						Column("Period Start", PayrollExportFields.PeriodStart), Column("Period End", PayrollExportFields.PeriodEnd), Column("Earning Code", PayrollExportFields.PayCode),
-						Column("Earning Name", PayrollExportFields.PayCodeName), Column("Hours", PayrollExportFields.Hours), Column("Rate", PayrollExportFields.Rate),
-						Column("Amount", PayrollExportFields.Amount)
+						Column("Earning Name", PayrollExportFields.PayCodeName), Column("Hours", PayrollExportFields.Hours), Column("Rate", PayrollExportFields.Rate)
 					};
 					break;
 				case TimesheetPerDayTsv:

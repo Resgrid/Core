@@ -10,6 +10,7 @@ using Moq;
 using NUnit.Framework;
 using Resgrid.Model.DepartmentTasks;
 using Resgrid.Model.Services;
+using Resgrid.Model.ShiftBids;
 using Resgrid.Workers.Framework.Logic;
 
 namespace Resgrid.Tests.Workers
@@ -196,6 +197,29 @@ namespace Resgrid.Tests.Workers
 			await run.Should().ThrowAsync<OperationCanceledException>();
 			_tasks.Verify(x => x.SweepDepartmentAsync(2, It.IsAny<CancellationToken>()), Times.Never);
 			_announcer.Verify(x => x.DepartmentsAsync(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+		}
+
+		[Test]
+		public async Task The_bid_pass_runs_every_tick_for_the_addon_departments_defers_locked_ones_and_counts_a_failure()
+		{
+			// SM8: turn timers run every tick, not only on the hourly pay tick (minute 17 here).
+			AddonPages(new List<int> { 4, 5 }, new List<int> { 6 });
+			var bids = new Mock<IShiftBidService>();
+			var now = new DateTime(2027, 1, 5, 12, 17, 0, DateTimeKind.Utc);
+			bids.Setup(b => b.SweepAsync(4, now, It.IsAny<CancellationToken>())).ReturnsAsync(new ShiftBidSweepResult { RoundsOpened = 1, TurnsStarted = 2, TimedOut = 1, RoundsClosed = 1 });
+			bids.Setup(b => b.SweepAsync(6, now, It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("boom"));
+
+			var result = await WorkforceProSweepLogic.Process(_tasks.Object, _announcer.Object, id => Task.FromResult(id == 5), default, pageSize: 2, utcNow: now, bids: bids.Object);
+
+			bids.Verify(b => b.SweepAsync(5, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Never, "a locked department waits for the next tick");
+			result.BidDepartments.Should().Be(2);
+			result.BidRoundsOpened.Should().Be(1);
+			result.BidTurnsStarted.Should().Be(2);
+			result.BidTimeouts.Should().Be(1);
+			result.BidRoundsClosed.Should().Be(1);
+			result.Deferred.Should().Be(1);
+			result.Failures.Should().Be(1, "one department failing does not stop the others");
+			result.DidWork.Should().BeTrue();
 		}
 
 		[Test]

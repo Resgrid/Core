@@ -1529,4 +1529,13 @@
     <value>لا يمكن طلب إجازة في: {0} (تواريخ محظورة).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Outcome.GrantedByBid" xml:space="preserve">
+    <value>منحت بجولة مزايدة</value>
+  </data>
+  <data name="BidBadge" xml:space="preserve">
+    <value>اختيار مزايدة</value>
+  </data>
+  <data name="BidHelp" xml:space="preserve">
+    <value>منح اختيار إجازة في جولة مزايدة هذه الأيام. لا يمكن تغييرها إلا من الجولة: يلغي المدير الاختيار من المناوبات &gt; المزايدات.</value>
+  </data>
 </root>

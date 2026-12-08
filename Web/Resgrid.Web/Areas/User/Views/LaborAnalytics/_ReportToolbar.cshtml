@@ -1,0 +1,142 @@
+@model Resgrid.Web.Areas.User.Models.LaborAnalytics.LaborReportPage
+@using Resgrid.Model.LaborAnalytics
+@using Resgrid.Web.Areas.User.Models.LaborAnalytics
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
+@*
+    The filters, CSV export, "Save as report" and money notices of one labor analytics view. A money view withheld on load carries the ADP
+    reveal form (posted by _ReportScripts after the step-up); a revealed page posts its grant with the export so the CSV carries the amounts.
+*@
+@{
+    var report = Model.Report;
+    var view = Model.View;
+    var form = Model.Form ?? new LaborFilterForm();
+    var values = form.Values();
+    var money = LaborAnalyticsViews.CarriesMoney(view);
+    var forward = view == LaborAnalyticsViews.LeaveForecast || view == LaborAnalyticsViews.VacancyForecast;
+    var adpBanner = new Resgrid.Web.Areas.User.Models.AdpRevealView { BannerTitle = L["ProtectedLaborData"].Value };
+}
+@if (money && report.MoneyWithheld && !Model.Revealed)
+{
+    <partial name="_AdpRevealBanner" model="adpBanner" />
+    <form id="labor-reveal-form" method="post" action="@Url.Action("Revealed", "LaborAnalytics", new { area = "User" })">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="view" value="@view" />
+        @foreach (var pair in values)
+        {
+            <input type="hidden" name="@pair.Key" value="@pair.Value" />
+        }
+    </form>
+}
+<div class="ibox">
+    <div class="ibox-content">
+        <form method="get" action="@Url.Action(Model.Action, "LaborAnalytics", new { area = "User" })" class="form-inline m-b-sm" id="labor-filter">
+            @if (view == LaborAnalyticsViews.OvertimeForecast)
+            {
+                <label for="labor-budget">@L["Budget"]</label>
+                <select class="form-control input-sm" id="labor-budget" name="BudgetId">
+                    <option value="">@L["ActiveBudget"]</option>
+                    @foreach (var budget in ((LaborOvertimeForecastReport)report).Budgets)
+                    {
+                        <option value="@budget.Key" selected="@(budget.Key == form.BudgetId)">@budget.Label</option>
+                    }
+                </select>
+            }
+            @if (view != LaborAnalyticsViews.LeaveLiability)
+            {
+                <label for="labor-from">@L["From"]</label><input type="date" class="form-control input-sm" id="labor-from" name="From" value="@form.From" />
+            }
+            <label for="labor-to">@(view == LaborAnalyticsViews.LeaveLiability ? L["AsOf"] : L["To"])</label><input type="date" class="form-control input-sm" id="labor-to" name="To" value="@form.To" />
+            @if (view != LaborAnalyticsViews.LeaveLiability && view != LaborAnalyticsViews.OvertimeForecast)
+            {
+                <label for="labor-days">@(forward ? L["NextDays"] : L["LastDays"])</label>
+                <input type="number" min="1" max="3660" class="form-control input-sm" id="labor-days" name="Days" value="@form.Days" style="width: 6em;" />
+            }
+            @if (report.Groups.Count > 0)
+            {
+                <label for="labor-group">@L["Group"]</label>
+                <select class="form-control input-sm" id="labor-group" name="GroupId">
+                    @if (report.DepartmentWide) { <option value="">@L["AllGroups"]</option> }
+                    @foreach (var group in report.Groups)
+                    {
+                        <option value="@group.Key" selected="@(group.Key == form.GroupId?.ToString(System.Globalization.CultureInfo.InvariantCulture))">@group.Label</option>
+                    }
+                </select>
+            }
+            @if (view == LaborAnalyticsViews.OvertimeSpend)
+            {
+                <label for="labor-groupby">@L["GroupBy"]</label>
+                <select class="form-control input-sm" id="labor-groupby" name="GroupBy">
+                    @foreach (var key in LaborDimensions.All)
+                    {
+                        <option value="@key" selected="@(key == (form.GroupBy ?? LaborDimensions.Member))">@L["Dim_" + key]</option>
+                    }
+                </select>
+            }
+            @if (view == LaborAnalyticsViews.Equalization)
+            {
+                <label for="labor-threshold">@L["ThresholdPercent"]</label>
+                <input type="text" inputmode="decimal" class="form-control input-sm" id="labor-threshold" name="Threshold" value="@form.Threshold" placeholder="20" style="width: 5em;" />
+            }
+            @if (form.RankId.HasValue) { <input type="hidden" name="RankId" value="@form.RankId" /> }
+            @if (!string.IsNullOrEmpty(form.FundingSourceId)) { <input type="hidden" name="FundingSourceId" value="@form.FundingSourceId" /> }
+            <button type="submit" class="btn btn-default btn-sm">@L["Show"]</button>
+        </form>
+        <div class="m-b-sm" id="labor-report-actions">
+            @if (Model.Revealed)
+            {
+                <form id="labor-export-form" method="post" action="@Url.Action("ExportRevealed", "LaborAnalytics", new { area = "User" })" class="inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="view" value="@view" />
+                    @foreach (var pair in values)
+                    {
+                        <input type="hidden" name="@pair.Key" value="@pair.Value" />
+                    }
+                    <input type="hidden" name="@Resgrid.Web.Helpers.HttpProtectedGrantContext.FormFieldName" value="@Model.ProtectedGrant" />
+                    <input type="hidden" name="@Resgrid.Web.Helpers.HttpProtectedGrantContext.ExpiresOnFormFieldName" value="@(Model.ProtectedGrantExpiresOnUtc?.ToString("o"))" />
+                    <button type="submit" class="btn btn-default btn-sm" id="labor-export"><i class="fa fa-download" aria-hidden="true"></i> @L["ExportCsv"]</button>
+                </form>
+            }
+            else
+            {
+                var exportRoute = values.ToDictionary(p => p.Key, p => p.Value);
+                exportRoute["view"] = view;
+                exportRoute["area"] = "User";
+                <a class="btn btn-default btn-sm" id="labor-export" href="@Url.Action("Export", "LaborAnalytics", exportRoute)"><i class="fa fa-download" aria-hidden="true"></i> @L["ExportCsv"]</a>
+            }
+            @if (Model.Access.Licensed)
+            {
+                <details class="inline-block m-l-sm" id="labor-save-report">
+                    <summary class="btn btn-default btn-sm"><i class="fa fa-bookmark" aria-hidden="true"></i> @L["SaveAsReport"]</summary>
+                    <form method="post" action="@Url.Action("SaveReport", "LaborAnalytics", new { area = "User" })" class="form-inline m-t-xs">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="view" value="@view" />
+                        @foreach (var pair in values)
+                        {
+                            <input type="hidden" name="@pair.Key" value="@pair.Value" />
+                        }
+                        <label for="labor-report-name" class="sr-only">@L["ReportName"]</label>
+                        <input type="text" class="form-control input-sm" id="labor-report-name" name="name" maxlength="100" required placeholder="@L["ReportName"]" />
+                        @if (Model.Access.CanManage)
+                        {
+                            <label class="checkbox-inline"><input type="checkbox" name="shared" value="true" /> @L["ShareWithReaders"]</label>
+                        }
+                        <button type="submit" class="btn btn-primary btn-sm">@L["Save"]</button>
+                    </form>
+                    <p class="text-muted small">@L["SavedReportHint"]</p>
+                </details>
+            }
+        </div>
+        <p class="text-muted small" id="labor-report-range">
+            @string.Format(System.Globalization.CultureInfo.CurrentCulture, L["ReportRange"].Value, report.From.ToString("d", System.Globalization.CultureInfo.CurrentCulture), report.To.ToString("d", System.Globalization.CultureInfo.CurrentCulture))
+            @if (report.TimecardCount > 0) { <text>&middot; @string.Format(System.Globalization.CultureInfo.CurrentCulture, L["ReportFrom"].Value, report.TimecardCount)</text> }
+        </p>
+        @if (money && !Model.Access.CanSeeMoney)
+        {
+            <div class="alert alert-info" role="status" id="labor-hours-only"><i class="fa fa-eye-slash" aria-hidden="true"></i> @L["HoursOnlyNote"]</div>
+        }
+        @if (report.MixedCurrencies)
+        {
+            <div class="alert alert-info" role="status" id="labor-mixed-currencies">@L["MixedCurrencies"]</div>
+        }
+    </div>
+</div>

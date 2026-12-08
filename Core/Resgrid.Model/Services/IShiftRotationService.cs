@@ -59,6 +59,9 @@ namespace Resgrid.Model.Services
 
 		Task<List<ReliefRule>> GetReliefRulesAsync(int departmentId, int shiftId);
 
+		/// <summary>One relief rule of the department (null when it is not the department's).</summary>
+		Task<ReliefRule> GetReliefRuleAsync(int departmentId, int reliefRuleId);
+
 		Task<List<ReliefRuleMember>> GetReliefMembersAsync(int departmentId, int reliefRuleId);
 
 		/// <summary>Saves a relief rule and its member groups (user id → group 1..N), then writes the relief days ahead.</summary>
@@ -67,6 +70,18 @@ namespace Resgrid.Model.Services
 
 		/// <summary>Turns a rule off and cancels its relief days after today.</summary>
 		Task<RotationOutcome<bool>> DeleteReliefRuleAsync(int departmentId, int reliefRuleId, string userId, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Workforce Pro SM8 relief picks: puts one member in relief group <paramref name="reliefGroup"/> (1..N) of an active relief rule, or takes
+		/// them out (null). A system write with no shift-manager check (the bid round is the authority); the member must be on the rule's shift
+		/// today or later. Joins the caller's transaction and returns the member's previous group (null when they had none). Idempotent. The
+		/// relief days are rewritten by <see cref="ReapplyReliefAsync"/> once the caller commits.
+		/// </summary>
+		Task<RotationOutcome<int?>> SetReliefGroupAsync(int departmentId, int reliefRuleId, string memberUserId, int? reliefGroup, string actingUserId,
+			CancellationToken cancellationToken = default);
+
+		/// <summary>Rewrites the relief days ahead of the rule's shift from its current groups (after <see cref="SetReliefGroupAsync"/>). Days written.</summary>
+		Task<int> ReapplyReliefAsync(int departmentId, int reliefRuleId, string actingUserId, CancellationToken cancellationToken = default);
 
 		Task<List<ShiftReliefDay>> GetReliefDaysAsync(int departmentId, DateTime fromLocal, DateTime toLocal);
 

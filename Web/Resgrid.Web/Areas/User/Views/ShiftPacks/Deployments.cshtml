@@ -1,0 +1,108 @@
+@using Resgrid.Web.Areas.User.Models.ShiftPacks
+@using Resgrid.Model.ShiftPacks
+@model DeploymentAlertsPageView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftPacks.ShiftPacks> text
+@*
+    Deployment rotation alerts (SM9, SAR/WL): the alert days (the NWCG length-of-assignment preset or the department's own), who is told (the
+    member, the department admins and Manage deployments holders), and every active member on an Active or Demobilizing deployment with the
+    day of the assignment they are on today (the deployment's time zone, day 1 = the later of the deployment start and when they were added).
+    The daily pass (worker 106, after 08:00 local) sends only the latest alert day reached; nothing is sent until these settings are saved.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["Deploy.Title"];
+    ViewData["PacksSection"] = "Deployments";
+    ViewData["PacksTitle"] = text["Deploy.Title"].Value;
+    ViewData["PacksSubtitle"] = text["Deploy.Intro"].Value;
+    var settings = Model.Pack.Settings ?? DeploymentAlertPresets.Build(DeploymentAlertPresets.Nwcg);
+    var isNwcg = string.Equals(settings.PresetKey, DeploymentAlertPresets.Nwcg, StringComparison.OrdinalIgnoreCase);
+    var saved = Model.Pack.Revision > 0;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @await Html.PartialAsync("_LegalNotice", "Source.Nwcg")
+    @if (!saved)
+    {
+        <div class="alert alert-info" id="deploy-not-saved">@text["Deploy.NotSaved"]</div>
+    }
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="ibox" id="deploy-settings">
+                <div class="ibox-title"><h5>@text["Deploy.SettingsTitle"]</h5></div>
+                <div class="ibox-content">
+                    <form method="post" asp-controller="ShiftPacks" asp-action="DeploymentAlerts" asp-route-area="User" id="deploy-settings-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Revision" value="@Model.Pack.Revision" />
+                        <fieldset class="form-group">
+                            <legend class="control-label">@text["Deploy.Days"]</legend>
+                            <div class="radio">
+                                <label><input type="radio" name="PresetKey" value="@DeploymentAlertPresets.Nwcg" checked="@(isNwcg ? "checked" : null)" /> @text["Deploy.PresetNwcg"]</label>
+                            </div>
+                            <div class="radio">
+                                <label><input type="radio" name="PresetKey" value="@DeploymentAlertPresets.Custom" checked="@(isNwcg ? null : "checked")" /> @text["Deploy.PresetCustom"]</label>
+                            </div>
+                            <label for="deploy-days" class="sr-only">@text["Deploy.CustomDays"]</label>
+                            <input id="deploy-days" name="AlertDays" class="form-control" maxlength="80" value="@Model.AlertDaysText" placeholder="14, 21" />
+                            <small class="text-muted">@text["Deploy.DaysHint"]</small>
+                        </fieldset>
+                        <div class="checkbox">
+                            <label><input type="checkbox" name="NotifyMember" value="true" checked="@(settings.NotifyMember ? "checked" : null)" /> @text["Deploy.NotifyMember"]</label>
+                        </div>
+                        <div class="checkbox">
+                            <label><input type="checkbox" name="NotifyManagers" value="true" checked="@(settings.NotifyManagers ? "checked" : null)" /> @text["Deploy.NotifyManagers"]</label>
+                        </div>
+                        <p class="text-muted"><small>@text["Deploy.SendRule"]</small></p>
+                        <button type="submit" class="btn btn-primary" id="deploy-save">@text["Save"]</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="ibox" id="deploy-members">
+                <div class="ibox-title"><h5>@text["Deploy.MembersTitle"]</h5></div>
+                <div class="ibox-content">
+                    <p class="text-muted">@string.Format(text["Deploy.Today"].Value, Model.TodayText, Model.Pack.Deployments)</p>
+                    @if (Model.Pack.Members.Count == 0)
+                    {
+                        <div class="alert alert-info" id="deploy-none">@text["Deploy.NoMembers"]</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="deploy-table">
+                                <thead>
+                                    <tr>
+                                        <th>@text["Deploy.Deployment"]</th>
+                                        <th>@text["Deploy.Member"]</th>
+                                        <th>@text["Deploy.Started"]</th>
+                                        <th class="packs-num">@text["Deploy.Day"]</th>
+                                        <th class="packs-num">@text["Deploy.MaxDays"]</th>
+                                        <th class="packs-num">@text["Deploy.NextAlert"]</th>
+                                        <th>@text["Deploy.Reached"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var member in Model.Pack.Members.OrderByDescending(m => m.Day).ThenBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase))
+                                    {
+                                        var over = member.MaxDays.HasValue && member.Day > member.MaxDays.Value;
+                                        <tr>
+                                            <td>@member.DeploymentName</td>
+                                            <td>@(member.Name ?? text["UnknownMember"].Value)</td>
+                                            <td>@member.StartLocal.ToString("d")</td>
+                                            <td class="packs-num"><span class="@(over ? "packs-short" : null)">@member.Day</span></td>
+                                            <td class="packs-num">@(member.MaxDays?.ToString() ?? "-")</td>
+                                            <td class="packs-num">@(member.NextAlertDay?.ToString() ?? "-")</td>
+                                            <td>@(member.ReachedAlertDays.Count > 0 ? string.Join(", ", member.ReachedAlertDays) : "-")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    <p class="text-muted"><small>@text["Deploy.Method"]</small></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

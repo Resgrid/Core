@@ -1,0 +1,1305 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Pakiety operacyjne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Hub" xml:space="preserve">
+    <value>Pakiety</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Ecc" xml:space="preserve">
+    <value>Centrum powiadamiania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.EmsDemand" xml:space="preserve">
+    <value>Zapotrzebowanie ZRM</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Eoc" xml:space="preserve">
+    <value>Centrum zarządzania kryzysowego</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Deployments" xml:space="preserve">
+    <value>Alerty oddelegowań</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Zapisz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Anuluj</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Pokaż</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Usuń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Zapisano.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDay" xml:space="preserve">
+    <value>Otwórz dzień</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Nieznany członek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToEcc" xml:space="preserve">
+    <value>Wróć do centrum powiadamiania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Tak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.Intro" xml:space="preserve">
+    <value>Pakiety dodają do zmian gotowe narzędzia dla typowych rodzajów jednostek. Otwórz te, z których korzysta Twoja jednostka.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.None" xml:space="preserve">
+    <value>Dla Twojej jednostki nie włączono żadnych pakietów lub nie masz uprawnień, aby je otworzyć.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.Open" xml:space="preserve">
+    <value>Otwórz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.ElsewhereIntro" xml:space="preserve">
+    <value>Niektóre pakiety znajdują się przy funkcji, którą zmieniają:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.LaborRulesLink" xml:space="preserve">
+    <value>Zasady czasu pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.LaborRulesNote" xml:space="preserve">
+    <value>Pakiety prawa pracy dla Kanady i ustawy ESA Ontario znajdują się w Zasadach czasu pracy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.TimePayLink" xml:space="preserve">
+    <value>Czas i wynagrodzenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.TimePayNote" xml:space="preserve">
+    <value>Szablony wynagrodzeń znajdują się w ustawieniach Czasu i wynagrodzenia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.activity-points.Title" xml:space="preserve">
+    <value>Punkty aktywności</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.activity-points.Description" xml:space="preserve">
+    <value>Punkty za wyjazdy, ćwiczenia, zbiórki i dyżury, składające się na roczny staż ochotników.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.response-objectives.Title" xml:space="preserve">
+    <value>Cele czasów reakcji</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.response-objectives.Description" xml:space="preserve">
+    <value>Cele czasu wyjazdu i dojazdu według rodzaju zdarzenia i obszaru oraz jak często je osiągnięto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Title" xml:space="preserve">
+    <value>Centrum powiadamiania ratunkowego</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Description" xml:space="preserve">
+    <value>Stanowiska konsol, kontrola par instruktor i stażysta oraz kalkulator obsady według godzin netto dostępnych.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Note" xml:space="preserve">
+    <value>Metoda kalkulatora: APCO Project RETAINS.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ems-demand.Title" xml:space="preserve">
+    <value>Zapotrzebowanie ZRM</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ems-demand.Description" xml:space="preserve">
+    <value>Zdarzenia według godziny tygodnia, zajęte godziny zespołów i wykorzystanie godzin zespołów względem planu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Title" xml:space="preserve">
+    <value>Centrum zarządzania kryzysowego</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Description" xml:space="preserve">
+    <value>Poziomy aktywacji, potrzebne funkcje na każdym poziomie, głębokość obsady funkcji i okresy operacyjne.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Note" xml:space="preserve">
+    <value>Struktura wyjściowa: styl EOC według NIMS.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Title" xml:space="preserve">
+    <value>Alerty rotacji oddelegowań</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Description" xml:space="preserve">
+    <value>Liczenie dni członków na oddelegowaniu i alerty w wybrane dni.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Note" xml:space="preserve">
+    <value>Sugerowane dni: długość przydziału według NWCG PMS 902.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>To nie jest porada prawna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeBody" xml:space="preserve">
+    <value>Te liczby pochodzą z opublikowanych metod i standardów i są tylko punktem wyjścia. Przed oparciem się na nich sprawdź każdą z prawem swojej jurysdykcji, swoimi umowami i własną dokumentacją.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Retains" xml:space="preserve">
+    <value>Źródło: metoda godzin pracy netto dostępnych z APCO Project RETAINS Staffing Workbook (2005), tabele II-1 i II-3. Każda wartość jest wartością Twojej jednostki.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Nims" xml:space="preserve">
+    <value>Źródło: struktury EOC według NIMS (FEMA National Incident Management System, wyd. 3, 2017). Nazwy, numery i funkcje poziomów aktywacji różnią się w zależności od jurysdykcji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Nwcg" xml:space="preserve">
+    <value>Źródło: NWCG Standards for Interagency Incident Business Management (PMS 902, maj 2025), rozdział 10: przydziały 14-dniowe, przedłużenia i obowiązkowe dni wolne. Sprawdź z aktualnym wydaniem, przewodnikiem swojego obszaru i umowami.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>Nie udało się tego wykonać.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Ten pakiet nie jest włączony dla Twojej jednostki.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Tylko administratorzy jednostki mogą zmieniać ten pakiet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Niektóre ustawienia wymagają poprawy:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Ktoś inny zapisał te ustawienia podczas Twojej edycji. Otwórz stronę ponownie i powtórz zmiany.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ShiftNotFound" xml:space="preserve">
+    <value>Nie znaleziono tej zmiany.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ScheduledHoursPerYear" xml:space="preserve">
+    <value>Zaplanowane godziny w roku muszą być większe od 0 i wynosić najwyżej 8784.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.WeeksPerYear" xml:space="preserve">
+    <value>Liczba tygodni w roku musi być większa od 0 i wynosić najwyżej 53.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TurnoverPercent" xml:space="preserve">
+    <value>Rotacja musi wynosić od 0 do 100 procent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Deductions" xml:space="preserve">
+    <value>Każde odliczenie wymaga godzin od 0 do 8784 i nazwy o długości najwyżej 100 znaków.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.DeductionsExceedSchedule" xml:space="preserve">
+    <value>Odliczenia sumują się do zaplanowanych godzin lub więcej, więc nie zostają żadne dostępne godziny.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Positions" xml:space="preserve">
+    <value>Każde stanowisko wymaga od 0 do 24 godzin dziennie, od 0 do 7 dni w tygodniu, od 1 do 100 osób i nazwy o długości najwyżej 100 znaków.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TooMany" xml:space="preserve">
+    <value>Jest zbyt wiele wierszy lub wyborów.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.RoleIds" xml:space="preserve">
+    <value>Wybrana rola nie należy do Twojej jednostki.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.SameRole" xml:space="preserve">
+    <value>Rola nie może być jednocześnie rolą stażysty i instruktora.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PairingRoles" xml:space="preserve">
+    <value>Kontrola par wymaga co najmniej jednej roli stażysty i jednej roli instruktora.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ShiftIds" xml:space="preserve">
+    <value>Wybrana zmiana nie należy do Twojej jednostki.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ShiftId" xml:space="preserve">
+    <value>Wybierz zmianę.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PresetKeys" xml:space="preserve">
+    <value>Wybierz co najmniej jedno stanowisko konsoli.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Settings" xml:space="preserve">
+    <value>Brak ustawień.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.SettingsType" xml:space="preserve">
+    <value>Ustawienia nie pasują do tego pakietu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TooLarge" xml:space="preserve">
+    <value>Ustawienia są zbyt duże, aby je zapisać.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Calculator" xml:space="preserve">
+    <value>Brak wartości kalkulatora.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Weeks" xml:space="preserve">
+    <value>Liczba tygodni historii musi wynosić od 1 do 52.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PlannedUnits" xml:space="preserve">
+    <value>Planowane zespoły muszą wynosić od 0 do 500 w każdej godzinie albo być puste we wszystkich.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.UhuHighWater" xml:space="preserve">
+    <value>Próg górny musi być większy od 0 i wynosić najwyżej 100 procent.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TypeName" xml:space="preserve">
+    <value>Nazwa rodzaju zdarzenia lub zespołu jest zbyt długa.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Levels" xml:space="preserve">
+    <value>Dodaj od 1 do 10 poziomów aktywacji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelNumbers" xml:space="preserve">
+    <value>Każdy poziom aktywacji wymaga własnego numeru.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelName" xml:space="preserve">
+    <value>Każdy poziom aktywacji wymaga nazwy o długości najwyżej 100 znaków.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelPositions" xml:space="preserve">
+    <value>Poziom aktywacji może mieć najwyżej 60 funkcji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Position" xml:space="preserve">
+    <value>Każda funkcja wymaga nazwy, od 1 do 50 miejsc i docelowej głębokości od 1 do 10.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplates" xml:space="preserve">
+    <value>Może być najwyżej 10 szablonów okresów.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplate" xml:space="preserve">
+    <value>Każdy szablon okresu wymaga nazwy, od 1 do 48 godzin i godziny rozpoczęcia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplateKeys" xml:space="preserve">
+    <value>Dwa szablony okresów mają tę samą długość i godzinę rozpoczęcia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Level" xml:space="preserve">
+    <value>Wybierz poziom aktywacji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Periods" xml:space="preserve">
+    <value>Zaplanuj od 1 do 60 okresów.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.AlertDays" xml:space="preserve">
+    <value>Dni alertów muszą być liczbami całkowitymi od 1 do 365, najwyżej 10.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.AlertDaysDuplicate" xml:space="preserve">
+    <value>Dzień alertu podano dwa razy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PresetKey" xml:space="preserve">
+    <value>Wybierz dni NWCG lub własne dni.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.None" xml:space="preserve">
+    <value>Brak błędu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.Disabled" xml:space="preserve">
+    <value>rotacje są wyłączone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotAllowed" xml:space="preserve">
+    <value>potrzebujesz uprawnienia Zarządzanie rotacjami</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotFound" xml:space="preserve">
+    <value>nie znaleziono</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidName" xml:space="preserve">
+    <value>nazwa jest nieprawidłowa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidGrid" xml:space="preserve">
+    <value>wzorzec jest nieprawidłowy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.PatternInUse" xml:space="preserve">
+    <value>wzorzec jest w użyciu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidCrew" xml:space="preserve">
+    <value>zmiana służbowa jest nieprawidłowa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidCode" xml:space="preserve">
+    <value>kod jest nieprawidłowy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidAnchor" xml:space="preserve">
+    <value>data rozpoczęcia jest nieprawidłowa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidHorizon" xml:space="preserve">
+    <value>horyzont jest nieprawidłowy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidException" xml:space="preserve">
+    <value>wyjątek jest nieprawidłowy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidRule" xml:space="preserve">
+    <value>reguła miejsca jest nieprawidłowa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidGroups" xml:space="preserve">
+    <value>strażnica lub grupa jest nieprawidłowa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotARotationShift" xml:space="preserve">
+    <value>zmiana nie jest zmianą rotacyjną</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.AlreadyCancelled" xml:space="preserve">
+    <value>już anulowano</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotBlocked" xml:space="preserve">
+    <value>członek nie jest wykluczony z tego miejsca</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidTimeOffType" xml:space="preserve">
+    <value>rodzaj nieobecności jest nieprawidłowy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Title" xml:space="preserve">
+    <value>Centrum powiadamiania ratunkowego</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Intro" xml:space="preserve">
+    <value>Stanowiska konsol, pary stażystów i kalkulator obsady dla centrum powiadamiania.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsTitle" xml:space="preserve">
+    <value>Stanowiska konsol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsIntro" xml:space="preserve">
+    <value>Dodaj do zmiany typowe stanowiska konsol jako stanowiska. Stanowisko, które zmiana już ma (ta sama nazwa), nie zostanie dodane ponownie; zmień nazwę lub usuń je w Rotacjach.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Added" xml:space="preserve">
+    <value>Dodano</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Exists" xml:space="preserve">
+    <value>Już jest na zmianie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Unknown" xml:space="preserve">
+    <value>Nieznany szablon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Failed" xml:space="preserve">
+    <value>Nie dodano</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.NoShifts" xml:space="preserve">
+    <value>Twoja jednostka nie ma jeszcze zmian. Najpierw utwórz zmianę.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Shift" xml:space="preserve">
+    <value>Zmiana</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Presets" xml:space="preserve">
+    <value>Stanowiska do dodania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Optional" xml:space="preserve">
+    <value>opcjonalne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PresetsHint" xml:space="preserve">
+    <value>Nazwy są punktem wyjścia; po dodaniu zmień je na własne.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.AddPositions" xml:space="preserve">
+    <value>Dodaj stanowiska</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.OpenRotations" xml:space="preserve">
+    <value>Otwórz rotacje</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.HoldoverNote" xml:space="preserve">
+    <value>Przedłużenia: gdy przy zmianie służby zwolni się miejsce, użyj listy wezwań (Asystent rekrutacji), aby znaleźć osobę, która może zostać lub przyjść. Zasady obowiązkowych przedłużeń ustala Twoja jednostka.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsAdded" xml:space="preserve">
+    <value>Dodano stanowiska: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsFailed" xml:space="preserve">
+    <value>Nie udało się dodać niektórych stanowisk. Zobacz listę poniżej.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.RosterUnavailable" xml:space="preserve">
+    <value>Nie udało się teraz odczytać grafiku. Spróbuj ponownie za chwilę.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.call-taker" xml:space="preserve">
+    <value>Operator przyjmujący zgłoszenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.fire-ems-dispatch" xml:space="preserve">
+    <value>Dyspozytor straży/ratownictwa medycznego</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.law-dispatch" xml:space="preserve">
+    <value>Dyspozytor policji</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.tac-radio" xml:space="preserve">
+    <value>Taktyczne / radio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.supervisor" xml:space="preserve">
+    <value>Kierownik zmiany centrum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.cto" xml:space="preserve">
+    <value>Instruktor centrum powiadamiania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Title" xml:space="preserve">
+    <value>Kalkulator obsady (godziny netto dostępne)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Intro" xml:space="preserve">
+    <value>Ilu członków na pełny etat potrzeba do obsadzenia stanowisk po odjęciu urlopów, szkoleń i innych nieobecności.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Open" xml:space="preserve">
+    <value>Otwórz kalkulator</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.NetAvailableHours" xml:space="preserve">
+    <value>Godziny netto dostępne na członka</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.CoverageHours" xml:space="preserve">
+    <value>Godziny obsady w roku</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.BaseFte" xml:space="preserve">
+    <value>Członkowie na pełny etat (przed rotacją)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.TotalFte" xml:space="preserve">
+    <value>Członkowie na pełny etat (z rotacją)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.RoundedUp" xml:space="preserve">
+    <value>{0} po zaokrągleniu w górę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ScheduledHours" xml:space="preserve">
+    <value>Zaplanowane godziny w roku</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ScheduledHoursHint" xml:space="preserve">
+    <value>Płatne godziny jednego członka na pełny etat (2080 przy 40-godzinnym tygodniu).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Weeks" xml:space="preserve">
+    <value>Tygodnie w roku</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.WeeksHint" xml:space="preserve">
+    <value>Używane do godzin obsady (52 lub 52,14 dla pełnego roku dni).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Turnover" xml:space="preserve">
+    <value>Rezerwa na rotację (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.TurnoverHint" xml:space="preserve">
+    <value>Dodawana na wakaty i członków w szkoleniu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Deductions" xml:space="preserve">
+    <value>Nieobecności w roku (godziny)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductionsHint" xml:space="preserve">
+    <value>Średnia liczba godzin na członka na pełny etat według własnej ewidencji urlopów, szkoleń i przerw.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductionName" xml:space="preserve">
+    <value>Powód</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Hours" xml:space="preserve">
+    <value>Godziny</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AddDeduction" xml:space="preserve">
+    <value>Dodaj wiersz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Positions" xml:space="preserve">
+    <value>Stanowiska do obsadzenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.PositionsHint" xml:space="preserve">
+    <value>Miejsce czynne całą dobę przez 7 dni w tygodniu wymaga 8736 godzin rocznie przy 52 tygodniach.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.PositionName" xml:space="preserve">
+    <value>Stanowisko</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.HoursPerDay" xml:space="preserve">
+    <value>Godziny dziennie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DaysPerWeek" xml:space="preserve">
+    <value>Dni w tygodniu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Staff" xml:space="preserve">
+    <value>Osoby jednocześnie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AddPosition" xml:space="preserve">
+    <value>Dodaj stanowisko</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Calculate" xml:space="preserve">
+    <value>Oblicz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Result" xml:space="preserve">
+    <value>Wynik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.NoResult" xml:space="preserve">
+    <value>Wpisz swoje wartości i oblicz.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Unsaved" xml:space="preserve">
+    <value>Te wartości nie są jeszcze zapisane.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductedHours" xml:space="preserve">
+    <value>Godziny nieobecności</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AvailabilityFactor" xml:space="preserve">
+    <value>Dostępność</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ToHire" xml:space="preserve">
+    <value>Potrzebni członkowie (zaokrąglenie w górę)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Fte" xml:space="preserve">
+    <value>Członkowie na pełny etat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Method" xml:space="preserve">
+    <value>Godziny netto dostępne = zaplanowane godziny minus nieobecności. Członkowie na pełny etat = godziny obsady ÷ godziny netto dostępne, a następnie dodawana jest rezerwa na rotację.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Title" xml:space="preserve">
+    <value>Pary instruktor i stażysta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Intro" xml:space="preserve">
+    <value>Sprawdź, czy każdy stażysta w dniu zmiany ma tego samego dnia instruktora.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Enabled" xml:space="preserve">
+    <value>Sprawdzaj pary</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NoRoles" xml:space="preserve">
+    <value>Twoja jednostka nie ma jeszcze ról. Najpierw dodaj role stażysty i instruktora w Personelu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.TraineeRoles" xml:space="preserve">
+    <value>Role stażysty</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.CtoRoles" xml:space="preserve">
+    <value>Role instruktora</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.SamePosition" xml:space="preserve">
+    <value>Instruktor musi być na tym samym stanowisku</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.SamePositionHint" xml:space="preserve">
+    <value>Korzysta z obsady miejsc na zmianach ze stanowiskami; zmiany bez stanowisk są sprawdzane tylko według dnia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Shifts" xml:space="preserve">
+    <value>Zmiany do sprawdzenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.ShiftsHint" xml:space="preserve">
+    <value>Brak wyboru oznacza wszystkie zmiany.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.OpenFindings" xml:space="preserve">
+    <value>Zobacz ustalenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsTitle" xml:space="preserve">
+    <value>Ustalenia dotyczące par</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsIntro" xml:space="preserve">
+    <value>Stażyści bez instruktora w dniu zmiany w najbliższych dniach.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Days" xml:space="preserve">
+    <value>Najbliższe dni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.EditSettings" xml:space="preserve">
+    <value>Ustawienia par</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NotConfigured" xml:space="preserve">
+    <value>Kontrola par jest wyłączona. Włącz ją i wybierz role stażysty i instruktora w ustawieniach par.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Checked" xml:space="preserve">
+    <value>Sprawdzono dni zmian: {0}, od {1} do {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.PositionsUnavailable" xml:space="preserve">
+    <value>Nie udało się odczytać stanowisk dla niektórych dni, więc te dni sprawdzono tylko według dnia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NoFindings" xml:space="preserve">
+    <value>Każdy stażysta ma instruktora w dniach swoich zmian.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsCount" xml:space="preserve">
+    <value>Dni zmian stażystów bez instruktora: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>Dzień</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Zmiana</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Trainee" xml:space="preserve">
+    <value>Stażysta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.CtosOnDay" xml:space="preserve">
+    <value>Instruktorzy tego dnia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Title" xml:space="preserve">
+    <value>Zapotrzebowanie ZRM</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Intro" xml:space="preserve">
+    <value>Zdarzenia według godziny tygodnia, zajęte godziny zespołów i wykorzystanie względem planu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Settings" xml:space="preserve">
+    <value>Ustawienia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Summary" xml:space="preserve">
+    <value>Tygodnie: {0}, od {1} do {2}: zdarzenia {3}, wyjazdy zespołów {4}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CallTypes" xml:space="preserve">
+    <value>Rodzaje zdarzeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UnitTypes" xml:space="preserve">
+    <value>Rodzaje zespołów</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TotalCommitted" xml:space="preserve">
+    <value>Zajęte godziny zespołów</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TotalPlanned" xml:space="preserve">
+    <value>Planowane godziny zespołów</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.OverallUhu" xml:space="preserve">
+    <value>Wykorzystanie godzin zespołów</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HoursOver" xml:space="preserve">
+    <value>Godziny powyżej progu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Peak" xml:space="preserve">
+    <value>Najbardziej obciążona godzina: {0}, średnio {1} zdarzeń (najwyżej {2} w jednym tygodniu).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoPlan" xml:space="preserve">
+    <value>Nie ustawiono planowanych zespołów, więc wykorzystanie nie jest pokazywane. Dodaj planowane zespoły w ustawieniach.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CurveTitle" xml:space="preserve">
+    <value>Zapotrzebowanie według godziny tygodnia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UhuTitle" xml:space="preserve">
+    <value>Wykorzystanie według godziny tygodnia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TableTitle" xml:space="preserve">
+    <value>Każda godzina tygodnia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SuggestedHint" xml:space="preserve">
+    <value>Zespoły, które obniżyłyby wykorzystanie w tej godzinie do progu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Method" xml:space="preserve">
+    <value>Zdarzenia są liczone według początku w czasie Twojej jednostki i uśredniane na tydzień. Zespół jest zajęty od zadysponowania do powrotu do gotowości (lub zamknięcia zdarzenia), najwyżej 24 godziny. Wykorzystanie = zajęte ÷ planowane godziny zespołów.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.AverageCalls" xml:space="preserve">
+    <value>Średnia liczba zdarzeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CommittedUnitHours" xml:space="preserve">
+    <value>Zajęte godziny zespołów</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlannedUnits" xml:space="preserve">
+    <value>Planowane zespoły</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UhuPercent" xml:space="preserve">
+    <value>Wykorzystanie (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWater" xml:space="preserve">
+    <value>Próg górny</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SettingsTitle" xml:space="preserve">
+    <value>Ustawienia zapotrzebowania ZRM</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SettingsIntro" xml:space="preserve">
+    <value>Które zdarzenia i zespoły się liczą, jak daleko wstecz patrzeć i planowane zespoły na każdą godzinę tygodnia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Weeks" xml:space="preserve">
+    <value>Tygodnie historii</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.WeeksHint" xml:space="preserve">
+    <value>Pełne tygodnie przed dzisiaj, od 1 do 52.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWaterPercent" xml:space="preserve">
+    <value>Próg górny wykorzystania (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWaterHint" xml:space="preserve">
+    <value>Godziny powyżej są oznaczane. Wybierz wartość uzgodnioną przez system i załogi.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoCallTypes" xml:space="preserve">
+    <value>Twoja jednostka nie ma rodzajów zdarzeń; liczą się wszystkie zdarzenia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoUnitTypes" xml:space="preserve">
+    <value>Twoja jednostka nie ma rodzajów zespołów; liczą się wszystkie zespoły.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TypesHint" xml:space="preserve">
+    <value>Brak zaznaczenia oznacza wszystkie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillTitle" xml:space="preserve">
+    <value>Szybkie wypełnienie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillIntro" xml:space="preserve">
+    <value>Wstawia do siatki stały plan z dziennym szczytem. Nie jest zapisywany, dopóki nie zapiszesz.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillUnits" xml:space="preserve">
+    <value>Zespoły przez całą dobę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakUnits" xml:space="preserve">
+    <value>Zespoły w szczycie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakStart" xml:space="preserve">
+    <value>Początek szczytu (godzina)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakEnd" xml:space="preserve">
+    <value>Koniec szczytu (godzina)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Fill" xml:space="preserve">
+    <value>Wypełnij siatkę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlanTitle" xml:space="preserve">
+    <value>Planowane zespoły według godziny</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Filled" xml:space="preserve">
+    <value>Siatka została wypełniona. Sprawdź ją, a następnie zapisz.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlanIntro" xml:space="preserve">
+    <value>Zespoły w gotowości w każdej godzinie typowego tygodnia, w czasie Twojej jednostki. Zostaw wszystkie komórki puste, aby nie mieć planu; pusta komórka w planie liczy się jako 0.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Download" xml:space="preserve">
+    <value>Pobierz CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.HourOfWeek" xml:space="preserve">
+    <value>Godzina tygodnia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Day" xml:space="preserve">
+    <value>Dzień</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Hour" xml:space="preserve">
+    <value>Godzina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.AverageCalls" xml:space="preserve">
+    <value>Średnia liczba zdarzeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.PeakCalls" xml:space="preserve">
+    <value>Najwięcej w jednym tygodniu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.CommittedUnitHours" xml:space="preserve">
+    <value>Zajęte godziny zespołów</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.PlannedUnits" xml:space="preserve">
+    <value>Planowane zespoły</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Uhu" xml:space="preserve">
+    <value>Wykorzystanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.OverHighWater" xml:space="preserve">
+    <value>Powyżej progu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.SuggestedUnits" xml:space="preserve">
+    <value>Zespoły do osiągnięcia progu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Title" xml:space="preserve">
+    <value>Centrum zarządzania kryzysowego</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Intro" xml:space="preserve">
+    <value>Zaplanuj aktywację: funkcje potrzebne na danym poziomie, głębokość obsady wykwalifikowanymi członkami i okresy operacyjne.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PresetNotSaved" xml:space="preserve">
+    <value>To struktura wyjściowa w stylu NIMS. Zmień ją i zapisz w ustawieniach, aby dostosować ją do siebie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Level" xml:space="preserve">
+    <value>Poziom aktywacji</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Template" xml:space="preserve">
+    <value>Okresy operacyjne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.StartDay" xml:space="preserve">
+    <value>Pierwszy dzień</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Periods" xml:space="preserve">
+    <value>Okresy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Plan" xml:space="preserve">
+    <value>Zaplanuj</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.EditSettings" xml:space="preserve">
+    <value>Poziomy i okresy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ActiveMembers" xml:space="preserve">
+    <value>Aktywni członkowie: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PlanTitle" xml:space="preserve">
+    <value>Poziom {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PositionsShort" xml:space="preserve">
+    <value>{0} z {1} funkcji nie osiąga docelowej głębokości.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AllDeep" xml:space="preserve">
+    <value>Każda funkcja osiąga docelową głębokość.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Position" xml:space="preserve">
+    <value>Funkcja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Role" xml:space="preserve">
+    <value>Rola kwalifikująca</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AnyMember" xml:space="preserve">
+    <value>Dowolny aktywny członek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Seats" xml:space="preserve">
+    <value>Miejsca</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.DepthTarget" xml:space="preserve">
+    <value>Docelowa głębokość</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Wanted" xml:space="preserve">
+    <value>Potrzebni wykwalifikowani</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Qualified" xml:space="preserve">
+    <value>Wykwalifikowani</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Depth" xml:space="preserve">
+    <value>Głębokość</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Gap" xml:space="preserve">
+    <value>Brakuje</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.EveryPeriod" xml:space="preserve">
+    <value>Każdy okres dnia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SeatsPerPeriod" xml:space="preserve">
+    <value>Miejsca na okres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodsTitle" xml:space="preserve">
+    <value>Okresy operacyjne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodStart" xml:space="preserve">
+    <value>Początek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodEnd" xml:space="preserve">
+    <value>Koniec</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Method" xml:space="preserve">
+    <value>Potrzebni wykwalifikowani = miejsca × docelowa głębokość. Wykwalifikowani = aktywni członkowie z daną rolą (usunięci, wyłączeni i ukryci członkowie nigdy się nie liczą). Każdy okres dnia = dość wykwalifikowanych, by obsadzić miejsca we wszystkich okresach jednego dnia bez podwójnej pracy kogokolwiek.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SettingsTitle" xml:space="preserve">
+    <value>Poziomy i okresy EOC</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SettingsIntro" xml:space="preserve">
+    <value>Twoje poziomy aktywacji, funkcje każdego z nich i szablony okresów operacyjnych.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Levels" xml:space="preserve">
+    <value>Poziomy aktywacji</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelsHint" xml:space="preserve">
+    <value>Numeruj poziomy tak jak Twoja jurysdykcja (na przykład 3 monitorowanie, 2 częściowa, 1 pełna).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelNumber" xml:space="preserve">
+    <value>Numer poziomu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelName" xml:space="preserve">
+    <value>Nazwa poziomu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.RemoveLevel" xml:space="preserve">
+    <value>Usuń poziom</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddPosition" xml:space="preserve">
+    <value>Dodaj funkcję</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddLevel" xml:space="preserve">
+    <value>Dodaj poziom</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Templates" xml:space="preserve">
+    <value>Szablony okresów operacyjnych</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplatesHint" xml:space="preserve">
+    <value>Długość jednego okresu i godzina rozpoczęcia pierwszego każdego dnia, w czasie Twojej jednostki.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateName" xml:space="preserve">
+    <value>Nazwa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateHours" xml:space="preserve">
+    <value>Godziny</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateStart" xml:space="preserve">
+    <value>Pierwszy początek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddTemplate" xml:space="preserve">
+    <value>Dodaj szablon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ResetHint" xml:space="preserve">
+    <value>Przywraca strukturę wyjściową w stylu NIMS. Twoje poziomy i szablony zostaną zastąpione.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Reset" xml:space="preserve">
+    <value>Przywróć strukturę NIMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ResetDone" xml:space="preserve">
+    <value>Przywrócono strukturę w stylu NIMS.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Title" xml:space="preserve">
+    <value>Alerty rotacji oddelegowań</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Intro" xml:space="preserve">
+    <value>Ile dni każdy członek jest na oddelegowaniu i alerty w wybrane dni.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotSaved" xml:space="preserve">
+    <value>Nic nie zostanie wysłane, dopóki nie zapiszesz tych ustawień. Dni NWCG wpisano jako propozycję.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.SettingsTitle" xml:space="preserve">
+    <value>Ustawienia alertów</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Days" xml:space="preserve">
+    <value>Alertuj w te dni przydziału</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.PresetNwcg" xml:space="preserve">
+    <value>Długość przydziału NWCG: dni 14, 21 i 28</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.PresetCustom" xml:space="preserve">
+    <value>Własne dni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.CustomDays" xml:space="preserve">
+    <value>Własne dni alertów</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.DaysHint" xml:space="preserve">
+    <value>Dla własnych dni: pełne dni oddzielone przecinkami (dzień 1 to pierwszy dzień). Do 10.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotifyMember" xml:space="preserve">
+    <value>Powiadom członka</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotifyManagers" xml:space="preserve">
+    <value>Powiadom administratorów i posiadaczy uprawnienia Zarządzanie oddelegowaniami</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.SendRule" xml:space="preserve">
+    <value>Alerty są wysyłane raz dziennie po 08:00 w czasie oddelegowania. Gdy jednocześnie zostanie osiągniętych kilka dni alertu, wysyłany jest tylko najpóźniejszy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.MembersTitle" xml:space="preserve">
+    <value>Członkowie na oddelegowaniu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Today" xml:space="preserve">
+    <value>Dziś jest {0}. Otwarte oddelegowania: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NoMembers" xml:space="preserve">
+    <value>Żaden aktywny członek nie jest na aktywnym ani kończącym się oddelegowaniu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Deployment" xml:space="preserve">
+    <value>Oddelegowanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Member" xml:space="preserve">
+    <value>Członek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Started" xml:space="preserve">
+    <value>Początek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Day" xml:space="preserve">
+    <value>Dzień</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.MaxDays" xml:space="preserve">
+    <value>Maksymalna liczba dni oddelegowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NextAlert" xml:space="preserve">
+    <value>Następny dzień alertu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Reached" xml:space="preserve">
+    <value>Osiągnięte dni alertów</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Method" xml:space="preserve">
+    <value>Dzień 1 to późniejsza z dat: początek oddelegowania lub dzień dodania członka, liczona w strefie czasowej oddelegowania (lub Twojej jednostki). Dni podróży nie są odejmowane.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.Title" xml:space="preserve">
+    <value>Dzień oddelegowania {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.MemberMessage" xml:space="preserve">
+    <value>{0}: dziś jest dzień {1} Twojego przydziału (dzień alertu {2}). Ustal rotację i dni wolne z przełożonym.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.ManagerMessage" xml:space="preserve">
+    <value>{0}: {1} jest w dniu {2} przydziału (dzień alertu {3}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.AMember" xml:space="preserve">
+    <value>Członek</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

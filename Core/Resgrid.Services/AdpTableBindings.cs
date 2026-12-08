@@ -627,6 +627,9 @@ namespace Resgrid.Services
 			// Workforce Pro SM7 time and pay (catalog 42, M0443): the wholly private Content of pay rows, keyed by the GUID text id.
 			bindings.AddRange(Resgrid.Model.WorkforcePay.WorkforcePayTables.ProtectedContent.OrderBy(t => t, System.StringComparer.Ordinal).Select(table =>
 				AdpTableBinding.Direct(table, "Id", false, "DepartmentId", new[] { Text(table, "Content") }) with { ProtectedMarkerColumn = "IsProtected" }));
+			// Workforce Pro SM9 labor budgets (catalog 44, M0462): the budget amounts in Content, keyed by the GUID text id.
+			bindings.AddRange(Resgrid.Model.LaborAnalytics.LaborAnalyticsTables.ProtectedContent.OrderBy(t => t, System.StringComparer.Ordinal).Select(table =>
+				AdpTableBinding.Direct(table, "Id", false, "DepartmentId", new[] { Text(table, "Content") }) with { ProtectedMarkerColumn = "IsProtected" }));
 			// Inventory transactions use their stable GUID public Id for field AAD, independently of the bigint EntryId ledger key.
 			bindings.AddRange(Resgrid.Model.Inventories.InventoryTables.All.Values.Where(Resgrid.Model.Inventories.InventoryTables.ProtectedContent.Contains).Select(table =>
 				AdpTableBinding.Direct(table, "Id", false, "DepartmentId", new[] { Text(table, Resgrid.Model.Inventories.InventoryTables.SealedColumn(table)) }) with { ProtectedMarkerColumn = "IsProtected" }));

@@ -40,12 +40,14 @@ namespace Resgrid.Services
 		private readonly IDepartmentGroupsService _groups;
 		private readonly IMemberLeaveService _leave;
 		private readonly Lazy<IMemberAvailabilityService> _availability;
+		private readonly IWorkforceRowRepository _workforceRows;
 
 		public ShiftPositionsService(IShiftPositionsRepository positions, IPersonnelRoleCoveragesRepository coverages, IShiftSeatOverridesRepository overrides,
 			IShiftRotationService rotations, IShiftsService shifts, IPersonnelRolesService roles, IUnitsService units, Lazy<IRosterService> roster,
 			Lazy<ICertificationService> certifications, IEventAggregator events, IDepartmentsService departments, IDepartmentGroupsService groups,
-			IMemberLeaveService leave, Lazy<IMemberAvailabilityService> availability)
+			IMemberLeaveService leave, Lazy<IMemberAvailabilityService> availability, IWorkforceRowRepository workforceRows = null)
 		{
+			_workforceRows = workforceRows;
 			_positions = positions;
 			_coverages = coverages;
 			_overrides = overrides;
@@ -278,11 +280,36 @@ namespace Resgrid.Services
 				minute = (int)((at - schedule.StartsOnUtc).TotalMinutes % 1440);
 
 			result.Positions = ShiftPositionEvaluator.Evaluate(positions, candidates, coverages,
-				(userId, roleId) => cache.TryGetValue(userId + "|" + roleId, out var q) ? q : SeatQualification.Qualified, minute, overrides);
+				(userId, roleId) => cache.TryGetValue(userId + "|" + roleId, out var q) ? q : SeatQualification.Qualified, minute, overrides,
+				await SeatHoldersAsync(departmentId, schedule));
 			result.RequiredShortfall = ShiftPositionEvaluator.RequiredShortfall(result.Positions);
 
 			if (includeSuggestions && result.Positions.Any(f => f.Active && f.Shortfall > 0))
 				await SuggestAsync(departmentId, schedule, result, candidates, coverages, policy, cache, day);
+			return result;
+		}
+
+		/// <summary>
+		/// The standing seat holders on the day (Workforce Pro SM8 position bids): read from the bid store whenever rows exist, so a lapse or the
+		/// bids flag going off keeps the seats members won (the data is kept; nothing new is picked). A read that fails seats as if there were none.
+		/// </summary>
+		private async Task<List<(int ShiftPositionId, string UserId)>> SeatHoldersAsync(int departmentId, ShiftDaySchedule schedule)
+		{
+			var result = new List<(int, string)>();
+			if (_workforceRows == null || schedule?.Day == null || schedule.Shift == null)
+				return result;
+			try
+			{
+				var day = schedule.Day.Day.Date;
+				foreach (var h in await _workforceRows.ListAsync<Resgrid.Model.ShiftBids.WorkforcePositionHolder>(departmentId, new { ShiftId = schedule.Shift.ShiftId }, 0, 1000)
+				                  ?? new List<Resgrid.Model.ShiftBids.WorkforcePositionHolder>())
+					if (h.IsEffectiveOn(day))
+						result.Add((h.ShiftPositionId, h.UserId));
+			}
+			catch (Exception ex) when (!(ex is OperationCanceledException))
+			{
+				Logging.LogException(ex, "Shift positions: the standing seat holders could not be read; seats are filled without them.");
+			}
 			return result;
 		}
 

@@ -151,7 +151,8 @@ namespace Resgrid.Model.WorkforcePay
 		public decimal OtherHours { get; set; }
 		public int FindingCount { get; set; }
 		public int BlockingCount { get; set; }
-		public decimal? GrossPay { get; set; }
+		/// <summary>Hours × rate over the card's lines: an estimate for planning, never pay (the payroll system calculates pay). Pay setup managers only.</summary>
+		public decimal? EstimatedLaborCost { get; set; }
 		public int Revision { get; set; }
 	}
 
@@ -192,9 +193,11 @@ namespace Resgrid.Model.WorkforcePay
 		public decimal Hours { get; set; }
 		public decimal? Units { get; set; }
 		public string EntryId { get; set; }
-		/// <summary>Rate and amount (pay setup managers and the member themself only).</summary>
+		/// <summary>The rate of the line's hours (base rate × the pay code's multiplier) or units (the unit rate); pay setup managers and the
+		/// member themself only.</summary>
 		public decimal? Rate { get; set; }
-		public decimal? Amount { get; set; }
+		/// <summary>Hours (or units) × <see cref="Rate"/>, or the line's amount override: an estimate for planning, never pay.</summary>
+		public decimal? EstimatedCost { get; set; }
 	}
 
 	public sealed class WorkforceTimecardEventView
@@ -204,16 +207,27 @@ namespace Resgrid.Model.WorkforcePay
 		public string Reason { get; set; }
 	}
 
-	/// <summary>Gross pay and the employer's loaded cost of a timecard, from the shared compensation store.</summary>
+	/// <summary>
+	/// The estimated labor cost of a timecard: hours × rate (base rate × the pay code's multiplier) and units × unit rate over its lines, for
+	/// planning. Workforce Pro never calculates pay: the payroll system takes the hours, units and rates and calculates pay, taxes and deductions.
+	/// <para>
+	/// Stored inside the card's protected Content. Content written before 2026-12-08 named the estimate "GrossPay" and also carried pay
+	/// component, employer cost and loaded cost totals: the old name still reads into <see cref="EstimatedLaborCost"/> and the other old keys are
+	/// ignored (never read, never shown).
+	/// </para>
+	/// </summary>
 	public sealed class WorkforceTimecardMoney
 	{
 		public string Currency { get; set; } = "USD";
+		/// <summary>The member's base hourly rate (member, role or department rate, or the compensation profile's base rate).</summary>
 		public decimal? BaseRate { get; set; }
 		public string RateSource { get; set; }
-		public decimal GrossPay { get; set; }
-		public decimal PayComponents { get; set; }
-		public decimal EmployerCost { get; set; }
-		public decimal LoadedCost { get; set; }
+		/// <summary>Hours × rate and units × unit rate over the card's lines: an estimate, never pay.</summary>
+		public decimal EstimatedLaborCost { get; set; }
+		/// <summary>Content stored before 2026-12-08 named the estimate "GrossPay": read it into <see cref="EstimatedLaborCost"/> (set only, so it
+		/// is never written back or sent to a client).</summary>
+		[Newtonsoft.Json.JsonProperty("GrossPay")]
+		private decimal LegacyEstimatedLaborCost { set => EstimatedLaborCost = value; }
 		public bool NeedsReview { get; set; }
 		public List<string> ReviewReasons { get; set; } = new List<string>();
 	}
@@ -397,11 +411,14 @@ namespace Resgrid.Model.WorkforcePay
 		public decimal CompEarnedHours { get; set; }
 		public decimal TotalHours { get; set; }
 		public decimal OvertimePercent => TotalHours > 0 ? Math.Round((OvertimeHours + DoubleTimeHours) * 100m / TotalHours, 1, MidpointRounding.AwayFromZero) : 0m;
-		public decimal? GrossPay { get; set; }
-		public decimal? PremiumPay { get; set; }
-		public decimal? LoadedCost { get; set; }
+		/// <summary>Hours × rate (and units × unit rate) of the lines: an estimate for planning, never pay. Null when costs are not included.</summary>
+		public decimal? EstimatedLaborCost { get; set; }
+		/// <summary>The part of <see cref="EstimatedLaborCost"/> on overtime, double time and premium lines.</summary>
+		public decimal? EstimatedPremiumCost { get; set; }
 	}
 
+	/// <summary>Labor cost and overtime: hours by kind and the overtime share and, for pay setup managers, the estimated labor cost (hours × rate,
+	/// never pay, never loaded with pay components or employer costs: the payroll system calculates pay).</summary>
 	public sealed class WorkforceLaborCostReport
 	{
 		public DateTime From { get; set; }

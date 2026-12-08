@@ -694,4 +694,28 @@
     <value>{0} en {1}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ShiftBids.Turn.Title" xml:space="preserve">
+    <value>Su turno de selección</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.Turn.Message" xml:space="preserve">
+    <value>Es su turno en {0}. Su turno termina el {1}. {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.TimedOut.Message" xml:space="preserve">
+    <value>Su turno en {0} se agotó, así que comenzó el turno del siguiente miembro. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.MovedToEnd.Message" xml:space="preserve">
+    <value>Su turno en {0} se agotó. Pasó al final de su orden y tendrá un turno más. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.Opened.Title" xml:space="preserve">
+    <value>Ronda de selección abierta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.Opened.Message" xml:space="preserve">
+    <value>{0} está abierta para seleccionar. Le avisaremos cuando empiece su turno. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

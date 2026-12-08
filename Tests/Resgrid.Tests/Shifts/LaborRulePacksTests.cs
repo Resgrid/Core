@@ -20,7 +20,7 @@ namespace Resgrid.Tests.Shifts
 		public void Every_pack_builds_an_inactive_first_version_of_valid_active_rules()
 		{
 			LaborRulePacks.All.Select(p => p.Key).Should().OnlyHaveUniqueItems();
-			LaborRulePacks.All.Should().HaveCount(6);
+			LaborRulePacks.All.Should().HaveCount(7);
 
 			foreach (var pack in LaborRulePacks.All)
 			{
@@ -103,6 +103,21 @@ namespace Resgrid.Tests.Shifts
 			Rule(LaborRulePacks.FatigueBasics.Rules, LaborRuleKinds.MaxShiftLength, LaborRuleSeverities.Warn).Hours.Should().Be(24m);
 			Rule(LaborRulePacks.FatigueBasics.Rules, LaborRuleKinds.MinRestBetweenShifts, LaborRuleSeverities.Warn).Hours.Should().Be(8m);
 			Rule(LaborRulePacks.FatigueBasics.Rules, LaborRuleKinds.MaxConsecutiveDays, LaborRuleSeverities.Warn).Days.Should().Be(7);
+		}
+
+		[Test]
+		public void The_ontario_esa_pack_carries_daily_and_weekly_rest_the_48_hour_week_and_notes_for_the_8_hour_day_and_eating_period()
+		{
+			// SM9 (Industrial ERT G7): ESA 2000 ss. 17, 18, 20; values to confirm against the current Act before relying on them.
+			var rules = LaborRulePacks.OntarioEsa.Rules;
+			rules.Should().HaveCount(5);
+			Rule(rules, LaborRuleKinds.MinRestBetweenShifts, LaborRuleSeverities.Warn).Hours.Should().Be(11m);
+			Rule(rules, LaborRuleKinds.WeeklyRest, LaborRuleSeverities.Warn).Should().Match<LaborRuleParameters>(p => p.Hours == 24m && p.WindowDays == 7);
+			Rule(rules, LaborRuleKinds.RollingAverageHours, LaborRuleSeverities.Warn).Should().Match<LaborRuleParameters>(p => p.Hours == 48m && p.ReferenceWeeks == 1);
+			Rule(rules, LaborRuleKinds.MaxShiftLength, LaborRuleSeverities.Info).Hours.Should().Be(8m);
+			Rule(rules, LaborRuleKinds.BreakAfterHours, LaborRuleSeverities.Info).Hours.Should().Be(5m);
+			LaborRulePacks.OntarioEsa.Source.Should().Contain("Employment Standards Act, 2000").And.Contain("O. Reg. 285/01");
+			LaborRulePacks.Find("ca-on-esa").Should().BeSameAs(LaborRulePacks.OntarioEsa);
 		}
 
 		[Test]

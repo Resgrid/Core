@@ -106,8 +106,8 @@
     <value>Autoriser un solde négatif</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="Amount" xml:space="preserve">
-    <value>Montant</value>
+  <data name="EstimatedCost" xml:space="preserve">
+    <value>Coût estimé</value>
     <comment>machine-translated</comment>
   </data>
   <data name="AmountOverride" xml:space="preserve">
@@ -219,7 +219,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="CalculatesConfirms" xml:space="preserve">
-    <value>Resgrid calcule les heures, la paie et les constats selon les règles de votre service ; votre service vérifie et confirme chaque chiffre avant la paie.</value>
+    <value>Resgrid calcule les heures, les taux et les constats selon les règles de votre service ; votre service vérifie et confirme chaque chiffre, et votre logiciel de paie calcule la paie.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="CalendarHelp" xml:space="preserve">
@@ -536,10 +536,6 @@
   </data>
   <data name="EmployeeIdHelp" xml:space="preserve">
     <value>L'identifiant sous lequel votre prestataire de paie connaît ce membre ; il est écrit dans le fichier d'export.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="EmployerCost" xml:space="preserve">
-    <value>Coût employeur</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Ends" xml:space="preserve">
@@ -919,7 +915,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ExportPreset_earnings_per_period_csv" xml:space="preserve">
-    <value>CSV, une ligne par membre et code de paie, avec taux et montant</value>
+    <value>CSV, une ligne par membre et code de paie, avec taux</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ExportPreset_fixed_width_per_period" xml:space="preserve">
@@ -1136,8 +1132,12 @@
     <value>Le paiement de Workforce Pro est en retard. Temps et paie reste disponible jusqu'au {0}.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="GrossPay" xml:space="preserve">
-    <value>Salaire brut</value>
+  <data name="EstimatedLaborCost" xml:space="preserve">
+    <value>Coût de main-d'œuvre estimé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimatedLaborCostNote" xml:space="preserve">
+    <value>Heures × taux, une estimation pour la planification. Votre logiciel de paie calcule la paie.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Group" xml:space="preserve">
@@ -1217,11 +1217,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeAmounts" xml:space="preserve">
-    <value>Inclure les montants</value>
+    <value>Inclure les taux</value>
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeAmountsHelp" xml:space="preserve">
-    <value>Les montants sont des données de paie protégées : ne les incluez que si votre prestataire importe des montants plutôt que des heures.</value>
+    <value>Les taux sont des données de paie protégées : ne les incluez que si votre prestataire importe un taux avec les heures. Le fichier ne contient jamais de montant : votre logiciel de paie calcule la paie.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeHeader" xml:space="preserve">
@@ -1274,10 +1274,6 @@
   </data>
   <data name="LineSaved" xml:space="preserve">
     <value>Ligne enregistrée.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="LoadedCost" xml:space="preserve">
-    <value>Coût chargé</value>
     <comment>machine-translated</comment>
   </data>
   <data name="LockApproved" xml:space="preserve">
@@ -1349,11 +1345,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="MoneyNeedsReview" xml:space="preserve">
-    <value>Vérifiez cette paie avant l'approbation :</value>
+    <value>Vérifiez ces taux avant l'approbation :</value>
     <comment>machine-translated</comment>
   </data>
   <data name="MoneyWithheld" xml:space="preserve">
-    <value>Les montants de paie sont protégés. Vérifiez votre identité pour les afficher.</value>
+    <value>Les taux et les estimations de coût sont protégés. Vérifiez votre identité pour les afficher.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Multiplier" xml:space="preserve">
@@ -1572,8 +1568,8 @@
     <value>Période contenant</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PremiumPay" xml:space="preserve">
-    <value>Paie majorée</value>
+  <data name="EstimatedPremiumCost" xml:space="preserve">
+    <value>Coût estimé des heures supplémentaires et majorations</value>
     <comment>machine-translated</comment>
   </data>
   <data name="PresetDisclaimer" xml:space="preserve">
@@ -1757,7 +1753,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ReportMixedCurrencies" xml:space="preserve">
-    <value>Les feuilles de temps sélectionnées ont été valorisées dans plusieurs devises : les montants de paie ne sont donc pas affichés. Les heures restent indiquées.</value>
+    <value>Les feuilles de temps sélectionnées ont été valorisées dans plusieurs devises : les coûts estimés ne sont donc pas affichés. Les heures restent indiquées.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Restore" xml:space="preserve">
@@ -2164,8 +2160,16 @@
     <value>Jours de carence</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Warning_amount_column_empty" xml:space="preserve">
+    <value>Ce format comporte une colonne de montant. Les fichiers d'export ne contiennent jamais de montant : la colonne est écrite vide et votre logiciel de paie calcule les montants à partir des heures, des unités et des taux. Retirez la colonne du profil.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_amount_only_lines" xml:space="preserve">
+    <value>Certaines lignes ne portent qu'un montant, sans heures ni unités. Les fichiers d'export contiennent les heures, les unités et les taux, jamais de montant : ces lignes ne figurent donc pas dans le fichier. Saisissez-les dans votre logiciel de paie.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Warning_amounts_withheld" xml:space="preserve">
-    <value>Les montants n'ont pas pu être lus ; vérifiez les paramètres des données protégées.</value>
+    <value>Les taux n'ont pas pu être lus ; vérifiez les paramètres des données protégées.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_cards_already_exported" xml:space="preserve">
@@ -2185,7 +2189,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
-    <value>Certains codes de paie n'ont pas de colonne pour leurs heures, unités ou montant dans ce format : ces valeurs ne figurent pas dans le fichier. Ajoutez ces codes aux PayCodes d'une colonne ou associez-les à un code repris par une colonne.</value>
+    <value>Certains codes de paie n'ont pas de colonne pour leurs heures ou unités dans ce format : ces valeurs ne figurent pas dans le fichier. Ajoutez ces codes aux PayCodes d'une colonne ou associez-les à un code repris par une colonne.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="When" xml:space="preserve">
@@ -2352,5 +2356,13 @@
   </data>
   <data name="OpenApproval" xml:space="preserve">
     <value>Ouvrir l'approbation</value>
+  </data>
+  <data name="Preset_ca_federal" xml:space="preserve">
+    <value>Code canadien du travail (fédéral)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_ca_on_esa" xml:space="preserve">
+    <value>Loi sur les normes d'emploi de l'Ontario</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

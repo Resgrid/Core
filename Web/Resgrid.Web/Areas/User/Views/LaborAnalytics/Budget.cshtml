@@ -1,0 +1,128 @@
+@model Resgrid.Web.Areas.User.Models.LaborAnalytics.LaborBudgetEditView
+@using System.Globalization
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
+@*
+    A labor budget (Workforce Pro SM9). The amount, hours and note are sealed together: an edit that leaves the amount blank keeps the sealed
+    figures; a new amount replaces all three. Revealing shows the current figures in the form (under the reader's grant).
+*@
+@{
+    var budget = Model.Budget ?? new Resgrid.Model.LaborAnalytics.LaborBudgetView();
+    ViewBag.Title = "Resgrid | " + (Model.IsNew ? L["NewBudget"].Value : budget.Name);
+    var revealed = Model.ProtectedGrant != null;
+    var withheld = !Model.IsNew && budget.Withheld && !revealed;
+    var adpReveal = new Resgrid.Web.Areas.User.Models.AdpRevealView
+    {
+        BannerTitle = L["ProtectedLaborData"].Value, GrantExpiresOnUtc = Model.ProtectedGrantExpiresOnUtc, ServerRevealed = revealed,
+        BindForms = revealed ? new List<string> { "#labor-budget-form" } : new List<string>()
+    };
+    var canEdit = Model.Access.CanManage;
+}
+@await Html.PartialAsync("_Shell")
+<div class="wrapper wrapper-content rgw-page">
+    @if (withheld)
+    {
+        <partial name="_AdpRevealBanner" model="adpReveal" />
+        <form id="labor-budget-reveal-form" method="post" action="@Url.Action("BudgetRevealed", "LaborAnalytics", new { area = "User" })">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@budget.Id" />
+        </form>
+    }
+    <div class="ibox">
+        <div class="ibox-content">
+            <form method="post" action="@Url.Action("SaveBudget", "LaborAnalytics", new { area = "User" })" id="labor-budget-form" class="form-horizontal">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@budget.Id" />
+                <input type="hidden" name="Revision" value="@budget.Revision" />
+                @if (revealed)
+                {
+                    <input type="hidden" name="@Resgrid.Web.Helpers.HttpProtectedGrantContext.FormFieldName" value="@Model.ProtectedGrant" />
+                    <input type="hidden" name="@Resgrid.Web.Helpers.HttpProtectedGrantContext.ExpiresOnFormFieldName" value="@(Model.ProtectedGrantExpiresOnUtc?.ToString("o"))" />
+                }
+                <fieldset disabled="@(!canEdit)">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="budget-name">@L["Name"]</label>
+                        <div class="col-sm-6"><input type="text" class="form-control" id="budget-name" name="Name" maxlength="100" required value="@budget.Name" /></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="budget-start">@L["PeriodStart"]</label>
+                        <div class="col-sm-3"><input type="date" class="form-control" id="budget-start" name="StartDate" required value="@TimePayForm.DateInput(budget.StartDate)" /></div>
+                        <label class="col-sm-1 control-label" for="budget-end">@L["PeriodEnd"]</label>
+                        <div class="col-sm-3"><input type="date" class="form-control" id="budget-end" name="EndDate" required value="@TimePayForm.DateInput(budget.EndDate)" /></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="budget-group">@L["Group"]</label>
+                        <div class="col-sm-6">
+                            <select class="form-control" id="budget-group" name="GroupId">
+                                <option value="">@L["WholeDepartment"]</option>
+                                @foreach (var group in Model.Groups)
+                                {
+                                    <option value="@group.Key" selected="@(group.Key == budget.GroupId?.ToString(CultureInfo.InvariantCulture))">@group.Label</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    @if (Model.Access.CanSeeMoney)
+                    {
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" for="budget-amount">@L["BudgetAmount"]</label>
+                            <div class="col-sm-3"><input type="text" inputmode="decimal" class="form-control" id="budget-amount" name="OvertimeAmount" value="@TimePayForm.Number(budget.OvertimeAmount)" required="@Model.IsNew" /></div>
+                            <label class="col-sm-1 control-label" for="budget-hours">@L["BudgetHours"]</label>
+                            <div class="col-sm-2"><input type="text" inputmode="decimal" class="form-control" id="budget-hours" name="OvertimeHours" value="@TimePayForm.Number(budget.OvertimeHours)" /></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" for="budget-note">@L["Note"]</label>
+                            <div class="col-sm-6"><textarea class="form-control" id="budget-note" name="Note" maxlength="1000" rows="2">@budget.Note</textarea></div>
+                        </div>
+                        @if (!Model.IsNew)
+                        {
+                            <p class="col-sm-offset-3 text-muted small">@L["BudgetKeepFigures"]</p>
+                        }
+                    }
+                    @if (!Model.IsNew)
+                    {
+                        <div class="form-group">
+                            <div class="col-sm-offset-3 col-sm-6"><label class="checkbox-inline"><input type="checkbox" name="IsArchived" value="true" checked="@budget.IsArchived" /> @L["Archived"]</label></div>
+                        </div>
+                    }
+                    <div class="form-group">
+                        <div class="col-sm-offset-3 col-sm-6">
+                            @if (canEdit) { <button type="submit" class="btn btn-primary">@L["Save"]</button> }
+                            <a class="btn btn-default" asp-action="Budgets" asp-route-area="User">@L["Cancel"]</a>
+                        </div>
+                    </div>
+                </fieldset>
+            </form>
+            @if (canEdit && !Model.IsNew)
+            {
+                <form method="post" action="@Url.Action("DeleteBudget", "LaborAnalytics", new { area = "User" })" id="labor-budget-delete">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@budget.Id" />
+                    <button type="submit" class="btn btn-danger btn-sm">@L["Delete"]</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @if (withheld || revealed)
+    {
+        @if (withheld)
+        {
+            <script type="text/javascript">
+                window.resgridAdpPageRevealed = function () {
+                    resgridAdpReveal.submitWithGrant(document.getElementById('labor-budget-reveal-form'));
+                };
+            </script>
+        }
+        @if (revealed)
+        {
+            <script type="text/javascript">
+                window.resgridAdpPageConcealed = function () {
+                    resgridAdpReveal.concealServerContent({ hold: document.querySelector('.wrapper-content'), withheldUrl: @Html.ScriptJson(Url.Action("Budget", "LaborAnalytics", new { area = "User", id = budget.Id })) });
+                };
+            </script>
+        }
+        <partial name="_AdpRevealScripts" model="adpReveal" />
+    }
+}

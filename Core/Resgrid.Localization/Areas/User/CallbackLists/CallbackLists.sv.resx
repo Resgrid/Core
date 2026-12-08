@@ -1,0 +1,1465 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Endast läsning.</value>
+  </data>
+  <data name="ReadOnlyBanner" xml:space="preserve">
+    <value>Tillägget Workforce Pro är inte aktivt, så turordningslistor kan visas men inte ändras, och inkallning i turordning och tvångsbemanning är avstängda.</value>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>Visa tillägget</value>
+  </data>
+  <data name="SeatMissingBanner" xml:space="preserve">
+    <value>Du har ingen Workforce Pro-plats, så du kan visa turordningslistor men inte ändra dem eller starta inkallningar i turordning.</value>
+  </data>
+  <data name="ManageSeats" xml:space="preserve">
+    <value>Hantera platser</value>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Detta är exempel, inte juridisk rådgivning eller avtalsrådgivning; stäm av mot ert avtal och det som gäller i er jurisdiktion.</value>
+  </data>
+  <data name="ListsTitle" xml:space="preserve">
+    <value>Turordningslistor</value>
+  </data>
+  <data name="ListsSubtitle" xml:space="preserve">
+    <value>Inkallnings- och övertidslistor som avgör vem som först erbjuds ett pass</value>
+  </data>
+  <data name="ListsHelp" xml:space="preserve">
+    <value>Varje lista ordnar de medlemmar den omfattar. Inkallningar i turordning erbjuder i listans ordning och tvångsbemanning tar nästa medlem på en obligatorisk lista. Varje ändring sparas i en manipuleringssäker reskontra.</value>
+  </data>
+  <data name="ArchivedListsHeader" xml:space="preserve">
+    <value>Arkiverade listor</value>
+  </data>
+  <data name="NewList" xml:space="preserve">
+    <value>Ny lista</value>
+  </data>
+  <data name="MetricsLink" xml:space="preserve">
+    <value>Mätvärden</value>
+  </data>
+  <data name="VerifyChain" xml:space="preserve">
+    <value>Verifiera reskontran</value>
+  </data>
+  <data name="ShowArchived" xml:space="preserve">
+    <value>Visa arkiverade</value>
+  </data>
+  <data name="ShowActive" xml:space="preserve">
+    <value>Visa aktiva</value>
+  </data>
+  <data name="NoLists" xml:space="preserve">
+    <value>Det finns inga turordningslistor ännu.</value>
+  </data>
+  <data name="NoArchivedLists" xml:space="preserve">
+    <value>Det finns inga arkiverade listor.</value>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Namn</value>
+  </data>
+  <data name="Col.Priority" xml:space="preserve">
+    <value>Prioritet</value>
+  </data>
+  <data name="Col.Style" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="Col.FillKinds" xml:space="preserve">
+    <value>Tillsättningssätt</value>
+  </data>
+  <data name="Col.Mode" xml:space="preserve">
+    <value>Inkallningstyp</value>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Skift</value>
+  </data>
+  <data name="Col.Members" xml:space="preserve">
+    <value>Medlemmar</value>
+  </data>
+  <data name="Col.LastCharged" xml:space="preserve">
+    <value>Senast debiterad</value>
+  </data>
+  <data name="ExemptCount" xml:space="preserve">
+    <value>{0} undantagna</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Öppna</value>
+  </data>
+  <data name="NewListTitle" xml:space="preserve">
+    <value>Ny turordningslista</value>
+  </data>
+  <data name="EditListTitle" xml:space="preserve">
+    <value>Redigera turordningslista</value>
+  </data>
+  <data name="EditSubtitle" xml:space="preserve">
+    <value>Vem som står på listan, hur den ordnas och vad varje svar kostar</value>
+  </data>
+  <data name="PresetsHeader" xml:space="preserve">
+    <value>Utgå från en förinställning</value>
+  </data>
+  <data name="UsePreset" xml:space="preserve">
+    <value>Använd denna förinställning</value>
+  </data>
+  <data name="StartBlank" xml:space="preserve">
+    <value>Börja från noll</value>
+  </data>
+  <data name="Section.General" xml:space="preserve">
+    <value>Allmänt</value>
+  </data>
+  <data name="Section.Members" xml:space="preserve">
+    <value>Vem som står på listan</value>
+  </data>
+  <data name="Section.Order" xml:space="preserve">
+    <value>Ordning</value>
+  </data>
+  <data name="Section.Charges" xml:space="preserve">
+    <value>Vad som flyttar en medlem och vad som debiteras</value>
+  </data>
+  <data name="Section.Reset" xml:space="preserve">
+    <value>Nollställning</value>
+  </data>
+  <data name="Section.Callback" xml:space="preserve">
+    <value>Inkallning</value>
+  </data>
+  <data name="Section.Fallback" xml:space="preserve">
+    <value>Reservsteg och eskalering</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>Namn</value>
+  </data>
+  <data name="Field.Priority" xml:space="preserve">
+    <value>Prioritet</value>
+  </data>
+  <data name="Help.Priority" xml:space="preserve">
+    <value>När flera listor matchar en vakans används den med högst prioritet.</value>
+  </data>
+  <data name="Field.Shift" xml:space="preserve">
+    <value>Skift</value>
+  </data>
+  <data name="AnyShift" xml:space="preserve">
+    <value>Valfritt skift</value>
+  </data>
+  <data name="Field.FillKinds" xml:space="preserve">
+    <value>Tillsättningssätt</value>
+  </data>
+  <data name="Help.FillKinds" xml:space="preserve">
+    <value>Frivilliga listor erbjuds i ordning; obligatoriska listor används för tvångsbemanning.</value>
+  </data>
+  <data name="Field.RoleIds" xml:space="preserve">
+    <value>Roller</value>
+  </data>
+  <data name="Help.RoleIds" xml:space="preserve">
+    <value>Bara medlemmar med någon av dessa roller (ingen markerad: valfri roll).</value>
+  </data>
+  <data name="NoRoles" xml:space="preserve">
+    <value>Avdelningen har inga roller.</value>
+  </data>
+  <data name="Field.GroupIds" xml:space="preserve">
+    <value>Grupper</value>
+  </data>
+  <data name="Help.GroupIds" xml:space="preserve">
+    <value>Bara medlemmar i dessa grupper (ingen markerad: valfri grupp).</value>
+  </data>
+  <data name="NoGroups" xml:space="preserve">
+    <value>Avdelningen har inga grupper.</value>
+  </data>
+  <data name="Field.LaborClassKinds" xml:space="preserve">
+    <value>Anställningsformer</value>
+  </data>
+  <data name="Help.LaborClassKinds" xml:space="preserve">
+    <value>Bara medlemmar med dessa anställningsformer (ingen markerad: alla).</value>
+  </data>
+  <data name="Field.ProbationDays" xml:space="preserve">
+    <value>Dagar i prövotid</value>
+  </data>
+  <data name="Help.ProbationDays" xml:space="preserve">
+    <value>Medlemmar som anslöt för färre dagar sedan än så hålls utanför listan (0: ingen gräns).</value>
+  </data>
+  <data name="Field.NewMemberPlacement" xml:space="preserve">
+    <value>Nya medlemmar placeras</value>
+  </data>
+  <data name="Field.Style" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="Field.SeedSource" xml:space="preserve">
+    <value>Startordning</value>
+  </data>
+  <data name="Field.RankFirst" xml:space="preserve">
+    <value>Ordna först efter grad, sedan efter tjänsteåldersdatum</value>
+  </data>
+  <data name="Help.SeedSource" xml:space="preserve">
+    <value>Ordningen som en ny eller nollställd lista börjar från.</value>
+  </data>
+  <data name="Field.HoursBasis" xml:space="preserve">
+    <value>Räknade timmar</value>
+  </data>
+  <data name="Help.HoursBasis" xml:space="preserve">
+    <value>Används av timbaserade listor.</value>
+  </data>
+  <data name="Field.UseTiers" xml:space="preserve">
+    <value>Använd nivåer</value>
+  </data>
+  <data name="Help.UseTiers" xml:space="preserve">
+    <value>Medlemmar på nivå 1 erbjuds före nivå 2, och så vidare.</value>
+  </data>
+  <data name="Field.MoveIf" xml:space="preserve">
+    <value>Flytta en medlem sist när</value>
+  </data>
+  <data name="Help.MoveIf" xml:space="preserve">
+    <value>Roterande listor flyttar medlemmen sist efter dessa utfall.</value>
+  </data>
+  <data name="Help.HoursCharges" xml:space="preserve">
+    <value>Timmar som debiteras medlemmen för varje svar (timbaserade listor).</value>
+  </data>
+  <data name="Field.AcceptedHours" xml:space="preserve">
+    <value>Timmar vid accept</value>
+  </data>
+  <data name="Field.DeclinedHours" xml:space="preserve">
+    <value>Timmar vid avböjande</value>
+  </data>
+  <data name="Field.NoAnswerHours" xml:space="preserve">
+    <value>Timmar vid uteblivet svar</value>
+  </data>
+  <data name="Field.ContactErrorHours" xml:space="preserve">
+    <value>Timmar när medlemmen inte kan nås</value>
+  </data>
+  <data name="Field.ForcedHireHours" xml:space="preserve">
+    <value>Timmar vid tvångsbemanning</value>
+  </data>
+  <data name="Field.ResetSchedule" xml:space="preserve">
+    <value>Nollställning</value>
+  </data>
+  <data name="Field.ResetMonth" xml:space="preserve">
+    <value>Månad för nollställning</value>
+  </data>
+  <data name="Help.ResetMonth" xml:space="preserve">
+    <value>För årliga nollställningar.</value>
+  </data>
+  <data name="Field.ResetKeepsOrder" xml:space="preserve">
+    <value>Behåll ordningen vid nollställning</value>
+  </data>
+  <data name="Help.ResetKeepsOrder" xml:space="preserve">
+    <value>Nollställer timmarna men behåller placeringarna.</value>
+  </data>
+  <data name="Field.CampaignMode" xml:space="preserve">
+    <value>Inkallningstyp</value>
+  </data>
+  <data name="Field.PostingMinutes" xml:space="preserve">
+    <value>Minuter för utlysning</value>
+  </data>
+  <data name="Help.PostingMinutes" xml:space="preserve">
+    <value>Hur länge medlemmar kan anmäla intresse på en utlysning ({0} till {1} minuter).</value>
+  </data>
+  <data name="Field.AutoStart" xml:space="preserve">
+    <value>Starta automatiskt en inkallning i turordning för</value>
+  </data>
+  <data name="Help.AutoStart" xml:space="preserve">
+    <value>Vakanser som öppnas från dessa källor startar på den här listan utan att någon ansvarig behöver göra något.</value>
+  </data>
+  <data name="Field.Fallback" xml:space="preserve">
+    <value>Reservsteg</value>
+  </data>
+  <data name="Help.Fallback" xml:space="preserve">
+    <value>När listan tar slut provas dessa i ordning (upp till {0} steg).</value>
+  </data>
+  <data name="Col.FallbackKind" xml:space="preserve">
+    <value>Sedan</value>
+  </data>
+  <data name="Col.FallbackList" xml:space="preserve">
+    <value>Lista</value>
+  </data>
+  <data name="NoStep" xml:space="preserve">
+    <value>(inget steg)</value>
+  </data>
+  <data name="NotApplicable" xml:space="preserve">
+    <value>e.t.</value>
+  </data>
+  <data name="Field.MandatoryListId" xml:space="preserve">
+    <value>Obligatorisk lista för tvångsbemanning</value>
+  </data>
+  <data name="ThisList" xml:space="preserve">
+    <value>Den här listan</value>
+  </data>
+  <data name="Help.MandatoryListId" xml:space="preserve">
+    <value>Används av ett reservsteg med tvångsbemanning och av automatisk eskalering.</value>
+  </data>
+  <data name="Field.EscalationMode" xml:space="preserve">
+    <value>Eskalering</value>
+  </data>
+  <data name="Field.EscalationLeadHours" xml:space="preserve">
+    <value>Eskalera så många timmar före start</value>
+  </data>
+  <data name="Help.EscalationLeadHours" xml:space="preserve">
+    <value>Gäller när vakansen fortfarande är öppen så många timmar innan den börjar.</value>
+  </data>
+  <data name="CreateList" xml:space="preserve">
+    <value>Skapa lista</value>
+  </data>
+  <data name="SaveList" xml:space="preserve">
+    <value>Spara lista</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Avbryt</value>
+  </data>
+  <data name="EditList" xml:space="preserve">
+    <value>Redigera</value>
+  </data>
+  <data name="ConfirmReset" xml:space="preserve">
+    <value>Nollställa listan? Timmarna rensas, och placeringarna också om inte reglerna behåller dem. En ögonblicksbild sparas.</value>
+  </data>
+  <data name="ResetList" xml:space="preserve">
+    <value>Nollställ</value>
+  </data>
+  <data name="ArchiveList" xml:space="preserve">
+    <value>Arkivera</value>
+  </data>
+  <data name="RestoreList" xml:space="preserve">
+    <value>Återställ</value>
+  </data>
+  <data name="AllCharges" xml:space="preserve">
+    <value>Reskontra</value>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="Archived" xml:space="preserve">
+    <value>Arkiverad</value>
+  </data>
+  <data name="VersionValue" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="PeriodStarted" xml:space="preserve">
+    <value>Perioden började</value>
+  </data>
+  <data name="NextReset" xml:space="preserve">
+    <value>Nästa nollställning</value>
+  </data>
+  <data name="LastResetValue" xml:space="preserve">
+    <value>Senast nollställd {0}</value>
+  </data>
+  <data name="ChainNotVerified" xml:space="preserve">
+    <value>Reskontran har inte verifierats ännu.</value>
+  </data>
+  <data name="ChainBrokenAt" xml:space="preserve">
+    <value>Reskontran klarade inte integritetskontrollen vid post {0}.</value>
+  </data>
+  <data name="ChainVerifiedOn" xml:space="preserve">
+    <value>Reskontran verifierad till och med post {0} den {1}.</value>
+  </data>
+  <data name="ChainIntact" xml:space="preserve">
+    <value>Reskontran verifierad: {0} poster intakta.</value>
+  </data>
+  <data name="PolicyHeader" xml:space="preserve">
+    <value>Regler</value>
+  </data>
+  <data name="RankingHeader" xml:space="preserve">
+    <value>Turordning</value>
+  </data>
+  <data name="NoRanking" xml:space="preserve">
+    <value>Ingen är rangordnad på den här listan.</value>
+  </data>
+  <data name="Col.Position" xml:space="preserve">
+    <value>Placering</value>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Medlem</value>
+  </data>
+  <data name="Col.Tier" xml:space="preserve">
+    <value>Nivå</value>
+  </data>
+  <data name="Col.Hours" xml:space="preserve">
+    <value>Timmar</value>
+  </data>
+  <data name="Col.Charged" xml:space="preserve">
+    <value>Debiterade</value>
+  </data>
+  <data name="Col.Worked" xml:space="preserve">
+    <value>Arbetade</value>
+  </data>
+  <data name="Col.SeniorityDate" xml:space="preserve">
+    <value>Tjänsteåldersdatum</value>
+  </data>
+  <data name="Col.SeniorityPosition" xml:space="preserve">
+    <value>Tjänsteålder</value>
+  </data>
+  <data name="Col.Rank" xml:space="preserve">
+    <value>Grad</value>
+  </data>
+  <data name="ManageMember" xml:space="preserve">
+    <value>Hantera</value>
+  </data>
+  <data name="ViewMember" xml:space="preserve">
+    <value>Visa</value>
+  </data>
+  <data name="OthersHeader" xml:space="preserve">
+    <value>Undantagna och ej behöriga</value>
+  </data>
+  <data name="NoOthers" xml:space="preserve">
+    <value>Ingen medlem är undantagen eller ej behörig.</value>
+  </data>
+  <data name="ExemptBadge" xml:space="preserve">
+    <value>Undantagen</value>
+  </data>
+  <data name="IneligibleBadge" xml:space="preserve">
+    <value>Ej behörig</value>
+  </data>
+  <data name="RecentChargesHeader" xml:space="preserve">
+    <value>Senaste reskontraposter</value>
+  </data>
+  <data name="BackToLists" xml:space="preserve">
+    <value>Tillbaka till listorna</value>
+  </data>
+  <data name="NoCharges" xml:space="preserve">
+    <value>Inga reskontraposter.</value>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>När</value>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Post</value>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Anledning</value>
+  </data>
+  <data name="Col.Actor" xml:space="preserve">
+    <value>Av</value>
+  </data>
+  <data name="Col.Vacancy" xml:space="preserve">
+    <value>Vakans</value>
+  </data>
+  <data name="Col.Hash" xml:space="preserve">
+    <value>Hash</value>
+  </data>
+  <data name="MovesBadge" xml:space="preserve">
+    <value>Flyttar</value>
+  </data>
+  <data name="VoidedBadge" xml:space="preserve">
+    <value>Makulerad</value>
+  </data>
+  <data name="CorrectedBadge" xml:space="preserve">
+    <value>Rättad</value>
+  </data>
+  <data name="CorrectsCharge" xml:space="preserve">
+    <value>Rättar post {0}</value>
+  </data>
+  <data name="VacancyNumber" xml:space="preserve">
+    <value>Vakans {0}</value>
+  </data>
+  <data name="Correct" xml:space="preserve">
+    <value>Rätta</value>
+  </data>
+  <data name="AdjustHours" xml:space="preserve">
+    <value>Lägg till eller dra av timmar</value>
+  </data>
+  <data name="HoursDeltaPlaceholder" xml:space="preserve">
+    <value>t.ex. -2,5</value>
+  </data>
+  <data name="VoidCharge" xml:space="preserve">
+    <value>Makulera posten</value>
+  </data>
+  <data name="ChooseReason" xml:space="preserve">
+    <value>Välj en anledning</value>
+  </data>
+  <data name="SaveCorrection" xml:space="preserve">
+    <value>Spara rättelse</value>
+  </data>
+  <data name="PositionOf" xml:space="preserve">
+    <value>{0} av {1}</value>
+  </data>
+  <data name="ExemptNow" xml:space="preserve">
+    <value>Undantagen</value>
+  </data>
+  <data name="NotRankedNow" xml:space="preserve">
+    <value>Ej rangordnad</value>
+  </data>
+  <data name="ChargedWorked" xml:space="preserve">
+    <value>(debiterat {0}, arbetat {1})</value>
+  </data>
+  <data name="SeniorityPositionValue" xml:space="preserve">
+    <value>tjänsteålder {0}</value>
+  </data>
+  <data name="MemberCharges" xml:space="preserve">
+    <value>Medlemmens reskontra</value>
+  </data>
+  <data name="TierExemptHeader" xml:space="preserve">
+    <value>Nivå och undantag</value>
+  </data>
+  <data name="Help.Tier" xml:space="preserve">
+    <value>Nivå 1 erbjuds först; upp till {0}.</value>
+  </data>
+  <data name="TiersOff" xml:space="preserve">
+    <value>Den här listan använder inte nivåer.</value>
+  </data>
+  <data name="Field.Exempt" xml:space="preserve">
+    <value>Undantagen</value>
+  </data>
+  <data name="Field.ExemptReason" xml:space="preserve">
+    <value>Anledning till undantag</value>
+  </data>
+  <data name="Help.Exempt" xml:space="preserve">
+    <value>En undantagen medlem får inga erbjudanden och debiteras inget förrän undantaget tas bort.</value>
+  </data>
+  <data name="SaveMember" xml:space="preserve">
+    <value>Spara</value>
+  </data>
+  <data name="MoveHeader" xml:space="preserve">
+    <value>Flytta på listan</value>
+  </data>
+  <data name="MoveHelp" xml:space="preserve">
+    <value>Flyttar medlemmen till en annan placering. Flytten och anledningen registreras i reskontran.</value>
+  </data>
+  <data name="Field.NewPosition" xml:space="preserve">
+    <value>Ny placering</value>
+  </data>
+  <data name="Field.OverrideReason" xml:space="preserve">
+    <value>Anledning till avsteg</value>
+  </data>
+  <data name="MoveMember" xml:space="preserve">
+    <value>Flytta</value>
+  </data>
+  <data name="BackToList" xml:space="preserve">
+    <value>Tillbaka till listan</value>
+  </data>
+  <data name="ChargesTitle" xml:space="preserve">
+    <value>Reskontra</value>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Alla medlemmar</value>
+  </data>
+  <data name="FilterApply" xml:space="preserve">
+    <value>Tillämpa</value>
+  </data>
+  <data name="Newer" xml:space="preserve">
+    <value>Nyare</value>
+  </data>
+  <data name="Older" xml:space="preserve">
+    <value>Äldre</value>
+  </data>
+  <data name="ReplayTitle" xml:space="preserve">
+    <value>Rekonstruktion av erbjudande</value>
+  </data>
+  <data name="SnapshotsHeader" xml:space="preserve">
+    <value>Ögonblicksbilder av listan</value>
+  </data>
+  <data name="BackToVacancy" xml:space="preserve">
+    <value>Tillbaka till vakansen</value>
+  </data>
+  <data name="NoSnapshots" xml:space="preserve">
+    <value>Inga ögonblicksbilder av listan togs för den här vakansen.</value>
+  </data>
+  <data name="Col.Taken" xml:space="preserve">
+    <value>Tagen</value>
+  </data>
+  <data name="Col.Purpose" xml:space="preserve">
+    <value>Syfte</value>
+  </data>
+  <data name="Col.List" xml:space="preserve">
+    <value>Lista</value>
+  </data>
+  <data name="Col.Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="ReplayThis" xml:space="preserve">
+    <value>Rekonstruera</value>
+  </data>
+  <data name="ReplayChecksHeader" xml:space="preserve">
+    <value>Kontroller</value>
+  </data>
+  <data name="ReplayIntact" xml:space="preserve">
+    <value>Ögonblicksbilden stämmer med sin hash och reskontran ger samma ordning igen.</value>
+  </data>
+  <data name="ReplayNotIntact" xml:space="preserve">
+    <value>Rekonstruktionen stämmer inte. Granska kontrollerna nedan.</value>
+  </data>
+  <data name="Check.Hash" xml:space="preserve">
+    <value>Ögonblicksbildens hash</value>
+  </data>
+  <data name="Check.Order" xml:space="preserve">
+    <value>Ordning</value>
+  </data>
+  <data name="Check.Ledger" xml:space="preserve">
+    <value>Reskontra</value>
+  </data>
+  <data name="CheckPassed" xml:space="preserve">
+    <value>Stämmer</value>
+  </data>
+  <data name="CheckFailed" xml:space="preserve">
+    <value>Avviker</value>
+  </data>
+  <data name="CheckNotRun" xml:space="preserve">
+    <value>Inte kontrollerad</value>
+  </data>
+  <data name="OrderDiffersFor" xml:space="preserve">
+    <value>Avviker för: {0}</value>
+  </data>
+  <data name="LedgerThrough" xml:space="preserve">
+    <value>till och med post {0}</value>
+  </data>
+  <data name="PolicyUsed" xml:space="preserve">
+    <value>Regler som användes</value>
+  </data>
+  <data name="FilledBy" xml:space="preserve">
+    <value>Tillsatt av</value>
+  </data>
+  <data name="GapsHeader" xml:space="preserve">
+    <value>Rättviseluckor</value>
+  </data>
+  <data name="NoGaps" xml:space="preserve">
+    <value>Varje medlem ovanför den som fick platsen har ett registrerat utfall.</value>
+  </data>
+  <data name="GapsHelp" xml:space="preserve">
+    <value>Dessa medlemmar stod ovanför den som fick platsen och har inget registrerat utfall:</value>
+  </data>
+  <data name="GapLine" xml:space="preserve">
+    <value>Placering {0}: {1}</value>
+  </data>
+  <data name="ReplayLinesHeader" xml:space="preserve">
+    <value>Listan som den såg ut</value>
+  </data>
+  <data name="Col.Notes" xml:space="preserve">
+    <value>Anteckningar</value>
+  </data>
+  <data name="FilledSeatBadge" xml:space="preserve">
+    <value>Fick platsen</value>
+  </data>
+  <data name="GapBadge" xml:space="preserve">
+    <value>Inget utfall</value>
+  </data>
+  <data name="OrderDiffersBadge" xml:space="preserve">
+    <value>Ordningen avviker</value>
+  </data>
+  <data name="RelatedChargesHeader" xml:space="preserve">
+    <value>Relaterade reskontraposter</value>
+  </data>
+  <data name="MetricsTitle" xml:space="preserve">
+    <value>Mätvärden för bemanningsassistenten</value>
+  </data>
+  <data name="MetricsSubtitle" xml:space="preserve">
+    <value>Senaste {0} dagarna</value>
+  </data>
+  <data name="Field.Window" xml:space="preserve">
+    <value>Tidsperiod</value>
+  </data>
+  <data name="DaysValue" xml:space="preserve">
+    <value>{0} dagar</value>
+  </data>
+  <data name="AllLists" xml:space="preserve">
+    <value>Alla listor</value>
+  </data>
+  <data name="Tile.Vacancies" xml:space="preserve">
+    <value>Vakanser</value>
+  </data>
+  <data name="Tile.Filled" xml:space="preserve">
+    <value>Tillsatta</value>
+  </data>
+  <data name="FilledBreakdown" xml:space="preserve">
+    <value>{0} frivilliga · {1} utlysning · {2} tvångsbemannade</value>
+  </data>
+  <data name="Tile.Unfilled" xml:space="preserve">
+    <value>Ej tillsatta</value>
+  </data>
+  <data name="Tile.FillRate" xml:space="preserve">
+    <value>Tillsättningsgrad</value>
+  </data>
+  <data name="Tile.MedianToFill" xml:space="preserve">
+    <value>Mediantid till tillsättning</value>
+  </data>
+  <data name="Tile.OffersPerFill" xml:space="preserve">
+    <value>Erbjudanden per tillsättning</value>
+  </data>
+  <data name="Tile.MedianResponse" xml:space="preserve">
+    <value>Mediansvarstid</value>
+  </data>
+  <data name="OutcomesHeader" xml:space="preserve">
+    <value>Utfall av erbjudanden</value>
+  </data>
+  <data name="Outcome.Offers" xml:space="preserve">
+    <value>Erbjudanden</value>
+  </data>
+  <data name="Outcome.Accepted" xml:space="preserve">
+    <value>Accepterade</value>
+  </data>
+  <data name="Outcome.Declined" xml:space="preserve">
+    <value>Avböjda</value>
+  </data>
+  <data name="Outcome.NoAnswer" xml:space="preserve">
+    <value>Inget svar</value>
+  </data>
+  <data name="Outcome.ContactErrors" xml:space="preserve">
+    <value>Kunde inte nås</value>
+  </data>
+  <data name="Outcome.Skipped" xml:space="preserve">
+    <value>Överhoppade</value>
+  </data>
+  <data name="Outcome.Bypassed" xml:space="preserve">
+    <value>Förbigångna</value>
+  </data>
+  <data name="ByRankHeader" xml:space="preserve">
+    <value>Timmar per grad</value>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>Inga data för den här perioden.</value>
+  </data>
+  <data name="Col.HoursOffered" xml:space="preserve">
+    <value>Erbjudna timmar</value>
+  </data>
+  <data name="EqualizationHeader" xml:space="preserve">
+    <value>Utjämning</value>
+  </data>
+  <data name="EqualizationHelp" xml:space="preserve">
+    <value>Hur jämnt timmarna fördelas mellan varje listas medlemmar under perioden. Lägre spridning är jämnare.</value>
+  </data>
+  <data name="Col.Average" xml:space="preserve">
+    <value>Medelvärde</value>
+  </data>
+  <data name="Col.Spread" xml:space="preserve">
+    <value>Spridning</value>
+  </data>
+  <data name="Col.StandardDeviation" xml:space="preserve">
+    <value>Standardavvikelse</value>
+  </data>
+  <data name="ShowMembers" xml:space="preserve">
+    <value>Medlemmar</value>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="MinutesValue" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>Ingen grad</value>
+  </data>
+  <data name="MyListsTitle" xml:space="preserve">
+    <value>Mina listor</value>
+  </data>
+  <data name="MyListsSubtitle" xml:space="preserve">
+    <value>Din placering på varje turordningslista</value>
+  </data>
+  <data name="MyListsHelp" xml:space="preserve">
+    <value>Din placering, dina timmar och din status på varje lista du står på, och din egen erbjudandehistorik. Bara dina egna poster visas.</value>
+  </data>
+  <data name="NoMyLists" xml:space="preserve">
+    <value>Du står inte på någon turordningslista.</value>
+  </data>
+  <data name="SincePeriod" xml:space="preserve">
+    <value>sedan {0}</value>
+  </data>
+  <data name="MyChargesHeader" xml:space="preserve">
+    <value>Mina reskontraposter ({0})</value>
+  </data>
+  <data name="MyHistoryHeader" xml:space="preserve">
+    <value>Min erbjudandehistorik</value>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Inga erbjudanden ännu.</value>
+  </data>
+  <data name="Col.ListRank" xml:space="preserve">
+    <value>Placering på listan</value>
+  </data>
+  <data name="Col.OfferStatus" xml:space="preserve">
+    <value>Erbjudande</value>
+  </data>
+  <data name="Col.Recorded" xml:space="preserve">
+    <value>Registrerad</value>
+  </data>
+  <data name="MyListsLink" xml:space="preserve">
+    <value>Mina listor</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Okänd medlem</value>
+  </data>
+  <data name="SystemActor" xml:space="preserve">
+    <value>Systemet</value>
+  </data>
+  <data name="MovedTo" xml:space="preserve">
+    <value>Flyttad till placering {0}</value>
+  </data>
+  <data name="ListSaved" xml:space="preserve">
+    <value>Listan sparades.</value>
+  </data>
+  <data name="ListCreated" xml:space="preserve">
+    <value>Listan skapades.</value>
+  </data>
+  <data name="MemberSaved" xml:space="preserve">
+    <value>{0} sparades.</value>
+  </data>
+  <data name="MemberMoved" xml:space="preserve">
+    <value>{0} flyttades till placering {1}.</value>
+  </data>
+  <data name="ListReset" xml:space="preserve">
+    <value>Listan nollställdes.</value>
+  </data>
+  <data name="ListRestored" xml:space="preserve">
+    <value>Listan återställdes.</value>
+  </data>
+  <data name="ListArchived" xml:space="preserve">
+    <value>Listan arkiverades.</value>
+  </data>
+  <data name="HoursDeltaInvalid" xml:space="preserve">
+    <value>Ange timmarna att lägga till eller dra av, till exempel 2 eller -1,5.</value>
+  </data>
+  <data name="ChargeVoided" xml:space="preserve">
+    <value>Posten makulerades.</value>
+  </data>
+  <data name="ChargeAdjusted" xml:space="preserve">
+    <value>Timmarna rättades.</value>
+  </data>
+  <data name="ListNumber" xml:space="preserve">
+    <value>Lista {0}</value>
+  </data>
+  <data name="Any" xml:space="preserve">
+    <value>Valfri</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Ingen</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nej</value>
+  </data>
+  <data name="LeadHoursValue" xml:space="preserve">
+    <value>{0} timmar före start</value>
+  </data>
+  <data name="FallbackTo" xml:space="preserve">
+    <value>Lista: {0}</value>
+  </data>
+  <data name="BatchTitle" xml:space="preserve">
+    <value>Inkallning i turordning för flera vakanser</value>
+  </data>
+  <data name="BatchHelp" xml:space="preserve">
+    <value>Varje medlem får ett enda meddelande om alla dessa platser och väljer en; att acceptera en drar tillbaka resten.</value>
+  </data>
+  <data name="BatchSeats" xml:space="preserve">
+    <value>{0} vakanser</value>
+  </data>
+  <data name="BatchNoneSelected" xml:space="preserve">
+    <value>Markera de öppna vakanser som ska erbjudas tillsammans.</value>
+  </data>
+  <data name="BatchTooMany" xml:space="preserve">
+    <value>Markera högst {0} vakanser.</value>
+  </data>
+  <data name="BatchStarted" xml:space="preserve">
+    <value>{0} länkade inkallningar startades.</value>
+  </data>
+  <data name="BatchPickHelp" xml:space="preserve">
+    <value>Markera upp till {0} öppna, kommande vakanser att erbjuda tillsammans i listordning.</value>
+  </data>
+  <data name="BatchStart" xml:space="preserve">
+    <value>Inkallning i turordning för de markerade</value>
+  </data>
+  <data name="BatchSelect" xml:space="preserve">
+    <value>Markera för en samlad inkallning i turordning</value>
+  </data>
+  <data name="BatchBadge" xml:space="preserve">
+    <value>Samlad</value>
+  </data>
+  <data name="Field.List" xml:space="preserve">
+    <value>Turordningslista</value>
+  </data>
+  <data name="FirstMatchingList" xml:space="preserve">
+    <value>Första matchande lista</value>
+  </data>
+  <data name="Field.FillKind" xml:space="preserve">
+    <value>Tillsättningssätt</value>
+  </data>
+  <data name="CampaignModeHelp" xml:space="preserve">
+    <value>Först till kvarn erbjuder alla i vågor; i turordning erbjuder i listans ordning; en utlysning låter medlemmar anmäla intresse och listordningen avgör vem som får platsen.</value>
+  </data>
+  <data name="PostingMinutesHelp" xml:space="preserve">
+    <value>Bara utlysning: hur länge medlemmar kan anmäla intresse (tomt: listans inställning).</value>
+  </data>
+  <data name="TilePostingCloses" xml:space="preserve">
+    <value>Anmälan stänger</value>
+  </data>
+  <data name="ChainLabel" xml:space="preserve">
+    <value>Listor i ordning: {0}</value>
+  </data>
+  <data name="PostingHelp" xml:space="preserve">
+    <value>Alla behöriga erbjuds samtidigt; att acceptera är en intresseanmälan, och listordningen avgör vem som får platsen när anmälan stänger.</value>
+  </data>
+  <data name="StartRankedButton" xml:space="preserve">
+    <value>Starta inkallning i turordning</value>
+  </data>
+  <data name="StartPostingButton" xml:space="preserve">
+    <value>Utlys övertid</value>
+  </data>
+  <data name="StartBatchButton" xml:space="preserve">
+    <value>Starta samlad inkallning</value>
+  </data>
+  <data name="RankedStarted" xml:space="preserve">
+    <value>Inkallningen i turordning startades.</value>
+  </data>
+  <data name="PostingStarted" xml:space="preserve">
+    <value>Övertidsutlysningen startades.</value>
+  </data>
+  <data name="StartRankedCampaign" xml:space="preserve">
+    <value>Inkallning i turordning</value>
+  </data>
+  <data name="ForceHire" xml:space="preserve">
+    <value>Tvångsbemanna</value>
+  </data>
+  <data name="ReplayLink" xml:space="preserve">
+    <value>Rekonstruera</value>
+  </data>
+  <data name="PostingClosesAt" xml:space="preserve">
+    <value>Anmälan stänger {0}</value>
+  </data>
+  <data name="ListRankOn" xml:space="preserve">
+    <value>Placering {0} på {1}</value>
+  </data>
+  <data name="BypassedLabel" xml:space="preserve">
+    <value>Förbigången genom ett avsteg</value>
+  </data>
+  <data name="Mode.FirstValidAccept" xml:space="preserve">
+    <value>Först till kvarn</value>
+  </data>
+  <data name="Mode.Ranked" xml:space="preserve">
+    <value>I turordning (listordning)</value>
+  </data>
+  <data name="Mode.Posting" xml:space="preserve">
+    <value>Övertidsutlysning</value>
+  </data>
+  <data name="BatchOfferHeader" xml:space="preserve">
+    <value>Välj en av {0} platser</value>
+  </data>
+  <data name="DeclineAll" xml:space="preserve">
+    <value>Avböj alla</value>
+  </data>
+  <data name="BatchOfferHelp" xml:space="preserve">
+    <value>Att acceptera en plats drar tillbaka de andra. Att avböja avböjer alla.</value>
+  </data>
+  <data name="BatchPostingHelp" xml:space="preserve">
+    <value>Anmäl intresse för den plats du vill ha; listordningen fördelar platserna när anmälan stänger. Att avböja avböjer alla.</value>
+  </data>
+  <data name="BidPlaced" xml:space="preserve">
+    <value>Intresse anmält</value>
+  </data>
+  <data name="Bid" xml:space="preserve">
+    <value>Anmäl intresse</value>
+  </data>
+  <data name="NoOtherOffers" xml:space="preserve">
+    <value>Inga andra öppna erbjudanden.</value>
+  </data>
+  <data name="PostingMemberHelp" xml:space="preserve">
+    <value>Vid en övertidsutlysning är ett accepterande en intresseanmälan; listordningen avgör vem som får platsen när anmälan stänger.</value>
+  </data>
+  <data name="ForceHireTitle" xml:space="preserve">
+    <value>Tvångsbemanning</value>
+  </data>
+  <data name="ForceHireWarning" xml:space="preserve">
+    <value>Tvångsbemanning tilldelar medlemmen platsen direkt och meddelar medlemmen. Använd det bara när platsen måste tillsättas.</value>
+  </data>
+  <data name="NextOnList" xml:space="preserve">
+    <value>Näst på tur på den obligatoriska listan</value>
+  </data>
+  <data name="PositionValue" xml:space="preserve">
+    <value>placering {0}</value>
+  </data>
+  <data name="PassedOverHeader" xml:space="preserve">
+    <value>Förbigångna</value>
+  </data>
+  <data name="ForceHireOptions" xml:space="preserve">
+    <value>Alternativ</value>
+  </data>
+  <data name="Field.MandatoryList" xml:space="preserve">
+    <value>Obligatorisk lista</value>
+  </data>
+  <data name="FirstMandatoryList" xml:space="preserve">
+    <value>Första matchande obligatoriska lista</value>
+  </data>
+  <data name="Field.ChosenMember" xml:space="preserve">
+    <value>En annan medlem</value>
+  </data>
+  <data name="NextOnListOption" xml:space="preserve">
+    <value>Näst på tur på listan</value>
+  </data>
+  <data name="ChosenMemberHelp" xml:space="preserve">
+    <value>Att välja någon annan än nästa medlem kräver en anledning till avsteg; medlemmar ovanför registreras som förbigångna.</value>
+  </data>
+  <data name="Field.Holdover" xml:space="preserve">
+    <value>Förlängt pass</value>
+  </data>
+  <data name="HoldoverHelp" xml:space="preserve">
+    <value>Medlemmen stannar kvar från passet som slutar nu.</value>
+  </data>
+  <data name="ChosenHeader" xml:space="preserve">
+    <value>Vald: {0}</value>
+  </data>
+  <data name="BypassWarning" xml:space="preserve">
+    <value>Dessa medlemmar skulle registreras som förbigångna:</value>
+  </data>
+  <data name="ConfirmForceHire" xml:space="preserve">
+    <value>Tvångsbemanna {0}</value>
+  </data>
+  <data name="ForceHired" xml:space="preserve">
+    <value>{0} tilldelades genom tvångsbemanning.</value>
+  </data>
+  <data name="Error.Unavailable" xml:space="preserve">
+    <value>Bemanningsassistenten är inte tillgänglig för avdelningen.</value>
+  </data>
+  <data name="Error.WorkforceProRequired" xml:space="preserve">
+    <value>Inkallning i turordning, tvångsbemanning och ändringar av listor kräver att tillägget Workforce Pro är aktivt.</value>
+  </data>
+  <data name="Error.SeatRequired" xml:space="preserve">
+    <value>Du behöver en Workforce Pro-plats för det här.</value>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Du har inte behörighet att göra det här.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Det kunde inte hittas.</value>
+  </data>
+  <data name="Error.InvalidPolicy" xml:space="preserve">
+    <value>Listans inställningar är inte giltiga.</value>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Ange ett namn på listan.</value>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Någon annan har ändrat listan. Ladda om den och försök igen.</value>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>Den medlemmen kan inte väljas här.</value>
+  </data>
+  <data name="Error.InvalidReason" xml:space="preserve">
+    <value>Välj en anledning.</value>
+  </data>
+  <data name="Error.OwnCharge" xml:space="preserve">
+    <value>Du kan inte rätta din egen reskontrapost.</value>
+  </data>
+  <data name="Error.InvalidPosition" xml:space="preserve">
+    <value>Den placeringen finns inte på listan.</value>
+  </data>
+  <data name="Error.Vacancy" xml:space="preserve">
+    <value>Vakansen kan inte användas för detta.</value>
+  </data>
+  <data name="Error.NoCandidates" xml:space="preserve">
+    <value>Ingen på listan kan få den här platsen.</value>
+  </data>
+  <data name="Error.ListMismatch" xml:space="preserve">
+    <value>Den listan omfattar inte den här vakansen.</value>
+  </data>
+  <data name="Error.Inactive" xml:space="preserve">
+    <value>Listan är arkiverad.</value>
+  </data>
+  <data name="PolicyError.UnknownStyle" xml:space="preserve">
+    <value>Välj en listtyp.</value>
+  </data>
+  <data name="PolicyError.UnknownSeed" xml:space="preserve">
+    <value>Välj en startordning.</value>
+  </data>
+  <data name="PolicyError.NoFillKind" xml:space="preserve">
+    <value>Välj minst ett tillsättningssätt.</value>
+  </data>
+  <data name="PolicyError.UnknownHoursCharge" xml:space="preserve">
+    <value>Välj hur timmar debiteras för varje svar.</value>
+  </data>
+  <data name="PolicyError.UnknownReset" xml:space="preserve">
+    <value>Välj ett schema för nollställning.</value>
+  </data>
+  <data name="PolicyError.ResetMonthOutOfRange" xml:space="preserve">
+    <value>Välj en månad för den årliga nollställningen.</value>
+  </data>
+  <data name="PolicyError.UnknownPlacement" xml:space="preserve">
+    <value>Välj var nya medlemmar placeras.</value>
+  </data>
+  <data name="PolicyError.AverageHoursNeedsHoursList" xml:space="preserve">
+    <value>Att placera nya medlemmar vid medeltimmarna kräver en timbaserad lista.</value>
+  </data>
+  <data name="PolicyError.UnknownFallback" xml:space="preserve">
+    <value>Ett reservsteg är inte giltigt.</value>
+  </data>
+  <data name="PolicyError.FallbackListMissing" xml:space="preserve">
+    <value>Ett reservsteg till en annan lista behöver den listan.</value>
+  </data>
+  <data name="PolicyError.FallbackLoopsToItself" xml:space="preserve">
+    <value>Ett reservsteg kan inte leda tillbaka till den här listan.</value>
+  </data>
+  <data name="PolicyError.ForcedHireNotLast" xml:space="preserve">
+    <value>Tvångsbemanning måste vara det sista reservsteget.</value>
+  </data>
+  <data name="PolicyError.UnknownEscalation" xml:space="preserve">
+    <value>Välj en eskalering.</value>
+  </data>
+  <data name="PolicyError.EscalationNeedsMandatoryList" xml:space="preserve">
+    <value>Eskalering kräver en obligatorisk lista: gör den här listan obligatorisk eller välj en.</value>
+  </data>
+  <data name="PolicyError.EscalationLeadOutOfRange" xml:space="preserve">
+    <value>Eskaleringstimmarna ligger utanför det tillåtna intervallet.</value>
+  </data>
+  <data name="PolicyError.UnknownCampaignMode" xml:space="preserve">
+    <value>Välj en inkallningstyp.</value>
+  </data>
+  <data name="PolicyError.PostingMinutesOutOfRange" xml:space="preserve">
+    <value>Utlysningsminuterna ligger utanför det tillåtna intervallet.</value>
+  </data>
+  <data name="PolicyError.ProbationOutOfRange" xml:space="preserve">
+    <value>Prövotidsdagarna ligger utanför det tillåtna intervallet.</value>
+  </data>
+  <data name="PolicyError.UnknownHoursBasis" xml:space="preserve">
+    <value>Välj vilka timmar som räknas.</value>
+  </data>
+  <data name="PolicyError.TooManyFallbackSteps" xml:space="preserve">
+    <value>Det finns för många reservsteg.</value>
+  </data>
+  <data name="PolicyError.UnknownList" xml:space="preserve">
+    <value>En vald lista finns inte.</value>
+  </data>
+  <data name="PolicyError.UnknownShift" xml:space="preserve">
+    <value>Det valda skiftet finns inte.</value>
+  </data>
+  <data name="Style.Rotating" xml:space="preserve">
+    <value>Roterande</value>
+  </data>
+  <data name="Style.HoursBased" xml:space="preserve">
+    <value>Timbaserad</value>
+  </data>
+  <data name="Style.Seniority" xml:space="preserve">
+    <value>Tjänsteålder</value>
+  </data>
+  <data name="Style.Static" xml:space="preserve">
+    <value>Fast ordning</value>
+  </data>
+  <data name="StyleHelp.Rotating" xml:space="preserve">
+    <value>Erbjuds i ordning; efter de utfall som väljs nedan flyttas medlemmen sist.</value>
+  </data>
+  <data name="StyleHelp.HoursBased" xml:space="preserve">
+    <value>Lägst antal timmar först; varje svar debiterar timmar enligt inställningarna nedan.</value>
+  </data>
+  <data name="StyleHelp.Seniority" xml:space="preserve">
+    <value>Alltid i tjänsteåldersordning; ingen flyttas.</value>
+  </data>
+  <data name="StyleHelp.Static" xml:space="preserve">
+    <value>En fast ordning som bara en ansvarig ändrar.</value>
+  </data>
+  <data name="Seed.MostSeniorFirst" xml:space="preserve">
+    <value>Längst tjänsteålder först</value>
+  </data>
+  <data name="Seed.LeastSeniorFirst" xml:space="preserve">
+    <value>Kortast tjänsteålder först</value>
+  </data>
+  <data name="FillKind.Voluntary" xml:space="preserve">
+    <value>Frivillig</value>
+  </data>
+  <data name="FillKind.Mandatory" xml:space="preserve">
+    <value>Obligatorisk</value>
+  </data>
+  <data name="HoursBasis.Charged" xml:space="preserve">
+    <value>Debiterade timmar</value>
+  </data>
+  <data name="HoursBasis.ChargedPlusWorked" xml:space="preserve">
+    <value>Debiterade plus arbetade timmar</value>
+  </data>
+  <data name="MoveIf.Offered" xml:space="preserve">
+    <value>Erbjuden</value>
+  </data>
+  <data name="MoveIf.Accepted" xml:space="preserve">
+    <value>Accepterade</value>
+  </data>
+  <data name="MoveIf.Declined" xml:space="preserve">
+    <value>Avböjde</value>
+  </data>
+  <data name="MoveIf.NoAnswer" xml:space="preserve">
+    <value>Inget svar</value>
+  </data>
+  <data name="MoveIf.ContactError" xml:space="preserve">
+    <value>Kunde inte nås</value>
+  </data>
+  <data name="MoveIf.ForcedHire" xml:space="preserve">
+    <value>Tvångsbemanning</value>
+  </data>
+  <data name="HoursCharge.None" xml:space="preserve">
+    <value>Inga timmar</value>
+  </data>
+  <data name="HoursCharge.Actual" xml:space="preserve">
+    <value>Passets timmar</value>
+  </data>
+  <data name="HoursCharge.HighestOffered" xml:space="preserve">
+    <value>Flest erbjudna timmar</value>
+  </data>
+  <data name="Reset.Never" xml:space="preserve">
+    <value>Aldrig</value>
+  </data>
+  <data name="Reset.Monthly" xml:space="preserve">
+    <value>Varje månad</value>
+  </data>
+  <data name="Reset.Yearly" xml:space="preserve">
+    <value>Varje år</value>
+  </data>
+  <data name="Placement.Bottom" xml:space="preserve">
+    <value>Sist</value>
+  </data>
+  <data name="Placement.Top" xml:space="preserve">
+    <value>Först</value>
+  </data>
+  <data name="Placement.BySeniority" xml:space="preserve">
+    <value>Efter tjänsteålder</value>
+  </data>
+  <data name="Placement.AverageHours" xml:space="preserve">
+    <value>Vid medeltimmarna</value>
+  </data>
+  <data name="Fallback.NextList" xml:space="preserve">
+    <value>En annan lista</value>
+  </data>
+  <data name="Fallback.OncomingShiftList" xml:space="preserve">
+    <value>Det tillträdande skiftets lista</value>
+  </data>
+  <data name="Fallback.ForcedHire" xml:space="preserve">
+    <value>Tvångsbemanning</value>
+  </data>
+  <data name="Escalation.None" xml:space="preserve">
+    <value>Ingen</value>
+  </data>
+  <data name="Escalation.Notify" xml:space="preserve">
+    <value>Meddela ansvariga</value>
+  </data>
+  <data name="Escalation.Automatic" xml:space="preserve">
+    <value>Automatisk tvångsbemanning</value>
+  </data>
+  <data name="AutoStart.Analyzer" xml:space="preserve">
+    <value>Bemanningsluckor som analysen hittat</value>
+  </data>
+  <data name="AutoStart.TimeOff" xml:space="preserve">
+    <value>Godkänd ledighet</value>
+  </data>
+  <data name="CampaignMode.FirstValidAccept" xml:space="preserve">
+    <value>Först till kvarn</value>
+  </data>
+  <data name="CampaignMode.Ranked" xml:space="preserve">
+    <value>I turordning (listordning)</value>
+  </data>
+  <data name="CampaignMode.Posting" xml:space="preserve">
+    <value>Övertidsutlysning</value>
+  </data>
+  <data name="LaborClass.Career" xml:space="preserve">
+    <value>Heltidsanställd</value>
+  </data>
+  <data name="LaborClass.PartTime" xml:space="preserve">
+    <value>Deltid</value>
+  </data>
+  <data name="LaborClass.PerDiem" xml:space="preserve">
+    <value>Dagavlönad</value>
+  </data>
+  <data name="LaborClass.Volunteer" xml:space="preserve">
+    <value>Frivillig</value>
+  </data>
+  <data name="LaborClass.PaidOnCall" xml:space="preserve">
+    <value>Betald per larm</value>
+  </data>
+  <data name="LaborClass.Dispatcher" xml:space="preserve">
+    <value>Larmoperatör</value>
+  </data>
+  <data name="LaborClass.Contractor" xml:space="preserve">
+    <value>Uppdragstagare</value>
+  </data>
+  <data name="LaborClass.Custom" xml:space="preserve">
+    <value>Anpassad</value>
+  </data>
+  <data name="ChargeKind.Placed" xml:space="preserve">
+    <value>Placerad</value>
+  </data>
+  <data name="ChargeKind.Offered" xml:space="preserve">
+    <value>Erbjuden</value>
+  </data>
+  <data name="ChargeKind.Accepted" xml:space="preserve">
+    <value>Accepterat</value>
+  </data>
+  <data name="ChargeKind.Declined" xml:space="preserve">
+    <value>Avböjt</value>
+  </data>
+  <data name="ChargeKind.NoAnswer" xml:space="preserve">
+    <value>Inget svar</value>
+  </data>
+  <data name="ChargeKind.ContactError" xml:space="preserve">
+    <value>Kunde inte nås</value>
+  </data>
+  <data name="ChargeKind.ForcedHire" xml:space="preserve">
+    <value>Tvångsbemanning</value>
+  </data>
+  <data name="ChargeKind.Skipped" xml:space="preserve">
+    <value>Överhoppad</value>
+  </data>
+  <data name="ChargeKind.Bypassed" xml:space="preserve">
+    <value>Förbigången</value>
+  </data>
+  <data name="ChargeKind.Reset" xml:space="preserve">
+    <value>Nollställning</value>
+  </data>
+  <data name="ChargeKind.ManualMove" xml:space="preserve">
+    <value>Flyttad av en ansvarig</value>
+  </data>
+  <data name="ChargeKind.Removed" xml:space="preserve">
+    <value>Borttagen</value>
+  </data>
+  <data name="ChargeKind.Correction" xml:space="preserve">
+    <value>Rättelse</value>
+  </data>
+  <data name="Flag.KeepOrder" xml:space="preserve">
+    <value>Ordningen behölls</value>
+  </data>
+  <data name="Flag.Void" xml:space="preserve">
+    <value>Makulerad</value>
+  </data>
+  <data name="Flag.Reseed" xml:space="preserve">
+    <value>Omordnad</value>
+  </data>
+  <data name="Flag.Mandatory" xml:space="preserve">
+    <value>Obligatorisk</value>
+  </data>
+  <data name="Flag.Posting" xml:space="preserve">
+    <value>Utlysning</value>
+  </data>
+  <data name="OverrideReason.SupervisorChoice" xml:space="preserve">
+    <value>Chefens val</value>
+  </data>
+  <data name="OverrideReason.QualificationNeed" xml:space="preserve">
+    <value>Behörighet krävs</value>
+  </data>
+  <data name="OverrideReason.ContinuityOfAssignment" xml:space="preserve">
+    <value>Kontinuitet i uppdraget</value>
+  </data>
+  <data name="OverrideReason.MemberRequest" xml:space="preserve">
+    <value>Medlemmens önskemål</value>
+  </data>
+  <data name="OverrideReason.ContractRequirement" xml:space="preserve">
+    <value>Krav i avtalet</value>
+  </data>
+  <data name="OverrideReason.Other" xml:space="preserve">
+    <value>Annat</value>
+  </data>
+  <data name="CorrectionReason.RecordedInError" xml:space="preserve">
+    <value>Registrerad av misstag</value>
+  </data>
+  <data name="CorrectionReason.WrongHours" xml:space="preserve">
+    <value>Fel timmar</value>
+  </data>
+  <data name="CorrectionReason.GrievanceSettlement" xml:space="preserve">
+    <value>Uppgörelse i tvist</value>
+  </data>
+  <data name="CorrectionReason.Other" xml:space="preserve">
+    <value>Annat</value>
+  </data>
+  <data name="ResetReason.Scheduled" xml:space="preserve">
+    <value>Schemalagd</value>
+  </data>
+  <data name="ResetReason.Manual" xml:space="preserve">
+    <value>Manuell</value>
+  </data>
+  <data name="ResetReason.RulesChanged" xml:space="preserve">
+    <value>Ändrade regler</value>
+  </data>
+  <data name="ExemptReason.Leave" xml:space="preserve">
+    <value>Ledighet</value>
+  </data>
+  <data name="ExemptReason.LightDuty" xml:space="preserve">
+    <value>Anpassat arbete</value>
+  </data>
+  <data name="ExemptReason.Training" xml:space="preserve">
+    <value>Utbildning</value>
+  </data>
+  <data name="ExemptReason.MemberRequest" xml:space="preserve">
+    <value>Medlemmens önskemål</value>
+  </data>
+  <data name="ExemptReason.Other" xml:space="preserve">
+    <value>Annat</value>
+  </data>
+  <data name="Purpose.CampaignStart" xml:space="preserve">
+    <value>Inkallningsstart</value>
+  </data>
+  <data name="Purpose.ForcedHire" xml:space="preserve">
+    <value>Tvångsbemanning</value>
+  </data>
+  <data name="Purpose.Reset" xml:space="preserve">
+    <value>Nollställning</value>
+  </data>
+  <data name="Preset.lowest-hours.Name" xml:space="preserve">
+    <value>Lägst timmar först</value>
+  </data>
+  <data name="Preset.lowest-hours.Help" xml:space="preserve">
+    <value>Frivillig övertid utjämnad efter timmar: ett accepterande debiterar passets timmar, ett avböjande flest erbjudna timmar. Nollställs varje år.</value>
+  </data>
+  <data name="Preset.seniority-rotation.Name" xml:space="preserve">
+    <value>Rotation efter tjänsteålder</value>
+  </data>
+  <data name="Preset.seniority-rotation.Help" xml:space="preserve">
+    <value>Börjar i tjänsteåldersordning; den som accepterar, avböjer eller inte svarar flyttas sist.</value>
+  </data>
+  <data name="Preset.holdover-order.Name" xml:space="preserve">
+    <value>Ordning för förlängt pass</value>
+  </data>
+  <data name="Preset.holdover-order.Help" xml:space="preserve">
+    <value>Obligatorisk ordning för förlängda pass, kortast tjänsteålder först; att bli kvarhållen flyttar dig sist. Nollställs varje år och behåller ordningen.</value>
+  </data>
+  <data name="Preset.inverse-seniority-forced-hire.Name" xml:space="preserve">
+    <value>Tvångsbemanning efter omvänd tjänsteålder</value>
+  </data>
+  <data name="Preset.inverse-seniority-forced-hire.Help" xml:space="preserve">
+    <value>Obligatorisk lista, alltid kortast tjänsteålder först; ingen flyttas och inga timmar debiteras.</value>
+  </data>
+  <data name="Preset.overtime-posting.Name" xml:space="preserve">
+    <value>Övertidsutlysning</value>
+  </data>
+  <data name="Preset.overtime-posting.Help" xml:space="preserve">
+    <value>Utlyses i 24 timmar; medlemmar anmäler intresse och den med minst timmar får platsen.</value>
+  </data>
+</root>

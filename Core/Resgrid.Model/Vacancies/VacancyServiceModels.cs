@@ -204,6 +204,15 @@ namespace Resgrid.Model.Vacancies
 		public bool LaborWarning { get; set; }
 
 		public bool IsSkipped => SkipReason != VacancySkipReasons.None;
+
+		/// <summary>Workforce Pro SM6 ranked campaigns: the ranking list the member was taken from.</summary>
+		public int? CallbackListId { get; set; }
+
+		/// <summary>Workforce Pro SM6 ranked campaigns: the member's 1-based place on that list.</summary>
+		public int? ListRank { get; set; }
+
+		/// <summary>Workforce Pro SM6 forced hire: passed over by a manager's override (not a skip).</summary>
+		public bool Bypassed { get; set; }
 	}
 
 	/// <summary>What starting a campaign would do: who is offered in which wave, who is skipped and why, and the SMS and voice counts against the caps.</summary>
@@ -345,6 +354,9 @@ namespace Resgrid.Model.Vacancies
 		public VacancyOffer Offer { get; set; }
 
 		public StaffingVacancy Vacancy { get; set; }
+
+		/// <summary>The offer's campaign (mode, batch key, posting close); null when it could not be read.</summary>
+		public VacancyCampaign Campaign { get; set; }
 	}
 
 	/// <summary>Callback metrics over the last <see cref="Days"/> days (vacancies opened in the period).</summary>

@@ -46,6 +46,9 @@ namespace Resgrid.Services
 			builder.RegisterType<AdminAssist.ShiftCoverageEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.LaborRulesEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.VacanciesEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
+			// Workforce Pro SM8 bids: the bid-round-stalled and bid-bidder-timed-out rules.
+			builder.RegisterType<AdminAssist.ShiftBidsEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
+			builder.RegisterType<AdminAssist.HiringAssistantEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.SetupInventoryEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.VoiceEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.AdminAssistAskService>().As<Resgrid.Model.AdminAssist.IAdminAssistAskService>().InstancePerLifetimeScope();
@@ -314,6 +317,12 @@ namespace Resgrid.Services
 			builder.RegisterType<ShiftOutreachService>().As<IShiftOutreachService>().InstancePerLifetimeScope();
 			// Shifts SM5 vacancies, first-come callback campaigns and the hash-chained offer log (worker 106).
 			builder.RegisterType<VacancyService>().As<IVacancyService>().InstancePerLifetimeScope();
+			// Workforce Pro SM6 hiring assistant: ranking lists and their ledger, the fill and equalization metrics (SM9 reads them), and the
+			// seniority and worked-hours sources. The seniority source is SM8's seniority order (ISeniorityOrderSource, ShiftBidService).
+			builder.RegisterType<CallbackListService>().As<ICallbackListService>().InstancePerLifetimeScope();
+			builder.RegisterType<HiringMetricsService>().As<IHiringMetricsService>().InstancePerLifetimeScope();
+			builder.RegisterType<SeniorityOrderCallbackSenioritySource>().As<ICallbackSenioritySource>().InstancePerLifetimeScope();
+			builder.RegisterType<TimecardCallbackHoursSource>().As<ICallbackHoursSource>().InstancePerLifetimeScope();
 			// Shifts SM5 emergency recall with headcount, deployment availability polls and deployment holds with home-station backfill (worker 106).
 			builder.RegisterType<RecallService>().As<IRecallService>().InstancePerLifetimeScope();
 			// Shifts SM1 VS49 + SM2 VS7: roster share tokens (feeds, links, station displays) and what they show.
@@ -324,10 +333,28 @@ namespace Resgrid.Services
 			// Workforce Pro SM7 time and pay (timecards, time clock, leave banks, payroll export).
 			// It is also the leave balance check on time-off approval (SM4) and the timecard that takes LMS class hours (R-C10).
 			builder.RegisterType<WorkforcePayService>().As<IWorkforcePayService>().As<ILeaveBalanceCheck>().As<ITrainingTimecardOffers>().As<IPayrollExportWorkflowAttachments>().InstancePerLifetimeScope();
+			// Workforce Pro SM8 bids and seniority; ISeniorityOrderSource is the seniority order other features read (SM6 ranked lists).
+			builder.RegisterType<ShiftBidService>().As<IShiftBidService>().As<ISeniorityOrderSource>().InstancePerLifetimeScope();
 			// "My reviews" lane 10: submitted timecards the actor can approve directly (a module lane source; the pay gate stays in the service).
 			builder.RegisterType<TimecardReviewInboxSource>().As<IReviewInboxLaneSource>().InstancePerLifetimeScope();
 			// Workforce Pro SM7 labor reports by e-mail (ReportTypes 20 labor hours, 21 working time average), read as the subscriber.
 			builder.RegisterType<WorkforceLaborScheduledReportService>().As<IWorkforceLaborScheduledReportService>().InstancePerLifetimeScope();
+			// Shifts SM9 segment packs (free): pack flags, access and the per-pack settings row.
+			builder.RegisterType<ShiftPacksService>().As<IShiftPacksService>().InstancePerLifetimeScope();
+			// Shifts SM9 free packs (agent sm9a): volunteer activity points (R15) and response objectives (R19), and their scheduled e-mail
+			// reports (ReportTypes 22 annual service credit, 23 response objectives).
+			builder.RegisterType<ActivityPointsService>().As<IActivityPointsService>().InstancePerLifetimeScope();
+			builder.RegisterType<ResponseObjectivesService>().As<IResponseObjectivesService>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftPackScheduledReportService>().As<IShiftPackScheduledReportService>().InstancePerLifetimeScope();
+			builder.RegisterType<LaborAnalyticsService>().As<ILaborAnalyticsService>().InstancePerLifetimeScope();
+			// Shifts SM9 AI (Enhanced AI, VS29; agent sm9d): the callback and schedule assistant. Advisory only: reads, drafts, never writes.
+			builder.RegisterType<ShiftPacks.ScheduleAssistantService>().As<IScheduleAssistantService>().InstancePerLifetimeScope();
+			// Shifts SM9 operational packs (free; agent sm9b): ECC (console presets, CTO pairing, RETAINS calculator), EMS demand curve + UHU,
+			// EOC levels and planner, SAR/WL deployment rotation alerts (swept by worker 106).
+			builder.RegisterType<EccPackService>().As<IEccPackService>().InstancePerLifetimeScope();
+			builder.RegisterType<EmsDemandService>().As<IEmsDemandService>().InstancePerLifetimeScope();
+			builder.RegisterType<EocPackService>().As<IEocPackService>().InstancePerLifetimeScope();
+			builder.RegisterType<DeploymentAlertsService>().As<IDeploymentAlertsService>().InstancePerLifetimeScope();
 			// The SM4/SM5/call facts the timecard builder reads: holdover/early relief, filled vacancies, recall callbacks, call activity, station points.
 			builder.RegisterType<WorkforcePaySources>().As<IWorkforcePaySources>().InstancePerLifetimeScope();
 			// A lock's or reopen's Business Ops hours sync is an outbox row written with it; this runs it (post-commit, then worker command 40's retries).
@@ -861,10 +888,16 @@ namespace Resgrid.Services
 			// Shifts SM4: the member's own time off requests, reasons as they see them, decision history and file names (never file contents).
 			builder.RegisterType<TimeOffGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftTradeLedgerGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
+			// Workforce Pro SM6: the member's own list settings and the charge ledger rows naming them (never another member's place).
+			builder.RegisterType<CallbackListsGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
 			// Workforce Pro SM10: the member's tasks (titles as stored; descriptions and their own notes as the display path shows them without a grant).
 			builder.RegisterType<DepartmentTasksGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
 			// Workforce Pro SM7: the member's pay settings, timecards (lines, findings, history), punches, leave ledger and export batch ids (never batch files).
 			builder.RegisterType<WorkforcePayGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
+			// Workforce Pro SM8 bids and seniority: the member's seniority entry, round places, own pick ledger rows and seats.
+			builder.RegisterType<ShiftBidsGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
+			// Shifts SM9 (agent sm9a): the member's activity point credits and correction requests (quantities; points are computed, not stored).
+			builder.RegisterType<ActivityPointsGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
 
 			// Communication Test Services
 			builder.RegisterType<CommunicationTestService>().As<ICommunicationTestService>().InstancePerLifetimeScope();

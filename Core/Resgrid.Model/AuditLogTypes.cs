@@ -840,6 +840,37 @@ ChecklistReminderSettingsUpdated,
 		WorkforceAccrualPayoutPosted,
 		WorkforceOpeningBalancesImported,
 		WorkforcePayrollExportProfileChanged,
-		WorkforcePayrollExportDownloaded
+		WorkforcePayrollExportDownloaded,
+		// Workforce Pro SM8 bids and seniority (shifts plan §12.5): one type per state change; the pick ledger itself is append-only.
+		WorkforceSeniorityChanged,
+		WorkforceBidRoundChanged,
+		WorkforceBidRoundOpened,
+		WorkforceBidRoundClosed,
+		WorkforceBidPickOverridden,
+		// Shifts SM9 segment packs (free): the activity points program changed (settings only); a manager posted or reversed a manual credit (ids,
+		// category, quantity; never a note); a member's correction request was decided (ids and state; never the reason); a pack's settings
+		// changed (response objectives, ECC, EMS demand, EOC, deployment alerts; settings only).
+		ActivityPointsProgramChanged,
+		ActivityPointsManualCredit,
+		ActivityPointsCorrectionDecided,
+		ShiftPackSettingsChanged,
+		// Workforce Pro SM9 labor analytics (§12.3): a budget was entered, changed or removed (ids, year, name; never the amounts); a labor
+		// report view was exported (view, format, range, row count; never the figures); a funding source changed (settings only); time entries
+		// were tagged to or untagged from a funding source (ids and hours); a saved report was created, changed or deleted (id, view, shared;
+		// never a figure).
+		LaborBudgetChanged,
+		LaborReportExported,
+		LaborFundingSourceChanged,
+		LaborFundingTagsChanged,
+		LaborSavedReportChanged,
+		// Workforce Pro SM6 hiring assistant (§12.3): a ranking list was created, edited, archived or restored, or a member's tier, exemption or
+		// place changed (settings, ids and codes; never a note); a list was reset (ids, period, kept order); a ledger row was corrected (ids,
+		// hours and the reason code); a forced hire filled a vacancy (ids, list place, override code); a forced hire skipped the list's next
+		// member for a chosen one (ids and the override reason code).
+		CallbackListChanged,
+		CallbackListReset,
+		CallbackChargeCorrected,
+		ForcedHireAssigned,
+		CallbackOrderOverridden
 	}
 }

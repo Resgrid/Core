@@ -1529,4 +1529,13 @@
     <value>Aucune absence ne peut être demandée le : {0} (dates bloquées).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Outcome.GrantedByBid" xml:space="preserve">
+    <value>Accordé par un tour d'enchères</value>
+  </data>
+  <data name="BidBadge" xml:space="preserve">
+    <value>Choix d'enchère</value>
+  </data>
+  <data name="BidHelp" xml:space="preserve">
+    <value>Un choix de congés dans un tour d'enchères a accordé ces jours. Seul le tour peut le modifier : un responsable annule le choix depuis Gardes &gt; Enchères.</value>
+  </data>
 </root>

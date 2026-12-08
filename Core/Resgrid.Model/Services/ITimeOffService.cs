@@ -148,5 +148,26 @@ namespace Resgrid.Model.Services
 
 		/// <summary>Cancels a relief request (the relief ledger cancelled the day) and removes its leave period. True when it is cancelled.</summary>
 		Task<bool> RevokeReliefAsync(int departmentId, int timeOffRequestId, string actingUserId, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Workforce Pro SM8 vacation picks (§4.16): grants whole department-local days as an approved request of <paramref name="timeOffTypeId"/>
+		/// (Source = Bid, <see cref="TimeOffRequest.SourceKey"/> = <paramref name="sourceKey"/>) and writes the shared leave period it owns (D45).
+		/// The round's order and caps are the approval: no approval, notice, blackout or policy limits, no notification or trigger; the days are
+		/// still counted against the policy's daily places, and a type tied to a leave bank that cannot go negative is checked against the
+		/// balance (InsufficientBalance). Refused when time off is off (NotAllowed), the type is missing or archived, the member is not current
+		/// or already has live time off on those days (Overlaps). Idempotent on the key: a key already granted returns its request. Joins the
+		/// caller's transaction.
+		/// </summary>
+		Task<TimeOffResult> GrantBidAsync(int departmentId, string userId, int timeOffTypeId, DateTime firstLocalDate, DateTime lastLocalDate, string sourceKey,
+			string actingUserId, CancellationToken cancellationToken = default);
+
+		/// <summary>Cancels the request a bid pick wrote (the pick was voided) and removes its leave period and places. True when none is left live.</summary>
+		Task<bool> RevokeBidAsync(int departmentId, string sourceKey, string actingUserId, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// The department's approved time off touching [<paramref name="firstLocalDate"/>, <paramref name="lastLocalDate"/>] as local day spans
+		/// (member, days and source key only), for the daily places of bid rounds. A system read: no actor, no detail.
+		/// </summary>
+		Task<List<TimeOffDaySpan>> GetApprovedDaysAsync(int departmentId, DateTime firstLocalDate, DateTime lastLocalDate);
 	}
 }

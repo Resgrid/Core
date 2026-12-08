@@ -1,9 +1,11 @@
 ﻿@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
 @model CallbacksIndexView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> hiring
 @*
     Shifts → Callbacks (SM5): the overview tiles, the vacancies the manager may work (filtered by status, group and cause) and the way into a
     vacancy's callback, offers and log. Managers only; members land on My offers.
+    Workforce Pro SM6: with the Hiring Assistant licensed and the manager seated, open future vacancies can be picked for one ranked batch.
 *@
 @{
     ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
@@ -80,10 +82,22 @@
             }
             else
             {
+                @if (Model.CanBatch && Model.Vacancies.Any(v => v.CanSelect))
+                {
+                    <form method="get" asp-controller="ShiftCallbacks" asp-action="Batch" asp-route-area="User" id="callbacks-batch-form"></form>
+                    <p class="text-muted m-b-xs" id="callbacks-batch-help">
+                        @hiring["BatchPickHelp", Model.MaxBatch]
+                        <button type="submit" form="callbacks-batch-form" class="btn btn-primary btn-xs" id="callbacks-batch-start"><i class="fa fa-list-ol" aria-hidden="true"></i> @hiring["BatchStart"]</button>
+                    </p>
+                }
                 <div class="table-responsive">
                     <table class="table table-striped rgw-table" id="callbacks-table">
                         <thead>
                             <tr>
+                                @if (Model.CanBatch)
+                                {
+                                    <th><span class="sr-only">@hiring["BatchSelect"]</span></th>
+                                }
                                 <th>@text["Col.When"]</th>
                                 <th>@text["Col.Shift"]</th>
                                 <th>@text["Col.Seat"]</th>
@@ -98,6 +112,15 @@
                             @foreach (var row in Model.Vacancies)
                             {
                                 <tr>
+                                    @if (Model.CanBatch)
+                                    {
+                                        <td>
+                                            @if (row.CanSelect)
+                                            {
+                                                <input type="checkbox" name="ids" value="@row.Id" form="callbacks-batch-form" aria-label="@hiring["BatchSelect"]" />
+                                            }
+                                        </td>
+                                    }
                                     <td>@row.When</td>
                                     <td>@row.ShiftName</td>
                                     <td>@row.Seat</td>

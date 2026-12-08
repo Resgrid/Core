@@ -11035,7 +11035,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.workforce-time-pay" xml:space="preserve">
-    <value>Табелі, сформовані з графіка змін, затверджених відсутностей і обліку приходу та виходу, розраховані за вашими правилами оплати та відповідності (робочі періоди для понаднормових, обмеження відпочинку та правила колективного договору чи профспілки), затверджені й заблоковані за кожний розрахунковий період, з банками відпусток, витратами на персонал і файлом експорту, який імпортує ваш постачальник розрахунку зарплати. Resgrid розраховує; ваш підрозділ підтверджує.</value>
+    <value>Табелі, сформовані з графіка змін, затверджених відсутностей і обліку приходу та виходу, розраховані за вашими правилами оплати та відповідності (робочі періоди для понаднормових, обмеження відпочинку та правила колективного договору чи профспілки), затверджені й заблоковані за кожний розрахунковий період, з банками відпусток, орієнтовною вартістю праці (години × ставка) і файлом експорту з годинами, кодами оплати та ставками, який імпортує ваш постачальник розрахунку зарплати; оплату, податки й утримання розраховує ваша система нарахування зарплати. Resgrid розраховує; ваш підрозділ підтверджує.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
@@ -11580,6 +11580,165 @@
   </data>
   <data name="FeatureSetup.shift-sharing" xml:space="preserve">
     <value>Учасники відкривають Зміни, потім Поширення, і обирають «Підписатися на мої зміни». Надайте дозвіл «Поширення графіків змін» ролям, які публікують графіки; вони створюють стрічки підрозділу, живі посилання та екрани станцій на тій самій сторінці. Кожне посилання показується один раз, його можна замінити або вимкнути.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageShiftBids" xml:space="preserve">
+    <value>Керувати вибором змін і стажем</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageShiftBids" xml:space="preserve">
+    <value>Хто може проводити раунди вибору змін (налаштовувати, відкривати, призупиняти, закривати та скасовувати раунд, пропускати учасника, подовжувати час черги, анулювати вибір і записувати вибір від імені учасника) та редагувати список стажу, звання та правила стажу. Учасник, який діє, також потребує місця Workforce Pro. Учасники обирають, коли настає їхня черга, без цього дозволу. Без налаштування лише адміністратори підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-shift-bids" xml:space="preserve">
+    <value>Ставки та стаж</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-shift-bids" xml:space="preserve">
+    <value>Члени роблять ставки в порядку стажу на дні відпустки, призначення на зміни, дні відпочинку або посади. Кожен вибір застосовується одразу, черга, що минула, переходить до наступного члена, а кожен пропуск записується з причиною.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-shift-bids" xml:space="preserve">
+    <value>Увімкніть ставки у Workforce Pro та заповніть список стажу й звання. Потім створіть раунд, перевірте попередній перегляд порядку та відкрийте його. Resgrid упорядковує членів за датами стажу та званнями, які вводить ваш підрозділ; він не визначає, що означає стаж за вашим договором.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.bid-round-stalled" xml:space="preserve">
+    <value>Раунд ставок не рухається</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.bid-round-stalled" xml:space="preserve">
+    <value>У поточному раунді ставок черга або кінцевий термін минули понад 30 хвилин тому, або члени чекають, а черга нікому не належить, або раунд призупинено понад 3 дні. Черги зазвичай рухаються кожні 5 хвилин, тож поточний раунд, що застряг, означає, що процес ставок не працює або доповнення Workforce Pro закінчилося.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.bid-round-stalled" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Ставки, потім Раунди та дошку раунду. Відновіть або закрийте призупинений раунд чи подовжте або пропустіть поточну чергу. Якщо поточні раунди й далі стоять, попросіть адміністратора перевірити процес ставок.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.bid-bidder-timed-out" xml:space="preserve">
+    <value>Черги ставок минають</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.bid-bidder-timed-out" xml:space="preserve">
+    <value>За останні 7 днів черги членів в активному раунді ставок минули до того, як вони зробили вибір, тож їх пропущено або переміщено в кінець їхньої лінії. Кожен пропуск записано з причиною, але член втратив своє місце в порядку стажу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.bid-bidder-timed-out" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Ставки, потім Раунди та дошку раунду, щоб побачити, чиї черги минули. Розгляньте довшу тривалість черги, сповіщення, щоб члени знали, коли починається їхня черга, або запис вибору від імені члена.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageActivityPoints" xml:space="preserve">
+    <value>Керування балами активності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageActivityPoints" xml:space="preserve">
+    <value>Хто може налаштовувати програму балів активності, нараховувати й сторнувати бали, розглядати запити на виправлення та читати бали всіх і річний звіт про службовий стаж. Учасники бачать власні бали, якщо програма це дозволяє. Без налаштування — лише адміністратори підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ViewLaborAnalytics" xml:space="preserve">
+    <value>Перегляд аналітики праці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ViewLaborAnalytics" xml:space="preserve">
+    <value>Хто може читати аналітику праці Workforce Pro з орієнтовною вартістю (витрати й прогноз понаднормових, бюджети, зобов'язання за відпустками, прогнози, вирівнювання), вводити бюджети й джерела фінансування, прив'язувати години, зберігати спільні звіти та експортувати. Керівники оплати, експортери зарплати та затверджувачі табелів бачать подання для учасників, чию оплату вони бачать. Без налаштування — лише адміністратори підрозділу. Орієнтовна вартість = години × (базова ставка × множник коду оплати); оплату обчислює ваша система розрахунку зарплати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-packs" xml:space="preserve">
+    <value>Пакети змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-packs" xml:space="preserve">
+    <value>Додаткові інструменти для окремих видів служби: бали активності волонтерів, звіти про цілі реагування, пакет центру екстрених комунікацій (ECC), криві попиту ЕМД, пакет оперативного центру (EOC) і сповіщення про ротацію відряджень пошуково-рятувальних і лісопожежних груп.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-packs" xml:space="preserve">
+    <value>Відкрийте Зміни › Пакети. Вимкніть прапорець функції пакета, щоб приховати його. Адміністратори підрозділу налаштовують кожен пакет; попередньо задані числа — початкові значення, які слід підтвердити для вашої юрисдикції.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-activity-points" xml:space="preserve">
+    <value>Бали активності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-activity-points" xml:space="preserve">
+    <value>Нараховує бали за виклики, навчання, тренування, чергування та інші дії волонтерів з річними лімітами й річним порогом і формує річний звіт про службовий стаж (наприклад, для програми винагород за вислугу).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-activity-points" xml:space="preserve">
+    <value>Відкрийте Зміни › Пакети › Бали активності, виберіть попередній набір або власну програму, зіставте категорії з викликами, навчанням, типами календаря та змінами й синхронізуйте. Надайте право «Керування балами активності» тим, хто веде програму.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-response-objectives" xml:space="preserve">
+    <value>Цілі реагування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-response-objectives" xml:space="preserve">
+    <value>Вимірює час обробки тривоги, виїзду, слідування та збору особового складу відносно встановлених вами цілей (з початковими значеннями у стилі NFPA 1710 і 1720) і показує, як часто кожна досягалася.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-response-objectives" xml:space="preserve">
+    <value>Відкрийте Зміни › Пакети › Цілі реагування, почніть із попереднього набору, змініть час, типи викликів і відсотки під власний стандарт і запустіть звіт за період. Звіт показує, як часто ціль досягалася; він ніколи не засвідчує відповідність.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-labor-analytics" xml:space="preserve">
+    <value>Аналітика праці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-labor-analytics" xml:space="preserve">
+    <value>Понаднормові години й орієнтовна вартість за учасником, званням, посадою, причиною та станцією, прогноз понаднормових відносно бюджету, орієнтовні зобов'язання за відпустками, прогнози відпусток і вакансій, вирівнювання за званням і прив'язка до джерел фінансування для відшкодування, зі збереженими звітами та експортом. Орієнтовна вартість = години × (базова ставка × множник коду оплати); оплату обчислює ваша система розрахунку зарплати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-labor-analytics" xml:space="preserve">
+    <value>Увімкніть Workforce.LaborAnalytics разом із Часом і оплатою, відкрийте Зміни › Аналітика праці, введіть річний бюджет і гранти чи вимоги на відшкодування та прив'яжіть до них понаднормові. Надайте «Перегляд аналітики праці» тим, хто керує витратами на понаднормові.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.ai-schedule-assistant" xml:space="preserve">
+    <value>Помічник розкладу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.ai-schedule-assistant" xml:space="preserve">
+    <value>Готує порядок для виклику та пропозиції для прогалин у покритті (переміщення, обміни, заповнення) з поясненням для кожної. Лише дорадчо: вирішує людина, і нічого не змінюється, доки вона цього не зробить.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.ai-schedule-assistant" xml:space="preserve">
+    <value>Керівники бачать готовий короткий список і чернетку повідомлення з пропозицією замість ручного перегляду розкладу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureExample.ai-schedule-assistant" xml:space="preserve">
+    <value>Медик повідомляє про хворобу на сьогоднішню ніч: помічник упорядковує відповідних учасників за годинами служби за останні два тижні й готує пропозицію.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.ai-schedule-assistant" xml:space="preserve">
+    <value>З доповненням Enhanced AI увімкніть Ai.ScheduleAssistant. Потім скористайтеся «Запитати помічника» на сторінці відкритого виклику або в Зміни › Покриття. Модель не бачить імен чи контактних даних.</value>
+  </data>
+  <data name="Feature.hiring-assistant" xml:space="preserve">
+    <value>Рейтингові списки виклику (Hiring Assistant)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.hiring-assistant" xml:space="preserve">
+    <value>Рейтингові списки (списки виклику, понаднормової роботи або найму), які визначають, кого першим питають про добровільну понаднормову роботу і кого викликають в обов'язковому порядку або залишають на службі, коли ніхто не зголошується. Виклик за рейтингом пропонує вакансію учасникам по одному за списком, публікує її для заявок або в обов'язковому порядку призначає наступного учасника обов'язкового списку, а кожна пропозиція, відмова та відпрацьована зміна нараховується в журналі, який не можна редагувати і можна відтворити. Resgrid упорядковує за вашими правилами; ваш підрозділ підтверджує.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.hiring-assistant" xml:space="preserve">
+    <value>Коли Workforce Pro і Hiring Assistant увімкнено для вашого підрозділу, відкрийте Зміни, Виклики, Списки виклику та створіть список із шаблону: найменше годин, ротація за стажем, порядок залишення на службі, обов'язкове призначення за зворотним стажем або публікація понаднормової роботи. Перевірте, кого охоплює список, як нараховується кожна відповідь, коли він обнуляється і його резервний ланцюжок, а потім почніть виклик за рейтингом із вакансії. Надайте Керування списками виклику ролям, які ведуть списки; для запуску викликів за рейтингом потрібне Керувати вакансіями та викликами, а для обов'язкових призначень — обидва дозволи. Шаблони є прикладами, а не юридичною чи договірною порадою: підтвердьте їх відповідно до вашої угоди та юрисдикції.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageCallbackLists" xml:space="preserve">
+    <value>Керування списками виклику</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageCallbackLists" xml:space="preserve">
+    <value>Хто може створювати й редагувати рейтингові списки Hiring Assistant, задавати рівні та винятки, переміщувати учасників, обнуляти список, виправляти нарахування (ніколи власне) і переглядати порядок, нарахування, відтворення та показники кожного списку. Для обов'язкових призначень цей дозвіл потрібен разом із Керувати вакансіями та викликами для вакансії; для викликів за рейтингом і публікацій потрібне лише Керувати вакансіями та викликами, а кожен учасник бачить своє місце і без нього. Без блокування групи: списки діють для всього підрозділу. Без налаштування лише адміністратори підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.callback-ledger-broken" xml:space="preserve">
+    <value>Журнал нарахувань списків виклику не пройшов перевірку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.callback-ledger-broken" xml:space="preserve">
+    <value>Хеш-ланцюжок журналу нарахувань списків виклику підрозділу не проходить перевірку, тож рядок було змінено або видалено поза Resgrid. Запис про те, кому нараховано яку пропозицію, відмову чи зміну, а отже порядок кожного списку, більше не можна вважати надійним.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.callback-ledger-broken" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Виклики, потім Списки виклику, запустіть Перевірити, щоб знайти перший хибний запис, і зверніться до підтримки Resgrid. Не редагуйте базу даних вручну.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

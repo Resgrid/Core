@@ -1,0 +1,616 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Activity points</value>
+  </data>
+  <data name="PacksBreadcrumb" xml:space="preserve">
+    <value>Packs</value>
+  </data>
+  <data name="Tab.Report" xml:space="preserve">
+    <value>Service credit report</value>
+  </data>
+  <data name="Tab.Credits" xml:space="preserve">
+    <value>Credits</value>
+  </data>
+  <data name="Tab.Corrections" xml:space="preserve">
+    <value>Corrections</value>
+  </data>
+  <data name="Tab.Mine" xml:space="preserve">
+    <value>My points</value>
+  </data>
+  <data name="Tab.Setup" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Not legal advice.</value>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>These points, caps and thresholds are your department's own settings. They are not legal advice and not a statement of what any law, plan or sponsor requires. Confirm every value against the current law and your plan document.</value>
+  </data>
+  <data name="PresetSourceFormat" xml:space="preserve">
+    <value>Preset source: {0}.</value>
+  </data>
+  <data name="Preset.losap-style.Source" xml:space="preserve">
+    <value>Modelled on the point schedule of New York General Municipal Law §217(c) (service award programs, revision of 2023-01-20); confirm against the current statute and your plan document</value>
+  </data>
+  <data name="Preset.losap-style.Title" xml:space="preserve">
+    <value>LOSAP-style point system</value>
+  </data>
+  <data name="Preset.custom.Title" xml:space="preserve">
+    <value>Custom (start small)</value>
+  </data>
+  <data name="Preset.DefaultName" xml:space="preserve">
+    <value>Service credit points</value>
+  </data>
+  <data name="Preset.losap-style.training" xml:space="preserve">
+    <value>Training courses</value>
+  </data>
+  <data name="Preset.losap-style.drills" xml:space="preserve">
+    <value>Drills</value>
+  </data>
+  <data name="Preset.losap-style.standby" xml:space="preserve">
+    <value>Sleep-in or stand-by</value>
+  </data>
+  <data name="Preset.losap-style.office" xml:space="preserve">
+    <value>Elected or appointed position</value>
+  </data>
+  <data name="Preset.losap-style.meetings" xml:space="preserve">
+    <value>Meetings</value>
+  </data>
+  <data name="Preset.losap-style.calls" xml:space="preserve">
+    <value>Department responses</value>
+  </data>
+  <data name="Preset.losap-style.misc" xml:space="preserve">
+    <value>Miscellaneous activities</value>
+  </data>
+  <data name="Preset.losap-style.fire-prevention" xml:space="preserve">
+    <value>Fire-prevention classes</value>
+  </data>
+  <data name="Preset.losap-style.disability" xml:space="preserve">
+    <value>Line-of-duty disability (months)</value>
+  </data>
+  <data name="Preset.custom.calls" xml:space="preserve">
+    <value>Call responses</value>
+  </data>
+  <data name="NothingForMember" xml:space="preserve">
+    <value>There is nothing to show yet: your department has no points program, or members' points are not shown to members.</value>
+  </data>
+  <data name="Kind.CallResponse" xml:space="preserve">
+    <value>Call responses</value>
+  </data>
+  <data name="Kind.OnScene" xml:space="preserve">
+    <value>On scene at calls</value>
+  </data>
+  <data name="Kind.Training" xml:space="preserve">
+    <value>Training</value>
+  </data>
+  <data name="Kind.Drill" xml:space="preserve">
+    <value>Drills (calendar)</value>
+  </data>
+  <data name="Kind.DutyShift" xml:space="preserve">
+    <value>Duty shifts</value>
+  </data>
+  <data name="Kind.Standby" xml:space="preserve">
+    <value>Stand-by (calendar)</value>
+  </data>
+  <data name="Kind.Meeting" xml:space="preserve">
+    <value>Meetings (calendar)</value>
+  </data>
+  <data name="Kind.Office" xml:space="preserve">
+    <value>Office held (manual)</value>
+  </data>
+  <data name="Kind.Event" xml:space="preserve">
+    <value>Events (calendar)</value>
+  </data>
+  <data name="Kind.Other" xml:space="preserve">
+    <value>Other (manual)</value>
+  </data>
+  <data name="Unit.Occurrence" xml:space="preserve">
+    <value>Per occurrence</value>
+  </data>
+  <data name="Unit.Hour" xml:space="preserve">
+    <value>Per hour</value>
+  </data>
+  <data name="Unit.Flat" xml:space="preserve">
+    <value>Flat (once a year)</value>
+  </data>
+  <data name="Source.Manual" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="Source.Call" xml:space="preserve">
+    <value>Call</value>
+  </data>
+  <data name="Source.Training" xml:space="preserve">
+    <value>Training</value>
+  </data>
+  <data name="Source.Calendar" xml:space="preserve">
+    <value>Calendar</value>
+  </data>
+  <data name="Source.ShiftDay" xml:space="preserve">
+    <value>Shift day</value>
+  </data>
+  <data name="Source.Correction" xml:space="preserve">
+    <value>Correction</value>
+  </data>
+  <data name="State.Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="State.Approved" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="State.Denied" xml:space="preserve">
+    <value>Denied</value>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>Withdrawn</value>
+  </data>
+  <data name="Mode.PerUnit" xml:space="preserve">
+    <value>Per unit</value>
+  </data>
+  <data name="Mode.PercentOfCalls" xml:space="preserve">
+    <value>Percent of calls</value>
+  </data>
+  <data name="ReportIntro" xml:space="preserve">
+    <value>Each member's points for the program year, after each category's annual cap, against the year's threshold.</value>
+  </data>
+  <data name="ProgramYear" xml:space="preserve">
+    <value>Program year</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Download CSV</value>
+  </data>
+  <data name="SyncNow" xml:space="preserve">
+    <value>Sync credits</value>
+  </data>
+  <data name="SyncHelp" xml:space="preserve">
+    <value>Bring the credits Resgrid derives (calls, training, calendar check-ins, shift days) up to date for this year.</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Annual service credit report</value>
+  </data>
+  <data name="ReportSummaryFormat" xml:space="preserve">
+    <value>Program year {0} to {1}: {2} of {3} members reached {4} points.</value>
+  </data>
+  <data name="DepartmentCallsFormat" xml:space="preserve">
+    <value>The department had {0} calls in the program year so far.</value>
+  </data>
+  <data name="YearInProgress" xml:space="preserve">
+    <value>The program year is still in progress: points will change.</value>
+  </data>
+  <data name="SyncDoneFormat" xml:space="preserve">
+    <value>{0} new credits were synced.</value>
+  </data>
+  <data name="SyncLimitReached" xml:space="preserve">
+    <value>The run's limit was reached; sync again to continue.</value>
+  </data>
+  <data name="SyncSourcesNotRead" xml:space="preserve">
+    <value>Some sources could not be read; their credits will be added on a later sync.</value>
+  </data>
+  <data name="SyncIncomplete" xml:space="preserve">
+    <value>Not every credit could be brought up to date: some sources could not be read or the run's limit was reached.</value>
+  </data>
+  <data name="LedgerTruncated" xml:space="preserve">
+    <value>The ledger is larger than one report reads; totals may be incomplete.</value>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>No members to report.</value>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="PercentOfCalls" xml:space="preserve">
+    <value>Percent of calls</value>
+  </data>
+  <data name="RawPoints" xml:space="preserve">
+    <value>Points before cap</value>
+  </data>
+  <data name="Points" xml:space="preserve">
+    <value>Points</value>
+  </data>
+  <data name="Capped" xml:space="preserve">
+    <value>Capped</value>
+  </data>
+  <data name="TotalPoints" xml:space="preserve">
+    <value>Total points</value>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>Threshold</value>
+  </data>
+  <data name="Met" xml:space="preserve">
+    <value>Met</value>
+  </data>
+  <data name="PointsShort" xml:space="preserve">
+    <value>Points short</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="CappedNote" xml:space="preserve">
+    <value>* The category's annual cap was reached.</value>
+  </data>
+  <data name="CategoryCellTitleFormat" xml:space="preserve">
+    <value>Quantity {0}, points before cap {1}</value>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid calculates; your department confirms.</value>
+  </data>
+  <data name="ScheduleName" xml:space="preserve">
+    <value>Annual service credit (activity points)</value>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>The annual service credit report cannot be scheduled: Activity points is off or you may not manage activity points. Choose another report, or go back and deactivate this schedule.</value>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>The points program: categories, points, caps and the year's threshold. Start from a preset and change any value.</value>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>Preset</value>
+  </data>
+  <data name="LoadPreset" xml:space="preserve">
+    <value>Load preset</value>
+  </data>
+  <data name="LoadPresetHelp" xml:space="preserve">
+    <value>Loading a preset fills the form below; nothing is saved until you save the program.</value>
+  </data>
+  <data name="PresetLoaded" xml:space="preserve">
+    <value>The preset is loaded below. Review every value, then save.</value>
+  </data>
+  <data name="ProgramName" xml:space="preserve">
+    <value>Program name</value>
+  </data>
+  <data name="YearStartMonth" xml:space="preserve">
+    <value>Program year starts in</value>
+  </data>
+  <data name="AnnualThreshold" xml:space="preserve">
+    <value>Points for a year of service credit</value>
+  </data>
+  <data name="MembersSeeOwnPoints" xml:space="preserve">
+    <value>Members see their own points and can ask for corrections</value>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="CategoriesHelp" xml:space="preserve">
+    <value>Keys are short and stable (letters, numbers, hyphens): credits refer to them. Leave a blank row empty to ignore it.</value>
+  </data>
+  <data name="CategoryKey" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="CategoryName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="CategoryKind" xml:space="preserve">
+    <value>Activity</value>
+  </data>
+  <data name="CategoryUnit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="PointsPerUnit" xml:space="preserve">
+    <value>Points</value>
+  </data>
+  <data name="AnnualCap" xml:space="preserve">
+    <value>Annual cap</value>
+  </data>
+  <data name="CategoryMode" xml:space="preserve">
+    <value>Points by</value>
+  </data>
+  <data name="PercentTiers" xml:space="preserve">
+    <value>Percent-of-calls tiers</value>
+  </data>
+  <data name="TiersPlaceholder" xml:space="preserve">
+    <value>calls from; percent; points</value>
+  </data>
+  <data name="CalendarTypes" xml:space="preserve">
+    <value>Calendar types</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="HelpSyncedKinds" xml:space="preserve">
+    <value>Call responses, on scene, training, duty shifts, and drills, stand-by, meetings and events with calendar types are credited by the sync. Hours come from training hours, calendar check-in to check-out, and shift hours.</value>
+  </data>
+  <data name="HelpManualKinds" xml:space="preserve">
+    <value>Office held, Other, flat categories and calendar categories without types take manual credits only.</value>
+  </data>
+  <data name="HelpTiers" xml:space="preserve">
+    <value>Percent-of-calls tiers, one per line: department calls from; percent of calls; points (for example 500; 7.5; 25). Only the tiers of the band the year's call count falls in apply.</value>
+  </data>
+  <data name="HelpRemove" xml:space="preserve">
+    <value>Removing a category keeps its credits in the ledger; they count for nothing until a category with the same key exists again.</value>
+  </data>
+  <data name="SaveProgram" xml:space="preserve">
+    <value>Save program</value>
+  </data>
+  <data name="ProgramSaved" xml:space="preserve">
+    <value>The program was saved.</value>
+  </data>
+  <data name="CreditsIntro" xml:space="preserve">
+    <value>Every credit for the program year. Credits are never edited: reverse one to take it back.</value>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>All members</value>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>All categories</value>
+  </data>
+  <data name="CreditsCountFormat" xml:space="preserve">
+    <value>{0} credits from {1} to {2}.</value>
+  </data>
+  <data name="NoCredits" xml:space="preserve">
+    <value>No credits.</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Label" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="ReversalBadge" xml:space="preserve">
+    <value>Reversal</value>
+  </data>
+  <data name="ReversedBadge" xml:space="preserve">
+    <value>Reversed</value>
+  </data>
+  <data name="CorrectionPendingBadge" xml:space="preserve">
+    <value>Correction requested</value>
+  </data>
+  <data name="Reverse" xml:space="preserve">
+    <value>Reverse</value>
+  </data>
+  <data name="ManualCredit" xml:space="preserve">
+    <value>Add a credit</value>
+  </data>
+  <data name="ManualCreditHelp" xml:space="preserve">
+    <value>For activities Resgrid does not record (an office held, a class taught elsewhere). The label is a short operational note, never a note about the person.</value>
+  </data>
+  <data name="LabelPlaceholder" xml:space="preserve">
+    <value>e.g. Secretary</value>
+  </data>
+  <data name="AddCredit" xml:space="preserve">
+    <value>Add credit</value>
+  </data>
+  <data name="CreditAdded" xml:space="preserve">
+    <value>The credit was added.</value>
+  </data>
+  <data name="EntryReversed" xml:space="preserve">
+    <value>The credit was reversed.</value>
+  </data>
+  <data name="CorrectionsIntro" xml:space="preserve">
+    <value>Members' requests to correct their credits. Approving writes the reversal and the corrected credit; nothing is edited.</value>
+  </data>
+  <data name="ShowAllCorrections" xml:space="preserve">
+    <value>Show all requests</value>
+  </data>
+  <data name="ShowPendingCorrections" xml:space="preserve">
+    <value>Show pending requests</value>
+  </data>
+  <data name="NoCorrections" xml:space="preserve">
+    <value>No correction requests.</value>
+  </data>
+  <data name="Requested" xml:space="preserve">
+    <value>Requested</value>
+  </data>
+  <data name="DisputedCredit" xml:space="preserve">
+    <value>Disputed credit</value>
+  </data>
+  <data name="MissingCredit" xml:space="preserve">
+    <value>Missing credit</value>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="Deny" xml:space="preserve">
+    <value>Deny</value>
+  </data>
+  <data name="CorrectionApproved" xml:space="preserve">
+    <value>The correction was approved.</value>
+  </data>
+  <data name="CorrectionDenied" xml:space="preserve">
+    <value>The correction was denied.</value>
+  </data>
+  <data name="MineIntro" xml:space="preserve">
+    <value>Your points for the program year and the credits behind them.</value>
+  </data>
+  <data name="MyTotalFormat" xml:space="preserve">
+    <value>{0} of {1} points</value>
+  </data>
+  <data name="ThresholdMet" xml:space="preserve">
+    <value>Year of service credit reached</value>
+  </data>
+  <data name="PointsShortFormat" xml:space="preserve">
+    <value>{0} points short</value>
+  </data>
+  <data name="MyCredits" xml:space="preserve">
+    <value>My credits</value>
+  </data>
+  <data name="Dispute" xml:space="preserve">
+    <value>Ask for a correction</value>
+  </data>
+  <data name="RequestMissingCredit" xml:space="preserve">
+    <value>Ask for a missing credit</value>
+  </data>
+  <data name="RequestCorrection" xml:space="preserve">
+    <value>Ask for a correction</value>
+  </data>
+  <data name="DisputingFormat" xml:space="preserve">
+    <value>Correcting the {0} credit of {1} (quantity {2}).</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="RequestMissingHelp" xml:space="preserve">
+    <value>Tell the points managers what is missing: the category, the date, the quantity and why.</value>
+  </data>
+  <data name="RequestDisputeHelp" xml:space="preserve">
+    <value>Enter the right quantity (0 to remove the credit) and why.</value>
+  </data>
+  <data name="CorrectQuantity" xml:space="preserve">
+    <value>Correct quantity</value>
+  </data>
+  <data name="SendRequest" xml:space="preserve">
+    <value>Send request</value>
+  </data>
+  <data name="MyRequests" xml:space="preserve">
+    <value>My requests</value>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="CorrectionRequested" xml:space="preserve">
+    <value>Your request was sent.</value>
+  </data>
+  <data name="CorrectionWithdrawn" xml:space="preserve">
+    <value>Your request was withdrawn.</value>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>The request could not be completed.</value>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Activity points is not turned on for this department.</value>
+  </data>
+  <data name="Error.MembershipRequired" xml:space="preserve">
+    <value>Only members of the department can use activity points.</value>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>You do not have the right to do this.</value>
+  </data>
+  <data name="Error.NoProgram" xml:space="preserve">
+    <value>The department has no points program yet.</value>
+  </data>
+  <data name="Error.InvalidYear" xml:space="preserve">
+    <value>That program year is not valid.</value>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Some values are not valid.</value>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Someone else changed this first. Reload and try again.</value>
+  </data>
+  <data name="Error.InvalidInput" xml:space="preserve">
+    <value>The request is incomplete.</value>
+  </data>
+  <data name="Error.CategoryNotFound" xml:space="preserve">
+    <value>That category is not in the program.</value>
+  </data>
+  <data name="Error.InvalidQuantity" xml:space="preserve">
+    <value>Enter a quantity of at most 10,000 (above 0 for a new credit).</value>
+  </data>
+  <data name="Error.InvalidDate" xml:space="preserve">
+    <value>Enter a valid date that is not in the future.</value>
+  </data>
+  <data name="Error.MemberNotFound" xml:space="preserve">
+    <value>That member is not a current member of the department.</value>
+  </data>
+  <data name="Error.EntryNotFound" xml:space="preserve">
+    <value>That credit was not found.</value>
+  </data>
+  <data name="Error.CannotReverseReversal" xml:space="preserve">
+    <value>A reversal cannot be reversed.</value>
+  </data>
+  <data name="Error.AlreadyReversed" xml:space="preserve">
+    <value>That credit has already been reversed.</value>
+  </data>
+  <data name="Error.ReasonRequired" xml:space="preserve">
+    <value>Enter a reason.</value>
+  </data>
+  <data name="Error.ReasonTooLong" xml:space="preserve">
+    <value>The reason can be at most 500 characters.</value>
+  </data>
+  <data name="Error.TooManyPending" xml:space="preserve">
+    <value>You have too many pending requests. Wait for a decision first.</value>
+  </data>
+  <data name="Error.CannotCorrectReversal" xml:space="preserve">
+    <value>A reversal cannot be corrected.</value>
+  </data>
+  <data name="Error.CorrectionPending" xml:space="preserve">
+    <value>A correction of that credit is already pending.</value>
+  </data>
+  <data name="Error.CorrectionNotFound" xml:space="preserve">
+    <value>That request was not found.</value>
+  </data>
+  <data name="Error.NotPending" xml:space="preserve">
+    <value>That request has already been decided or withdrawn.</value>
+  </data>
+</root>

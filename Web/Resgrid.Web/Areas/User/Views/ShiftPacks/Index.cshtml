@@ -1,0 +1,56 @@
+@using Resgrid.Web.Areas.User.Models.ShiftPacks
+@model PacksHubView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftPacks.ShiftPacks> text
+@*
+    Shifts → Packs hub (SM9): a card per pack the member may use (activity points for members and points managers; response objectives, ECC,
+    EMS demand, EOC and deployment alerts for department admins), and where the Canada / Ontario ESA labor rule packs (Labor rules, SM4) and
+    the pay presets (Time & pay, SM7) live.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["PacksSection"] = "Index";
+    ViewData["PacksSubtitle"] = text["Hub.Intro"].Value;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="packs-hub">
+        <div class="ibox-content">
+            @if (Model.Cards.Count == 0)
+            {
+                <div class="alert alert-info" id="packs-none">@text["Hub.None"]</div>
+            }
+            else
+            {
+                <div class="packs-cards">
+                    @foreach (var card in Model.Cards)
+                    {
+                        <div class="packs-card" id="pack-card-@card.Key">
+                            <h3><i class="fa @card.Icon" aria-hidden="true"></i> @card.Title</h3>
+                            <p>@card.Description</p>
+                            @if (!string.IsNullOrEmpty(card.Note))
+                            {
+                                <div class="packs-card-note">@card.Note</div>
+                            }
+                            <div class="packs-card-open">
+                                <a class="btn btn-sm btn-primary" asp-controller="@card.Controller" asp-action="@card.Action" asp-route-area="User">@text["Hub.Open"]</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            @if (Model.IsDepartmentAdmin)
+            {
+                <div class="alert alert-info packs-elsewhere" id="packs-elsewhere">
+                    <i class="fa fa-info-circle" aria-hidden="true"></i>
+                    @text["Hub.ElsewhereIntro"]
+                    <ul>
+                        <li><a asp-controller="LaborRules" asp-action="Index" asp-route-area="User">@text["Hub.LaborRulesLink"]</a> &mdash; @text["Hub.LaborRulesNote"]</li>
+                        <li><a asp-controller="TimePay" asp-action="Setup" asp-route-area="User">@text["Hub.TimePayLink"]</a> &mdash; @text["Hub.TimePayNote"]</li>
+                    </ul>
+                </div>
+            }
+        </div>
+    </div>
+</div>

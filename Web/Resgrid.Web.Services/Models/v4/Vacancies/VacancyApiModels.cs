@@ -97,7 +97,7 @@ namespace Resgrid.Web.Services.Models.v4.Vacancies
 	{
 		public int VacancyCampaignId { get; set; }
 
-		/// <summary>VacancyCampaignModes: 0 FirstValidAccept.</summary>
+		/// <summary>VacancyCampaignModes: 0 FirstValidAccept, 1 Ranked (Workforce Pro list order), 2 Posting (bids, list order awards).</summary>
 		public int Mode { get; set; }
 
 		/// <summary>VacancyCampaignStatuses: 0 Running, 1 Filled, 2 Stopped, 3 Exhausted, 4 CapReached, 5 Expired.</summary>
@@ -143,6 +143,21 @@ namespace Resgrid.Web.Services.Models.v4.Vacancies
 		public DateTime? EndedOn { get; set; }
 
 		public int? ReasonCode { get; set; }
+
+		/// <summary>Workforce Pro SM6: the ranking list the candidates came from (ranked and posting campaigns).</summary>
+		public int? CallbackListId { get; set; }
+
+		/// <summary>Workforce Pro SM6: the list snapshot taken at start (CallbackLists/Replay reads it).</summary>
+		public int? CallbackListSnapshotId { get; set; }
+
+		/// <summary>Workforce Pro SM6 multi-vacancy callbacks: campaigns started together share the key.</summary>
+		public string BatchKey { get; set; }
+
+		/// <summary>Workforce Pro SM6: CallbackFillKinds (0 first-come, 1 Voluntary, 2 Mandatory).</summary>
+		public int FillKind { get; set; }
+
+		/// <summary>Workforce Pro SM6 posting: when bidding closes and the list order awards the seat.</summary>
+		public DateTime? PostingClosesOnUtc { get; set; }
 	}
 
 	public class VacancyOfferData
@@ -159,12 +174,15 @@ namespace Resgrid.Web.Services.Models.v4.Vacancies
 
 		public int ListPosition { get; set; }
 
-		/// <summary>VacancyOfferStatuses: 0 Queued, 1 Sent, 2 Accepted, 3 Declined, 4 NoAnswer, 5 Bounced, 6 Skipped, 7 Withdrawn, 8 TooLate.</summary>
+		/// <summary>VacancyOfferStatuses: 0 Queued, 1 Sent, 2 Accepted, 3 Declined, 4 NoAnswer, 5 Bounced, 6 Skipped, 7 Withdrawn, 8 TooLate, 9 Bid, 10 NotAwarded.</summary>
 		public int Status { get; set; }
 
 		public string StatusName { get; set; }
 
-		/// <summary>VacancySkipReasons: 0 None, 1 NotQualified, 2 NotRested, 3 OnLeave, 4 Conflict, 5 Excluded, 6 Unavailable, 7 NoChannel.</summary>
+		/// <summary>
+		/// VacancySkipReasons: 0 None, 1 NotQualified, 2 NotRested, 3 OnLeave, 4 Conflict, 5 Excluded, 6 Unavailable, 7 NoChannel, 8 Exempt,
+		/// 9 OutrankedBid.
+		/// </summary>
 		public int SkipReason { get; set; }
 
 		public string SkipReasonName { get; set; }
@@ -179,6 +197,15 @@ namespace Resgrid.Web.Services.Models.v4.Vacancies
 
 		/// <summary>OutreachResponseChannels: 0 Push, 1 Sms, 2 Voice, 3 Web, 4 Omni, 5 Api.</summary>
 		public int? ResponseChannel { get; set; }
+
+		/// <summary>Workforce Pro SM6: the ranking list the member was offered from.</summary>
+		public int? CallbackListId { get; set; }
+
+		/// <summary>Workforce Pro SM6: the list snapshot that ranked the member.</summary>
+		public int? CallbackListSnapshotId { get; set; }
+
+		/// <summary>Workforce Pro SM6: the member's 1-based place on that list in the snapshot.</summary>
+		public int? ListRank { get; set; }
 	}
 
 	public class VacancyOfferEventData
@@ -189,7 +216,7 @@ namespace Resgrid.Web.Services.Models.v4.Vacancies
 
 		public int? VacancyOfferId { get; set; }
 
-		/// <summary>VacancyOfferActions (VacancyOpened 0 … Correction 16).</summary>
+		/// <summary>VacancyOfferActions (VacancyOpened 0 … Correction 16; Workforce Pro SM6 ForcedHire 17, Bid 18, Awarded 19, NotAwarded 20, Escalated 21).</summary>
 		public int Action { get; set; }
 
 		public string ActionName { get; set; }
@@ -379,6 +406,15 @@ namespace Resgrid.Web.Services.Models.v4.Vacancies
 		public bool InVacancyGroup { get; set; }
 
 		public bool LaborWarning { get; set; }
+
+		/// <summary>Workforce Pro SM6 ranked campaigns: the ranking list the member was taken from.</summary>
+		public int? CallbackListId { get; set; }
+
+		/// <summary>Workforce Pro SM6 ranked campaigns: the member's 1-based place on that list.</summary>
+		public int? ListRank { get; set; }
+
+		/// <summary>Workforce Pro SM6 forced hire: passed over by a manager's override (recorded Bypassed, not a skip).</summary>
+		public bool Bypassed { get; set; }
 	}
 
 	public class VacancyActionResult : StandardApiResponseV4Base
@@ -448,6 +484,24 @@ namespace Resgrid.Web.Services.Models.v4.Vacancies
 		public DateTime EndsOnUtc { get; set; }
 
 		public int Cause { get; set; }
+
+		/// <summary>VacancyOfferStatuses: 1 Sent (answer it), 9 Bid (Workforce Pro posting: bid in, awarded by list order at the close).</summary>
+		public int Status { get; set; }
+
+		/// <summary>VacancyCampaignModes of the offer's campaign: 0 FirstValidAccept, 1 Ranked, 2 Posting (accepting records a bid).</summary>
+		public int Mode { get; set; }
+
+		/// <summary>
+		/// Workforce Pro SM6 multi-vacancy callbacks: the batch the offer belongs to (null when alone). The member holds one offer per seat of
+		/// the batch and picks one (Vacancies/GetBatchOffers); accepting one withdraws the rest, declining declines them all.
+		/// </summary>
+		public string BatchKey { get; set; }
+
+		/// <summary>Workforce Pro SM6 posting: when bidding closes.</summary>
+		public DateTime? PostingClosesOnUtc { get; set; }
+
+		/// <summary>Workforce Pro SM6 ranked and posting offers: the member's own 1-based list place in the snapshot (never anyone else's).</summary>
+		public int? ListRank { get; set; }
 	}
 
 	public class RespondToOfferInput
@@ -467,7 +521,10 @@ namespace Resgrid.Web.Services.Models.v4.Vacancies
 
 	public class OfferResponseData
 	{
-		/// <summary>snake_case OfferResponseOutcomes: filled, declined, too_late, expired, already_answered, not_found, blocked, conflict.</summary>
+		/// <summary>
+		/// snake_case OfferResponseOutcomes: filled, declined, too_late, expired, already_answered, not_found, blocked, conflict, and (Workforce
+		/// Pro overtime posting) bid_recorded: the bid is in, and the list order awards the seat when bidding closes.
+		/// </summary>
 		public string Outcome { get; set; }
 
 		public int? StaffingVacancyId { get; set; }
@@ -477,5 +534,181 @@ namespace Resgrid.Web.Services.Models.v4.Vacancies
 		public DateTime? EndsOnUtc { get; set; }
 
 		public string Label { get; set; }
+	}
+
+	// ---- Workforce Pro SM6 Hiring Assistant: ranked and posting campaigns, multi-vacancy batches and forced hire ----
+
+	/// <summary>Starting (or previewing) a ranked or posting campaign for one vacancy, or a batch for several.</summary>
+	public class RankedCampaignInput
+	{
+		/// <summary>The vacancies (more than one: a multi-vacancy batch; each member hears once and picks a seat).</summary>
+		public List<int> StaffingVacancyIds { get; set; } = new List<int>();
+
+		/// <summary>The ranking list (null: the matching list of highest priority).</summary>
+		public int? CallbackListId { get; set; }
+
+		/// <summary>VacancyCampaignModes: 1 Ranked, 2 Posting (null: the list's policy).</summary>
+		public int? Mode { get; set; }
+
+		/// <summary>CallbackFillKinds: 1 Voluntary (default), 2 Mandatory.</summary>
+		public int FillKind { get; set; } = 1;
+
+		/// <summary>Posting: minutes members can bid (null: the list's policy).</summary>
+		public int? PostingMinutes { get; set; }
+
+		/// <summary>OutreachChannels flags; the delivery policy's defaults when null (push is always kept).</summary>
+		public int? Channels { get; set; }
+
+		public int? WaveSize { get; set; }
+
+		public int? WaveMinutes { get; set; }
+
+		public int? OfferMinutes { get; set; }
+
+		public bool? RespectQuietHours { get; set; }
+
+		public int? SmsCap { get; set; }
+
+		public int? VoiceCap { get; set; }
+	}
+
+	public class CallbackListRefData
+	{
+		public int CallbackListId { get; set; }
+
+		public string Name { get; set; }
+
+		/// <summary>CallbackListStyles: 0 Rotating, 1 HoursBased, 2 Seniority, 3 Static.</summary>
+		public int Style { get; set; }
+
+		/// <summary>CallbackFillKinds flags: 1 Voluntary, 2 Mandatory.</summary>
+		public int FillKinds { get; set; }
+	}
+
+	public class RankedCampaignPreviewData
+	{
+		public CallbackListRefData List { get; set; }
+
+		/// <summary>VacancyCampaignModes: 1 Ranked, 2 Posting.</summary>
+		public int Mode { get; set; }
+
+		/// <summary>The lists in fallback order (the first is List).</summary>
+		public List<CallbackListRefData> Chain { get; set; } = new List<CallbackListRefData>();
+
+		/// <summary>Offered members in order with their list (CallbackListId, ListRank) and wave.</summary>
+		public List<CampaignCandidateData> Candidates { get; set; } = new List<CampaignCandidateData>();
+
+		/// <summary>List members left out, each with the reason (Exempt included).</summary>
+		public List<CampaignCandidateData> Skipped { get; set; } = new List<CampaignCandidateData>();
+
+		public DateTime? PostingClosesOnUtc { get; set; }
+
+		/// <summary>Waves, channels and SMS/voice counts against the caps for the first vacancy.</summary>
+		public CampaignPreviewData Delivery { get; set; }
+	}
+
+	public class RankedPreviewResult : StandardApiResponseV4Base
+	{
+		public RankedPreviewResultData Data { get; set; }
+	}
+
+	public class RankedPreviewResultData
+	{
+		public bool Success { get; set; }
+
+		/// <summary>
+		/// snake_case HiringErrors when refused (unavailable, workforce_pro_required, seat_required, not_allowed, not_found, invalid_policy,
+		/// list_mismatch …), or the snake_case VacancyErrors when the vacancy refused (not_open, campaign_running, roster_unavailable …).
+		/// </summary>
+		public string Error { get; set; }
+
+		public RankedCampaignPreviewData Preview { get; set; }
+	}
+
+	public class RankedCampaignResult : StandardApiResponseV4Base
+	{
+		public RankedCampaignResultData Data { get; set; }
+	}
+
+	public class RankedCampaignResultData
+	{
+		public bool Success { get; set; }
+
+		/// <summary>snake_case HiringErrors, or VacancyErrors when the vacancy refused (see RankedPreviewResultData.Error).</summary>
+		public string Error { get; set; }
+
+		/// <summary>The campaigns started (one per vacancy that had candidates).</summary>
+		public List<VacancyCampaignData> Campaigns { get; set; } = new List<VacancyCampaignData>();
+
+		/// <summary>A multi-vacancy batch's key (null when one campaign started alone).</summary>
+		public string BatchKey { get; set; }
+	}
+
+	/// <summary>A forced hire (mandatory overtime, holdover order): the mandatory list's next member, or a chosen one with an override reason.</summary>
+	public class ForcedHireInput
+	{
+		public int StaffingVacancyId { get; set; }
+
+		/// <summary>The mandatory list (null: the vacancy's matching mandatory list).</summary>
+		public int? CallbackListId { get; set; }
+
+		/// <summary>A member other than the list's next (needs OverrideReason).</summary>
+		public string ChosenUserId { get; set; }
+
+		/// <summary>CallbackOverrideReasons; required with ChosenUserId when it is not the next member.</summary>
+		public int OverrideReason { get; set; }
+
+		/// <summary>Goes ahead past a labor rule that needs a reason (labor_rule_reason_required).</summary>
+		public string LaborRuleReason { get; set; }
+
+		/// <summary>Holdover: keep the member from the shift ending now (the seat may already have started).</summary>
+		public bool IsHoldover { get; set; }
+	}
+
+	public class ForcedHireData
+	{
+		public int StaffingVacancyId { get; set; }
+
+		/// <summary>The vacancy's status after the action (preview: unchanged).</summary>
+		public int? Status { get; set; }
+
+		public string UserId { get; set; }
+
+		public string Name { get; set; }
+
+		/// <summary>The member's 1-based place on the mandatory list.</summary>
+		public int ListPosition { get; set; }
+
+		public int? CallbackListId { get; set; }
+
+		/// <summary>The snapshot the forced hire was made from (null on a preview).</summary>
+		public int? CallbackListSnapshotId { get; set; }
+
+		/// <summary>Members passed over, each with the reason recorded (or Bypassed by the override).</summary>
+		public List<CampaignCandidateData> PassedOver { get; set; } = new List<CampaignCandidateData>();
+	}
+
+	public class ForcedHireActionResult : StandardApiResponseV4Base
+	{
+		public ForcedHireResultData Data { get; set; }
+	}
+
+	public class ForcedHireResultData
+	{
+		public bool Success { get; set; }
+
+		/// <summary>
+		/// snake_case HiringErrors when refused (no_candidates, invalid_member, invalid_reason, list_mismatch …), or the snake_case VacancyErrors
+		/// when the vacancy refused (not_open, already_started, labor_rule_reason_required, labor_rule_blocked …).
+		/// </summary>
+		public string Error { get; set; }
+
+		/// <summary>A labor rule needs a reason: send LaborRuleReason to go ahead.</summary>
+		public bool NeedsReason { get; set; }
+
+		/// <summary>The labor rule findings that stopped the forced hire.</summary>
+		public List<LaborRuleFindingData> Findings { get; set; } = new List<LaborRuleFindingData>();
+
+		public ForcedHireData Result { get; set; }
 	}
 }

@@ -83,6 +83,15 @@ namespace Resgrid.Model
 		public string Note { get; set; }
 	}
 
+	/// <summary>Approved time off as local days (who is off, which days, and the request's source key) for counting places.</summary>
+	public sealed class TimeOffDaySpan
+	{
+		public string UserId { get; set; }
+		public DateTime FirstLocalDate { get; set; }
+		public DateTime LastLocalDate { get; set; }
+		public string SourceKey { get; set; }
+	}
+
 	/// <summary>The outcome of a write.</summary>
 	public sealed class TimeOffResult
 	{

@@ -1,0 +1,49 @@
+@model Resgrid.Web.Areas.User.Models.LaborAnalytics.LaborSavedReportsView
+@using System.Globalization
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
+@*
+    Saved labor reports (Workforce Pro SM9): a view and its filters, private to the member or shared with every labor analytics reader. No
+    figures are stored; opening one runs the view again.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["SavedReports"];
+}
+@await Html.PartialAsync("_Shell")
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-content">
+            @if (Model.Reports.Count == 0)
+            {
+                <p class="text-muted" id="labor-empty">@L["NoSavedReports"]</p>
+            }
+            else
+            {
+                <table class="table table-striped table-condensed" id="labor-saved-reports">
+                    <thead><tr><th>@L["Name"]</th><th>@L["View"]</th><th>@L["Visibility"]</th><th>@L["Updated"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var report in Model.Reports)
+                        {
+                            <tr>
+                                <td><a asp-action="Open" asp-route-area="User" asp-route-id="@report.Id">@report.Name</a></td>
+                                <td>@L["View_" + report.ViewKey]</td>
+                                <td>@(report.IsShared ? L["Shared"] : L["Private"])</td>
+                                <td>@report.UpdatedOn.ToString("d", CultureInfo.CurrentCulture)</td>
+                                <td class="text-right">
+                                    @if (report.CanEdit)
+                                    {
+                                        <form method="post" action="@Url.Action("DeleteSavedReport", "LaborAnalytics", new { area = "User" })" class="inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@report.Id" />
+                                            <button type="submit" class="btn btn-danger btn-xs">@L["Delete"]</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            <p class="text-muted small">@L["SavedReportHint"]</p>
+        </div>
+    </div>
+</div>

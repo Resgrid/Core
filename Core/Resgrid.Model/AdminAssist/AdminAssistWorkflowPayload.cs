@@ -16,7 +16,8 @@ namespace Resgrid.Model.AdminAssist
 			"relay-dispatch-code", "relay-group-email-codes", "relay-voice-channel", "impairment-over-threshold", "watch-without-watcher",
 			"tasks-overdue-unowned", "tasks-corrective-verification", "shift-staffing-conflicts", "shift-staffing-targets",
 			"shift-certification-gaps", "shift-roster-conflicts", "rotation-pattern-gaps", "rotation-generation-behind",
-			"coverage-shortfalls", "labor-rule-overrides", "vacancies-unfilled-soon", "offer-log-broken" };
+			"coverage-shortfalls", "labor-rule-overrides", "vacancies-unfilled-soon", "offer-log-broken", "bid-round-stalled", "bid-bidder-timed-out",
+			"callback-ledger-broken" };
 		public static string Routing(JObject payload)
 		{
 			var safe = new JObject();

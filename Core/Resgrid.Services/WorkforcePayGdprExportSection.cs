@@ -213,8 +213,14 @@ namespace Resgrid.Services
 				LockedBy = NameOf(names, card.LockedByUserId),
 				card.ExportBatchId,
 				card.ExportedOn,
-				// Gross pay, the employer's cost and the base rate, as the member's own timecard shows them.
-				Money = withheld ? (object)ProtectedDataEnvelope.RedactionValue : money?.Money,
+				// The estimated labor cost (hours × rate, never pay) and the base rate, as the member's own timecard shows them. Content stored before
+				// 2026-12-08 also held component, employer and loaded totals: they are never read into the export.
+				Money = withheld ? (object)ProtectedDataEnvelope.RedactionValue : money?.Money == null ? null : new
+				{
+					money.Money.Currency,
+					money.Money.BaseRate,
+					money.Money.EstimatedLaborCost
+				},
 				Lines = lines.Select((line, index) =>
 				{
 					var code = Find(codes, line?.PayCodeId);
@@ -230,7 +236,7 @@ namespace Resgrid.Services
 						line?.Units,
 						line?.EntryId,
 						Rate = withheld ? (object)ProtectedDataEnvelope.RedactionValue : priced?.Rate,
-						Amount = withheld ? (object)ProtectedDataEnvelope.RedactionValue : priced?.Amount
+						EstimatedCost = withheld ? (object)ProtectedDataEnvelope.RedactionValue : priced?.Amount
 					};
 				}).ToList(),
 				Findings = findings.Where(f => f != null).Select(f => new
@@ -407,6 +413,7 @@ namespace Resgrid.Services
 		{
 			public int Index { get; set; }
 			public decimal? Rate { get; set; }
+			/// <summary>The line's estimated cost (hours or units × rate, or the entry's amount override).</summary>
 			public decimal Amount { get; set; }
 		}
 

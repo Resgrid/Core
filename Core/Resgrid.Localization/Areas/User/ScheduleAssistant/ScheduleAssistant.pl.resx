@@ -1,0 +1,309 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PanelTitle" xml:space="preserve">
+    <value>Zapytaj asystenta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallbackIntro" xml:space="preserve">
+    <value>Przygotowuje uporządkowaną krótką listę członków, którym wezwanie zaproponowałoby to miejsce, z powodem dla każdego i szkicem wiadomości z ofertą. Wymienieni są tylko członkowie dopuszczeni przez własne kontrole wezwania.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleIntro" xml:space="preserve">
+    <value>Przygotowuje propozycje dla nadchodzących luk w obsadzie: przesunięcie członka, zamianę dnia lub obsadzenie wskazanym członkiem. Proponowani są tylko członkowie dopuszczeni przez kontrole grafiku, dostępności, nieobecności, ról i zasad pracy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DraftButton" xml:space="preserve">
+    <value>Przygotuj z asystentem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Working" xml:space="preserve">
+    <value>Przygotowywanie…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdvisoryNotice" xml:space="preserve">
+    <value>Szkic AI, wyłącznie doradczy. Nic nie zostało zmienione: osoba go sprawdza i stosuje na podlinkowanych stronach.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AiLabel" xml:space="preserve">
+    <value>Szkic AI</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandardLabel" xml:space="preserve">
+    <value>Kolejność standardowa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Nie udało się przygotować szkicu. Spróbuj ponownie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Unconfigured" xml:space="preserve">
+    <value>AI niedostępna: model asystenta nie jest skonfigurowany. Pokazano kolejność standardową.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.BudgetExhausted" xml:space="preserve">
+    <value>AI niedostępna: budżet Enhanced AI na ten miesiąc został wykorzystany. Pokazano kolejność standardową.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Busy" xml:space="preserve">
+    <value>AI niedostępna: asystent jest zajęty. Pokazano kolejność standardową; spróbuj za chwilę.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Unavailable" xml:space="preserve">
+    <value>AI niedostępna: asystent nie odpowiedział. Pokazano kolejność standardową.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.InvalidOutput" xml:space="preserve">
+    <value>AI niedostępna: odpowiedzi asystenta nie dało się użyć. Pokazano kolejność standardową.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCandidates" xml:space="preserve">
+    <value>Obecnie tego miejsca nie można zaproponować żadnemu członkowi.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGaps" xml:space="preserve">
+    <value>Brak nadchodzących luk w obsadzie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoProposals" xml:space="preserve">
+    <value>Dla nadchodzących luk nie można przygotować żadnej propozycji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoProposalsForGap" xml:space="preserve">
+    <value>Brak propozycji dla tej luki.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dropped" xml:space="preserve">
+    <value>Pominięto {0} element(y) wskazane przez asystenta, których mu nie pokazano.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.NotEntitled" xml:space="preserve">
+    <value>Asystent nie jest dostępny dla tego działu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.NotAllowed" xml:space="preserve">
+    <value>Nie masz wymaganego uprawnienia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.NotFound" xml:space="preserve">
+    <value>Nie znaleziono wakatu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.NotOpen" xml:space="preserve">
+    <value>Wakat nie jest już otwarty lub zaczyna się zbyt wcześnie na ofertę.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.CampaignRunning" xml:space="preserve">
+    <value>Dla tego wakatu trwa już wezwanie; jego oferty są teraz krótką listą.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.RosterUnavailable" xml:space="preserve">
+    <value>Nie udało się odczytać grafiku, więc nic nie zaproponowano. Spróbuj ponownie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Err.Disabled" xml:space="preserve">
+    <value>Ta część Zmian jest wyłączona.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.AvailableWhole" xml:space="preserve">
+    <value>Dostępny przez całe okno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.InGroup" xml:space="preserve">
+    <value>W grupie miejsca</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.LaborWarning" xml:space="preserve">
+    <value>Ostrzeżenie zasady pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.CertificationWarning" xml:space="preserve">
+    <value>Ostrzeżenie o certyfikacji</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.RecentHours" xml:space="preserve">
+    <value>{0} godz. służby w ostatnich {1} dniach</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.CampaignOrder" xml:space="preserve">
+    <value>Kolejność wezwania {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Rank" xml:space="preserve">
+    <value>#</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Członek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Checks" xml:space="preserve">
+    <value>Kontrole</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Uzasadnienie asystenta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Summary.Callback" xml:space="preserve">
+    <value>{0} uprawnionych, {1} pominiętych przez kontrole wezwania. Pokazano pierwszych {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Summary.Schedule" xml:space="preserve">
+    <value>Znaleziono {0} luk(i) w prognozie. Szkic dla pierwszych {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageHeading" xml:space="preserve">
+    <value>Szkic wiadomości z ofertą</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageNote" xml:space="preserve">
+    <value>Wezwanie wysyła własny tekst oferty. Skopiuj to tylko, jeśli sam kontaktujesz się z członkami.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageTemplate" xml:space="preserve">
+    <value>Miejsce wymaga obsady {0}. Czy możesz je objąć? Przyjmij je w ofercie wezwania.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillHeading" xml:space="preserve">
+    <value>Obsadź ręcznie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillHelp" xml:space="preserve">
+    <value>Obsadza miejsce wybranym członkiem z użyciem kontroli strony obsadzania. Nic nie zostanie obsadzone przed wysłaniem.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillMember" xml:space="preserve">
+    <value>Członek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillReason" xml:space="preserve">
+    <value>Powód</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseReason" xml:space="preserve">
+    <value>Wybierz powód</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Obsadź ręcznie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MoveUp" xml:space="preserve">
+    <value>Przesunięcie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Swap" xml:space="preserve">
+    <value>Zamiana</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Fill" xml:space="preserve">
+    <value>Obsadzenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Proposal.MoveUp" xml:space="preserve">
+    <value>Na służbie w tym samym czasie na {0}; ta grupa pozostaje obsadzona bez niego.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Proposal.Swap" xml:space="preserve">
+    <value>Obsadza tę lukę zamiast {0}; ta grupa pozostaje obsadzona bez niego.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Proposal.Fill" xml:space="preserve">
+    <value>Poza służbą w czasie luki: dodatkowe godziny.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShortBy" xml:space="preserve">
+    <value>Brakuje {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Link.OpenDay" xml:space="preserve">
+    <value>Otwórz dzień zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Link.OpenSourceDay" xml:space="preserve">
+    <value>Otwórz jego dzień zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Link.OpenVacancy" xml:space="preserve">
+    <value>Otwórz wakat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Link.NewVacancy" xml:space="preserve">
+    <value>Utwórz wakat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Link.FillVacancy" xml:space="preserve">
+    <value>Obsadź ręcznie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Link.StartCallback" xml:space="preserve">
+    <value>Rozpocznij wezwanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Członek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>Brak grupy</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

@@ -72,6 +72,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IUslaStatisticsService _uslaStatistics;
 		/// <summary>Workforce Pro SM7: the scheduled labor reports (20, 21) are offered to members who hold Manage pay setup or Approve timecards while the add-on is licensed.</summary>
 		private readonly IWorkforceLaborScheduledReportService _laborReports;
+		/// <summary>Shifts SM9 (free packs): the scheduled annual service credit (22, Manage Activity Points) and response objectives (23, department admins) reports.</summary>
+		private readonly IShiftPackScheduledReportService _packReports;
 		private readonly ILimitsService _limitsService;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> _profileLocalizer;
 		private readonly IMfaPolicyService _mfaPolicyService;
@@ -90,8 +92,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			ILimitsService limitsService, IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> profileLocalizer,
 			IMfaPolicyService mfaPolicyService, IMfaEvidenceService mfaEvidenceService, ISsoBrokerService ssoBroker,
 			ISsoReturnTargetRegistry ssoReturnTargets, IDepartmentTasksService departmentTasks = null, IUslaStatisticsService uslaStatistics = null,
-			IWorkforceLaborScheduledReportService laborReports = null)
+			IWorkforceLaborScheduledReportService laborReports = null, IShiftPackScheduledReportService packReports = null)
 		{
+			_packReports = packReports;
 			_departmentTasks = departmentTasks;
 			_uslaStatistics = uslaStatistics;
 			_laborReports = laborReports;
@@ -158,6 +161,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				ReportTypes.UslaAnnualStatistics => Resgrid.Services.Records.UslaStatisticsService.Localized("UslaTitle", "USLA annual statistics", culture),
 				ReportTypes.WorkforceLaborHours => Resgrid.Services.WorkforceLaborReportDocuments.Localized("ScheduleNameLaborHours", "Labor hours (Workforce Pro)", culture),
 				ReportTypes.WorkforceWorkingTimeAverage => Resgrid.Services.WorkforceLaborReportDocuments.Localized("ScheduleNameWorkingTime", "Working time average (Workforce Pro)", culture),
+				ReportTypes.VolunteerServiceCredit => Resgrid.Localization.Areas.User.ActivityPoints.ActivityPointsText.Get("ScheduleName", culture, "Annual service credit (activity points)"),
+				ReportTypes.ResponseObjectives => Resgrid.Localization.Areas.User.ResponseObjectives.ResponseObjectivesText.Get("ScheduleName", culture, "Response objectives"),
 				_ => type.ToString()
 			};
 		}
@@ -167,11 +172,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var tasksReport = await CanScheduleTaskReportAsync();
 			var uslaReport = await CanScheduleUslaReportAsync();
 			var laborReports = await CanScheduleLaborReportsAsync();
+			var serviceCreditReport = await CanSchedulePackReportAsync(ReportTypes.VolunteerServiceCredit);
+			var objectivesReport = await CanSchedulePackReportAsync(ReportTypes.ResponseObjectives);
 			return new SelectList(Enum.GetValues<ReportTypes>()
 				.Where(t => !businessOperationsEnabled || t != ReportTypes.Certifications)
 				.Where(t => t != ReportTypes.DepartmentTaskCompletion || tasksReport || t == selected)
 				.Where(t => t != ReportTypes.UslaAnnualStatistics || uslaReport || t == selected)
 				.Where(t => !IsLaborReport(t) || laborReports || t == selected)
+				.Where(t => t != ReportTypes.VolunteerServiceCredit || serviceCreditReport || t == selected)
+				.Where(t => t != ReportTypes.ResponseObjectives || objectivesReport || t == selected)
 				.Select(t => new { Value = (int)t, Text = ChecklistReportName(t) }), "Value", "Text", (int)selected);
 		}
 
@@ -207,6 +216,24 @@ namespace Resgrid.Web.Areas.User.Controllers
 			try { return await _laborReports.CanReceiveScheduledAsync(DepartmentId, UserId); }
 			catch (Exception ex) { Logging.LogException(ex, "Labor report eligibility could not be read for the report schedule picker."); return false; }
 		}
+
+		private static bool IsPackReport(ReportTypes type) => type is ReportTypes.VolunteerServiceCredit or ReportTypes.ResponseObjectives;
+
+		/// <summary>Shifts SM9: the annual service credit report is offered while Activity points is on and the member may manage activity points;
+		/// the response objectives report while Response objectives is on, to department admins. Delivery re-checks the same on every run.</summary>
+		private async Task<bool> CanSchedulePackReportAsync(ReportTypes type)
+		{
+			if (_packReports == null) return false;
+			try { return await _packReports.CanReceiveScheduledAsync(DepartmentId, UserId, type); }
+			catch (Exception ex) { Logging.LogException(ex, "Shift pack report eligibility could not be read for the report schedule picker."); return false; }
+		}
+
+		/// <summary>Why a shift pack report schedule cannot be saved; the form keeps the selection (as for the labor reports).</summary>
+		private static string PackScheduleUnavailableMessage(ReportTypes type) => type == ReportTypes.VolunteerServiceCredit
+			? Resgrid.Localization.Areas.User.ActivityPoints.ActivityPointsText.Get("ScheduleUnavailable", System.Globalization.CultureInfo.CurrentUICulture,
+				"The annual service credit report cannot be scheduled: Activity points is off or you may not manage activity points. Choose another report, or go back and deactivate this schedule.")
+			: Resgrid.Localization.Areas.User.ResponseObjectives.ResponseObjectivesText.Get("ScheduleUnavailable", System.Globalization.CultureInfo.CurrentUICulture,
+				"The response objectives report cannot be scheduled: Response objectives is off or you are not a department admin. Choose another report, or go back and deactivate this schedule.");
 
 		/// <summary>Why a labor report schedule cannot be saved; the form keeps the selection (as for USLA).</summary>
 		private static string LaborScheduleUnavailableMessage() => Resgrid.Services.WorkforceLaborReportDocuments.Localized("ScheduleUnavailable",
@@ -312,6 +339,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				ModelState.AddModelError("", UslaScheduleUnavailableMessage());
 			if (IsLaborReport(model.ReportType) && !await CanScheduleLaborReportsAsync())
 				ModelState.AddModelError("", LaborScheduleUnavailableMessage());
+			if (IsPackReport(model.ReportType) && !await CanSchedulePackReportAsync(model.ReportType))
+				ModelState.AddModelError("", PackScheduleUnavailableMessage(model.ReportType));
 			model.ReportTypes = await ChecklistReportTypesAsync(model.ReportType);
 
 			if (!model.SpecificDatetime)
@@ -410,6 +439,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				ModelState.AddModelError("", UslaScheduleUnavailableMessage());
 			if (IsLaborReport(model.ReportType) && !await CanScheduleLaborReportsAsync())
 				ModelState.AddModelError("", LaborScheduleUnavailableMessage());
+			if (IsPackReport(model.ReportType) && !await CanSchedulePackReportAsync(model.ReportType))
+				ModelState.AddModelError("", PackScheduleUnavailableMessage(model.ReportType));
 			if (schedule.ScheduleType == (int)ScheduleTypes.SpecifcDateTime)
 			{
 				model.SpecificDatetime = true;
@@ -446,6 +477,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				ModelState.AddModelError("", UslaScheduleUnavailableMessage());
 			if (IsLaborReport(model.ReportType) && !await CanScheduleLaborReportsAsync())
 				ModelState.AddModelError("", LaborScheduleUnavailableMessage());
+			if (IsPackReport(model.ReportType) && !await CanSchedulePackReportAsync(model.ReportType))
+				ModelState.AddModelError("", PackScheduleUnavailableMessage(model.ReportType));
 			model.ReportTypes = await ChecklistReportTypesAsync(model.ReportType);
 
 
@@ -540,6 +573,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return NotFound();
 			// Reactivating a labor report schedule is subscribing again: the same eligibility as creating one.
 			if (Enum.TryParse<ReportTypes>(task.Data, out var reactivated) && IsLaborReport(reactivated) && !await CanScheduleLaborReportsAsync())
+				return NotFound();
+			if (Enum.TryParse<ReportTypes>(task.Data, out var reactivatedPack) && IsPackReport(reactivatedPack) && !await CanSchedulePackReportAsync(reactivatedPack))
 				return NotFound();
 			await _scheduledTasksService.EnableScheduledTaskByIdAsync(scheduleId, cancellationToken);
 			return new EmptyResult();

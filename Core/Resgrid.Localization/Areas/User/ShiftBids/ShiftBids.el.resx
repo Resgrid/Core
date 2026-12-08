@@ -1,0 +1,1109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Bids" xml:space="preserve">
+    <value>Προσφορές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyBids" xml:space="preserve">
+    <value>Οι προσφορές μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyTurn" xml:space="preserve">
+    <value>Η σειρά μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rounds" xml:space="preserve">
+    <value>Γύροι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Round" xml:space="preserve">
+    <value>Γύρος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRound" xml:space="preserve">
+    <value>Νέος γύρος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditRound" xml:space="preserve">
+    <value>Επεξεργασία γύρου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityList" xml:space="preserve">
+    <value>Λίστα αρχαιότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Μόνο ανάγνωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Το Workforce Pro δεν είναι ενεργό για αυτό το τμήμα, επομένως οι προσφορές και η λίστα αρχαιότητας μπορούν να προβληθούν αλλά όχι να αλλάξουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>Προβολή Workforce Pro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Grace" xml:space="preserve">
+    <value>Το Workforce Pro έχει λήξει. Οι προσφορές παραμένουν χρησιμοποιήσιμες έως {0} και μετά γίνονται μόνο για ανάγνωση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatNeededToRun" xml:space="preserve">
+    <value>Για την εκτέλεση γύρων και την επεξεργασία της λίστας αρχαιότητας απαιτείται θέση Workforce Pro. Ζητήστε από έναν διαχειριστή να σας αναθέσει μία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Κάτι πήγε στραβά. Δοκιμάστε ξανά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBidsUnavailable" xml:space="preserve">
+    <value>Οι προσφορές δεν είναι διαθέσιμες για αυτό το τμήμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve">
+    <value>Το Workforce Pro δεν είναι ενεργό για αυτό το τμήμα, επομένως οι προσφορές δεν μπορούν να αλλάξουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSeatRequired" xml:space="preserve">
+    <value>Χρειάζεστε θέση Workforce Pro για να το κάνετε αυτό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>Δεν έχετε δικαίωμα διαχείρισης προσφορών και αρχαιότητας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMembershipRequired" xml:space="preserve">
+    <value>Μόνο ενεργά μέλη του τμήματος μπορούν να το κάνουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>Δεν βρέθηκε αυτός ο γύρος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidInput" xml:space="preserve">
+    <value>Ορισμένα στοιχεία λείπουν ή δεν είναι έγκυρα. Ελέγξτε τη φόρμα και δοκιμάστε ξανά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorConflict" xml:space="preserve">
+    <value>Κάποιος άλλος το άλλαξε ταυτόχρονα. Φορτώστε ξανά τη σελίδα και δοκιμάστε πάλι.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotDraft" xml:space="preserve">
+    <value>Αυτό μπορεί να γίνει μόνο όσο ο γύρος είναι πρόχειρο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotRunning" xml:space="preserve">
+    <value>Ο γύρος δεν εκτελείται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotYourTurn" xml:space="preserve">
+    <value>Δεν είναι η σειρά σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoPicksLeft" xml:space="preserve">
+    <value>Δεν απομένουν επιλογές για αυτή τη σειρά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOutsidePeriod" xml:space="preserve">
+    <value>Οι ημέρες που επιλέχθηκαν είναι εκτός της περιόδου του γύρου.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooShort" xml:space="preserve">
+    <value>Η επιλογή είναι μικρότερη από όσο επιτρέπει ο γύρος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooLong" xml:space="preserve">
+    <value>Η επιλογή είναι μεγαλύτερη από όσο επιτρέπει ο γύρος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMemberLimitReached" xml:space="preserve">
+    <value>Αυτή η επιλογή θα ξεπερνούσε το μέγιστο αριθμό ημερών που μπορεί να επιλέξει ένα μέλος σε αυτόν τον γύρο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSlotsFull" xml:space="preserve">
+    <value>Μία ή περισσότερες από τις ημέρες που επιλέχθηκαν είναι ήδη πλήρεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOptionFull" xml:space="preserve">
+    <value>Αυτή η επιλογή δεν έχει άλλες διαθέσιμες θέσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOptionNotFound" xml:space="preserve">
+    <value>Αυτή η επιλογή δεν προσφέρεται σε αυτόν τον γύρο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAlreadyPicked" xml:space="preserve">
+    <value>Το έχετε ήδη επιλέξει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOverlaps" xml:space="preserve">
+    <value>Οι ημέρες που επιλέχθηκαν επικαλύπτονται με άδεια που έχει ήδη κλειστεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInsufficientBalance" xml:space="preserve">
+    <value>Δεν υπάρχει αρκετό υπόλοιπο αδείας για αυτές τις ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimeOffRefused" xml:space="preserve">
+    <value>Η άδεια δεν ήταν δυνατό να κλειστεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotEligible" xml:space="preserve">
+    <value>Αυτό το μέλος δεν μπορεί να κάνει αυτή την επιλογή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLaborRuleBlocked" xml:space="preserve">
+    <value>Αυτή η επιλογή παραβιάζει κανόνα εργασίας, γι' αυτό δεν καταγράφηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRosterRefused" xml:space="preserve">
+    <value>Η αλλαγή του προγράμματος δεν ήταν δυνατή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorReliefRefused" xml:space="preserve">
+    <value>Η αλλαγή της ομάδας αναπλήρωσης δεν ήταν δυνατή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoBidders" xml:space="preserve">
+    <value>Κανείς δεν θα έκανε προσφορά σε αυτόν τον γύρο. Ελέγξτε ποιοι κάνουν προσφορές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoOptions" xml:space="preserve">
+    <value>Προσθέστε τουλάχιστον μία επιλογή πριν ανοίξετε τον γύρο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSetupIncomplete" xml:space="preserve">
+    <value>Η ρύθμιση του γύρου δεν είναι πλήρης. Ελέγξτε τα στοιχεία για αυτό το είδος γύρου.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorApplyDateInPast" xml:space="preserve">
+    <value>Η ημερομηνία από την οποία ισχύουν οι επιλογές είναι στο παρελθόν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCannotVoid" xml:space="preserve">
+    <value>Αυτή η καταχώρηση δεν μπορεί να ακυρωθεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Picked" xml:space="preserve">
+    <value>Η επιλογή σας καταγράφηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickedWithWarnings" xml:space="preserve">
+    <value>Η επιλογή σας καταγράφηκε με {0} προειδοποίηση(εις) κανόνων εργασίας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnFinished" xml:space="preserve">
+    <value>Η σειρά ολοκληρώθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundSaved" xml:space="preserve">
+    <value>Ο γύρος αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundDeleted" xml:space="preserve">
+    <value>Ο πρόχειρος γύρος διαγράφηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundScheduled" xml:space="preserve">
+    <value>Ο γύρος έχει προγραμματιστεί να ανοίξει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundOpened" xml:space="preserve">
+    <value>Ο γύρος είναι ανοιχτός.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundPaused" xml:space="preserve">
+    <value>Ο γύρος τέθηκε σε παύση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundResumed" xml:space="preserve">
+    <value>Ο γύρος συνεχίστηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundClosed" xml:space="preserve">
+    <value>Ο γύρος έκλεισε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundCancelled" xml:space="preserve">
+    <value>Ο γύρος ακυρώθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidderSkipped" xml:space="preserve">
+    <value>Το μέλος παραλείφθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnExtended" xml:space="preserve">
+    <value>Η σειρά παρατάθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickVoided" xml:space="preserve">
+    <value>Η επιλογή ακυρώθηκε και η αλλαγή της αναιρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SenioritySaved" xml:space="preserve">
+    <value>Η καταχώρηση αρχαιότητας αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicySaved" xml:space="preserve">
+    <value>Οι κανόνες αρχαιότητας αποθηκεύτηκαν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankSaved" xml:space="preserve">
+    <value>Ο βαθμός αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankDeleted" xml:space="preserve">
+    <value>Ο βαθμός διαγράφηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindVacation" xml:space="preserve">
+    <value>Διακοπές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindShiftAssignment" xml:space="preserve">
+    <value>Ανάθεση βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindReliefDay" xml:space="preserve">
+    <value>Ημέρα αναπλήρωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindPosition" xml:space="preserve">
+    <value>Θέση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusDraft" xml:space="preserve">
+    <value>Πρόχειρο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusScheduled" xml:space="preserve">
+    <value>Προγραμματισμένος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRunning" xml:space="preserve">
+    <value>Σε εξέλιξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusPaused" xml:space="preserve">
+    <value>Σε παύση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusClosed" xml:space="preserve">
+    <value>Κλειστός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusCancelled" xml:space="preserve">
+    <value>Ακυρωμένος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateWaiting" xml:space="preserve">
+    <value>Αναμονή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOnTurn" xml:space="preserve">
+    <value>Στη σειρά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateDone" xml:space="preserve">
+    <value>Ολοκληρώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateSkipped" xml:space="preserve">
+    <value>Παραλείφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindPick" xml:space="preserve">
+    <value>Επιλογή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindPass" xml:space="preserve">
+    <value>Ολοκλήρωσε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindSkip" xml:space="preserve">
+    <value>Παραλείφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindVoid" xml:space="preserve">
+    <value>Ακυρωμένο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonNone" xml:space="preserve">
+    <value>Κανένας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonMemberFinished" xml:space="preserve">
+    <value>το μέλος ολοκλήρωσε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonPicksUsed" xml:space="preserve">
+    <value>χρησιμοποιήθηκαν όλες οι επιλογές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonTimedOut" xml:space="preserve">
+    <value>έληξε ο χρόνος της σειράς</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonSkippedByManager" xml:space="preserve">
+    <value>παραλείφθηκε από διαχειριστή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonRoundClosed" xml:space="preserve">
+    <value>ο γύρος έκλεισε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonNotAMember" xml:space="preserve">
+    <value>δεν είναι πλέον ενεργό μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonVoidedByManager" xml:space="preserve">
+    <value>ακυρώθηκε από διαχειριστή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonMovedToEnd" xml:space="preserve">
+    <value>έληξε ο χρόνος της σειράς, μεταφέρθηκε στο τέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonRoundCancelled" xml:space="preserve">
+    <value>ο γύρος ακυρώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonFinishedByManager" xml:space="preserve">
+    <value>ολοκληρώθηκε από διαχειριστή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderSeniority" xml:space="preserve">
+    <value>Αρχαιότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderRankThenSeniority" xml:space="preserve">
+    <value>Βαθμός, μετά αρχαιότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaneNone" xml:space="preserve">
+    <value>Μία σειρά για όλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaneByShift" xml:space="preserve">
+    <value>Εντός κάθε βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaneByGroup" xml:space="preserve">
+    <value>Εντός κάθε ομάδας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeoutSkip" xml:space="preserve">
+    <value>Παράλειψη του μέλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeoutMoveToEnd" xml:space="preserve">
+    <value>Μεταφορά του μέλους στο τέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeDepartment" xml:space="preserve">
+    <value>το τμήμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeGroup" xml:space="preserve">
+    <value>κάθε ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeShift" xml:space="preserve">
+    <value>κάθε βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceDepartment" xml:space="preserve">
+    <value>Όλοι στο τμήμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceGroups" xml:space="preserve">
+    <value>Μέλη ομάδων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceShifts" xml:space="preserve">
+    <value>Μέλη βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceRoles" xml:space="preserve">
+    <value>Μέλη με ρόλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupN" xml:space="preserve">
+    <value>Ομάδα αναπλήρωσης {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRoundsForYou" xml:space="preserve">
+    <value>Αυτή τη στιγμή δεν συμμετέχετε σε κανέναν γύρο προσφορών.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Είδος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Κατάσταση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourPlace" xml:space="preserve">
+    <value>Η θέση σας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourState" xml:space="preserve">
+    <value>Η κατάστασή σας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourTurnNow" xml:space="preserve">
+    <value>Είναι η σειρά σας να κάνετε προσφορά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnEnds" xml:space="preserve">
+    <value>Η σειρά λήγει {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidNow" xml:space="preserve">
+    <value>Κάντε προσφορά τώρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Άνοιγμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Σειρά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PicksMade" xml:space="preserve">
+    <value>Επιλογές που έγιναν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PicksOf" xml:space="preserve">
+    <value>{0} από {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AheadOfYou" xml:space="preserve">
+    <value>Πριν από εσάς</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NowBidding" xml:space="preserve">
+    <value>Κάνει προσφορά τώρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deadline" xml:space="preserve">
+    <value>Προθεσμία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Περίοδος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOffType" xml:space="preserve">
+    <value>Τύπος άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysPerPick" xml:space="preserve">
+    <value>Ημέρες ανά επιλογή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysRange" xml:space="preserve">
+    <value>{0} έως {1} ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysPicked" xml:space="preserve">
+    <value>Ημέρες που επιλέχθηκαν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyFrom" xml:space="preserve">
+    <value>Ισχύει από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourPicks" xml:space="preserve">
+    <value>Οι επιλογές σας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Voided" xml:space="preserve">
+    <value>Ακυρώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickDays" xml:space="preserve">
+    <value>Επιλέξτε τις ημέρες σας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstDay" xml:space="preserve">
+    <value>Πρώτη ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastDay" xml:space="preserve">
+    <value>Τελευταία ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickTheseDays" xml:space="preserve">
+    <value>Επιλογή αυτών των ημερών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeftHelp" xml:space="preserve">
+    <value>Θέσεις που απομένουν κάθε ημέρα. Μια πλήρης ημέρα δεν μπορεί να επιλεγεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>Ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeft" xml:space="preserve">
+    <value>Θέσεις που απομένουν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Full" xml:space="preserve">
+    <value>Πλήρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitForTurn" xml:space="preserve">
+    <value>Μπορείτε να επιλέξετε όταν έρθει η σειρά σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choices" xml:space="preserve">
+    <value>Επιλογές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choice" xml:space="preserve">
+    <value>Επιλογή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLimit" xml:space="preserve">
+    <value>Χωρίς όριο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickThis" xml:space="preserve">
+    <value>Επιλογή αυτού</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishConfirm" xml:space="preserve">
+    <value>Να ολοκληρωθεί η σειρά σας; Δεν θα μπορείτε να επιλέξετε ξανά σε αυτόν τον γύρο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishMyTurn" xml:space="preserve">
+    <value>Ολοκλήρωση της σειράς μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishHelp" xml:space="preserve">
+    <value>Ολοκληρώστε νωρίτερα αν δεν θέλετε τις υπόλοιπες επιλογές σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideFinished" xml:space="preserve">
+    <value>Απόκρυψη ολοκληρωμένων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowFinished" xml:space="preserve">
+    <value>Εμφάνιση ολοκληρωμένων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRounds" xml:space="preserve">
+    <value>Δεν υπάρχουν γύροι ακόμη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Opens" xml:space="preserve">
+    <value>Ανοίγει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Bidders" xml:space="preserve">
+    <value>Συμμετέχοντες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finished" xml:space="preserve">
+    <value>Ολοκληρώθηκαν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Picks" xml:space="preserve">
+    <value>Επιλογές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderBy" xml:space="preserve">
+    <value>Ταξινόμηση κατά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Lanes" xml:space="preserve">
+    <value>Ξεχωριστές σειρές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhenOpened" xml:space="preserve">
+    <value>Κατά το άνοιγμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDeadline" xml:space="preserve">
+    <value>Χωρίς προθεσμία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnLength" xml:space="preserve">
+    <value>Διάρκεια σειράς</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinutesN" xml:space="preserve">
+    <value>{0} λεπτά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnTimeout" xml:space="preserve">
+    <value>Όταν λήγει μια σειρά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PicksPerMember" xml:space="preserve">
+    <value>Επιλογές ανά μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDaysPerMember" xml:space="preserve">
+    <value>Μέγιστες ημέρες ανά μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLimit" xml:space="preserve">
+    <value>Θέσεις ανά ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLimitText" xml:space="preserve">
+    <value>{0} ανά ημέρα σε {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRule" xml:space="preserve">
+    <value>Κανόνας αναπλήρωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenConfirm" xml:space="preserve">
+    <value>Να ανοίξει αυτός ο γύρος; Η σειρά προσφορών καθορίζεται όταν ανοίξει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleRound" xml:space="preserve">
+    <value>Προγραμματισμός γύρου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenRound" xml:space="preserve">
+    <value>Άνοιγμα γύρου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Να διαγραφεί αυτός ο πρόχειρος γύρος;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteDraft" xml:space="preserve">
+    <value>Διαγραφή πρόχειρου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Παύση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Συνέχιση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseConfirm" xml:space="preserve">
+    <value>Να κλείσει αυτός ο γύρος τώρα; Τα μέλη που δεν έχουν ολοκληρώσει παραλείπονται με τον λόγο «ο γύρος έκλεισε».</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseRound" xml:space="preserve">
+    <value>Κλείσιμο γύρου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelConfirm" xml:space="preserve">
+    <value>Να ακυρωθεί αυτός ο γύρος; Κανείς άλλος δεν θα έχει σειρά. Οι επιλογές που έγιναν ήδη παραμένουν, εκτός αν τις ακυρώσετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelRound" xml:space="preserve">
+    <value>Ακύρωση γύρου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Taken" xml:space="preserve">
+    <value>Καλύφθηκαν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickForBidder" xml:space="preserve">
+    <value>Καταγραφή επιλογής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickForHelp" xml:space="preserve">
+    <value>Καταγράψτε μια επιλογή για το μέλος που έχει τη σειρά, για παράδειγμα μια επιλογή που δόθηκε τηλεφωνικά. Επισημαίνεται ότι έγινε εκ μέρους του.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordPick" xml:space="preserve">
+    <value>Καταγραφή επιλογής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderPreview" xml:space="preserve">
+    <value>Προεπισκόπηση σειράς</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderPreviewHelp" xml:space="preserve">
+    <value>Η σειρά με την οποία τα μέλη θα έκαναν προσφορές αν ο γύρος άνοιγε τώρα. Η σειρά καθορίζεται όταν ανοίξει ο γύρος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBidders" xml:space="preserve">
+    <value>Κανείς δεν θα έκανε προσφορά σε αυτόν τον γύρο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityDate" xml:space="preserve">
+    <value>Ημερομηνία αρχαιότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLane" xml:space="preserve">
+    <value>Χωρίς ανάθεση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankOrderN" xml:space="preserve">
+    <value>βαθμός {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkipConfirm" xml:space="preserve">
+    <value>Να παραλειφθεί αυτό το μέλος; Η παράλειψη καταγράφεται στο μητρώο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip" xml:space="preserve">
+    <value>Παράλειψη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtendHour" xml:space="preserve">
+    <value>+1 ώρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishForConfirm" xml:space="preserve">
+    <value>Να ολοκληρωθεί η σειρά αυτού του μέλους; Καταγράφεται ως ολοκληρωμένη από διαχειριστή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishForBidder" xml:space="preserve">
+    <value>Ολοκλήρωση σειράς</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ledger" xml:space="preserve">
+    <value>Μητρώο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LedgerHelp" xml:space="preserve">
+    <value>Κάθε επιλογή, ολοκλήρωση, παράλειψη και ακύρωση, με τη σειρά. Οι καταχωρίσεις δεν αλλάζουν ποτέ· η ακύρωση προσθέτει νέα καταχώριση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPicksYet" xml:space="preserve">
+    <value>Δεν υπάρχουν καταχωρίσεις ακόμη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="When" xml:space="preserve">
+    <value>Πότε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Entry" xml:space="preserve">
+    <value>Καταχώριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnBehalf" xml:space="preserve">
+    <value>Εκ μέρους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoidConfirm" xml:space="preserve">
+    <value>Να ακυρωθεί αυτή η επιλογή; Η αλλαγή που έκανε αναιρείται και προστίθεται καταχώριση ακύρωσης στο μητρώο. Όσο ο γύρος εκτελείται, το μέλος παίρνει νέα σειρά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Void" xml:space="preserve">
+    <value>Ακύρωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundSetup" xml:space="preserve">
+    <value>Ρύθμιση γύρου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LiveEditHelp" xml:space="preserve">
+    <value>Αυτός ο γύρος δεν είναι πλέον πρόχειρος. Μπορούν να αλλάξουν μόνο το όνομα, η προθεσμία, η διάρκεια σειράς για σειρές που δεν έχουν ξεκινήσει και οι ειδοποιήσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Όνομα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelp" xml:space="preserve">
+    <value>Για τι κάνουν προσφορές τα μέλη. Το είδος δεν μπορεί να αλλάξει αφού ο γύρος αποθηκευτεί και ανοίξει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhoBids" xml:space="preserve">
+    <value>Ποιος κάνει προσφορές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhoBidsHelp" xml:space="preserve">
+    <value>Σειρά παίρνουν μόνο ενεργά μέλη αυτού του κοινού.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderHelp" xml:space="preserve">
+    <value>Η αρχαιότητα χρησιμοποιεί τη λίστα αρχαιότητας. Οι λωρίδες δίνουν σε κάθε βάρδια ή ομάδα τη δική της σειρά, που εκτελούνται παράλληλα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpensHelp" xml:space="preserve">
+    <value>Αφήστε το κενό για να ανοίξετε τον γύρο χειροκίνητα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeadlineHelp" xml:space="preserve">
+    <value>Πότε κλείνει ο γύρος. Όποιος δεν έχει ολοκληρώσει μέχρι τότε παραλείπεται με καταγεγραμμένο λόγο. Αφήστε το κενό για καμία προθεσμία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnLengthHelp" xml:space="preserve">
+    <value>Πόσο χρόνο έχει κάθε μέλος για τη σειρά του, σε λεπτά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyBidders" xml:space="preserve">
+    <value>Ειδοποίηση μελών όταν ανοίγει ο γύρος και όταν έρχεται η σειρά τους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Επιλέξτε...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOffTypeHelp" xml:space="preserve">
+    <value>Ο τύπος άδειας που κλείνεται για κάθε επιλογή. Οι επιλογές ελέγχονται με το υπόλοιπο αδείας του μέλους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinDays" xml:space="preserve">
+    <value>Ελάχιστες ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDays" xml:space="preserve">
+    <value>Μέγιστες ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDaysPerMemberHelp" xml:space="preserve">
+    <value>Ο μέγιστος αριθμός ημερών που μπορεί να επιλέξει ένα μέλος σε όλο τον γύρο. Αφήστε το κενό για καμία όριο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotScope" xml:space="preserve">
+    <value>Μέτρηση θέσεων σε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLimitHelp" xml:space="preserve">
+    <value>Πόσα μέλη μπορούν να απουσιάζουν την ίδια ημέρα. Αφήστε το κενό για καμία όριο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountExistingTimeOff" xml:space="preserve">
+    <value>Να υπολογίζεται η εγκεκριμένη άδεια που έχει ήδη κλειστεί στις θέσεις ανά ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhatIsOffered" xml:space="preserve">
+    <value>Τι προσφέρεται</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyFromHelp" xml:space="preserve">
+    <value>Η πρώτη ημέρα που ισχύουν οι επιλογές. Οι επιλογές που γίνονται αργότερα ισχύουν από την ημέρα που γίνονται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftChoicesHelp" xml:space="preserve">
+    <value>Επιλέξτε τις βάρδιες (και τις ομάδες μέσα σε αυτές) για τις οποίες τα μέλη μπορούν να κάνουν προσφορά, και πόσες θέσεις έχει καθεμία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAssignedShifts" xml:space="preserve">
+    <value>Δεν υπάρχουν ανατεθειμένες βάρδιες για προσφορά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Places" xml:space="preserve">
+    <value>Θέσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionChoicesHelp" xml:space="preserve">
+    <value>Επιλέξτε τις θέσεις για τις οποίες τα μέλη μπορούν να κάνουν προσφορά. Ένα μέλος μπορεί να πάρει θέση όταν είναι σε εκείνη τη βάρδια και έχει ρόλο που δέχεται η θέση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPositions" xml:space="preserve">
+    <value>Δεν υπάρχουν θέσεις βάρδιας για προσφορά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatCount" xml:space="preserve">
+    <value>Θέσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRuleHelp" xml:space="preserve">
+    <value>Τα μέλη κάνουν προσφορά για ομάδα αναπλήρωσης βάσει αυτού του κανόνα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Αποθήκευση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Πίσω</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityListHelp" xml:space="preserve">
+    <value>Πρώτα τα πιο παλιά μέλη, με τη σειρά που θα χρησιμοποιούσε ένας γύρος με προτεραιότητα βαθμού. Κάθε αλλαγή καταγράφεται στο αρχείο ελέγχου.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Δεν υπάρχουν ενεργά μέλη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rank" xml:space="preserve">
+    <value>Βαθμός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>Χωρίς βαθμό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListNumber" xml:space="preserve">
+    <value>Αριθμός λίστας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultDate" xml:space="preserve">
+    <value>Προεπιλογή {0} ({1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceNone" xml:space="preserve">
+    <value>κανένα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceManual" xml:space="preserve">
+    <value>καταχωρήθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceEmployment" xml:space="preserve">
+    <value>έναρξη απασχόλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceServiceStart" xml:space="preserve">
+    <value>έναρξη υπηρεσίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityRules" xml:space="preserve">
+    <value>Κανόνες αρχαιότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultFromEmployment" xml:space="preserve">
+    <value>Χρήση της ημερομηνίας έναρξης απασχόλησης όταν δεν έχει καταχωρηθεί ημερομηνία αρχαιότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultFromEmploymentHelp" xml:space="preserve">
+    <value>Χρησιμοποιεί την ημερομηνία έναρξης υπηρεσίας από τη ρύθμιση αποδοχών του Workforce Pro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultFromEmploymentHelpBo" xml:space="preserve">
+    <value>Χρησιμοποιεί την ημερομηνία έναρξης απασχόλησης από τα αρχεία προσωπικού του Business Ops ή την έναρξη υπηρεσίας του Workforce Pro όταν δεν υπάρχει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreaks" xml:space="preserve">
+    <value>Κριτήρια ισοβαθμίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreaksHelp" xml:space="preserve">
+    <value>Όταν δύο μέλη έχουν τον ίδιο βαθμό και την ίδια ημερομηνία αρχαιότητας, αυτά καθορίζουν τη σειρά, από το πρώτο ως το τελευταίο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakN" xml:space="preserve">
+    <value>Κριτήριο ισοβαθμίας {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Κανένα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakListNumber" xml:space="preserve">
+    <value>Αριθμός λίστας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakEmploymentStart" xml:space="preserve">
+    <value>Έναρξη απασχόλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakName" xml:space="preserve">
+    <value>Όνομα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ranks" xml:space="preserve">
+    <value>Βαθμοί</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RanksHelp" xml:space="preserve">
+    <value>Η σειρά 1 είναι η υψηλότερη. Οι γύροι που ταξινομούνται κατά βαθμό χρησιμοποιούν αυτή τη σειρά πριν από την αρχαιότητα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankOrder" xml:space="preserve">
+    <value>Σειρά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Κωδικός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Μέλη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteRankConfirm" xml:space="preserve">
+    <value>Να διαγραφεί αυτός ο βαθμός; Τα μέλη με αυτόν τον βαθμό θα μείνουν χωρίς βαθμό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Διαγραφή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRank" xml:space="preserve">
+    <value>Νέος βαθμός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRank" xml:space="preserve">
+    <value>Προσθήκη βαθμού</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBidsNav" xml:space="preserve">
+    <value>Προσφορές βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

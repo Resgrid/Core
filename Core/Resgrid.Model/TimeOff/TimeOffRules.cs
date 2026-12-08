@@ -281,8 +281,8 @@ namespace Resgrid.Model
 		{
 			if (request == null)
 				return TimeOffRefusals.InvalidRequest;
-			// A relief day (SM3) is owned by its rotation's relief ledger and is cancelled there.
-			if (request.IsRelief)
+			// A relief day (SM3) is owned by its rotation's relief ledger and is cancelled there; a bid pick's time off (SM8) by its round.
+			if (request.IsOwned)
 				return TimeOffRefusals.NotAllowed;
 			if (request.IsPending)
 				return TimeOffRefusals.None;
@@ -297,7 +297,7 @@ namespace Resgrid.Model
 
 		/// <summary>An approved request that is running now can end early (the member came back).</summary>
 		public static bool CanEndEarly(TimeOffRequest request, DateTime nowUtc) =>
-			request != null && !request.IsRelief && request.IsApproved && request.StartsOnUtc < nowUtc && request.EndsOnUtc > nowUtc;
+			request != null && !request.IsOwned && request.IsApproved && request.StartsOnUtc < nowUtc && request.EndsOnUtc > nowUtc;
 	}
 
 	/// <summary>Who may decide and who may see a request's type and reason (shifts plan §12.4, D14).</summary>

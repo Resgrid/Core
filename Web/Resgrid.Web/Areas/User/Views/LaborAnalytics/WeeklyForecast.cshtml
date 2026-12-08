@@ -1,0 +1,54 @@
+@model Resgrid.Web.Areas.User.Models.LaborAnalytics.LaborReportPage
+@using System.Globalization
+@using Resgrid.Model.LaborAnalytics
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
+@*
+    Leave forecast and vacancy forecast (Workforce Pro SM9), week by week: what is already known (SM4 approved time off; rostered seats whose
+    member is on approved leave) beside the department's own pattern (the same weeks of the past three years), and the larger of the two.
+*@
+@{
+    var report = (LaborWeeklyForecastReport)Model.Report;
+    var leave = Model.View == LaborAnalyticsViews.LeaveForecast;
+    ViewBag.Title = "Resgrid | " + L["View_" + Model.View];
+    string Value(decimal value) => leave ? TimePayForm.Hours(value) : value.ToString("0.#", CultureInfo.CurrentCulture);
+}
+@await Html.PartialAsync("_Shell")
+<div class="wrapper wrapper-content rgw-page">
+    <partial name="_ReportToolbar" model="Model" />
+    <div class="ibox">
+        <div class="ibox-content">
+            @if (report.KnownUnavailable)
+            {
+                <div class="alert alert-warning" role="status" id="labor-known-unavailable">@L["KnownUnavailable"]</div>
+            }
+            <dl class="dl-horizontal" id="labor-weekly-totals">
+                <dt>@L["Known"]</dt><dd>@Value(report.TotalKnown) @(leave ? L["UnitHours"] : L["UnitVacancies"])</dd>
+                <dt>@L["Pattern"]</dt><dd>@Value(report.TotalPattern) @(leave ? L["UnitHours"] : L["UnitVacancies"])</dd>
+                <dt>@L["Forecast"]</dt><dd class="font-bold">@Value(report.TotalForecast) @(leave ? L["UnitHours"] : L["UnitVacancies"])</dd>
+            </dl>
+            <table class="table table-striped table-condensed" id="labor-weekly-forecast">
+                <caption class="sr-only">@L["View_" + Model.View]</caption>
+                <thead>
+                    <tr><th>@L["WeekStart"]</th><th class="text-right">@L["Known"]</th><th class="text-right">@L["Pattern"]</th><th class="text-right">@L["PatternYears"]</th><th class="text-right">@L["Forecast"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in report.Rows)
+                    {
+                        <tr>
+                            <td>@row.WeekStart.ToString("d", CultureInfo.CurrentCulture)</td>
+                            <td class="text-right">@Value(row.Known)</td>
+                            <td class="text-right">@Value(row.Pattern)</td>
+                            <td class="text-right">@row.PatternYears</td>
+                            <td class="text-right font-bold">@Value(row.Forecast)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <p class="text-muted small">@(leave ? L["LeaveForecastHelp"] : L["VacancyForecastHelp"])</p>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ReportScripts" model="Model" />
+}

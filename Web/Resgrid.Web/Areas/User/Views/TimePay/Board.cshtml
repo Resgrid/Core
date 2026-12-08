@@ -69,7 +69,7 @@
                             <th>@L["Member"]</th><th>@L["Group"]</th><th>@L["State"]</th>
                             <th class="text-right">@L["TotalHours"]</th><th class="text-right">@L["RegularHours"]</th><th class="text-right">@L["OvertimeHours"]</th>
                             <th class="text-right">@L["DoubleTimeHours"]</th><th class="text-right">@L["LeaveHours"]</th><th class="text-right">@L["Findings"]</th>
-                            @if (Model.MoneyVisible) { <th class="text-right">@L["GrossPay"]</th> }
+                            @if (Model.MoneyVisible) { <th class="text-right" title="@L["EstimatedLaborCostNote"]">@L["EstimatedLaborCost"]</th> }
                             <th></th>
                         </tr>
                     </thead>
@@ -86,7 +86,7 @@
                                 <td class="text-right">@TimePayForm.Hours(row.DoubleTimeHours)</td>
                                 <td class="text-right">@TimePayForm.Hours(row.LeaveHours)</td>
                                 <td class="text-right">@row.FindingCount @if (row.BlockingCount > 0) { <span class="label label-danger" title="@L["BlockingFindings"]">@row.BlockingCount</span> }</td>
-                                @if (Model.MoneyVisible) { <td class="text-right">@TimePayForm.Money(row.GrossPay, null)</td> }
+                                @if (Model.MoneyVisible) { <td class="text-right">@TimePayForm.Money(row.EstimatedLaborCost, null)</td> }
                                 <td class="text-right">
                                     @if (row.TimecardId != null)
                                     {
@@ -97,6 +97,10 @@
                         }
                     </tbody>
                 </table>
+                @if (Model.MoneyVisible)
+                {
+                    <p class="text-muted small" id="board-estimate-note">@L["EstimatedLaborCostNote"]</p>
+                }
             </div>
         </div>
     }

@@ -1,0 +1,123 @@
+@using Resgrid.Web.Areas.User.Models.ActivityPoints
+@using Resgrid.Model.ShiftPacks
+@model ActivityReportView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ActivityPoints.ActivityPoints> text
+@*
+    The annual service-credit report (managers): one row per member with each category's points after its cap, the total and whether the
+    year's threshold is reached. A bounded credit sync runs before it (skipped when one ran in the last minutes). CSV and the not-legal-advice
+    notice with the preset's source.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["ActivityPointsSubtitle"] = text["ReportIntro"].Value;
+    var report = Model.Report;
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="ap-report">
+        <div class="ibox-content">
+            <div class="ap-filters">
+                <form method="get" asp-controller="ActivityPoints" asp-action="Report" asp-route-area="User" class="ap-filters" id="ap-report-filters">
+                    <div class="form-group">
+                        <label for="ap-year">@text["ProgramYear"]</label>
+                        <select id="ap-year" name="year" class="form-control input-sm">
+                            @foreach (var year in Model.Years)
+                            {
+                                <option value="@year" selected="@(year == Model.Year ? "selected" : null)">@year</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary">@text["Show"]</button>
+                </form>
+                <a class="btn btn-sm btn-default" id="ap-report-csv" asp-controller="ActivityPoints" asp-action="ReportCsv" asp-route-area="User" asp-route-year="@Model.Year"><i class="fa fa-download" aria-hidden="true"></i> @text["DownloadCsv"]</a>
+                <form method="post" asp-controller="ActivityPoints" asp-action="Sync" asp-route-area="User" class="ap-inline" id="ap-sync-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="year" value="@Model.Year" />
+                    <button type="submit" class="btn btn-sm btn-default" title="@text["SyncHelp"]"><i class="fa fa-refresh" aria-hidden="true"></i> @text["SyncNow"]</button>
+                </form>
+            </div>
+
+            <p id="ap-report-summary">
+                <strong>@report.ProgramName</strong> ·
+                @string.Format(culture, text["ReportSummaryFormat"].Value, report.Start.ToString("d", culture), report.End.AddDays(-1).ToString("d", culture), report.MetCount, report.Members.Count, report.Threshold.ToString("0.##", culture))
+            </p>
+            @if (report.Categories.Any(c => c.Mode == (int)ActivityPointsModes.PercentOfCalls))
+            {
+                <p id="ap-report-calls">@string.Format(culture, text["DepartmentCallsFormat"].Value, report.DepartmentCalls)</p>
+            }
+            @if (report.YearInProgress)
+            {
+                <p class="text-muted" id="ap-report-in-progress">@text["YearInProgress"]</p>
+            }
+            @if (report.Sync != null && !report.Sync.Skipped)
+            {
+                <p class="text-muted" id="ap-report-sync">
+                    @string.Format(culture, text["SyncDoneFormat"].Value, report.Sync.Added)
+                    @if (report.Sync.LimitReached) { @text["SyncLimitReached"] }
+                    @if (report.Sync.NotRead.Count > 0) { @text["SyncSourcesNotRead"] }
+                </p>
+            }
+            @if (report.Truncated)
+            {
+                <div class="alert alert-warning" id="ap-report-truncated">@text["LedgerTruncated"]</div>
+            }
+
+            @if (report.Members.Count == 0)
+            {
+                <p id="ap-report-empty">@text["NoMembers"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-condensed" id="ap-report-table">
+                        <thead>
+                            <tr>
+                                <th>@text["Member"]</th>
+                                @foreach (var category in report.Categories)
+                                {
+                                    <th class="ap-num">@category.Name</th>
+                                }
+                                <th class="ap-num">@text["TotalPoints"]</th>
+                                <th>@text["Met"]</th>
+                                <th class="ap-num">@text["PointsShort"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var member in report.Members)
+                            {
+                                <tr>
+                                    <td><a asp-controller="ActivityPoints" asp-action="Credits" asp-route-area="User" asp-route-year="@Model.Year" asp-route-member="@member.UserId">@member.Name</a></td>
+                                    @foreach (var category in report.Categories)
+                                    {
+                                        var row = member.Categories.FirstOrDefault(c => string.Equals(c.Key, category.Key, StringComparison.OrdinalIgnoreCase));
+                                        <td class="ap-num" title="@(row == null ? null : string.Format(culture, text["CategoryCellTitleFormat"].Value, row.Quantity.ToString("0.##", culture), row.RawPoints.ToString("0.##", culture)) + (row.Percent.HasValue ? " · " + row.Percent.Value.ToString("0.##", culture) + "%" : string.Empty))">
+                                            @(row == null ? string.Empty : row.Points.ToString("0.##", culture))@(row != null && row.Capped ? " *" : string.Empty)
+                                        </td>
+                                    }
+                                    <td class="ap-num"><strong>@member.TotalPoints.ToString("0.##", culture)</strong></td>
+                                    <td>
+                                        @if (member.MeetsThreshold)
+                                        {
+                                            <span class="ap-met">@text["Yes"]</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="ap-short">@text["No"]</span>
+                                        }
+                                    </td>
+                                    <td class="ap-num">@member.PointsShort.ToString("0.##", culture)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="ap-small">@text["CappedNote"]</p>
+            }
+
+            @await Html.PartialAsync("_LegalNotice", report.PresetKey)
+        </div>
+    </div>
+</div>

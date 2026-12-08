@@ -12,6 +12,12 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 		/// <summary>Department-wide work: the delivery settings and the whole offer log.</summary>
 		public bool CanManageDepartment { get; set; }
 
+		/// <summary>Workforce Pro SM6: the Hiring Assistant is offered and the member is current (the My lists tab).</summary>
+		public bool ListsOffered { get; set; }
+
+		/// <summary>Workforce Pro SM6: Manage Callback Lists (department admins always) while offered (the Ranking lists tab).</summary>
+		public bool CanViewLists { get; set; }
+
 		public string Message { get; set; }
 
 		public string Error { get; set; }
@@ -60,6 +66,11 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 		public List<CallbackChoice> Causes { get; set; } = new List<CallbackChoice>();
 
 		public List<VacancyRow> Vacancies { get; set; } = new List<VacancyRow>();
+
+		/// <summary>Workforce Pro SM6: several open vacancies can be offered together in one ranked batch (licensed, seated).</summary>
+		public bool CanBatch { get; set; }
+
+		public int MaxBatch { get; set; }
 	}
 
 	public sealed class VacancyRow
@@ -85,6 +96,9 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 		public string FilledByName { get; set; }
 
 		public bool IsOpen { get; set; }
+
+		/// <summary>Open and not started: can join a ranked batch.</summary>
+		public bool CanSelect { get; set; }
 	}
 
 	/// <summary>The posted fields of a new vacancy (dates and times are department-local).</summary>
@@ -177,6 +191,15 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 
 		public bool CanVerify { get; set; }
 
+		/// <summary>Workforce Pro SM6: ranked and posting callbacks can be started (licensed, seated).</summary>
+		public bool CanStartRanked { get; set; }
+
+		/// <summary>Workforce Pro SM6: the seat is open and a forced hire can be previewed (licensed, seated).</summary>
+		public bool CanForceHire { get; set; }
+
+		/// <summary>Workforce Pro SM6: the vacancy has ranking snapshots and the member may read lists (the replay link).</summary>
+		public bool HasSnapshots { get; set; }
+
 		public List<CampaignRow> Campaigns { get; set; } = new List<CampaignRow>();
 
 		public List<OfferRow> Offers { get; set; } = new List<OfferRow>();
@@ -232,6 +255,20 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 		public string VoiceCap { get; set; }
 
 		public string NextWave { get; set; }
+
+		/// <summary>Workforce Pro SM6: first come, ranked or posting.</summary>
+		public string ModeName { get; set; }
+
+		public bool IsRanked { get; set; }
+
+		public string ListName { get; set; }
+
+		public string FillKindName { get; set; }
+
+		public string PostingCloses { get; set; }
+
+		/// <summary>Started with other vacancies as one batch (members pick a seat).</summary>
+		public bool IsBatch { get; set; }
 	}
 
 	public sealed class OfferRow
@@ -243,6 +280,9 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 		public int Wave { get; set; }
 
 		public int ListPosition { get; set; }
+
+		/// <summary>Workforce Pro SM6: the member's place on the ranking list ("" for first come).</summary>
+		public string ListRank { get; set; }
 
 		public string StatusName { get; set; }
 
@@ -297,6 +337,21 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 		public int? OfferMinutes { get; set; }
 
 		public bool? RespectQuietHours { get; set; }
+
+		/// <summary>Workforce Pro SM6: <see cref="Resgrid.Model.VacancyCampaignModes"/> (null or 0: first come).</summary>
+		public int? Mode { get; set; }
+
+		/// <summary>Workforce Pro SM6: the ranking list (null: the first matching list).</summary>
+		public int? ListId { get; set; }
+
+		/// <summary>Workforce Pro SM6: <see cref="Resgrid.Model.CallbackFillKinds"/> Voluntary or Mandatory.</summary>
+		public int? FillKind { get; set; }
+
+		/// <summary>Workforce Pro SM6 posting: minutes members can bid (null: the list's policy).</summary>
+		public int? PostingMinutes { get; set; }
+
+		/// <summary>The mode the page showed when posted: a change of mode drops the previous mode's wave size.</summary>
+		public int? ModeShown { get; set; }
 	}
 
 	public sealed class CampaignStartView
@@ -354,6 +409,47 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 		public bool QuietNow { get; set; }
 
 		public string Error { get; set; }
+
+		// ---- Workforce Pro SM6 hiring assistant ----
+
+		/// <summary>The vacancies being started (more than one: a ranked batch).</summary>
+		public List<int> Ids { get; set; } = new List<int>();
+
+		public bool IsBatch => Ids != null && Ids.Count > 1;
+
+		/// <summary>The batch's seats as labels.</summary>
+		public List<string> Seats { get; set; } = new List<string>();
+
+		/// <summary>Ranked and posting modes can be chosen (licensed and seated).</summary>
+		public bool CanRanked { get; set; }
+
+		/// <summary>Why ranked modes are not offered (offered but lapsed, or no seat); empty when offered or not offered at all.</summary>
+		public string RankedUnavailable { get; set; }
+
+		public int Mode { get; set; }
+
+		public bool IsRanked => Mode != 0;
+
+		public List<CallbackChoice> ModeChoices { get; set; } = new List<CallbackChoice>();
+
+		public int? ListId { get; set; }
+
+		public List<CallbackChoice> ListChoices { get; set; } = new List<CallbackChoice>();
+
+		public int FillKind { get; set; } = 1;
+
+		public List<CallbackChoice> FillKindChoices { get; set; } = new List<CallbackChoice>();
+
+		public int? PostingMinutes { get; set; }
+
+		public int MinPostingMinutes { get; set; }
+
+		public int MaxPostingMinutes { get; set; }
+
+		/// <summary>The list the preview used and its fallback chain, in order.</summary>
+		public List<string> Chain { get; set; } = new List<string>();
+
+		public string PostingCloses { get; set; }
 	}
 
 	public sealed class CandidateRow
@@ -373,6 +469,73 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 		public bool InVacancyGroup { get; set; }
 
 		public bool LaborWarning { get; set; }
+
+		/// <summary>Workforce Pro SM6: the ranking list the member was taken from.</summary>
+		public string ListName { get; set; }
+
+		/// <summary>Workforce Pro SM6: the member's place on that list.</summary>
+		public string ListRank { get; set; }
+
+		/// <summary>Workforce Pro SM6 forced hire: passed over by the manager's choice (not a skip).</summary>
+		public bool Bypassed { get; set; }
+	}
+
+	/// <summary>The forced hire form (GET previews, POST assigns).</summary>
+	public sealed class ForceHireForm
+	{
+		/// <summary>The mandatory list (null: the vacancy's first matching mandatory list).</summary>
+		public int? ListId { get; set; }
+
+		/// <summary>A member other than the list's next (needs an override reason).</summary>
+		public string ChosenUserId { get; set; }
+
+		/// <summary><see cref="Resgrid.Model.CallbackOverrideReasons"/>.</summary>
+		public int OverrideReason { get; set; }
+
+		/// <summary>Holdover: keep a member from the shift ending now (the seat may have started).</summary>
+		public bool Holdover { get; set; }
+	}
+
+	/// <summary>Workforce Pro SM6 forced hire confirmation: the list's next member, who is passed over and why, and an optional chosen member.</summary>
+	public sealed class ForceHireView
+	{
+		public int Id { get; set; }
+
+		public string ShiftName { get; set; }
+
+		public string Seat { get; set; }
+
+		public string When { get; set; }
+
+		public ForceHireForm Form { get; set; } = new ForceHireForm();
+
+		public string ListName { get; set; }
+
+		public List<CallbackChoice> Lists { get; set; } = new List<CallbackChoice>();
+
+		/// <summary>The list's next member who can take the seat.</summary>
+		public string NextUserId { get; set; }
+
+		public string NextName { get; set; }
+
+		public int NextPosition { get; set; }
+
+		public List<CandidateRow> PassedOver { get; set; } = new List<CandidateRow>();
+
+		/// <summary>The chosen member's preview (who would be bypassed), when one is chosen.</summary>
+		public bool HasChosen { get; set; }
+
+		public string ChosenName { get; set; }
+
+		public int ChosenPosition { get; set; }
+
+		public List<CandidateRow> ChosenPassedOver { get; set; } = new List<CandidateRow>();
+
+		public string ChosenError { get; set; }
+
+		public List<CallbackChoice> Members { get; set; } = new List<CallbackChoice>();
+
+		public List<CallbackChoice> OverrideReasons { get; set; } = new List<CallbackChoice>();
 	}
 
 	/// <summary>Stop a campaign or cancel a vacancy: a reason code.</summary>
@@ -413,6 +576,22 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 	public sealed class MyOffersView
 	{
 		public List<MyOfferRow> Offers { get; set; } = new List<MyOfferRow>();
+
+		/// <summary>Workforce Pro SM6 multi-vacancy batches: the member picks one seat (accepting one withdraws the rest; declining declines all).</summary>
+		public List<MyOfferBatch> Batches { get; set; } = new List<MyOfferBatch>();
+
+		/// <summary>The member may open My lists (their place and offer history).</summary>
+		public bool ListsOffered { get; set; }
+	}
+
+	public sealed class MyOfferBatch
+	{
+		public List<MyOfferRow> Seats { get; set; } = new List<MyOfferRow>();
+
+		public bool IsPosting { get; set; }
+
+		/// <summary>The offer whose decline declines the whole batch.</summary>
+		public int DeclineOfferId { get; set; }
 	}
 
 	public sealed class MyOfferRow
@@ -426,6 +605,14 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 		public string When { get; set; }
 
 		public string Expires { get; set; }
+
+		/// <summary>Workforce Pro SM6 overtime posting: accepting is a bid; list order awards the seat at the close.</summary>
+		public bool IsPosting { get; set; }
+
+		public string PostingCloses { get; set; }
+
+		/// <summary>The member already bid (posting); the award decides.</summary>
+		public bool HasBid { get; set; }
 	}
 
 	/// <summary>The delivery settings form (setting 157); field names match <see cref="Resgrid.Model.VacancyDeliveryPolicy"/>.</summary>

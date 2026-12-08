@@ -1,0 +1,73 @@
+@model Resgrid.Web.Areas.User.Models.ShiftBids.ShiftBidRoundsPageView
+@using Resgrid.Model.ShiftBids
+@using Resgrid.Web.Areas.User.Models.ShiftBids
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftBids.ShiftBids> L
+@*
+    The rounds a manager runs (Workforce Pro SM8, Manage bids and seniority): drafts, scheduled, running and (optionally) finished rounds.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["Bids"];
+    var time = DepartmentTime.From(ViewData);
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-title">
+            <h5>@L["Rounds"]</h5>
+            <div class="ibox-tools">
+                @if (Model.Access.CanRunRounds)
+                {
+                    <a asp-action="Edit" class="btn btn-primary btn-xs" id="shift-bids-new-round"><i class="fa fa-plus" aria-hidden="true"></i> @L["NewRound"]</a>
+                }
+                @if (Model.IncludeFinished)
+                {
+                    <a asp-action="Rounds" class="btn btn-default btn-xs">@L["HideFinished"]</a>
+                }
+                else
+                {
+                    <a asp-action="Rounds" asp-route-all="true" class="btn btn-default btn-xs">@L["ShowFinished"]</a>
+                }
+            </div>
+        </div>
+        <div class="ibox-content" id="shift-bids-rounds">
+            @if (Model.Rounds.Count == 0)
+            {
+                <p class="text-muted">@L["NoRounds"]</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>@L["Round"]</th>
+                            <th>@L["Kind"]</th>
+                            <th>@L["Status"]</th>
+                            <th>@L["Opens"]</th>
+                            <th>@L["Deadline"]</th>
+                            <th>@L["Bidders"]</th>
+                            <th>@L["Finished"]</th>
+                            <th>@L["Picks"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Rounds)
+                        {
+                            <tr>
+                                <td><a asp-action="Round" asp-route-id="@r.RoundId">@r.Name</a></td>
+                                <td>@ShiftBidLabels.Kind(L, (int)r.Kind)</td>
+                                <td>@ShiftBidLabels.Status(L, (int)r.Status)</td>
+                                <td>@time?.Format(r.OpensOn)</td>
+                                <td>@time?.Format(r.ClosesOn)</td>
+                                <td>@r.Bidders</td>
+                                <td>@r.Finished</td>
+                                <td>@r.Picks</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

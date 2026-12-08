@@ -1,0 +1,40 @@
+@model Resgrid.Web.Areas.User.Models.LaborAnalytics.LaborReportPage
+@using Resgrid.Model.LaborAnalytics
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
+@*
+    The ADP reveal of a money view: a withheld page posts its filters to Revealed after the step-up; a revealed page (amounts in plain text)
+    hands its content to concealServerContent when the grant ends, and the page is replaced by the withheld GET of the same filters.
+*@
+@{
+    var money = LaborAnalyticsViews.CarriesMoney(Model.View);
+    var withheld = money && Model.Report.MoneyWithheld && !Model.Revealed;
+    var adpReveal = new Resgrid.Web.Areas.User.Models.AdpRevealView
+    {
+        BannerTitle = L["ProtectedLaborData"].Value,
+        GrantExpiresOnUtc = Model.ProtectedGrantExpiresOnUtc,
+        ServerRevealed = Model.Revealed,
+        BindForms = Model.Revealed ? new List<string> { "#labor-export-form" } : new List<string>()
+    };
+    var route = Model.Form.Values().ToDictionary(p => p.Key, p => p.Value);
+    route["area"] = "User";
+}
+@if (withheld || Model.Revealed)
+{
+    @if (withheld)
+    {
+        <script type="text/javascript">
+            window.resgridAdpPageRevealed = function () {
+                resgridAdpReveal.submitWithGrant(document.getElementById('labor-reveal-form'));
+            };
+        </script>
+    }
+    @if (Model.Revealed)
+    {
+        <script type="text/javascript">
+            window.resgridAdpPageConcealed = function () {
+                resgridAdpReveal.concealServerContent({ hold: document.querySelector('.wrapper-content'), withheldUrl: @Html.ScriptJson(Url.Action(Model.Action, "LaborAnalytics", route)) });
+            };
+        </script>
+    }
+    <partial name="_AdpRevealScripts" model="adpReveal" />
+}

@@ -1,0 +1,183 @@
+﻿@using Resgrid.Web.Areas.User.Models.CallbackLists
+@model CallbackReplayView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> text
+@*
+    Offer replay for one vacancy (Workforce Pro SM6): the list snapshots its callbacks and forced hires were made from; for the chosen one the
+    stored hash, the order re-ranked from the ledger and the ledger agreement, the lines as they stood, the related charges, and the members
+    above the one who got the seat with no recorded outcome (fairness gaps).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ReplayTitle"];
+    ViewData["CallbacksTitle"] = text["ReplayTitle"].Value;
+    ViewData["CallbacksSubtitle"] = Model.VacancyLabel;
+    ViewData["CallbacksSection"] = "Lists";
+    string Check(bool? ok) => ok == null ? text["CheckNotRun"].Value : ok.Value ? text["CheckPassed"].Value : text["CheckFailed"].Value;
+    string CheckClass(bool? ok) => ok == null ? "label-default" : ok.Value ? "label-primary" : "label-danger";
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftCallbacks/_Shell.cshtml")
+@await Html.PartialAsync("_Banners")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="callback-replay-snapshots">
+        <div class="ibox-title">
+            <h5>@text["SnapshotsHeader"]</h5>
+            <div class="ibox-tools">
+                <a class="btn btn-default btn-xs" asp-controller="ShiftCallbacks" asp-action="Details" asp-route-area="User" asp-route-id="@Model.VacancyId">@text["BackToVacancy"]</a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            @if (Model.Snapshots.Count == 0)
+            {
+                <p class="text-muted">@text["NoSnapshots"]</p>
+            }
+            else
+            {
+                <table class="table table-striped rgw-table">
+                    <thead>
+                        <tr>
+                            <th>@text["Col.Taken"]</th>
+                            <th>@text["Col.Purpose"]</th>
+                            <th>@text["Col.List"]</th>
+                            <th class="callback-num">@text["Col.Version"]</th>
+                            <th>@text["Col.Actor"]</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.Snapshots)
+                        {
+                            <tr class="@(s.Selected ? "info" : "")">
+                                <td>@s.TakenOn</td>
+                                <td>@s.Purpose</td>
+                                <td>@s.ListName</td>
+                                <td class="callback-num">@s.ListVersion</td>
+                                <td>@s.TakenBy</td>
+                                <td class="rgw-row-actions">
+                                    @if (!s.Selected)
+                                    {
+                                        <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="Replay" asp-route-area="User" asp-route-vacancyId="@Model.VacancyId" asp-route-snapshotId="@s.Id">@text["ReplayThis"]</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    @if (Model.HasReplay)
+    {
+        <div class="ibox" id="callback-replay-checks">
+            <div class="ibox-title"><h5>@text["ReplayChecksHeader"]</h5></div>
+            <div class="ibox-content">
+                @if (Model.IsIntact)
+                {
+                    <div class="alert alert-success" role="status"><i class="fa fa-check" aria-hidden="true"></i> @text["ReplayIntact"]</div>
+                }
+                else
+                {
+                    <div class="alert alert-danger" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @text["ReplayNotIntact"]</div>
+                }
+                <dl class="dl-horizontal">
+                    <dt>@text["Check.Hash"]</dt>
+                    <dd><span class="label @CheckClass(Model.HashMatches)">@Check(Model.HashMatches)</span> <span class="callback-hash">@Model.SnapshotHash</span></dd>
+                    <dt>@text["Check.Order"]</dt>
+                    <dd><span class="label @CheckClass(Model.OrderMatches)">@Check(Model.OrderMatches)</span> @if (Model.Mismatched.Count > 0) {<span class="text-muted">@text["OrderDiffersFor", string.Join(", ", Model.Mismatched)]</span>}</dd>
+                    <dt>@text["Check.Ledger"]</dt>
+                    <dd><span class="label @CheckClass(Model.LedgerMatches)">@Check(Model.LedgerMatches)</span> <span class="text-muted">@text["LedgerThrough", Model.ChargeSequence]</span></dd>
+                    @if (!string.IsNullOrEmpty(Model.PolicyUsed))
+                    {
+                        <dt>@text["PolicyUsed"]</dt>
+                        <dd>@Model.PolicyUsed</dd>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.FilledBy))
+                    {
+                        <dt>@text["FilledBy"]</dt>
+                        <dd>@Model.FilledBy</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        <div class="ibox" id="callback-replay-gaps">
+            <div class="ibox-title"><h5>@text["GapsHeader"]</h5></div>
+            <div class="ibox-content">
+                @if (Model.Gaps.Count == 0)
+                {
+                    <p class="text-muted">@text["NoGaps"]</p>
+                }
+                else
+                {
+                    <p class="text-warning">@text["GapsHelp"]</p>
+                    <ul>
+                        @foreach (var gap in Model.Gaps)
+                        {
+                            <li>@text["GapLine", gap.Position, gap.Name]</li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="ibox" id="callback-replay-lines">
+            <div class="ibox-title"><h5>@text["ReplayLinesHeader"]</h5></div>
+            <div class="ibox-content">
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table">
+                        <thead>
+                            <tr>
+                                <th class="callback-num">@text["Col.Position"]</th>
+                                <th>@text["Col.Member"]</th>
+                                <th class="callback-num">@text["Col.Tier"]</th>
+                                <th class="callback-num">@text["Col.Hours"]</th>
+                                <th>@text["Col.SeniorityDate"]</th>
+                                <th>@text["Col.Rank"]</th>
+                                <th>@text["Col.Notes"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var line in Model.Lines)
+                            {
+                                <tr class="@(line.Gap ? "callback-row-gap" : line.FilledSeat ? "success" : "")">
+                                    <td class="callback-num">@line.Position</td>
+                                    <td>@line.Name</td>
+                                    <td class="callback-num">@line.Tier</td>
+                                    <td class="callback-num">@line.Hours</td>
+                                    <td>@line.SeniorityDate</td>
+                                    <td>@line.RankName</td>
+                                    <td>
+                                        @if (line.FilledSeat)
+                                        {
+                                            <span class="label label-primary callback-badge">@text["FilledSeatBadge"]</span>
+                                        }
+                                        @if (line.Gap)
+                                        {
+                                            <span class="label label-warning callback-badge">@text["GapBadge"]</span>
+                                        }
+                                        @if (line.Mismatched)
+                                        {
+                                            <span class="label label-danger callback-badge">@text["OrderDiffersBadge"]</span>
+                                        }
+                                        @if (line.IsExempt)
+                                        {
+                                            <span class="label label-default callback-badge">@text["ExemptBadge"]</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="ibox" id="callback-replay-charges">
+            <div class="ibox-title"><h5>@text["RelatedChargesHeader"]</h5></div>
+            <div class="ibox-content">
+                @await Html.PartialAsync("_Charges", Model.Charges)
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,1465 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>للقراءة فقط.</value>
+  </data>
+  <data name="ReadOnlyBanner" xml:space="preserve">
+    <value>الإضافة Workforce Pro غير مفعّلة، لذا يمكن عرض قوائم الترتيب دون تغييرها، والاستدعاءات المرتّبة والتعيين الإلزامي متوقفة.</value>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>عرض الإضافة</value>
+  </data>
+  <data name="SeatMissingBanner" xml:space="preserve">
+    <value>ليس لديك مقعد Workforce Pro، لذا يمكنك عرض قوائم الترتيب دون تغييرها أو تشغيل استدعاءات مرتّبة.</value>
+  </data>
+  <data name="ManageSeats" xml:space="preserve">
+    <value>إدارة المقاعد</value>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>هذه أمثلة وليست استشارة قانونية أو تعاقدية؛ تحقق منها وفق اتفاقيتك وولايتك القضائية.</value>
+  </data>
+  <data name="ListsTitle" xml:space="preserve">
+    <value>قوائم الترتيب</value>
+  </data>
+  <data name="ListsSubtitle" xml:space="preserve">
+    <value>قوائم الاستدعاء والعمل الإضافي التي تحدد من تُعرض عليه الوردية أولًا</value>
+  </data>
+  <data name="ListsHelp" xml:space="preserve">
+    <value>ترتّب كل قائمة الأعضاء الذين تشملهم. تعرض الاستدعاءات المرتّبة حسب ترتيب القائمة، ويأخذ التعيين الإلزامي العضو التالي في قائمة إلزامية. يُحفظ كل تغيير في سجل يكشف أي عبث.</value>
+  </data>
+  <data name="ArchivedListsHeader" xml:space="preserve">
+    <value>القوائم المؤرشفة</value>
+  </data>
+  <data name="NewList" xml:space="preserve">
+    <value>قائمة جديدة</value>
+  </data>
+  <data name="MetricsLink" xml:space="preserve">
+    <value>المقاييس</value>
+  </data>
+  <data name="VerifyChain" xml:space="preserve">
+    <value>التحقق من السجل</value>
+  </data>
+  <data name="ShowArchived" xml:space="preserve">
+    <value>عرض المؤرشفة</value>
+  </data>
+  <data name="ShowActive" xml:space="preserve">
+    <value>عرض النشطة</value>
+  </data>
+  <data name="NoLists" xml:space="preserve">
+    <value>لا توجد قوائم ترتيب بعد.</value>
+  </data>
+  <data name="NoArchivedLists" xml:space="preserve">
+    <value>لا توجد قوائم مؤرشفة.</value>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Col.Priority" xml:space="preserve">
+    <value>الأولوية</value>
+  </data>
+  <data name="Col.Style" xml:space="preserve">
+    <value>النمط</value>
+  </data>
+  <data name="Col.FillKinds" xml:space="preserve">
+    <value>أنواع الشغل</value>
+  </data>
+  <data name="Col.Mode" xml:space="preserve">
+    <value>نوع الاستدعاء</value>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>الوردية</value>
+  </data>
+  <data name="Col.Members" xml:space="preserve">
+    <value>الأعضاء</value>
+  </data>
+  <data name="Col.LastCharged" xml:space="preserve">
+    <value>آخر احتساب</value>
+  </data>
+  <data name="ExemptCount" xml:space="preserve">
+    <value>المعفون: {0}</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>فتح</value>
+  </data>
+  <data name="NewListTitle" xml:space="preserve">
+    <value>قائمة ترتيب جديدة</value>
+  </data>
+  <data name="EditListTitle" xml:space="preserve">
+    <value>تعديل قائمة الترتيب</value>
+  </data>
+  <data name="EditSubtitle" xml:space="preserve">
+    <value>من في القائمة، وكيف تُرتَّب، وما كلفة كل رد</value>
+  </data>
+  <data name="PresetsHeader" xml:space="preserve">
+    <value>ابدأ من قالب جاهز</value>
+  </data>
+  <data name="UsePreset" xml:space="preserve">
+    <value>استخدم هذا القالب</value>
+  </data>
+  <data name="StartBlank" xml:space="preserve">
+    <value>البدء من الصفر</value>
+  </data>
+  <data name="Section.General" xml:space="preserve">
+    <value>عام</value>
+  </data>
+  <data name="Section.Members" xml:space="preserve">
+    <value>من في القائمة</value>
+  </data>
+  <data name="Section.Order" xml:space="preserve">
+    <value>الترتيب</value>
+  </data>
+  <data name="Section.Charges" xml:space="preserve">
+    <value>ما الذي ينقل العضو وما الذي يُحتسب عليه</value>
+  </data>
+  <data name="Section.Reset" xml:space="preserve">
+    <value>إعادة الضبط</value>
+  </data>
+  <data name="Section.Callback" xml:space="preserve">
+    <value>الاستدعاء</value>
+  </data>
+  <data name="Section.Fallback" xml:space="preserve">
+    <value>البدائل والتصعيد</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Field.Priority" xml:space="preserve">
+    <value>الأولوية</value>
+  </data>
+  <data name="Help.Priority" xml:space="preserve">
+    <value>عندما تطابق عدة قوائم شاغرًا، تُستخدم القائمة ذات الأولوية الأعلى.</value>
+  </data>
+  <data name="Field.Shift" xml:space="preserve">
+    <value>الوردية</value>
+  </data>
+  <data name="AnyShift" xml:space="preserve">
+    <value>أي وردية</value>
+  </data>
+  <data name="Field.FillKinds" xml:space="preserve">
+    <value>أنواع الشغل</value>
+  </data>
+  <data name="Help.FillKinds" xml:space="preserve">
+    <value>تُعرض القوائم الطوعية بالترتيب؛ وتُستخدم القوائم الإلزامية للتعيين الإلزامي.</value>
+  </data>
+  <data name="Field.RoleIds" xml:space="preserve">
+    <value>الأدوار</value>
+  </data>
+  <data name="Help.RoleIds" xml:space="preserve">
+    <value>الأعضاء الذين لديهم أحد هذه الأدوار فقط (عند عدم التحديد: أي دور).</value>
+  </data>
+  <data name="NoRoles" xml:space="preserve">
+    <value>لا توجد أدوار في القسم.</value>
+  </data>
+  <data name="Field.GroupIds" xml:space="preserve">
+    <value>المجموعات</value>
+  </data>
+  <data name="Help.GroupIds" xml:space="preserve">
+    <value>أعضاء هذه المجموعات فقط (عند عدم التحديد: أي مجموعة).</value>
+  </data>
+  <data name="NoGroups" xml:space="preserve">
+    <value>لا توجد مجموعات في القسم.</value>
+  </data>
+  <data name="Field.LaborClassKinds" xml:space="preserve">
+    <value>فئات العمل</value>
+  </data>
+  <data name="Help.LaborClassKinds" xml:space="preserve">
+    <value>الأعضاء ضمن فئات العمل هذه فقط (عند عدم التحديد: أي فئة).</value>
+  </data>
+  <data name="Field.ProbationDays" xml:space="preserve">
+    <value>أيام فترة التجربة</value>
+  </data>
+  <data name="Help.ProbationDays" xml:space="preserve">
+    <value>يُستبعد من القائمة الأعضاء الذين انضموا خلال هذه المدة (0: بلا فترة تجربة).</value>
+  </data>
+  <data name="Field.NewMemberPlacement" xml:space="preserve">
+    <value>موضع الأعضاء الجدد</value>
+  </data>
+  <data name="Field.Style" xml:space="preserve">
+    <value>النمط</value>
+  </data>
+  <data name="Field.SeedSource" xml:space="preserve">
+    <value>الترتيب الأولي</value>
+  </data>
+  <data name="Field.RankFirst" xml:space="preserve">
+    <value>الترتيب حسب الرتبة أولًا، ثم تاريخ الأقدمية</value>
+  </data>
+  <data name="Help.SeedSource" xml:space="preserve">
+    <value>الترتيب الذي تبدأ منه القائمة الجديدة أو المعاد ضبطها.</value>
+  </data>
+  <data name="Field.HoursBasis" xml:space="preserve">
+    <value>أساس حساب الساعات</value>
+  </data>
+  <data name="Help.HoursBasis" xml:space="preserve">
+    <value>تستخدمه القوائم حسب الساعات.</value>
+  </data>
+  <data name="Field.UseTiers" xml:space="preserve">
+    <value>استخدام المستويات</value>
+  </data>
+  <data name="Help.UseTiers" xml:space="preserve">
+    <value>يُعرض على أعضاء المستوى 1 قبل المستوى 2، وهكذا.</value>
+  </data>
+  <data name="Field.MoveIf" xml:space="preserve">
+    <value>نقل العضو إلى الأسفل عند</value>
+  </data>
+  <data name="Help.MoveIf" xml:space="preserve">
+    <value>تنقل القوائم الدوّارة العضو إلى الأسفل بعد هذه النتائج.</value>
+  </data>
+  <data name="Help.HoursCharges" xml:space="preserve">
+    <value>الساعات المحتسبة على العضو لكل رد (القوائم حسب الساعات).</value>
+  </data>
+  <data name="Field.AcceptedHours" xml:space="preserve">
+    <value>الساعات عند القبول</value>
+  </data>
+  <data name="Field.DeclinedHours" xml:space="preserve">
+    <value>الساعات عند الرفض</value>
+  </data>
+  <data name="Field.NoAnswerHours" xml:space="preserve">
+    <value>الساعات عند عدم الرد</value>
+  </data>
+  <data name="Field.ContactErrorHours" xml:space="preserve">
+    <value>الساعات عند تعذّر الوصول</value>
+  </data>
+  <data name="Field.ForcedHireHours" xml:space="preserve">
+    <value>الساعات عند التعيين الإلزامي</value>
+  </data>
+  <data name="Field.ResetSchedule" xml:space="preserve">
+    <value>إعادة الضبط</value>
+  </data>
+  <data name="Field.ResetMonth" xml:space="preserve">
+    <value>شهر إعادة الضبط</value>
+  </data>
+  <data name="Help.ResetMonth" xml:space="preserve">
+    <value>لإعادة الضبط السنوية.</value>
+  </data>
+  <data name="Field.ResetKeepsOrder" xml:space="preserve">
+    <value>الإبقاء على الترتيب عند إعادة الضبط</value>
+  </data>
+  <data name="Help.ResetKeepsOrder" xml:space="preserve">
+    <value>يمسح الساعات لكنه يُبقي المواضع.</value>
+  </data>
+  <data name="Field.CampaignMode" xml:space="preserve">
+    <value>نوع الاستدعاء</value>
+  </data>
+  <data name="Field.PostingMinutes" xml:space="preserve">
+    <value>دقائق الإعلان</value>
+  </data>
+  <data name="Help.PostingMinutes" xml:space="preserve">
+    <value>المدة التي يمكن للأعضاء خلالها التقدّم على الإعلان (من {0} إلى {1} دقيقة).</value>
+  </data>
+  <data name="Field.AutoStart" xml:space="preserve">
+    <value>بدء استدعاء مرتّب تلقائيًا للشواغر الناتجة عن</value>
+  </data>
+  <data name="Help.AutoStart" xml:space="preserve">
+    <value>تبدأ الشواغر المفتوحة من هذه المصادر على هذه القائمة دون تدخل مدير.</value>
+  </data>
+  <data name="Field.Fallback" xml:space="preserve">
+    <value>البديل</value>
+  </data>
+  <data name="Help.Fallback" xml:space="preserve">
+    <value>عندما تنفد القائمة، جرّب ما يلي بالترتيب (الحد الأقصى للخطوات: {0}).</value>
+  </data>
+  <data name="Col.FallbackKind" xml:space="preserve">
+    <value>ثم</value>
+  </data>
+  <data name="Col.FallbackList" xml:space="preserve">
+    <value>القائمة</value>
+  </data>
+  <data name="NoStep" xml:space="preserve">
+    <value>(بلا خطوة)</value>
+  </data>
+  <data name="NotApplicable" xml:space="preserve">
+    <value>غير منطبق</value>
+  </data>
+  <data name="Field.MandatoryListId" xml:space="preserve">
+    <value>القائمة الإلزامية للتعيين الإلزامي</value>
+  </data>
+  <data name="ThisList" xml:space="preserve">
+    <value>هذه القائمة</value>
+  </data>
+  <data name="Help.MandatoryListId" xml:space="preserve">
+    <value>تستخدمها خطوة التعيين الإلزامي البديلة والتصعيد التلقائي.</value>
+  </data>
+  <data name="Field.EscalationMode" xml:space="preserve">
+    <value>التصعيد</value>
+  </data>
+  <data name="Field.EscalationLeadHours" xml:space="preserve">
+    <value>التصعيد قبل هذا العدد من الساعات من البدء</value>
+  </data>
+  <data name="Help.EscalationLeadHours" xml:space="preserve">
+    <value>يُطبَّق عندما يظل الشاغر مفتوحًا قبل هذا العدد من الساعات من بدئه.</value>
+  </data>
+  <data name="CreateList" xml:space="preserve">
+    <value>إنشاء القائمة</value>
+  </data>
+  <data name="SaveList" xml:space="preserve">
+    <value>حفظ القائمة</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="EditList" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="ConfirmReset" xml:space="preserve">
+    <value>إعادة ضبط هذه القائمة؟ تُمسح الساعات، والمواضع أيضًا ما لم تحتفظ بها السياسة. تُحفظ لقطة.</value>
+  </data>
+  <data name="ResetList" xml:space="preserve">
+    <value>إعادة الضبط</value>
+  </data>
+  <data name="ArchiveList" xml:space="preserve">
+    <value>أرشفة</value>
+  </data>
+  <data name="RestoreList" xml:space="preserve">
+    <value>استعادة</value>
+  </data>
+  <data name="AllCharges" xml:space="preserve">
+    <value>السجل</value>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>نشطة</value>
+  </data>
+  <data name="Archived" xml:space="preserve">
+    <value>مؤرشفة</value>
+  </data>
+  <data name="VersionValue" xml:space="preserve">
+    <value>الإصدار {0}</value>
+  </data>
+  <data name="PeriodStarted" xml:space="preserve">
+    <value>بداية الفترة</value>
+  </data>
+  <data name="NextReset" xml:space="preserve">
+    <value>إعادة الضبط التالية</value>
+  </data>
+  <data name="LastResetValue" xml:space="preserve">
+    <value>آخر إعادة ضبط {0}</value>
+  </data>
+  <data name="ChainNotVerified" xml:space="preserve">
+    <value>لم يتم التحقق من السجل بعد.</value>
+  </data>
+  <data name="ChainBrokenAt" xml:space="preserve">
+    <value>فشل السجل في فحص السلامة عند القيد {0}.</value>
+  </data>
+  <data name="ChainVerifiedOn" xml:space="preserve">
+    <value>تم التحقق من السجل حتى القيد {0} في {1}.</value>
+  </data>
+  <data name="ChainIntact" xml:space="preserve">
+    <value>تم التحقق من السجل: جميع القيود سليمة ({0}).</value>
+  </data>
+  <data name="PolicyHeader" xml:space="preserve">
+    <value>السياسة</value>
+  </data>
+  <data name="RankingHeader" xml:space="preserve">
+    <value>الترتيب</value>
+  </data>
+  <data name="NoRanking" xml:space="preserve">
+    <value>لا يوجد أحد مرتّب في هذه القائمة.</value>
+  </data>
+  <data name="Col.Position" xml:space="preserve">
+    <value>الموضع</value>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>العضو</value>
+  </data>
+  <data name="Col.Tier" xml:space="preserve">
+    <value>المستوى</value>
+  </data>
+  <data name="Col.Hours" xml:space="preserve">
+    <value>الساعات</value>
+  </data>
+  <data name="Col.Charged" xml:space="preserve">
+    <value>المحتسبة</value>
+  </data>
+  <data name="Col.Worked" xml:space="preserve">
+    <value>الفعلية</value>
+  </data>
+  <data name="Col.SeniorityDate" xml:space="preserve">
+    <value>تاريخ الأقدمية</value>
+  </data>
+  <data name="Col.SeniorityPosition" xml:space="preserve">
+    <value>الأقدمية</value>
+  </data>
+  <data name="Col.Rank" xml:space="preserve">
+    <value>الرتبة</value>
+  </data>
+  <data name="ManageMember" xml:space="preserve">
+    <value>إدارة</value>
+  </data>
+  <data name="ViewMember" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="OthersHeader" xml:space="preserve">
+    <value>المعفون وغير المؤهلين</value>
+  </data>
+  <data name="NoOthers" xml:space="preserve">
+    <value>لا يوجد عضو معفى أو غير مؤهل.</value>
+  </data>
+  <data name="ExemptBadge" xml:space="preserve">
+    <value>معفى</value>
+  </data>
+  <data name="IneligibleBadge" xml:space="preserve">
+    <value>غير مؤهل</value>
+  </data>
+  <data name="RecentChargesHeader" xml:space="preserve">
+    <value>أحدث قيود السجل</value>
+  </data>
+  <data name="BackToLists" xml:space="preserve">
+    <value>العودة إلى القوائم</value>
+  </data>
+  <data name="NoCharges" xml:space="preserve">
+    <value>لا توجد قيود في السجل.</value>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>الموعد</value>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>القيد</value>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>السبب</value>
+  </data>
+  <data name="Col.Actor" xml:space="preserve">
+    <value>بواسطة</value>
+  </data>
+  <data name="Col.Vacancy" xml:space="preserve">
+    <value>الشاغر</value>
+  </data>
+  <data name="Col.Hash" xml:space="preserve">
+    <value>التجزئة</value>
+  </data>
+  <data name="MovesBadge" xml:space="preserve">
+    <value>ينقل</value>
+  </data>
+  <data name="VoidedBadge" xml:space="preserve">
+    <value>مُبطل</value>
+  </data>
+  <data name="CorrectedBadge" xml:space="preserve">
+    <value>مُصحَّح</value>
+  </data>
+  <data name="CorrectsCharge" xml:space="preserve">
+    <value>يصحّح القيد {0}</value>
+  </data>
+  <data name="VacancyNumber" xml:space="preserve">
+    <value>الشاغر {0}</value>
+  </data>
+  <data name="Correct" xml:space="preserve">
+    <value>تصحيح</value>
+  </data>
+  <data name="AdjustHours" xml:space="preserve">
+    <value>إضافة ساعات أو خصمها</value>
+  </data>
+  <data name="HoursDeltaPlaceholder" xml:space="preserve">
+    <value>مثلًا -2.5</value>
+  </data>
+  <data name="VoidCharge" xml:space="preserve">
+    <value>إبطال القيد</value>
+  </data>
+  <data name="ChooseReason" xml:space="preserve">
+    <value>اختر سببًا</value>
+  </data>
+  <data name="SaveCorrection" xml:space="preserve">
+    <value>حفظ التصحيح</value>
+  </data>
+  <data name="PositionOf" xml:space="preserve">
+    <value>{0} من {1}</value>
+  </data>
+  <data name="ExemptNow" xml:space="preserve">
+    <value>معفى</value>
+  </data>
+  <data name="NotRankedNow" xml:space="preserve">
+    <value>غير مرتّب</value>
+  </data>
+  <data name="ChargedWorked" xml:space="preserve">
+    <value>(محتسبة {0}، فعلية {1})</value>
+  </data>
+  <data name="SeniorityPositionValue" xml:space="preserve">
+    <value>الأقدمية {0}</value>
+  </data>
+  <data name="MemberCharges" xml:space="preserve">
+    <value>سجل هذا العضو</value>
+  </data>
+  <data name="TierExemptHeader" xml:space="preserve">
+    <value>المستوى والإعفاء</value>
+  </data>
+  <data name="Help.Tier" xml:space="preserve">
+    <value>يُعرض على المستوى 1 أولًا؛ حتى {0}.</value>
+  </data>
+  <data name="TiersOff" xml:space="preserve">
+    <value>لا تستخدم هذه القائمة المستويات.</value>
+  </data>
+  <data name="Field.Exempt" xml:space="preserve">
+    <value>معفى</value>
+  </data>
+  <data name="Field.ExemptReason" xml:space="preserve">
+    <value>سبب الإعفاء</value>
+  </data>
+  <data name="Help.Exempt" xml:space="preserve">
+    <value>لا يُعرض على العضو المعفى ولا يُحتسب عليه شيء حتى يُزال الإعفاء.</value>
+  </data>
+  <data name="SaveMember" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="MoveHeader" xml:space="preserve">
+    <value>النقل في القائمة</value>
+  </data>
+  <data name="MoveHelp" xml:space="preserve">
+    <value>ينقل العضو إلى موضع آخر. يُسجَّل النقل وسببه في السجل.</value>
+  </data>
+  <data name="Field.NewPosition" xml:space="preserve">
+    <value>الموضع الجديد</value>
+  </data>
+  <data name="Field.OverrideReason" xml:space="preserve">
+    <value>سبب التجاوز</value>
+  </data>
+  <data name="MoveMember" xml:space="preserve">
+    <value>نقل</value>
+  </data>
+  <data name="BackToList" xml:space="preserve">
+    <value>العودة إلى القائمة</value>
+  </data>
+  <data name="ChargesTitle" xml:space="preserve">
+    <value>السجل</value>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>جميع الأعضاء</value>
+  </data>
+  <data name="FilterApply" xml:space="preserve">
+    <value>تطبيق</value>
+  </data>
+  <data name="Newer" xml:space="preserve">
+    <value>الأحدث</value>
+  </data>
+  <data name="Older" xml:space="preserve">
+    <value>الأقدم</value>
+  </data>
+  <data name="ReplayTitle" xml:space="preserve">
+    <value>إعادة فحص العرض</value>
+  </data>
+  <data name="SnapshotsHeader" xml:space="preserve">
+    <value>لقطات القائمة</value>
+  </data>
+  <data name="BackToVacancy" xml:space="preserve">
+    <value>العودة إلى الشاغر</value>
+  </data>
+  <data name="NoSnapshots" xml:space="preserve">
+    <value>لم تُلتقط أي لقطات للقائمة لهذا الشاغر.</value>
+  </data>
+  <data name="Col.Taken" xml:space="preserve">
+    <value>وقت الالتقاط</value>
+  </data>
+  <data name="Col.Purpose" xml:space="preserve">
+    <value>الغرض</value>
+  </data>
+  <data name="Col.List" xml:space="preserve">
+    <value>القائمة</value>
+  </data>
+  <data name="Col.Version" xml:space="preserve">
+    <value>الإصدار</value>
+  </data>
+  <data name="ReplayThis" xml:space="preserve">
+    <value>إعادة الفحص</value>
+  </data>
+  <data name="ReplayChecksHeader" xml:space="preserve">
+    <value>الفحوصات</value>
+  </data>
+  <data name="ReplayIntact" xml:space="preserve">
+    <value>تطابق اللقطة تجزئتها، وإعادة الترتيب من السجل تعطي الترتيب نفسه.</value>
+  </data>
+  <data name="ReplayNotIntact" xml:space="preserve">
+    <value>إعادة الفحص غير مطابقة. راجع الفحوصات أدناه.</value>
+  </data>
+  <data name="Check.Hash" xml:space="preserve">
+    <value>تجزئة اللقطة</value>
+  </data>
+  <data name="Check.Order" xml:space="preserve">
+    <value>الترتيب</value>
+  </data>
+  <data name="Check.Ledger" xml:space="preserve">
+    <value>السجل</value>
+  </data>
+  <data name="CheckPassed" xml:space="preserve">
+    <value>مطابق</value>
+  </data>
+  <data name="CheckFailed" xml:space="preserve">
+    <value>مختلف</value>
+  </data>
+  <data name="CheckNotRun" xml:space="preserve">
+    <value>لم يُفحص</value>
+  </data>
+  <data name="OrderDiffersFor" xml:space="preserve">
+    <value>يختلف لـ: {0}</value>
+  </data>
+  <data name="LedgerThrough" xml:space="preserve">
+    <value>حتى القيد {0}</value>
+  </data>
+  <data name="PolicyUsed" xml:space="preserve">
+    <value>السياسة المستخدمة</value>
+  </data>
+  <data name="FilledBy" xml:space="preserve">
+    <value>شغله</value>
+  </data>
+  <data name="GapsHeader" xml:space="preserve">
+    <value>ثغرات الإنصاف</value>
+  </data>
+  <data name="NoGaps" xml:space="preserve">
+    <value>لكل عضو فوق من حصل على المقعد نتيجة مسجلة.</value>
+  </data>
+  <data name="GapsHelp" xml:space="preserve">
+    <value>كان هؤلاء الأعضاء فوق من حصل على المقعد وليست لهم نتيجة مسجلة:</value>
+  </data>
+  <data name="GapLine" xml:space="preserve">
+    <value>الموضع {0}: {1}</value>
+  </data>
+  <data name="ReplayLinesHeader" xml:space="preserve">
+    <value>القائمة كما كانت</value>
+  </data>
+  <data name="Col.Notes" xml:space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="FilledSeatBadge" xml:space="preserve">
+    <value>حصل على المقعد</value>
+  </data>
+  <data name="GapBadge" xml:space="preserve">
+    <value>بلا نتيجة</value>
+  </data>
+  <data name="OrderDiffersBadge" xml:space="preserve">
+    <value>الترتيب مختلف</value>
+  </data>
+  <data name="RelatedChargesHeader" xml:space="preserve">
+    <value>قيود السجل ذات الصلة</value>
+  </data>
+  <data name="MetricsTitle" xml:space="preserve">
+    <value>مقاييس مساعد التعيين</value>
+  </data>
+  <data name="MetricsSubtitle" xml:space="preserve">
+    <value>آخر {0} يومًا</value>
+  </data>
+  <data name="Field.Window" xml:space="preserve">
+    <value>الفترة</value>
+  </data>
+  <data name="DaysValue" xml:space="preserve">
+    <value>{0} يومًا</value>
+  </data>
+  <data name="AllLists" xml:space="preserve">
+    <value>جميع القوائم</value>
+  </data>
+  <data name="Tile.Vacancies" xml:space="preserve">
+    <value>الشواغر</value>
+  </data>
+  <data name="Tile.Filled" xml:space="preserve">
+    <value>مشغولة</value>
+  </data>
+  <data name="FilledBreakdown" xml:space="preserve">
+    <value>طوعي {0} · إعلان {1} · إلزامي {2}</value>
+  </data>
+  <data name="Tile.Unfilled" xml:space="preserve">
+    <value>غير مشغولة</value>
+  </data>
+  <data name="Tile.FillRate" xml:space="preserve">
+    <value>معدل الشغل</value>
+  </data>
+  <data name="Tile.MedianToFill" xml:space="preserve">
+    <value>وسيط وقت الشغل</value>
+  </data>
+  <data name="Tile.OffersPerFill" xml:space="preserve">
+    <value>العروض لكل شغل</value>
+  </data>
+  <data name="Tile.MedianResponse" xml:space="preserve">
+    <value>وسيط وقت الرد</value>
+  </data>
+  <data name="OutcomesHeader" xml:space="preserve">
+    <value>نتائج العروض</value>
+  </data>
+  <data name="Outcome.Offers" xml:space="preserve">
+    <value>العروض</value>
+  </data>
+  <data name="Outcome.Accepted" xml:space="preserve">
+    <value>مقبولة</value>
+  </data>
+  <data name="Outcome.Declined" xml:space="preserve">
+    <value>مرفوضة</value>
+  </data>
+  <data name="Outcome.NoAnswer" xml:space="preserve">
+    <value>بلا رد</value>
+  </data>
+  <data name="Outcome.ContactErrors" xml:space="preserve">
+    <value>تعذّر الوصول</value>
+  </data>
+  <data name="Outcome.Skipped" xml:space="preserve">
+    <value>مستبعدة</value>
+  </data>
+  <data name="Outcome.Bypassed" xml:space="preserve">
+    <value>متجاوَزة</value>
+  </data>
+  <data name="ByRankHeader" xml:space="preserve">
+    <value>الساعات حسب الرتبة</value>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>لا توجد بيانات لهذه الفترة.</value>
+  </data>
+  <data name="Col.HoursOffered" xml:space="preserve">
+    <value>الساعات المعروضة</value>
+  </data>
+  <data name="EqualizationHeader" xml:space="preserve">
+    <value>موازنة الساعات</value>
+  </data>
+  <data name="EqualizationHelp" xml:space="preserve">
+    <value>مدى توزيع الساعات بالتساوي على أعضاء كل قائمة في هذه الفترة. كلما قلّ التباين زاد التساوي.</value>
+  </data>
+  <data name="Col.Average" xml:space="preserve">
+    <value>المتوسط</value>
+  </data>
+  <data name="Col.Spread" xml:space="preserve">
+    <value>التباين</value>
+  </data>
+  <data name="Col.StandardDeviation" xml:space="preserve">
+    <value>الانحراف المعياري</value>
+  </data>
+  <data name="ShowMembers" xml:space="preserve">
+    <value>الأعضاء</value>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} ساعة</value>
+  </data>
+  <data name="MinutesValue" xml:space="preserve">
+    <value>{0} دقيقة</value>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>بلا رتبة</value>
+  </data>
+  <data name="MyListsTitle" xml:space="preserve">
+    <value>قوائمي</value>
+  </data>
+  <data name="MyListsSubtitle" xml:space="preserve">
+    <value>موضعك في كل قائمة ترتيب</value>
+  </data>
+  <data name="MyListsHelp" xml:space="preserve">
+    <value>موضعك وساعاتك وحالتك في كل قائمة أنت فيها، وسجل عروضك. تُعرض قيودك أنت فقط.</value>
+  </data>
+  <data name="NoMyLists" xml:space="preserve">
+    <value>لست في أي قائمة ترتيب.</value>
+  </data>
+  <data name="SincePeriod" xml:space="preserve">
+    <value>منذ {0}</value>
+  </data>
+  <data name="MyChargesHeader" xml:space="preserve">
+    <value>قيودي في السجل ({0})</value>
+  </data>
+  <data name="MyHistoryHeader" xml:space="preserve">
+    <value>سجل عروضي</value>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>لا توجد عروض بعد.</value>
+  </data>
+  <data name="Col.ListRank" xml:space="preserve">
+    <value>الموضع في القائمة</value>
+  </data>
+  <data name="Col.OfferStatus" xml:space="preserve">
+    <value>العرض</value>
+  </data>
+  <data name="Col.Recorded" xml:space="preserve">
+    <value>وقت التسجيل</value>
+  </data>
+  <data name="MyListsLink" xml:space="preserve">
+    <value>قوائمي</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>عضو غير معروف</value>
+  </data>
+  <data name="SystemActor" xml:space="preserve">
+    <value>النظام</value>
+  </data>
+  <data name="MovedTo" xml:space="preserve">
+    <value>نُقل إلى الموضع {0}</value>
+  </data>
+  <data name="ListSaved" xml:space="preserve">
+    <value>تم حفظ القائمة.</value>
+  </data>
+  <data name="ListCreated" xml:space="preserve">
+    <value>تم إنشاء القائمة.</value>
+  </data>
+  <data name="MemberSaved" xml:space="preserve">
+    <value>تم حفظ {0}.</value>
+  </data>
+  <data name="MemberMoved" xml:space="preserve">
+    <value>نُقل {0} إلى الموضع {1}.</value>
+  </data>
+  <data name="ListReset" xml:space="preserve">
+    <value>تمت إعادة ضبط القائمة.</value>
+  </data>
+  <data name="ListRestored" xml:space="preserve">
+    <value>تمت استعادة القائمة.</value>
+  </data>
+  <data name="ListArchived" xml:space="preserve">
+    <value>تمت أرشفة القائمة.</value>
+  </data>
+  <data name="HoursDeltaInvalid" xml:space="preserve">
+    <value>أدخل الساعات المراد إضافتها أو خصمها، مثلًا 2 أو -1.5.</value>
+  </data>
+  <data name="ChargeVoided" xml:space="preserve">
+    <value>تم إبطال القيد.</value>
+  </data>
+  <data name="ChargeAdjusted" xml:space="preserve">
+    <value>تم تصحيح الساعات.</value>
+  </data>
+  <data name="ListNumber" xml:space="preserve">
+    <value>القائمة {0}</value>
+  </data>
+  <data name="Any" xml:space="preserve">
+    <value>أي</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>لا شيء</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>لا</value>
+  </data>
+  <data name="LeadHoursValue" xml:space="preserve">
+    <value>قبل البدء بـ{0} ساعة</value>
+  </data>
+  <data name="FallbackTo" xml:space="preserve">
+    <value>القائمة: {0}</value>
+  </data>
+  <data name="BatchTitle" xml:space="preserve">
+    <value>استدعاء مرتّب لعدة شواغر</value>
+  </data>
+  <data name="BatchHelp" xml:space="preserve">
+    <value>يُبلَّغ كل عضو مرة واحدة بكل هذه المقاعد ويختار واحدًا منها؛ قبول أحدها يسحب البقية.</value>
+  </data>
+  <data name="BatchSeats" xml:space="preserve">
+    <value>الشواغر: {0}</value>
+  </data>
+  <data name="BatchNoneSelected" xml:space="preserve">
+    <value>حدد الشواغر المفتوحة لعرضها معًا.</value>
+  </data>
+  <data name="BatchTooMany" xml:space="preserve">
+    <value>حدد ما لا يزيد عن {0} من الشواغر.</value>
+  </data>
+  <data name="BatchStarted" xml:space="preserve">
+    <value>بدأت استدعاءات مرتبطة: {0}.</value>
+  </data>
+  <data name="BatchPickHelp" xml:space="preserve">
+    <value>حدد حتى {0} من الشواغر المفتوحة القادمة لعرضها معًا حسب ترتيب القائمة.</value>
+  </data>
+  <data name="BatchStart" xml:space="preserve">
+    <value>استدعاء مرتّب للمحدد</value>
+  </data>
+  <data name="BatchSelect" xml:space="preserve">
+    <value>تحديد لدفعة مرتّبة</value>
+  </data>
+  <data name="BatchBadge" xml:space="preserve">
+    <value>دفعة</value>
+  </data>
+  <data name="Field.List" xml:space="preserve">
+    <value>قائمة الترتيب</value>
+  </data>
+  <data name="FirstMatchingList" xml:space="preserve">
+    <value>أول قائمة مطابقة</value>
+  </data>
+  <data name="Field.FillKind" xml:space="preserve">
+    <value>نوع الشغل</value>
+  </data>
+  <data name="CampaignModeHelp" xml:space="preserve">
+    <value>«الأسبق» يعرض على الجميع على موجات؛ و«المرتّب» يعرض حسب ترتيب القائمة؛ و«الإعلان» يتيح للأعضاء التقدّم ويُمنح المقعد حسب ترتيب القائمة.</value>
+  </data>
+  <data name="PostingMinutesHelp" xml:space="preserve">
+    <value>للإعلان فقط: المدة التي يمكن للأعضاء خلالها التقدّم (فارغ: إعداد القائمة).</value>
+  </data>
+  <data name="TilePostingCloses" xml:space="preserve">
+    <value>إغلاق باب التقدّم</value>
+  </data>
+  <data name="ChainLabel" xml:space="preserve">
+    <value>القوائم بالترتيب: {0}</value>
+  </data>
+  <data name="PostingHelp" xml:space="preserve">
+    <value>يُعرض على جميع المؤهلين دفعة واحدة؛ القبول يسجّل طلب تقدّم، ويُمنح المقعد حسب ترتيب القائمة عند إغلاق باب التقدّم.</value>
+  </data>
+  <data name="StartRankedButton" xml:space="preserve">
+    <value>بدء استدعاء مرتّب</value>
+  </data>
+  <data name="StartPostingButton" xml:space="preserve">
+    <value>نشر إعلان عمل إضافي</value>
+  </data>
+  <data name="StartBatchButton" xml:space="preserve">
+    <value>بدء استدعاء جماعي</value>
+  </data>
+  <data name="RankedStarted" xml:space="preserve">
+    <value>بدأ الاستدعاء المرتّب.</value>
+  </data>
+  <data name="PostingStarted" xml:space="preserve">
+    <value>تم نشر إعلان العمل الإضافي.</value>
+  </data>
+  <data name="StartRankedCampaign" xml:space="preserve">
+    <value>استدعاء مرتّب</value>
+  </data>
+  <data name="ForceHire" xml:space="preserve">
+    <value>تعيين إلزامي</value>
+  </data>
+  <data name="ReplayLink" xml:space="preserve">
+    <value>إعادة الفحص</value>
+  </data>
+  <data name="PostingClosesAt" xml:space="preserve">
+    <value>يُغلق باب التقدّم {0}</value>
+  </data>
+  <data name="ListRankOn" xml:space="preserve">
+    <value>الموضع {0} في {1}</value>
+  </data>
+  <data name="BypassedLabel" xml:space="preserve">
+    <value>تم تجاوزه بقرار استثنائي</value>
+  </data>
+  <data name="Mode.FirstValidAccept" xml:space="preserve">
+    <value>الأسبق</value>
+  </data>
+  <data name="Mode.Ranked" xml:space="preserve">
+    <value>مرتّب (ترتيب القائمة)</value>
+  </data>
+  <data name="Mode.Posting" xml:space="preserve">
+    <value>إعلان عمل إضافي</value>
+  </data>
+  <data name="BatchOfferHeader" xml:space="preserve">
+    <value>اختر مقعدًا واحدًا (المقاعد المتاحة: {0})</value>
+  </data>
+  <data name="DeclineAll" xml:space="preserve">
+    <value>رفض الكل</value>
+  </data>
+  <data name="BatchOfferHelp" xml:space="preserve">
+    <value>قبول مقعد واحد يسحب البقية. والرفض يرفضها جميعًا.</value>
+  </data>
+  <data name="BatchPostingHelp" xml:space="preserve">
+    <value>تقدّم على المقعد الذي تريده؛ تُمنح المقاعد حسب ترتيب القائمة عند إغلاق باب التقدّم. والرفض يرفضها جميعًا.</value>
+  </data>
+  <data name="BidPlaced" xml:space="preserve">
+    <value>تم التقدّم</value>
+  </data>
+  <data name="Bid" xml:space="preserve">
+    <value>تقدّم</value>
+  </data>
+  <data name="NoOtherOffers" xml:space="preserve">
+    <value>لا توجد عروض مفتوحة أخرى.</value>
+  </data>
+  <data name="PostingMemberHelp" xml:space="preserve">
+    <value>في إعلان العمل الإضافي، القبول يسجّل طلب تقدّم؛ ويُمنح المقعد حسب ترتيب القائمة عند إغلاق باب التقدّم.</value>
+  </data>
+  <data name="ForceHireTitle" xml:space="preserve">
+    <value>التعيين الإلزامي</value>
+  </data>
+  <data name="ForceHireWarning" xml:space="preserve">
+    <value>يعيّن التعيين الإلزامي العضو في المقعد فورًا ويبلغه بذلك. استخدمه فقط عندما يجب شغل المقعد.</value>
+  </data>
+  <data name="NextOnList" xml:space="preserve">
+    <value>التالي في القائمة الإلزامية</value>
+  </data>
+  <data name="PositionValue" xml:space="preserve">
+    <value>الموضع {0}</value>
+  </data>
+  <data name="PassedOverHeader" xml:space="preserve">
+    <value>المتجاوَزون</value>
+  </data>
+  <data name="ForceHireOptions" xml:space="preserve">
+    <value>الخيارات</value>
+  </data>
+  <data name="Field.MandatoryList" xml:space="preserve">
+    <value>القائمة الإلزامية</value>
+  </data>
+  <data name="FirstMandatoryList" xml:space="preserve">
+    <value>أول قائمة إلزامية مطابقة</value>
+  </data>
+  <data name="Field.ChosenMember" xml:space="preserve">
+    <value>عضو آخر</value>
+  </data>
+  <data name="NextOnListOption" xml:space="preserve">
+    <value>التالي في القائمة</value>
+  </data>
+  <data name="ChosenMemberHelp" xml:space="preserve">
+    <value>يتطلب اختيار عضو غير العضو التالي سببًا للتجاوز؛ ويُسجَّل الأعضاء الذين فوقه على أنهم متجاوَزون.</value>
+  </data>
+  <data name="Field.Holdover" xml:space="preserve">
+    <value>تمديد</value>
+  </data>
+  <data name="HoldoverHelp" xml:space="preserve">
+    <value>يبقى العضو في العمل بعد الوردية التي تنتهي الآن.</value>
+  </data>
+  <data name="ChosenHeader" xml:space="preserve">
+    <value>المختار: {0}</value>
+  </data>
+  <data name="BypassWarning" xml:space="preserve">
+    <value>سيُسجَّل هؤلاء الأعضاء على أنهم متجاوَزون:</value>
+  </data>
+  <data name="ConfirmForceHire" xml:space="preserve">
+    <value>تعيين {0} إلزاميًا</value>
+  </data>
+  <data name="ForceHired" xml:space="preserve">
+    <value>تم تعيين {0} بالتعيين الإلزامي.</value>
+  </data>
+  <data name="Error.Unavailable" xml:space="preserve">
+    <value>مساعد التعيين غير متاح لهذا القسم.</value>
+  </data>
+  <data name="Error.WorkforceProRequired" xml:space="preserve">
+    <value>تتطلب الاستدعاءات المرتّبة والتعيين الإلزامي وتغييرات القوائم تفعيل الإضافة Workforce Pro.</value>
+  </data>
+  <data name="Error.SeatRequired" xml:space="preserve">
+    <value>تحتاج إلى مقعد Workforce Pro لهذا.</value>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>غير مسموح لك بذلك.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>تعذّر العثور عليه.</value>
+  </data>
+  <data name="Error.InvalidPolicy" xml:space="preserve">
+    <value>إعدادات القائمة غير صالحة.</value>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>أدخل اسمًا للقائمة.</value>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>غيّر شخص آخر هذه القائمة. أعد تحميلها وحاول مرة أخرى.</value>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>لا يمكن اختيار هذا العضو هنا.</value>
+  </data>
+  <data name="Error.InvalidReason" xml:space="preserve">
+    <value>اختر سببًا.</value>
+  </data>
+  <data name="Error.OwnCharge" xml:space="preserve">
+    <value>لا يمكنك تصحيح قيدك الخاص في السجل.</value>
+  </data>
+  <data name="Error.InvalidPosition" xml:space="preserve">
+    <value>هذا الموضع غير موجود في القائمة.</value>
+  </data>
+  <data name="Error.Vacancy" xml:space="preserve">
+    <value>لا يمكن استخدام الشاغر لهذا.</value>
+  </data>
+  <data name="Error.NoCandidates" xml:space="preserve">
+    <value>لا يمكن منح هذا المقعد لأي أحد في القائمة.</value>
+  </data>
+  <data name="Error.ListMismatch" xml:space="preserve">
+    <value>هذه القائمة لا تشمل هذا الشاغر.</value>
+  </data>
+  <data name="Error.Inactive" xml:space="preserve">
+    <value>القائمة مؤرشفة.</value>
+  </data>
+  <data name="PolicyError.UnknownStyle" xml:space="preserve">
+    <value>اختر نمط القائمة.</value>
+  </data>
+  <data name="PolicyError.UnknownSeed" xml:space="preserve">
+    <value>اختر الترتيب الأولي.</value>
+  </data>
+  <data name="PolicyError.NoFillKind" xml:space="preserve">
+    <value>اختر نوع شغل واحدًا على الأقل.</value>
+  </data>
+  <data name="PolicyError.UnknownHoursCharge" xml:space="preserve">
+    <value>اختر طريقة احتساب الساعات لكل رد.</value>
+  </data>
+  <data name="PolicyError.UnknownReset" xml:space="preserve">
+    <value>اختر جدول إعادة الضبط.</value>
+  </data>
+  <data name="PolicyError.ResetMonthOutOfRange" xml:space="preserve">
+    <value>اختر شهرًا لإعادة الضبط السنوية.</value>
+  </data>
+  <data name="PolicyError.UnknownPlacement" xml:space="preserve">
+    <value>اختر موضع الأعضاء الجدد.</value>
+  </data>
+  <data name="PolicyError.AverageHoursNeedsHoursList" xml:space="preserve">
+    <value>يتطلب وضع الأعضاء الجدد عند متوسط الساعات قائمةً حسب الساعات.</value>
+  </data>
+  <data name="PolicyError.UnknownFallback" xml:space="preserve">
+    <value>إحدى الخطوات البديلة غير صالحة.</value>
+  </data>
+  <data name="PolicyError.FallbackListMissing" xml:space="preserve">
+    <value>تتطلب الخطوة البديلة إلى قائمة أخرى تحديد تلك القائمة.</value>
+  </data>
+  <data name="PolicyError.FallbackLoopsToItself" xml:space="preserve">
+    <value>لا يمكن أن تعود الخطوة البديلة إلى هذه القائمة.</value>
+  </data>
+  <data name="PolicyError.ForcedHireNotLast" xml:space="preserve">
+    <value>يجب أن يكون التعيين الإلزامي آخر خطوة بديلة.</value>
+  </data>
+  <data name="PolicyError.UnknownEscalation" xml:space="preserve">
+    <value>اختر نوع التصعيد.</value>
+  </data>
+  <data name="PolicyError.EscalationNeedsMandatoryList" xml:space="preserve">
+    <value>يتطلب التصعيد قائمة إلزامية: اجعل هذه القائمة إلزامية أو اختر قائمة.</value>
+  </data>
+  <data name="PolicyError.EscalationLeadOutOfRange" xml:space="preserve">
+    <value>ساعات التصعيد خارج النطاق المسموح.</value>
+  </data>
+  <data name="PolicyError.UnknownCampaignMode" xml:space="preserve">
+    <value>اختر نوع الاستدعاء.</value>
+  </data>
+  <data name="PolicyError.PostingMinutesOutOfRange" xml:space="preserve">
+    <value>دقائق الإعلان خارج النطاق المسموح.</value>
+  </data>
+  <data name="PolicyError.ProbationOutOfRange" xml:space="preserve">
+    <value>أيام فترة التجربة خارج النطاق المسموح.</value>
+  </data>
+  <data name="PolicyError.UnknownHoursBasis" xml:space="preserve">
+    <value>اختر الساعات التي تُحتسب.</value>
+  </data>
+  <data name="PolicyError.TooManyFallbackSteps" xml:space="preserve">
+    <value>عدد الخطوات البديلة كبير جدًا.</value>
+  </data>
+  <data name="PolicyError.UnknownList" xml:space="preserve">
+    <value>إحدى القوائم المختارة غير موجودة.</value>
+  </data>
+  <data name="PolicyError.UnknownShift" xml:space="preserve">
+    <value>الوردية المختارة غير موجودة.</value>
+  </data>
+  <data name="Style.Rotating" xml:space="preserve">
+    <value>دوّارة</value>
+  </data>
+  <data name="Style.HoursBased" xml:space="preserve">
+    <value>حسب الساعات</value>
+  </data>
+  <data name="Style.Seniority" xml:space="preserve">
+    <value>الأقدمية</value>
+  </data>
+  <data name="Style.Static" xml:space="preserve">
+    <value>ترتيب ثابت</value>
+  </data>
+  <data name="StyleHelp.Rotating" xml:space="preserve">
+    <value>يُعرض بالترتيب؛ وبعد النتائج المختارة أدناه ينتقل العضو إلى الأسفل.</value>
+  </data>
+  <data name="StyleHelp.HoursBased" xml:space="preserve">
+    <value>الأقل ساعات أولًا؛ ويحتسب كل رد ساعات كما هو محدد أدناه.</value>
+  </data>
+  <data name="StyleHelp.Seniority" xml:space="preserve">
+    <value>دائمًا حسب ترتيب الأقدمية؛ لا ينتقل أحد.</value>
+  </data>
+  <data name="StyleHelp.Static" xml:space="preserve">
+    <value>ترتيب ثابت لا يغيّره إلا مدير.</value>
+  </data>
+  <data name="Seed.MostSeniorFirst" xml:space="preserve">
+    <value>الأكثر أقدمية أولًا</value>
+  </data>
+  <data name="Seed.LeastSeniorFirst" xml:space="preserve">
+    <value>الأقل أقدمية أولًا</value>
+  </data>
+  <data name="FillKind.Voluntary" xml:space="preserve">
+    <value>طوعي</value>
+  </data>
+  <data name="FillKind.Mandatory" xml:space="preserve">
+    <value>إلزامي</value>
+  </data>
+  <data name="HoursBasis.Charged" xml:space="preserve">
+    <value>الساعات المحتسبة</value>
+  </data>
+  <data name="HoursBasis.ChargedPlusWorked" xml:space="preserve">
+    <value>الساعات المحتسبة مع الساعات الفعلية</value>
+  </data>
+  <data name="MoveIf.Offered" xml:space="preserve">
+    <value>العرض</value>
+  </data>
+  <data name="MoveIf.Accepted" xml:space="preserve">
+    <value>القبول</value>
+  </data>
+  <data name="MoveIf.Declined" xml:space="preserve">
+    <value>الرفض</value>
+  </data>
+  <data name="MoveIf.NoAnswer" xml:space="preserve">
+    <value>عدم الرد</value>
+  </data>
+  <data name="MoveIf.ContactError" xml:space="preserve">
+    <value>تعذّر الوصول</value>
+  </data>
+  <data name="MoveIf.ForcedHire" xml:space="preserve">
+    <value>التعيين الإلزامي</value>
+  </data>
+  <data name="HoursCharge.None" xml:space="preserve">
+    <value>بلا ساعات</value>
+  </data>
+  <data name="HoursCharge.Actual" xml:space="preserve">
+    <value>ساعات الوردية</value>
+  </data>
+  <data name="HoursCharge.HighestOffered" xml:space="preserve">
+    <value>أكبر عدد من الساعات المعروضة</value>
+  </data>
+  <data name="Reset.Never" xml:space="preserve">
+    <value>أبدًا</value>
+  </data>
+  <data name="Reset.Monthly" xml:space="preserve">
+    <value>شهريًا</value>
+  </data>
+  <data name="Reset.Yearly" xml:space="preserve">
+    <value>سنويًا</value>
+  </data>
+  <data name="Placement.Bottom" xml:space="preserve">
+    <value>في الأسفل</value>
+  </data>
+  <data name="Placement.Top" xml:space="preserve">
+    <value>في الأعلى</value>
+  </data>
+  <data name="Placement.BySeniority" xml:space="preserve">
+    <value>حسب الأقدمية</value>
+  </data>
+  <data name="Placement.AverageHours" xml:space="preserve">
+    <value>عند متوسط الساعات</value>
+  </data>
+  <data name="Fallback.NextList" xml:space="preserve">
+    <value>قائمة أخرى</value>
+  </data>
+  <data name="Fallback.OncomingShiftList" xml:space="preserve">
+    <value>قائمة الوردية القادمة</value>
+  </data>
+  <data name="Fallback.ForcedHire" xml:space="preserve">
+    <value>التعيين الإلزامي</value>
+  </data>
+  <data name="Escalation.None" xml:space="preserve">
+    <value>لا شيء</value>
+  </data>
+  <data name="Escalation.Notify" xml:space="preserve">
+    <value>إبلاغ المديرين</value>
+  </data>
+  <data name="Escalation.Automatic" xml:space="preserve">
+    <value>تعيين إلزامي تلقائي</value>
+  </data>
+  <data name="AutoStart.Analyzer" xml:space="preserve">
+    <value>فجوات التوظيف التي يكتشفها المحلل</value>
+  </data>
+  <data name="AutoStart.TimeOff" xml:space="preserve">
+    <value>الإجازات المعتمدة</value>
+  </data>
+  <data name="CampaignMode.FirstValidAccept" xml:space="preserve">
+    <value>الأسبق</value>
+  </data>
+  <data name="CampaignMode.Ranked" xml:space="preserve">
+    <value>مرتّب (ترتيب القائمة)</value>
+  </data>
+  <data name="CampaignMode.Posting" xml:space="preserve">
+    <value>إعلان عمل إضافي</value>
+  </data>
+  <data name="LaborClass.Career" xml:space="preserve">
+    <value>مهني</value>
+  </data>
+  <data name="LaborClass.PartTime" xml:space="preserve">
+    <value>دوام جزئي</value>
+  </data>
+  <data name="LaborClass.PerDiem" xml:space="preserve">
+    <value>باليومية</value>
+  </data>
+  <data name="LaborClass.Volunteer" xml:space="preserve">
+    <value>متطوع</value>
+  </data>
+  <data name="LaborClass.PaidOnCall" xml:space="preserve">
+    <value>مدفوع عند الاستدعاء</value>
+  </data>
+  <data name="LaborClass.Dispatcher" xml:space="preserve">
+    <value>مُرسِل</value>
+  </data>
+  <data name="LaborClass.Contractor" xml:space="preserve">
+    <value>متعاقد</value>
+  </data>
+  <data name="LaborClass.Custom" xml:space="preserve">
+    <value>مخصص</value>
+  </data>
+  <data name="ChargeKind.Placed" xml:space="preserve">
+    <value>أُدرج</value>
+  </data>
+  <data name="ChargeKind.Offered" xml:space="preserve">
+    <value>عُرض عليه</value>
+  </data>
+  <data name="ChargeKind.Accepted" xml:space="preserve">
+    <value>قُبل</value>
+  </data>
+  <data name="ChargeKind.Declined" xml:space="preserve">
+    <value>رُفض</value>
+  </data>
+  <data name="ChargeKind.NoAnswer" xml:space="preserve">
+    <value>بلا رد</value>
+  </data>
+  <data name="ChargeKind.ContactError" xml:space="preserve">
+    <value>تعذّر الوصول</value>
+  </data>
+  <data name="ChargeKind.ForcedHire" xml:space="preserve">
+    <value>تعيين إلزامي</value>
+  </data>
+  <data name="ChargeKind.Skipped" xml:space="preserve">
+    <value>استُبعد</value>
+  </data>
+  <data name="ChargeKind.Bypassed" xml:space="preserve">
+    <value>تم تجاوزه</value>
+  </data>
+  <data name="ChargeKind.Reset" xml:space="preserve">
+    <value>إعادة ضبط</value>
+  </data>
+  <data name="ChargeKind.ManualMove" xml:space="preserve">
+    <value>نقل بواسطة مدير</value>
+  </data>
+  <data name="ChargeKind.Removed" xml:space="preserve">
+    <value>أُزيل</value>
+  </data>
+  <data name="ChargeKind.Correction" xml:space="preserve">
+    <value>تصحيح</value>
+  </data>
+  <data name="Flag.KeepOrder" xml:space="preserve">
+    <value>الترتيب محفوظ</value>
+  </data>
+  <data name="Flag.Void" xml:space="preserve">
+    <value>مُبطل</value>
+  </data>
+  <data name="Flag.Reseed" xml:space="preserve">
+    <value>أُعيد الترتيب الأولي</value>
+  </data>
+  <data name="Flag.Mandatory" xml:space="preserve">
+    <value>إلزامي</value>
+  </data>
+  <data name="Flag.Posting" xml:space="preserve">
+    <value>إعلان</value>
+  </data>
+  <data name="OverrideReason.SupervisorChoice" xml:space="preserve">
+    <value>اختيار المشرف</value>
+  </data>
+  <data name="OverrideReason.QualificationNeed" xml:space="preserve">
+    <value>الحاجة إلى مؤهل</value>
+  </data>
+  <data name="OverrideReason.ContinuityOfAssignment" xml:space="preserve">
+    <value>استمرارية المهمة</value>
+  </data>
+  <data name="OverrideReason.MemberRequest" xml:space="preserve">
+    <value>طلب العضو</value>
+  </data>
+  <data name="OverrideReason.ContractRequirement" xml:space="preserve">
+    <value>متطلب في الاتفاقية</value>
+  </data>
+  <data name="OverrideReason.Other" xml:space="preserve">
+    <value>أخرى</value>
+  </data>
+  <data name="CorrectionReason.RecordedInError" xml:space="preserve">
+    <value>سُجّل بالخطأ</value>
+  </data>
+  <data name="CorrectionReason.WrongHours" xml:space="preserve">
+    <value>ساعات خاطئة</value>
+  </data>
+  <data name="CorrectionReason.GrievanceSettlement" xml:space="preserve">
+    <value>تسوية تظلّم</value>
+  </data>
+  <data name="CorrectionReason.Other" xml:space="preserve">
+    <value>أخرى</value>
+  </data>
+  <data name="ResetReason.Scheduled" xml:space="preserve">
+    <value>مجدولة</value>
+  </data>
+  <data name="ResetReason.Manual" xml:space="preserve">
+    <value>يدوية</value>
+  </data>
+  <data name="ResetReason.RulesChanged" xml:space="preserve">
+    <value>تغيّر القواعد</value>
+  </data>
+  <data name="ExemptReason.Leave" xml:space="preserve">
+    <value>إجازة</value>
+  </data>
+  <data name="ExemptReason.LightDuty" xml:space="preserve">
+    <value>مهام خفيفة</value>
+  </data>
+  <data name="ExemptReason.Training" xml:space="preserve">
+    <value>تدريب</value>
+  </data>
+  <data name="ExemptReason.MemberRequest" xml:space="preserve">
+    <value>طلب العضو</value>
+  </data>
+  <data name="ExemptReason.Other" xml:space="preserve">
+    <value>أخرى</value>
+  </data>
+  <data name="Purpose.CampaignStart" xml:space="preserve">
+    <value>بدء الاستدعاء</value>
+  </data>
+  <data name="Purpose.ForcedHire" xml:space="preserve">
+    <value>التعيين الإلزامي</value>
+  </data>
+  <data name="Purpose.Reset" xml:space="preserve">
+    <value>إعادة الضبط</value>
+  </data>
+  <data name="Preset.lowest-hours.Name" xml:space="preserve">
+    <value>الأقل ساعات أولًا</value>
+  </data>
+  <data name="Preset.lowest-hours.Help" xml:space="preserve">
+    <value>عمل إضافي طوعي يُوزَّع بالتساوي حسب الساعات: القبول يحتسب ساعات الوردية، والرفض يحتسب أكبر عدد من الساعات المعروضة. يُعاد ضبطها سنويًا.</value>
+  </data>
+  <data name="Preset.seniority-rotation.Name" xml:space="preserve">
+    <value>تناوب حسب الأقدمية</value>
+  </data>
+  <data name="Preset.seniority-rotation.Help" xml:space="preserve">
+    <value>تبدأ حسب ترتيب الأقدمية؛ من يقبل أو يرفض أو لا يرد ينتقل إلى الأسفل.</value>
+  </data>
+  <data name="Preset.holdover-order.Name" xml:space="preserve">
+    <value>ترتيب التمديد</value>
+  </data>
+  <data name="Preset.holdover-order.Help" xml:space="preserve">
+    <value>ترتيب تمديد إلزامي، الأقل أقدمية أولًا؛ التمديد ينقلك إلى الأسفل. يُعاد ضبطها سنويًا مع الإبقاء على الترتيب.</value>
+  </data>
+  <data name="Preset.inverse-seniority-forced-hire.Name" xml:space="preserve">
+    <value>تعيين إلزامي بعكس الأقدمية</value>
+  </data>
+  <data name="Preset.inverse-seniority-forced-hire.Help" xml:space="preserve">
+    <value>قائمة إلزامية، الأقل أقدمية أولًا دائمًا؛ لا ينتقل أحد ولا تُحتسب ساعات.</value>
+  </data>
+  <data name="Preset.overtime-posting.Name" xml:space="preserve">
+    <value>إعلان عمل إضافي</value>
+  </data>
+  <data name="Preset.overtime-posting.Help" xml:space="preserve">
+    <value>يُنشر لمدة 24 ساعة؛ يتقدم الأعضاء ويُمنح المقعد للمتقدّم صاحب أقل عدد من الساعات.</value>
+  </data>
+</root>

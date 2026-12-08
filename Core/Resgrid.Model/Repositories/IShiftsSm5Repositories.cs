@@ -52,6 +52,9 @@ namespace Resgrid.Model.Repositories
 
 		Task<List<VacancyCampaign>> GetForVacancyAsync(int departmentId, int staffingVacancyId);
 
+		/// <summary>Workforce Pro SM6: the campaigns of one multi-vacancy batch (they share <see cref="VacancyCampaign.BatchKey"/>).</summary>
+		Task<List<VacancyCampaign>> GetForBatchAsync(int departmentId, string batchKey);
+
 		/// <summary>Running campaigns whose next wave is due at <paramref name="nowUtc"/>, every department (the worker).</summary>
 		Task<List<VacancyCampaign>> GetDueAsync(DateTime nowUtc, CancellationToken cancellationToken = default);
 
@@ -87,6 +90,9 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>The member's Sent offers not yet expired at <paramref name="nowUtc"/> ("My offers").</summary>
 		Task<List<VacancyOffer>> GetOpenForUserAsync(int departmentId, string userId, DateTime nowUtc);
+
+		/// <summary>The member's standing overtime-posting bids (status Bid: waiting for the award at close).</summary>
+		Task<List<VacancyOffer>> GetBidsForUserAsync(int departmentId, string userId);
 
 		/// <summary>Sent offers whose time ran out by <paramref name="nowUtc"/>, every department (the worker marks them NoAnswer).</summary>
 		Task<List<VacancyOffer>> GetSentExpiredAsync(DateTime nowUtc, CancellationToken cancellationToken = default);

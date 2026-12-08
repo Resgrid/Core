@@ -24,7 +24,7 @@ namespace Resgrid.Services
 	/// local) are never added or removed; future days with someone signed up are never removed. Relief (Kelly) days are a ledger plus an
 	/// off-duty leave period per member and tour, written ahead for <see cref="ReliefDaysAhead"/> days.
 	/// </summary>
-	public class ShiftRotationService : IShiftRotationService
+	public partial class ShiftRotationService : IShiftRotationService
 	{
 		/// <summary>How far ahead relief days are written (the roster reads them as off-duty leave).</summary>
 		public const int ReliefDaysAhead = 120;
@@ -695,6 +695,9 @@ namespace Resgrid.Services
 
 		public async Task<List<ReliefRule>> GetReliefRulesAsync(int departmentId, int shiftId) =>
 			departmentId <= 0 || shiftId <= 0 ? new List<ReliefRule>() : await _reliefRules.GetForShiftAsync(departmentId, shiftId) ?? new List<ReliefRule>();
+
+		public async Task<ReliefRule> GetReliefRuleAsync(int departmentId, int reliefRuleId) =>
+			departmentId <= 0 || reliefRuleId <= 0 ? null : await _reliefRules.GetByIdForDepartmentAsync(departmentId, reliefRuleId);
 
 		public async Task<List<ReliefRuleMember>> GetReliefMembersAsync(int departmentId, int reliefRuleId) =>
 			departmentId <= 0 || reliefRuleId <= 0 ? new List<ReliefRuleMember>() : await _reliefMembers.GetForRuleAsync(departmentId, reliefRuleId) ?? new List<ReliefRuleMember>();

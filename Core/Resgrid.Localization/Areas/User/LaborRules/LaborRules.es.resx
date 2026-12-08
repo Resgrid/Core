@@ -794,4 +794,12 @@
     <value>Esto no es asesoramiento jurídico.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Pack.CA-ON-ESA.Name" xml:space="preserve">
+    <value>Ley de Normas de Empleo de Ontario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-ON-ESA.Description" xml:space="preserve">
+    <value>Ley de Normas de Empleo de Ontario, 2000: 11 horas de descanso cada día, 24 horas libres cada semana y como máximo 48 horas de trabajo a la semana salvo acuerdo por escrito del miembro (advertencias), con notas tras una jornada de 8 horas y cuando corresponde una pausa para comer de 30 minutos tras 5 horas. Los bomberos sujetos a la Fire Protection and Prevention Act están exentos de estas reglas; confirme cuáles se aplican a sus miembros.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

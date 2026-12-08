@@ -547,8 +547,8 @@ namespace Resgrid.Services
 			var request = await _requests.GetForDepartmentAsync(departmentId, timeOffRequestId);
 			if (request == null)
 				return TimeOffResult.Refused(TimeOffRefusals.InvalidRequest);
-			// A relief day is owned by its rotation's relief ledger: it is cancelled there (Shifts → Rotations), never here.
-			if (request.IsRelief)
+			// A relief day is owned by its rotation's relief ledger (Shifts → Rotations) and a bid pick's time off by its round: never changed here.
+			if (request.IsOwned)
 				return TimeOffResult.Refused(TimeOffRefusals.NotAllowed);
 
 			var now = DateTime.UtcNow;
@@ -634,8 +634,8 @@ namespace Resgrid.Services
 			var request = await _requests.GetForDepartmentAsync(departmentId, timeOffRequestId);
 			if (request == null)
 				return TimeOffResult.Refused(TimeOffRefusals.InvalidRequest);
-			// A relief day is owned by its rotation's relief ledger: it is cancelled there (Shifts → Rotations), never here.
-			if (request.IsRelief)
+			// A relief day is owned by its rotation's relief ledger (Shifts → Rotations) and a bid pick's time off by its round: never changed here.
+			if (request.IsOwned)
 				return TimeOffResult.Refused(TimeOffRefusals.NotAllowed);
 
 			var now = DateTime.UtcNow;
@@ -763,10 +763,10 @@ namespace Resgrid.Services
 			else if (request.IsApproved)
 			{
 				var approver = !isMember && (TimeOffAuthority.IsPolicyApprover(viewer, policy, groupId) || TimeOffAuthority.CanOverride(viewer, groupId));
-				view.CanCancel = isMember ? TimeOffRules.CanMemberCancel(request, policy, now) == TimeOffRefusals.None : approver && !request.IsRelief && request.StartsOnUtc > now;
+				view.CanCancel = isMember ? TimeOffRules.CanMemberCancel(request, policy, now) == TimeOffRefusals.None : approver && !request.IsOwned && request.StartsOnUtc > now;
 				view.CanEndEarly = (isMember || approver) && TimeOffRules.CanEndEarly(request, now);
 			}
-			view.CanAttach = request.IsLive && !request.IsRelief;
+			view.CanAttach = request.IsLive && !request.IsOwned;
 
 			var decisions = await _decisions.GetForRequestAsync(departmentId, timeOffRequestId) ?? new List<TimeOffDecision>();
 			await RevealAsync(departmentId, decisions, d => d.TimeOffDecisionId.ToString(CultureInfo.InvariantCulture), TimeOffProtectedFields.Decisions);
@@ -886,7 +886,7 @@ namespace Resgrid.Services
 			var request = await _requests.GetForDepartmentAsync(departmentId, timeOffRequestId);
 			if (request == null || !request.IsLive)
 				return TimeOffResult.Refused(request == null ? TimeOffRefusals.InvalidRequest : TimeOffRefusals.NotPending);
-			if (request.IsRelief)
+			if (request.IsOwned)
 				return TimeOffResult.Refused(TimeOffRefusals.NotAllowed);
 			if (!await SeesDetailsAsync(departmentId, request, actingUserId))
 				return TimeOffResult.Refused(TimeOffRefusals.NotAllowed);

@@ -2830,4 +2830,16 @@
     <value>Примітка: {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Ws.Tab.Bids" xml:space="preserve">
+    <value>Ставки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Packs" xml:space="preserve">
+    <value>Пакети</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.LaborAnalytics" xml:space="preserve">
+    <value>Аналітика праці</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

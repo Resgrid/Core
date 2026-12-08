@@ -1,0 +1,164 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
+@model ForceHireView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> hiring
+@*
+    Forced hire (Workforce Pro SM6): the mandatory list's next member who can sit in the seat and who is passed over and why; optionally
+    another member, which needs an override reason (members above are recorded as bypassed). Confirming assigns the member, charges the list
+    per its policy and notifies them; a labor rule finding goes through the labor rule check page first.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + hiring["ForceHireTitle"];
+    ViewData["CallbacksTitle"] = hiring["ForceHireTitle"].Value;
+    ViewData["CallbacksSubtitle"] = Model.ShiftName + " · " + Model.Seat + " · " + Model.When;
+    ViewData["CallbacksSection"] = "Index";
+    var form = Model.Form ?? new ForceHireForm();
+    var chosenOk = Model.HasChosen && string.IsNullOrEmpty(Model.ChosenError);
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="alert alert-warning" role="note" id="callbacks-force-warning">
+        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @hiring["ForceHireWarning"]
+    </div>
+
+    <div class="ibox" id="callbacks-force-next">
+        <div class="ibox-title"><h5>@hiring["NextOnList"]</h5></div>
+        <div class="ibox-content">
+            <dl class="dl-horizontal">
+                <dt>@hiring["Col.List"]</dt>
+                <dd>@Model.ListName</dd>
+                <dt>@hiring["Col.Member"]</dt>
+                <dd><strong>@Model.NextName</strong> <span class="text-muted">@hiring["PositionValue", Model.NextPosition]</span></dd>
+            </dl>
+            @if (Model.PassedOver.Count > 0)
+            {
+                <h4>@hiring["PassedOverHeader"]</h4>
+                <table class="table table-striped rgw-table">
+                    <thead>
+                        <tr>
+                            <th class="callback-num">@hiring["Col.Position"]</th>
+                            <th>@hiring["Col.Member"]</th>
+                            <th>@hiring["Col.Reason"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.PassedOver)
+                        {
+                            <tr>
+                                <td class="callback-num">@c.ListRank</td>
+                                <td>@c.Name</td>
+                                <td>@c.SkipReason</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="callbacks-force-choose">
+        <div class="ibox-title"><h5>@hiring["ForceHireOptions"]</h5></div>
+        <div class="ibox-content">
+            <form method="get" asp-controller="ShiftCallbacks" asp-action="ForceHire" asp-route-area="User" id="callbacks-force-preview">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label for="callbacks-force-list">@hiring["Field.MandatoryList"]</label>
+                        <select class="form-control" id="callbacks-force-list" name="ListId">
+                            @foreach (var list in Model.Lists)
+                            {
+                                <option value="@list.Value" selected="@list.Selected">@list.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label for="callbacks-force-member">@hiring["Field.ChosenMember"]</label>
+                        <select class="form-control" id="callbacks-force-member" name="ChosenUserId">
+                            <option value="">@hiring["NextOnListOption"]</option>
+                            @foreach (var member in Model.Members)
+                            {
+                                <option value="@member.Value" selected="@member.Selected">@member.Text</option>
+                            }
+                        </select>
+                        <span class="help-block">@hiring["ChosenMemberHelp"]</span>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" name="Holdover" value="true" checked="@form.Holdover" /> @hiring["Field.Holdover"]
+                            </label>
+                            <input type="hidden" name="Holdover" value="false" />
+                        </div>
+                        <span class="help-block">@hiring["HoldoverHelp"]</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-default">@text["RefreshPreview"]</button>
+            </form>
+
+            @if (Model.HasChosen)
+            {
+                <hr />
+                <h4>@hiring["ChosenHeader", Model.ChosenName]</h4>
+                @if (!string.IsNullOrEmpty(Model.ChosenError))
+                {
+                    <div class="alert alert-danger" role="alert">@Model.ChosenError</div>
+                }
+                else
+                {
+                    <p>@hiring["PositionValue", Model.ChosenPosition]</p>
+                    @if (Model.ChosenPassedOver.Count > 0)
+                    {
+                        <p class="text-warning">@hiring["BypassWarning"]</p>
+                        <table class="table table-striped rgw-table">
+                            <thead>
+                                <tr>
+                                    <th class="callback-num">@hiring["Col.Position"]</th>
+                                    <th>@hiring["Col.Member"]</th>
+                                    <th>@hiring["Col.Reason"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var c in Model.ChosenPassedOver)
+                                {
+                                    <tr>
+                                        <td class="callback-num">@c.ListRank</td>
+                                        <td>@c.Name</td>
+                                        <td>@c.SkipReason</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                }
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="callbacks-force-confirm">
+        <div class="ibox-content">
+            <form method="post" asp-controller="ShiftCallbacks" asp-action="ForceHire" asp-route-area="User" asp-route-id="@Model.Id" id="callbacks-force-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ListId" value="@form.ListId" />
+                <input type="hidden" name="Holdover" value="@(form.Holdover ? "true" : "false")" />
+                @if (chosenOk)
+                {
+                    <input type="hidden" name="ChosenUserId" value="@form.ChosenUserId" />
+                    <div class="form-group">
+                        <label for="callbacks-force-reason">@hiring["Field.OverrideReason"]</label>
+                        <select class="form-control" id="callbacks-force-reason" name="OverrideReason" required="@(Model.ChosenPassedOver.Count > 0)">
+                            <option value="0">@hiring["ChooseReason"]</option>
+                            @foreach (var reason in Model.OverrideReasons)
+                            {
+                                <option value="@reason.Value" selected="@reason.Selected">@reason.Text</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <button type="submit" class="btn btn-danger" disabled="@(Model.HasChosen && !chosenOk)"><i class="fa fa-gavel" aria-hidden="true"></i> @hiring["ConfirmForceHire", chosenOk ? Model.ChosenName : Model.NextName]</button>
+                <a class="btn btn-default" asp-controller="ShiftCallbacks" asp-action="Details" asp-route-area="User" asp-route-id="@Model.Id">@text["Back"]</a>
+            </form>
+        </div>
+    </div>
+</div>

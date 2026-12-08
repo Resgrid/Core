@@ -1860,6 +1860,38 @@
       "Availability": "available"
     },
     {
+      "Id": "permission.ManageShiftBids",
+      "AreaId": "security",
+      "LabelKey": "Permission.ManageShiftBids",
+      "HelpKey": "PermissionHelp.ManageShiftBids",
+      "Binding": "PermissionTypes.ManageShiftBids",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-08T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.ManageShiftBids",
+      "DefaultValue": "No permission row: department admins only",
+      "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); no group lock",
+      "EvidenceSource": "ShiftBidPermissionCatalog read by ShiftBidService (RecordPermissionEvaluation; RequireManage for every round and seniority change, RequireManageRead for the round and seniority admin views). Round edits, openings, closings and manager overrides (skip, extend, void, pick on a member's behalf) are audited (WorkforceBidRoundChanged, WorkforceBidRoundOpened, WorkforceBidRoundClosed, WorkforceBidPickOverridden); seniority, rank and tie-break edits are audited (WorkforceSeniorityChanged). Changes also need the acting member's Workforce Pro seat; members bid on their own turn without the permission",
+      "Availability": "available"
+    },
+    {
       "Id": "permission.ManageShiftTradeLedger",
       "AreaId": "security",
       "LabelKey": "Permission.ManageShiftTradeLedger",
@@ -2081,6 +2113,70 @@
       "DefaultValue": "No permission row: department admins only",
       "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); group lock offered (a holder then shares only their own groups' rosters)",
       "EvidenceSource": "ShiftSharingPermissionCatalog read by RosterShareService on the MVC Shifts Sharing page. Department calendar feeds, live roster links and station displays are audited when created, replaced or revoked (ids, kind and scope; never the link)",
+      "Availability": "available"
+    },
+    {
+      "Id": "permission.ManageActivityPoints",
+      "AreaId": "security",
+      "LabelKey": "Permission.ManageActivityPoints",
+      "HelpKey": "PermissionHelp.ManageActivityPoints",
+      "Binding": "PermissionTypes.ManageActivityPoints",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-08T00:00:00Z",
+      "Impact": {
+        "Risk": "High",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.ManageActivityPoints",
+      "DefaultValue": "No permission row: department admins only",
+      "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); no group lock",
+      "EvidenceSource": "ActivityPointsPermissionCatalog read by ShiftPacksService/ActivityPointsService on the MVC Activity Points pages and the v4 ActivityPoints API. Program changes, manual credits and correction decisions are audited (ActivityPointsProgramChanged, ActivityPointsManualCredit, ActivityPointsCorrectionDecided; ids only)",
+      "Availability": "available"
+    },
+    {
+      "Id": "permission.ViewLaborAnalytics",
+      "AreaId": "security",
+      "LabelKey": "Permission.ViewLaborAnalytics",
+      "HelpKey": "PermissionHelp.ViewLaborAnalytics",
+      "Binding": "PermissionTypes.ViewLaborAnalytics",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-08T00:00:00Z",
+      "Impact": {
+        "Risk": "High",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.ViewLaborAnalytics",
+      "DefaultValue": "No permission row: department admins only",
+      "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); no group lock",
+      "EvidenceSource": "LaborAnalyticsPermissionCatalog read by LaborAnalyticsService on the MVC Labor Analytics pages and the v4 LaborAnalytics API (Workforce Pro, flags Workforce.Timecards and Workforce.LaborAnalytics). Budget, funding source and funding tag changes and every export are audited (LaborBudgetChanged, LaborFundingSourceChanged, LaborFundingTagsChanged, LaborReportExported; ids and counts, never amounts)",
       "Availability": "available"
     },
     {
@@ -7834,6 +7930,38 @@
       "AllowedValues": "StepUpMethodClasses flags: 2 Sso, 4 Password",
       "EvidenceSource": "StepUpAreaSetting",
       "Availability": "reference-only"
+    },
+    {
+      "Id": "permission.ManageCallbackLists",
+      "AreaId": "security",
+      "LabelKey": "Permission.ManageCallbackLists",
+      "HelpKey": "PermissionHelp.ManageCallbackLists",
+      "Binding": "PermissionTypes.ManageCallbackLists",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-08T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.ManageCallbackLists",
+      "DefaultValue": "No permission row: department admins only",
+      "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); no group lock (lists are department-wide)",
+      "EvidenceSource": "WorkforceProPermissionCatalog → ClaimsLogic.AddRecordClaims and CallbackListService on the MVC Callback lists pages. Changes also require the Workforce.HiringAssistant flag, an offered and licensed Workforce Pro add-on and a Workforce Pro seat held by the acting member (D33); reads need only the permission, so lists stay readable after a lapse. Changes are audited (CallbackListChanged, CallbackListReset, CallbackChargeCorrected) and every charge is written to the hash-chained charge ledger. Forced hire (preview and confirm) is checked by VacancyService against this permission and ManageVacancies on the vacancy (refusal order Unavailable, WorkforceProRequired, NotAllowed, SeatRequired, then the vacancy checks); ranked callbacks and overtime postings need only ManageVacancies. Members see their own place under My lists without it",
+      "Availability": "available"
     }
   ],
   "Capabilities": [
@@ -9046,6 +9174,17 @@
       "ReviewedOn": "2026-12-06T00:00:00Z"
     },
     {
+      "Id": "permission.ManageShiftBids",
+      "Locale": "en",
+      "TitleKey": "Permission.ManageShiftBids",
+      "Body": "Manage Bids and Seniority. Allows running shift bid rounds: setting a round up (who bids, in what order, turn length, picks per member and what can be picked), opening, pausing, resuming, closing and cancelling it, skipping a bidder, extending a bidder's turn, voiding a pick and recording a pick on a member's behalf; and editing the seniority list (each member's seniority date, list number and rank), the department's ranks and the seniority rules (whether seniority defaults to the employment start date, and the tie-breaks). Picks are kept in an append-only ledger. Round edits, openings, closings, manager overrides and seniority changes are audited. The acting member also needs a Workforce Pro seat to make changes; a holder without a seat can only view the rounds and the seniority list. Members bid on their own turn without this permission. With no saved rule only department admins may. Part of Workforce Pro.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-manageshiftbids",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-08T00:00:00Z"
+    },
+    {
       "Id": "permission.ManageShiftTradeLedger",
       "Locale": "en",
       "TitleKey": "Permission.ManageShiftTradeLedger",
@@ -9121,6 +9260,28 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "permission.ManageActivityPoints",
+      "Locale": "en",
+      "TitleKey": "Permission.ManageActivityPoints",
+      "Body": "Manage Activity Points. Allows setting up the volunteer activity points program (categories, points per activity, yearly caps and the yearly threshold, starting from a LOSAP-style preset or a custom program), crediting points by hand (offices held, other activities) and reversing credits, deciding members' correction requests, syncing credits from calls, training, calendar events and shifts, and reading every member's points and the annual service-credit report. Members always read their own points when the program allows it. Preset numbers are modelled on published point schedules and are not legal advice; confirm them against your own plan document and the law that applies to you. With no saved rule only department admins may. Part of Shifts (free).",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-manageactivitypoints",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-08T00:00:00Z"
+    },
+    {
+      "Id": "permission.ViewLaborAnalytics",
+      "Locale": "en",
+      "TitleKey": "Permission.ViewLaborAnalytics",
+      "Body": "View Labor Analytics. Allows reading the Workforce Pro labor analytics with estimated costs: overtime hours and estimated cost by member, rank, position, cause and station, the overtime forecast against budgets, leave liability, leave and vacancy forecasts and overtime equalization by rank; entering budgets and funding sources (grants, deployments, reimbursement claims) and tagging hours to them; keeping shared saved reports; and exporting every view. Members who already see pay in Time and pay (Manage pay setup, Export payroll, and Approve timecards within its group lock) read the same views for the members they see. Estimated cost is hours × (base rate × pay-code multiplier), a planning estimate: the payroll system calculates pay, taxes, deductions and benefits. Budget amounts are protected data in departments with Advanced Data Protection. With no saved rule only department admins may. Part of Workforce Pro.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-viewlaboranalytics",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-08T00:00:00Z"
     },
     {
       "Id": "permission.CreateDocument",
@@ -11200,6 +11361,17 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-11-26T00:00:00Z"
+    },
+    {
+      "Id": "permission.ManageCallbackLists",
+      "Locale": "en",
+      "TitleKey": "Permission.ManageCallbackLists",
+      "Body": "Manage Callback Lists. Allows creating, editing, archiving and restoring the Hiring Assistant's ranking lists (callback, overtime or hiring lists), setting tiers and exemptions, moving members on rotating and static lists, resetting a list and correcting a charge (never one of the holder's own), and reading every list's ranking and charges, replaying snapshots, verifying the ledger and reading the metrics. Every charge is written to the department's hash-chained ledger, which cannot be edited. List changes, resets and charge corrections are audited; saving a list, switching it on or off and resetting it raise the Ranking list changed and Ranking list reset workflow triggers. Forced hire from a mandatory list (preview and confirm) also needs Manage Vacancies on the vacancy; starting ranked callbacks and overtime postings needs only Manage Vacancies. Every member sees their own place, hours and charges under My lists without it. Lists are department-wide, so there is no group lock. With no saved rule only department admins may. Part of Workforce Pro: changes and forced hire also need the add-on licensed and the acting member's own Workforce Pro seat; reading needs only the permission, so lists stay readable after a lapse.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-managecallbacklists",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-08T00:00:00Z"
     }
   ]
 }

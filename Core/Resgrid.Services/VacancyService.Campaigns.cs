@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Hiring;
 using Resgrid.Model.Roster;
 using Resgrid.Model.Rotations;
 using Resgrid.Model.Services;
@@ -501,6 +502,20 @@ namespace Resgrid.Services
 				foreach (var offer in list)
 				{
 					cancellationToken.ThrowIfCancellationRequested();
+					// Workforce Pro SM6 batch: a member already told about a seat of the batch is not messaged again; the offer opens silently.
+					if (await HeardInBatchAsync(campaign, offer))
+					{
+						var silentExpires = VacancyCampaignRules.OfferExpiry(nowUtc, campaign.OfferMinutes, vacancy.StartsOnUtc);
+						if (await _offerRows.TryMarkSentAsync(departmentId, offer.VacancyOfferId, 0, nowUtc, silentExpires, cancellationToken))
+						{
+							offer.Status = (int)VacancyOfferStatuses.Sent;
+							offer.SentOn = nowUtc;
+							offer.ExpiresOn = silentExpires;
+							await LogAsync(departmentId, offer.StaffingVacancyId, VacancyOfferActions.Offered, nowUtc, offer: offer, channel: 0,
+								cancellationToken: cancellationToken);
+						}
+						continue;
+					}
 					var smsLeft = VacancyCampaignRules.Least(VacancyCampaignRules.Remaining(campaign.SmsCap ?? policy.CampaignSmsCap, campaign.SmsSent + sms),
 						budget.MonthlySmsRemaining.HasValue ? Math.Max(0, budget.MonthlySmsRemaining.Value - sms) : (int?)null);
 					var voiceLeft = VacancyCampaignRules.Least(VacancyCampaignRules.Remaining(campaign.VoiceCap ?? policy.CampaignVoiceCap, campaign.VoiceCalls + voice),
@@ -512,8 +527,12 @@ namespace Resgrid.Services
 						// Nothing left to reach the member on (the caps took SMS and voice, or the member is no longer reachable).
 						if (await _offerRows.TryTransitionAsync(departmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Queued, (int)VacancyOfferStatuses.Bounced,
 							    nowUtc, null, cancellationToken))
+						{
+							offer.Status = (int)VacancyOfferStatuses.Bounced;
 							await LogAsync(departmentId, offer.StaffingVacancyId, VacancyOfferActions.Bounced, nowUtc, offer: offer,
 								reasonCode: (int)VacancySkipReasons.NoChannel, cancellationToken: cancellationToken);
+							await ChargeAsync(campaign, vacancy, offer, CallbackChargeKinds.ContactError, null, cancellationToken);
+						}
 						continue;
 					}
 					var now = VacancyCampaignRules.ChannelsNow(planned, smsLeft, voiceLeft, quiet);
@@ -550,8 +569,12 @@ namespace Resgrid.Services
 					{
 						if (await _offerRows.TryTransitionAsync(departmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Sent, (int)VacancyOfferStatuses.Bounced,
 							    nowUtc, null, cancellationToken))
+						{
+							offer.Status = (int)VacancyOfferStatuses.Bounced;
 							await LogAsync(departmentId, offer.StaffingVacancyId, VacancyOfferActions.Bounced, nowUtc, offer: offer, channel: now,
 								cancellationToken: cancellationToken);
+							await ChargeAsync(campaign, vacancy, offer, CallbackChargeKinds.ContactError, null, cancellationToken);
+						}
 						offer.Status = (int)VacancyOfferStatuses.Bounced;
 						continue;
 					}
@@ -559,6 +582,7 @@ namespace Resgrid.Services
 					offer.ChannelsSent = result.ChannelsDelivered;
 					await LogAsync(departmentId, offer.StaffingVacancyId, VacancyOfferActions.Offered, nowUtc, offer: offer, channel: result.ChannelsDelivered,
 						cancellationToken: cancellationToken);
+					await ChargeAsync(campaign, vacancy, offer, CallbackChargeKinds.Offered, null, cancellationToken);
 					sent++;
 				}
 			}
@@ -628,7 +652,8 @@ namespace Resgrid.Services
 			for (var pass = 0; pass < 2; pass++)
 			{
 				var open = (await _offerRows.GetForCampaignAsync(campaign.DepartmentId, campaign.VacancyCampaignId) ?? new List<VacancyOffer>())
-					.Where(o => o.Status == (int)VacancyOfferStatuses.Queued || o.Status == (int)VacancyOfferStatuses.Sent).ToList();
+					.Where(o => o.Status == (int)VacancyOfferStatuses.Queued || o.Status == (int)VacancyOfferStatuses.Sent || o.Status == (int)VacancyOfferStatuses.Bid)
+					.ToList();
 				if (open.Count == 0)
 					break;
 				foreach (var offer in open)

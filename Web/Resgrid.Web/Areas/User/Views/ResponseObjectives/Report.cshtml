@@ -1,0 +1,102 @@
+@using Resgrid.Web.Areas.User.Models.ResponseObjectives
+@using Resgrid.Model.ShiftPacks
+@model ObjectivesReportView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ResponseObjectives.ResponseObjectives> text
+@*
+    The response objectives report for a department-local date range (at most 366 days): per enabled objective the calls in scope, the calls
+    measured, no data, the share that met the objective ("met the objective X% of the time"), staff never assembled, and the time at the
+    target percentile. CSV. Never "compliant".
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["ResponseObjectivesSubtitle"] = text["ReportIntro"].Value;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    var report = Model.Report;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="ro-report">
+        <div class="ibox-content">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="ro-filters">
+                <form method="get" asp-controller="ResponseObjectives" asp-action="Report" asp-route-area="User" class="ro-filters" id="ro-report-filters">
+                    <div class="form-group">
+                        <label for="ro-from">@text["From"]</label>
+                        <input id="ro-from" type="date" name="from" class="form-control input-sm" value="@Model.From" max="@Model.Max" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="ro-to">@text["To"]</label>
+                        <input id="ro-to" type="date" name="to" class="form-control input-sm" value="@Model.To" max="@Model.Max" required />
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary">@text["Show"]</button>
+                </form>
+                <a class="btn btn-sm btn-default" id="ro-report-csv" asp-controller="ResponseObjectives" asp-action="ReportCsv" asp-route-area="User" asp-route-from="@Model.From" asp-route-to="@Model.To"><i class="fa fa-download" aria-hidden="true"></i> @text["DownloadCsv"]</a>
+            </div>
+
+            <p id="ro-report-summary"><strong>@report.SetName</strong> · @string.Format(culture, text["ReportSummaryFormat"].Value, report.From.ToString("d", culture), report.To.ToString("d", culture), report.Calls)</p>
+            @if (report.Truncated)
+            {
+                <div class="alert alert-warning" id="ro-report-truncated">@string.Format(culture, text["TruncatedFormat"].Value, ResponseObjectivesLimits.MaxCalls)</div>
+            }
+            @if (report.NotRead.Count > 0)
+            {
+                <div class="alert alert-warning" id="ro-report-not-read">@text["NotReadNotice"]</div>
+            }
+
+            @if (report.Results.Count == 0)
+            {
+                <p id="ro-report-empty">@text["NoObjectives"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-condensed" id="ro-report-table">
+                        <thead>
+                            <tr>
+                                <th>@text["Objective"]</th>
+                                <th>@text["Metric"]</th>
+                                <th>@text["Target"]</th>
+                                <th class="ro-num">@text["CallsInScope"]</th>
+                                <th class="ro-num">@text["Samples"]</th>
+                                <th class="ro-num">@text["NoData"]</th>
+                                <th>@text["Result"]</th>
+                                <th class="ro-num">@text["TimeAtTargetShort"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var result in report.Results)
+                            {
+                                <tr>
+                                    <td>@result.Name</td>
+                                    <td>@Resgrid.Services.ShiftPackReportDocuments.MetricName(result.Metric, culture)</td>
+                                    <td>
+                                        @string.Format(culture, text["TargetFormat"].Value, Resgrid.Services.ShiftPackReportDocuments.Duration(result.Seconds), result.TargetPercent.ToString("0.#", culture))
+                                        @if (result.MinimumStaff > 0)
+                                        {
+                                            <div class="ro-small">@string.Format(culture, text["MinimumStaffFormat"].Value, result.MinimumStaff)</div>
+                                        }
+                                    </td>
+                                    <td class="ro-num">@result.CallsInScope</td>
+                                    <td class="ro-num">@result.Samples</td>
+                                    <td class="ro-num">@result.NoData</td>
+                                    <td>
+                                        <span class="@(result.Samples == 0 ? null : result.ObjectiveMet ? "ro-met" : "ro-short")">@Resgrid.Services.ShiftPackReportDocuments.MetSentence(result, culture)</span>
+                                        @if (result.NeverAssembled > 0)
+                                        {
+                                            <div class="ro-small">@string.Format(culture, text["NeverAssembledFormat"].Value, result.NeverAssembled)</div>
+                                        }
+                                    </td>
+                                    <td class="ro-num">@Resgrid.Services.ShiftPackReportDocuments.Duration(result.TimeAtTargetSeconds)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            <p class="ro-small" id="ro-measured-from">@text["MeasuredFrom"] @text["NoDataHelp"]</p>
+            @await Html.PartialAsync("_LegalNotice", report.PresetKey)
+        </div>
+    </div>
+</div>

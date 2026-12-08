@@ -88,9 +88,10 @@ namespace Resgrid.Tests.Repositories
 		private VacancyOfferEventsRepository Log() => Repo((a, b, c, d) => new VacancyOfferEventsRepository(a, b, c, d));
 		private VacancyOfferChainCheckpointsRepository Checkpoints() => Repo((a, b, c, d) => new VacancyOfferChainCheckpointsRepository(a, b, c, d));
 
+		// M0463 (SM6 hiring assistant) adds the campaign and offer list, batch and snapshot columns the repositories now read and write.
 		private IMigration[] Migrations() => IsPostgres
-			? new IMigration[] { new M0452_AddVacanciesPg() }
-			: new IMigration[] { new M0452_AddVacancies() };
+			? new IMigration[] { new M0452_AddVacanciesPg(), new M0463_AddCallbackListsPg() }
+			: new IMigration[] { new M0452_AddVacancies(), new M0463_AddCallbackLists() };
 
 		[OneTimeSetUp]
 		public async Task Create_isolated_database()
@@ -387,6 +388,16 @@ namespace Resgrid.Tests.Repositories
 			(await Offers().GetOpenForUserAsync(DepartmentId, "member1", Now.AddMinutes(31))).Should().BeEmpty("an expired offer is not open");
 			(await Offers().GetSentExpiredAsync(Now.AddMinutes(31))).Select(o => o.VacancyOfferId).Should().Equal(offer.VacancyOfferId);
 			(await Offers().GetByTokenAsync(offer.Token)).VacancyOfferId.Should().Be(offer.VacancyOfferId);
+
+			// SM6 overtime posting: an offer in Bid status is the member's standing bid (user matched case-insensitively), and is no longer open.
+			(await Offers().GetBidsForUserAsync(DepartmentId, "member1")).Should().BeEmpty("a sent offer is not a bid");
+			(await Offers().TryTransitionAsync(DepartmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Sent, (int)VacancyOfferStatuses.Bid, Now.AddMinutes(1),
+				(int)OutreachResponseChannels.Api)).Should().BeTrue();
+			(await Offers().GetBidsForUserAsync(DepartmentId, "MEMBER1")).Select(o => o.VacancyOfferId).Should().Equal(offer.VacancyOfferId);
+			(await Offers().GetBidsForUserAsync(OtherDepartmentId, "member1")).Should().BeEmpty("bids are scoped to the department");
+			(await Offers().GetOpenForUserAsync(DepartmentId, "member1", Now.AddMinutes(1))).Should().BeEmpty("a bid is answered");
+			(await Offers().TryTransitionAsync(DepartmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Bid, (int)VacancyOfferStatuses.Sent, Now.AddMinutes(1),
+				(int)OutreachResponseChannels.Api)).Should().BeTrue();
 
 			var answers = await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => Task.Run(() =>
 				Offers().TryTransitionAsync(DepartmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Sent, (int)VacancyOfferStatuses.Accepted, Now.AddMinutes(2),

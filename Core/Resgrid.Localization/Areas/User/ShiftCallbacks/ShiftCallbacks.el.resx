@@ -1354,4 +1354,55 @@
     <value>Το αρχείο προσφορών ανακλήσεων απέτυχε στον έλεγχο ακεραιότητας στην εγγραφή {0}. Ελέγξτε το στις Βάρδιες, Ανακλήσεις.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Notice.ForcedHire.Title" xml:space="preserve">
+    <value>Σας ανατέθηκε βάρδια</value>
+  </data>
+  <data name="Notice.ForcedHire.Message" xml:space="preserve">
+    <value>Σας ανατέθηκε το {0} ({1} έως {2}) από την υποχρεωτική λίστα.</value>
+  </data>
+  <data name="Notice.Escalation.Title" xml:space="preserve">
+    <value>Μια ανάκληση χρειάζεται υποχρεωτική ανάθεση</value>
+  </data>
+  <data name="Notice.Escalation.Message" xml:space="preserve">
+    <value>Το {0} ({1} έως {2}) δεν έχει καλυφθεί ακόμη και έφτασε στην ώρα κλιμάκωσης.</value>
+  </data>
+  <data name="OfferStatus.Bid" xml:space="preserve">
+    <value>Αίτηση</value>
+  </data>
+  <data name="OfferStatus.NotAwarded" xml:space="preserve">
+    <value>Δεν κατακυρώθηκε</value>
+  </data>
+  <data name="Skip.Exempt" xml:space="preserve">
+    <value>Εξαιρείται από τη λίστα</value>
+  </data>
+  <data name="Skip.OutrankedBid" xml:space="preserve">
+    <value>Άλλη αίτηση κατατάχθηκε υψηλότερα</value>
+  </data>
+  <data name="Action.ForcedHire" xml:space="preserve">
+    <value>Υποχρεωτική ανάθεση</value>
+  </data>
+  <data name="Action.Bid" xml:space="preserve">
+    <value>Υποβολή αίτησης</value>
+  </data>
+  <data name="Action.Awarded" xml:space="preserve">
+    <value>Κατακυρώθηκε</value>
+  </data>
+  <data name="Action.NotAwarded" xml:space="preserve">
+    <value>Δεν κατακυρώθηκε</value>
+  </data>
+  <data name="Action.Escalated" xml:space="preserve">
+    <value>Κλιμακώθηκε</value>
+  </data>
+  <data name="Reason.Escalated" xml:space="preserve">
+    <value>Κλιμάκωση</value>
+  </data>
+  <data name="Outcome.BidRecorded" xml:space="preserve">
+    <value>Η αίτησή σας καταχωρίστηκε· η θέση κατακυρώνεται με τη σειρά της λίστας όταν λήξουν οι αιτήσεις.</value>
+  </data>
+  <data name="TabRankingLists" xml:space="preserve">
+    <value>Λίστες κατάταξης</value>
+  </data>
+  <data name="TabMyLists" xml:space="preserve">
+    <value>Οι λίστες μου</value>
+  </data>
 </root>

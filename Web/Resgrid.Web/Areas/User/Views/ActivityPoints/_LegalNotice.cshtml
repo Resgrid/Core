@@ -1,0 +1,11 @@
+@model string
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ActivityPoints.ActivityPoints> text
+@*
+    The not-legal-advice notice on every Activity points page that offers or shows program numbers (presets, caps, thresholds, the report).
+    The model is the program's preset key; a preset's source sentence follows the notice.
+*@
+<div class="alert alert-warning" role="note" id="ap-legal-notice">
+    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+    <strong>@text["LegalNoticeTitle"]</strong>
+    @Resgrid.Services.ShiftPackReportDocuments.ActivityPointsLegalNotice(Model, System.Globalization.CultureInfo.CurrentUICulture)
+</div>

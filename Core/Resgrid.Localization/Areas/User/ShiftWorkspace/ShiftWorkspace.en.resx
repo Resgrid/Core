@@ -2137,4 +2137,13 @@
   <data name="MySchedule.RemovedNote" xml:space="preserve">
     <value>Note: {0}</value>
   </data>
+  <data name="Ws.Tab.Bids" xml:space="preserve">
+    <value>Bids</value>
+  </data>
+  <data name="Ws.Tab.Packs" xml:space="preserve">
+    <value>Packs</value>
+  </data>
+  <data name="Ws.Tab.LaborAnalytics" xml:space="preserve">
+    <value>Labor analytics</value>
+  </data>
 </root>

@@ -173,6 +173,16 @@ namespace Resgrid.Repositories.DataRepository
 				$"ORDER BY {Col("StartedOn")}, {Col("VacancyCampaignId")}",
 				new { DepartmentId = departmentId, Id = staffingVacancyId })).ToList();
 
+		public async Task<List<VacancyCampaign>> GetForBatchAsync(int departmentId, string batchKey)
+		{
+			if (string.IsNullOrWhiteSpace(batchKey))
+				return new List<VacancyCampaign>();
+			return (await QueryAsync<VacancyCampaign>(
+				$"SELECT * FROM {Tbl("VacancyCampaigns")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("BatchKey")} = {P}BatchKey " +
+				$"ORDER BY {Col("VacancyCampaignId")}",
+				new { DepartmentId = departmentId, BatchKey = batchKey })).ToList();
+		}
+
 		public async Task<List<VacancyCampaign>> GetDueAsync(DateTime nowUtc, CancellationToken cancellationToken = default)
 		{
 			var parameters = new DynamicParameters();
@@ -286,6 +296,12 @@ namespace Resgrid.Repositories.DataRepository
 				$"AND {Col("Status")} = {P}Sent AND ({Col("ExpiresOn")} IS NULL OR {Col("ExpiresOn")} > {P}Now) ORDER BY {Col("SentOn")}, {Col("VacancyOfferId")}",
 				parameters)).ToList();
 		}
+
+		public async Task<List<VacancyOffer>> GetBidsForUserAsync(int departmentId, string userId) =>
+			(await QueryAsync<VacancyOffer>(
+				$"SELECT * FROM {Tbl("VacancyOffers")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("UserId")} = {CaseInsensitive("UserId")} " +
+				$"AND {Col("Status")} = {P}Bid ORDER BY {Col("SentOn")}, {Col("VacancyOfferId")}",
+				new { DepartmentId = departmentId, UserId = userId, Bid = (int)VacancyOfferStatuses.Bid })).ToList();
 
 		public async Task<List<VacancyOffer>> GetSentExpiredAsync(DateTime nowUtc, CancellationToken cancellationToken = default)
 		{

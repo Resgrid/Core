@@ -2612,6 +2612,118 @@
     <value>Δημιουργία και απενεργοποίηση ροών ημερολογίου τμήματος, ζωντανών συνδέσμων προγράμματος και οθονών σταθμών (ονόματα, ομάδες και κενές θέσεις· ποτέ στοιχεία επικοινωνίας). Με κλείδωμα ομάδας, μόνο για τις ομάδες του μέλους. Κάθε μέλος μπορεί πάντα να εγγραφεί στις δικές του βάρδιες.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PermShiftBidsSectionHeader" xml:space="preserve">
+    <value>Workforce Pro: επιλογή βαρδιών και αρχαιότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermShiftBidsSectionNote" xml:space="preserve">
+    <value>Γύροι επιλογής βαρδιών και η λίστα αρχαιότητας. Τα μέλη επιλέγουν στη σειρά τους χωρίς αυτό το δικαίωμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageShiftBidsLabel" xml:space="preserve">
+    <value>Διαχείριση επιλογής βαρδιών και αρχαιότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageShiftBidsNote" xml:space="preserve">
+    <value>Ρύθμιση, άνοιγμα, παύση, κλείσιμο και ακύρωση γύρων επιλογής, παράλειψη ενός μέλους, παράταση μιας σειράς, ακύρωση μιας επιλογής και καταχώριση επιλογής για λογαριασμό μέλους, καθώς και επεξεργασία της λίστας αρχαιότητας, των βαθμών και των κανόνων αρχαιότητας. Κάθε αλλαγή καταγράφεται. Το μέλος που ενεργεί χρειάζεται επίσης θέση Workforce Pro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkforceSeniorityChanged" xml:space="preserve">
+    <value>Η αρχαιότητα άλλαξε</value>
+  </data>
+  <data name="AuditLogTypeWorkforceBidRoundChanged" xml:space="preserve">
+    <value>Ο γύρος επιλογής βαρδιών άλλαξε</value>
+  </data>
+  <data name="AuditLogTypeWorkforceBidRoundOpened" xml:space="preserve">
+    <value>Ο γύρος επιλογής βαρδιών άνοιξε</value>
+  </data>
+  <data name="AuditLogTypeWorkforceBidRoundClosed" xml:space="preserve">
+    <value>Ο γύρος επιλογής βαρδιών έκλεισε</value>
+  </data>
+  <data name="AuditLogTypeWorkforceBidPickOverridden" xml:space="preserve">
+    <value>Επιλογή βάρδιας παρακάμφθηκε</value>
+  </data>
+  <data name="PermActivityPointsSectionHeader" xml:space="preserve">
+    <value>Βάρδιες: πόντοι δραστηριότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageActivityPointsLabel" xml:space="preserve">
+    <value>Διαχείριση πόντων δραστηριότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageActivityPointsNote" xml:space="preserve">
+    <value>Ρύθμιση του προγράμματος πόντων δραστηριότητας, χειροκίνητη πίστωση πόντων, απόφαση για αιτήματα διόρθωσης μελών και προβολή των πόντων όλων των μελών και της ετήσιας αναφοράς πιστώσεων υπηρεσίας. Τα μέλη βλέπουν πάντα τους δικούς τους πόντους όταν το επιτρέπει το πρόγραμμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermLaborAnalyticsSectionHeader" xml:space="preserve">
+    <value>Workforce Pro: αναλύσεις εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsViewLaborAnalyticsLabel" xml:space="preserve">
+    <value>Προβολή αναλύσεων εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsViewLaborAnalyticsNote" xml:space="preserve">
+    <value>Προβολή δαπανών υπερωριών, πρόβλεψης υπερωριών και προϋπολογισμών, υποχρεώσεων αδειών, προβλέψεων αδειών και κενών θέσεων και εξισορρόπησης ανά βαθμό, με ποσά· καταχώριση προϋπολογισμών και πηγών χρηματοδότησης, αντιστοίχιση ωρών, κοινές αποθηκευμένες αναφορές και εξαγωγή. Οι διαχειριστές μισθοδοσίας, οι εξαγωγείς μισθοδοσίας και οι εγκρίνοντες κάρτες χρόνου (εντός του κλειδώματος ομάδας τους) βλέπουν επίσης αυτές τις προβολές για τα μέλη των οποίων ήδη βλέπουν τις αποδοχές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeActivityPointsProgramChanged" xml:space="preserve">
+    <value>Αλλαγή προγράμματος πόντων δραστηριότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeActivityPointsManualCredit" xml:space="preserve">
+    <value>Χειροκίνητη πίστωση πόντων δραστηριότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeActivityPointsCorrectionDecided" xml:space="preserve">
+    <value>Απόφαση για διόρθωση πόντων δραστηριότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftPackSettingsChanged" xml:space="preserve">
+    <value>Αλλαγή ρυθμίσεων πακέτου βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborBudgetChanged" xml:space="preserve">
+    <value>Αλλαγή προϋπολογισμού εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborReportExported" xml:space="preserve">
+    <value>Εξαγωγή αναφοράς εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborFundingSourceChanged" xml:space="preserve">
+    <value>Αλλαγή πηγής χρηματοδότησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborFundingTagsChanged" xml:space="preserve">
+    <value>Αλλαγή αντιστοιχίσεων χρηματοδότησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborSavedReportChanged" xml:space="preserve">
+    <value>Αλλαγή αποθηκευμένης αναφοράς εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeCallbackListChanged" xml:space="preserve">
+    <value>Η λίστα ανάκλησης άλλαξε</value>
+  </data>
+  <data name="AuditLogTypeCallbackListReset" xml:space="preserve">
+    <value>Η λίστα ανάκλησης μηδενίστηκε</value>
+  </data>
+  <data name="AuditLogTypeCallbackChargeCorrected" xml:space="preserve">
+    <value>Η χρέωση ανάκλησης διορθώθηκε</value>
+  </data>
+  <data name="AuditLogTypeForcedHireAssigned" xml:space="preserve">
+    <value>Ανατέθηκε υποχρεωτική βάρδια</value>
+  </data>
+  <data name="AuditLogTypeCallbackOrderOverridden" xml:space="preserve">
+    <value>Η σειρά ανάκλησης παρακάμφθηκε</value>
+  </data>
+  <data name="PermRecordsManageCallbackListsLabel" xml:space="preserve">
+    <value>Διαχείριση λιστών ανάκλησης</value>
+  </data>
+  <data name="PermRecordsManageCallbackListsNote" xml:space="preserve">
+    <value>Δημιουργία και επεξεργασία λιστών κατάταξης, ορισμός βαθμίδων και εξαιρέσεων, μετακίνηση μελών, μηδενισμός λιστών, διόρθωση χρεώσεων (ποτέ των δικών σας) και υποχρεωτική ανάθεση (Workforce Pro· το μέλος χρειάζεται επίσης θέση Workforce Pro). Τα μέλη βλέπουν τη δική τους θέση χωρίς αυτή την άδεια.</value>
+  </data>
 </root>
 
 

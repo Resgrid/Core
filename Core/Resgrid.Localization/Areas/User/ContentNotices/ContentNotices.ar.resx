@@ -694,4 +694,28 @@
     <value>{0} في {1}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ShiftBids.Turn.Title" xml:space="preserve">
+    <value>دورك في المزايدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.Turn.Message" xml:space="preserve">
+    <value>حان دورك في {0}. ينتهي دورك في {1}. {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.TimedOut.Message" xml:space="preserve">
+    <value>انتهى وقت دورك في {0}، لذا بدأ دور العضو التالي. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.MovedToEnd.Message" xml:space="preserve">
+    <value>انتهى وقت دورك في {0}. تم نقلك إلى نهاية الترتيب وستحصل على دور آخر. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.Opened.Title" xml:space="preserve">
+    <value>جولة المزايدة مفتوحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.Opened.Message" xml:space="preserve">
+    <value>{0} مفتوحة للمزايدة. سنخبرك عندما يبدأ دورك. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>
